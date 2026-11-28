@@ -46,6 +46,8 @@ import {
   INTERVIEW_TOPIC_CATEGORIES,
   INTERVIEW_TOPIC_OTHER_CATEGORY
 } from './interview-topic-categories';
+import { scrollToTopOnEntry } from '@shared/utils/scroll-to-top-on-entry';
+import { IntroExposedTextDirective } from '../../introduction/intro-exposed-text.directive';
 import { InterviewCertificateCalloutComponent } from '../../../components/interview/interview-certificate-callout/interview-certificate-callout.component';
 
 /**
@@ -146,7 +148,7 @@ export interface InterviewBuilderModel {
 @Component({
   selector: 'codelab-build-your-interview',
   standalone: true,
-  imports: [TitleCasePipe, InterviewCertificateCalloutComponent],
+  imports: [TitleCasePipe, InterviewCertificateCalloutComponent, IntroExposedTextDirective],
   templateUrl: './build-your-interview.component.html',
   styleUrls: ['./build-your-interview.component.scss'],
   encapsulation: ViewEncapsulation.None,
@@ -274,6 +276,9 @@ export class BuildYourInterviewComponent implements OnInit {
   private destroyed = false;
 
   constructor() {
+    // Open at the TOP, not at the previous page's scroll offset (forward navigation only).
+    scrollToTopOnEntry();
+
     // Defensive safety net: if this component is destroyed while
     // startInterview()'s async flow is still pending (e.g. the user
     // navigated away some other way during a slow cold-backend create),
@@ -389,6 +394,41 @@ export class BuildYourInterviewComponent implements OnInit {
   // 'custom' is the default so the existing Custom workflow is what users land
   // on and nothing about it changes. Selecting a preset only PREVIEWS it — the
   // existing Start button remains the single way to begin.
+  // ── What Narrator reads ─────────────────────────────────────────────
+  // Static stops expose ONE text node built from the same data as the visible text
+  // (IntroExposedTextDirective). Interactive controls keep their native element and get
+  // their full name from aria-label instead, with the visible duplicate hidden.
+  readonly labels = {
+    custom: $localize`Custom`,
+    difficulty: $localize`Difficulty`,
+    topics: $localize`Topics`,
+    questions: $localize`Questions`,
+    duration: $localize`Duration`
+  };
+
+  /** "Questions, 10". */
+  statSpoken(label: string, value: string | number): string {
+    return $localize`${label}, ${value}`;
+  }
+
+  /** "30 min". */
+  minutesSpoken(minutes: number): string {
+    return $localize`${minutes} min`;
+  }
+
+  /** Selected difficulty, or "not selected" for the visible dash. */
+  difficultySpoken(): string {
+    const d = this.difficulty();
+    return d ? d.charAt(0).toUpperCase() + d.slice(1) : $localize`not selected`;
+  }
+
+  /** "TypeScript, 12 questions": the checkbox's whole accessible name. */
+  topicSpoken(topic: { name: string; count: number }): string {
+    return topic.count === 1
+      ? $localize`${topic.name}, 1 question`
+      : $localize`${topic.name}, ${topic.count} questions`;
+  }
+
   readonly presets = INTERVIEW_PRESETS;
   readonly presetDisclaimer = PRESET_DISCLAIMER;
   readonly selectedPresetId = signal<InterviewPresetId | 'custom'>('custom');

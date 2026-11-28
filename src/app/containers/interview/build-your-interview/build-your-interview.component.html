@@ -16,32 +16,36 @@
   <form (submit)="$event.preventDefault(); startInterview()">
     <!-- 0. Quick Setup — role presets. Custom is the default, so the existing
          difficulty-first workflow is what users land on and is unchanged. -->
+    <!-- Quick Setup: the ORIGINAL fieldset box, with its title in the border notch. The legend holds a plain native
+         <h2> (heading level 2 and the legend's own name "Quick Setup" for the fieldset, which is the one named group;
+         the button row inside is deliberately not a second named group, so it is not announced twice). -->
     <fieldset class="builder-section quick-setup">
-      <legend i18n>Quick Setup</legend>
-      <p class="builder-hint" i18n>
-        Choose a role-based preset or build your own interview.
-      </p>
+      <legend><h2 class="quick-setup__heading" i18n>Quick Setup</h2></legend>
+      <p class="builder-hint" i18n>Choose a role-based preset or build your own interview.</p>
 
-      <div class="option-row" role="radiogroup" aria-label="Interview setup" i18n-aria-label>
-        <label class="chip">
-          <input
-            type="radio"
-            name="quickSetup"
-            [checked]="isCustom()"
-            (change)="selectPreset('custom')"
-          />
-          <span i18n>Custom</span>
-        </label>
+      <!-- Toggle buttons (aria-pressed), not radios: a native radio set makes Narrator add "1 of 4". Exactly one is pressed
+           at a time (selectedPresetId/isCustom). The fieldset above is the named group. -->
+      <div class="option-row">
+        <button
+          type="button"
+          class="chip chip--toggle"
+          [class.is-selected]="isCustom()"
+          [attr.aria-pressed]="isCustom()"
+          (click)="selectPreset('custom')"
+          i18n
+        >
+          Custom
+        </button>
         @for (preset of presets; track preset.id) {
-          <label class="chip">
-            <input
-              type="radio"
-              name="quickSetup"
-              [checked]="selectedPresetId() === preset.id"
-              (change)="selectPreset(preset.id)"
-            />
-            <span>{{ preset.shortLabel }}</span>
-          </label>
+          <button
+            type="button"
+            class="chip chip--toggle"
+            [class.is-selected]="selectedPresetId() === preset.id"
+            [attr.aria-pressed]="selectedPresetId() === preset.id"
+            (click)="selectPreset(preset.id)"
+          >
+            {{ preset.shortLabel }}
+          </button>
         }
       </div>
 
@@ -50,14 +54,20 @@
           <h3 id="preset-preview-heading" class="preset-preview__name">{{ preset.name }}</h3>
           <p class="preset-preview__description">{{ preset.description }}</p>
 
-          <dl class="preview-grid">
-            <div class="preview-item">
-              <dt i18n>Questions</dt>
-              <dd>{{ preset.questionCount }}</dd>
+          <dl class="preview-grid" role="none">
+            <div class="preview-item ib-group" role="group">
+              <span class="preview-item__visible" data-intro-visible aria-hidden="true">
+                <dt data-intro-font-ref i18n>Questions</dt>
+                <dd>{{ preset.questionCount }}</dd>
+              </span>
+              <span [appIntroExposedText]="statSpoken(labels.questions, preset.questionCount)" exposedTextMode="cover" exposedSingleRow></span>
             </div>
-            <div class="preview-item">
-              <dt i18n>Duration</dt>
-              <dd>{{ preset.durationMinutes }} <span i18n>min</span></dd>
+            <div class="preview-item ib-group" role="group">
+              <span class="preview-item__visible" data-intro-visible aria-hidden="true">
+                <dt data-intro-font-ref i18n>Duration</dt>
+                <dd>{{ preset.durationMinutes }} <span i18n>min</span></dd>
+              </span>
+              <span [appIntroExposedText]="statSpoken(labels.duration, minutesSpoken(preset.durationMinutes))" exposedTextMode="cover" exposedSingleRow></span>
             </div>
           </dl>
 
@@ -98,20 +108,19 @@
     <!-- 1. Difficulty -->
     <fieldset class="builder-section">
       <legend i18n>Difficulty</legend>
-      <div class="option-row" role="radiogroup" aria-label="Difficulty" i18n-aria-label>
+      <div class="option-row" role="group" aria-label="Difficulty" i18n-aria-label>
         @for (option of difficultyOptions; track option.value) {
-          <label class="chip">
-            <!-- Manual field wiring rather than the Signal Forms Field
-                 directive: these are custom chips, and hand-binding keeps the
-                 markup, classes, keyboard behaviour and a11y byte-identical. -->
-            <input
-              type="radio"
-              name="difficulty"
-              [checked]="difficulty() === option.value"
-              (change)="setDifficulty(option.value)"
-            />
-            <span>{{ option.label }}</span>
-          </label>
+          <!-- Manual wiring rather than the Signal Forms Field directive (custom chips); same toggle-button
+               pattern as Quick Setup. -->
+          <button
+            type="button"
+            class="chip chip--toggle"
+            [class.is-selected]="difficulty() === option.value"
+            [attr.aria-pressed]="difficulty() === option.value"
+            (click)="setDifficulty(option.value)"
+          >
+            {{ option.label }}
+          </button>
         }
       </div>
     </fieldset>
@@ -172,8 +181,9 @@
                     type="checkbox"
                     [checked]="isTopicSelected(topic.id)"
                     (change)="toggleTopic(topic.id, $any($event.target).checked)"
+                    [attr.aria-label]="topicSpoken(topic)"
                   />
-                  <span class="topic-name">{{ topic.name }}</span>
+                  <span class="topic-name" aria-hidden="true">{{ topic.name }}</span>
                   <span class="topic-count" aria-hidden="true">{{ topic.count }}</span>
                 </label>
               }
@@ -206,22 +216,36 @@
     <!-- 4. Preview -->
     <section class="interview-preview" aria-labelledby="preview-heading">
       <h2 id="preview-heading" i18n>Interview preview</h2>
-      <dl class="preview-grid">
-        <div class="preview-item">
-          <dt i18n>Difficulty</dt>
-          <dd>{{ difficulty() ? (difficulty() | titlecase) : '—' }}</dd>
+      <!-- NARRATOR: each statistic is ONE group (label + value) exposing ONE text node, so it is one
+           reading stop with its own rectangle; the four are separate stops. -->
+      <dl class="preview-grid" role="none">
+        <div class="preview-item ib-group" role="group">
+          <span class="preview-item__visible" data-intro-visible aria-hidden="true">
+            <dt data-intro-font-ref i18n>Difficulty</dt>
+            <dd>{{ difficulty() ? (difficulty() | titlecase) : '—' }}</dd>
+          </span>
+          <span [appIntroExposedText]="statSpoken(labels.difficulty, difficultySpoken())" exposedTextMode="cover"></span>
         </div>
-        <div class="preview-item">
-          <dt i18n>Topics</dt>
-          <dd>{{ selectedTopicIds().length }}</dd>
+        <div class="preview-item ib-group" role="group">
+          <span class="preview-item__visible" data-intro-visible aria-hidden="true">
+            <dt data-intro-font-ref i18n>Topics</dt>
+            <dd>{{ selectedTopicIds().length }}</dd>
+          </span>
+          <span [appIntroExposedText]="statSpoken(labels.topics, selectedTopicIds().length)" exposedTextMode="cover" exposedSingleRow></span>
         </div>
-        <div class="preview-item">
-          <dt i18n>Questions</dt>
-          <dd>{{ questionCount() }}</dd>
+        <div class="preview-item ib-group" role="group">
+          <span class="preview-item__visible" data-intro-visible aria-hidden="true">
+            <dt data-intro-font-ref i18n>Questions</dt>
+            <dd>{{ questionCount() }}</dd>
+          </span>
+          <span [appIntroExposedText]="statSpoken(labels.questions, questionCount())" exposedTextMode="cover" exposedSingleRow></span>
         </div>
-        <div class="preview-item">
-          <dt i18n>Duration</dt>
-          <dd>{{ durationMinutes() }} <span i18n>min</span></dd>
+        <div class="preview-item ib-group" role="group">
+          <span class="preview-item__visible" data-intro-visible aria-hidden="true">
+            <dt data-intro-font-ref i18n>Duration</dt>
+            <dd>{{ durationMinutes() }} <span i18n>min</span></dd>
+          </span>
+          <span [appIntroExposedText]="statSpoken(labels.duration, minutesSpoken(durationMinutes()))" exposedTextMode="cover" exposedSingleRow></span>
         </div>
       </dl>
 

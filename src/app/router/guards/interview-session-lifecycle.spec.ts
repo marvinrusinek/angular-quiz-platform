@@ -126,7 +126,8 @@ const real = (path: string) => {
   return route;
 };
 const lifecycleRoutes: Routes = [
-  { ...real('interview'), component: BuilderStub },
+  // (the real builder route is lazy-loaded: swap its loadComponent for the stub, as the results route is stubbed too)
+  { ...real('interview'), loadComponent: undefined, component: BuilderStub },
   real('interview/session/:sessionId'),
   { ...real('interview/results/:sessionId'), component: ResultsStub }
 ];

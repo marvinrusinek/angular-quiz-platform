@@ -21,6 +21,7 @@ import { InterviewAnalyticsService } from '@shared/services/features/interview/i
 import { IntroExposedTextDirective } from '../../introduction/intro-exposed-text.directive';
 import { ThemeToggleComponent } from '../../../components/theme-toggle/theme-toggle.component';
 import { TopicPerformanceListComponent } from '../../../components/interview/topic-performance/topic-performance-list.component';
+import { scrollToTopOnEntry } from '@shared/utils/scroll-to-top-on-entry';
 import { ScrollDownIndicatorComponent } from '../../../components/scroll-down-indicator/scroll-down-indicator.component';
 import { InterviewReviewComponent } from '../../../components/interview/interview-review/interview-review.component';
 import { InterviewSessionReferenceStorage } from '@shared/services/interview/interview-session-reference.storage';
@@ -71,6 +72,10 @@ export class InterviewHistoryDetailComponent {
   private readonly api = inject(InterviewApiService);
 
   constructor() {
+    // Open at the TOP, not at the previous page's scroll offset (forward navigation only). Registered BEFORE the
+    // #review deep link below, so that shortcut still scrolls to the answers afterwards.
+    scrollToTopOnEntry();
+
     // The review lives on the server; ask for it as soon as the attempt is
     // known, so the page fills in without the user doing anything.
     effect(() => void this.loadPastReview());

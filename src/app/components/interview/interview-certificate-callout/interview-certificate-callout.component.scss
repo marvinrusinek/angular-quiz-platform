@@ -69,8 +69,21 @@
   font-size: 13.5px;
   font-weight: 700;
   text-decoration: none;
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
 }
 .icc__cta:focus-visible {
   outline: 2px solid var(--text-link, #3b98fd);
   outline-offset: 2px;
+}
+
+/* Narrator group for "Certificate Earned": the exposed text is laid out inside it, over the visible phrase. */
+.icc__earned-group {
+  position: relative;
+}
+.icc__earned-group > .intro-exposed-text {
+  text-align: justify !important;
+  text-align-last: justify !important;
+  text-justify: inter-character;
 }

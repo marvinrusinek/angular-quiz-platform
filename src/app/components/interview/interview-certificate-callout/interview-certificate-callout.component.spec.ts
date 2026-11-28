@@ -95,9 +95,9 @@ describe('InterviewCertificateCalloutComponent (Interview Builder)', () => {
     unlockedSig.set(true);
     const el = render().nativeElement as HTMLElement;
     expect(el.querySelector('.icc__earned')?.textContent).toContain('Certificate Earned');
-    const cta = el.querySelector('.icc__cta') as HTMLAnchorElement;
+    const cta = el.querySelector('.icc__cta') as HTMLButtonElement;
     expect(cta?.textContent).toContain('View Certificate');
-    expect(cta?.getAttribute('href')).toContain('/interview/certificate');
+    expect(cta?.tagName).toBe('BUTTON');
     // Not the locked progress at the same time.
     expect(el.querySelector('.icc__action')).toBeNull();
   });
@@ -120,5 +120,31 @@ describe('InterviewCertificateCalloutComponent (Interview Builder)', () => {
       expect(m.getAttribute('aria-hidden')).toBe('true');
     }
     expect(el.querySelector('.icc__sr')?.textContent).toContain('Certificate progress:');
+  });
+
+  it('does not announce an automatic "unlocked" summary when already earned, and names the link by its visible text', () => {
+    unlockedSig.set(true);
+    const el = render().nativeElement as HTMLElement;
+    expect(el.querySelector('.icc__sr')).toBeNull();
+    expect(el.textContent).not.toContain('unlocked');
+    const cta = el.querySelector('.icc__cta') as HTMLButtonElement;
+    expect(cta.hasAttribute('aria-label')).toBe(false);
+    expect(cta.textContent?.trim()).toBe('View Certificate');
+    expect(cta.tagName).toBe('BUTTON');
+    expect(cta.type).toBe('button');
+  });
+
+  it('reads "Certificate Earned" as one group with one exposed text node', () => {
+    unlockedSig.set(true);
+    const el = render().nativeElement as HTMLElement;
+    const group = el.querySelector('.icc__earned-group') as HTMLElement;
+    expect(group.getAttribute('role')).toBe('group');
+    expect([...group.querySelectorAll('.intro-exposed-text')].map((n) => n.textContent)).toEqual([
+      'Certificate Earned'
+    ]);
+    expect(group.querySelector('[data-intro-visible]')?.getAttribute('aria-hidden')).toBe('true');
+    // The visible phrase and icon are still there for sighted users.
+    expect(group.querySelector('.icc__badge')).not.toBeNull();
+    expect(group.querySelector('.icc__earned')?.textContent).toContain('Certificate Earned');
   });
 });

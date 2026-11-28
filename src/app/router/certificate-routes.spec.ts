@@ -44,8 +44,8 @@ describe('Certificate routes', () => {
     expect(i[1]).toBeLessThan(i[2]);
   });
 
-  it('leaves Your Progress lazy and Interview History eager', () => {
+  it('leaves Your Progress lazy and the Interview History list eager', () => {
     expect(typeof routes.find((r) => r.path === 'progress')!.loadComponent).toBe('function');
-    expect(routes.find((r) => r.path === 'interview/history/:id')!.component).toBeDefined();
+    expect(routes.find((r) => r.path === 'interview/history')!.component).toBeDefined();
   });
 });

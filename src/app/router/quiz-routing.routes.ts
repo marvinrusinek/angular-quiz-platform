@@ -6,13 +6,11 @@ import { IntroductionComponent } from '../containers/introduction/introduction.c
 import { QuizComponent } from '../containers/quiz/quiz.component';
 import { QuizSelectionComponent } from '../containers/quiz-selection/quiz-selection.component';
 import { ResultsComponent } from '../containers/results/results.component';
-import { BuildYourInterviewComponent } from '../containers/interview/build-your-interview/build-your-interview.component';
 import { InterviewSessionComponent } from '../containers/interview/interview-session/interview-session.component';
 import { BackendInterviewSessionGuard } from './guards/backend-interview-session-guard';
 import { InterviewResultsComponent } from '../containers/interview/interview-results/interview-results.component';
 import { InterviewReportComponent } from '../containers/interview/interview-report/interview-report.component';
 import { InterviewHistoryComponent } from '../containers/interview/interview-history/interview-history.component';
-import { InterviewHistoryDetailComponent } from '../containers/interview/interview-history-detail/interview-history-detail.component';
 
 import { QuizGuard } from './guards/quiz-guard';
 import { QuizResultGuard } from './guards/quiz-result-guard';
@@ -51,10 +49,15 @@ export const routes: Routes = [
     runGuardsAndResolvers: 'always'
   },
 
-  // Interview Mode — Build Your Interview configuration page.
+  // Interview Mode — Build Your Interview configuration page. Lazy-loaded (its own
+  // chunk, fetched on first navigation and precached by the service worker), so it is
+  // not part of the initial bundle. Unguarded, as before.
   {
     path: 'interview',
-    component: BuildYourInterviewComponent
+    loadComponent: () =>
+      import('../containers/interview/build-your-interview/build-your-interview.component').then(
+        (m) => m.BuildYourInterviewComponent
+      )
   },
   // Backend-backed Interview session. The builder creates the assessment on the
   // server and navigates here with the (non-secret) session id; the bearer
@@ -119,7 +122,10 @@ export const routes: Routes = [
   },
   {
     path: 'interview/history/:id',
-    component: InterviewHistoryDetailComponent
+    loadComponent: () =>
+      import('../containers/interview/interview-history-detail/interview-history-detail.component').then(
+        (m) => m.InterviewHistoryDetailComponent
+      )
   },
   // Angular Interview Master Certificate — the certificate view. Read-only and
   // deep-linkable; shows a friendly locked state until it has been unlocked.

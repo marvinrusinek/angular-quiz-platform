@@ -3,33 +3,36 @@
   aria-labelledby="icc-title"
 >
   <!-- One screen-reader sentence (static — not a live region). -->
-  <p class="icc__sr">{{ srSummary() }}</p>
+  <!-- Not when unlocked: the visible "Certificate Earned" + View Certificate already say it,
+       and an automatic "...unlocked" on every visit is noise. -->
+  @if (!unlocked()) {
+    <p class="icc__sr">{{ srSummary() }}</p>
+  }
 
   @if (unlocked()) {
-    <p class="icc__earned">
-      <span
-        class="icc__badge"
-        aria-hidden="true"
-      >
-        🎓
-      </span>
-      <span i18n>Certificate Earned</span>
-      <span
-        class="icc__check"
-        aria-hidden="true"
-      >
-        ✓
-      </span>
-    </p>
-    <a
+    <!-- NARRATOR: icon, phrase and check are ONE group exposing ONE text node, so "Certificate Earned" is
+         one stop with one rectangle (see IntroExposedTextDirective). -->
+    <div class="icc__earned-group" role="group">
+      <div data-intro-visible aria-hidden="true">
+        <p class="icc__earned" data-intro-font-ref>
+          <span class="icc__badge">🎓</span>
+          <span i18n>Certificate Earned</span>
+          <span class="icc__check">✓</span>
+        </p>
+      </div>
+      <span [appIntroExposedText]="earnedSpoken" exposedTextMode="cover" exposedSingleRow></span>
+    </div>
+    <!-- A native button that navigates, not a link: a link immediately before a heading made Narrator split the
+         heading's words on the Results page (docs/accessibility/topic-quiz-results-heading-level-repeat.md), and
+         the Quick Setup heading follows this callout. Same name, same destination. -->
+    <button
+      type="button"
       class="icc__cta"
-      routerLink="/interview/certificate"
-      aria-label="View your Angular Interview Master certificate"
-      i18n-aria-label
+      (click)="viewCertificate()"
       i18n
     >
       View Certificate
-    </a>
+    </button>
   } @else {
     <h3
       id="icc-title"

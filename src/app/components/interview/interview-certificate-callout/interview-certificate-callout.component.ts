@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
+
+import { IntroExposedTextDirective } from '../../../containers/introduction/intro-exposed-text.directive';
 
 import { InterviewCertificateService } from '@shared/services/features/interview/interview-certificate.service';
 import { CertificateClaimService } from '@shared/services/features/interview/certificate-claim.service';
@@ -19,7 +21,7 @@ import {
 @Component({
   selector: 'app-interview-certificate-callout',
   standalone: true,
-  imports: [RouterLink],
+  imports: [IntroExposedTextDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './interview-certificate-callout.component.html',
   styleUrl: './interview-certificate-callout.component.scss'
@@ -27,17 +29,25 @@ import {
 export class InterviewCertificateCalloutComponent implements OnInit {
   private readonly cert = inject(InterviewCertificateService);
   private readonly claimService = inject(CertificateClaimService);
+  private readonly router = inject(Router);
 
   readonly unlocked = computed(
     () => this.claimService.status() === 'verified' || this.cert.unlocked()
   );
   readonly progress = this.cert.progress;
 
+  /** What Narrator reads for the earned state: the visible phrase, as one text node. */
+  readonly earnedSpoken = $localize`Certificate Earned`;
+
   readonly nextAction = computed(() => certificateNextAction(this.progress()));
   readonly srSummary = computed(() => certificateAccessibleSummary(this.progress()));
 
   // Capped for display — never "18 / 5". See certificateInterviewsShown().
   readonly interviewsShown = computed(() => certificateInterviewsShown(this.progress()));
+
+  viewCertificate(): void {
+    void this.router.navigateByUrl('/interview/certificate');
+  }
 
   ngOnInit(): void {
     // First Builder visit with the curriculum complete starts the qualification

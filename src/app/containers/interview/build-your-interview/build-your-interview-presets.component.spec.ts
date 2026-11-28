@@ -181,11 +181,12 @@ describe('BuildYourInterviewComponent — Quick Setup presets', () => {
     createSession.mockReturnValue(of(CREATED));
   });
 
-  it('offers Custom plus the three role presets as a radiogroup', () => {
+  it('offers Custom plus the three role presets as pressed-state buttons in a group named Quick Setup', () => {
     const el = render().nativeElement as HTMLElement;
-    const group = el.querySelector('[role="radiogroup"][aria-label="Interview setup"]');
+    const group = el.querySelector('fieldset.quick-setup');
     expect(group).not.toBeNull();
-    const labels = [...(group?.querySelectorAll('label.chip') ?? [])].map((l) =>
+    expect(group?.querySelector(':scope > legend')?.textContent?.trim()).toBe('Quick Setup');
+    const labels = [...(group?.querySelectorAll('button.chip') ?? [])].map((l) =>
       text(l as HTMLElement).trim()
     );
     expect(labels).toEqual(['Custom', 'Junior', 'Mid-Level', 'Senior']);
@@ -202,14 +203,13 @@ describe('BuildYourInterviewComponent — Quick Setup presets', () => {
   it('communicates the selected state programmatically, not by colour alone', () => {
     const fixture = render();
     const el = fixture.nativeElement as HTMLElement;
-    const radios = [...el.querySelectorAll<HTMLInputElement>('input[name="quickSetup"]')];
-    expect(radios[0].checked).toBe(true); // Custom
+    const pressed = () =>
+      [...el.querySelectorAll('.quick-setup button.chip')].map((b) => b.getAttribute('aria-pressed'));
+    expect(pressed()).toEqual(['true', 'false', 'false', 'false']); // Custom
 
     fixture.componentInstance.selectPreset('senior');
     fixture.detectChanges();
-    const after = [...el.querySelectorAll<HTMLInputElement>('input[name="quickSetup"]')];
-    expect(after[0].checked).toBe(false);
-    expect(after[3].checked).toBe(true); // Senior
+    expect(pressed()).toEqual(['false', 'false', 'false', 'true']); // Senior
   });
 
   it.each([
@@ -441,5 +441,190 @@ describe('BuildYourInterviewComponent — Quick Setup presets', () => {
     const preview = fixture.nativeElement.querySelector('.preset-preview') as HTMLElement;
     expect(text(preview)).toContain('Checking topic availability');
     expect(text(preview)).not.toContain('Only 0');
+  });
+});
+
+/**
+ * Narrator: duplicate reading stops and grouped statistics. Interactive controls keep their
+ * native element and get their full name from aria-label; the visible duplicate text is
+ * hidden from assistive technology.
+ */
+describe('BuildYourInterviewComponent — Narrator reading stops', () => {
+  beforeEach(() => {
+    catalogQuizzes = SYNTHETIC_CATALOG;
+    setQuizDataCache(SYNTHETIC_CATALOG, []);
+    sessionStorage.clear();
+    createSession.mockReset();
+    createSession.mockReturnValue(of(CREATED));
+  });
+
+  const exposed = (root: Element): string[] =>
+    [...root.querySelectorAll('.intro-exposed-text')].map((n) => n.textContent ?? '');
+
+  it('preset buttons are native buttons named by their text, with one pressed, no radio set', () => {
+    const el = render().nativeElement as HTMLElement;
+    const buttons = [...el.querySelectorAll<HTMLButtonElement>('.quick-setup button.chip')];
+    expect(buttons.map((b) => b.textContent?.trim())).toEqual(['Custom', 'Junior', 'Mid-Level', 'Senior']);
+    for (const b of buttons) {
+      expect(b.tagName).toBe('BUTTON');
+      expect(b.type).toBe('button');
+      expect(b.hasAttribute('aria-label')).toBe(false); // the visible text is the name: no duplicate stop
+      expect(b.hasAttribute('aria-hidden')).toBe(false);
+      expect(b.querySelector('[aria-hidden]')).toBeNull();
+    }
+    expect(el.querySelector('.quick-setup input[type="radio"], .quick-setup [role="radiogroup"]')).toBeNull();
+    expect(buttons.filter((b) => b.getAttribute('aria-pressed') === 'true').length).toBe(1);
+  });
+
+  it('preset buttons are mutually exclusive on click, and Space/Enter activate them (native button)', () => {
+    const fixture = render();
+    const el = fixture.nativeElement as HTMLElement;
+    const buttons = () => [...el.querySelectorAll<HTMLButtonElement>('.quick-setup button.chip')];
+    buttons()[2].click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.selectedPresetId()).toBe('mid-level');
+    expect(buttons().map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'true', 'false']);
+    buttons()[0].click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.isCustom()).toBe(true);
+    expect(buttons().map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false', 'false']);
+    for (const b of buttons()) expect(b.tabIndex).not.toBe(-1);
+  });
+
+  it('difficulty options are pressed-state buttons in a group named Difficulty, one pressed', () => {
+    const fixture = render();
+    fixture.componentInstance.setDifficulty('intermediate');
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const group = el.querySelector('[role="group"][aria-label="Difficulty"]') as HTMLElement;
+    const buttons = [...group.querySelectorAll<HTMLButtonElement>('button.chip')];
+    expect(buttons.map((b) => b.textContent?.trim())).toEqual(['Beginner', 'Intermediate', 'Advanced', 'Mixed']);
+    expect(buttons.map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false', 'false']);
+    for (const b of buttons) {
+      expect(b.hasAttribute('aria-label')).toBe(false);
+      expect(b.querySelector('[aria-hidden]')).toBeNull();
+    }
+    expect(el.querySelector('input[name="difficulty"]')).toBeNull();
+    buttons[3].click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.difficulty()).toBe('mixed');
+    expect(buttons.map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'false', 'true']);
+  });
+
+  it('names each topic checkbox "<topic>, <n> questions" with no separate count stop', () => {
+    const fixture = render();
+    fixture.componentInstance.setDifficulty('beginner');
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const boxes = [...el.querySelectorAll<HTMLInputElement>('.topic-check input[type="checkbox"]')];
+    expect(boxes.length).toBeGreaterThan(0);
+    for (const box of boxes) {
+      const label = box.closest('label') as HTMLElement;
+      const name = label.querySelector('.topic-name')?.textContent?.trim();
+      const count = label.querySelector('.topic-count')?.textContent?.trim();
+      const expected = count === '1' ? `${name}, 1 question` : `${name}, ${count} questions`;
+      expect(box.getAttribute('aria-label')).toBe(expected);
+      expect(label.querySelector('.topic-name')?.getAttribute('aria-hidden')).toBe('true');
+      expect(label.querySelector('.topic-count')?.getAttribute('aria-hidden')).toBe('true');
+      expect(box.disabled).toBe(false);
+    }
+  });
+
+  it('keeps topic checkbox state and toggling', () => {
+    const fixture = render();
+    fixture.componentInstance.setDifficulty('beginner');
+    fixture.detectChanges();
+    const box = (fixture.nativeElement as HTMLElement).querySelector(
+      '.topic-check input'
+    ) as HTMLInputElement;
+    box.checked = true;
+    box.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(fixture.componentInstance.selectedTopicIds().length).toBe(1);
+    expect(box.checked).toBe(true);
+  });
+
+  it('Quick Setup is the original fieldset: a native legend holding a plain h2, and a plain-text hint', () => {
+    const el = render().nativeElement as HTMLElement;
+    const fieldset = el.querySelector('fieldset.builder-section.quick-setup') as HTMLElement;
+    const legend = fieldset.querySelector(':scope > legend') as HTMLElement;
+    const title = legend.querySelector('h2') as HTMLElement;
+    expect(title.textContent?.trim()).toBe('Quick Setup');
+    expect(title.children.length).toBe(0);
+    expect(legend.querySelector('.intro-exposed-text')).toBeNull();
+    const hint = fieldset.querySelector(':scope > p.builder-hint') as HTMLElement;
+    expect(hint.textContent?.trim()).toBe('Choose a role-based preset or build your own interview.');
+    // The fieldset is the one named group; the button row is not a second one.
+    expect(fieldset.querySelector('.option-row')?.hasAttribute('role')).toBe(false);
+  });
+
+  it('toggle buttons hold their label as direct text (like the History filters), no child element', () => {
+    const el = render().nativeElement as HTMLElement;
+    for (const b of el.querySelectorAll('.chip--toggle')) expect(b.children.length).toBe(0);
+  });
+
+  it('groups each Interview preview statistic (label + value) as its own stop', () => {
+    const fixture = render();
+    fixture.componentInstance.setDifficulty('beginner');
+    fixture.detectChanges();
+    const preview = (fixture.nativeElement as HTMLElement).querySelector(
+      '.interview-preview'
+    ) as HTMLElement;
+    const groups = [...preview.querySelectorAll<HTMLElement>('.preview-item[role="group"]')];
+    expect(groups.length).toBe(4);
+    expect(groups.map((g) => exposed(g))).toEqual([
+      ['Difficulty, Beginner'],
+      ['Topics, 0'],
+      [expect.stringMatching(/^Questions, \d+$/)],
+      [expect.stringMatching(/^Duration, \d+ min$/)]
+    ]);
+    // Not one stop for the whole preview.
+    expect(exposed(preview).length).toBe(4);
+    for (const g of groups) {
+      expect(g.querySelector('[data-intro-visible]')?.getAttribute('aria-hidden')).toBe('true');
+    }
+  });
+
+  it('updates the preview statistics when the configuration changes', () => {
+    const fixture = render();
+    fixture.componentInstance.setDifficulty('beginner');
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const read = () => exposed(el.querySelector('.interview-preview') as HTMLElement);
+    expect(read()[0]).toBe('Difficulty, Beginner');
+    fixture.componentInstance.setDifficulty('advanced');
+    fixture.detectChanges();
+    expect(read()[0]).toBe('Difficulty, Advanced');
+    fixture.componentInstance.selectAllTopics();
+    fixture.detectChanges();
+    expect(read()[1]).toMatch(/^Topics, [1-9]\d*$/);
+  });
+
+  it('shows "not selected" for the dash when no difficulty is chosen', () => {
+    const el = render().nativeElement as HTMLElement;
+    const first = el.querySelector('.interview-preview .preview-item') as HTMLElement;
+    expect(exposed(first)).toEqual(['Difficulty, not selected']);
+  });
+
+  it('groups the preset preview statistics too', () => {
+    const fixture = render();
+    fixture.componentInstance.selectPreset('junior');
+    fixture.detectChanges();
+    const grid = (fixture.nativeElement as HTMLElement).querySelector(
+      '.preset-preview .preview-grid'
+    ) as HTMLElement;
+    expect(exposed(grid)).toEqual([
+      expect.stringMatching(/^Questions, \d+$/),
+      expect.stringMatching(/^Duration, \d+ min$/)
+    ]);
+  });
+
+  it('gives the Difficulty statistic the same two-row cover markup as the Your Progress stats', () => {
+    const el = render().nativeElement as HTMLElement;
+    const diff = el.querySelector('.interview-preview .preview-item') as HTMLElement;
+    const visible = diff.querySelector('[data-intro-visible]') as HTMLElement;
+    expect(visible.querySelector('dt')).not.toBeNull();
+    expect(visible.querySelector('dd')).not.toBeNull();
+    expect(visible.hasAttribute('data-intro-width-ref')).toBe(false);
   });
 });

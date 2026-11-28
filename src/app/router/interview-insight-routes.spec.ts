@@ -24,7 +24,7 @@ describe('Interview insight routes', () => {
     expect(route.canActivate).toContain(interviewHistoryFragmentGuard);
   });
 
-  it('keeps the per-attempt history route unchanged', () => {
-    expect(find('interview/history/:id')?.component).toBeDefined();
+  it('keeps the per-attempt history route in place (now lazy-loaded; see interview-lazy-routes.spec.ts)', () => {
+    expect(typeof find('interview/history/:id')?.loadComponent).toBe('function');
   });
 });

@@ -1,0 +1,1 @@
+import"./chunk-D8uEf3Kz.js";import{B as R}from"./main-PQMSJCJ2.js";export{R as ScrollDownIndicatorComponent};

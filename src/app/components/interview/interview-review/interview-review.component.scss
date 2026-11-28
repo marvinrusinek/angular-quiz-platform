@@ -400,3 +400,89 @@
 @media (prefers-reduced-motion: reduce) {
   .rv-filter { transition: none; }
 }
+
+// ── Narrator-grouped variant (Interview Report; see `grouped`) ─────────────────────────────
+// Each stop is a group whose exposed text is laid out over the visible content. The topic line stays first on screen
+// (CSS order) while the DOM, and so the reading order, puts the question text first.
+.rv-g {
+  position: relative;
+}
+
+// The question block (number + question + topic/type) is one stop: a native h3 holding the visible block (hidden from
+// AT) and one exposed text node. The h3 itself looks like nothing; the visible block keeps the original look.
+// In the flex header the grouped block takes the free width, so the status pill (and the flag) sit at the upper right,
+// outside the group's rectangle; min-width 0 lets the question text wrap instead of pushing the pill off or over it.
+.rv-g--head {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.rv-head {
+  margin: 0;
+  font: inherit;
+}
+
+.rv-head__visible {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+
+  .rv-item__headings {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+// Explanation heading + body: one stop. The h4 only wraps them; the visible heading and body keep their own look.
+.rv-explanation__h4 {
+  margin: 0;
+  font: inherit;
+}
+
+.rv-explanation__visible > .rv-explanation__heading,
+.rv-explanation__body--grouped {
+  display: block;
+}
+
+.rv-explanation__h4 > .intro-exposed-text {
+  text-align: justify !important;
+  text-align-last: justify !important;
+  text-justify: inter-character;
+}
+
+.rv-question--grouped {
+  display: block;
+}
+
+.rv-topic-type--below {
+  display: block;
+  margin: 3px 0 0;
+}
+
+.rv-option--grouped {
+  position: relative;
+
+  .rv-option__visible {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .rv-option--grouped .rv-option__visible {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+}
+
+.rv-g > .intro-exposed-text,
+.rv-head > .intro-exposed-text,
+.rv-option--grouped > .intro-exposed-text {
+  text-align: justify !important;
+  text-align-last: justify !important;
+  text-justify: inter-character;
+}

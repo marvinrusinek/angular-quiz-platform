@@ -196,20 +196,116 @@ describe('InterviewReportComponent', () => {
       });
     });
 
-    it('renders Performance by Topic as an accessible table', () => {
-      const table = q('table.rp-topics')!;
-      expect(qa('table.rp-topics thead th').map((h) => h.getAttribute('scope'))).toEqual(
-        Array(6).fill('col')
+    it('reads each of the seven summary statistics as ONE group with one exposed phrase', () => {
+      const groups = qa('.rp-summary > [role="group"]');
+      expect(groups.length).toBe(7);
+      expect(groups.map((g) => [...g.querySelectorAll('.intro-exposed-text')].map((n) => n.textContent))).toEqual([
+        ['Score, 1 out of 3'],
+        ['Percentage, 33%'],
+        ['Correct, 1'],
+        ['Incorrect, 1'],
+        ['Unanswered, 1'],
+        ['Total duration, 30 minutes, 0 seconds'],
+        ['Time used, 12 minutes, 34 seconds']
+      ]);
+      for (const g of groups) expect(g.querySelector('[data-intro-visible]')?.getAttribute('aria-hidden')).toBe('true');
+      expect(q('.rp-summary')!.getAttribute('role')).toBe('none');
+    });
+
+    it('reads the subtitle as ONE phrase: no spoken separator and no <time> stop', () => {
+      const group = q('.rp__subtitle-group')!;
+      expect([...group.querySelectorAll('.intro-exposed-text')].map((n) => n.textContent)).toEqual([
+        'Mid-Level Angular Developer, September 26, 2026'
+      ]);
+      const visible = group.querySelector('[data-intro-visible]')!;
+      expect(visible.getAttribute('aria-hidden')).toBe('true');
+      expect(visible.querySelector('time')).not.toBeNull(); // sighted users keep it; AT never sees it
+      expect(group.textContent).toContain('·');
+    });
+
+    it('uses a div, not a second main landmark, and keeps the rp class', () => {
+      expect(q('main')).toBeNull();
+      expect(q('div.rp')).not.toBeNull();
+    });
+
+    it('reads every Performance by Topic statistic as its own stop: "Label: value", six per topic', () => {
+      expect(q('table')).toBeNull();
+      const rows = qa('.rp-topics__row');
+      expect(rows).toHaveLength(2);
+      // No row-level group, list or table role: Down Arrow goes cell by cell, then to the next topic.
+      expect(rows.map((r) => r.getAttribute('role'))).toEqual(['none', 'none']);
+      expect(rows[0].querySelector(':scope > .intro-exposed-text')).toBeNull();
+      const spoken = rows.map((r) =>
+        [...r.querySelectorAll(':scope > [role="group"]')].map((g) => [...g.querySelectorAll('.intro-exposed-text')].map((n) => n.textContent).join(''))
       );
-      expect(text(table.querySelector('caption'))).toContain('for each topic');
-      const rows = qa('table.rp-topics tbody tr').map((tr) => Array.from(tr.children).map(text));
-      expect(rows).toEqual([
+      expect(spoken).toEqual([
+        ['Topic: Angular Router', 'Correct: 1', 'Incorrect: 1', 'Unanswered: 0', 'Total: 2', 'Percentage: 50%'],
+        ['Topic: Angular Forms', 'Correct: 0', 'Incorrect: 0', 'Unanswered: 1', 'Total: 1', 'Percentage: 0%']
+      ]);
+      // Each stop hides its visible value from AT (the visible values keep the original column order).
+      for (const g of qa('.rp-topics__cell')) {
+        expect(g.querySelector('[data-intro-visible]')?.getAttribute('aria-hidden')).toBe('true');
+        expect(g.querySelectorAll('.intro-exposed-text')).toHaveLength(1);
+      }
+      expect(rows.map((r) => qa('.rp-topics__cell').length && Array.from(r.children).map((c) => text(c.querySelector('[data-intro-visible]'))))).toEqual([
         ['Angular Router', '1', '1', '0', '2', '50%'],
         ['Angular Forms', '0', '0', '1', '1', '0%']
       ]);
-      expect(qa('table.rp-topics tbody th').every((th) => th.getAttribute('scope') === 'row')).toBe(
-        true
-      );
+      // The header row is visual only.
+      expect(q('.rp-topics__head')?.getAttribute('aria-hidden')).toBe('true');
+      expect(Array.from(q('.rp-topics__head')!.children).map(text)).toEqual([
+        'Topic', 'Correct', 'Incorrect', 'Unanswered', 'Total', 'Percentage'
+      ]);
+    });
+
+    it('gives each summary statistic the whole card as its box', () => {
+      expect(qa('.rp-summary > [role="group"] > .intro-exposed-text')).toHaveLength(7);
+    });
+
+    it('Question Review: number, question, topic and type are ONE stop; then each option; then the explanation', () => {
+      const article = qa('article.rv-item')[0];
+      const head = article.querySelector('.rv-g--head') as HTMLElement;
+      expect(head.getAttribute('role')).toBe('group');
+      const h3 = head.querySelector('h3') as HTMLElement;
+      expect(h3).not.toBeNull(); // heading semantics kept
+      const spoken = [...head.querySelectorAll('.intro-exposed-text')].map((n) => n.textContent);
+      expect(spoken).toHaveLength(1);
+      const question = (head.querySelector('.rv-question')!.textContent ?? '').replace(new RegExp(String.fromCharCode(92) + 's+', 'g'), ' ').trim();
+      expect(spoken[0]!.startsWith('Question 1. ')).toBe(true);
+      expect(spoken[0]).toContain(question);
+      expect(spoken[0]).toMatch(/(Single|Multiple) answers?\.$/i);
+      // The visible block (number, question, topic/type) is hidden from AT and keeps its content for sighted users.
+      const visible = head.querySelector('[data-intro-visible]') as HTMLElement;
+      expect(visible.getAttribute('aria-hidden')).toBe('true');
+      expect(visible.querySelector('.rv-num')?.textContent?.trim()).toBe('1');
+      // The status pill is a sibling of the group (upper right in the flex header), outside its rectangle, and still has text.
+      const badge = article.querySelector('.rv-badge') as HTMLElement;
+      expect(head.contains(badge)).toBe(false);
+      expect(badge.parentElement).toBe(head.parentElement);
+      expect(badge.textContent).toMatch(/Correct|Incorrect|Unanswered/);
+      // No separate stops for the pieces, and no spoken-only "Question N:" prefix.
+      expect(article.querySelector('.rv-g--num, .rv-g--topic, .rv-sr')).toBeNull();
+      // Reading order: the head, then the options (each its own stop), then the explanation.
+      const optionCount = article.querySelectorAll('.rv-option').length;
+      expect(optionCount).toBeGreaterThan(1);
+      expect(article.querySelectorAll('.rv-option[role="group"]')).toHaveLength(optionCount);
+      expect(article.querySelector('.rv-options')!.getAttribute('role')).toBe('none');
+      // The explanation heading and body are ONE stop ("Explanation. <text>"); the h4 is kept.
+      const expl = article.querySelector('.rv-explanation .rv-g') as HTMLElement | null;
+      if (expl) {
+        expect(expl.getAttribute('role')).toBe('group');
+        expect(expl.querySelector('h4')).not.toBeNull();
+        expect(expl.querySelectorAll('.intro-exposed-text')).toHaveLength(1);
+        expect(expl.querySelector('.intro-exposed-text')!.textContent!.startsWith('Explanation. ')).toBe(true);
+        expect(expl.querySelector('[data-intro-visible]')!.getAttribute('aria-hidden')).toBe('true');
+        expect(article.querySelectorAll('.rv-explanation h4')).toHaveLength(1);
+      }
+      const order = ['.rv-g--head', '.rv-options', '.rv-explanation'].map((sel) => article.querySelector(sel));
+      for (let i = 1; i < order.length; i++) {
+        if (order[i] && order[i - 1]) {
+          expect(order[i - 1]!.compareDocumentPosition(order[i]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        }
+      }
     });
 
     it('renders EVERY reviewed question through the existing Review component', () => {

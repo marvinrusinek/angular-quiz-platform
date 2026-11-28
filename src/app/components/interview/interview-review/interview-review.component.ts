@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { TitleCasePipe } from '@angular/common';
 import { Toolbar, ToolbarWidget, ToolbarWidgetGroup } from '@angular/aria/toolbar';
+import { IntroExposedTextDirective } from '../../../containers/introduction/intro-exposed-text.directive';
 import { CodeSnippetComponent } from '../../code-snippet/code-snippet.component';
 
 import type {
@@ -76,7 +77,7 @@ interface ReviewItem {
 @Component({
   selector: 'app-interview-review',
   standalone: true,
-  imports: [TitleCasePipe, Toolbar, ToolbarWidget, ToolbarWidgetGroup, CodeSnippetComponent],
+  imports: [TitleCasePipe, Toolbar, ToolbarWidget, ToolbarWidgetGroup, CodeSnippetComponent, IntroExposedTextDirective],
   templateUrl: './interview-review.component.html',
   styleUrls: ['./interview-review.component.scss'],
   encapsulation: ViewEncapsulation.None,
@@ -101,6 +102,41 @@ export class InterviewReviewComponent {
   // when the host page already shows that context (e.g. the Interview History
   // detail page). Purely presentational; the review list is unchanged.
   readonly embedded = input<boolean>(false);
+
+  /**
+   * Narrator-grouped markup (Interview Report only; Assessment Complete and History Detail keep their verified markup):
+   * Question N, the question text, topic + type, each option and the explanation are separate reading stops, each ONE
+   * exposed text node, in that order.
+   */
+  readonly grouped = input<boolean>(false);
+
+  /** Authored HTML (question text, explanation) as plain text, for the one exposed text node. */
+  plain(html: string): string {
+    const doc = new DOMParser().parseFromString(html ?? '', 'text/html');
+    return (doc.body.textContent ?? '').replace(/\s+/g, ' ').trim();
+  }
+
+  /**
+   * "Question 1. What is the purpose of Angular Signals? Topic: Angular Signals. Single answer." The number, the question,
+   * the topic and the answer type as one text node (never "Question hashtag 1").
+   */
+  headSpoken(item: { number: number; questionText: string; topicName: string; typeLabel: string }): string {
+    const sentence = (text: string): string => (/[.?!:]$/.test(text) ? text : text + '.');
+    const parts = [$localize`Question ${item.number}.`, sentence(this.plain(item.questionText))];
+    if (item.topicName) parts.push($localize`Topic:` + ' ' + sentence(item.topicName));
+    if (item.typeLabel) parts.push(sentence(item.typeLabel));
+    return parts.filter((p) => p.trim() !== '.').join(' ');
+  }
+
+  /** "Explanation. <the whole explanation>": the heading and body as one text node. */
+  explanationSpoken(html: string): string {
+    return $localize`Explanation` + '. ' + this.plain(html);
+  }
+
+  /** "<option text>, Your answer". */
+  optionSpoken(opt: { text: string; label: string }): string {
+    return opt.label ? `${opt.text}, ${opt.label}` : opt.text;
+  }
 
   readonly filter = signal<ReviewFilterId>('all');
 

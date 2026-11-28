@@ -1,4 +1,4 @@
-<div class="interview-builder">
+<div class="interview-builder" [style.min-height.px]="pinnedMinHeight()">
   <header class="interview-builder__header">
     <h1 i18n>Build Your Interview</h1>
     <p class="interview-builder__subtitle" i18n>
@@ -51,8 +51,18 @@
 
       @if (selectedPreset(); as preset) {
         <section class="preset-preview" aria-labelledby="preset-preview-heading">
-          <h3 id="preset-preview-heading" class="preset-preview__name">{{ preset.name }}</h3>
-          <p class="preset-preview__description">{{ preset.description }}</p>
+          <!-- NARRATOR: the preset's title and description are ONE stop with one rectangle. The native <h3> stays (heading
+               level 3) and holds the visible title and description, hidden from AT, plus ONE exposed text node
+               "<title>. <description>" (see IntroExposedTextDirective), the same structure as the History Detail heading. -->
+          <div class="ib-group" role="group">
+            <h3 id="preset-preview-heading" class="preset-preview__heading">
+              <span data-intro-visible aria-hidden="true">
+                <span class="preset-preview__name" data-intro-font-ref>{{ preset.name }}</span>
+                <span class="preset-preview__description">{{ preset.description }}</span>
+              </span>
+              <span [appIntroExposedText]="presetHeadingSpoken(preset)" exposedTextMode="justify"></span>
+            </h3>
+          </div>
 
           <dl class="preview-grid" role="none">
             <div class="preview-item ib-group" role="group">
@@ -82,10 +92,17 @@
             </p>
           }
 
-          <p class="preset-preview__topics">
-            <span class="preset-preview__label" i18n>Topics:</span>
-            {{ presetTopicNames().join(', ') }}
-          </p>
+          <!-- NARRATOR: "Topics:" and the whole topic list are ONE stop with one rectangle (wrapped lines included):
+               the visible paragraph is hidden from AT and ONE exposed text node says it (see IntroExposedTextDirective). -->
+          <div class="ib-group" role="group">
+            <div data-intro-visible aria-hidden="true">
+              <p class="preset-preview__topics" data-intro-font-ref data-intro-width-ref>
+                <span class="preset-preview__label" i18n>Topics:</span>
+                {{ presetTopicNames().join(', ') }}
+              </p>
+            </div>
+            <span [appIntroExposedText]="presetTopicsSpoken()" exposedTextMode="cover"></span>
+          </div>
 
           @if (presetCapacityUnknown()) {
             <p class="builder-hint" role="status" aria-live="polite" i18n>

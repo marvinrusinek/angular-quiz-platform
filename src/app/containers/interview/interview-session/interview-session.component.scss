@@ -310,6 +310,13 @@
 // question text (quiz.component.scss `h3` — border 2px $vivid-blue #3b98fd,
 // light-gray fill, padding). Themed fills so it works in light and dark.
 .interview-question {
+  // Programmatic focus target only (tabindex -1, never a Tab stop): the blue border already frames it, so no
+  // second focus outline.
+  &:focus,
+  &:focus-visible {
+    outline: none;
+  }
+
   display: block;
   width: 100%;
   box-sizing: border-box;

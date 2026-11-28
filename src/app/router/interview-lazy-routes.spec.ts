@@ -41,8 +41,8 @@ describe('Interview Builder and History Detail routes', () => {
     expect(paths.indexOf('interview/history')).toBeLessThan(paths.indexOf('interview/history/:id'));
   });
 
-  it('leaves the neighbouring routes as they were (session, results and report stay guarded; Readiness and Trends stay lazy)', () => {
-    for (const p of ['interview/session/:sessionId', 'interview/results/:sessionId', 'interview/report/:sessionId']) {
+  it('leaves the neighbouring routes as they were (session and results stay guarded and eager; Readiness and Trends stay lazy)', () => {
+    for (const p of ['interview/session/:sessionId', 'interview/results/:sessionId']) {
       const r = routes.find((x) => x.path === p)!;
       expect(r.canActivate?.length ?? 0).toBeGreaterThan(0);
       expect(r.component).toBeDefined();

@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 
+import { IntroExposedTextDirective } from '../../../containers/introduction/intro-exposed-text.directive';
+
 export interface InterviewSubmitDialogData {
   answered: number;
   unanswered: number;
@@ -23,7 +25,7 @@ export interface InterviewSubmitDialogData {
 @Component({
   selector: 'codelab-interview-submit-dialog',
   standalone: true,
-  imports: [MatButtonModule, MatDialogModule],
+  imports: [MatButtonModule, MatDialogModule, IntroExposedTextDirective],
   template: `
     <h2
       mat-dialog-title
@@ -32,18 +34,30 @@ export interface InterviewSubmitDialogData {
       Submit Assessment?
     </h2>
     <mat-dialog-content>
-      <dl class="submit-summary">
-        <div>
-          <dt i18n>Answered</dt>
-          <dd>{{ data.answered }}</dd>
+      <!-- NARRATOR: each statistic is ONE group (label + value) exposing ONE text node (see IntroExposedTextDirective),
+           so it is one Down Arrow stop with one rectangle, like the rows on Your Progress. The visible label and value
+           are hidden from AT; the dl is role="none" so no list positions are announced. -->
+      <dl class="submit-summary" role="none">
+        <div role="group">
+          <span class="submit-row-visible" data-intro-visible aria-hidden="true">
+            <dt data-intro-font-ref i18n>Answered</dt>
+            <dd>{{ data.answered }}</dd>
+          </span>
+          <span [appIntroExposedText]="spoken(labels.answered, data.answered)" exposedTextMode="cover" exposedTextBox="group" exposedSingleRow></span>
         </div>
-        <div>
-          <dt i18n>Unanswered</dt>
-          <dd>{{ data.unanswered }}</dd>
+        <div role="group">
+          <span class="submit-row-visible" data-intro-visible aria-hidden="true">
+            <dt data-intro-font-ref i18n>Unanswered</dt>
+            <dd>{{ data.unanswered }}</dd>
+          </span>
+          <span [appIntroExposedText]="spoken(labels.unanswered, data.unanswered)" exposedTextMode="cover" exposedTextBox="group" exposedSingleRow></span>
         </div>
-        <div>
-          <dt i18n>Time remaining</dt>
-          <dd>{{ data.timeRemaining }}</dd>
+        <div role="group">
+          <span class="submit-row-visible" data-intro-visible aria-hidden="true">
+            <dt data-intro-font-ref i18n>Time remaining</dt>
+            <dd>{{ data.timeRemaining }}</dd>
+          </span>
+          <span [appIntroExposedText]="spoken(labels.timeRemaining, data.timeRemaining)" exposedTextMode="cover" exposedTextBox="group" exposedSingleRow></span>
         </div>
       </dl>
       @if (data.markedCount > 0) {
@@ -82,10 +96,19 @@ export interface InterviewSubmitDialogData {
         min-width: 240px;
       }
       .submit-summary > div {
+        position: relative; /* the group the exposed Narrator text is laid out in */
+        padding: 5px 0;
+      }
+      .submit-row-visible {
         display: flex;
         justify-content: space-between;
         gap: 24px;
-        padding: 5px 0;
+      }
+      /* The exposed text spans the full width of its box so Narrator's rectangle matches the visible row. */
+      .submit-summary .intro-exposed-text {
+        text-align: justify !important;
+        text-align-last: justify !important;
+        text-justify: inter-character;
       }
       .submit-summary dt {
         color: rgba(0, 0, 0, 0.6);
@@ -109,4 +132,16 @@ export interface InterviewSubmitDialogData {
 export class InterviewSubmitDialogComponent {
   readonly dialogRef = inject(MatDialogRef<InterviewSubmitDialogComponent, boolean>);
   readonly data = inject<InterviewSubmitDialogData>(MAT_DIALOG_DATA);
+
+  // What Narrator reads: the same values as the visible rows, one phrase per statistic.
+  readonly labels = {
+    answered: $localize`Answered`,
+    unanswered: $localize`Unanswered`,
+    timeRemaining: $localize`Time remaining`
+  };
+
+  /** "Answered, 5". */
+  spoken(label: string, value: string | number): string {
+    return $localize`${label}, ${value}`;
+  }
 }

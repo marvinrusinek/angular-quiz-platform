@@ -282,4 +282,21 @@ describe('InterviewPaginatorComponent', () => {
     const compact = fixture.nativeElement.querySelector('.pg-compact') as HTMLElement;
     expect(compact.textContent!.replace(/\s+/g, ' ').trim()).toBe('Question 8 of 20');
   });
+
+  it('every question number is a native, enabled, named button, with no list-item stop around it', () => {
+    setup(8, 1);
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('ol.pg-pages')?.getAttribute('role')).toBe('none');
+    for (const b of pageButtons()) {
+      expect(b.tagName).toBe('BUTTON');
+      expect(b.type).toBe('button');
+      expect(b.disabled).toBe(false);
+      expect(b.hasAttribute('role')).toBe(false);
+      expect(b.getAttribute('aria-label')).toMatch(/^Go to question [0-9]+/);
+      expect(b.closest('li')?.getAttribute('role')).toBe('none');
+    }
+    // The current question is identified accessibly, and only it.
+    const current = pageButtons().filter((b) => b.getAttribute('aria-current') === 'true');
+    expect(current.map((b) => b.textContent!.trim())).toEqual(['2']);
+  });
 });

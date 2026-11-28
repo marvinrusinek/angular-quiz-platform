@@ -31,6 +31,6 @@ describe('Your Progress route', () => {
   it('leaves the other routes as they were (the two existing lazy routes stay lazy; Interview History stays eager)', () => {
     expect(typeof routes.find((r) => r.path === 'interview/readiness')!.loadComponent).toBe('function');
     expect(typeof routes.find((r) => r.path === 'interview/trends')!.loadComponent).toBe('function');
-    expect(routes.find((r) => r.path === 'interview/history')!.component).toBeDefined();
+    expect(typeof routes.find((r) => r.path === 'interview/history')!.loadComponent).toBe('function');
   });
 });

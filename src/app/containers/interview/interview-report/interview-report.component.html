@@ -1,15 +1,21 @@
 @if (result(); as r) {
-  <main class="rp">
+  <div class="rp">
     <header class="rp__header">
       <h1 #reportHeading class="rp__title" tabindex="-1" i18n>Interview Report</h1>
-      <p class="rp__subtitle">
-        <span class="rp__kind">{{ assessmentLabel() }}</span>
-        @if (difficulty(); as d) {
-          <span aria-hidden="true"> · </span><span class="rp__difficulty">{{ d }}</span>
-        }
-        <span aria-hidden="true"> · </span>
-        <time class="rp__date" [attr.datetime]="completedIso()">{{ completedOn() }}</time>
-      </p>
+      <!-- NARRATOR: kind, difficulty and date are ONE group exposing ONE text node ("Mid-Level Angular Developer, September
+           26, 2026"; see IntroExposedTextDirective). The visible line, its "·" separators and the <time> are hidden from AT,
+           so there is no spoken separator and no "time" stop. -->
+      <div role="group" class="rp__subtitle-group">
+        <p class="rp__subtitle" data-intro-visible aria-hidden="true" data-intro-font-ref>
+          <span class="rp__kind">{{ assessmentLabel() }}</span>
+          @if (difficulty(); as d) {
+            <span> · </span><span class="rp__difficulty">{{ d }}</span>
+          }
+          <span> · </span>
+          <time class="rp__date" [attr.datetime]="completedIso()">{{ completedOn() }}</time>
+        </p>
+        <span [appIntroExposedText]="subtitleSpoken()" exposedTextMode="cover"></span>
+      </div>
     </header>
 
     <!-- Report controls: on screen only, never printed. Back to Results is a plain
@@ -29,45 +35,107 @@
 
     <section class="rp__section" aria-labelledby="rp-summary-heading">
       <h2 id="rp-summary-heading" class="rp__heading" i18n>Summary</h2>
-      <dl class="rp-summary">
-        <div><dt i18n>Score</dt><dd>{{ r.correct }} / {{ r.total }}</dd></div>
-        <div><dt i18n>Percentage</dt><dd>{{ r.percentage }}%</dd></div>
-        <div><dt i18n>Correct</dt><dd>{{ r.correct }}</dd></div>
-        <div><dt i18n>Incorrect</dt><dd>{{ r.incorrect }}</dd></div>
-        <div><dt i18n>Unanswered</dt><dd>{{ r.unanswered }}</dd></div>
-        <div><dt i18n>Total duration</dt><dd>{{ totalDuration() }}</dd></div>
-        <div><dt i18n>Time used</dt><dd>{{ timeUsed() }}</dd></div>
+      <!-- NARRATOR: each statistic is ONE group (label + value) exposing ONE text node; the dl is role="none" so no list
+           positions are announced (see IntroExposedTextDirective). -->
+      <dl class="rp-summary" role="none">
+        <div role="group">
+          <span class="rp-stat-visible" data-intro-visible aria-hidden="true">
+            <dt data-intro-font-ref i18n>Score</dt>
+            <dd>{{ r.correct }} / {{ r.total }}</dd>
+          </span>
+          <span [appIntroExposedText]="statSpoken(labels.score, scoreSpoken(r.correct, r.total))" exposedTextMode="cover" exposedTextBox="group"></span>
+        </div>
+        <div role="group">
+          <span class="rp-stat-visible" data-intro-visible aria-hidden="true">
+            <dt data-intro-font-ref i18n>Percentage</dt>
+            <dd>{{ r.percentage }}%</dd>
+          </span>
+          <span [appIntroExposedText]="statSpoken(labels.percentage, r.percentage + '%')" exposedTextMode="cover" exposedTextBox="group"></span>
+        </div>
+        <div role="group">
+          <span class="rp-stat-visible" data-intro-visible aria-hidden="true">
+            <dt data-intro-font-ref i18n>Correct</dt>
+            <dd>{{ r.correct }}</dd>
+          </span>
+          <span [appIntroExposedText]="statSpoken(labels.correct, r.correct)" exposedTextMode="cover" exposedTextBox="group"></span>
+        </div>
+        <div role="group">
+          <span class="rp-stat-visible" data-intro-visible aria-hidden="true">
+            <dt data-intro-font-ref i18n>Incorrect</dt>
+            <dd>{{ r.incorrect }}</dd>
+          </span>
+          <span [appIntroExposedText]="statSpoken(labels.incorrect, r.incorrect)" exposedTextMode="cover" exposedTextBox="group"></span>
+        </div>
+        <div role="group">
+          <span class="rp-stat-visible" data-intro-visible aria-hidden="true">
+            <dt data-intro-font-ref i18n>Unanswered</dt>
+            <dd>{{ r.unanswered }}</dd>
+          </span>
+          <span [appIntroExposedText]="statSpoken(labels.unanswered, r.unanswered)" exposedTextMode="cover" exposedTextBox="group"></span>
+        </div>
+        <div role="group">
+          <span class="rp-stat-visible" data-intro-visible aria-hidden="true">
+            <dt data-intro-font-ref i18n>Total duration</dt>
+            <dd>{{ totalDuration() }}</dd>
+          </span>
+          <span [appIntroExposedText]="statSpoken(labels.totalDuration, durationSpoken(r.durationSeconds))" exposedTextMode="cover" exposedTextBox="group"></span>
+        </div>
+        <div role="group">
+          <span class="rp-stat-visible" data-intro-visible aria-hidden="true">
+            <dt data-intro-font-ref i18n>Time used</dt>
+            <dd>{{ timeUsed() }}</dd>
+          </span>
+          <span [appIntroExposedText]="statSpoken(labels.timeUsed, durationSpoken(r.timeUsedSeconds))" exposedTextMode="cover" exposedTextBox="group"></span>
+        </div>
       </dl>
     </section>
 
     <section class="rp__section" aria-labelledby="rp-topics-heading">
       <h2 id="rp-topics-heading" class="rp__heading" i18n>Performance by Topic</h2>
       @if (r.byTopic.length) {
-        <table class="rp-topics">
-          <caption class="rp-sr" i18n>Correct, incorrect and unanswered questions for each topic</caption>
-          <thead>
-            <tr>
-              <th scope="col" i18n>Topic</th>
-              <th scope="col" i18n>Correct</th>
-              <th scope="col" i18n>Incorrect</th>
-              <th scope="col" i18n>Unanswered</th>
-              <th scope="col" i18n>Total</th>
-              <th scope="col" i18n>Percentage</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (t of r.byTopic; track t.topicId) {
-              <tr>
-                <th scope="row">{{ t.title }}</th>
-                <td>{{ t.correct }}</td>
-                <td>{{ t.incorrect }}</td>
-                <td>{{ t.unanswered }}</td>
-                <td>{{ t.total }}</td>
-                <td>{{ t.percentage }}%</td>
-              </tr>
-            }
-          </tbody>
-        </table>
+        <!-- NARRATOR: every statistic is its own reading stop, label and value together ("Correct: 1"), each ONE group
+             with ONE exposed text node and its own rectangle (see IntroExposedTextDirective); Down Arrow goes cell by cell,
+             then to the next topic. Native table cells would be read with their column header ("Correct" again) and with
+             row/column positions, so this is a CSS grid with the same columns and no list or table roles. The header row
+             is visual only: each stop speaks its own label. -->
+        <div class="rp-topics" role="none">
+          <div class="rp-topics__head" aria-hidden="true">
+            <span i18n>Topic</span>
+            <span i18n>Correct</span>
+            <span i18n>Incorrect</span>
+            <span i18n>Unanswered</span>
+            <span i18n>Total</span>
+            <span i18n>Percentage</span>
+          </div>
+          @for (t of r.byTopic; track t.topicId) {
+            <div class="rp-topics__row" role="none">
+                <span class="rp-topics__cell rp-topics__cell--name" role="group">
+                  <span data-intro-visible aria-hidden="true" data-intro-font-ref>{{ t.title }}</span>
+                  <span [appIntroExposedText]="cellSpoken(labels.topic, t.title)" exposedTextMode="cover"></span>
+                </span>
+                <span class="rp-topics__cell" role="group">
+                  <span data-intro-visible aria-hidden="true" data-intro-font-ref>{{ t.correct }}</span>
+                  <span [appIntroExposedText]="cellSpoken(labels.correct, t.correct)" exposedTextMode="cover" exposedSingleRow></span>
+                </span>
+                <span class="rp-topics__cell" role="group">
+                  <span data-intro-visible aria-hidden="true" data-intro-font-ref>{{ t.incorrect }}</span>
+                  <span [appIntroExposedText]="cellSpoken(labels.incorrect, t.incorrect)" exposedTextMode="cover" exposedSingleRow></span>
+                </span>
+                <span class="rp-topics__cell" role="group">
+                  <span data-intro-visible aria-hidden="true" data-intro-font-ref>{{ t.unanswered }}</span>
+                  <span [appIntroExposedText]="cellSpoken(labels.unanswered, t.unanswered)" exposedTextMode="cover" exposedSingleRow></span>
+                </span>
+                <span class="rp-topics__cell" role="group">
+                  <span data-intro-visible aria-hidden="true" data-intro-font-ref>{{ t.total }}</span>
+                  <span [appIntroExposedText]="cellSpoken(labels.total, t.total)" exposedTextMode="cover" exposedSingleRow></span>
+                </span>
+                <span class="rp-topics__cell" role="group">
+                  <span data-intro-visible aria-hidden="true" data-intro-font-ref>{{ t.percentage }}%</span>
+                  <span [appIntroExposedText]="cellSpoken(labels.percentage, t.percentage + '%')" exposedTextMode="cover" exposedSingleRow></span>
+                </span>
+            </div>
+          }
+        </div>
       } @else {
         <p class="rp__empty" i18n>No topic breakdown is available for this assessment.</p>
       }
@@ -75,11 +143,11 @@
 
     <section class="rp__section rp__review" aria-labelledby="rp-review-heading">
       <h2 id="rp-review-heading" class="rp__heading" i18n>Question Review</h2>
-      <app-interview-review [questions]="r.review" [result]="r" [embedded]="true" />
+      <app-interview-review [questions]="r.review" [result]="r" [embedded]="true" [grouped]="true" />
     </section>
-  </main>
+  </div>
 } @else {
-  <main class="rp rp--unavailable">
+  <div class="rp rp--unavailable">
     <h1 #reportHeading class="rp__title" tabindex="-1" i18n>Interview Report</h1>
     <p class="rp__empty" role="alert" i18n>
       This report is no longer available. Reports can only be opened while the completed
@@ -88,5 +156,5 @@
     <div class="rp__actions rp-noprint">
       <a class="rp-btn rp-btn--primary" routerLink="/interview" i18n>Build an Assessment</a>
     </div>
-  </main>
+  </div>
 }

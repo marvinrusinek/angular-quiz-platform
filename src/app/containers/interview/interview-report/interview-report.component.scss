@@ -89,6 +89,7 @@
   margin: 0;
 
   > div {
+    position: relative; // the group the exposed Narrator text is laid out in
     padding: 10px 12px;
     border: 1px solid var(--border-color, #c9c9c9);
     border-radius: 8px;
@@ -106,20 +107,43 @@
   dd { margin: 0; font-size: 18px; font-weight: 800; }
 }
 
+// Same columns and look as the table it replaced (see the template): a grid shared by the header and each row.
 .rp-topics {
   width: 100%;
-  border-collapse: collapse;
   font-size: 14px;
 
-  th, td {
+  &__head,
+  &__row {
+    display: grid;
+    grid-template-columns: minmax(0, 2.4fr) repeat(5, minmax(0, 1fr));
+    align-items: baseline;
     padding: 8px 10px;
     border-bottom: 1px solid var(--border-color, #c9c9c9);
     text-align: left;
   }
 
-  thead th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
-  tbody th { font-weight: 700; }
-  td { font-variant-numeric: tabular-nums; }
+  &__head {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  // Numbers sit centred under their column headings; the topic name (first column) stays left-aligned.
+  &__head > span:not(:first-child),
+  &__cell:not(.rp-topics__cell--name) {
+    text-align: center;
+  }
+
+  // One Narrator stop per statistic: the group the exposed text is laid out in.
+  &__cell {
+    position: relative;
+    font-variant-numeric: tabular-nums;
+
+    > .intro-exposed-text { text-align: left; }
+  }
+
+  &__cell--name { font-weight: 700; font-variant-numeric: normal; overflow-wrap: anywhere; }
 }
 
 // Visually hidden, still announced.
@@ -165,13 +189,13 @@
 
   .rp__heading,
   .rp-summary > div,
-  .rp-topics th,
-  .rp-topics td,
+  .rp-topics__head,
+  .rp-topics__row,
   .rp__expiry { border-color: #999; }
 
   .rp__heading { break-after: avoid; }
   .rp-summary > div,
-  .rp-topics tr { break-inside: avoid; }
+  .rp-topics__row { break-inside: avoid; }
 
   // Force the LIGHT palette for the reused components even if the app is in dark
   // mode. Doubling the class beats the theme's `[data-theme='dark'] .x` rules.
@@ -226,4 +250,21 @@
 @media (max-width: 480px) {
   .rp { padding: 16px 14px 36px; }
   .rp__title { font-size: 24px; }
+}
+
+// Narrator groups (report statistics and subtitle): the exposed text is laid out inside its group, over the visible
+// content, and spans its full width so the rectangle matches it. Transparent, so it never shows or prints.
+.rp-summary > div > .intro-exposed-text,
+.rp__subtitle-group > .intro-exposed-text {
+  text-align: justify !important;
+  text-align-last: justify !important;
+  text-justify: inter-character;
+}
+
+.rp__subtitle-group {
+  position: relative;
+}
+
+.rp-stat-visible {
+  display: block;
 }

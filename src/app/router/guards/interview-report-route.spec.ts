@@ -9,7 +9,6 @@ import {
 
 import { routes } from '../quiz-routing.routes';
 import { BackendInterviewResultGuard } from './backend-interview-result-guard';
-import { InterviewReportComponent } from '../../containers/interview/interview-report/interview-report.component';
 import { InterviewResultsComponent } from '../../containers/interview/interview-results/interview-results.component';
 import { BackendInterviewResultService } from '@shared/services/interview/backend-interview-result.service';
 
@@ -24,7 +23,9 @@ describe('Interview Report route — guard contract', () => {
     const results = routes.find((r) => r.path === 'interview/results/:sessionId');
 
     it('exists, renders the report component, and is NOT unprotected', () => {
-      expect(report?.component).toBe(InterviewReportComponent);
+      // Lazy now (see interview-lazy-routes.spec.ts); the GUARD is what protects it and stays eager.
+      expect(report?.component).toBeUndefined();
+      expect(typeof report?.loadComponent).toBe('function');
       expect(report?.canActivate).toContain(BackendInterviewResultGuard);
     });
 

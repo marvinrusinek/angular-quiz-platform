@@ -92,6 +92,30 @@
   @for (item of filtered(); track item.number) {
     <article class="rv-item" [class]="'rv-status-' + item.status">
       <header class="rv-item__head">
+        @if (grouped()) {
+          <!-- NARRATOR (Interview Report only): the question number, the question text, the topic and the answer type are
+               ONE stop with ONE rectangle, read as "Question 1. <question>. Topic: <name>. Single answer." (see
+               IntroExposedTextDirective). The native <h3> stays and holds the visible block, hidden from AT, plus ONE exposed
+               text node. On screen the topic line sits BELOW the question, matching that order. -->
+          <div class="rv-g rv-g--head" role="group">
+            <h3 class="rv-head">
+              <span class="rv-head__visible" data-intro-visible aria-hidden="true">
+                <span class="rv-num">{{ item.number }}</span>
+                <span class="rv-item__headings">
+                  <span class="rv-question rv-question--grouped" data-intro-font-ref [innerHTML]="item.questionText"></span>
+                  @if (item.topicName || item.typeLabel) {
+                    <span class="rv-topic-type rv-topic-type--below">
+                      @if (item.topicName) { <span class="rv-topic">{{ item.topicName }}</span> }
+                      @if (item.topicName && item.typeLabel) { <span> · </span> }
+                      @if (item.typeLabel) { <span class="rv-type">{{ item.typeLabel }}</span> }
+                    </span>
+                  }
+                </span>
+              </span>
+              <span [appIntroExposedText]="headSpoken(item)" exposedTextMode="cover"></span>
+            </h3>
+          </div>
+        } @else {
         <span class="rv-num" aria-hidden="true">{{ item.number }}</span>
         <div class="rv-item__headings">
           @if (item.topicName || item.typeLabel) {
@@ -106,6 +130,7 @@
             <span [innerHTML]="item.questionText"></span>
           </h3>
         </div>
+        }
         @if (item.flagged) {
           <span class="rv-flag-badge" role="note">
             <span aria-hidden="true">🚩</span> <span i18n>Marked for review</span>
@@ -138,6 +163,25 @@
         <p class="rv-unanswered" role="note" i18n>You did not answer this question.</p>
       }
 
+      @if (grouped()) {
+        <!-- One stop per option (text + its label, e.g. "Your answer"); no list, no "1 of N". -->
+        <ul class="rv-options" role="none">
+          @for (opt of item.options; track opt.text) {
+            <li class="rv-option rv-option--grouped" [class]="opt.cssClass" role="group">
+              <span class="rv-option__visible" data-intro-visible aria-hidden="true" data-intro-font-ref>
+                <span class="rv-option__text">{{ opt.text }}</span>
+                @if (opt.label) {
+                  <span class="rv-option__label">
+                    @if (opt.mark) { <span class="rv-option__mark">{{ opt.mark }}</span> }
+                    {{ opt.label }}
+                  </span>
+                }
+              </span>
+              <span [appIntroExposedText]="optionSpoken(opt)" exposedTextMode="cover" exposedTextBox="group"></span>
+            </li>
+          }
+        </ul>
+      } @else {
       <ul class="rv-options">
         @for (opt of item.options; track opt.text) {
           <li class="rv-option" [class]="opt.cssClass">
@@ -154,6 +198,7 @@
           </li>
         }
       </ul>
+      }
 
       @if (item.correctSummary) {
         <p class="rv-correct-summary">
@@ -164,8 +209,23 @@
 
       @if (item.explanation) {
         <div class="rv-explanation">
-          <h4 class="rv-explanation__heading" i18n>Explanation</h4>
-          <div class="rv-explanation__body" [innerHTML]="item.explanation"></div>
+          @if (grouped()) {
+            <!-- NARRATOR (Interview Report only): the heading and the whole explanation are ONE stop with ONE rectangle,
+                 "Explanation. <text>" (see IntroExposedTextDirective). The native <h4> stays and holds the visible heading
+                 and body, hidden from AT, plus ONE exposed text node. -->
+            <div class="rv-g" role="group">
+              <h4 class="rv-explanation__h4">
+                <span class="rv-explanation__visible" data-intro-visible aria-hidden="true">
+                  <span class="rv-explanation__heading" i18n>Explanation</span>
+                  <span class="rv-explanation__body rv-explanation__body--grouped" data-intro-font-ref [innerHTML]="item.explanation"></span>
+                </span>
+                <span [appIntroExposedText]="explanationSpoken(item.explanation)" exposedTextMode="cover"></span>
+              </h4>
+            </div>
+          } @else {
+            <h4 class="rv-explanation__heading" i18n>Explanation</h4>
+            <div class="rv-explanation__body" [innerHTML]="item.explanation"></div>
+          }
         </div>
       }
     </article>

@@ -46,6 +46,6 @@ describe('Certificate routes', () => {
 
   it('leaves Your Progress lazy and the Interview History list eager', () => {
     expect(typeof routes.find((r) => r.path === 'progress')!.loadComponent).toBe('function');
-    expect(routes.find((r) => r.path === 'interview/history')!.component).toBeDefined();
+    expect(typeof routes.find((r) => r.path === 'interview/history')!.loadComponent).toBe('function');
   });
 });

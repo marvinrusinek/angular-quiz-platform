@@ -14,6 +14,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { BackendInterviewResultService } from '@shared/services/interview/backend-interview-result.service';
 import { formatDuration } from '@shared/utils/format-time';
 import { swallow } from '@shared/utils/error-logging';
+import { IntroExposedTextDirective } from '../../introduction/intro-exposed-text.directive';
 import { InterviewReviewComponent } from '../../../components/interview/interview-review/interview-review.component';
 import {
   formatReportDate,
@@ -43,7 +44,7 @@ import {
 @Component({
   selector: 'codelab-interview-report',
   standalone: true,
-  imports: [RouterLink, InterviewReviewComponent],
+  imports: [RouterLink, InterviewReviewComponent, IntroExposedTextDirective],
   templateUrl: './interview-report.component.html',
   styleUrls: ['./interview-report.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -84,6 +85,50 @@ export class InterviewReportComponent {
     const r = this.result();
     return r ? new Date(r.submittedAtMs).toISOString().slice(0, 10) : '';
   });
+  // ── What Narrator reads ─────────────────────────────────────────────
+  // Same data as the visible text, in spoken form ("1 out of 3", "30 minutes, 0 seconds").
+  readonly labels = {
+    topic: $localize`Topic`,
+    total: $localize`Total`,
+    score: $localize`Score`,
+    percentage: $localize`Percentage`,
+    correct: $localize`Correct`,
+    incorrect: $localize`Incorrect`,
+    unanswered: $localize`Unanswered`,
+    totalDuration: $localize`Total duration`,
+    timeUsed: $localize`Time used`
+  };
+
+  /** Kind, difficulty (when there is one) and date, comma-separated: no spoken "·" and no <time>. */
+  readonly subtitleSpoken = computed(() =>
+    [this.assessmentLabel(), this.difficulty(), this.completedOn()].filter(Boolean).join(', ')
+  );
+
+  /** "Correct: 1": one Performance by Topic statistic, label and value together. */
+  cellSpoken(label: string, value: string | number): string {
+    return label + ': ' + value;
+  }
+
+  /** "Score, 1 out of 3". */
+  statSpoken(label: string, value: string | number): string {
+    return $localize`${label}, ${value}`;
+  }
+
+  scoreSpoken(correct: number, total: number): string {
+    return $localize`${correct} out of ${total}`;
+  }
+
+  /** 754 -> "12 minutes, 34 seconds"; 60 -> "1 minute, 0 seconds"; 5 -> "5 seconds". */
+  durationSpoken(totalSeconds: number): string {
+    const secs = Math.max(0, Math.round(totalSeconds));
+    const m = Math.floor(secs / 60);
+    const sec = secs % 60;
+    const seconds = sec === 1 ? $localize`1 second` : $localize`${sec} seconds`;
+    if (m === 0) return seconds;
+    const minutes = m === 1 ? $localize`1 minute` : $localize`${m} minutes`;
+    return `${minutes}, ${seconds}`;
+  }
+
   readonly totalDuration = computed(() => formatDuration(this.result()?.durationSeconds ?? 0));
   readonly timeUsed = computed(() => formatDuration(this.result()?.timeUsedSeconds ?? 0));
 

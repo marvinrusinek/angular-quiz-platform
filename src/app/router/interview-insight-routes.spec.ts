@@ -18,9 +18,10 @@ describe('Interview insight routes', () => {
     expect(loaded.name).toBe(className);
   });
 
-  it('Interview History stays eager and redirects old fragment links through its guard', () => {
+  it('Interview History is lazy-loaded but still redirects old fragment links through its (eager) guard', () => {
     const route = find('interview/history')!;
-    expect(route.component).toBeDefined();
+    expect(typeof route.loadComponent).toBe('function');
+    expect(route.component).toBeUndefined();
     expect(route.canActivate).toContain(interviewHistoryFragmentGuard);
   });
 

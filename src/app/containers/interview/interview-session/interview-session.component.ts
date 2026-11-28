@@ -1,5 +1,6 @@
 import {
   ChangeDetectionStrategy,
+  afterNextRender,
   Component,
   computed,
   DestroyRef,
@@ -7,6 +8,7 @@ import {
   ElementRef,
   HostListener,
   inject,
+  Injector,
   OnDestroy,
   OnInit,
   signal,
@@ -109,12 +111,12 @@ export class InterviewSessionComponent implements OnInit, OnDestroy {
    * interrupts it. An explicit DOM focus event does. This moves focus,
    * ONCE, to the question heading (`tabindex="-1"`, not a real Tab stop)
    * the first time a real question renders — giving Narrator a genuine
-   * new focus target to interrupt stale queued speech with. Only once:
-   * normal in-session Next/Previous navigation keeps focus on the
-   * paginator button that was clicked (never lost to `body`), so it
-   * must not be re-focused on every question change.
+   * new focus target to interrupt stale queued speech with.
+   * Only once, on entry/resume: in-session navigation is handled separately by focusQuestionHeadingAfterRender()
+   * (called from onNavigate), so answering, marking for review, the timer, full screen and the theme never move focus.
    */
   private hasFocusedFirstQuestion = false;
+  private readonly injector = inject(Injector);
   private readonly focusFirstQuestionEffect = effect(() => {
     if (this.hasFocusedFirstQuestion || !this.currentQuestion()) return;
     const heading = this.questionHeading()?.nativeElement;
@@ -122,6 +124,18 @@ export class InterviewSessionComponent implements OnInit, OnDestroy {
     this.hasFocusedFirstQuestion = true;
     heading.focus();
   });
+
+  /**
+   * After an EXPLICIT question change (Next, Previous, a paginator number, the arrow-key shortcuts: all end in
+   * onNavigate), move focus to the question heading once the new text has rendered, so Narrator reads the whole
+   * question as one stop and Down Arrow leads to the first option. afterNextRender (not an immediate focus) so the
+   * heading holds the NEW text; preventScroll because onNavigate already scrolls to the top.
+   */
+  private focusQuestionHeadingAfterRender(): void {
+    afterNextRender(() => this.questionHeading()?.nativeElement.focus({ preventScroll: true }), {
+      injector: this.injector
+    });
+  }
   /** Which message the retry card shows: service unreachable vs. status unconfirmed. */
   readonly errorReason = this.session.errorReason;
   readonly retrying = signal(false);
@@ -347,7 +361,9 @@ export class InterviewSessionComponent implements OnInit, OnDestroy {
 
   onNavigate(index: number): void {
     if (this.navigationBlocked()) return;
+    const changed = index !== this.currentIndex();
     this.session.setCurrentIndex(index); // also persists v2 currentIndex
+    if (changed) this.focusQuestionHeadingAfterRender();
     try {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {

@@ -15,10 +15,13 @@
   }
 
   <!-- Desktop / tablet: windowed numeric pages -->
-  <ol class="pg-pages">
+  <!-- role="none" on the list and its items: with list semantics Narrator can land on the LIST ITEM around each
+       number, and activating it says "Item has no primary action". The native buttons are the stops (no list-item
+       stop, no "1 of N" position); the current question is still marked by aria-current on its button. -->
+  <ol class="pg-pages" role="none">
     @for (item of items(); track item.kind === 'page' ? 'p' + item.index : item.key) {
       @if (item.kind === 'page') {
-        <li>
+        <li role="none">
           <button
             type="button"
             class="pg-page"
@@ -34,7 +37,7 @@
           </button>
         </li>
       } @else {
-        <li class="pg-ellipsis" aria-hidden="true">…</li>
+        <li class="pg-ellipsis" role="none" aria-hidden="true">…</li>
       }
     }
   </ol>

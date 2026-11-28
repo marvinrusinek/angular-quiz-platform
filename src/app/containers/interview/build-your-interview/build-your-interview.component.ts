@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   DestroyRef,
+  ElementRef,
   inject,
   OnInit,
   signal,
@@ -422,6 +423,14 @@ export class BuildYourInterviewComponent implements OnInit {
     return d ? d.charAt(0).toUpperCase() + d.slice(1) : $localize`not selected`;
   }
 
+  /** "Topics: TypeScript, Templates, ...": the label and the whole list as one text node. */
+  readonly presetTopicsSpoken = computed(() => $localize`Topics:` + ' ' + this.presetTopicNames().join(', '));
+
+  /** "Junior Angular Developer. Fundamentals-focused ...": the preset's title and description as one text node. */
+  presetHeadingSpoken(preset: { name: string; description: string }): string {
+    return [`${preset.name}.`, preset.description].join('\n');
+  }
+
   /** "TypeScript, 12 questions": the checkbox's whole accessible name. */
   topicSpoken(topic: { name: string; count: number }): string {
     return topic.count === 1
@@ -523,7 +532,23 @@ export class BuildYourInterviewComponent implements OnInit {
     this.selectedPreset() ? this.presetStartDisabled() : this.startDisabled()
   );
 
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  /**
+   * Choosing a preset hides the (tall) Custom controls and shows a shorter preview, so the page got ~230px shorter.
+   * When the page was scrolled, the browser clamped the scroll position and every chip moved on screen while
+   * Narrator still held the old rectangle for the next chip (it landed above and beside the real button). The page
+   * height measured in Custom mode is kept as a minimum while a preset is previewed, so nothing moves.
+   */
+  readonly pinnedMinHeight = signal<number | null>(null);
+
   selectPreset(id: InterviewPresetId | 'custom'): void {
+    if (id === 'custom') {
+      this.pinnedMinHeight.set(null);
+    } else if (this.pinnedMinHeight() === null) {
+      const height = this.host.nativeElement.querySelector<HTMLElement>('.interview-builder')?.offsetHeight ?? 0;
+      if (height > 0) this.pinnedMinHeight.set(height);
+    }
     // Custom's in-progress difficulty/topics/count signals are deliberately left
     // untouched while a preset is previewed, so returning to Custom restores the
     // user's unfinished configuration exactly.

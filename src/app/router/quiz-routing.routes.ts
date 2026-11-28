@@ -9,8 +9,6 @@ import { ResultsComponent } from '../containers/results/results.component';
 import { InterviewSessionComponent } from '../containers/interview/interview-session/interview-session.component';
 import { BackendInterviewSessionGuard } from './guards/backend-interview-session-guard';
 import { InterviewResultsComponent } from '../containers/interview/interview-results/interview-results.component';
-import { InterviewReportComponent } from '../containers/interview/interview-report/interview-report.component';
-import { InterviewHistoryComponent } from '../containers/interview/interview-history/interview-history.component';
 
 import { QuizGuard } from './guards/quiz-guard';
 import { QuizResultGuard } from './guards/quiz-result-guard';
@@ -87,7 +85,12 @@ export const routes: Routes = [
   // builder, and it can never be a way to read answers early. No new API.
   {
     path: 'interview/report/:sessionId',
-    component: InterviewReportComponent,
+    // Lazy: the guard stays eager and unchanged (it runs BEFORE this chunk is fetched, so a refused URL never loads
+    // the report code); the component is fetched on first successful navigation.
+    loadComponent: () =>
+      import('../containers/interview/interview-report/interview-report.component').then(
+        (m) => m.InterviewReportComponent
+      ),
     canActivate: [BackendInterviewResultGuard]
   },
   { path: 'interview/report', redirectTo: 'interview', pathMatch: 'full' },
@@ -97,7 +100,11 @@ export const routes: Routes = [
   // Old `/interview/history#topic-trends` links are redirected by the guard.
   {
     path: 'interview/history',
-    component: InterviewHistoryComponent,
+    // Lazy; the fragment guard stays eager (it redirects old #topic-trends links before the chunk is needed).
+    loadComponent: () =>
+      import('../containers/interview/interview-history/interview-history.component').then(
+        (m) => m.InterviewHistoryComponent
+      ),
     canActivate: [interviewHistoryFragmentGuard],
     // A fragment change on an already-open History page (an old tab, a
     // history entry) is not a params change: re-run the guard so it redirects.

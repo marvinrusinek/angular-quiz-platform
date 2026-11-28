@@ -627,4 +627,41 @@ describe('BuildYourInterviewComponent — Narrator reading stops', () => {
     expect(visible.querySelector('dd')).not.toBeNull();
     expect(visible.hasAttribute('data-intro-width-ref')).toBe(false);
   });
+
+  it.each(['junior', 'mid-level', 'senior'] as const)('reads the %s preset title and description as ONE stop, keeping the h3', (id) => {
+    const fixture = render();
+    fixture.componentInstance.selectPreset(id);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const preset = findInterviewPreset(id)!;
+    const heading = el.querySelector('.preset-preview h3#preset-preview-heading') as HTMLElement;
+    expect(heading).not.toBeNull();
+    expect(heading.closest('[role="group"]')).not.toBeNull();
+    expect([...heading.querySelectorAll('.intro-exposed-text')].map((n) => n.textContent)).toEqual([
+      preset.name + '.' + String.fromCharCode(10) + preset.description
+    ]);
+    const visible = heading.querySelector('[data-intro-visible]') as HTMLElement;
+    expect(visible.getAttribute('aria-hidden')).toBe('true');
+    expect(visible.querySelector('.preset-preview__name')?.textContent?.trim()).toBe(preset.name);
+    expect(visible.querySelector('.preset-preview__description')?.textContent?.trim()).toBe(preset.description);
+    // The section stays labelled by the heading.
+    expect(el.querySelector('.preset-preview')?.getAttribute('aria-labelledby')).toBe('preset-preview-heading');
+  });
+
+  it.each(['junior', 'mid-level', 'senior'] as const)('reads the %s "Topics:" label and whole list as ONE stop', (id) => {
+    const fixture = render();
+    fixture.componentInstance.selectPreset(id);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const names = fixture.componentInstance.presetTopicNames();
+    expect(names.length).toBeGreaterThan(1);
+    const group = el.querySelector('.preset-preview__topics')!.closest('[role="group"]') as HTMLElement;
+    expect([...group.querySelectorAll('.intro-exposed-text')].map((n) => n.textContent)).toEqual([
+      'Topics: ' + names.join(', ')
+    ]);
+    expect(group.querySelector('[data-intro-visible]')?.getAttribute('aria-hidden')).toBe('true');
+    // The visible paragraph keeps its label and list for sighted users.
+    expect(group.querySelector('.preset-preview__label')?.textContent?.trim()).toBe('Topics:');
+    expect(group.querySelector('.preset-preview__topics')?.textContent).toContain(names[0]);
+  });
 });

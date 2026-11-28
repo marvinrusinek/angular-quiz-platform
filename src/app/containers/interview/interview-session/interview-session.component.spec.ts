@@ -1,3 +1,4 @@
+import { ApplicationRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -242,8 +243,9 @@ describe('rendering', () => {
     expect(heading.getAttribute('tabindex')).toBe('-1');
   });
 
-  it('does not re-steal focus on subsequent question navigation', () => {
+  it('moves focus to the new question heading after every question change, once rendered', () => {
     render();
+    const heading = fixture.nativeElement.querySelector('.interview-question') as HTMLElement;
     const otherEl = document.createElement('button');
     document.body.appendChild(otherEl);
     otherEl.focus();
@@ -251,9 +253,48 @@ describe('rendering', () => {
 
     component.onNavigate(1);
     fixture.detectChanges();
+    TestBed.inject(ApplicationRef).tick();
 
+    expect(document.activeElement).toBe(heading);
+    expect(heading.textContent).toContain(QUESTIONS[1]!.questionText);
+    // Back as well.
+    otherEl.focus();
+    component.onNavigate(0);
+    fixture.detectChanges();
+    TestBed.inject(ApplicationRef).tick();
+    expect(document.activeElement).toBe(heading);
+    expect(heading.textContent).toContain(QUESTIONS[0]!.questionText);
+    otherEl.remove();
+  });
+
+  it('does not steal focus when the active question has not changed (re-render, same question)', () => {
+    render();
+    const otherEl = document.createElement('button');
+    document.body.appendChild(otherEl);
+    otherEl.focus();
+    fixture.detectChanges();
+    TestBed.inject(ApplicationRef).tick();
     expect(document.activeElement).toBe(otherEl);
     otherEl.remove();
+  });
+
+  it('does not move focus when navigating to the question that is already active', () => {
+    render();
+    const otherEl = document.createElement('button');
+    document.body.appendChild(otherEl);
+    otherEl.focus();
+    component.onNavigate(component.currentIndex());
+    fixture.detectChanges();
+    TestBed.inject(ApplicationRef).tick();
+    expect(document.activeElement).toBe(otherEl);
+    otherEl.remove();
+  });
+
+  it('keeps the question heading out of the Tab order and without a duplicate live region', () => {
+    render();
+    const heading = fixture.nativeElement.querySelector('.interview-question') as HTMLElement;
+    expect(heading.getAttribute('tabindex')).toBe('-1');
+    expect(heading.hasAttribute('aria-live')).toBe(false);
   });
 });
 

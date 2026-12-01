@@ -49,10 +49,9 @@ describe('Interview History and Interview Report routes', () => {
     expect(routes.find((r) => r.path === 'interview/report')).toMatchObject({ redirectTo: 'interview', pathMatch: 'full' });
   });
 
-  it('leaves Results and Session eager and guarded', () => {
+  it('leaves Results and Session guarded (they are lazy too since Phase 3C)', () => {
     for (const p of ['interview/session/:sessionId', 'interview/results/:sessionId']) {
       const r = routes.find((x) => x.path === p)!;
-      expect(r.component).toBeDefined();
       expect(r.canActivate?.length ?? 0).toBeGreaterThan(0);
     }
   });

@@ -1,3 +1,4 @@
+import type { Type } from '@angular/core';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, type Routes } from '@angular/router';
@@ -129,7 +130,8 @@ const lifecycleRoutes: Routes = [
   // (the real builder route is lazy-loaded: swap its loadComponent for the stub, as the results route is stubbed too)
   { ...real('interview'), loadComponent: undefined, component: BuilderStub },
   real('interview/session/:sessionId'),
-  { ...real('interview/results/:sessionId'), component: ResultsStub }
+  // (results is lazy-loaded too; it is stubbed here, and the SESSION route stays the real, lazy-loaded entry)
+  { ...real('interview/results/:sessionId'), loadComponent: undefined, component: ResultsStub }
 ];
 
 // ── the probe ────────────────────────────────────────────────────────
@@ -236,14 +238,14 @@ afterEach(() => {
 });
 
 describe('the real route configuration', () => {
-  it('serves the session URL from an eagerly bound component behind ONE guard, with nothing that could open a timing gap', () => {
+  it('serves the session URL from a lazy-loaded component behind the SAME single eager guard, with no resolver or other gate', () => {
     const route = real('interview/session/:sessionId');
 
-    expect(route.component).toBe(InterviewSessionComponent);
+    // Phase 3C: the component is lazy (its chunk is fetched AFTER the guard approves). Nothing else may sit between the
+    // guard and the component: no resolver, children, matcher, deactivation guard or guard re-run.
+    expect(route.component).toBeUndefined();
+    expect(typeof route.loadComponent).toBe('function');
     expect(route.canActivate).toEqual([BackendInterviewSessionGuard]);
-    // Each of these would let an async step (or a lazy chunk download) sit between
-    // "the guard said yes" and "the component exists".
-    expect(route.loadComponent).toBeUndefined();
     expect(route.resolve).toBeUndefined();
     expect(route.children).toBeUndefined();
     expect(route.loadChildren).toBeUndefined();
@@ -252,9 +254,54 @@ describe('the real route configuration', () => {
     expect(route.canDeactivate).toBeUndefined();
   });
 
-  it('the component is reachable through this ONE route only', () => {
-    const owners = routes.filter((r) => r.component === InterviewSessionComponent);
-    expect(owners.map((r) => r.path)).toEqual(['interview/session/:sessionId']);
+  it('the session component is reachable through this ONE route only (the id-less path just redirects)', () => {
+    const paths = routes.filter((r) => (r.path ?? '').startsWith('interview/session')).map((r) => r.path);
+    expect(paths).toEqual(['interview/session/:sessionId', 'interview/session']);
+    expect(routes.find((r) => r.path === 'interview/session')).toMatchObject({ redirectTo: 'interview' });
+  });
+});
+
+describe('a lazy chunk that arrives LATER than the guard’s yes', () => {
+  beforeEach(() => {
+    api.resumeSession.mockReturnValue(of(SESSION));
+  });
+
+  /** The same real route, but its chunk takes a few macrotasks, like a first visit over the network. */
+  it('still creates the component over the ACTIVE session, with one resume and no result probe', async () => {
+    const lazy = real('interview/session/:sessionId');
+    const load = lazy.loadComponent as () => Promise<Type<unknown>>;
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          { path: 'interview', component: BuilderStub },
+          {
+            ...lazy,
+            loadComponent: () => new Promise<Type<unknown>>((resolve) => setTimeout(() => resolve(load()), 25))
+          } as Routes[number],
+          { ...real('interview/results/:sessionId'), loadComponent: undefined, component: ResultsStub }
+        ]),
+        provideNoopAnimations(),
+        BackendInterviewSessionService,
+        BackendInterviewResultService,
+        BackendInterviewTimerService,
+        InterviewSessionReferenceStorage,
+        InterviewHistoryService,
+        { provide: InterviewApiService, useValue: api }
+      ]
+    });
+    storage = TestBed.inject(InterviewSessionReferenceStorage);
+    storage.write('is_1', TOKEN, 0);
+
+    await RouterTestingHarness.create(SESSION_URL);
+
+    expect(currentPath()).toBe(SESSION_URL);
+    // The status was ACTIVE when the component initialised; a late chunk only delays creation. (Unlike the
+    // already-loaded chunk above, a macrotask HAS elapsed here: that is the new, documented window.)
+    expect(statusesAtInit()).toEqual(['active']);
+    expect(seen[0]?.macrotaskElapsed).toBe(true);
+    expect(api.resumeSession).toHaveBeenCalledTimes(1);
+    expect(api.getResult).not.toHaveBeenCalled();
   });
 });
 
@@ -294,7 +341,7 @@ describe('active session', () => {
     expect(api.getResult).not.toHaveBeenCalled();
   });
 
-  it('the component initialises in the SAME macrotask as the guard’s yes — no window for a response to change the status', async () => {
+  it('with the chunk already loaded, the component initialises in the SAME macrotask as the guard’s yes (see the late-chunk test below for a first visit)', async () => {
     await RouterTestingHarness.create(SESSION_URL);
 
     expect(seen).toEqual([{ status: 'active', macrotaskElapsed: false }]);

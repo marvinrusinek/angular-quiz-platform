@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import { InterviewApiService } from '@shared/services/api/interview-api.service';
 import { InterviewApiError } from '@shared/services/api/interview-api.errors';
 import { InterviewSessionReferenceStorage } from './interview-session-reference.storage';
+import { BackendInterviewTimerService } from './backend-interview-timer.service';
 import { canonicalize, sameSelection } from './interview-answer-transitions';
 import type {
   InterviewQuestionViewModel,
@@ -77,6 +78,8 @@ type ReviewSaveState = QuestionSaveState;
 export class BackendInterviewSessionService {
   private readonly api = inject(InterviewApiService);
   private readonly storage = inject(InterviewSessionReferenceStorage);
+  // Only for its monotonic clock (the existing injectable seam): see _serverRemainingReceivedAtMs.
+  private readonly clock = inject(BackendInterviewTimerService);
 
   // ── state ─────────────────────────────────────────────────────────
   private readonly _status = signal<BackendSessionStatus>('idle');
@@ -93,6 +96,11 @@ export class BackendInterviewSessionService {
   private readonly _expiresAtMs = signal(0);
   private readonly _durationSeconds = signal(0);
   private readonly _serverRemainingSeconds = signal(0);
+  /**
+   * Monotonic time (the timer's clock) at which `_serverRemainingSeconds` arrived. IN MEMORY ONLY: it is meaningless
+   * after a reload (a new page has a new monotonic origin), and a reload re-fetches the remaining time anyway.
+   */
+  private readonly _serverRemainingReceivedAtMs = signal<number | null>(null);
   private readonly _answeredCount = signal(0);
   private readonly _pendingSaveCount = signal(0);
   private readonly _saving = signal<ReadonlySet<string>>(new Set());
@@ -141,6 +149,7 @@ export class BackendInterviewSessionService {
   readonly expiresAtMs = this._expiresAtMs.asReadonly();
   readonly durationSeconds = this._durationSeconds.asReadonly();
   readonly serverRemainingSeconds = this._serverRemainingSeconds.asReadonly();
+  readonly serverRemainingReceivedAtMs = this._serverRemainingReceivedAtMs.asReadonly();
   readonly answeredCount = this._answeredCount.asReadonly();
   readonly pendingSaveCount = this._pendingSaveCount.asReadonly();
   readonly error = this._error.asReadonly();
@@ -295,6 +304,7 @@ export class BackendInterviewSessionService {
     this._expiresAtMs.set(session.expiresAtMs);
     this._durationSeconds.set(session.durationSeconds);
     this._serverRemainingSeconds.set(session.remainingSeconds);
+    this._serverRemainingReceivedAtMs.set(this.clock.nowMs()); // refreshed on every create / resume / activate
     this._answeredCount.set(session.answers.size);
     this._currentIndex.set(this.clampIndex(requestedIndex, session.questions.length));
     this._pendingSaveCount.set(0);
@@ -339,6 +349,7 @@ export class BackendInterviewSessionService {
     this._expiresAtMs.set(0);
     this._durationSeconds.set(0);
     this._serverRemainingSeconds.set(0);
+    this._serverRemainingReceivedAtMs.set(null);
     this._answeredCount.set(0);
     this._pendingSaveCount.set(0);
     this._saving.set(new Set());

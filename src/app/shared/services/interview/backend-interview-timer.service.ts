@@ -52,20 +52,34 @@ export class BackendInterviewTimerService {
   }
 
   /**
+   * The monotonic clock the display is measured on (the injectable seam above). The session service stamps each
+   * server response with it, so "when was this remaining time true" and "how long has it been since" use ONE clock.
+   */
+  nowMs(): number {
+    return this.now();
+  }
+
+  /**
    * (Re)start the display from a server response.
    *
    * Called on creation AND on every resume, so a refresh re-anchors to the
    * server's current remaining time rather than restarting a full duration.
    */
-  syncFromServer(remainingSeconds: number, durationSeconds: number): void {
+  syncFromServer(remainingSeconds: number, durationSeconds: number, receivedAtMs?: number | null): void {
     const safeRemaining = Math.max(0, Math.floor(remainingSeconds));
     this._durationSeconds.set(Math.max(0, Math.floor(durationSeconds)));
-    this.deadlineMonotonicMs = this.now() + safeRemaining * 1000;
+    // The deadline is anchored where the server's number was TRUE: when its response arrived (`receivedAtMs`, on this
+    // same monotonic clock), not when this method happens to run. Time that passed in between (e.g. a lazy chunk
+    // still downloading after the guard's yes) therefore counts against the display. Without a stamp it is "now".
+    const anchor = receivedAtMs ?? this.now();
+    this.deadlineMonotonicMs = anchor + safeRemaining * 1000;
     this.expiredEmitted = false;
-    this._remaining.set(safeRemaining);
+    // Clamped at zero: a stale response whose time has already run out reads 0, never negative.
+    const remainingNow = Math.max(0, Math.ceil((this.deadlineMonotonicMs - this.now()) / 1000));
+    this._remaining.set(remainingNow);
 
     this.stop();
-    if (safeRemaining <= 0) {
+    if (remainingNow <= 0) {
       this.emitExpired();
       return;
     }

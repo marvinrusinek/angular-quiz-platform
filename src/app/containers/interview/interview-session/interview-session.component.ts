@@ -275,7 +275,8 @@ export class InterviewSessionComponent implements OnInit, OnDestroy {
     // Anchored to the server's own remaining time — never a full restart.
     this.timer.syncFromServer(
       this.session.serverRemainingSeconds(),
-      this.session.durationSeconds()
+      this.session.durationSeconds(),
+      this.session.serverRemainingReceivedAtMs() // anchors to when the server said it, not to when this runs
     );
   }
 

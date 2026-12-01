@@ -6,9 +6,7 @@ import { IntroductionComponent } from '../containers/introduction/introduction.c
 import { QuizComponent } from '../containers/quiz/quiz.component';
 import { QuizSelectionComponent } from '../containers/quiz-selection/quiz-selection.component';
 import { ResultsComponent } from '../containers/results/results.component';
-import { InterviewSessionComponent } from '../containers/interview/interview-session/interview-session.component';
 import { BackendInterviewSessionGuard } from './guards/backend-interview-session-guard';
-import { InterviewResultsComponent } from '../containers/interview/interview-results/interview-results.component';
 
 import { QuizGuard } from './guards/quiz-guard';
 import { QuizResultGuard } from './guards/quiz-result-guard';
@@ -63,7 +61,12 @@ export const routes: Routes = [
   // hydration path — it resumes once and routes on the outcome.
   {
     path: 'interview/session/:sessionId',
-    component: InterviewSessionComponent,
+    // Lazy: the guard stays eager and unchanged, so a refused URL never downloads the session code; the chunk is
+    // fetched after the guard approves.
+    loadComponent: () =>
+      import('../containers/interview/interview-session/interview-session.component').then(
+        (m) => m.InterviewSessionComponent
+      ),
     canActivate: [BackendInterviewSessionGuard]
   },
   // Legacy id-less path: send anyone holding an old link back to the builder.
@@ -74,7 +77,11 @@ export const routes: Routes = [
   // result through the one shared pipeline the page then renders.
   {
     path: 'interview/results/:sessionId',
-    component: InterviewResultsComponent,
+    // Lazy; the guard stays eager (see the session route).
+    loadComponent: () =>
+      import('../containers/interview/interview-results/interview-results.component').then(
+        (m) => m.InterviewResultsComponent
+      ),
     canActivate: [BackendInterviewResultGuard]
   },
   // Id-less legacy path: nothing identifies which attempt to show.

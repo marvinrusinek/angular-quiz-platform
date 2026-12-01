@@ -9,7 +9,6 @@ import {
 
 import { routes } from '../quiz-routing.routes';
 import { BackendInterviewResultGuard } from './backend-interview-result-guard';
-import { InterviewResultsComponent } from '../../containers/interview/interview-results/interview-results.component';
 import { BackendInterviewResultService } from '@shared/services/interview/backend-interview-result.service';
 
 /**
@@ -30,7 +29,8 @@ describe('Interview Report route — guard contract', () => {
     });
 
     it('uses exactly the same guard(s) as Interview Results — no second security policy', () => {
-      expect(results?.component).toBe(InterviewResultsComponent);
+      expect(results?.component).toBeUndefined();
+      expect(typeof results?.loadComponent).toBe('function');
       expect(report?.canActivate).toEqual(results?.canActivate);
     });
 

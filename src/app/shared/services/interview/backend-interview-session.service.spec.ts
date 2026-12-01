@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { of, throwError, Observable, Subject } from 'rxjs';
 
 import { BackendInterviewSessionService } from './backend-interview-session.service';
+import { BackendInterviewTimerService } from './backend-interview-timer.service';
 import { InterviewSessionReferenceStorage } from './interview-session-reference.storage';
 import { InterviewApiService } from '@shared/services/api/interview-api.service';
 import { InterviewApiError } from '@shared/services/api/interview-api.errors';
@@ -136,6 +137,30 @@ describe('hydration', () => {
       sessionToken: TOKEN,
       currentIndex: 0
     });
+  });
+
+  it('stamps the server remaining time with the timer’s monotonic clock on every hydrate, and clears it on clear', () => {
+    const timer = TestBed.inject(BackendInterviewTimerService);
+    let now = 1_000;
+    timer.setClock(() => now);
+    expect(service.serverRemainingReceivedAtMs()).toBeNull();
+
+    service.activateCreatedSession(session(), TOKEN);
+    expect(service.serverRemainingReceivedAtMs()).toBe(1_000);
+
+    now = 9_000; // a later response (resume / retry) refreshes the stamp
+    service.activateCreatedSession(session(), TOKEN);
+    expect(service.serverRemainingReceivedAtMs()).toBe(9_000);
+
+    service.clearSession();
+    expect(service.serverRemainingReceivedAtMs()).toBeNull();
+  });
+
+  it('never writes the monotonic stamp to storage (it means nothing after a reload)', () => {
+    service.activateCreatedSession(session(), TOKEN);
+    const dump = JSON.stringify({ ...sessionStorage }) + JSON.stringify({ ...localStorage });
+    expect(dump).not.toMatch(/ReceivedAt|receivedAt/);
+    expect(JSON.stringify(TestBed.inject(InterviewSessionReferenceStorage).read())).not.toMatch(/received/i);
   });
 
   it('preserves question and option ORDER exactly', () => {

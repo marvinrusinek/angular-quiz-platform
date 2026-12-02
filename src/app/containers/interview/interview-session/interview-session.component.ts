@@ -16,7 +16,7 @@ import {
   ViewEncapsulation
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
@@ -38,10 +38,8 @@ import { InterviewPaginatorComponent } from '../../../components/interview/inter
 import { InterviewOptionsComponent } from '../../../components/interview/interview-options/interview-options.component';
 import { ThemeToggleComponent } from '../../../components/theme-toggle/theme-toggle.component';
 import { CodeSnippetComponent } from '../../../components/code-snippet/code-snippet.component';
-import {
-  InterviewSubmitDialogComponent,
-  InterviewSubmitDialogData
-} from '../../../components/dialogs/interview-submit-dialog/interview-submit-dialog.component';
+import { InterviewSubmitDialogData } from '../../../components/dialogs/interview-submit-dialog/interview-submit-dialog.component';
+import { InterviewSubmitConfirmationComponent } from '../../../components/dialogs/interview-submit-dialog/interview-submit-confirmation.component';
 import type { InterviewOptionViewModel } from '@shared/models/interview/interview-view-models';
 
 /**
@@ -69,7 +67,8 @@ import type { InterviewOptionViewModel } from '@shared/models/interview/intervie
     InterviewPaginatorComponent,
     InterviewOptionsComponent,
     ThemeToggleComponent,
-    CodeSnippetComponent
+    CodeSnippetComponent,
+    InterviewSubmitConfirmationComponent
   ],
   templateUrl: './interview-session.component.html',
   styleUrls: ['./interview-session.component.scss'],
@@ -88,6 +87,7 @@ export class InterviewSessionComponent implements OnInit, OnDestroy {
 
   private readonly shortcutsBtn = viewChild<ElementRef<HTMLButtonElement>>('shortcutsBtn');
   private readonly questionHeading = viewChild<ElementRef<HTMLElement>>('questionHeading');
+  private readonly submitConfirm = viewChild(InterviewSubmitConfirmationComponent);
 
   // ── session state ─────────────────────────────────────────────────
   readonly questions = this.session.questions;
@@ -232,7 +232,8 @@ export class InterviewSessionComponent implements OnInit, OnDestroy {
   // ── submission ────────────────────────────────────────────────────
   private readonly _finalizing = signal(false);
   readonly isFinalizing = this._finalizing.asReadonly();
-  private submitDialogRef: MatDialogRef<InterviewSubmitDialogComponent, boolean> | null = null;
+  /** Data for the open Submit Assessment confirmation; null when it is closed. */
+  readonly submitDialogData = signal<InterviewSubmitDialogData | null>(null);
   private submitStarted = false;
   private destroyed = false;
   readonly submitError = signal<string | null>(null);
@@ -383,7 +384,7 @@ export class InterviewSessionComponent implements OnInit, OnDestroy {
     if (event.defaultPrevented) return;
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-    if (this.dialog.openDialogs.length > 0) return;
+    if (this.dialog.openDialogs.length > 0 || this.submitDialogData() !== null) return;
 
     const target = event.target as HTMLElement | null;
     const tag = target?.tagName;
@@ -417,34 +418,28 @@ export class InterviewSessionComponent implements OnInit, OnDestroy {
   onShowResults(): void {
     if (this.status() !== 'active' || this.navigationBlocked()) return;
 
+    if (this.submitDialogData() !== null) return;
     const answered = this.answeredCount();
-    this.submitDialogRef = this.dialog.open<
-      InterviewSubmitDialogComponent,
-      InterviewSubmitDialogData,
-      boolean
-    >(InterviewSubmitDialogComponent, {
-      width: '360px',
-      panelClass: 'themed-confirm-dialog',
-      autoFocus: 'dialog',
-      data: {
-        answered,
-        unanswered: Math.max(0, this.total() - answered),
-        timeRemaining: this.timeRemaining(),
-        markedCount: this.markedCount()
-      }
-    });
+    const snapshot: InterviewSubmitDialogData = {
+      answered,
+      unanswered: Math.max(0, this.total() - answered),
+      timeRemaining: this.timeRemaining(),
+      markedCount: this.markedCount()
+    };
+    this.submitDialogData.set(snapshot);
+    this.submitConfirm()?.open(snapshot);
+  }
 
-    this.submitDialogRef.afterClosed().subscribe((confirmed) => {
-      this.submitDialogRef = null;
-      // An expiry that closed the dialog has already started its own submit.
-      if (confirmed && !this.submitStarted) void this.submit();
-    });
+  onSubmitDialogClosed(confirmed: boolean): void {
+    this.submitDialogData.set(null);
+    // An expiry that closed the dialog has already started its own submit.
+    if (confirmed && !this.submitStarted) void this.submit();
   }
 
   /** Timer hit zero: close any dialog, lock, and submit exactly once. */
   private async handleExpiry(): Promise<void> {
-    this.submitDialogRef?.close(false);
-    this.submitDialogRef = null;
+    this.submitDialogData.set(null);
+    this.submitConfirm()?.dismiss(); // closes it without reporting; this path submits below
     await this.submit();
   }
 

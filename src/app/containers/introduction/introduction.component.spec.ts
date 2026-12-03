@@ -1226,6 +1226,25 @@ describe('IntroductionComponent — Narrator/keyboard accessibility (2026-10-15 
     );
   });
 
+  it('opens at the TOP (arriving from the long Quiz Selection page)', () => {
+    const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    configureTestBed();
+    const fixture = TestBed.createComponent(IntroductionComponent);
+    fixture.detectChanges();
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0 });
+    scrollTo.mockRestore();
+  });
+
+  it('a Back/Forward (popstate) return keeps the browser own scroll position', () => {
+    const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    configureTestBed();
+    (TestBed.inject(Router) as unknown as { currentNavigation: () => unknown }).currentNavigation = () => ({ trigger: 'popstate' }); // this spec's Router is a stub
+    const fixture = TestBed.createComponent(IntroductionComponent);
+    fixture.detectChanges();
+    expect(scrollTo).not.toHaveBeenCalled();
+    scrollTo.mockRestore();
+  });
+
   it('the topic image is one named image (dynamic alt), not a Tab stop, with no duplicate naming attributes', () => {
     configureTestBed();
     const fixture = TestBed.createComponent(IntroductionComponent);

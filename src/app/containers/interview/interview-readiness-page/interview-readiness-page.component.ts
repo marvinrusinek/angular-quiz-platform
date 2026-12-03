@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { swallow } from '@shared/utils/error-logging';
+import { scrollToTopOnEntry } from '@shared/utils/scroll-to-top-on-entry';
 import { InterviewReadinessService } from '@shared/services/features/interview/interview-readiness.service';
 import { InterviewReadinessComponent } from '../../../components/interview/interview-readiness/interview-readiness.component';
 import { ThemeToggleComponent } from '../../../components/theme-toggle/theme-toggle.component';
@@ -38,12 +38,9 @@ export class InterviewReadinessPageComponent {
   readonly readiness = inject(InterviewReadinessService).readiness;
 
   constructor() {
+    // Open at the top (a Back/Forward return keeps the browser's own position); registered before the heading focus below.
+    scrollToTopOnEntry();
     afterNextRender(() => {
-      try {
-        window.scrollTo({ top: 0, left: 0 });
-      } catch (err: unknown) {
-        swallow('interview-readiness-page#scrollTop', err);
-      }
       this.host.nativeElement
         .querySelector<HTMLElement>('#readiness-heading')
         ?.focus();

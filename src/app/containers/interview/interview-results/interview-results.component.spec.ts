@@ -224,6 +224,16 @@ describe('InterviewResultsComponent — entry focus', () => {
     sessionStorage.clear();
   });
 
+  it('opens at the TOP (arriving from the long session page), and keeps the heading focus', async () => {
+    const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    render(RESULT);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0 });
+    expect(document.activeElement).toBe(el.querySelector('.interview-results__title'));
+    scrollTo.mockRestore();
+  });
+
   it('moves focus to "Assessment Complete" once a real result renders', async () => {
     render(RESULT);
     await fixture.whenStable();

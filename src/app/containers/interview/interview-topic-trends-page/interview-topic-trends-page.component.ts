@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { swallow } from '@shared/utils/error-logging';
+import { scrollToTopOnEntry } from '@shared/utils/scroll-to-top-on-entry';
 import { InterviewTopicTrendsService } from '@shared/services/features/interview/interview-topic-trends.service';
 import { InterviewTopicTrendsComponent } from '../../../components/interview/interview-topic-trends/interview-topic-trends.component';
 import { ThemeToggleComponent } from '../../../components/theme-toggle/theme-toggle.component';
@@ -37,12 +37,9 @@ export class InterviewTopicTrendsPageComponent {
   readonly topicTrends = inject(InterviewTopicTrendsService).trends;
 
   constructor() {
+    // Open at the top (a Back/Forward return keeps the browser's own position); registered before the heading focus below.
+    scrollToTopOnEntry();
     afterNextRender(() => {
-      try {
-        window.scrollTo({ top: 0, left: 0 });
-      } catch (err: unknown) {
-        swallow('interview-topic-trends-page#scrollTop', err);
-      }
       this.host.nativeElement
         .querySelector<HTMLElement>('#topic-trends-heading')
         ?.focus();

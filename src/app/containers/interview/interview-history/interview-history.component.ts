@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
-  OnInit,
   ViewEncapsulation,
   afterNextRender,
   computed,
@@ -14,7 +13,7 @@ import { RouterLink } from '@angular/router';
 import { Toolbar, ToolbarWidget, ToolbarWidgetGroup } from '@angular/aria/toolbar';
 
 import { formatDuration } from '@shared/utils/format-time';
-import { swallow } from '@shared/utils/error-logging';
+import { scrollToTopOnEntry } from '@shared/utils/scroll-to-top-on-entry';
 import { InterviewAttemptHistoryEntry, interviewConfigLabel } from '@shared/models';
 import {
   InterviewHistoryFilter,
@@ -55,24 +54,7 @@ import { InterviewHistoryStore } from './interview-history.store';
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class InterviewHistoryComponent implements OnInit {
-  /**
-   * Open at the TOP. Arriving from a long Interview Results page (or from a
-   * history detail) otherwise inherits the previous scroll offset and lands
-   * mid-list, hiding the heading and the summary counts.
-   *
-   * (Old `#topic-trends` links never reach this component: the route's
-   * interviewHistoryFragmentGuard redirects them to /interview/trends.)
-   */
-  ngOnInit(): void {
-    try {
-      window.scrollTo({ top: 0, left: 0 });
-    } catch (err: unknown) {
-      // Non-fatal in non-browser test environments.
-      swallow('interview-history#scrollTop', err);
-    }
-  }
-
+export class InterviewHistoryComponent {
   private readonly history = inject(InterviewHistoryService);
   private readonly store = inject(InterviewHistoryStore);
   private readonly sessionRef = inject(InterviewSessionReferenceStorage);
@@ -82,6 +64,9 @@ export class InterviewHistoryComponent implements OnInit {
   private readonly historyHeading = viewChild<ElementRef<HTMLElement>>('historyHeading');
 
   constructor() {
+    // Open at the TOP: arriving from a long Interview Results page (or a history detail) otherwise inherits the previous scroll
+    // offset and lands mid-list. (Old `#topic-trends` links never reach this component: interviewHistoryFragmentGuard redirects them.)
+    scrollToTopOnEntry();
     afterNextRender(() => {
       this.focusEntryTarget();
     });

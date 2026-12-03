@@ -22,6 +22,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
 
 import { swallow } from '@shared/utils/error-logging';
+import { scrollToTopOnEntry } from '@shared/utils/scroll-to-top-on-entry';
 
 import { AssessmentIntegrityService } from '@shared/services/features/interview/assessment-integrity.service';
 import { BackendInterviewResultService } from '@shared/services/interview/backend-interview-result.service';
@@ -240,6 +241,8 @@ export class InterviewSessionComponent implements OnInit, OnDestroy {
   readonly submitError = signal<string | null>(null);
 
   constructor() {
+    // Open at the top (a Back/Forward return keeps the browser's own position), like every other routed page.
+    scrollToTopOnEntry();
     // Expiry → submit ONCE. Wired before the timer starts so it can never be missed.
     this.timer.expired$.pipe(takeUntilDestroyed()).subscribe(() => void this.handleExpiry());
 

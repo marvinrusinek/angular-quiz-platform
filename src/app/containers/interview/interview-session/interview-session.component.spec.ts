@@ -534,6 +534,23 @@ describe('saving', () => {
 });
 
 describe('navigation', () => {
+  it('opens at the TOP (arriving from the long builder page) and then focuses the Angular Assessment heading', () => {
+    const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    render();
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0 });
+    expect(document.activeElement).toBe(fixture.nativeElement.querySelector('.interview-session__title'));
+    scrollTo.mockRestore();
+  });
+
+  it('a Back/Forward (popstate) return keeps the browser own scroll position', () => {
+    const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    jest.spyOn(TestBed.inject(Router), 'currentNavigation').mockReturnValue({ trigger: 'popstate' } as never);
+    render();
+    expect(scrollTo).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(fixture.nativeElement.querySelector('.interview-session__title')); // focus is unaffected
+    scrollTo.mockRestore();
+  });
+
   it('persists the current index through the service', () => {
     render(new Map([['rxjs:q:0', [101]]]));
     component.onNavigate(1);

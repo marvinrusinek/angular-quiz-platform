@@ -33,6 +33,7 @@ import { ScrollDownIndicatorComponent } from '../../../components/scroll-down-in
 import { InterviewCertificateStatusComponent } from '../../../components/interview/interview-certificate-status/interview-certificate-status.component';
 import { IntroExposedTextDirective } from '../../introduction/intro-exposed-text.directive';
 import { AchievementService } from '@shared/services/achievements/achievement.service';
+import { scrollToTopOnEntry } from '@shared/utils/scroll-to-top-on-entry';
 
 /**
  * Interview Results ("Assessment Complete"). Self-contained score summary +
@@ -85,6 +86,8 @@ export class InterviewResultsComponent {
   private hasFocusedResultsHeading = false;
 
   constructor() {
+    // Open at the top (a Back/Forward return keeps the browser's own position). Registered before the heading focus below.
+    scrollToTopOnEntry();
     // A completed interview can unlock Interview Master and, in turn, Angular
     // Explorer. Evaluated WITHOUT the quiz bank: Interview Mode is
     // backend-driven and must not load assets/data/quiz.json. Topic-quiz

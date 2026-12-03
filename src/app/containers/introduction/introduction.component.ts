@@ -45,6 +45,7 @@ import {
   QuizStartSpinnerService
 } from '@shared/services/ui/quiz-start-spinner.service';
 import { swallow } from '@shared/utils/error-logging';
+import { scrollToTopOnEntry } from '@shared/utils/scroll-to-top-on-entry';
 import { topicQuizDocumentTitle } from '@shared/utils/topic-quiz-document-title';
 
 /** The Introduction page's quiz preferences, as a typed Signal Forms model. */
@@ -267,6 +268,8 @@ export class IntroductionComponent implements OnInit {
   readonly questionCountIcon = QUESTION_COUNT_ICON;
 
   constructor() {
+    // Open at the top (a Back/Forward return keeps the browser's own position). Registered before the title focus below.
+    scrollToTopOnEntry();
     registerQuestionCountIcon(inject(MatIconRegistry), inject(DomSanitizer));
 
     // Mirror the toggle into QuizService whenever it changes. The write path is

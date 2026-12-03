@@ -14,6 +14,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { BackendInterviewResultService } from '@shared/services/interview/backend-interview-result.service';
 import { formatDuration } from '@shared/utils/format-time';
 import { swallow } from '@shared/utils/error-logging';
+import { scrollToTopOnEntry } from '@shared/utils/scroll-to-top-on-entry';
 import { IntroExposedTextDirective } from '../../introduction/intro-exposed-text.directive';
 import { InterviewReviewComponent } from '../../../components/interview/interview-review/interview-review.component';
 import {
@@ -162,12 +163,8 @@ export class InterviewReportComponent {
       this.restoreTitle(); // never leave the app titled as the report
     });
 
-    // Route entry: start at the top and put focus on the page heading.
-    try {
-      window.scrollTo({ top: 0, left: 0 });
-    } catch (err: unknown) {
-      swallow('interview-report#scrollTop', err);
-    }
+    // Route entry: start at the top (a Back/Forward return keeps the browser's own position) and focus the page heading.
+    scrollToTopOnEntry();
     afterNextRender(() => this.heading()?.nativeElement.focus({ preventScroll: true }));
   }
 

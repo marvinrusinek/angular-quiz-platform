@@ -87,6 +87,14 @@ describe('InterviewSubmitConfirmationComponent (W3C-style plain-div modal)', () 
       expect(card().hasAttribute('inert')).toBe(true);
     });
 
+    it('shows the confirmation message directly above the buttons, outside the statistics groups', async () => {
+      await open();
+      const msg = q('.isc-message');
+      expect(msg.textContent?.trim()).toBe('Are you sure you want to submit your assessment? You cannot change your answers after submitting.');
+      expect(msg.closest('[role="group"]')).toBeNull();
+      expect(msg.closest('#submit-dialog-content')?.nextElementSibling?.classList.contains('isc-actions')).toBe(true);
+    });
+
     it('has two native buttons', async () => {
       const buttons = [...el.querySelectorAll<HTMLButtonElement>('.isc-actions button')];
       expect(buttons.map((b) => [b.tagName, b.type, b.textContent?.trim()])).toEqual([

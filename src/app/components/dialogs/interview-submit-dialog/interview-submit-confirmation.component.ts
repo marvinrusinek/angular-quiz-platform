@@ -66,9 +66,9 @@ import { spokenTimeRemaining } from './interview-submit-spoken';
         visibility: visible; /* the backdrop is visibility:hidden while closed; the card's closed state is opacity 0 + inert instead */
         position: fixed;
         z-index: 1001;
-        left: max(8px, calc(50vw - 180px));
-        top: max(8px, calc(50vh - 150px));
-        width: 360px;
+        left: max(8px, calc(50vw - 220px));
+        top: max(8px, calc(50vh - 190px));
+        width: 440px;
         max-width: calc(100vw - 16px);
         max-height: calc(100vh - 16px);
         box-sizing: border-box;
@@ -112,12 +112,21 @@ import { spokenTimeRemaining } from './interview-submit-spoken';
         text-align-last: justify !important;
       }
       .submit-summary {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
         margin: 4px 0 0;
         min-width: 240px;
       }
       .submit-summary > div {
         position: relative; /* the group the exposed Narrator text is laid out in */
-        padding: 5px 0;
+        box-sizing: border-box;
+        padding: 8px 12px;
+        border-radius: 8px;
+        background: rgba(63, 81, 181, 0.07);
+      }
+      :host-context([data-theme='dark']) .submit-summary > div {
+        background: rgba(255, 255, 255, 0.07);
       }
       .submit-row-visible {
         display: flex;
@@ -145,17 +154,30 @@ import { spokenTimeRemaining } from './interview-submit-spoken';
         font-size: 13px;
         color: var(--text-primary, #212121);
       }
+      .isc-message {
+        margin: 16px 0 0;
+        font-size: 13px;
+        line-height: 20px;
+        letter-spacing: normal;
+        color: #5f6368; /* secondary text, 6.0:1 on white */
+      }
+      :host-context([data-theme='dark']) .isc-message {
+        color: #c5c8d1; /* 6.5:1 on the dark card */
+      }
       .isc-actions {
         display: flex;
-        flex-wrap: wrap;
-        justify-content: flex-end;
+        flex-wrap: nowrap; /* side by side: Continue (left) and Submit (right), equal width */
+        justify-content: space-between;
         align-items: center;
+        gap: 8px;
         box-sizing: border-box;
         min-height: 52px;
-        margin: 21px -24px 0;
+        margin: 12px -24px 0;
         padding: 8px;
       }
       .isc-actions button {
+        flex: 1 1 0;
+        min-width: 0;
         height: 36px;
         padding: 0 16px;
         border: 0;
@@ -166,13 +188,25 @@ import { spokenTimeRemaining } from './interview-submit-spoken';
         letter-spacing: 0.0892857143em;
         cursor: pointer;
       }
-      .isc-actions button + button {
-        margin-left: 8px;
+      /* Narrow screens: stack, Continue first, each button full width. */
+      @media (max-width: 479px) {
+        .isc-actions {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .isc-actions button {
+          flex: 0 0 auto; /* keep the 36px height in a column */
+        }
       }
       .isc-continue {
         font-size: 13px !important;
         background: transparent;
-        color: var(--text-primary, #212121);
+        color: #3f51b5;
+        border: 1px solid #3f51b5 !important;
+      }
+      :host-context([data-theme='dark']) .isc-continue {
+        color: #c5cae9;
+        border-color: #9fa8da !important;
       }
       .isc-submit {
         background: rgb(63, 81, 181);
@@ -247,6 +281,7 @@ import { spokenTimeRemaining } from './interview-submit-spoken';
           @if (data().markedCount > 0) {
             <p class="submit-marked-notice" role="note" i18n>You still have {{ data().markedCount }} question(s) marked for review.</p>
           }
+          <p class="isc-message" i18n>Are you sure you want to submit your assessment? You cannot change your answers after submitting.</p>
         </div>
         <div class="isc-actions">
           <button type="button" class="isc-continue" (click)="finish(false)" i18n>Continue Assessment</button>

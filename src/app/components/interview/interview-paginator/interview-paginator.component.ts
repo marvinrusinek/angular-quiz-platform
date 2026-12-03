@@ -1,13 +1,21 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
+  inject,
+  Injector,
   input,
   output,
+  signal,
   ViewEncapsulation
 } from '@angular/core';
 
-type PaginatorItem = { kind: 'page'; index: number } | { kind: 'ellipsis'; key: string };
+/** An ellipsis stands for the questions `from..to` (0-based, inclusive) that the window leaves out; it is a button that reveals them. */
+type PaginatorItem =
+  | { kind: 'page'; index: number }
+  | { kind: 'ellipsis'; key: string; from: number; to: number };
 
 /**
  * Compact numeric pagination for Interview Mode — a windowed alternative to the
@@ -39,34 +47,29 @@ export class InterviewPaginatorComponent {
   readonly marked = input<ReadonlySet<number>>(new Set()); // 0-based indices
 
   /**
-   * Whether forward navigation is currently allowed. Supplied by the session
-   * (InterviewSessionService#canNavigateNext) so the Next BUTTON and the
-   * keyboard's ArrowRight share one condition instead of each deciding for
-   * themselves. Defaults to true so the component stays usable standalone.
-   *
-   * Only Next is gated: Prev and the numeric page buttons stay enabled so users
-   * can skip, review and return before submitting.
-   */
-  readonly canNext = input<boolean>(true);
-
-  /**
-   * Blocks EVERY navigation path — Prev, Next and the numeric pages alike.
-   *
-   * Distinct from `canNext`, which only expresses "this question has no answer
-   * yet". This one means "the current question has a pending or failed save",
-   * so leaving it would strand an answer the backend has not accepted.
+   * Blocks EVERY navigation path — Prev, Next, the numeric pages and the gaps alike — and ONLY while the current question has a
+   * pending or failed save, so leaving it would strand an answer the backend has not accepted. Nothing about a question's status
+   * (answered, unanswered, skipped, marked, visited or not) ever blocks navigation: every question is always reachable.
    */
   readonly disabled = input<boolean>(false);
 
   // Emits the 0-based target index to navigate to.
   readonly select = output<number>();
 
-  // First, last, and a ±2 window around the current question, with ellipses for
-  // any omitted gaps. Example (Q8 of 20): 1 … 6 7 8 9 10 … 20.
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+
+  /** A gap the user opened, valid only for the question it was opened on (moving to another question closes it again). */
+  private readonly opened = signal<{ from: number; to: number; at: number } | null>(null);
+
+  // First, last, and a ±2 window around the current question, with a button for
+  // any omitted gap. Example (Q8 of 20): 1 … 6 7 8 9 10 … 20. Opening a gap lists its questions in place.
   readonly items = computed<PaginatorItem[]>(() => {
     const total = this.total();
     const current = this.currentIndex();
     if (total <= 0) return [];
+    const open = this.opened();
+    const openGap = open && open.at === current ? open : null;
 
     const show = new Set<number>([0, total - 1]);
     for (let d = -2; d <= 2; d++) {
@@ -79,7 +82,13 @@ export class InterviewPaginatorComponent {
     let prev = -1;
     for (const idx of sorted) {
       if (prev >= 0 && idx - prev > 1) {
-        items.push({ kind: 'ellipsis', key: `e${prev}` });
+        const from = prev + 1;
+        const to = idx - 1;
+        if (openGap && openGap.from === from && openGap.to === to) {
+          for (let i = from; i <= to; i++) items.push({ kind: 'page', index: i });
+        } else {
+          items.push({ kind: 'ellipsis', key: `e${from}-${to}`, from, to });
+        }
       }
       items.push({ kind: 'page', index: idx });
       prev = idx;
@@ -102,6 +111,23 @@ export class InterviewPaginatorComponent {
     return this.marked().has(index);
   }
 
+  /** "Show questions 4 to 7" (or "Show question 4" for a single hidden question). */
+  gapLabel(item: { from: number; to: number }): string {
+    return item.from === item.to
+      ? $localize`Show question ${item.from + 1}`
+      : $localize`Show questions ${item.from + 1} to ${item.to + 1}`;
+  }
+
+  /** Reveal a gap's questions and move focus to the first of them (the gap button is replaced by the numbers). */
+  openGap(item: { from: number; to: number }): void {
+    if (this.disabled()) return;
+    this.opened.set({ from: item.from, to: item.to, at: this.currentIndex() });
+    afterNextRender(
+      () => this.host.nativeElement.querySelector<HTMLElement>(`button[data-index="${item.from}"]`)?.focus(),
+      { injector: this.injector }
+    );
+  }
+
   pageLabel(index: number): string {
     const answered = this.isAnswered(index) ? ', answered' : ', not answered';
     const marked = this.isMarked(index) ? ', marked for review' : '';
@@ -115,8 +141,8 @@ export class InterviewPaginatorComponent {
 
   goNext(): void {
     // Guarded as well as [disabled] so a programmatic/synthetic click can't
-    // bypass the gate.
-    if (this.disabled() || !this.canNext() || this.atEnd()) return;
+    // bypass the save gate.
+    if (this.disabled() || this.atEnd()) return;
     this.select.emit(this.currentIndex() + 1);
   }
 

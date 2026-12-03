@@ -28,18 +28,23 @@
 } @else if (currentQuestion(); as q) {
   <div class="interview-session">
     <header class="interview-session__bar">
-      <h1 class="interview-session__title" i18n>Angular Assessment</h1>
+      <!-- Programmatic focus target (tabindex -1, never a Tab stop): focus lands here whenever a question is presented, so Narrator
+           announces "Angular Assessment" once and Down Arrow then walks the assessment in reading order. -->
+      <h1 #assessmentHeading class="interview-session__title" tabindex="-1" i18n>Angular Assessment</h1>
 
       <div class="interview-session__meta">
+        <!-- NARRATOR: one NON-focusable named object. role="img" + ONE aria-label, visible text hidden: one reading stop, one rectangle
+             (the element's own box), no "button", no Tab stop. A native button gave the same rectangle but is focusable, and Narrator
+             re-speaks a FOCUSED control's name every time it changes (every second). A non-focusable element is never the focused
+             control, so the per-second name change is silent, and the name is read fresh (always current) when Narrator arrives. -->
         <span
           class="interview-timer"
           [class.interview-timer--low]="isLowTime()"
-          role="timer"
-          aria-label="Time remaining"
-          i18n-aria-label
+          role="img"
+          [attr.aria-label]="timerAccessibleLabel()"
         >
-          <span class="interview-timer__label" i18n>Time Remaining</span>
-          <span class="interview-timer__value">{{ timeRemaining() }}</span>
+          <span class="interview-timer__label" aria-hidden="true" i18n>Time Remaining</span>
+          <span class="interview-timer__value" aria-hidden="true">{{ timeRemaining() }}</span>
         </span>
 
         <!-- Same design language + order as the topic-quiz header
@@ -66,44 +71,49 @@
          status. A browser-based DETERRENT only — not a secure lockdown. The
          "Question X of Y" indicator is centered on this row. -->
     <div class="interview-integrity">
-      @if (isFullscreen()) {
-        <span class="ai-fullscreen-on" role="status" aria-live="polite">
-          <span class="ai-dot" aria-hidden="true"></span>
-          <ng-container i18n>Full Screen Enabled</ng-container>
+      @if (fullscreenSupported) {
+        <!-- The tooltip text is also the button's accessible description (MatTooltip wires aria-describedby), so the "recorded as a
+             focus change" notice reaches assistive technology too. ONE toggle button (never swapped out), so keyboard focus stays on it when the state changes; its label, icon and
+             tooltip follow isFullscreen(), which fullscreenchange keeps in sync (including leaving with Esc / F11). -->
+        <span class="ai-fullscreen-group">
+          @if (isFullscreen()) {
+            <!-- Sighted: the green dot. Assistive technology: the status text (kept off-screen so the row does not wrap). -->
+            <span class="ai-dot" aria-hidden="true"></span>
+            <span class="ai-fullscreen-on ai-sr-only" role="status" aria-live="polite" i18n>Full Screen Enabled</span>
+          }
+          <button
+            type="button"
+            class="ai-fullscreen-btn"
+            (click)="toggleFullscreen()"
+            [matTooltip]="fullscreenTooltip()"
+            matTooltipPosition="below"
+          >
+            <mat-icon aria-hidden="true">{{ isFullscreen() ? 'fullscreen_exit' : 'fullscreen' }}</mat-icon>
+            @if (isFullscreen()) {
+              <span class="ai-fs-label" i18n>Exit Full Screen</span>
+            } @else {
+              <span class="ai-fs-label" i18n>Enter Full Screen</span>
+            }
+          </button>
         </span>
-      } @else if (fullscreenSupported) {
-        <button type="button" class="ai-fullscreen-btn" (click)="enterFullscreen()" i18n>
-          Enter Full Screen
-        </button>
       }
 
-      <span class="interview-progress">
-        <span i18n>Question</span> {{ currentIndex() + 1 }} <span i18n>of</span> {{ total() }}
+      <!-- NARRATOR: "Question X of Y" is one group with one exposed text node (one stop, one rectangle). -->
+      <span class="interview-progress" role="group">
+        <span class="interview-progress__visible" data-intro-visible data-intro-font-ref aria-hidden="true">
+          <span i18n>Question</span> {{ currentIndex() + 1 }} <span i18n>of</span> {{ total() }}
+        </span>
+        <span [appIntroExposedText]="progressSpoken()" exposedTextMode="cover" exposedTextBox="group" exposedSingleRow></span>
       </span>
 
-      <!-- Marking never answers the question, alters selections, affects
-           scoring, or reveals correctness — it is purely the user's own note.
-           Disabled ONLY once inputs are locked; a pending/failed ANSWER save
-           never blocks it, since the two are independent state machines. -->
-      <button
-        type="button"
-        class="ai-mark-review-btn"
-        [class.active]="isCurrentMarked()"
-        [attr.aria-pressed]="isCurrentMarked()"
-        [disabled]="inputsLocked()"
-        (click)="toggleMarkForReview()"
-      >
-        <mat-icon aria-hidden="true">{{ isCurrentMarked() ? 'flag' : 'outlined_flag' }}</mat-icon>
-        @if (isCurrentMarked()) {
-          <span i18n>Marked for Review</span>
-        } @else {
-          <span i18n>Mark for Review</span>
-        }
-      </button>
-
       @if (focusChanges() > 0) {
-        <span class="ai-focus-status" role="status" aria-live="polite">
-          <ng-container i18n>Focus changes recorded:</ng-container> {{ focusChanges() }}
+        <!-- NARRATOR: label and count are one group with one exposed text node (one stop, one rectangle). The warning dialog already
+             announces a new focus change, so this is not a second live region. -->
+        <span class="ai-focus-status" role="group">
+          <span class="ai-focus-status__visible" data-intro-visible data-intro-font-ref aria-hidden="true">
+            <ng-container i18n>Focus changes recorded:</ng-container> {{ focusChanges() }}
+          </span>
+          <span [appIntroExposedText]="focusSpoken()" exposedTextMode="cover" exposedTextBox="group" exposedSingleRow></span>
         </span>
       }
     </div>
@@ -163,12 +173,32 @@
       [currentIndex]="currentIndex()"
       [answered]="answeredIndices()"
       [marked]="markedIndices()"
-      [canNext]="canNavigateNext()"
       [disabled]="navigationBlocked()"
       (select)="onNavigate($event)"
     />
 
     <footer class="interview-session__footer">
+      <!-- Below the pagination, left of the answered count. Natural DOM order = visual order (Mark, then Submit/status, then count). -->
+      <!-- Marking never answers the question, alters selections, affects
+           scoring, or reveals correctness — it is purely the user's own note.
+           Disabled ONLY once inputs are locked; a pending/failed ANSWER save
+           never blocks it, since the two are independent state machines. -->
+      <button
+        type="button"
+        class="ai-mark-review-btn"
+        [class.active]="isCurrentMarked()"
+        [attr.aria-pressed]="isCurrentMarked()"
+        [disabled]="inputsLocked()"
+        (click)="toggleMarkForReview()"
+      >
+        <mat-icon aria-hidden="true">{{ isCurrentMarked() ? 'flag' : 'outlined_flag' }}</mat-icon>
+        @if (isCurrentMarked()) {
+          <span i18n>Marked for Review</span>
+        } @else {
+          <span i18n>Mark for Review</span>
+        }
+      </button>
+
       @if (isFinalizing()) {
         <span class="interview-save interview-save--pending" role="status" aria-live="polite" i18n>
           Submitting your assessment&hellip;

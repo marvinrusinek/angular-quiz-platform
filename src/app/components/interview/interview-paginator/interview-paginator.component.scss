@@ -43,7 +43,6 @@
     gap: 4px;
     margin: 0;
     padding: 0;
-    list-style: none;
   }
 
   .pg-page {
@@ -100,11 +99,32 @@
     }
   }
 
+  // A button that looks like the old plain "…" (no border or fill); it only reads as a control on hover and keyboard focus.
   .pg-ellipsis {
     min-width: 20px;
+    height: 34px;
+    padding: 0 2px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    font: inherit;
     text-align: center;
     color: var(--pg-muted);
-    user-select: none;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      color: var(--pg-text);
+      background: var(--pg-answered-bg);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--pg-accent);
+      outline-offset: 2px;
+    }
   }
 
   // The compact indicator is mobile-only.
@@ -153,6 +173,8 @@
     }
     .pg-ellipsis {
       min-width: 12px;
+      height: 28px;
+      padding: 0;
     }
     .pg-compact {
       display: none;

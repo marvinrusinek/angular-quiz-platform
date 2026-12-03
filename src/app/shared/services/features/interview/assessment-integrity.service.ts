@@ -77,7 +77,7 @@ export class AssessmentIntegrityService {
 
     fromEvent(window, 'blur')
       .pipe(takeUntilDestroyed(destroyRef))
-      .subscribe(() => this.registerLeave());
+      .subscribe(() => this.registerLeave(true));
 
     fromEvent(window, 'focus')
       .pipe(takeUntilDestroyed(destroyRef))
@@ -113,10 +113,16 @@ export class AssessmentIntegrityService {
    * that fire for a single switch; a short window after a fullscreen exit dedupes
    * that exit's own paired blur (if the browser emits one).
    */
-  private registerLeave(): void {
+  private registerLeave(fromWindowBlur = false): void {
     if (!this.active || this.isAway) return;
-    if (Date.now() - this.recentFullscreenExitAt < AssessmentIntegrityService.COALESCE_MS) {
-      this.isAway = true; // already counted via the fullscreen-exit path
+    // Leaving fullscreen is not a focus loss, but some browsers fire a window blur together with it. That one blur, and ONLY a blur
+    // while the page is still visible and only within a short window after the exit, is not counted. It does not mark the user as
+    // away, so a real tab switch (the document turns hidden) or any later blur is still counted, even right after an exit.
+    if (
+      fromWindowBlur &&
+      document.visibilityState === 'visible' &&
+      Date.now() - this.recentFullscreenExitAt < AssessmentIntegrityService.COALESCE_MS
+    ) {
       return;
     }
     this.isAway = true;
@@ -135,15 +141,10 @@ export class AssessmentIntegrityService {
   private onFullscreenChange(): void {
     if (!this.active) return;
     const inFs = !!this.fullscreenElement();
-    // Exiting fullscreen mid-assessment is an integrity event too. The user is
-    // still present, so count it ONCE and surface the warning immediately. It
-    // does NOT touch `isAway` (that tracks real tab/window focus), so a later
-    // genuine tab-switch still counts.
-    if (this.wasFullscreen && !inFs) {
-      this.recentFullscreenExitAt = Date.now();
-      this.bumpCount();
-      this.warningOnReturn$.next();
-    }
+    // Leaving fullscreen (the Exit Full Screen button, Esc or F11) is NOT an integrity event: the user is still on the page, so
+    // nothing is counted and no warning is raised. Only real focus loss (tab switch / window blur) is. Remember the moment so a
+    // blur that some browsers fire together with the exit is not mistaken for one (see registerLeave).
+    if (this.wasFullscreen && !inFs) this.recentFullscreenExitAt = Date.now();
     this.wasFullscreen = inFs;
     this._isFullscreen.set(inFs);
   }
@@ -160,6 +161,20 @@ export class AssessmentIntegrityService {
         this._isFullscreen.set(true);
         return true;
       })
+      .catch(() => false);
+  }
+
+  /**
+   * Leave fullscreen (the Exit Full Screen toolbar button). Like Esc / F11 this is not an integrity event; the `fullscreenchange`
+   * handler keeps the UI state in sync. Resolves false if not in fullscreen, unsupported or refused.
+   */
+  exitFullscreen(): Promise<boolean> {
+    if (!this.fullscreenElement()) return Promise.resolve(false);
+    const exit =
+      (document as any).exitFullscreen?.bind(document) ?? (document as any).webkitExitFullscreen?.bind(document);
+    if (!exit) return Promise.resolve(false);
+    return new Promise<void>((resolve) => resolve(exit())) // a synchronous throw becomes a rejection
+      .then(() => true)
       .catch(() => false);
   }
 

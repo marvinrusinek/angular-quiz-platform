@@ -344,8 +344,7 @@ test.describe('Interview Review — all three outcomes, keyboard only', () => {
         await expect(page.locator('.interview-progress')).toContainText('Question 2');
 
         // Q2 correct, Q3-4 incorrect, Q5 left unanswered (skipped via the
-        // paginator, since Next is gated on the CURRENT question having an
-        // answer), Q6 correct, Q7 incorrect, Q8 correct, Q9 incorrect, Q10
+        // paginator), Q6 correct, Q7 incorrect, Q8 correct, Q9 incorrect, Q10
         // (last question, no Next button) left unanswered.
         const plan: Array<'correct' | 'incorrect' | 'skip'> = [
           'correct', 'incorrect', 'incorrect', 'skip', 'correct', 'incorrect', 'correct', 'incorrect', 'skip',

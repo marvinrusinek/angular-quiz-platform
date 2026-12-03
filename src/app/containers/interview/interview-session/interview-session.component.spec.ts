@@ -10,6 +10,7 @@ import { InterviewSessionReferenceStorage } from '@shared/services/interview/int
 import { InterviewApiService } from '@shared/services/api/interview-api.service';
 import { InterviewApiError } from '@shared/services/api/interview-api.errors';
 import { BackendInterviewTimerService } from '@shared/services/interview/backend-interview-timer.service';
+import { AssessmentIntegrityService } from '@shared/services/features/interview/assessment-integrity.service';
 import { BackendInterviewResultService } from '@shared/services/interview/backend-interview-result.service';
 import { InterviewHistoryService } from '@shared/services/features/interview/interview-history.service';
 import type {
@@ -236,65 +237,142 @@ describe('rendering', () => {
    * This asserts the fix: the question heading receives DOM focus once a
    * real question renders, giving Narrator a genuine new target.
    */
-  it('moves focus to the question heading once the first question renders', () => {
+  const titleEl = (): HTMLElement => fixture.nativeElement.querySelector('.interview-session__title');
+  const settleRender = (): void => {
+    fixture.detectChanges();
+    TestBed.inject(ApplicationRef).tick();
+  };
+  /** Park focus on a neutral element so a focus move is visible. */
+  const parkFocus = (): HTMLButtonElement => {
+    const other = document.createElement('button');
+    document.body.appendChild(other);
+    other.focus();
+    return other;
+  };
+
+  it('moves focus to the "Angular Assessment" heading once the first question renders (start / resume)', () => {
     render();
-    const heading = fixture.nativeElement.querySelector('.interview-question');
-    expect(document.activeElement).toBe(heading);
-    expect(heading.getAttribute('tabindex')).toBe('-1');
+    expect(document.activeElement).toBe(titleEl());
+    expect(titleEl().textContent).toContain('Angular Assessment');
+    expect(titleEl().tagName).toBe('H1');
+    expect(titleEl().getAttribute('tabindex')).toBe('-1');
   });
 
-  it('moves focus to the new question heading after every question change, once rendered', () => {
+  it('does not move focus to the question text or the full screen button', () => {
     render();
-    const heading = fixture.nativeElement.querySelector('.interview-question') as HTMLElement;
-    const otherEl = document.createElement('button');
-    document.body.appendChild(otherEl);
-    otherEl.focus();
-    expect(document.activeElement).toBe(otherEl);
+    expect(document.activeElement).not.toBe(fixture.nativeElement.querySelector('.interview-question'));
+    expect(document.activeElement).not.toBe(fixture.nativeElement.querySelector('.ai-fullscreen-btn'));
+  });
 
+  it('moves focus to the heading after every question change (Next, Previous), once rendered', () => {
+    render();
+    const other = parkFocus();
     component.onNavigate(1);
-    fixture.detectChanges();
-    TestBed.inject(ApplicationRef).tick();
+    settleRender();
+    expect(document.activeElement).toBe(titleEl());
+    expect(fixture.nativeElement.querySelector('.interview-question').textContent).toContain(QUESTIONS[1]!.questionText);
 
-    expect(document.activeElement).toBe(heading);
-    expect(heading.textContent).toContain(QUESTIONS[1]!.questionText);
-    // Back as well.
-    otherEl.focus();
+    other.focus();
     component.onNavigate(0);
-    fixture.detectChanges();
-    TestBed.inject(ApplicationRef).tick();
-    expect(document.activeElement).toBe(heading);
-    expect(heading.textContent).toContain(QUESTIONS[0]!.questionText);
-    otherEl.remove();
+    settleRender();
+    expect(document.activeElement).toBe(titleEl());
+    expect(fixture.nativeElement.querySelector('.interview-question').textContent).toContain(QUESTIONS[0]!.questionText);
+    other.remove();
+  });
+
+  it('moves focus to the heading when the Next / Previous buttons and a paginator number are used', () => {
+    render(new Map([['rxjs:q:0', [101]]])); // Next needs an answer on the current question
+    const root = fixture.nativeElement as HTMLElement;
+    const byLabel = (l: string): HTMLButtonElement | null => root.querySelector(`button[aria-label^="${l}"]`);
+
+    const next = byLabel('Next question')!;
+    next.focus();
+    next.click();
+    settleRender();
+    expect(component.currentIndex()).toBe(1);
+    expect(document.activeElement).toBe(titleEl());
+
+    const prev = byLabel('Previous question')!;
+    prev.focus();
+    prev.click();
+    settleRender();
+    expect(component.currentIndex()).toBe(0);
+    expect(document.activeElement).toBe(titleEl());
+
+    const numbered = byLabel('Go to question 2')!;
+    numbered.focus();
+    numbered.click();
+    settleRender();
+    expect(component.currentIndex()).toBe(1);
+    expect(document.activeElement).toBe(titleEl());
+  });
+
+  it('moves focus to the heading when the arrow-key shortcuts change the question', () => {
+    render(new Map([['rxjs:q:0', [101]]]));
+    const other = parkFocus();
+    component.onGlobalKey(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    settleRender();
+    expect(component.currentIndex()).toBe(1);
+    expect(document.activeElement).toBe(titleEl());
+
+    other.focus();
+    component.onGlobalKey(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+    settleRender();
+    expect(component.currentIndex()).toBe(0);
+    expect(document.activeElement).toBe(titleEl());
+    other.remove();
   });
 
   it('does not steal focus when the active question has not changed (re-render, same question)', () => {
     render();
-    const otherEl = document.createElement('button');
-    document.body.appendChild(otherEl);
-    otherEl.focus();
-    fixture.detectChanges();
-    TestBed.inject(ApplicationRef).tick();
-    expect(document.activeElement).toBe(otherEl);
-    otherEl.remove();
+    const other = parkFocus();
+    settleRender();
+    expect(document.activeElement).toBe(other);
+    other.remove();
   });
 
   it('does not move focus when navigating to the question that is already active', () => {
     render();
-    const otherEl = document.createElement('button');
-    document.body.appendChild(otherEl);
-    otherEl.focus();
+    const other = parkFocus();
     component.onNavigate(component.currentIndex());
-    fixture.detectChanges();
-    TestBed.inject(ApplicationRef).tick();
-    expect(document.activeElement).toBe(otherEl);
-    otherEl.remove();
+    settleRender();
+    expect(document.activeElement).toBe(other);
+    other.remove();
   });
 
-  it('keeps the question heading out of the Tab order and without a duplicate live region', () => {
+  it('does not steal focus on answer selection, Mark for Review or timer updates', async () => {
     render();
-    const heading = fixture.nativeElement.querySelector('.interview-question') as HTMLElement;
-    expect(heading.getAttribute('tabindex')).toBe('-1');
-    expect(heading.hasAttribute('aria-live')).toBe(false);
+    const other = parkFocus();
+    const promise = component.onSelectionChange([101]);
+    api.saveAnswer.mockReturnValue(of(saved('rxjs:q:0', [101])));
+    await settleMicrotasks();
+    settleRender();
+    await component.toggleMarkForReview();
+    settleRender();
+    TestBed.inject(BackendInterviewTimerService);
+    settleRender();
+    expect(document.activeElement).toBe(other);
+    void promise;
+    other.remove();
+  });
+
+  it('does not steal focus on a theme change', () => {
+    render();
+    const other = parkFocus();
+    document.documentElement.setAttribute('data-theme', 'dark');
+    settleRender();
+    document.documentElement.removeAttribute('data-theme');
+    expect(document.activeElement).toBe(other);
+    other.remove();
+  });
+
+  it('keeps the heading out of the Tab order and without a duplicate live region', () => {
+    render();
+    expect(titleEl().getAttribute('tabindex')).toBe('-1');
+    expect(titleEl().hasAttribute('aria-live')).toBe(false);
+    const questionHeading = fixture.nativeElement.querySelector('.interview-question') as HTMLElement;
+    expect(questionHeading.getAttribute('tabindex')).toBe('-1');
+    expect(questionHeading.hasAttribute('aria-live')).toBe(false);
   });
 });
 
@@ -463,21 +541,306 @@ describe('navigation', () => {
     expect(TestBed.inject(InterviewSessionReferenceStorage).read()?.currentIndex).toBe(1);
   });
 
-  it('forward keyboard needs an answer; backward is always allowed', () => {
+  it('forward and backward keyboard navigation never depend on whether the question is answered', () => {
     render();
     component.onGlobalKey(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
-    expect(component.currentIndex()).toBe(0); // unanswered → blocked
-
-    component.onNavigate(1);
-    expect(component.currentIndex()).toBe(1);
+    expect(component.currentIndex()).toBe(1); // unanswered question 1: forward still works
     component.onGlobalKey(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
     expect(component.currentIndex()).toBe(0);
   });
 
-  it('gating never consults correctness or completeness', () => {
-    render(new Map([['rxjs:q:1', [201]]])); // one of three on a multiple
+  it('repeated non-sequential navigation reaches every question (answered, unanswered, skipped), keeping answers, the timer and the heading focus', async () => {
+    render(new Map([['rxjs:q:0', [101]]]));
+    const timer = TestBed.inject(BackendInterviewTimerService);
+    const remaining = timer.remainingSeconds();
+    const heading = (): HTMLElement => fixture.nativeElement.querySelector('.interview-session__title');
+    const root = fixture.nativeElement as HTMLElement;
+    const goTo = (n: number): void => {
+      const btn = root.querySelector<HTMLButtonElement>(`button.pg-page[data-index="${n - 1}"]`);
+      expect(btn).not.toBeNull();
+      expect(btn!.disabled).toBe(false);
+      btn!.focus();
+      btn!.click();
+      fixture.detectChanges();
+      TestBed.inject(ApplicationRef).tick();
+      expect(component.currentIndex()).toBe(n - 1);
+      expect(document.activeElement).toBe(heading());
+    };
+    // 3 questions: skip 2 (unanswered) going forward, come back, jump again, then step with Next / Prev
+    goTo(3);
+    goTo(1);
+    goTo(2);
+    goTo(3);
+    goTo(1);
+    const next = root.querySelector<HTMLButtonElement>('button.pg-next')!;
+    expect(next.disabled).toBe(false); // question 1 is answered, but status never matters
     component.onNavigate(1);
-    expect(component.canNavigateNext()).toBe(true);
+    fixture.detectChanges();
+    expect(root.querySelector<HTMLButtonElement>('button.pg-next')!.disabled).toBe(false); // unanswered question 2
+    expect(backend.confirmedAnswers().get('rxjs:q:0')).toEqual([101]);
+    expect(timer.remainingSeconds()).toBe(remaining);
+    expect(api.saveAnswer).not.toHaveBeenCalled();
+  });
+});
+
+describe('Narrator text: Time remaining, Question X of Y and Focus changes are one stop each', () => {
+  const root = (): HTMLElement => fixture.nativeElement as HTMLElement;
+  const group = (sel: string): HTMLElement => root().querySelector(sel) as HTMLElement;
+  const exposed = (sel: string): string[] =>
+    [...group(sel).querySelectorAll('.intro-exposed-text')].map((n) => n.textContent ?? '');
+  const hiddenVisible = (sel: string): HTMLElement => group(sel).querySelector('[data-intro-visible]') as HTMLElement;
+  const loseFocus = (): void => {
+    window.dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+  };
+
+  it('Time remaining: one NON-focusable named image (not a button), named by ONE label in minutes and seconds, visible text hidden', () => {
+    render();
+    const timer = group('.interview-timer');
+    expect(timer.tagName).toBe('SPAN');
+    expect(timer.getAttribute('role')).toBe('img');
+    expect(timer.getAttribute('aria-label')).toBe('Time Remaining: 15 minutes');
+    expect(component.timerAccessibleLabel()).toBe('Time Remaining: 15 minutes');
+    const parts = Array.from(timer.children) as HTMLElement[];
+    expect(parts.map((p) => p.getAttribute('aria-hidden'))).toEqual(['true', 'true']);
+    expect(parts.map((p) => p.textContent?.trim())).toEqual(['Time Remaining', '15:00']); // the visible text stays MM:SS
+    expect(timer.querySelector('.intro-exposed-text')).toBeNull(); // no duplicate accessible text
+    // not focusable: no Tab stop, and so never the "focused control" whose changing name Narrator would re-speak
+    expect(timer.hasAttribute('tabindex')).toBe(false);
+    expect(timer.querySelector('button, a, [tabindex]')).toBeNull();
+  });
+
+  it('Time remaining: the name tracks the countdown (always current) and is not a live region', () => {
+    render();
+    const timer = group('.interview-timer');
+    for (const el of [timer, ...Array.from(timer.querySelectorAll('*'))]) {
+      expect(el.hasAttribute('aria-live')).toBe(false);
+      expect(el.getAttribute('role')).not.toBe('timer');
+      expect(el.getAttribute('role')).not.toBe('status');
+    }
+  });
+
+  it('Question X of Y: one group, one exposed phrase that follows the current question', () => {
+    render();
+    expect(group('.interview-progress').getAttribute('role')).toBe('group');
+    expect(hiddenVisible('.interview-progress').getAttribute('aria-hidden')).toBe('true');
+    expect(exposed('.interview-progress')).toEqual(['Question 1 of 3']);
+    component.onNavigate(2);
+    fixture.detectChanges();
+    expect(exposed('.interview-progress')).toEqual(['Question 3 of 3']);
+    expect(hiddenVisible('.interview-progress').textContent?.replace(/\s+/g, ' ').trim()).toBe('Question 3 of 3');
+  });
+
+  it('Focus changes recorded: absent until there is one, then one group with one exposed phrase and the live count', () => {
+    render();
+    expect(root().querySelector('.ai-focus-status')).toBeNull();
+    loseFocus();
+    expect(exposed('.ai-focus-status')).toEqual(['Focus changes recorded: 1']);
+    expect(group('.ai-focus-status').getAttribute('role')).toBe('group');
+    expect(group('.ai-focus-status').hasAttribute('aria-live')).toBe(false);
+    expect(hiddenVisible('.ai-focus-status').getAttribute('aria-hidden')).toBe('true');
+    expect(hiddenVisible('.ai-focus-status').textContent?.replace(/\s+/g, ' ').trim()).toBe('Focus changes recorded: 1');
+  });
+
+  it('adds no Tab stops and no ARIA beyond the group (no tabindex, aria-label or roles on the exposed text)', () => {
+    render();
+    loseFocus();
+    for (const sel of ['.interview-timer', '.interview-progress', '.ai-focus-status']) {
+      const g = group(sel);
+      for (const el of [g, ...Array.from(g.querySelectorAll('*'))]) {
+        expect(el.hasAttribute('tabindex')).toBe(false);
+      }
+      for (const n of Array.from(g.querySelectorAll('.intro-exposed-text'))) {
+        expect(n.hasAttribute('role')).toBe(false);
+        expect(n.hasAttribute('aria-label')).toBe(false);
+      }
+    }
+  });
+
+  it('keeps the Angular Assessment heading focus: none of the three steals it', () => {
+    render();
+    expect(document.activeElement).toBe(root().querySelector('.interview-session__title'));
+    loseFocus();
+    expect(document.activeElement).toBe(root().querySelector('.interview-session__title'));
+  });
+});
+
+describe('toolbar and footer order: natural DOM order, no CSS ordering', () => {
+  const root = (): HTMLElement => fixture.nativeElement as HTMLElement;
+  const loseFocus = (): void => {
+    window.dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+  };
+
+  it('"Focus changes recorded: N" immediately follows "Question X of Y" in the DOM (reading order)', () => {
+    render();
+    loseFocus();
+    const row = root().querySelector('.interview-integrity') as HTMLElement;
+    const progress = row.querySelector('.interview-progress') as HTMLElement;
+    expect(progress.nextElementSibling).toBe(row.querySelector('.ai-focus-status'));
+    expect(row.querySelector('.ai-mark-review-btn')).toBeNull(); // no longer in the integrity row
+  });
+
+  it('Mark for Review is in the footer, below the pagination, before the answered count, with no positive tabindex', () => {
+    render();
+    const footer = root().querySelector('.interview-session__footer') as HTMLElement;
+    const mark = footer.querySelector('.ai-mark-review-btn') as HTMLButtonElement;
+    const answered = footer.querySelector('.interview-session__progress') as HTMLElement;
+    expect(mark).not.toBeNull();
+    expect(footer.firstElementChild).toBe(mark);
+    expect(mark.compareDocumentPosition(answered) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const paginator = root().querySelector('app-interview-paginator') as HTMLElement;
+    expect(paginator.compareDocumentPosition(mark) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    for (const el of Array.from(root().querySelectorAll('[tabindex]'))) {
+      expect(Number(el.getAttribute('tabindex'))).toBeLessThanOrEqual(0);
+    }
+  });
+
+  it('keeps Mark for Review behaviour: accessible name, pressed state, toggling, and disabled only when inputs are locked', async () => {
+    render();
+    const mark = (): HTMLButtonElement => root().querySelector('.ai-mark-review-btn') as HTMLButtonElement;
+    expect(mark().textContent).toContain('Mark for Review');
+    expect(mark().getAttribute('aria-pressed')).toBe('false');
+    expect(mark().querySelector('mat-icon')?.getAttribute('aria-hidden')).toBe('true');
+    expect(mark().disabled).toBe(false);
+    api.setReviewFlag.mockReturnValue(of({ questionId: 'rxjs:q:0', flagged: true }));
+    mark().click();
+    await settleMicrotasks();
+    fixture.detectChanges();
+    expect(mark().textContent).toContain('Marked for Review');
+    expect(mark().getAttribute('aria-pressed')).toBe('true');
+    expect(mark().classList.contains('active')).toBe(true);
+  });
+});
+
+describe('full screen toggle', () => {
+  let fsElement: Element | null;
+  const doc = document as unknown as Record<string, unknown>;
+  const root = document.documentElement as unknown as Record<string, unknown>;
+
+  const fsChange = (el: Element | null): void => {
+    fsElement = el;
+    document.dispatchEvent(new Event('fullscreenchange'));
+    fixture.detectChanges();
+  };
+  const btn = (): HTMLButtonElement => fixture.nativeElement.querySelector('.ai-fullscreen-btn');
+
+  beforeEach(() => {
+    fsElement = null;
+    Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => fsElement });
+    root['requestFullscreen'] = jest.fn().mockImplementation(() => {
+      fsChange(document.documentElement);
+      return Promise.resolve();
+    });
+    doc['exitFullscreen'] = jest.fn().mockImplementation(() => {
+      fsChange(null);
+      return Promise.resolve();
+    });
+  });
+
+  afterEach(() => {
+    delete root['requestFullscreen'];
+    delete doc['exitFullscreen'];
+    Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => null });
+  });
+
+  it('is one toggle: "Enter Full Screen" until fullscreen, then "Exit Full Screen" with its own icon, tooltip', async () => {
+    render();
+    expect(btn().textContent).toContain('Enter Full Screen');
+    expect(btn().querySelector('mat-icon')?.textContent?.trim()).toBe('fullscreen');
+    const describedBy = (): string => {
+      const ids = (btn().getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean);
+      return ids.map((id) => document.getElementById(id)?.textContent ?? '').join(' ');
+    };
+    expect(component.fullscreenTooltip()).toBe('Enter full screen');
+    expect(describedBy()).toContain('Enter full screen');
+
+    btn().click();
+    await settleMicrotasks();
+    fixture.detectChanges();
+    expect(btn().textContent).toContain('Exit Full Screen');
+    expect(btn().querySelector('mat-icon')?.textContent?.trim()).toBe('fullscreen_exit');
+    expect(component.fullscreenTooltip()).toBe('Exit full screen');
+    expect(describedBy()).toContain('Exit full screen');
+    expect(describedBy()).not.toContain('recorded');
+    expect(fixture.nativeElement.querySelector('.ai-fullscreen-on')?.getAttribute('role')).toBe('status');
+  });
+
+  it('keeps the SAME button element across toggles so keyboard focus is not lost', async () => {
+    render();
+    const before = btn();
+    before.focus();
+    before.click();
+    await settleMicrotasks();
+    fixture.detectChanges();
+    expect(btn()).toBe(before);
+    expect(document.activeElement).toBe(before);
+  });
+
+  it('Exit Full Screen leaves full screen: NOT counted as a focus change and NO warning dialog', async () => {
+    render();
+    fsChange(document.documentElement); // already in full screen
+    expect(btn().textContent).toContain('Exit Full Screen');
+    const integrity = TestBed.inject(AssessmentIntegrityService);
+    const warned = jest.fn();
+    integrity.warningOnReturn$.subscribe(warned);
+
+    btn().click();
+    await settleMicrotasks();
+    fixture.detectChanges();
+    expect(doc['exitFullscreen']).toHaveBeenCalledTimes(1);
+    expect(integrity.focusLossCount()).toBe(0);
+    expect(integrity.warningPending()).toBe(false);
+    expect(warned).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('.ai-focus-status')).toBeNull();
+    expect(btn().textContent).toContain('Enter Full Screen');
+  });
+
+  it('leaving full screen with Esc / F11 (not the button) is not an integrity event either, and the button follows', () => {
+    render();
+    fsChange(document.documentElement);
+    expect(btn().textContent).toContain('Exit Full Screen');
+    fsChange(null); // Esc
+    expect(btn().textContent).toContain('Enter Full Screen');
+    expect(fixture.nativeElement.querySelector('.ai-fullscreen-on')).toBeNull();
+    const integrity = TestBed.inject(AssessmentIntegrityService);
+    expect(integrity.focusLossCount()).toBe(0);
+    expect(integrity.warningPending()).toBe(false);
+    expect(fixture.nativeElement.querySelector('.ai-focus-status')).toBeNull();
+  });
+
+  it('after leaving full screen, a genuine tab switch is still counted and shown', () => {
+    render();
+    fsChange(document.documentElement);
+    fsChange(null); // Esc
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+    document.dispatchEvent(new Event('visibilitychange'));
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });
+    fixture.detectChanges();
+    expect(TestBed.inject(AssessmentIntegrityService).focusLossCount()).toBe(1);
+    expect(fixture.nativeElement.querySelector('.ai-focus-status')?.textContent).toContain('1');
+  });
+
+  it('does not touch the current question, selected answers or the timer', async () => {
+    render(new Map([['rxjs:q:0', [101]]]));
+    const timer = TestBed.inject(BackendInterviewTimerService);
+    const before = { index: component.currentIndex(), remaining: timer.remainingSeconds(), saves: api.saveAnswer.mock.calls.length };
+    btn().click();
+    await settleMicrotasks();
+    fixture.detectChanges();
+    btn().click();
+    await settleMicrotasks();
+    fixture.detectChanges();
+    expect(component.currentIndex()).toBe(before.index);
+    expect(timer.remainingSeconds()).toBe(before.remaining);
+    expect(api.saveAnswer.mock.calls.length).toBe(before.saves);
+    expect(backend.confirmedAnswers().get('rxjs:q:0')).toEqual([101]);
+  });
+
+  it('shows no toggle where full screen is unsupported', () => {
+    delete root['requestFullscreen'];
+    render();
+    expect(btn()).toBeNull();
   });
 });
 

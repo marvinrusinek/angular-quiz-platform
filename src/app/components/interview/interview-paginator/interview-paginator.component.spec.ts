@@ -1,3 +1,4 @@
+import { ApplicationRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { InterviewPaginatorComponent } from './interview-paginator.component';
@@ -10,7 +11,6 @@ describe('InterviewPaginatorComponent', () => {
     total: number,
     current: number,
     answered: ReadonlySet<number> = new Set(),
-    canNext = true,
     marked: ReadonlySet<number> = new Set()
   ) {
     fixture = TestBed.createComponent(InterviewPaginatorComponent);
@@ -18,7 +18,6 @@ describe('InterviewPaginatorComponent', () => {
     fixture.componentRef.setInput('total', total);
     fixture.componentRef.setInput('currentIndex', current);
     fixture.componentRef.setInput('answered', answered);
-    fixture.componentRef.setInput('canNext', canNext);
     fixture.componentRef.setInput('marked', marked);
     fixture.detectChanges();
   }
@@ -74,12 +73,66 @@ describe('InterviewPaginatorComponent', () => {
     expect(emitted).toEqual([19]); // "20" → 0-based 19
   });
 
-  it('ellipses are not interactive (rendered as non-button list items)', () => {
+  it('every gap is a real, named button (not a non-actionable list item), and its "…" text stays', () => {
     setup(30, 15);
-    const ellipsis = fixture.nativeElement.querySelector('.pg-ellipsis') as HTMLElement;
-    expect(ellipsis.tagName.toLowerCase()).toBe('li');
-    expect(ellipsis.querySelector('button')).toBeNull();
-    expect(ellipsis.getAttribute('aria-hidden')).toBe('true');
+    const gaps = Array.from(fixture.nativeElement.querySelectorAll('.pg-ellipsis')) as HTMLElement[];
+    expect(gaps.length).toBe(2);
+    for (const g of gaps) {
+      expect(g.tagName.toLowerCase()).toBe('button');
+      expect(g.getAttribute('type')).toBe('button');
+      expect(g.hasAttribute('aria-hidden')).toBe(false);
+      expect((g as HTMLButtonElement).disabled).toBe(false);
+      expect(g.textContent!.trim()).toBe('…');
+      expect(g.closest('li')).toBeNull();
+      expect(g.querySelector('[aria-hidden="true"]')?.textContent?.trim()).toBe('…');
+    }
+    expect(gaps.map((g) => g.getAttribute('aria-label'))).toEqual(['Show questions 2 to 13', 'Show questions 19 to 29']);
+  });
+
+  it('a single hidden question is named "Show question N"', () => {
+    setup(5, 0); // shows 1 2 3 and 5, hiding exactly question 4
+    const gap = fixture.nativeElement.querySelector('.pg-ellipsis') as HTMLElement;
+    expect(gap.getAttribute('aria-label')).toBe('Show question 4');
+  });
+
+  it('activating a gap lists its questions in place, makes each one a numbered button, and focuses the first', () => {
+    setup(30, 0);
+    document.body.appendChild(fixture.nativeElement);
+    const gap = fixture.nativeElement.querySelector('.pg-ellipsis') as HTMLButtonElement;
+    expect(gap.getAttribute('aria-label')).toBe('Show questions 4 to 29');
+    gap.click();
+    fixture.detectChanges();
+    TestBed.inject(ApplicationRef).tick();
+    expect(fixture.nativeElement.querySelector('.pg-ellipsis')).toBeNull();
+    expect(pageNumbers()).toEqual(Array.from({ length: 30 }, (_, i) => i + 1));
+    expect(document.activeElement).toBe(pageButtons().find((b) => b.textContent!.trim() === '4'));
+    const emitted: number[] = [];
+    component.select.subscribe((i) => emitted.push(i));
+    pageButtons().find((b) => b.textContent!.trim() === '17')!.click();
+    expect(emitted).toEqual([16]); // any question can be reached directly
+    fixture.nativeElement.remove();
+  });
+
+  it('an opened gap closes again once the current question changes', () => {
+    setup(30, 0);
+    (fixture.nativeElement.querySelector('.pg-ellipsis') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(pageNumbers().length).toBe(30);
+    fixture.componentRef.setInput('currentIndex', 16);
+    fixture.detectChanges();
+    expect(pageNumbers().length).toBeLessThan(30);
+    expect(fixture.nativeElement.querySelectorAll('.pg-ellipsis').length).toBe(2);
+  });
+
+  it('gaps are disabled together with every other control while the save gate is on, and do nothing', () => {
+    setup(30, 15);
+    fixture.componentRef.setInput('disabled', true);
+    fixture.detectChanges();
+    const gap = fixture.nativeElement.querySelector('.pg-ellipsis') as HTMLButtonElement;
+    expect(gap.disabled).toBe(true);
+    component.openGap({ from: 1, to: 12 });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('.pg-ellipsis').length).toBe(2);
   });
 
   it('conveys answered state via a filled-background class + accessible label', () => {
@@ -95,7 +148,7 @@ describe('InterviewPaginatorComponent', () => {
 
   describe('marked for review', () => {
     it('conveys marked state via its own class + accessible label suffix', () => {
-      setup(10, 3, new Set(), true, new Set([4])); // Q5 marked, window covers Q1–Q6 + Q10
+      setup(10, 3, new Set(), new Set([4])); // Q5 marked, window covers Q1–Q6 + Q10
       const q5 = pageButtons().find((b) => b.textContent!.trim() === '5')!;
       expect(q5.classList.contains('marked')).toBe(true);
       expect(q5.getAttribute('aria-label')).toBe(
@@ -108,7 +161,7 @@ describe('InterviewPaginatorComponent', () => {
     });
 
     it('combines with answered — a question can be both at once, neither class overwrites the other', () => {
-      setup(10, 3, new Set([4]), true, new Set([4])); // Q5 answered AND marked
+      setup(10, 3, new Set([4]), new Set([4])); // Q5 answered AND marked
       const q5 = pageButtons().find((b) => b.textContent!.trim() === '5')!;
       expect(q5.classList.contains('answered')).toBe(true);
       expect(q5.classList.contains('marked')).toBe(true);
@@ -116,7 +169,7 @@ describe('InterviewPaginatorComponent', () => {
     });
 
     it('never exposes correctness via the marked state', () => {
-      setup(10, 0, new Set(), true, new Set([1, 2]));
+      setup(10, 0, new Set(), new Set([1, 2]));
       for (const b of pageButtons()) {
         expect(b.className).not.toMatch(/correct|incorrect|wrong|right/i);
       }
@@ -151,81 +204,61 @@ describe('InterviewPaginatorComponent', () => {
     expect(fixture.nativeElement.querySelector('.pg-next')).toBeNull(); // Next hidden on last
   });
 
-  // ── forward-navigation gate (canNext) ──────────────────────────────
-  // canNext comes from InterviewSessionService#canNavigateNext, the SAME rule
-  // the keyboard's ArrowRight uses — the button must never decide for itself.
-  describe('Next gating', () => {
-    const nextBtn = () =>
-      fixture.nativeElement.querySelector('.pg-next') as HTMLButtonElement | null;
+  // ── no status gate ─────────────────────────────────────────────────
+  // Next, Previous, the numbered buttons and the gaps are all available whatever a question's status is (answered, unanswered,
+  // skipped, marked, visited or not). Only the save gate (`disabled`, below) ever blocks them.
+  describe('navigation is never gated by a question\'s status', () => {
+    const nextBtn = () => fixture.nativeElement.querySelector('.pg-next') as HTMLButtonElement | null;
 
-    it('DISABLES Next when the current question is unanswered', () => {
-      setup(10, 0, new Set(), /* canNext */ false);
-      expect(nextBtn()).toBeTruthy(); // still visible, just not usable
-      expect(nextBtn()!.disabled).toBe(true);
-    });
-
-    it('ENABLES Next once the current question is answered', () => {
-      setup(10, 0, new Set([0]), /* canNext */ true);
+    it('keeps Next enabled on an unanswered question, with no "answer to continue" tooltip', () => {
+      setup(10, 0, new Set());
       expect(nextBtn()!.disabled).toBe(false);
+      expect(nextBtn()!.hasAttribute('title')).toBe(false);
     });
 
-    it('does not emit from goNext() while gated (no synthetic bypass)', () => {
-      setup(10, 0, new Set(), false);
-      const emitted: number[] = [];
-      component.select.subscribe((i) => emitted.push(i));
-      component.goNext();
-      expect(emitted).toEqual([]);
-    });
-
-    it('emits from goNext() once ungated', () => {
-      setup(10, 0, new Set([0]), true);
+    it('emits from goNext() on an unanswered question', () => {
+      setup(10, 0, new Set());
       const emitted: number[] = [];
       component.select.subscribe((i) => emitted.push(i));
       component.goNext();
       expect(emitted).toEqual([1]);
     });
 
-    it('leaves PREVIOUS enabled even when Next is gated', () => {
-      setup(10, 5, new Set(), false);
-      const prev = fixture.nativeElement.querySelector('.pg-prev') as HTMLButtonElement;
-      expect(prev).toBeTruthy();
-      expect(prev.disabled).toBe(false);
+    it('keeps every control enabled for answered, unanswered and marked questions alike', () => {
+      setup(10, 5, new Set([0, 5]), new Set([2, 5]));
+      const all = Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[];
+      expect(all.length).toBeGreaterThan(3);
+      expect(all.every((b) => !b.disabled)).toBe(true);
     });
 
-    it('leaves DIRECT numeric page jumps enabled when Next is gated', () => {
-      // Users must still be able to skip ahead, review and come back.
-      setup(10, 0, new Set(), false);
-      const pages = pageButtons();
-      expect(pages.length).toBeGreaterThan(0);
-      expect(pages.every((b) => !b.disabled)).toBe(true);
-
+    it('repeated non-sequential jumps: forward over unanswered questions, back to earlier ones, straight to either end', () => {
+      setup(10, 0, new Set([0]));
       const emitted: number[] = [];
       component.select.subscribe((i) => emitted.push(i));
-      pages.find((b) => b.textContent!.trim() === '10')!.click();
-      expect(emitted).toEqual([9]);
-    });
-
-    it('defaults canNext to true so the component works standalone', () => {
-      fixture = TestBed.createComponent(InterviewPaginatorComponent);
-      component = fixture.componentInstance;
-      fixture.componentRef.setInput('total', 10);
-      fixture.componentRef.setInput('currentIndex', 0);
-      fixture.detectChanges();
-      expect((fixture.nativeElement.querySelector('.pg-next') as HTMLButtonElement).disabled).toBe(
-        false
-      );
+      const click = (n: number): void => {
+        pageButtons().find((b) => b.textContent!.trim() === String(n))!.click();
+        fixture.componentRef.setInput('currentIndex', n - 1);
+        fixture.detectChanges();
+      };
+      click(3);
+      click(1);
+      click(2);
+      click(10);
+      click(9);
+      click(1);
+      expect(emitted).toEqual([2, 0, 1, 9, 8, 0]);
     });
   });
 
   /**
    * `disabled` is the save gate: while an answer is being written to the
    * backend — or after a write failed — leaving the question would strand it.
-   * Unlike `canNext`, this blocks EVERY direction, including Previous and
-   * direct page jumps.
+   * It blocks EVERY direction, including Previous, Next, direct page jumps and
+   * the gaps.
    */
   describe('disabled (save gate)', () => {
     function gated(current = 5) {
-      setup(20, current, new Set([0, 1, 2, 3, 4, 5]), true);
+      setup(20, current, new Set([0, 1, 2, 3, 4, 5]));
       fixture.componentRef.setInput('disabled', true);
       fixture.detectChanges();
     }
@@ -255,7 +288,7 @@ describe('InterviewPaginatorComponent', () => {
     });
 
     it('defaults to enabled so the component works standalone', () => {
-      setup(20, 5, new Set([5]), true);
+      setup(20, 5, new Set([5]));
       expect(component.disabled()).toBe(false);
       expect((fixture.nativeElement.querySelector('.pg-next') as HTMLButtonElement).disabled).toBe(
         false
@@ -283,20 +316,45 @@ describe('InterviewPaginatorComponent', () => {
     expect(compact.textContent!.replace(/\s+/g, ' ').trim()).toBe('Question 8 of 20');
   });
 
-  it('every question number is a native, enabled, named button, with no list-item stop around it', () => {
+  it('every question number is a native, enabled, named button, with NO list semantics and NO separate text item', () => {
     setup(8, 1);
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('ol.pg-pages')?.getAttribute('role')).toBe('none');
+    // modelled on the working Topic Quiz paging dots: plain container, controls as its direct children
+    expect(el.querySelector('ol, ul, li, [role="list"], [role="listitem"], [role="none"], [role="presentation"]')).toBeNull();
+    const container = el.querySelector('.pg-pages') as HTMLElement;
+    expect(container.tagName).toBe('DIV');
+    expect(Array.from(container.children).every((c) => c.tagName === 'BUTTON')).toBe(true);
     for (const b of pageButtons()) {
+      expect(b.parentElement).toBe(container);
       expect(b.tagName).toBe('BUTTON');
       expect(b.type).toBe('button');
       expect(b.disabled).toBe(false);
       expect(b.hasAttribute('role')).toBe(false);
+      expect(b.hasAttribute('tabindex')).toBe(false);
       expect(b.getAttribute('aria-label')).toMatch(/^Go to question [0-9]+/);
-      expect(b.closest('li')?.getAttribute('role')).toBe('none');
+      // the visible number is hidden from assistive technology: the button's name is its aria-label, so the number text cannot
+      // become a second, non-actionable stop
+      expect(Array.from(b.children).map((c) => c.getAttribute('aria-hidden'))).toEqual(['true']);
+      expect(b.textContent!.trim()).toMatch(/^[0-9]+$/);
     }
     // The current question is identified accessibly, and only it.
     const current = pageButtons().filter((b) => b.getAttribute('aria-current') === 'true');
     expect(current.map((b) => b.textContent!.trim())).toEqual(['2']);
+  });
+
+  it('clicking ANY number navigates to it whatever its answer status (answered, unanswered, skipped, marked)', () => {
+    setup(8, 0, new Set([0, 1]), new Set([4]));
+    const emitted: number[] = [];
+    component.select.subscribe((i) => emitted.push(i));
+    for (const n of [8, 3, 5, 2, 1, 7]) {
+      const btn = pageButtons().find((b) => b.textContent!.trim() === String(n));
+      if (!btn) {
+        // outside the window: open the gap that hides it first, as a user would
+        (fixture.nativeElement.querySelector('.pg-ellipsis') as HTMLButtonElement).click();
+        fixture.detectChanges();
+      }
+      pageButtons().find((b) => b.textContent!.trim() === String(n))!.click();
+    }
+    expect(emitted).toEqual([7, 2, 4, 1, 0, 6]);
   });
 });

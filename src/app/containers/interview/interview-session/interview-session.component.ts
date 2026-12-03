@@ -38,6 +38,8 @@ import { InterviewPaginatorComponent } from '../../../components/interview/inter
 import { InterviewOptionsComponent } from '../../../components/interview/interview-options/interview-options.component';
 import { ThemeToggleComponent } from '../../../components/theme-toggle/theme-toggle.component';
 import { CodeSnippetComponent } from '../../../components/code-snippet/code-snippet.component';
+import { IntroExposedTextDirective } from '../../introduction/intro-exposed-text.directive';
+import { spokenTimeRemaining } from '../../../components/dialogs/interview-submit-dialog/interview-submit-spoken';
 import { InterviewSubmitDialogData } from '../../../components/dialogs/interview-submit-dialog/interview-submit-dialog.component';
 import { InterviewSubmitConfirmationComponent } from '../../../components/dialogs/interview-submit-dialog/interview-submit-confirmation.component';
 import type { InterviewOptionViewModel } from '@shared/models/interview/interview-view-models';
@@ -67,6 +69,7 @@ import type { InterviewOptionViewModel } from '@shared/models/interview/intervie
     InterviewPaginatorComponent,
     InterviewOptionsComponent,
     ThemeToggleComponent,
+    IntroExposedTextDirective,
     CodeSnippetComponent,
     InterviewSubmitConfirmationComponent
   ],
@@ -86,7 +89,7 @@ export class InterviewSessionComponent implements OnInit, OnDestroy {
   private readonly host = inject(ElementRef<HTMLElement>);
 
   private readonly shortcutsBtn = viewChild<ElementRef<HTMLButtonElement>>('shortcutsBtn');
-  private readonly questionHeading = viewChild<ElementRef<HTMLElement>>('questionHeading');
+  private readonly assessmentHeading = viewChild<ElementRef<HTMLElement>>('assessmentHeading');
   private readonly submitConfirm = viewChild(InterviewSubmitConfirmationComponent);
 
   // ── session state ─────────────────────────────────────────────────
@@ -109,17 +112,17 @@ export class InterviewSessionComponent implements OnInit, OnDestroy {
    * below does NOT fix this — a live-region text change only queues
    * politely behind whatever Narrator is already speaking; it never
    * interrupts it. An explicit DOM focus event does. This moves focus,
-   * ONCE, to the question heading (`tabindex="-1"`, not a real Tab stop)
-   * the first time a real question renders — giving Narrator a genuine
+   * ONCE, to the "Angular Assessment" heading (`tabindex="-1"`, not a real Tab stop)
+   * the first time a real question renders (starting or resuming an assessment) — giving Narrator a genuine
    * new focus target to interrupt stale queued speech with.
-   * Only once, on entry/resume: in-session navigation is handled separately by focusQuestionHeadingAfterRender()
+   * Only once, on entry/resume: in-session navigation is handled separately by focusAssessmentHeadingAfterRender()
    * (called from onNavigate), so answering, marking for review, the timer, full screen and the theme never move focus.
    */
   private hasFocusedFirstQuestion = false;
   private readonly injector = inject(Injector);
   private readonly focusFirstQuestionEffect = effect(() => {
     if (this.hasFocusedFirstQuestion || !this.currentQuestion()) return;
-    const heading = this.questionHeading()?.nativeElement;
+    const heading = this.assessmentHeading()?.nativeElement;
     if (!heading) return;
     this.hasFocusedFirstQuestion = true;
     heading.focus();
@@ -127,12 +130,13 @@ export class InterviewSessionComponent implements OnInit, OnDestroy {
 
   /**
    * After an EXPLICIT question change (Next, Previous, a paginator number, the arrow-key shortcuts: all end in
-   * onNavigate), move focus to the question heading once the new text has rendered, so Narrator reads the whole
-   * question as one stop and Down Arrow leads to the first option. afterNextRender (not an immediate focus) so the
-   * heading holds the NEW text; preventScroll because onNavigate already scrolls to the top.
+   * onNavigate), move focus to the "Angular Assessment" heading once the new question has rendered, so Narrator announces
+   * the heading once and Down Arrow walks the assessment from the top (it does not jump to the question text or a button).
+   * afterNextRender (not an immediate focus) so the new question is in the DOM; preventScroll because onNavigate already
+   * scrolls to the top.
    */
-  private focusQuestionHeadingAfterRender(): void {
-    afterNextRender(() => this.questionHeading()?.nativeElement.focus({ preventScroll: true }), {
+  private focusAssessmentHeadingAfterRender(): void {
+    afterNextRender(() => this.assessmentHeading()?.nativeElement.focus({ preventScroll: true }), {
       injector: this.injector
     });
   }
@@ -208,9 +212,6 @@ export class InterviewSessionComponent implements OnInit, OnDestroy {
   readonly navigationBlocked = computed(
     () => this.isSavingCurrent() || this.hasFailedCurrent() || this.isFinalizing()
   );
-
-  /** Forward gate: at least one selection. Never a correctness or completeness test. */
-  readonly canNavigateNext = computed(() => this.selectedIds().length > 0);
 
   readonly inputsLocked = computed(
     () => this.isFinalizing() || this.status() === 'submitted' || this.status() === 'expired'
@@ -365,7 +366,7 @@ export class InterviewSessionComponent implements OnInit, OnDestroy {
     if (this.navigationBlocked()) return;
     const changed = index !== this.currentIndex();
     this.session.setCurrentIndex(index); // also persists v2 currentIndex
-    if (changed) this.focusQuestionHeadingAfterRender();
+    if (changed) this.focusAssessmentHeadingAfterRender();
     try {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
@@ -404,7 +405,6 @@ export class InterviewSessionComponent implements OnInit, OnDestroy {
     }
 
     if (index >= this.total() - 1) return;
-    if (!this.canNavigateNext()) return; // left alone rather than swallowed
     event.preventDefault();
     this.onNavigate(index + 1);
   }
@@ -505,6 +505,31 @@ export class InterviewSessionComponent implements OnInit, OnDestroy {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.shortcutsBtn()?.nativeElement?.focus());
   }
+
+  /** One toggle for the toolbar button; its state follows `isFullscreen` (kept in sync by fullscreenchange, incl. Esc / F11). */
+  toggleFullscreen(): void {
+    if (this.isFullscreen()) this.exitFullscreen();
+    else this.enterFullscreen();
+  }
+
+  /** The button's exit is intentional, so the service does not count it; Esc / F11 / the browser leaving still are (see the service). */
+  exitFullscreen(): void {
+    this.integrity.exitFullscreen().catch((err) => swallow('interview-session#exitFullscreen', err));
+  }
+
+  // ── Narrator text (see the template): the timer is a named image; Question X of Y and Focus changes are exposed-text groups ──
+  /** The timer's accessible name: "Time Remaining: 14 minutes and 10 seconds" (visible text stays MM:SS). */
+  readonly timerAccessibleLabel = computed(() => $localize`Time Remaining: ${spokenTimeRemaining(this.timeRemaining())}`);
+  /** "Question 2 of 10". */
+  readonly progressSpoken = computed(() => $localize`Question ${this.currentIndex() + 1} of ${this.total()}`);
+  /** "Focus changes recorded: 3". */
+  readonly focusSpoken = computed(() => $localize`Focus changes recorded: ${this.focusChanges()}`);
+
+  readonly fullscreenTooltip = computed(() =>
+    this.isFullscreen()
+      ? $localize`Exit full screen`
+      : $localize`Enter full screen`
+  );
 
   enterFullscreen(): void {
     const el = document.documentElement ?? this.host.nativeElement;

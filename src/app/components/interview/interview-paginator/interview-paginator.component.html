@@ -14,33 +14,42 @@
     </button>
   }
 
-  <!-- Desktop / tablet: windowed numeric pages -->
-  <!-- role="none" on the list and its items: with list semantics Narrator can land on the LIST ITEM around each
-       number, and activating it says "Item has no primary action". The native buttons are the stops (no list-item
-       stop, no "1 of N" position); the current question is still marked by aria-current on its button. -->
-  <ol class="pg-pages" role="none">
+  <!-- Desktop / tablet: windowed numeric pages.
+       NARRATOR: modelled on the Topic Quiz paging dots, which work: a plain container whose DIRECT children are the controls. No
+       list (<ol>/<li>, even with role="none"): Narrator's scan mode could stop on the list item around a number and "activating"
+       it said "Item has no primary action". Each number is a native button named by its aria-label, and its visible text is
+       aria-hidden, so there is no separate text item to land on: the button is the only stop. -->
+  <div class="pg-pages">
     @for (item of items(); track item.kind === 'page' ? 'p' + item.index : item.key) {
       @if (item.kind === 'page') {
-        <li role="none">
-          <button
-            type="button"
-            class="pg-page"
-            [class.current]="isCurrent(item.index)"
-            [class.answered]="isAnswered(item.index)"
-            [class.marked]="isMarked(item.index)"
-            [attr.aria-current]="isCurrent(item.index) ? 'true' : null"
-            [attr.aria-label]="pageLabel(item.index)"
-            [disabled]="disabled()"
-            (click)="goTo(item.index)"
-          >
-            {{ item.index + 1 }}
-          </button>
-        </li>
+        <button
+          type="button"
+          class="pg-page"
+          [class.current]="isCurrent(item.index)"
+          [class.answered]="isAnswered(item.index)"
+          [class.marked]="isMarked(item.index)"
+          [attr.aria-current]="isCurrent(item.index) ? 'true' : null"
+          [attr.aria-label]="pageLabel(item.index)"
+          [attr.data-index]="item.index"
+          [disabled]="disabled()"
+          (click)="goTo(item.index)"
+        >
+          <span aria-hidden="true">{{ item.index + 1 }}</span>
+        </button>
       } @else {
-        <li class="pg-ellipsis" role="none" aria-hidden="true">…</li>
+        <!-- A gap is a real button (not text): activating it lists the hidden questions so every question can be reached directly. -->
+        <button
+          type="button"
+          class="pg-ellipsis"
+          [attr.aria-label]="gapLabel(item)"
+          [disabled]="disabled()"
+          (click)="openGap(item)"
+        >
+          <span aria-hidden="true">…</span>
+        </button>
       }
     }
-  </ol>
+  </div>
 
   <!-- Mobile: compact position indicator (CSS-toggled) -->
   <span class="pg-compact">
@@ -48,13 +57,11 @@
   </span>
 
   @if (!atEnd()) {
-    <!-- Disabled until the current question has an answer (canNext, owned by
-         InterviewSessionService). Prev and the numeric pages stay enabled. -->
+    <!-- Always available (a question's answer status never blocks it); only a pending/failed save of the current question does. -->
     <button
       type="button"
       class="pg-nav pg-next"
-      [disabled]="disabled() || !canNext()"
-      [attr.title]="canNext() ? null : 'Answer this question to continue'"
+      [disabled]="disabled()"
       (click)="goNext()"
       aria-label="Next question"
       i18n-aria-label

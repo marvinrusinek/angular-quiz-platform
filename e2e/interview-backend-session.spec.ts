@@ -80,9 +80,9 @@ test.describe('Interview session — real backend', () => {
     await startInterview(page);
 
     await expect(page.locator(PROGRESS)).toContainText('Question 1');
-    await expect(page.locator(NEXT)).toBeDisabled();
+    await expect(page.locator(NEXT)).toBeEnabled(); // an answer is never required to move on
 
-    // Answering issues a save; Next opens once the server confirms it.
+    // Answering issues a save; Next stays available (it only waits while that save is in flight).
     await page.locator(OPTION).first().check({ force: true });
     await expect(page.locator(NEXT)).toBeEnabled();
     await expect(page.locator('.interview-save--error')).toHaveCount(0);

@@ -124,18 +124,109 @@ describe('AssessmentIntegrityService', () => {
     expect(svc.warningPending()).toBe(false);
   });
 
-  it('treats a fullscreen EXIT during the assessment as one integrity event', () => {
-    const svc = new AssessmentIntegrityService();
-    // Enter fullscreen first so the service knows we were in it.
-    setFullscreenElement(document.documentElement);
-    svc.activate(destroyRef);
-    document.dispatchEvent(new Event('fullscreenchange')); // now in fullscreen
-    expect(svc.focusLossCount()).toBe(0);
+  describe('leaving fullscreen is NOT an integrity event; real focus loss still is', () => {
+    const doc = document as unknown as Record<string, unknown>;
+    let svc: AssessmentIntegrityService;
 
-    // Exit fullscreen.
-    setFullscreenElement(null);
-    document.dispatchEvent(new Event('fullscreenchange'));
-    expect(svc.focusLossCount()).toBe(1);
+    const leaveFullscreen = (): void => {
+      setFullscreenElement(null);
+      document.dispatchEvent(new Event('fullscreenchange'));
+    };
+
+    beforeEach(() => {
+      jest.useFakeTimers({ now: 1_700_000_000_000 });
+      svc = new AssessmentIntegrityService();
+      setFullscreenElement(document.documentElement);
+      svc.activate(destroyRef);
+      document.dispatchEvent(new Event('fullscreenchange')); // now in fullscreen
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+      delete doc['exitFullscreen'];
+    });
+
+    it('Esc / F11 / the browser leaving fullscreen: no count, no warning, UI state follows', () => {
+      const warned = jest.fn();
+      svc.warningOnReturn$.subscribe(warned);
+      expect(svc.isFullscreen()).toBe(true);
+      leaveFullscreen();
+      expect(svc.isFullscreen()).toBe(false);
+      expect(svc.focusLossCount()).toBe(0);
+      expect(svc.warningPending()).toBe(false);
+      expect(warned).not.toHaveBeenCalled();
+    });
+
+    it('the Exit Full Screen button (exitFullscreen): no count, no warning', async () => {
+      doc['exitFullscreen'] = jest.fn().mockImplementation(() => {
+        leaveFullscreen();
+        return Promise.resolve();
+      });
+      const warned = jest.fn();
+      svc.warningOnReturn$.subscribe(warned);
+      await expect(svc.exitFullscreen()).resolves.toBe(true);
+      expect(svc.focusLossCount()).toBe(0);
+      expect(warned).not.toHaveBeenCalled();
+    });
+
+    it('exitFullscreen resolves false when not in fullscreen, when unsupported, when refused and on a synchronous throw', async () => {
+      leaveFullscreen();
+      doc['exitFullscreen'] = jest.fn().mockResolvedValue(undefined);
+      await expect(svc.exitFullscreen()).resolves.toBe(false); // not in fullscreen
+      expect(doc['exitFullscreen']).not.toHaveBeenCalled();
+      setFullscreenElement(document.documentElement);
+      doc['exitFullscreen'] = jest.fn().mockRejectedValue(new Error('no'));
+      await expect(svc.exitFullscreen()).resolves.toBe(false);
+      doc['exitFullscreen'] = jest.fn().mockImplementation(() => {
+        throw new Error('sync');
+      });
+      await expect(svc.exitFullscreen()).resolves.toBe(false);
+    });
+
+    it('a window blur fired together with the exit (page still visible) is not counted', () => {
+      leaveFullscreen();
+      window.dispatchEvent(new Event('blur'));
+      expect(svc.focusLossCount()).toBe(0);
+    });
+
+    it('a real TAB SWITCH right after the exit IS counted (the document turns hidden)', () => {
+      leaveFullscreen();
+      window.dispatchEvent(new Event('blur')); // paired blur, ignored
+      setVisibility('hidden');
+      document.dispatchEvent(new Event('visibilitychange'));
+      expect(svc.focusLossCount()).toBe(1);
+      expect(svc.warningPending()).toBe(true);
+    });
+
+    it('a tab switch right after the exit is counted even when the hidden event arrives alone', () => {
+      leaveFullscreen();
+      setVisibility('hidden');
+      document.dispatchEvent(new Event('visibilitychange'));
+      expect(svc.focusLossCount()).toBe(1);
+    });
+
+    it('a window blur AFTER the short window (e.g. switching to another application) is counted', () => {
+      leaveFullscreen();
+      jest.advanceTimersByTime(1000);
+      window.dispatchEvent(new Event('blur'));
+      expect(svc.focusLossCount()).toBe(1);
+    });
+
+    it('a blur with NO preceding fullscreen exit is counted as before', () => {
+      window.dispatchEvent(new Event('blur'));
+      expect(svc.focusLossCount()).toBe(1);
+    });
+
+    it('does not mute later genuine losses: exit, then a tab switch and a window blur are each counted once', () => {
+      leaveFullscreen();
+      jest.advanceTimersByTime(1000);
+      setVisibility('hidden');
+      document.dispatchEvent(new Event('visibilitychange'));
+      setVisibility('visible');
+      document.dispatchEvent(new Event('visibilitychange'));
+      window.dispatchEvent(new Event('blur'));
+      expect(svc.focusLossCount()).toBe(2);
+    });
   });
 
   it('persists the count and a fresh instance restores it (resume)', () => {

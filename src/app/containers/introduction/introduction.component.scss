@@ -59,12 +59,18 @@ mat-card-header {
   }
 }
 
-.quiz-topic-image {
-  display: flex;
-  justify-content: center;
+// The box the topic artwork fills (NgOptimizedImage `fill`): 400x270 on desktop, the artwork's own aspect ratio (inline) when narrow.
+.quiz-topic-box {
+  position: relative;
+  display: block;
   width: 400px;
   height: 270px;
   margin: 0 auto;
+}
+
+.quiz-topic-image {
+  display: block;
+  object-fit: contain; // the whole artwork, never stretched or cropped
 
   // CONFIRMED, 2026-10-15: `tabindex="0"` added in the template.
   // `--intro-accent` (not a static blue) because the outline sits on the
@@ -214,10 +220,10 @@ mat-card-actions {
     }
   }
 
-  .quiz-topic-image {
+  .quiz-topic-box {
     width: 100% !important;
     max-width: 100% !important;
-    height: auto !important;
+    height: auto !important; // the inline aspect-ratio sets the height
   }
 
   mat-card-content {
@@ -319,6 +325,16 @@ mat-card-actions {
     height: auto !important;
     object-fit: contain !important;
   }
+
+  // ...but the topic image fills its aspect-ratio box (`fill`), so it keeps 100% height there.
+  :host ::ng-deep .quiz-topic-box [mat-card-image] {
+    height: 100% !important;
+  }
+
+  // Artwork on a padded landscape canvas (TypeScript): the box is the artwork's own shape here, so cover trims only the padding.
+  :host ::ng-deep .quiz-topic-box [mat-card-image].quiz-topic-image--padded {
+    object-fit: cover !important;
+  }
 }
 
 // Quiz image + meta side by side, centered as a group
@@ -328,7 +344,7 @@ mat-card-actions {
   justify-content: center;
   gap: 28px;   // padding between the image and the meta
 
-  .quiz-topic-image {
+  .quiz-topic-box {
     margin: 0;   // the row centers the group now (was auto-centered)
   }
 }

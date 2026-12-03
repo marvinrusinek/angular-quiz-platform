@@ -39,15 +39,19 @@
     <!-- Quiz image and metadata appear side by side. -->
     <div class="image-meta-row">
       <!-- Image is non-interactive; scan-mode repetition is tracked separately (Issue #18). -->
-      <img
-        mat-card-image
-        class="quiz-topic-image"
-        [ngSrc]="introImgSig() || 'assets/images/quiz-placeholder.svg'"
-        [alt]="topicImageAltSig()"
-        width="400"
-        height="270"
-        priority
-      />
+      <!-- The topic artwork has many different shapes: the box is 400x270 on desktop and takes the artwork's own aspect ratio on
+           narrow screens; the image fills it undistorted (object-fit: contain). -->
+      <div class="quiz-topic-box" [style.aspect-ratio]="topicImageAspect()">
+        <img
+          mat-card-image
+          class="quiz-topic-image"
+          [class.quiz-topic-image--padded]="topicImagePadded()"
+          [ngSrc]="introImgSig() || 'assets/images/quiz-placeholder.svg'"
+          [alt]="topicImageAltSig()"
+          fill
+          priority
+        />
+      </div>
 
       <!-- One focusable group, one Tab stop: the rows are hidden from AT and the
            group exposes ONE text item sized to the visible rows and icons (see

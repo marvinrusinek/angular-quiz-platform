@@ -633,15 +633,25 @@ codelab-quiz-selection {
       }
     }
 
-    .quiz-tile__image {
+    // The tile art is shown in a fixed 300:210 box and cropped to fill it (object-fit: cover). The images have many different
+    // shapes, so the <img> is NgOptimizedImage `fill` inside this sized, positioned box instead of declaring one width/height.
+    .quiz-tile__media {
       grid-column: 1;
       grid-row: 1 / span 2;
+      position: relative;
+      display: block;
       width: 76px;
-      height: auto;
       aspect-ratio: 300 / 210;
       border-radius: 10px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .quiz-tile__image {
       object-fit: cover;
       pointer-events: none;
+      // !important: the global <600px img { height: auto !important } rule would otherwise win and un-fill the box.
+      height: 100% !important;
     }
 
     .quiz-info {
@@ -945,7 +955,7 @@ codelab-quiz-selection {
       grid-template-columns: 132px minmax(0, 1fr);
     }
 
-    .quiz-tile .quiz-tile__image {
+    .quiz-tile .quiz-tile__media {
       width: 132px;
     }
 
@@ -1035,7 +1045,7 @@ codelab-quiz-selection {
       padding: 14px;
     }
 
-    .quiz-tile .quiz-tile__image {
+    .quiz-tile .quiz-tile__media {
       grid-column: 1;
       grid-row: auto;
       justify-self: center;

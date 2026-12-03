@@ -290,24 +290,26 @@
           >
             <!-- Use separate eager/lazy image branches: NgOptimizedImage initializes loading only once. Eager tiles do not compete with the priority header logo. -->
             @if (i < priorityTileCount) {
-              <img
-                class="quiz-tile__image"
-                [ngSrc]="tileImageUrl(quiz)"
-                width="300"
-                height="210"
-                alt=""
-                aria-hidden="true"
-                loading="eager"
-              />
+              <span class="quiz-tile__media">
+                <img
+                  class="quiz-tile__image"
+                  [ngSrc]="tileImageUrl(quiz)"
+                  fill
+                  alt=""
+                  aria-hidden="true"
+                  loading="eager"
+                />
+              </span>
             } @else {
-              <img
-                class="quiz-tile__image"
-                [ngSrc]="tileImageUrl(quiz)"
-                width="300"
-                height="210"
-                alt=""
-                aria-hidden="true"
-              />
+              <span class="quiz-tile__media">
+                <img
+                  class="quiz-tile__image"
+                  [ngSrc]="tileImageUrl(quiz)"
+                  fill
+                  alt=""
+                  aria-hidden="true"
+                />
+              </span>
             }
 
             <!-- Full-tile button is named by visible content and stays separate from the status link.

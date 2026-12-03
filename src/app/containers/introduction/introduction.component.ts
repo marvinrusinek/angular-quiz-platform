@@ -28,6 +28,7 @@ import { Quiz, QuizDifficulty, QuizQuestion } from '@shared/models';
 
 import { SlideLeftToRightAnimation } from '../../animations/animations';
 import { IntroExposedTextDirective } from './intro-exposed-text.directive';
+import { introImageAspectRatio, introImageIsPadded } from './intro-image-aspect';
 import { QUESTION_COUNT_ICON, registerQuestionCountIcon } from './question-count-icon';
 
 import { QuizDataService } from '@shared/services/data/quizdata.service';
@@ -57,7 +58,6 @@ export interface QuizPreferencesModel {
   imports: [
     IntroExposedTextDirective,
     NgClass,
-    TitleCasePipe,
     MatButtonModule,
     MatCardModule,
     MatIconModule,
@@ -212,6 +212,12 @@ export class IntroductionComponent implements OnInit {
   );
 
   readonly introImgSig = signal('');
+
+  /** CSS aspect-ratio of the topic artwork (its own shape on narrow screens, where the box height follows the width). */
+  readonly topicImageAspect = computed(() => introImageAspectRatio(this.introImgSig() || 'assets/images/quiz-placeholder.svg'));
+
+  /** Artwork on a padded landscape canvas: narrow screens crop the padding back off (see intro-image-aspect.ts). */
+  readonly topicImagePadded = computed(() => introImageIsPadded(this.introImgSig()));
 
   // ── Narrator: one exposed text item per group ───────────────────
   // The subtitle and the metadata are each a focusable role="group" whose

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { signal } from '@angular/core';
+import { ApplicationRef, signal } from '@angular/core';
 import { firstValueFrom, of, ReplaySubject, Subject } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatIconRegistry } from '@angular/material/icon';
@@ -1224,6 +1224,26 @@ describe('IntroductionComponent — Narrator/keyboard accessibility (2026-10-15 
     expect(root.querySelector('.quiz-meta .intro-exposed-text')?.textContent).toBe(
       'Beginner\n1 Question\napproximately 1 minutes'
     );
+  });
+
+  it('moves the Narrator cursor to the title WITHOUT ever scrolling the page (preventScroll), and only after the entry scroll', () => {
+    const order: string[] = [];
+    const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => {
+      order.push('scrollTo');
+    });
+    const focus = jest.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function (this: HTMLElement, options?: FocusOptions) {
+      order.push(`focus:${this.tagName}:${options?.preventScroll === true ? 'preventScroll' : 'scrolls'}`);
+    });
+    configureTestBed();
+    const fixture = TestBed.createComponent(IntroductionComponent);
+    fixture.detectChanges();
+    TestBed.inject(ApplicationRef).tick();
+    expect(order).toContain('focus:H1:preventScroll');
+    expect(order.some((o) => o.endsWith(':scrolls'))).toBe(false); // no focus call may scroll the page
+    expect(order.indexOf('scrollTo')).toBeGreaterThan(-1);
+    expect(order.indexOf('scrollTo')).toBeLessThan(order.indexOf('focus:H1:preventScroll'));
+    scrollTo.mockRestore();
+    focus.mockRestore();
   });
 
   it('opens at the TOP (arriving from the long Quiz Selection page)', () => {

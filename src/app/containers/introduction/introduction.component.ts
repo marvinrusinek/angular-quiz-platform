@@ -359,10 +359,14 @@ export class IntroductionComponent implements OnInit {
     //     instrumentation remains possible. Only a real Narrator retest
     //     after a targeted change could confirm or rule that out, and no
     //     such change has been made or proposed here.
+    //
+    // `preventScroll: true`: this runs when the quiz content becomes available, which can be AFTER the entry scroll
+    // (scrollToTopOnEntry, registered at the first render). The page must stay where that scroll put it (the top), so this focus
+    // moves the screen-reader cursor only and can never scroll the page.
     effect(() => {
       if (this.hasFocusedIntroTitle || !this.selectedQuiz()) return;
       this.hasFocusedIntroTitle = true;
-      afterNextRender(() => this.introTitle()?.nativeElement.focus(), { injector: this.injector });
+      afterNextRender(() => this.introTitle()?.nativeElement.focus({ preventScroll: true }), { injector: this.injector });
     });
 
     // Defensive safety net: if this component is destroyed while a start

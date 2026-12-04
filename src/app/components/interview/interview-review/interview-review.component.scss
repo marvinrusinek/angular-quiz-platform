@@ -10,6 +10,13 @@
   --rv-count-bg: rgba(0, 0, 0, 0.08);
 
   color: var(--rv-text);
+
+  // Code lines are `white-space: pre`: they scroll inside their own block (.code-snippet__pre, overflow-x: auto) and must not set the
+  // width of the page. <main> is a centering flex container, so every routed page is a flex item that cannot shrink below its content's
+  // minimum width; a long code line would be that minimum, widening the whole Results / History Detail page past the screen and
+  // shifting it off both edges (measured: 491px at 375px, left edge at -62px, unreachable by scrolling). Size containment keeps the
+  // review out of that calculation, so it simply fills the width it is given.
+  contain: inline-size;
 }
 
 // Visually-hidden, but announced to assistive tech.

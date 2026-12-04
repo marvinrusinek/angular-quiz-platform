@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { expectSubmitDialogOpen } from './support/submit-dialog';
 
 /** Results carries the non-secret session id — never a token or a score. */
 const RESULTS_URL = /\/interview\/results\/[^/?#]+/;
@@ -42,7 +43,7 @@ async function answerAllAndSubmit(page: Page, count: number) {
     }
   }
   await page.locator('.show-results-btn').click();
-  await expect(page.getByText('Submit Assessment?')).toBeVisible();
+  await expectSubmitDialogOpen(page);
   await page.locator('button:has-text("Submit Assessment")').last().click();
   await page.waitForURL(RESULTS_URL);
 }
@@ -77,7 +78,7 @@ test.describe('Interview Mode', () => {
 
     // last question → Submit Assessment (confirm dialog)
     await page.locator('.show-results-btn').click();
-    await expect(page.getByText('Submit Assessment?')).toBeVisible();
+    await expectSubmitDialogOpen(page);
     await page.locator('button:has-text("Submit Assessment")').last().click();
 
     await page.waitForURL(RESULTS_URL);
@@ -137,11 +138,13 @@ test.describe('Interview Mode', () => {
     await expect(page.locator('.ih-summary dd').first()).toHaveText('1');
     await expect(page.locator('.ih-card')).toHaveCount(1);
 
-    // TWO actions. `Review Answers` is offered only while a durable pointer to
-    // the session still exists, because the review is fetched from the backend;
-    // `View Summary` is always available because the analytics are local.
-    await expect(page.locator('.ih-card__actions a')).toHaveCount(2);
+    // TWO actions. `Review Answers` (a link) is offered only while a durable pointer to the session still exists, because the
+    // review is fetched from the backend; `View Summary` (a native button that keeps the route) is always available because the
+    // analytics are local.
+    await expect(page.locator('.ih-card__actions a')).toHaveCount(1);
+    await expect(page.locator('.ih-card__actions button')).toHaveCount(1);
     await expect(page.locator('.ih-card__actions a:has-text("Review Answers")')).toBeVisible();
+    await expect(page.locator('.ih-card__actions button:has-text("View Summary")')).toBeVisible();
 
     // View Summary opens the read-only historical detail (no session restore).
     await page.locator('.ih-card__actions button:has-text("View Summary")').click();
@@ -267,7 +270,7 @@ test.describe('Interview Mode', () => {
     }
     await page.locator('.pg-page[aria-label^="Go to question 10,"]').click();
     await page.locator('.show-results-btn').click();
-    await expect(page.getByText('Submit Assessment?')).toBeVisible();
+    await expectSubmitDialogOpen(page);
     await page.locator('button:has-text("Submit Assessment")').last().click();
     await page.waitForURL(RESULTS_URL);
 

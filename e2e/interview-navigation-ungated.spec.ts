@@ -55,6 +55,10 @@ test.describe('Interview Mode — navigation is never gated by answer status', (
   test('2. answering a question does not change what navigation allows', async ({ page }) => {
     await configureAndStart(page);
     await page.locator(OPTION).first().check({ force: true });
+    // Wait until the answer has actually been saved (the paginator marks the question answered): while a save is in flight, every
+    // navigation path is deliberately blocked so the answer cannot be stranded. Next is no longer disabled by "unanswered", so
+    // toBeEnabled alone would pass before the save even starts.
+    await expect(page.getByRole('button', { name: /^Go to question 1, answered/ })).toBeVisible();
     await expect(page.locator(NEXT)).toBeEnabled();
     await pressArrow(page, 'ArrowRight');
     await expect(page.locator(PROGRESS)).toContainText('Question 2');

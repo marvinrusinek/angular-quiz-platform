@@ -1,5 +1,6 @@
 import { test, expect, Page } from '@playwright/test';
 import { quizData, correctRowsForHeading, startQuizViaUi, advanceToQuestion } from './helpers';
+import { expectSubmitDialogOpen } from './support/submit-dialog';
 
 /**
  * Code snippet — end-to-end coverage (Topic Quiz + Interview Mode).
@@ -254,8 +255,8 @@ test.describe('Code snippet — Topic Quiz', () => {
     // topic-quiz-content.ts's questionFromApiView — "the FET body is
     // authorized by /check (S1)"), so the accordion's Explanation row is
     // structurally present but always empty here — pre-existing and
-    // unrelated to code snippets. The Correct Answer(s) row IS populated.
-    await expect(firstPanel).toContainText(/Correct Answer\(s\):.*code-1/i);
+    // unrelated to code snippets. The Correct Answer row (singular for a single-answer question) IS populated.
+    await expect(firstPanel).toContainText(/Correct Answer:.*code-1/i);
   });
 });
 
@@ -312,7 +313,7 @@ test.describe('Code snippet — Interview Mode', () => {
       }
     }
     await page.locator('.show-results-btn').click();
-    await expect(page.getByText('Submit Assessment?')).toBeVisible();
+    await expectSubmitDialogOpen(page);
     await page.locator('button:has-text("Submit Assessment")').last().click();
     await page.waitForURL(RESULTS_URL);
 
@@ -379,5 +380,45 @@ test.describe('Code snippet — accessibility & responsive', () => {
     await expect(firstOption).toBeVisible();
     await firstOption.click();
     await expect(firstOption).toHaveClass(/correct-option|incorrect-option/);
+  });
+
+  test('on a mobile viewport, the post-submission Review keeps the PAGE inside the screen: the long code line scrolls in its own block', async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: 375, height: 812 });
+    // Deterministic: this configuration always includes the Fixture Whatsits questions, which carry the TypeScript snippet.
+    await configureCodeSnippetInterview(page);
+    for (let i = 1; i <= 10; i++) {
+      await page.locator('.io-option').first().click();
+      if (i < 10) {
+        await page.locator('.pg-next').first().click();
+        await expect(page.locator('.interview-progress')).toContainText(`Question ${i + 1}`);
+      }
+    }
+    await page.locator('.show-results-btn').click();
+    await expectSubmitDialogOpen(page);
+    await page.locator('button:has-text("Submit Assessment")').last().click();
+    await page.waitForURL(RESULTS_URL);
+    await page.locator('button:has-text("Review Answers")').click();
+    await expect(page.locator('app-interview-review')).toHaveCount(1, { timeout: 30_000 });
+
+    const tsItem = page.locator('.rv-item').filter({ has: page.locator('.code-snippet__filename') });
+    await expect(tsItem.locator(SNIPPET)).toBeVisible();
+
+    // The long code line must NOT widen the page: no horizontal overflow, and the Results container stays within the 375px screen
+    // (before the fix the whole page grew to the code line's width and was shifted off both edges, so its left edge could never be
+    // scrolled to).
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+    const box = await page.locator('codelab-interview-results').evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return { left: r.left, right: r.right, viewport: window.innerWidth };
+    });
+    expect(box.left).toBeGreaterThanOrEqual(-1);
+    expect(box.right).toBeLessThanOrEqual(box.viewport + 1);
+    expect(await page.evaluate(() => window.scrollX)).toBe(0);
+
+    // The scenario is real, not vacuous: the code line is genuinely wider than its block, and it scrolls there instead.
+    const pre = tsItem.locator('.code-snippet__pre');
+    expect(await pre.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeGreaterThan(0);
+    expect(await pre.evaluate((el) => getComputedStyle(el).overflowX)).toBe('auto');
   });
 });

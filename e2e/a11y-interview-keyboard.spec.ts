@@ -1,5 +1,6 @@
 import { test, expect, Page } from '@playwright/test';
 import { quizData, findQuestionIn, isCorrect, norm } from './helpers';
+import { expectSubmitDialogClosed, expectSubmitDialogOpen, submitDialog } from './support/submit-dialog';
 
 /**
  * Full keyboard-only Interview flow: Builder -> Session -> Results -> Export
@@ -94,37 +95,84 @@ async function pressKey(page: Page, key: string): Promise<void> {
   await page.keyboard.press(key);
 }
 
+/**
+ * Build Your Interview is operated with TOGGLE BUTTONS, not radios (a native radio set makes Narrator add "1 of 4"): Quick Setup
+ * (Custom, Junior, Mid-Level, Senior), Difficulty (Beginner, Intermediate, Advanced, Mixed) and the question counts are plain
+ * <button type="button"> chips whose selected state is aria-pressed. Every chip is its own Tab stop, in DOM order; Space and Enter
+ * both activate; selecting a difficulty or preset releases the previous one (exactly one pressed per group). The topics, count
+ * chips and Start stay disabled (not focusable) until a difficulty and at least one topic are chosen.
+ */
+type ChipFocus = { tag: string | undefined; text: string; pressed: string | null; group: string };
+
+async function focusedChip(page: Page): Promise<ChipFocus> {
+  return page.evaluate(() => {
+    const a = document.activeElement as HTMLElement | null;
+    const host = a?.closest('.quick-setup, [role="group"][aria-label]');
+    const group = host?.classList.contains('quick-setup') ? 'Quick Setup' : host?.getAttribute('aria-label') ?? '';
+    return { tag: a?.tagName, text: (a?.textContent || '').trim(), pressed: a?.getAttribute('aria-pressed') ?? null, group };
+  });
+}
+
+/** The chip labels of one group that are currently pressed (aria-pressed="true"). */
+async function pressedChips(page: Page, group: 'Quick Setup' | 'Difficulty'): Promise<string[]> {
+  return page.evaluate((g) => {
+    const root = g === 'Quick Setup' ? document.querySelector('.quick-setup') : document.querySelector('[role="group"][aria-label="Difficulty"]');
+    return Array.from(root?.querySelectorAll('button[aria-pressed="true"]') ?? []).map((b) => (b.textContent || '').trim());
+  }, group);
+}
+
+/** Tab (a real key press) `n` times and return what each press landed on. */
+async function tabThrough(page: Page, n: number): Promise<ChipFocus[]> {
+  const out: ChipFocus[] = [];
+  for (let i = 0; i < n; i++) {
+    await pressKey(page, 'Tab');
+    out.push(await focusedChip(page));
+  }
+  return out;
+}
+
+/**
+ * Keyboard-only setup of the builder through to a chosen difficulty: Tab to "Custom" (pressed by default), Tab past the three role
+ * presets (verified in order), land on "Beginner" (focused, NOT pressed), and press Space to select it.
+ */
+async function selectBeginnerByKeyboard(page: Page): Promise<void> {
+  await tabUntil(page, async () => {
+    const c = await focusedChip(page);
+    return c.group === 'Quick Setup' && c.text === 'Custom';
+  });
+  const custom = await focusedChip(page);
+  expect(custom).toMatchObject({ tag: 'BUTTON', text: 'Custom', pressed: 'true', group: 'Quick Setup' }); // the default selection
+  expect(await pressedChips(page, 'Quick Setup')).toEqual(['Custom']);
+
+  // The real Tab order: the three role presets (none pressed), then the Difficulty group starting at Beginner.
+  const order = await tabThrough(page, 4);
+  expect(order.map((c) => c.text)).toEqual(['Junior', 'Mid-Level', 'Senior', 'Beginner']);
+  expect(order.map((c) => c.group)).toEqual(['Quick Setup', 'Quick Setup', 'Quick Setup', 'Difficulty']);
+  expect(order.every((c) => c.tag === 'BUTTON' && c.pressed === 'false')).toBe(true);
+  expect(await pressedChips(page, 'Difficulty')).toEqual([]); // nothing selected until a key is pressed
+
+  await pressKey(page, 'Space'); // Space activates a button
+  // aria-pressed follows a signal, so it is read with polling (a one-shot read right after the key can run before the re-render).
+  await expect.poll(() => focusedChip(page)).toMatchObject({ text: 'Beginner', pressed: 'true' });
+  await expect.poll(() => pressedChips(page, 'Difficulty')).toEqual(['Beginner']);
+}
+
 test.describe('Full keyboard-only Interview flow', () => {
   test('Builder -> Session -> Results -> Export Report, keyboard only', async ({ page }) => {
     test.setTimeout(180_000);
     await page.goto('/interview');
     await page.locator('.chip:has-text("Beginner")').first().waitFor({ state: 'visible' });
 
-    // Quick Setup radiogroup: Tab lands on "Custom" (already checked, the
-    // default) — confirmed via the input's own checked state, no key sent.
-    await tabUntil(page, async () =>
-      page.evaluate(() => (document.activeElement as HTMLInputElement)?.closest('label.chip')?.textContent?.includes('Custom') ?? false),
-    );
-    const customChecked = await page.evaluate(() => (document.activeElement as HTMLInputElement)?.checked);
-    expect(customChecked).toBe(true);
+    // Builder (toggle buttons with aria-pressed): Custom -> presets -> Difficulty, in the real Tab order, ending with Beginner
+    // selected by Space.
+    await selectBeginnerByKeyboard(page);
 
-    // Difficulty radiogroup: Tab lands on "Beginner" focused but, since
-    // nothing in this native radiogroup is checked by default, NOT selected.
-    // ArrowRight both moves to AND selects "Intermediate" — this is what
-    // actually makes a real selection here, not an optional extra proof.
-    // No Enter involved (a radio's own activation key is Space/Arrow).
+    // Enter activates too, and a difficulty is single-select: Enter on Intermediate presses it and releases Beginner.
     await pressKey(page, 'Tab');
-    const landedOnDifficulty = await page.evaluate(() =>
-      (document.activeElement as HTMLInputElement)?.closest('.option-row[role="radiogroup"]')?.getAttribute('aria-label'),
-    );
-    expect(landedOnDifficulty).toBe('Difficulty');
-    await pressKey(page, 'ArrowRight');
-    const afterArrow = await page.evaluate(() => ({
-      checked: (document.activeElement as HTMLInputElement)?.checked,
-      label: (document.activeElement as HTMLInputElement)?.closest('label.chip')?.textContent?.trim(),
-    }));
-    expect(afterArrow.checked).toBe(true);
-    expect(afterArrow.label).toBe('Intermediate');
+    expect(await focusedChip(page)).toMatchObject({ text: 'Intermediate', pressed: 'false', group: 'Difficulty' });
+    await pressKey(page, 'Enter');
+    await expect.poll(() => focusedChip(page)).toMatchObject({ text: 'Intermediate', pressed: 'true' });
+    await expect.poll(() => pressedChips(page, 'Difficulty')).toEqual(['Intermediate']);
 
     // Topics: reach "Select All" (a real button, Enter is safe) via Tab.
     const boxes = page.locator('.topic-check input[type="checkbox"]');
@@ -136,6 +184,7 @@ test.describe('Full keyboard-only Interview flow', () => {
     // Question count: a real <button>, Enter is safe.
     await tabUntil(page, async () => page.evaluate(() => (document.activeElement?.textContent || '').trim() === '10'));
     await pressKey(page, 'Enter');
+    await expect.poll(() => focusedChip(page)).toMatchObject({ text: '10', pressed: 'true', group: 'Number of questions' });
 
     // Start Interview: the actual submit button — Enter is the intended action.
     await tabUntil(page, async () => page.evaluate(() => (document.activeElement as HTMLElement)?.classList?.contains('start-interview-btn')));
@@ -167,7 +216,7 @@ test.describe('Full keyboard-only Interview flow', () => {
     await dismissIntegrityDialogIfPresent(page);
     await tabUntil(page, async () => page.evaluate(() => (document.activeElement as HTMLElement)?.classList?.contains('show-results-btn')));
     await pressKey(page, 'Enter');
-    await expect(page.getByText('Submit Assessment?')).toBeVisible();
+    await expectSubmitDialogOpen(page);
     // Two elements share this text now: the page's own (disabled-looking)
     // button behind the dialog, and the dialog's real confirm button — the
     // same ambiguity interview-report.spec.ts's helper disambiguates with
@@ -299,17 +348,9 @@ test.describe('Interview Review — all three outcomes, keyboard only', () => {
         await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
         await page.locator('.chip:has-text("Beginner")').first().waitFor({ state: 'visible' });
 
-        await tabUntil(page, async () =>
-          page.evaluate(() => (document.activeElement as HTMLInputElement)?.closest('label.chip')?.textContent?.includes('Custom') ?? false),
-        );
-        // Into Difficulty: Tab lands on "Beginner" focused but, since nothing
-        // in this native radiogroup is checked yet, NOT selected (confirmed
-        // via screenshot while drafting this test — the Topics section stays
-        // disabled, "Select a difficulty to choose topics", until one really
-        // is). Space selects the focused one.
-        await pressKey(page, 'Tab');
-        await pressKey(page, 'Space');
-        expect(await page.evaluate(() => (document.activeElement as HTMLInputElement)?.checked)).toBe(true);
+        // Builder (toggle buttons with aria-pressed): Custom -> presets -> Difficulty, ending with Beginner selected by Space. Until a
+        // difficulty is chosen the Topics section stays disabled ("Select a difficulty to choose topics").
+        await selectBeginnerByKeyboard(page);
 
         const boxes = page.locator('.topic-check input[type="checkbox"]');
         await expect(boxes.first()).toBeVisible();
@@ -379,8 +420,10 @@ test.describe('Interview Review — all three outcomes, keyboard only', () => {
         await dismissIntegrityDialogIfPresent(page);
         await tabUntil(page, async () => page.evaluate(() => (document.activeElement as HTMLElement)?.classList?.contains('show-results-btn')));
         await pressKey(page, 'Enter');
-        await expect(page.getByText('Submit Assessment?')).toBeVisible();
-        await expect(page.getByText('Unanswered')).toBeVisible();
+        await expectSubmitDialogOpen(page);
+        // The dialog's statistics: the visible "Unanswered" label (its exposed Narrator copy, "Unanswered, 2", is a second element with the
+        // same text, so the label is addressed by its own tag).
+        await expect(submitDialog(page).locator('dt', { hasText: 'Unanswered' })).toBeVisible();
         await dismissIntegrityDialogIfPresent(page);
         await page.locator('button:has-text("Submit Assessment")').last().press('Enter');
         await page.waitForURL(/\/interview\/results\/[^/?#]+/, { timeout: 20_000 });
@@ -576,34 +619,37 @@ test.describe('Interview Submit dialog focus management (new coverage)', () => {
       }
     }
     await page.locator('.show-results-btn').click();
-    await expect(page.getByText('Submit Assessment?')).toBeVisible();
+    await expectSubmitDialogOpen(page);
   }
 
   test('on open, focus lands on the labelled dialog container (autoFocus: \'dialog\', consistent with this app\'s other dialogs), not left on the trigger', async ({ page }) => {
     await reachSubmitDialog(page);
 
-    // MatDialog's focus-trap applies autoFocus asynchronously (after its own
-    // open animation) — poll rather than check once immediately on the
-    // dialog text becoming visible.
+    // The redesigned dialog (a plain modal div, no longer MatDialog) moves focus to its own heading once it is exposed: poll rather
+    // than check once, as focus is applied in the render hook after the dialog is shown.
     await expect.poll(() =>
-      page.evaluate(() => document.activeElement?.tagName)
-    ).toBe('MAT-DIALOG-CONTAINER');
+      page.evaluate(() => document.activeElement?.id)
+    ).toBe('submit-dialog-title');
 
     const focused = await page.evaluate(() => {
       const el = document.activeElement as HTMLElement | null;
-      const labelledbyId = el?.getAttribute('aria-labelledby') || '';
+      const dialog = el?.closest('[role="dialog"]') as HTMLElement | null;
+      const labelledbyId = dialog?.getAttribute('aria-labelledby') || '';
       const labelText = labelledbyId ? (document.getElementById(labelledbyId)?.textContent || '').trim() : '';
-      return { role: el?.getAttribute('role'), labelText };
+      return { tag: el?.tagName, role: dialog?.getAttribute('role'), modal: dialog?.getAttribute('aria-modal'), labelledby: labelledbyId, labelText };
     });
+    expect(focused.tag).toBe('H2');
     expect(focused.role).toBe('dialog');
-    expect(focused.labelText).toBe('Submit Assessment?');
+    expect(focused.modal).toBe('true');
+    expect(focused.labelledby).toBe('submit-dialog-title');
+    expect(focused.labelText).toContain('Submit Assessment?');
   });
 
   test('Cancel ("Continue Assessment") restores focus to the Show Results trigger button, not <body>; session is unchanged', async ({ page }) => {
     await reachSubmitDialog(page);
 
     await page.locator('button:has-text("Continue Assessment")').click();
-    await expect(page.getByText('Submit Assessment?')).toBeHidden();
+    await expectSubmitDialogClosed(page);
 
     const after = await page.evaluate(() => ({
       tag: document.activeElement?.tagName,
@@ -629,7 +675,7 @@ test.describe('Interview Submit dialog focus management (new coverage)', () => {
       5
     );
     await page.keyboard.press('Enter');
-    await expect(page.getByText('Submit Assessment?')).toBeHidden();
+    await expectSubmitDialogClosed(page);
 
     const after = await page.evaluate(() => (document.activeElement as HTMLElement)?.className || '');
     expect(after).toContain('show-results-btn');
@@ -662,7 +708,7 @@ test.describe('Interview Review focus management (fix regression)', () => {
       }
     }
     await page.locator('.show-results-btn').click();
-    await expect(page.getByText('Submit Assessment?')).toBeVisible();
+    await expectSubmitDialogOpen(page);
     await page.locator('button:has-text("Submit Assessment")').last().click();
     await page.waitForURL(/\/interview\/results\/[^/?#]+/);
   }

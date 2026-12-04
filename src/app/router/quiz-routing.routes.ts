@@ -12,8 +12,6 @@ import { QuizGuard } from './guards/quiz-guard';
 import { QuizResultGuard } from './guards/quiz-result-guard';
 import { PracticeSessionGuard } from './guards/practice-session-guard';
 import { PracticeResultGuard } from './guards/practice-result-guard';
-import { WeakAreasPracticeComponent } from '../containers/practice/weak-areas-practice/weak-areas-practice.component';
-import { WeakAreasPracticeResultsComponent } from '../containers/practice/weak-areas-practice-results/weak-areas-practice-results.component';
 import { BackendInterviewResultGuard } from './guards/backend-interview-result-guard';
 import { interviewHistoryFragmentGuard } from './guards/interview-history-fragment-guard';
 
@@ -177,18 +175,25 @@ export const routes: Routes = [
   // calculated weak topics. Guarded: the session is created by the Practice
   // action, never by navigating to the URL; direct/stale access redirects to
   // Quiz Selection. A refresh passes because the session rehydrates from
-  // sessionStorage before the guard runs.
+  // sessionStorage before the guard runs. Lazy-loaded (its own chunk, fetched only after the guard approves, and precached by the
+  // service worker); the guard stays eager, so a refused URL never downloads the page.
   {
     path: 'practice/weak-areas',
-    component: WeakAreasPracticeComponent,
+    loadComponent: () =>
+      import('../containers/practice/weak-areas-practice/weak-areas-practice.component').then(
+        (m) => m.WeakAreasPracticeComponent
+      ),
     canActivate: [PracticeSessionGuard]
   },
   // Practice Results. Guarded: requires a SUBMITTED session with a scored
   // result. The result is persisted with the session snapshot, so a refresh
-  // re-renders the same score instead of recomputing it.
+  // re-renders the same score instead of recomputing it. Lazy-loaded like Weak Areas Practice; the guard stays eager.
   {
     path: 'practice/results',
-    component: WeakAreasPracticeResultsComponent,
+    loadComponent: () =>
+      import('../containers/practice/weak-areas-practice-results/weak-areas-practice-results.component').then(
+        (m) => m.WeakAreasPracticeResultsComponent
+      ),
     canActivate: [PracticeResultGuard]
   },
 

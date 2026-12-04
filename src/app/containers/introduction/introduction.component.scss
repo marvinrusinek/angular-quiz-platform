@@ -4,8 +4,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 100vh;
-  margin-top: -20px;
+  // 16px = the body's default 8px top + 8px bottom margin: the page is exactly one screen tall (no needless scrollbar) while the
+  // card stays vertically centered. There is deliberately NO negative top margin: on a phone the card is as tall as the viewport,
+  // so the centering leaves no spare height, and a negative margin put the card's top edge ABOVE the document origin, where it can
+  // never be scrolled to.
+  min-height: calc(100vh - 16px);
 
   // Theme-aware blue accent for the quiz-meta line ("N Questions · ~N min")
   // and the "Shuffle questions and answers" toggle label. The light value is

@@ -1413,6 +1413,42 @@ describe('IntroductionComponent — Angular entrance animation', () => {
     expect(start().classList.contains('is-starting')).toBe(false);
   });
 
+  /**
+   * The card's top edge must never sit above the document origin (it could not be scrolled to). On a phone the card is as tall as the
+   * viewport (about 800-820px against a visible 640-780px), so the vertical centering leaves no spare height; a negative top margin
+   * on the host then put the card's top border ABOVE the page (measured: -12px at 360x640, 360x740, 393x700 and 412x780). jsdom has
+   * no layout, so this pins the rule in the stylesheet; the real-browser measurement is in the release notes for that fix.
+   */
+  describe('host layout: the card can never start above the top of the page', () => {
+    // The body of the first top-level ":host { ... }" rule, comments removed.
+    const hostRule = (): string => {
+      const start = scss.indexOf(':host {');
+      expect(start).toBeGreaterThan(-1);
+      const end = scss.indexOf('\n}', start);
+      return scss.slice(start + ':host {'.length, end).replace(/\/\/.*$/gm, '');
+    };
+
+    it('the :host rule has NO negative margin-top (or any top margin/offset that pulls the card up)', () => {
+      const rule = hostRule();
+      expect(rule).not.toMatch(/margin(-top)?\s*:\s*-/);
+      expect(rule).not.toMatch(/(^|[;{\s])top\s*:/);
+      expect(rule).not.toMatch(/transform\s*:/);
+    });
+
+    it('keeps the vertical centering (flex, centered both ways) at one screen minus the body margins', () => {
+      const rule = hostRule().replace(/\s+/g, ' ');
+      expect(rule).toContain('display: flex;');
+      expect(rule).toContain('align-items: center;');
+      expect(rule).toContain('justify-content: center;');
+      // at least one screen tall, less the body's default 8px top + 8px bottom margin, so the page itself is not taller than the screen
+      expect(rule).toContain('min-height: calc(100vh - 16px);');
+    });
+
+    it('leaves the mat-card-actions margin unchanged', () => {
+      expect(scss.replace(/\s+/g, ' ')).toMatch(/mat-card-actions \{[^}]*margin-top: -20px;/);
+    });
+  });
+
   it('styles the preparing (.is-starting) state like the old disabled state', () => {
     expect(scss.replace(/\s+/g, ' ')).toContain('&:disabled, &.is-starting { opacity: 0.65; cursor: not-allowed; }');
   });

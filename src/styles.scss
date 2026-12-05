@@ -156,6 +156,15 @@ body {
   overflow-x: hidden;
 }
 
+// `overflow-x: hidden` makes overflow-y compute to `auto`, which made <body> a SECOND vertical scroll container next to the page's own
+// (html) one: while a question transition's scale-bounce overflowed the bottom, <body> briefly grew its own scrollbar (~1 s). `clip`
+// clips exactly like `hidden` but never creates a scroll container, so no scrollbar can appear on <body>. <html> keeps
+// `overflow-x: hidden` above: it is the viewport scroller, so there is still no horizontal page scroll and normal vertical page
+// scrolling is unchanged.
+body {
+  overflow: clip;
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
 }

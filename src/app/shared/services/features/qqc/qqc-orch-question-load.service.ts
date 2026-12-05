@@ -8,7 +8,7 @@ import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { resolveIsMultiAnswer } from '@shared/utils/question-type-authority';
 import { reportError, swallow } from '@shared/utils/error-logging';
 
-import type { QuizQuestionComponent } from '../../../../components/question/quiz-question/quiz-question.component';
+import type { QuizQuestionComponent } from '@features/topic-quiz/play/components/question/quiz-question/quiz-question.component';
 
 type Host = QuizQuestionComponent;
 

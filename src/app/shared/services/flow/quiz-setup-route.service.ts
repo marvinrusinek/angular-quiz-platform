@@ -21,7 +21,7 @@ import { SelectionMessageService } from '@shared/services/features/selection-mes
 import { QuestionTimingService } from '@shared/services/features/timer/question-timing.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';
 
-import type { QuizComponent } from '../../../containers/quiz/quiz.component';
+import type { QuizComponent } from '@features/topic-quiz/play/pages/quiz/quiz.component';
 import { withCorrectCountBanner } from '@shared/utils/correct-count-banner';
 import { bannerCorrectCount, declaredIsMultiAnswer } from '@shared/utils/question-type-authority';
 import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';

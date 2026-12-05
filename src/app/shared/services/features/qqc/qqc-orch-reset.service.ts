@@ -1,6 +1,6 @@
 import { Service } from '@angular/core';
 
-import type { QuizQuestionComponent } from '../../../../components/question/quiz-question/quiz-question.component';
+import type { QuizQuestionComponent } from '@features/topic-quiz/play/components/question/quiz-question/quiz-question.component';
 
 import { delay } from '@shared/utils/delay';
 import { swallow } from '@shared/utils/error-logging';

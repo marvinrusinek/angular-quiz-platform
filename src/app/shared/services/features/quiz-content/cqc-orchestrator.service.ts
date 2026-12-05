@@ -39,7 +39,7 @@ import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-regi
 import { bannerCorrectCount } from '@shared/utils/question-type-authority';
 import { swallow } from '@shared/utils/error-logging';
 
-import type { QuizContentComponent } from '../../../../containers/quiz/quiz-content/quiz-content.component';
+import type { QuizContentComponent } from '@features/topic-quiz/play/pages/quiz/quiz-content/quiz-content.component';
 
 type Host = QuizContentComponent;
 

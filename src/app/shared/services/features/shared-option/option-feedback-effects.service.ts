@@ -2,7 +2,7 @@ import { Service, effect, inject, untracked } from '@angular/core';
 
 import { OptionBindings, SelectedOption } from '@shared/models';
 
-import type { SharedOptionComponent } from '../../../../components/question/answer/shared-option-component/shared-option.component';
+import type { SharedOptionComponent } from '@features/topic-quiz/play/components/question/answer/shared-option-component/shared-option.component';
 import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
 import { norm } from '@shared/utils/text-norm';
 

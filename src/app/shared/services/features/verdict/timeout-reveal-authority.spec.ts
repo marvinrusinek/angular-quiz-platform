@@ -13,7 +13,7 @@ import { setQuizDataCache } from '@shared/quiz-data-cache';
 import {
   isCurrentOptionCorrect,
   isTimeoutRevealAuthorized
-} from '../../../../components/question/answer/shared-option-component/option-item/helpers/option-item-correctness';
+} from '@features/topic-quiz/play/components/question/answer/shared-option-component/option-item/helpers/option-item-correctness';
 import type { OptionBindings, Quiz } from '@shared/models';
 
 /**

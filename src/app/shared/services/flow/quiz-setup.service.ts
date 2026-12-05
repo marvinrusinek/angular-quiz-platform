@@ -28,7 +28,7 @@ import { SelectionMessageService } from '@shared/services/features/selection-mes
 import { SharedVisibilityService } from '@shared/services/ui/shared-visibility.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';
 
-import type { QuizComponent } from '../../../containers/quiz/quiz.component';
+import type { QuizComponent } from '@features/topic-quiz/play/pages/quiz/quiz.component';
 import {
   SK_DISPLAY_MODE,
   SK_DOT_CONFIRMED,

@@ -10,7 +10,7 @@ import { Option, QuizQuestion } from '@shared/models';
 
 import { CqcFetGuardService } from './cqc-fet-guard.service';
 
-import type { QuizContentComponent } from '../../../../containers/quiz/quiz-content/quiz-content.component';
+import type { QuizContentComponent } from '@features/topic-quiz/play/pages/quiz/quiz-content/quiz-content.component';
 
 type Host = QuizContentComponent;
 

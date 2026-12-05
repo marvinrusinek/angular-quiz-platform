@@ -1,0 +1,138 @@
+@use '../../../../../../variables' as vars;
+
+mat-card {
+  height: auto;
+  padding: 0;
+  // Measured against the rendered page (not guessed): at -20px the subtitle-
+  // to-scoreboard gap was only ~11px. -11px yields the intended ~20px without
+  // touching the subtitle (quiz-header.component.scss) again — two prior
+  // attempts there (adding, then removing, subtitle padding) never changed
+  // the rendered gap, because this negative margin was what actually
+  // determined it either way.
+  margin-top: -11px !important;
+  margin-bottom: -10px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+}
+
+mat-card-content {
+  padding: 0;
+}
+
+.scoreboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  height: auto;
+  margin: 0;
+
+  .scoreboard__score {
+    margin: 0;
+  }
+
+  .scoreboard__score,
+  .scoreboard__timer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+  }
+
+  .scoreboard__badge {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: vars.$font-stack;
+    font-size: 26px;
+    font-weight: vars.$font-weight-max;
+    font-style: italic;
+    color: var(--text-scoreboard-badge, vars.$dark-green);
+    margin: 0 10px;
+    line-height: 1.2;
+
+    // Desktop shows "Question 3 of 10"; mobile (<=600px) shows "Q 3 of 10".
+    // Both are real text; the inactive one is display:none so only one is ever exposed.
+    .badge-short {
+      display: none;
+    }
+  }
+
+}
+
+@media (min-width: 601px) {
+  .scoreboard .scoreboard__score * {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+
+  .scoreboard .scoreboard__timer * {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+}
+
+/* shrink internal spacing on small screens */
+@media (max-width: 600px) {
+  mat-card {
+    // Measured against the rendered page: +10px gave ~40px, -10px gave
+    // ~13.5px (the relationship isn't 1:1 — mobile's flex row layout responds
+    // more than the raw margin change). -5px measured at ~20px.
+    margin-top: -5px !important;
+    margin-bottom: 0 !important;
+    overflow: visible;
+  }
+
+  .scoreboard {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    overflow: visible;
+    width: 100% !important;
+
+    .scoreboard__score {
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      overflow: visible;
+      text-align: center !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    .scoreboard__badge {
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      display: flex !important;
+      flex-direction: row !important;
+      justify-content: center !important;
+      align-items: baseline !important;
+      white-space: nowrap !important;
+      font-size: 14px !important;
+      margin: 0 !important;
+      gap: 3px !important;
+    }
+
+    .scoreboard__timer {
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      overflow: visible;
+      text-align: center !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+  }
+}
+
+/* .jumbotron {
+  background: linear-gradient(135deg, #1e88e5, #42a5f5);
+  color: #fff;
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+} */

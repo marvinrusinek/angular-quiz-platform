@@ -18,7 +18,7 @@ import { TimerService } from '@shared/services/features/timer/timer.service';
 
 import { reportError } from '@shared/utils/error-logging';
 
-import type { QuizComponent } from '../../../containers/quiz/quiz.component';
+import type { QuizComponent } from '@features/topic-quiz/play/pages/quiz/quiz.component';
 import { swallow } from '@shared/utils/error-logging';
 
 type Host = QuizComponent;

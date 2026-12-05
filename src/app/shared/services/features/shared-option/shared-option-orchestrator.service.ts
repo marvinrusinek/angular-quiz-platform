@@ -4,7 +4,7 @@ import { Option, OptionBindings, QuizQuestion, SelectedOption } from '@shared/mo
 
 import { FeedbackContext } from './shared-option-feedback.service';
 
-import type { SharedOptionComponent } from '../../../../components/question/answer/shared-option-component/shared-option.component';
+import type { SharedOptionComponent } from '@features/topic-quiz/play/components/question/answer/shared-option-component/shared-option.component';
 import { declaredIsMultiAnswer } from '@shared/utils/question-type-authority';
 
 type Host = SharedOptionComponent;

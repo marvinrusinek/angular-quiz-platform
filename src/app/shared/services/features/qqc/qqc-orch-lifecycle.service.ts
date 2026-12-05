@@ -7,7 +7,7 @@ import { Option, QuizQuestion } from '@shared/models';
 
 import { swallow } from '@shared/utils/error-logging';
 
-import type { QuizQuestionComponent } from '../../../../components/question/quiz-question/quiz-question.component';
+import type { QuizQuestionComponent } from '@features/topic-quiz/play/components/question/quiz-question/quiz-question.component';
 
 type Host = QuizQuestionComponent;
 

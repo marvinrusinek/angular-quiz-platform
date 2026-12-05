@@ -14,7 +14,7 @@ import { TimerService } from '@shared/services/features/timer/timer.service';
 import { norm } from '@shared/utils/text-norm';
 import { swallow } from '@shared/utils/error-logging';
 
-import type { QuizQuestionComponent } from '../../../../components/question/quiz-question/quiz-question.component';
+import type { QuizQuestionComponent } from '@features/topic-quiz/play/components/question/quiz-question/quiz-question.component';
 
 type Host = QuizQuestionComponent;
 

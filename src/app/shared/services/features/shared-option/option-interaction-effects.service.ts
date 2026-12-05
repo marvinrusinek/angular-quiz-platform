@@ -2,7 +2,7 @@ import { Service, effect } from '@angular/core';
 
 import { OptionBindings } from '@shared/models';
 
-import type { SharedOptionComponent } from '../../../../components/question/answer/shared-option-component/shared-option.component';
+import type { SharedOptionComponent } from '@features/topic-quiz/play/components/question/answer/shared-option-component/shared-option.component';
 
 type Host = SharedOptionComponent;
 

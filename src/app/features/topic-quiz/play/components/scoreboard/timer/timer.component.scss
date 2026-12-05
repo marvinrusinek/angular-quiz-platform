@@ -1,0 +1,112 @@
+@use '../../../../../../../variables' as vars;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.timer-menu-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+
+  button {
+    margin: 0;
+    text-transform: uppercase;
+    font-family: vars.$font-stack;
+    height: 38px;
+    padding: 0 10px;
+  }
+
+  .timer-menu-button-text {
+    text-transform: uppercase;
+    font-family: vars.$font-stack;
+  }
+}
+
+.scoreboard-timer {
+  display: block;
+  margin: 0;
+  line-height: 1.4;
+}
+
+// The native menu trigger encloses both visible rows.
+.timer-menu-container .scoreboard-control {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid vars.$dodger-blue;
+    outline-offset: 2px;
+    border-radius: 5px;
+  }
+}
+
+.scoreboard-control__label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 10px;
+  line-height: 20px;
+}
+
+/* Keep the timer warning visible in both themes. */
+@keyframes timer-low-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.3; }
+}
+
+span.scoreboard.low-time {
+  color: vars.$red !important;
+  animation: timer-low-pulse 0.8s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.mat-mdc-button {
+  --mdc-text-button-outline-color: transparent !important;
+  --mdc-text-button-hover-state-layer-color: transparent !important;
+  --mdc-text-button-focus-state-layer-color: transparent !important;
+  --mdc-text-button-pressed-state-layer-color: transparent !important;
+  --mdc-text-button-focus-indicator-color: transparent !important;
+}
+
+.mat-mdc-button:focus,
+.mat-mdc-button:active {
+  outline: none !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+/* Restore a clear keyboard-only focus indicator (WCAG 2.4.7) */
+.mat-mdc-button:focus-visible {
+  outline: 2px solid vars.$dodger-blue !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+@media (max-width: 600px) {
+  .timer-menu-container button {
+    padding: 0 5px;
+    font-size: 12px;
+  }
+
+  .timer-menu-container .scoreboard-control {
+    padding: 0;
+  }
+
+  .scoreboard-control__label {
+    padding: 0 5px;
+  }
+}

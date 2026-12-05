@@ -2,7 +2,7 @@ import { Service, inject } from '@angular/core';
 
 import { QuizDotStatusService } from '@shared/services/flow/quiz-dot-status.service';
 
-import type { QuizContentComponent } from '../../../../containers/quiz/quiz-content/quiz-content.component';
+import type { QuizContentComponent } from '@features/topic-quiz/play/pages/quiz/quiz-content/quiz-content.component';
 
 type Host = QuizContentComponent;
 

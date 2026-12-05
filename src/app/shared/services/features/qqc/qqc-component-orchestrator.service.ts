@@ -11,7 +11,7 @@ import { QqcOrchResetService } from './qqc-orch-reset.service';
 import { QqcOrchSelectionService } from './qqc-orch-selection.service';
 import { QqcOrchTimerService } from './qqc-orch-timer.service';
 
-import type { QuizQuestionComponent } from '../../../../components/question/quiz-question/quiz-question.component';
+import type { QuizQuestionComponent } from '@features/topic-quiz/play/components/question/quiz-question/quiz-question.component';
 
 type Host = QuizQuestionComponent;
 

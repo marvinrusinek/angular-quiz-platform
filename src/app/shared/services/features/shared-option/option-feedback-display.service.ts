@@ -3,7 +3,7 @@ import { Service } from '@angular/core';
 import { FeedbackProps, OptionBindings } from '@shared/models';
 import { feedbackAnchorMatches } from '@shared/utils/feedback-anchor';
 
-import type { SharedOptionComponent } from '../../../../components/question/answer/shared-option-component/shared-option.component';
+import type { SharedOptionComponent } from '@features/topic-quiz/play/components/question/answer/shared-option-component/shared-option.component';
 
 type Host = SharedOptionComponent;
 

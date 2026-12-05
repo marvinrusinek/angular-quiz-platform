@@ -8,7 +8,7 @@ import { provideRouter } from '@angular/router';
 
 import { QUIZ_PLAY_ROUTES } from './quiz-play.routes';
 import { QUIZ_PLAY_PREFETCH_TAG } from './quiz-play-prefetch';
-import { AnswerComponent } from '../components/question/answer/answer-component/answer.component';
+import { AnswerComponent } from '../features/topic-quiz/play/components/question/answer/answer-component/answer.component';
 
 import { ANSWER_COMPONENT } from '@shared/tokens/answer-component.token';
 import { DynamicComponentService } from '@shared/services/ui/dynamic-component.service';

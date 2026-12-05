@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { AnswerComponent } from '../components/question/answer/answer-component/answer.component';
+import { AnswerComponent } from '../features/topic-quiz/play/components/question/answer/answer-component/answer.component';
 
 import { ANSWER_COMPONENT } from '@shared/tokens/answer-component.token';
 import { DynamicComponentService } from '@shared/services/ui/dynamic-component.service';
@@ -26,7 +26,7 @@ export const QUIZ_PLAY_ROUTES: Routes = [
   {
     path: '',
     providers: [{ provide: ANSWER_COMPONENT, useValue: AnswerComponent }, DynamicComponentService],
-    loadComponent: () => import('../containers/quiz/quiz.component').then((m) => m.QuizComponent),
+    loadComponent: () => import('../features/topic-quiz/play/pages/quiz/quiz.component').then((m) => m.QuizComponent),
     canActivate: [QuizGuard],
     resolve: { quizData: QuizResolverService },
     runGuardsAndResolvers: 'always',

@@ -10,7 +10,7 @@ import { OptionSelectionPolicyService } from '@shared/services/options/policy/op
 import { OptionService } from '@shared/services/options/view/option.service';
 import { QuizService } from '@shared/services/data/quiz.service';
 import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
-import { currentOptionCorrectness } from '../../../../components/question/answer/shared-option-component/option-item/helpers/option-item-correctness';
+import { currentOptionCorrectness } from '@features/topic-quiz/play/components/question/answer/shared-option-component/option-item/helpers/option-item-correctness';
 import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
 
 /**

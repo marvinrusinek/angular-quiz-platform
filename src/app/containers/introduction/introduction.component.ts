@@ -27,6 +27,7 @@ import { catchError, map, switchMap, tap, timeout } from 'rxjs/operators';
 import { Quiz, QuizDifficulty, QuizQuestion } from '@shared/models';
 
 import { SlideLeftToRightAnimation } from '../../animations/animations';
+import { QuizPlayPrefetchStrategy } from '../../router/quiz-play-prefetch';
 import { SoundPlayerService } from '@shared/services/ui/sound-player.service';
 import { IntroExposedTextDirective } from './intro-exposed-text.directive';
 import { introImageAspectRatio, introImageIsPadded } from './intro-image-aspect';
@@ -130,6 +131,7 @@ export class IntroductionComponent implements OnInit {
    */
   private readonly introTitle = viewChild<ElementRef<HTMLElement>>('introTitle');
   private readonly soundPlayer = inject(SoundPlayerService);
+  private readonly quizPlayPrefetch = inject(QuizPlayPrefetchStrategy);
   /** One-shot guard: this page is entered once per instance, never re-arrives. */
   private hasFocusedIntroTitle = false;
   // ── Signal Forms: quiz preferences ──────────────────────────────
@@ -277,7 +279,11 @@ export class IntroductionComponent implements OnInit {
     scrollToTopOnEntry();
     // The quiz is the next step: load the lazy audio layer after first render so the first cue is not waiting on a download. A
     // failure here is swallowed by the player and never touches the page.
-    afterNextRender(() => this.soundPlayer.preload());
+    afterNextRender(() => {
+      this.soundPlayer.preload();
+      // Start Quiz is the next step: fetch the lazy Quiz Play code in idle time (selective; see quiz-play-prefetch.ts).
+      this.quizPlayPrefetch.request();
+    });
     registerQuestionCountIcon(inject(MatIconRegistry), inject(DomSanitizer));
 
     // Mirror the toggle into QuizService whenever it changes. The write path is

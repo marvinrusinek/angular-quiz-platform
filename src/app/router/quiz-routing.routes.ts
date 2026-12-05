@@ -1,11 +1,9 @@
 import { Routes } from '@angular/router';
 
-import { QuizResolverService } from '@shared/services/flow/quiz-resolver.service';
-
+import { QUIZ_PLAY_PREFETCH_TAG } from './quiz-play-prefetch';
 import { QuizSelectionComponent } from '../containers/quiz-selection/quiz-selection.component';
 import { BackendInterviewSessionGuard } from './guards/backend-interview-session-guard';
 
-import { QuizGuard } from './guards/quiz-guard';
 import { QuizResultGuard } from './guards/quiz-result-guard';
 import { PracticeSessionGuard } from './guards/practice-session-guard';
 import { PracticeResultGuard } from './guards/practice-result-guard';
@@ -33,10 +31,10 @@ export const routes: Routes = [
   },
   {
     path: 'quiz/question/:quizId/:questionIndex',
-    loadComponent: () => import('../containers/quiz/quiz.component').then((m) => m.QuizComponent),
-    canActivate: [QuizGuard],
-    resolve: { quizData: QuizResolverService },
-    runGuardsAndResolvers: 'always'
+    // Quiz Play is a lazy ROUTE CONFIG (see quiz-play.routes.ts): its guard, resolver and AnswerComponent provider live there.
+    loadChildren: () => import('./quiz-play.routes').then((m) => m.QUIZ_PLAY_ROUTES),
+    // Preloaded only on request from the Introduction (see quiz-play-prefetch.ts); never on the landing page.
+    data: { prefetch: QUIZ_PLAY_PREFETCH_TAG }
   },
   {
     path: 'quiz/results/:quizId',

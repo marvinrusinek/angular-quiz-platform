@@ -1,6 +1,6 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withPreloading } from '@angular/router';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import {
   ErrorHandler,
@@ -12,9 +12,8 @@ import {
 import { provideServiceWorker } from '@angular/service-worker';
 
 import { routes } from './app/router/quiz-routing.routes';
+import { QuizPlayPrefetchStrategy } from './app/router/quiz-play-prefetch';
 import { AppComponent } from './app/app.component';
-import { AnswerComponent } from './app/components/question/answer/answer-component/answer.component';
-import { ANSWER_COMPONENT } from '@shared/tokens/answer-component.token';
 import { PwaUpdateService } from '@shared/services/pwa-update.service';
 import { GlobalErrorHandler, installGlobalErrorLogging } from '@shared/utils/error-logging';
 import { installCloudflareAnalytics } from '@shared/utils/cloudflare-analytics';
@@ -32,11 +31,6 @@ bootstrapApplication(AppComponent, {
   providers: [
     { provide: ErrorHandler, useClass: GlobalErrorHandler },
     provideZonelessChangeDetection(),
-    // Provide AnswerComponent eagerly (imported here at the bootstrap entry,
-    // outside the cyclic graph) so DynamicComponentService creates it without a
-    // lazy import() — no separate chunk to fetch (fixes StackBlitz cold-load
-    // "Failed to fetch dynamically imported module"), no circular dependency.
-    { provide: ANSWER_COMPONENT, useValue: AnswerComponent },
     // NOTE: no provideClientHydration() here. This app is client-only (static
     // GitHub Pages build, no SSR), so there is never serialized server state to
     // hydrate from. Angular 22 warns about exactly that combination (NG0505),
@@ -52,7 +46,7 @@ bootstrapApplication(AppComponent, {
     // mock; the running application opts into the API here, and there is no
     // fallback to the local answer key if the API is unreachable.
     provideApiTopicQuizVerdictAdapter(),
-    provideRouter(routes),
+    provideRouter(routes, withPreloading(QuizPlayPrefetchStrategy)),
     provideAnimations(),
     // S6p: the client-bank fetch that used to run here (an APP_INITIALIZER
     // GET of assets/data/quiz.json, populating the quiz-data-cache module for

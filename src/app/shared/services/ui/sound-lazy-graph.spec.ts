@@ -31,7 +31,7 @@ describe('sound is lazy: no static import of SoundService / Howler from eager co
   });
 
   it('IntroductionComponent prefetches the audio layer after first render; SharedOptionComponent no longer injects sound at all', () => {
-    expect(read('containers/introduction/introduction.component.ts')).toMatch(/afterNextRender\(\(\) => this\.soundPlayer\.preload\(\)\)/);
+    expect(read('containers/introduction/introduction.component.ts')).toMatch(/afterNextRender\(\(\) => \{\s*this\.soundPlayer\.preload\(\);/);
     expect(read('components/question/answer/shared-option-component/shared-option.component.ts')).not.toMatch(/sound/i);
   });
 });

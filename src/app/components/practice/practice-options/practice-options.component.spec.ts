@@ -150,13 +150,20 @@ describe('PracticeOptionsComponent — styled exactly like the Interview Mode op
   const read = (rel: string): string => readFileSync(join(process.cwd(), 'src', 'app', 'components', rel), 'utf8').replace(/\r\n/g, '\n');
   const practice = read('practice/practice-options/practice-options.component.scss');
   const interview = read('interview/interview-options/interview-options.component.scss');
+  const optionList = readFileSync(join(process.cwd(), 'src', 'app', 'shared', 'styles', '_option-list.scss'), 'utf8').replace(/\r\n/g, '\n');
 
-  it('uses the Interview options stylesheet itself (so radio / checkbox, container, hover, selected, focus ring and dark mode cannot drift)', () => {
-    expect(practice).toContain("@use '../../interview/interview-options/interview-options.component';");
-    // the reference really defines those pieces
+  it('uses the shared option-list partial itself (so radio / checkbox, container, hover, selected, focus ring and dark mode cannot drift)', () => {
+    expect(practice).toContain("@use '../../../shared/styles/option-list';");
+    // the partial really defines those pieces
     for (const rule of ['.io-option {', '.io-option:has(input:focus-visible)', '.io-input {', '.io-text {', ".io-option.io-selected {", "[data-theme='dark']"]) {
-      expect(interview).toContain(rule);
+      expect(optionList).toContain(rule);
     }
+  });
+
+  it('Interview Mode uses the very same partial and carries no option rules of its own (so neither look can drift from the other)', () => {
+    expect(interview).toContain("@use '../../../shared/styles/option-list';");
+    expect(interview).not.toMatch(/\.io-(option|input|text)\s*\{/);
+    expect(practice).not.toContain('interview-options.component'); // the old cross-feature stylesheet dependency is gone
   });
 
   it('does NOT carry its own copy of the shared option rules (no duplicate container, input or text rule, and no :focus-within ring)', () => {

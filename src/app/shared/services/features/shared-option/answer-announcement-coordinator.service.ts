@@ -157,6 +157,24 @@ export class AnswerAnnouncementCoordinatorService {
   }
 
   /**
+   * A LIVE timer expiry reveals the explanation with no click, so it never flows through `announceOutcome`. It is spoken through the
+   * SAME persistent announcer (clear-then-restore write) instead of turning the question heading into a live region, whose
+   * role/aria-live change at the moment of expiry made Narrator read Option 1 right after the explanation. `fetHtml` is the
+   * explanation the heading is showing; only its plain text is spoken.
+   */
+  announceTimeoutExplanation(fetHtml: string, questionIndex?: number): void {
+    const text = htmlToAnnouncementText(fetHtml);
+    if (!text) return;
+    // The same plain text is what the heading's ONE exposed Narrator text node carries (see quiz.component.html), keyed by question
+    // so a later question never shows the previous question's explanation.
+    this.timeoutExplanation.set({ index: questionIndex ?? this.quizService.currentQuestionIndex ?? 0, text });
+    this.writeAnnouncement(text);
+  }
+
+  /** Plain text of the explanation a LIVE timer expiry revealed, and which question it belongs to; null until one does. */
+  readonly timeoutExplanation = signal<{ index: number; text: string } | null>(null);
+
+  /**
    * Called from QuizComponent's route-focus effect on every Next/Previous
    * question-index change — NOT on the initial Introduction -> Q1 cold
    * start, which gets focus only. See that effect's own doc comment for

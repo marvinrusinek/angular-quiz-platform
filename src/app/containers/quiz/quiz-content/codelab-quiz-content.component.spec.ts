@@ -23,6 +23,8 @@ import { QuizNavigationService } from '@shared/services/flow/quiz-navigation.ser
 import { QuizQuestionManagerService } from '@shared/services/flow/quizquestionmgr.service';
 import { QuizStateService } from '@shared/services/state/quizstate.service';
 import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { AnswerAnnouncementCoordinatorService } from '@shared/services/features/shared-option/answer-announcement-coordinator.service';
+import { IntroExposedTextDirective } from '../../introduction/intro-exposed-text.directive';
 import { CodelabQuizContentComponent } from './codelab-quiz-content.component';
 
 /**
@@ -84,7 +86,7 @@ function makeHost(template: string) {
   @Component({
     selector: 'test-quiz-host',
     standalone: true,
-    imports: [CodelabQuizContentComponent, CodeSnippetComponent],
+    imports: [CodelabQuizContentComponent, CodeSnippetComponent, IntroExposedTextDirective],
     template: `
       @let qa = data();
       @let questionIndex = idx();
@@ -95,13 +97,9 @@ function makeHost(template: string) {
     readonly data = signal<{ question: QuestionUnderTest }>({ question: makeQuestion() });
     readonly idx = signal(IDX);
     readonly questionToDisplay$ = of('');
-    // The real quiz.component.html binds the heading's aria-live
-    // conditionally to this (see its own comment: on ONLY for a genuine
-    // live timer expiry, since that reveal has no option click to compose
-    // an announcement from — every other reveal is announced through the
-    // persistent answer-outcome announcer instead). Defaults to false,
-    // matching an ordinary (non-timeout) question.
-    readonly isLiveTimerExpiryForCurrentQuestion = signal(false);
+    // The plain-text explanation of a LIVE timer expiry ('' otherwise): while set, the heading is hidden from AT and one exposed text
+    // node carries it (quiz.component.html).
+    readonly timeoutExplanationSpoken = signal('');
   }
   return HostComponent;
 }
@@ -109,6 +107,8 @@ function makeHost(template: string) {
 /** Every service the receiver injects, as inert fakes that answer only what the heading reads. */
 function fakes(question: QuestionUnderTest) {
   const expiredForQuestionIndexSig = signal(-1);
+  const expiredOnArrivalSig = signal(-1);
+  const announceTimeoutExplanation = jest.fn();
   const explanationTextService = {
     isExplanationTextDisplayed$: of(false),
     formattedExplanationSig: signal(null),
@@ -119,6 +119,8 @@ function fakes(question: QuestionUnderTest) {
   };
   return {
     expiredForQuestionIndexSig,
+    expiredOnArrivalSig,
+    announceTimeoutExplanation,
     explanationTextService,
     providers: [
       provideNoopAnimations(),
@@ -171,8 +173,9 @@ function fakes(question: QuestionUnderTest) {
       },
       {
         provide: TimerService,
-        useValue: { expiredForQuestionIndexSig, expiredOnArrivalSig: signal(-1) }
+        useValue: { expiredForQuestionIndexSig, expiredOnArrivalSig }
       },
+      { provide: AnswerAnnouncementCoordinatorService, useValue: { announceTimeoutExplanation } },
       { provide: FeedbackPolicyService, useValue: { feedbackMode: signal('immediate') } }
     ]
   };
@@ -274,8 +277,8 @@ describe('CodelabQuizContentComponent — the question is projected content', ()
   });
 
   describe('accessibility: the live region is the heading, not the whole box', () => {
-    // aria-live is now CONDITIONAL — on only for a genuine live timer
-    // expiry (isLiveTimerExpiryForCurrentQuestion). Every click-driven
+    // The heading is never a live region any more. A genuine live timer expiry is announced through the persistent announcer too
+    // (announceTimeoutExplanation); every click-driven
     // reveal is composed and announced through the persistent
     // answer-outcome announcer instead (shared-option.component.html), so
     // the heading no longer self-announces for that case — see
@@ -289,19 +292,21 @@ describe('CodelabQuizContentComponent — the question is projected content', ()
       expect(heading().hasAttribute('role')).toBe(false);
     });
 
-    it('the <h3> becomes a polite, atomic status region during a genuine live timer expiry', () => {
-      const Host = makeHost(consumerRegion());
-      const f = fakes(makeQuestion());
-      TestBed.configureTestingModule({ providers: f.providers });
-      const created = TestBed.createComponent(Host);
-      created.componentInstance.isLiveTimerExpiryForCurrentQuestion.set(true);
-      fixture = created;
-      created.detectChanges();
-      created.detectChanges();
+    it('the <h3> is NEVER a live region, not even during a genuine live timer expiry (its role changing at expiry made Narrator read Option 1 after the explanation)', () => {
+      const optionRow = document.createElement('div');
+      optionRow.className = 'option-row';
+      document.body.appendChild(optionRow);
+      const { fixture: f, expiredForQuestionIndexSig, explanationTextService } = render(consumerRegion());
+      fixture = f;
+      explanationTextService.timeoutFetByIndex.set(IDX, 'Time is up.');
+      expiredForQuestionIndexSig.set(IDX);
+      f.detectChanges();
+      f.detectChanges();
 
-      expect(heading().getAttribute('aria-live')).toBe('polite');
-      expect(heading().getAttribute('aria-atomic')).toBe('true');
-      expect(heading().getAttribute('role')).toBe('status');
+      expect(heading().textContent).toContain('Time is up'); // the explanation still shows, highlighted as before
+      expect(heading().hasAttribute('aria-live')).toBe(false);
+      expect(heading().hasAttribute('aria-atomic')).toBe(false);
+      expect(heading().hasAttribute('role')).toBe(false);
     });
 
     it('the .question-box is not a live region, so a code snippet is never announced as part of the question', () => {
@@ -410,6 +415,58 @@ describe('CodelabQuizContentComponent — the question is projected content', ()
       expect(heading().textContent).not.toContain('What does the');
       expect(heading().querySelector('strong')?.textContent).toBe('useful');
       expect(unsafeThingsIn(heading())).toEqual([]);
+    });
+  });
+
+  describe('a live timer expiry speaks its explanation ONCE, through the persistent announcer', () => {
+    const withOptions = () => {
+      const optionRow = document.createElement('div');
+      optionRow.className = 'option-row';
+      document.body.appendChild(optionRow); // the heading only reveals a FET once options exist
+    };
+
+    it('announces the explanation once when it is revealed by a live timeout, however often the view re-renders', () => {
+      withOptions();
+      const r = render(consumerRegion());
+      fixture = r.fixture;
+      r.explanationTextService.timeoutFetByIndex.set(IDX, 'Time is up: <strong>useful</strong>.');
+      r.expiredForQuestionIndexSig.set(IDX);
+      fixture.detectChanges();
+      fixture.detectChanges();
+      fixture.detectChanges();
+
+      expect(r.announceTimeoutExplanation).toHaveBeenCalledTimes(1);
+      expect(r.announceTimeoutExplanation.mock.calls[0][0]).toContain('Time is up');
+    });
+
+    it('stays silent for an ordinary question (no expiry)', () => {
+      withOptions();
+      const r = render(consumerRegion());
+      fixture = r.fixture;
+      fixture.detectChanges();
+      expect(r.announceTimeoutExplanation).not.toHaveBeenCalled();
+    });
+
+    it('stays silent for a STALE expiry (returning to a question whose deadline already passed): nothing is live', () => {
+      withOptions();
+      const r = render(consumerRegion());
+      fixture = r.fixture;
+      r.explanationTextService.timeoutFetByIndex.set(IDX, 'Time is up.');
+      r.expiredOnArrivalSig.set(IDX);
+      r.expiredForQuestionIndexSig.set(IDX);
+      fixture.detectChanges();
+      fixture.detectChanges();
+      expect(r.announceTimeoutExplanation).not.toHaveBeenCalled();
+    });
+
+    it('waits until the explanation text exists, then announces it (no empty announcement)', () => {
+      withOptions();
+      const r = render(consumerRegion());
+      fixture = r.fixture;
+      r.expiredForQuestionIndexSig.set(IDX);
+      fixture.detectChanges();
+      fixture.detectChanges();
+      expect(r.announceTimeoutExplanation).not.toHaveBeenCalled();
     });
   });
 });

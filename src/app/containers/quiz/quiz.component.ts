@@ -72,6 +72,7 @@ import {
 } from '../../components/dialogs/confirm-dialog/confirm-dialog.component';
 import { QuizQuestionComponent } from '../../components/question/quiz-question/quiz-question.component';
 import { ScoreboardComponent } from '../scoreboard/scoreboard.component';
+import { IntroExposedTextDirective } from '../introduction/intro-exposed-text.directive';
 import { CodeSnippetComponent } from '../../components/code-snippet/code-snippet.component';
 import { SharedOptionComponent } from '../../components/question/answer/shared-option-component/shared-option.component';
 
@@ -107,7 +108,8 @@ type AnimationState = 'animationStarted' | 'none';
     CodelabQuizContentComponent,
     ScoreboardComponent,
     CodeSnippetComponent,
-    VerdictNoticeComponent
+    VerdictNoticeComponent,
+    IntroExposedTextDirective
   ],
   templateUrl: './quiz.component.html',
   styleUrls: ['./quiz.component.scss'],
@@ -291,16 +293,22 @@ export class QuizComponent implements OnInit, AfterViewInit {
    * "already expired before this visit" revisit via `expiredOnArrivalSig`,
    * per that file's own comment), NOT the simpler check above.
    *
-   * Used ONLY to decide whether the question heading keeps its own
-   * `aria-live` (see quiz.component.html): a genuine timeout reveals the
-   * explanation WITHOUT any option click, so it never flows through
-   * AnswerAnnouncementCoordinatorService's click-driven composition —
-   * this is the one case that still needs the heading to self-announce.
-   * Every click-driven reveal (a real correct pick) is composed and
-   * announced through the persistent answer-outcome announcer instead
-   * (shared-option.component.html), so the heading's `aria-live` is OFF
-   * for every other state.
+   * No longer drives any heading ARIA: the heading is never a live region (its role changing at expiry made Narrator read the first
+   * option after the explanation). A genuine timeout's explanation is spoken through the persistent announcer instead, from
+   * CodelabQuizContentComponent (AnswerAnnouncementCoordinatorService.announceTimeoutExplanation).
    */
+  /**
+   * The explanation a LIVE timer expiry revealed for the CURRENT question, as plain text; '' otherwise. While it is set, the heading's
+   * visible copy is hidden from assistive technology and ONE exposed text node carries this text (the verified exposed-text pattern),
+   * so Narrator reads the whole explanation as one phrase inside one rectangle instead of one stop / rectangle per wrapped line.
+   */
+  readonly timeoutExplanationSpoken = computed<string>(() => {
+    const explanation = this.answerAnnouncementCoordinator.timeoutExplanation();
+    return explanation && explanation.index === this.currentQuestionIndex() && this.isLiveTimerExpiryForCurrentQuestion()
+      ? explanation.text
+      : '';
+  });
+
   readonly isLiveTimerExpiryForCurrentQuestion = computed<boolean>(() => {
     const idx = this.currentQuestionIndex();
     const efi = this.timerService.expiredForQuestionIndexSig?.();

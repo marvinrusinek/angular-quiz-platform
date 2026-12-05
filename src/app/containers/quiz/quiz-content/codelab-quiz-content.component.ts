@@ -46,6 +46,7 @@ import { QuestionVerdictService } from '@shared/services/features/verdict/questi
 import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
 
 import { buildHeadingInputs } from '@shared/utils/heading-inputs';
+import { AnswerAnnouncementCoordinatorService } from '@shared/services/features/shared-option/answer-announcement-coordinator.service';
 import { deriveHeadingHtml, shouldShowFet } from '@shared/utils/heading-model';
 
 @Component({
@@ -71,6 +72,9 @@ export class CodelabQuizContentComponent implements OnInit {
   public readonly quizStateService = inject(QuizStateService);
   public readonly selectedOptionService = inject(SelectedOptionService);
   public readonly timerService = inject(TimerService);
+  private readonly answerAnnouncementCoordinator = inject(AnswerAnnouncementCoordinatorService);
+  /** The question whose LIVE timeout explanation has already been spoken (once per expiry). */
+  private timeoutAnnouncedForIndex: number | null = null;
   public readonly feedbackPolicyService = inject(FeedbackPolicyService);
   public readonly activatedRoute = inject(ActivatedRoute);
   public readonly cdRef = inject(ChangeDetectorRef);
@@ -279,6 +283,38 @@ export class CodelabQuizContentComponent implements OnInit {
       const sanitizedHtml = this.sanitizer.sanitize(SecurityContext.HTML, this.headingHtml()) ?? '';
       if ((el.innerHTML ?? '') === sanitizedHtml) return;
       this.renderer.setProperty(el, 'innerHTML', sanitizedHtml);
+    });
+
+    // A genuine timer expiry shows the explanation in the heading with no click, so it is spoken here, through the persistent
+    // announcer, once the explanation is actually due and available. A stale expiry (returning to a question whose deadline
+    // already passed) is not live and stays silent, exactly like the heading itself.
+    effect(() => {
+      this.headingHtml(); // re-run whenever the heading (so the explanation) changes
+      const idx = this.quizService.currentQuestionIndex;
+      const efi = this.timerService.expiredForQuestionIndexSig?.();
+      const eoa = this.timerService.expiredOnArrivalSig?.();
+      if (efi !== idx || eoa === idx) {
+        if (this.timeoutAnnouncedForIndex !== null && this.timeoutAnnouncedForIndex !== idx) this.timeoutAnnouncedForIndex = null;
+        return;
+      }
+      if (this.timeoutAnnouncedForIndex === idx) return;
+      const inputs = buildHeadingInputs({
+        idx,
+        quizService: this.quizService,
+        explanationTextService: this.explanationTextService,
+        timerService: this.timerService,
+        selectedOptionService: this.selectedOptionService,
+        quizStateService: this.quizStateService,
+        quizNavigationService: this.quizNavigationService,
+        quizQuestionManagerService: this.quizQuestionManagerService,
+        feedbackPolicyService: this.feedbackPolicyService,
+        questionVerdictService: this.questionVerdictService,
+        topicQuizTypeRegistry: this.topicQuizTypeRegistry
+      });
+      const fet = inputs && shouldShowFet(inputs) ? (inputs.fetHtml || this._lastGoodFetByIndex.get(idx) || '') : '';
+      if (!fet.trim()) return; // not available yet: the effect re-runs when the heading changes
+      this.timeoutAnnouncedForIndex = idx;
+      this.answerAnnouncementCoordinator.announceTimeoutExplanation(fet, idx);
     });
 
     this.destroyRef.onDestroy(() => {

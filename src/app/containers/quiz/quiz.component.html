@@ -23,8 +23,9 @@
                 <!-- Projected question content keeps the heading and optional code snippet
                      together. Question changes focus the header logo; the question
                      heading stays outside normal Tab navigation with tabindex="-1".
-                     Only live timer expiry enables aria-live; click-driven answer
-                     feedback is announced separately to avoid duplicate speech. -->
+                     The heading is NEVER a live region: answer feedback AND the explanation revealed by a timer
+                     expiry are announced through the one persistent announcer (shared-option), so the heading's role
+                     never changes mid-question (that change made Narrator read the first option after the explanation). -->
                 <div
                   quiz-projected-content
                   class="question-box"
@@ -32,10 +33,15 @@
                   <h3
                     #qText
                     tabindex="-1"
-                    [attr.role]="isLiveTimerExpiryForCurrentQuestion() ? 'status' : null"
-                    [attr.aria-live]="isLiveTimerExpiryForCurrentQuestion() ? 'polite' : null"
-                    [attr.aria-atomic]="isLiveTimerExpiryForCurrentQuestion() ? 'true' : null"
+                    data-intro-font-ref
+                    [attr.data-intro-visible]="timeoutExplanationSpoken() ? '' : null"
+                    [attr.aria-hidden]="timeoutExplanationSpoken() ? 'true' : null"
                   ></h3>
+                  <!-- Live timer expiry only: the explanation as ONE exposed text node laid over the (aria-hidden) visible
+                       heading, so Narrator reads it as one phrase in one rectangle (no role / aria-live on the heading). -->
+                  @if (timeoutExplanationSpoken(); as spoken) {
+                    <span [appIntroExposedText]="spoken" exposedTextMode="cover"></span>
+                  }
 
                   @if (qa.question.codeSnippet; as snippet) {
                     <app-code-snippet

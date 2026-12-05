@@ -121,6 +121,46 @@ describe('AnswerAnnouncementCoordinatorService', () => {
 
   const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+  describe('announceTimeoutExplanation', () => {
+    const svc = () =>
+      configure({ questionText: 'Which hook runs once?', type: QuestionType.SingleAnswer, options: [{ correct: true }, {}] });
+
+    it('clears immediately, then speaks the explanation as PLAIN text through the persistent announcer', async () => {
+      const s = svc();
+      s.announceTimeoutExplanation('Option 1 is correct because <strong>ngOnInit</strong> runs once.');
+      expect(s.announcedFeedback()).toBe('');
+      await wait(RESTORE_DELAY_MS);
+      expect(s.announcedFeedback()).toBe('Option 1 is correct because ngOnInit runs once.');
+    });
+
+    it('says nothing for an empty explanation (no empty or stale announcement)', async () => {
+      const s = svc();
+      s.announceTimeoutExplanation('   ');
+      await wait(RESTORE_DELAY_MS);
+      expect(s.announcedFeedback()).toBe('');
+    });
+
+    it('also publishes the same plain text, keyed by question, for the one exposed Narrator text node of the heading', () => {
+      const s = svc();
+      expect(s.timeoutExplanation()).toBeNull();
+      s.announceTimeoutExplanation('Time is up: <strong>ngOnInit</strong> runs once.', 3);
+      expect(s.timeoutExplanation()).toEqual({ index: 3, text: 'Time is up: ngOnInit runs once.' });
+    });
+
+    it('publishes nothing for an empty explanation', () => {
+      const s = svc();
+      s.announceTimeoutExplanation('  ', 0);
+      expect(s.timeoutExplanation()).toBeNull();
+    });
+
+    it('never speaks any option text: the announcement is exactly the explanation', async () => {
+      const s = svc();
+      s.announceTimeoutExplanation('Time is up. The answer is B.');
+      await wait(RESTORE_DELAY_MS);
+      expect(s.announcedFeedback()).toBe('Time is up. The answer is B.');
+    });
+  });
+
   describe('announceQuestionArrival', () => {
     it("clears immediately, then restores the question's own text after the delay", async () => {
       const svc = configure({

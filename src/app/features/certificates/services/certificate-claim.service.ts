@@ -12,8 +12,8 @@ import { readLocalJson, writeLocalJson } from '@shared/utils/local-storage';
 import {
   CertificateClaimApiService,
   type PreviewTokenResult
-} from '@shared/services/api/certificate-claim-api.service';
-import { CertificateClaimApiError } from '@shared/services/api/certificate-claim-api.errors';
+} from '@features/certificates/services/certificate-claim-api.service';
+import { CertificateClaimApiError } from '@features/certificates/services/certificate-claim-api.errors';
 import { AchievementService } from '@shared/services/achievements/achievement.service';
 import { InterviewCertificateService } from './interview-certificate.service';
 

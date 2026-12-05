@@ -2,8 +2,8 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router, UrlTree } from '@angular/router';
 
-import { InterviewCertificateService } from '@shared/services/features/interview/interview-certificate.service';
-import { CertificateClaimService } from '@shared/services/features/interview/certificate-claim.service';
+import { InterviewCertificateService } from '@features/certificates/services/interview-certificate.service';
+import { CertificateClaimService } from '@features/certificates/services/certificate-claim.service';
 import { CertificateEarnedBadgeComponent } from './certificate-earned-badge.component';
 
 // The service's `unlocked` is the single source of truth (it loads persisted

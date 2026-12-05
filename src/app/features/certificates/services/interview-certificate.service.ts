@@ -16,7 +16,7 @@ import {
 import { readLocalJson, removeLocalKey, writeLocalJson } from '@shared/utils/local-storage';
 
 import { AchievementService } from '@shared/services/achievements/achievement.service';
-import { InterviewHistoryService } from './interview-history.service';
+import { InterviewHistoryService } from '@shared/services/features/interview/interview-history.service';
 
 // Display labels for readiness bands (kept local so this feature doesn't reach
 // into the readiness component). Mirrors the readiness UI's labels.

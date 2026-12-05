@@ -10,9 +10,9 @@ import {
 import { RouterLink } from '@angular/router';
 
 import { DifficultyAction, DifficultyRecommendation } from '@shared/models';
-import { InterviewCertificateService } from '@shared/services/features/interview/interview-certificate.service';
-import { CertificateClaimService } from '@shared/services/features/interview/certificate-claim.service';
-import { certificateNextAction } from '@shared/utils/interview-certificate-progress';
+import { InterviewCertificateService } from '@features/certificates/services/interview-certificate.service';
+import { CertificateClaimService } from '@features/certificates/services/certificate-claim.service';
+import { certificateNextAction } from '@features/certificates/utils/interview-certificate-progress';
 
 /**
  * Compact, advisory "Difficulty Recommendation" card for Quiz Selection.

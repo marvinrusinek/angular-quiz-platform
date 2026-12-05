@@ -409,7 +409,7 @@ describeReal('certificate-claim repository — concurrent issuance (real Postgre
  * frontend) actually receives it. This block goes through `createApp()` +
  * supertest instead, against a REAL Postgres database, so the exact field
  * names below are checked against the real wire format — not assumed to
- * match `src/app/shared/services/api/certificate-claim-api.service.ts`'s
+ * match `src/app/features/certificates/services/certificate-claim-api.service.ts`'s
  * TypeScript interfaces, which were written by hand against this same
  * contract and could easily have drifted from it.
  */

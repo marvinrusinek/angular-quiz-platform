@@ -8,10 +8,10 @@ import {
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
-import { CertificateClaimService } from '@shared/services/features/interview/certificate-claim.service';
+import { CertificateClaimService } from '@features/certificates/services/certificate-claim.service';
 import { swallow } from '@shared/utils/error-logging';
 import { scrollToTopOnEntry } from '@shared/utils/scroll-to-top-on-entry';
-import { ThemeToggleComponent } from '../../../components/theme-toggle/theme-toggle.component';
+import { ThemeToggleComponent } from '../../../../components/theme-toggle/theme-toggle.component';
 
 /**
  * Required name + verified-email claim form. Reachable at

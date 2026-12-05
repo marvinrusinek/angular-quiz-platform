@@ -3,8 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 
 import { SK_CERTIFICATE_CLAIM } from '@shared/constants/session-keys';
-import { CertificateClaimApiService } from '@shared/services/api/certificate-claim-api.service';
-import { CertificateClaimApiError } from '@shared/services/api/certificate-claim-api.errors';
+import { CertificateClaimApiService } from '@features/certificates/services/certificate-claim-api.service';
+import { CertificateClaimApiError } from '@features/certificates/services/certificate-claim-api.errors';
 import { InterviewCertificateService } from './interview-certificate.service';
 import { AchievementService } from '@shared/services/achievements/achievement.service';
 import { CertificateClaimService } from './certificate-claim.service';

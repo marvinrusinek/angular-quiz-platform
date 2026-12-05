@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { InterviewCertificateService } from '@shared/services/features/interview/interview-certificate.service';
-import { CertificateClaimService } from '@shared/services/features/interview/certificate-claim.service';
+import { InterviewCertificateService } from '@features/certificates/services/interview-certificate.service';
+import { CertificateClaimService } from '@features/certificates/services/certificate-claim.service';
 
 /**
  * Small "🎖 Certificate Earned" status badge. Renders NOTHING until a

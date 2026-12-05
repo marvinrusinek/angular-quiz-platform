@@ -9,8 +9,8 @@ import {
   InterviewReadinessBand
 } from '@shared/models';
 import type { VerifiedCertificate } from '@shared/models/certificate-claim.model';
-import { InterviewCertificateService } from '@shared/services/features/interview/interview-certificate.service';
-import { CertificateClaimService } from '@shared/services/features/interview/certificate-claim.service';
+import { InterviewCertificateService } from '@features/certificates/services/interview-certificate.service';
+import { CertificateClaimService } from '@features/certificates/services/certificate-claim.service';
 import { InterviewReadinessService } from '@shared/services/features/interview/interview-readiness.service';
 import { InterviewHistoryService } from '@shared/services/features/interview/interview-history.service';
 import { InterviewCertificateComponent } from './interview-certificate.component';

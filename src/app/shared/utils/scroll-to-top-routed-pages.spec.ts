@@ -9,23 +9,23 @@ import { join } from 'path';
  * asynchronously rendered pages) and skips `popstate`. This pins that every such page uses the helper and none carries its own
  * `window.scrollTo(...)` copy (a copy scrolled on Back/Forward too, defeating the browser's restoration).
  */
-const ROOT = join(process.cwd(), 'src', 'app', 'containers');
+const ROOT = join(process.cwd(), 'src', 'app');
 
 const ROUTED_PAGES = [
-  'interview/build-your-interview/build-your-interview.component.ts',
-  'interview/interview-session/interview-session.component.ts',
-  'interview/interview-results/interview-results.component.ts',
-  'interview/interview-report/interview-report.component.ts',
-  'interview/interview-history/interview-history.component.ts',
-  'interview/interview-history-detail/interview-history-detail.component.ts',
-  'interview/interview-readiness-page/interview-readiness-page.component.ts',
-  'interview/interview-topic-trends-page/interview-topic-trends-page.component.ts',
-  'interview/interview-certificate/interview-certificate.component.ts',
-  'interview/interview-certificate-claim/interview-certificate-claim.component.ts',
-  'interview/interview-certificate-verify/interview-certificate-verify.component.ts',
-  'introduction/introduction.component.ts',
-  'practice/weak-areas-practice/weak-areas-practice.component.ts',
-  'practice/weak-areas-practice-results/weak-areas-practice-results.component.ts'
+  'containers/interview/build-your-interview/build-your-interview.component.ts',
+  'containers/interview/interview-session/interview-session.component.ts',
+  'containers/interview/interview-results/interview-results.component.ts',
+  'containers/interview/interview-report/interview-report.component.ts',
+  'containers/interview/interview-history/interview-history.component.ts',
+  'containers/interview/interview-history-detail/interview-history-detail.component.ts',
+  'containers/interview/interview-readiness-page/interview-readiness-page.component.ts',
+  'containers/interview/interview-topic-trends-page/interview-topic-trends-page.component.ts',
+  'features/certificates/pages/interview-certificate/interview-certificate.component.ts',
+  'features/certificates/pages/interview-certificate-claim/interview-certificate-claim.component.ts',
+  'features/certificates/pages/interview-certificate-verify/interview-certificate-verify.component.ts',
+  'containers/introduction/introduction.component.ts',
+  'features/weak-areas-practice/pages/weak-areas-practice/weak-areas-practice.component.ts',
+  'features/weak-areas-practice/pages/weak-areas-practice-results/weak-areas-practice-results.component.ts'
 ];
 
 describe('routed pages open at the top through the one shared helper', () => {

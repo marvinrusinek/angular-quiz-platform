@@ -147,7 +147,7 @@ export const routes: Routes = [
   {
     path: 'interview/certificate',
     loadComponent: () =>
-      import('../containers/interview/interview-certificate/interview-certificate.component').then(
+      import('../features/certificates/pages/interview-certificate/interview-certificate.component').then(
         (m) => m.InterviewCertificateComponent
       )
   },
@@ -156,7 +156,7 @@ export const routes: Routes = [
   {
     path: 'interview/certificate/claim',
     loadComponent: () =>
-      import('../containers/interview/interview-certificate-claim/interview-certificate-claim.component').then(
+      import('../features/certificates/pages/interview-certificate-claim/interview-certificate-claim.component').then(
         (m) => m.InterviewCertificateClaimComponent
       )
   },
@@ -166,7 +166,7 @@ export const routes: Routes = [
   {
     path: 'interview/certificate/verify',
     loadComponent: () =>
-      import('../containers/interview/interview-certificate-verify/interview-certificate-verify.component').then(
+      import('../features/certificates/pages/interview-certificate-verify/interview-certificate-verify.component').then(
         (m) => m.InterviewCertificateVerifyComponent
       )
   },

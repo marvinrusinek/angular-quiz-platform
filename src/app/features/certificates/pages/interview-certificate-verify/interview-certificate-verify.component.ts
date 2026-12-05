@@ -8,10 +8,10 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { CertificateClaimService } from '@shared/services/features/interview/certificate-claim.service';
-import { CertificateClaimApiError } from '@shared/services/api/certificate-claim-api.errors';
+import { CertificateClaimService } from '@features/certificates/services/certificate-claim.service';
+import { CertificateClaimApiError } from '@features/certificates/services/certificate-claim-api.errors';
 import { scrollToTopOnEntry } from '@shared/utils/scroll-to-top-on-entry';
-import { ThemeToggleComponent } from '../../../components/theme-toggle/theme-toggle.component';
+import { ThemeToggleComponent } from '../../../../components/theme-toggle/theme-toggle.component';
 
 type ViewState = 'loading' | 'preview' | 'confirming' | 'confirmed' | 'error';
 

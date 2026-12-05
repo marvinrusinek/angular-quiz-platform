@@ -49,7 +49,7 @@ import {
 } from './interview-topic-categories';
 import { scrollToTopOnEntry } from '@shared/utils/scroll-to-top-on-entry';
 import { IntroExposedTextDirective } from '../../../directives/intro-exposed-text.directive';
-import { InterviewCertificateCalloutComponent } from '../../../components/interview/interview-certificate-callout/interview-certificate-callout.component';
+import { InterviewCertificateCalloutComponent } from '@features/certificates/components/interview-certificate-callout/interview-certificate-callout.component';
 
 /**
  * sessionStorage key for a PENDING (not yet confirmed) session-create

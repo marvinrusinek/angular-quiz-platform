@@ -2,8 +2,8 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { CertificateClaimService } from '@shared/services/features/interview/certificate-claim.service';
-import { CertificateClaimApiError } from '@shared/services/api/certificate-claim-api.errors';
+import { CertificateClaimService } from '@features/certificates/services/certificate-claim.service';
+import { CertificateClaimApiError } from '@features/certificates/services/certificate-claim-api.errors';
 import type { VerifiedCertificate } from '@shared/models/certificate-claim.model';
 import { InterviewCertificateVerifyComponent } from './interview-certificate-verify.component';
 

@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router, UrlTree } from '@angular/router';
 
 import { DifficultyRecommendation, InterviewCertificateProgress } from '@shared/models';
-import { InterviewCertificateService } from '@shared/services/features/interview/interview-certificate.service';
+import { InterviewCertificateService } from '@features/certificates/services/interview-certificate.service';
 import { DifficultyRecommendationComponent } from './difficulty-recommendation.component';
 
 const unlockedSig = signal(false);

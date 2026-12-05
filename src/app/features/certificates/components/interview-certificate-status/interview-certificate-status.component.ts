@@ -8,15 +8,15 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { IntroExposedTextDirective } from '../../../directives/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
 
-import { InterviewCertificateService } from '@shared/services/features/interview/interview-certificate.service';
-import { CertificateClaimService } from '@shared/services/features/interview/certificate-claim.service';
+import { InterviewCertificateService } from '@features/certificates/services/interview-certificate.service';
+import { CertificateClaimService } from '@features/certificates/services/certificate-claim.service';
 import {
   certificateAccessibleSummary,
   certificateInterviewsShown,
   certificateNextAction
-} from '@shared/utils/interview-certificate-progress';
+} from '@features/certificates/utils/interview-certificate-progress';
 
 /**
  * Certificate status on the Interview Results page. THREE states:

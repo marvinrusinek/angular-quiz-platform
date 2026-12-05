@@ -17,12 +17,12 @@ import {
 import {
   InterviewCertificateService,
   readinessBandLabel
-} from '@shared/services/features/interview/interview-certificate.service';
-import { CertificateClaimService } from '@shared/services/features/interview/certificate-claim.service';
+} from '@features/certificates/services/interview-certificate.service';
+import { CertificateClaimService } from '@features/certificates/services/certificate-claim.service';
 import { InterviewReadinessService } from '@shared/services/features/interview/interview-readiness.service';
 import { InterviewHistoryService } from '@shared/services/features/interview/interview-history.service';
 import { scrollToTopOnEntry } from '@shared/utils/scroll-to-top-on-entry';
-import { ThemeToggleComponent } from '../../../components/theme-toggle/theme-toggle.component';
+import { ThemeToggleComponent } from '../../../../components/theme-toggle/theme-toggle.component';
 
 /**
  * The Angular Interview Master Certificate page. READ-ONLY and

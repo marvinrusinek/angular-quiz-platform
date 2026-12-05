@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { CertificateClaimService } from '@shared/services/features/interview/certificate-claim.service';
+import { CertificateClaimService } from '@features/certificates/services/certificate-claim.service';
 import { InterviewCertificateClaimComponent } from './interview-certificate-claim.component';
 
 const submitClaim = jest.fn();

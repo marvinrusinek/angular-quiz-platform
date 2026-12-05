@@ -1,1 +1,0 @@
-function e(r){if(r==null)return!1;if(r===!0||r===`true`||r===1||r===`1`)return!0;if(typeof r==`object`){let t=r.correct??r.isCorrect;return t===!0||String(t)===`true`||t===1||t===`1`}return!1}export{e as t};

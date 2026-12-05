@@ -132,14 +132,18 @@
 angular-quiz-platform/
 ├── src/
 │   └── app/
-│       ├── components/
-│       ├── containers/
+│       ├── core/                    # App-wide infrastructure (started: feedback policy)
+│       ├── components/              # Presentational and feature components
+│       ├── containers/              # Routed pages
+│       ├── directives/              # Shared directives
+│       ├── router/                  # Routes, guards, selective Quiz Play prefetch
 │       └── shared/
-│           ├── services/
+│           ├── services/            # Services (today this also holds the Topic Quiz engine)
 │           ├── models/
+│           ├── styles/              # Shared SCSS partials
 │           └── utils/
 │
-├── backend/                         # Node/Express API
+├── backend/                         # Node/Express API (owns the database migrations)
 │   └── src/
 │       ├── routes/
 │       ├── quiz/
@@ -154,14 +158,27 @@ angular-quiz-platform/
 │       └── test/
 │
 ├── e2e/                             # Playwright end-to-end tests
-│
+├── test-fixtures/                   # Synthetic fixtures (outside backend/ on purpose)
 ├── deploy/
 │   └── oracle/                      # Oracle Cloud deployment
 │
 ├── docs/
+│   ├── runbooks/                    # Deployment and operations runbooks
+│   ├── accessibility/               # Accessibility investigations
+│   └── images/                      # README screenshots
 ├── scripts/
 └── ...
 </code></pre>
+
+<h3>Conventions</h3>
+<ul>
+  <li>Component and directive selectors use the <code>aqp-</code> prefix (<code>aqp-quiz-header</code>, <code>[aqpCountUp]</code>); <code>ng generate</code> is configured to follow this, with <code>.component</code> / <code>.service</code> / <code>.directive</code> file suffixes, SCSS, and external templates and tests.</li>
+  <li>Path aliases: <code>@shared/*</code>, <code>@core/*</code> and <code>@features/*</code> (the <code>core/</code> folder is started; <code>features/</code> is not used yet).</li>
+  <li>Architecture boundary tests in <code>src/architecture/</code> keep <code>core</code> and shared code from importing feature code and allow feature-to-feature dependencies only along a documented list.</li>
+</ul>
+
+<h3>Planned: feature-based structure</h3>
+<p>Not implemented yet. The Topic Quiz engine currently lives under <code>shared/services</code>; the plan is to move each feature (Quiz Selection, Topic Quiz introduction, play and results, Interview Mode, Weak Areas Practice, Certificates, Your Progress) into its own folder under <code>features/</code>, one small, tested step at a time, keeping the existing lazy-loading boundaries.</p>
 
 <hr>
 <h2>⚙️ Getting Started</h2>
@@ -232,12 +249,15 @@ npm install</code></pre>
 
 <h2>🗺️ Roadmap</h2>
 
+<p><strong>Done:</strong> lazy-loaded routes (Introduction, Topic Quiz play, Results, Interview Mode, Weak Areas Practice and more) with selective prefetching of the Quiz Play code from the Introduction, lazy-loaded sound (<code>injectAsync()</code>), and <code>@defer</code> sections evaluated and kept where they help.</p>
+
 <ul>
+  <li>Move to a feature-based folder structure (<code>core</code>, <code>shared</code>, <code>features</code>) in small, independently tested steps, then split the largest services along their existing seams</li>
+  <li>Make the Topic Quiz timeout-revisit error reproducible and harden verdict handling for it</li>
   <li>Expand the quiz bank with additional scenario-based, code-focused, and advanced Angular questions</li>
   <li>Continue improving accessibility, screen reader compatibility, keyboard navigation, and mobile responsiveness</li>
   <li>Enhance Interview Mode with deeper performance analytics, topic trends, and personalized practice recommendations</li>
   <li>Evaluate Angular Resource APIs (<code>resource()</code>, <code>rxResource()</code>, <code>httpResource()</code>) for appropriate REST API integrations</li>
-  <li>Explore Angular <code>@defer</code> for lazy loading non-critical components and improving rendering performance</li>
   <li>Review API Model-Adapter patterns to strengthen frontend/backend separation and maintainability</li>
   <li>Expand automated security, performance, accessibility, and cross-platform regression coverage</li>
   <li>Continue evaluating new Angular APIs, Signals, and reactive patterns, adopting them only where they provide measurable benefits</li>

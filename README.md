@@ -132,7 +132,7 @@
 angular-quiz-platform/
 ├── src/
 │   └── app/
-│       ├── core/                    # App-wide infrastructure (feedback policy)
+│       ├── core/                    # App-wide infrastructure (feedback policy, selective Quiz Play prefetch)
 │       ├── features/                # One folder per feature (see below)
 │       │   ├── quiz-selection/      # Quiz Selection and its dashboard
 │       │   ├── topic-quiz/
@@ -145,7 +145,7 @@ angular-quiz-platform/
 │       │   └── progress/            # Your Progress, scores, achievements
 │       ├── components/              # Cross-feature components (dialogs, theme toggle, code snippet, spinner)
 │       ├── directives/              # Shared directives
-│       ├── router/                  # Routes, guards, selective Quiz Play prefetch
+│       ├── router/                  # Route table composed from the feature route files
 │       └── shared/
 │           ├── services/            # API clients, UI services, assessment builder
 │           ├── models/
@@ -187,7 +187,7 @@ angular-quiz-platform/
 </ul>
 
 <h3>Feature folders</h3>
-<p>Each feature owns its pages, components and services (<code>pages/</code>, <code>components/</code>, <code>services/</code>; Topic Quiz Play also has <code>data/</code>, <code>state/</code>, <code>flow/</code> and <code>options/</code>). Routes, public URLs and the lazy-loading boundaries are unchanged. Shared models stay in <code>shared/models</code>. The boundary tests keep features from reaching into each other except along a documented list.</p>
+<p>Each feature owns its pages, components and services (<code>pages/</code>, <code>components/</code>, <code>services/</code>; Topic Quiz Play also has <code>data/</code>, <code>state/</code>, <code>flow/</code> and <code>options/</code>). Each feature also owns its route file (<code>*.routes.ts</code>) and guards; <code>router/quiz-routing.routes.ts</code> only composes them in the original order. Public URLs and the lazy-loading boundaries are unchanged. Shared models stay in <code>shared/models</code>. The boundary tests keep features from reaching into each other except along a documented list.</p>
 
 <hr>
 <h2>⚙️ Getting Started</h2>

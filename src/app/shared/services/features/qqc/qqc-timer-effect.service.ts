@@ -12,7 +12,7 @@ import { QuizService } from '@shared/services/data/quiz.service';
 import { QuizStateService } from '@shared/services/state/quizstate.service';
 import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
 import { SelectionMessageService } from '@shared/services/features/selection-message/selection-message.service';
-import { SoundService } from '@shared/services/ui/sound.service';
+import { SoundPlayerService } from '@shared/services/ui/sound-player.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';
 
 import { delay } from '@shared/utils/delay';
@@ -32,7 +32,7 @@ export class QqcTimerEffectService {
   private readonly quizStateService = inject(QuizStateService);
   private readonly selectedOptionService = inject(SelectedOptionService);
   private readonly selectionMessageService = inject(SelectionMessageService);
-  private readonly soundService = inject(SoundService);
+  private readonly sound = inject(SoundPlayerService);
   private readonly timerService = inject(TimerService);
 
   /**
@@ -449,9 +449,8 @@ export class QqcTimerEffectService {
       ).length;
 
       if (totalCorrect > 0 && selectedCorrect === totalCorrect) {
-        try {
-          this.soundService?.play('correct');
-        } catch {}
+        // Lazy audio layer; dropped if the player has already left this question.
+        this.sound.play('correct', () => this.quizService.getCurrentQuestionIndex() === idx);
 
         this.timerService.attemptStopTimerForQuestion({
           questionIndex: idx,

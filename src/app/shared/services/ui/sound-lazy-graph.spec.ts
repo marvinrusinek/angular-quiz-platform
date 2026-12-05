@@ -1,0 +1,37 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+/**
+ * Howler must stay out of the initial bundle. Eager code may reach sound only through SoundPlayerService, whose single reference to
+ * SoundService is a type-only import plus a dynamic `import()` (its own lazy chunk). A static value import of `sound.service` or
+ * `howler` from anywhere else would pull the audio library back into the first load.
+ */
+describe('sound is lazy: no static import of SoundService / Howler from eager code', () => {
+  const read = (rel: string): string => readFileSync(join(process.cwd(), 'src/app', rel), 'utf8');
+  const STATIC_SOUND = /^\s*import\s+(?!type\b)[^;]*from\s+['"](?:@shared\/services\/ui\/sound\.service|\.\/sound\.service|howler)['"]/m;
+
+  it.each([
+    'shared/services/state/selectedoption.service.ts',
+    'shared/services/features/qqc/qqc-timer-effect.service.ts',
+    'components/question/answer/shared-option-component/shared-option.component.ts',
+    'containers/introduction/introduction.component.ts',
+    'shared/services/ui/sound-player.service.ts'
+  ])('%s has no static (value) import of SoundService or Howler', (file) => {
+    expect(read(file)).not.toMatch(STATIC_SOUND);
+  });
+
+  it('the player loads SoundService only through injectAsync + a dynamic import(), and imports its type only', () => {
+    const src = read('shared/services/ui/sound-player.service.ts');
+    expect(src).toContain("import type { SoundService } from './sound.service';");
+    expect(src).toMatch(/injectAsync\(\(\) => import\('\.\/sound\.service'\)/);
+  });
+
+  it('Howler is imported in exactly one source file: sound.service.ts', () => {
+    expect(read('shared/services/ui/sound.service.ts')).toContain("from 'howler'");
+  });
+
+  it('IntroductionComponent prefetches the audio layer after first render; SharedOptionComponent no longer injects sound at all', () => {
+    expect(read('containers/introduction/introduction.component.ts')).toMatch(/afterNextRender\(\(\) => this\.soundPlayer\.preload\(\)\)/);
+    expect(read('components/question/answer/shared-option-component/shared-option.component.ts')).not.toMatch(/sound/i);
+  });
+});

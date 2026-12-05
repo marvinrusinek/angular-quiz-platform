@@ -58,7 +58,6 @@ import {
   SharedOptionStateAdapterService,
   SharedOptionUiState
 } from '@shared/services/state/shared-option-state-adapter.service';
-import { SoundService } from '@shared/services/ui/sound.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';
 
 import { FeedbackComponent } from '../feedback/feedback.component';
@@ -110,7 +109,6 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
   public readonly quizService = inject(QuizService);
   private readonly selectedOptionService = inject(SelectedOptionService);
   private readonly sharedOptionStateAdapterService = inject(SharedOptionStateAdapterService);
-  public readonly soundService = inject(SoundService);
   private readonly timerService = inject(TimerService);
   public readonly cdRef = inject(ChangeDetectorRef);
   public readonly destroyRef = inject(DestroyRef);

@@ -14,7 +14,7 @@ import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-regi
 import { QuizService } from '@shared/services/data/quiz.service';
 import { QuizDataService } from '@shared/services/data/quizdata.service';
 import { ExplanationTextService } from '@shared/services/features/explanation/explanation-text.service';
-import { FeedbackPolicyService } from '@shared/services/features/interview/feedback-policy.service';
+import { FeedbackPolicyService } from '@core/feedback/feedback-policy.service';
 import { CqcOrchestratorService } from '@shared/services/features/quiz-content/cqc-orchestrator.service';
 import { QuizContentDisplayService } from '@shared/services/features/quiz-content/quiz-content-display.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';

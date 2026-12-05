@@ -8,7 +8,7 @@ import {
 } from '@shared/utils/compose-answer-announcement';
 
 import { ExplanationTextService } from '@shared/services/features/explanation/explanation-text.service';
-import { FeedbackPolicyService } from '@shared/services/features/interview/feedback-policy.service';
+import { FeedbackPolicyService } from '@core/feedback/feedback-policy.service';
 import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
 import { QuizNavigationService } from '@shared/services/flow/quiz-navigation.service';
 import { QuizQuestionManagerService } from '@shared/services/flow/quizquestionmgr.service';

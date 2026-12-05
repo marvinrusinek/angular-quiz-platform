@@ -135,7 +135,6 @@ export const ALLOWED_FEATURE_DEPENDENCIES: Record<string, readonly string[]> = {
  * others; the fix is to move it to @core / @shared / its real owner. New entries must not be added.
  */
 export const KNOWN_LEAKS_UNTIL_M3: readonly string[] = [
-  'shared/services/features/interview/feedback-policy.service.ts', // app-wide feedback policy (quiz-play uses it)
   'shared/services/features/results/completed-review-store.service.ts' // quiz data (quiz-play owns it)
 ];
 

@@ -38,7 +38,7 @@ import { QuizService } from '@shared/services/data/quiz.service';
 import { QuizStateService } from '@shared/services/state/quizstate.service';
 import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';
-import { FeedbackPolicyService } from '@shared/services/features/interview/feedback-policy.service';
+import { FeedbackPolicyService } from '@core/feedback/feedback-policy.service';
 
 import { QuizQuestionComponent } from '../../../components/question/quiz-question/quiz-question.component';
 

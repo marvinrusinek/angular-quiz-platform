@@ -31,7 +31,7 @@ import { QuestionResolutionService } from '@shared/services/options/engine/quest
 import { QuizService } from '@shared/services/data/quiz.service';
 import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';
-import { FeedbackPolicyService } from '@shared/services/features/interview/feedback-policy.service';
+import { FeedbackPolicyService } from '@core/feedback/feedback-policy.service';
 
 import { OptionItemTimerStateService } from '@shared/services/options/view/option-item-timer-state.service';
 

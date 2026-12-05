@@ -183,6 +183,7 @@ angular-quiz-platform/
 <ul>
   <li>Component and directive selectors use the <code>aqp-</code> prefix (<code>aqp-quiz-header</code>, <code>[aqpCountUp]</code>); <code>ng generate</code> is configured to follow this, with <code>.component</code> / <code>.service</code> / <code>.directive</code> file suffixes, SCSS, and external templates and tests.</li>
   <li>Path aliases: <code>@core/*</code>, <code>@features/*</code> and <code>@shared/*</code>.</li>
+  <li>Formatting: Prettier at 80 columns (<code>.prettierrc</code>) for <code>src/**/*.ts</code> and <code>*.scss</code>; inline template strings and HTML templates are left as written so screen-reader text is never reflowed. The one mechanical reformat commit is listed in <code>.git-blame-ignore-revs</code> (<code>git config blame.ignoreRevsFile .git-blame-ignore-revs</code>; GitHub reads it automatically).</li>
   <li>Architecture boundary tests in <code>src/architecture/</code> keep <code>core</code> and shared code from importing feature code and allow feature-to-feature dependencies only along a documented list.</li>
 </ul>
 

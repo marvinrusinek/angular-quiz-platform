@@ -1,0 +1,5 @@
+# Mechanical commits that GitHub blame (and `git blame --ignore-revs-file`) should skip.
+# Locally: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# style: format the Angular sources to 80 columns with Prettier (M7)
+5378c6c57c7f01f9ee656bae3d8ea220657f5cb3

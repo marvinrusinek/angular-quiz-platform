@@ -39,3 +39,11 @@ FET_HEADING_STATE_MODEL_DESIGN.md
 # (which holds curated product images referenced from README.md). Never
 # committed from here.
 e2e-cert-claim/screenshots/
+
+# Machine-specific IDE files (shared settings in .vscode/settings.json and .idea/ code style are kept)
+.vscode/.idea/
+.idea/workspace.xml
+.idea/shelf/
+.idea/httpRequests/
+.idea/dataSources/
+.idea/dataSources.local.xml

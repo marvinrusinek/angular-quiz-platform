@@ -7,7 +7,7 @@ import { firstValueFrom, of, ReplaySubject, Subject } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatIconRegistry } from '@angular/material/icon';
 
-import { SlideLeftToRightAnimation } from '../../animations/animations';
+import { SlideLeftToRightAnimation } from '../../../../../animations/animations';
 import { IntroductionComponent } from './introduction.component';
 import { QUESTION_COUNT_ICON } from './question-count-icon';
 import { Quiz, QuizDifficulty, QuizQuestion } from '@shared/models';
@@ -1307,7 +1307,7 @@ describe('IntroductionComponent — Angular entrance animation', () => {
   const read = (name: string) => readFileSync(join(dir, name), 'utf8').replace(/\r\n/g, '\n');
   const html = read('introduction.component.html');
   const scss = read('introduction.component.scss');
-  const animationsTs = readFileSync(join(dir, '../../animations/animations.ts'), 'utf8');
+  const animationsTs = readFileSync(join(process.cwd(), 'src/app/animations/animations.ts'), 'utf8');
 
   const questionCountMap = new Map<string, number | null>([['typescript', 10]]);
   const milestoneMap = new Map<string, string>([['typescript', 'TypeScript']]);
@@ -1571,7 +1571,7 @@ describe('IntroductionComponent — Shuffle switch is ONE Narrator stop', () => 
 });
 
 describe('IntroductionComponent — the programmatically focused title shows no focus ring', () => {
-  const dir = join(process.cwd(), 'src/app/containers/introduction');
+  const dir = join(process.cwd(), 'src/app/features/topic-quiz/introduction/pages/introduction');
   const scss = readFileSync(join(dir, 'introduction.component.scss'), 'utf8').replace(/\r\n/g, '\n');
   const html = readFileSync(join(dir, 'introduction.component.html'), 'utf8');
   const ts = readFileSync(join(dir, 'introduction.component.ts'), 'utf8');

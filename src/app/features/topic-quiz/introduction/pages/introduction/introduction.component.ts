@@ -26,10 +26,10 @@ import { catchError, map, switchMap, tap, timeout } from 'rxjs/operators';
 
 import { Quiz, QuizDifficulty, QuizQuestion } from '@shared/models';
 
-import { SlideLeftToRightAnimation } from '../../animations/animations';
-import { QuizPlayPrefetchStrategy } from '../../router/quiz-play-prefetch';
+import { SlideLeftToRightAnimation } from '../../../../../animations/animations';
+import { QuizPlayPrefetchStrategy } from '../../../../../router/quiz-play-prefetch';
 import { SoundPlayerService } from '@shared/services/ui/sound-player.service';
-import { IntroExposedTextDirective } from '../../directives/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '../../../../../directives/intro-exposed-text.directive';
 import { introImageAspectRatio, introImageIsPadded } from './intro-image-aspect';
 import { QUESTION_COUNT_ICON, registerQuestionCountIcon } from './question-count-icon';
 

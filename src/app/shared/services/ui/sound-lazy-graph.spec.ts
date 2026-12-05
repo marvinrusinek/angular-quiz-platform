@@ -14,7 +14,7 @@ describe('sound is lazy: no static import of SoundService / Howler from eager co
     'shared/services/state/selectedoption.service.ts',
     'shared/services/features/qqc/qqc-timer-effect.service.ts',
     'components/question/answer/shared-option-component/shared-option.component.ts',
-    'containers/introduction/introduction.component.ts',
+    'features/topic-quiz/introduction/pages/introduction/introduction.component.ts',
     'shared/services/ui/sound-player.service.ts'
   ])('%s has no static (value) import of SoundService or Howler', (file) => {
     expect(read(file)).not.toMatch(STATIC_SOUND);
@@ -31,7 +31,7 @@ describe('sound is lazy: no static import of SoundService / Howler from eager co
   });
 
   it('IntroductionComponent prefetches the audio layer after first render; SharedOptionComponent no longer injects sound at all', () => {
-    expect(read('containers/introduction/introduction.component.ts')).toMatch(/afterNextRender\(\(\) => \{\s*this\.soundPlayer\.preload\(\);/);
+    expect(read('features/topic-quiz/introduction/pages/introduction/introduction.component.ts')).toMatch(/afterNextRender\(\(\) => \{\s*this\.soundPlayer\.preload\(\);/);
     expect(read('components/question/answer/shared-option-component/shared-option.component.ts')).not.toMatch(/sound/i);
   });
 });

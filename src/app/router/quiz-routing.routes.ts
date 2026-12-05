@@ -27,7 +27,7 @@ export const routes: Routes = [
   {
     path: 'quiz/intro/:quizId',
     loadComponent: () =>
-      import('../containers/introduction/introduction.component').then((m) => m.IntroductionComponent)
+      import('../features/topic-quiz/introduction/pages/introduction/introduction.component').then((m) => m.IntroductionComponent)
   },
   {
     path: 'quiz/question/:quizId/:questionIndex',

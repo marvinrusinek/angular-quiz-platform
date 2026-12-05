@@ -23,7 +23,7 @@ const ROUTED_PAGES = [
   'features/certificates/pages/interview-certificate/interview-certificate.component.ts',
   'features/certificates/pages/interview-certificate-claim/interview-certificate-claim.component.ts',
   'features/certificates/pages/interview-certificate-verify/interview-certificate-verify.component.ts',
-  'containers/introduction/introduction.component.ts',
+  'features/topic-quiz/introduction/pages/introduction/introduction.component.ts',
   'features/weak-areas-practice/pages/weak-areas-practice/weak-areas-practice.component.ts',
   'features/weak-areas-practice/pages/weak-areas-practice-results/weak-areas-practice-results.component.ts'
 ];

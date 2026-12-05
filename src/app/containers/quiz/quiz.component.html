@@ -115,6 +115,8 @@
                         type="button"
                         class="nav-btn"
                         #nextButton="matTooltip"
+                        #nextBtnEl
+                        [class.advance-cue]="advanceCue()"
                         [disabled]="!nextButtonEnabled()"
                         (click)="advanceToNextQuestion()"
                         matTooltip="Next Question »"
@@ -142,6 +144,8 @@
                 <section class="show-results-section">
                   <button
                     type="button"
+                    #showResultsBtn
+                    [class.advance-cue]="advanceCue()"
                     (click)="advanceToResults()"
                     [disabled]="!resultsButtonEnabled"
                     class="show-results-btn"

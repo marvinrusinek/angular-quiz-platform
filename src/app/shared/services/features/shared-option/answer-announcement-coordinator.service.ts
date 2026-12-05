@@ -64,6 +64,9 @@ export class AnswerAnnouncementCoordinatorService {
    */
   readonly announcedFeedback = signal('');
 
+  /** Counts every announcement that has actually been DELIVERED to the announcer (after its restore step), so a consumer can run once "the outcome was announced" without reading the text. */
+  readonly announcementSeq = signal(0);
+
   /**
    * Monotonic token guarding the deferred restore write in
    * `writeAnnouncement` below against a newer click, a newer navigation, or
@@ -235,6 +238,7 @@ export class AnswerAnnouncementCoordinatorService {
       this.pendingAnnouncerTimeoutId = null;
       if (generation !== this.announcementGeneration) return; // superseded
       this.announcedFeedback.set(text);
+      this.announcementSeq.update((n) => n + 1);
     }, 100);
   }
 

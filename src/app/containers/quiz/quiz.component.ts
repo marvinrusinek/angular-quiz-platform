@@ -80,6 +80,8 @@ import { QUESTION_ROUTE_REGEX } from '@shared/constants/route-patterns';
 
 import { ChangeRouteAnimation } from '../../animations/animations';
 import { withCorrectCountBanner } from '@shared/utils/correct-count-banner';
+import { loadedNavigationType } from '@shared/utils/direct-entry';
+import { focusWithRing } from '@shared/utils/focus-ring';
 import { norm } from '@shared/utils/text-norm';
 import { swallow } from '@shared/utils/error-logging';
 import { verdictStateForDisplayIndex } from '@shared/services/features/verdict/authorized-correctness';
@@ -176,6 +178,78 @@ export class QuizComponent implements OnInit, AfterViewInit {
   // speech fix this field's removal would otherwise be part of.
   readonly sharedOptionComponent = viewChild(SharedOptionComponent);
   readonly nextButtonTooltip = viewChild<MatTooltip>('nextButton');
+  private readonly nextButtonEl = viewChild<ElementRef<HTMLButtonElement>>('nextBtnEl');
+  private readonly showResultsButtonEl = viewChild<ElementRef<HTMLButtonElement>>('showResultsBtn');
+
+  /**
+   * Focus follows a CORRECT answer to the button that moves on: Next, or Show Results on the final question. A hand-off only: nothing
+   * advances. The same pattern as Weak Areas Practice (a resolution seen on this visit, focus once, in the render hook, no timer), with
+   * Topic Quiz's own rules:
+   *  - only a backend-CONFIRMED correct resolution (single answer correct, or every required answer of a multi-answer question); a
+   *    partial selection, a wrong answer and a timer expiry never move focus;
+   *  - only for an answer given on THIS visit (`wasInteractedThisVisit`), or for a browser RELOAD of this very question whose restored
+   *    verdict is already correct (focus is restored once the arrival focus is in place). A revisit (Previous / Next / dots) and a typed
+   *    or bookmarked URL are neither, so they never move focus;
+   *  - for an answer given now, only after the outcome has been ANNOUNCED (the persistent announcer's next delivery), so the feedback /
+   *    explanation is not talked over by the button name (a reload has no new outcome to announce);
+   *  - the destination must be enabled (Next) or shown and allowed (Show Results);
+   *  - once per resolution: the latch is released when the question is no longer resolved-correct (restart, new attempt).
+   */
+  /**
+   * The persistent visual cue on Next / Show Results (a gentle CSS pulse, see quiz.component.scss): ON while this question is
+   * backend-confirmed CORRECT and its way forward is open. Derived entirely from signals that already exist (the verdict, the timer,
+   * the buttons' own enabled rules), so nothing new is stored and it comes back by itself when a refresh restores the verdict. It does
+   * not depend on keyboard focus, and a wrong answer, a partial selection or a timer expiry never turn it on.
+   */
+  advanceCue(): boolean {
+    const state = this.currentVerdictState();
+    if (!(state?.phase === 'resolved' && state.isResolvedCorrect === true)) return false;
+    if (this.currentQuestionTimerExpired()) return false;
+    return this.shouldShowNextButton() ? this.nextButtonEnabled() : this.shouldShowResultsButton && this.resultsButtonEnabled;
+  }
+
+  private focusedForResolutionIndex: number | null = null;
+  private seqWhenResolved: number | null = null;
+  private readonly focusAdvanceOnCorrectResolution = effect(() => {
+    const idx = this.currentQuestionIndex();
+    const state = this.currentVerdictState();
+    const announced = this.answerAnnouncementCoordinator.announcementSeq();
+    const resolvedCorrect = state?.phase === 'resolved' && state.isResolvedCorrect === true;
+    if (!resolvedCorrect) {
+      this.seqWhenResolved = null;
+      if (this.focusedForResolutionIndex === idx) this.focusedForResolutionIndex = null;
+      return;
+    }
+    if (this.seqWhenResolved === null) this.seqWhenResolved = announced;
+    if (this.focusedForResolutionIndex === idx) return;
+    if (this.currentQuestionTimerExpired()) return;
+    // Two ways in. (1) An answer given on THIS visit: wait until its outcome has been announced. (2) A browser RELOAD of this question
+    // (the direct-entry question): the restored correct verdict is the state, there is no new outcome to announce, and the arrival
+    // focus on the header logo must already be in place so Next is focused AFTER it, not stolen by it. A revisit (Previous / Next /
+    // dots) is neither: it clears the direct entry, so it never moves focus.
+    const answeredNow = this.quizStateService.wasInteractedThisVisit(idx);
+    const restoredByReload =
+      !answeredNow &&
+      loadedNavigationType() === 'reload' &&
+      this.quizNavigationService.directEntryIndexSig() === idx &&
+      this.arrivalFocusedIndex() === idx;
+    if (!answeredNow && !restoredByReload) return;
+    if (answeredNow && announced <= this.seqWhenResolved) return; // the outcome has not been announced yet
+    const isLast = !this.shouldShowNextButton();
+    const enabled = isLast ? this.shouldShowResultsButton && this.resultsButtonEnabled : this.nextButtonEnabled();
+    if (!enabled) return;
+    this.focusedForResolutionIndex = idx;
+    afterNextRender(
+      () => {
+        const button = (isLast ? this.showResultsButtonEl() : this.nextButtonEl())?.nativeElement;
+        if (!button || button.disabled) return;
+        // A visible ring even though this focus is programmatic (a mouse click on an option makes :focus-visible not match); kept for
+        // as long as the button really holds focus, including across a window blur (see focusWithRing).
+        focusWithRing(button, 'auto-focus-ring');
+      },
+      { injector: this.injector }
+    );
+  });
   // The projected question heading (declared in THIS component's own
   // template at quiz.component.html, even though it ends up rendered
   // inside CodelabQuizContentComponent's projection slot).
@@ -191,6 +265,8 @@ export class QuizComponent implements OnInit, AfterViewInit {
   // attempt is queued for after the next render (so repeated effect runs queue it only once).
   private lastFocusedQuestionIndex: number | null = null;
   private pendingFocusIndex: number | null = null;
+  /** The question whose arrival focus (the header logo) has been placed; a signal so the Next-focus restore after a refresh can wait for it. */
+  private readonly arrivalFocusedIndex = signal<number | null>(null);
 
   // ── remaining variables ─────────────────────────────────────────
   readonly selectedQuiz = signal<Quiz | null>(null);
@@ -567,6 +643,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
           // nothing is consumed and the effect retries when its inputs next change.
           if (!this.quizHeader()?.focusLogo()) return;
           this.lastFocusedQuestionIndex = idx;
+          this.arrivalFocusedIndex.set(idx);
           if (!isInitialArrival) {
             this.answerAnnouncementCoordinator.announceQuestionArrival();
           }

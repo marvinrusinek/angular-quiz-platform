@@ -153,6 +153,25 @@ describe('AnswerAnnouncementCoordinatorService', () => {
       expect(s.timeoutExplanation()).toBeNull();
     });
 
+    it('announcementSeq counts a DELIVERED announcement: unchanged while the text is still being restored, +1 once it has been set', async () => {
+      const s = svc();
+      expect(s.announcementSeq()).toBe(0);
+      s.announceTimeoutExplanation('Time is up.', 0);
+      expect(s.announcementSeq()).toBe(0); // cleared, not yet restored
+      await wait(RESTORE_DELAY_MS);
+      expect(s.announcementSeq()).toBe(1);
+      expect(s.announcedFeedback()).toBe('Time is up.');
+    });
+
+    it('announcementSeq does not count a superseded announcement (only the one actually delivered)', async () => {
+      const s = svc();
+      s.announceTimeoutExplanation('first', 0);
+      s.announceTimeoutExplanation('second', 0);
+      await wait(RESTORE_DELAY_MS);
+      expect(s.announcementSeq()).toBe(1);
+      expect(s.announcedFeedback()).toBe('second');
+    });
+
     it('never speaks any option text: the announcement is exactly the explanation', async () => {
       const s = svc();
       s.announceTimeoutExplanation('Time is up. The answer is B.');

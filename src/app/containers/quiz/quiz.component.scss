@@ -519,3 +519,52 @@ mat-card {
     }
   }
 }
+// ── Focus handed to Next / Show Results after a correct answer ──────────────────────────────────────────────────────────────────
+// QuizComponent adds `.auto-focus-ring` when it moves focus there programmatically (and removes it on blur). A programmatic focus that
+// follows a MOUSE click does not match :focus-visible, and the existing `.nav-btn:focus` ring is a faint 20% shadow, so this gives the hand-off
+// a prominent, high-contrast ring in both themes. !important only to out-rank those nested `:focus { outline: none }` rules.
+// The ring is the OUTLINE only: the glow (box-shadow) belongs to the pulsing cue below, which keeps running while the button is focused.
+.nav-btn.auto-focus-ring,
+.show-results-btn.auto-focus-ring {
+  outline: 3px solid #0b57d0 !important;
+  outline-offset: 3px !important;
+}
+
+[data-theme='dark'] .nav-btn.auto-focus-ring,
+[data-theme='dark'] .show-results-btn.auto-focus-ring {
+  outline-color: #8ab4ff !important;
+}
+
+// ── Persistent cue: Next / Show Results after a confirmed correct answer ────────────────────────────────────────────────────────
+// `.advance-cue` is bound in the template to QuizComponent.advanceCue() (derived from the verdict, never stored), so it lasts until the
+// user moves to another question and returns after a refresh. A slow (2.2 s) gentle glow pulse: box-shadow only, so no layout shift and
+// nothing close to flashing. Independent of keyboard focus. Reduced motion gets a static highlight instead.
+.nav-btn.advance-cue,
+.show-results-btn.advance-cue {
+  --advance-cue-rgb: 11, 87, 208;
+  animation: advance-cue-pulse 2.2s ease-in-out infinite;
+}
+
+[data-theme='dark'] .nav-btn.advance-cue,
+[data-theme='dark'] .show-results-btn.advance-cue {
+  --advance-cue-rgb: 138, 180, 255;
+}
+
+@keyframes advance-cue-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px rgba(var(--advance-cue-rgb), 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 9px rgba(var(--advance-cue-rgb), 0.14);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-btn.advance-cue,
+  .show-results-btn.advance-cue {
+    animation: none;
+    // !important: the static highlight must also beat the faint `.nav-btn:focus` shadow while the button is focused.
+    box-shadow: 0 0 0 6px rgba(var(--advance-cue-rgb), 0.4) !important;
+  }
+}

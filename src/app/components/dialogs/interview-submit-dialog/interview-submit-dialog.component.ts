@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 
-import { IntroExposedTextDirective } from '../../../containers/introduction/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '../../../directives/intro-exposed-text.directive';
 
 export interface InterviewSubmitDialogData {
   answered: number;

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-import { IntroExposedTextDirective } from '../../containers/introduction/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '../../directives/intro-exposed-text.directive';
 
 /**
  * Shows a single "Angular Fact" for a quiz on the Results screen.

@@ -72,7 +72,7 @@ import {
 } from '../../components/dialogs/confirm-dialog/confirm-dialog.component';
 import { QuizQuestionComponent } from '../../components/question/quiz-question/quiz-question.component';
 import { ScoreboardComponent } from '../scoreboard/scoreboard.component';
-import { IntroExposedTextDirective } from '../introduction/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '../../directives/intro-exposed-text.directive';
 import { CodeSnippetComponent } from '../../components/code-snippet/code-snippet.component';
 import { SharedOptionComponent } from '../../components/question/answer/shared-option-component/shared-option.component';
 

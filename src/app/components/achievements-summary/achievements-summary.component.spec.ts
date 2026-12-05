@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
 import { AchievementsSummaryComponent } from './achievements-summary.component';
-import { IntroExposedTextDirective } from '../../containers/introduction/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '../../directives/intro-exposed-text.directive';
 
 describe('AchievementsSummaryComponent', () => {
   let fixture: ComponentFixture<AchievementsSummaryComponent>;

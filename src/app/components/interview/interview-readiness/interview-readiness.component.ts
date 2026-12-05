@@ -6,7 +6,7 @@ import {
   input,
   ViewEncapsulation
 } from '@angular/core';
-import { IntroExposedTextDirective } from '../../../containers/introduction/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '../../../directives/intro-exposed-text.directive';
 
 import {
   InterviewReadiness,

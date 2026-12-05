@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { TitleCasePipe } from '@angular/common';
 import { Toolbar, ToolbarWidget, ToolbarWidgetGroup } from '@angular/aria/toolbar';
-import { IntroExposedTextDirective } from '../../../containers/introduction/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '../../../directives/intro-exposed-text.directive';
 import { CodeSnippetComponent } from '../../code-snippet/code-snippet.component';
 
 import type {

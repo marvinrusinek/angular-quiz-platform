@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-import { IntroExposedTextDirective } from '../../../introduction/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
 
 /**
  * Presentational-only score visuals for the results screen: the circular SVG

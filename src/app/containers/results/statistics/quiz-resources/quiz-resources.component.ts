@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 
 import { Resource } from '@shared/models';
-import { IntroExposedTextDirective } from '../../../introduction/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
 
 /**
  * Presentational-only Learning Resources list: the always-visible list of external resources for a quiz, with its

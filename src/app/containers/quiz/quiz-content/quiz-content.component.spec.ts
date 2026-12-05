@@ -24,7 +24,7 @@ import { QuizQuestionManagerService } from '@shared/services/flow/quizquestionmg
 import { QuizStateService } from '@shared/services/state/quizstate.service';
 import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
 import { AnswerAnnouncementCoordinatorService } from '@shared/services/features/shared-option/answer-announcement-coordinator.service';
-import { IntroExposedTextDirective } from '../../introduction/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '../../../directives/intro-exposed-text.directive';
 import { QuizContentComponent } from './quiz-content.component';
 
 /**

@@ -35,7 +35,7 @@ import { wasQuestionAttempted } from '@shared/utils/question-attempt';
 import { swallow } from '@shared/utils/error-logging';
 import { CodeSnippetComponent } from '../../../components/code-snippet/code-snippet.component';
 import { ReviewFilterVerticalKeysDirective } from './review-filter-vertical-keys.directive';
-import { IntroExposedTextDirective } from '../../introduction/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '../../../directives/intro-exposed-text.directive';
 import { ReviewHeaderDirective } from './review-header.directive';
 
 export type ReviewFilter = 'all' | 'incorrect' | 'correct' | 'unanswered';

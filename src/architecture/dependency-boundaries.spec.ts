@@ -135,7 +135,6 @@ export const ALLOWED_FEATURE_DEPENDENCIES: Record<string, readonly string[]> = {
  * others; the fix is to move it to @core / @shared / its real owner. New entries must not be added.
  */
 export const KNOWN_LEAKS_UNTIL_M3: readonly string[] = [
-  'containers/introduction/intro-exposed-text.directive.ts', // shared accessibility directive (interview, results, selection use it)
   'shared/services/features/interview/feedback-policy.service.ts', // app-wide feedback policy (quiz-play uses it)
   'shared/services/features/results/completed-review-store.service.ts' // quiz data (quiz-play owns it)
 ];
@@ -150,7 +149,7 @@ describe('architecture boundaries: classifier and resolver', () => {
     expect(areaOf('features/weak-areas-practice/practice-options.component.ts')).toBe('practice');
     expect(areaOf('shared/services/interview/interview-certificate.service.ts')).toBe('certificates');
     expect(areaOf('core/feedback/feedback-policy.service.ts')).toBe('core');
-    expect(areaOf('shared/ui/intro-exposed-text.directive.ts')).toBe('shared-ui');
+    expect(areaOf('directives/intro-exposed-text.directive.ts')).toBe('shared');
     expect(areaOf('shared/utils/focus-ring.ts')).toBe('shared');
     expect(areaOf('router/quiz-routing.routes.ts')).toBe('app-shell');
   });

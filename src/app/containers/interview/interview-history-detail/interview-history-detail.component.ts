@@ -18,7 +18,7 @@ import { swallow } from '@shared/utils/error-logging';
 import { InterviewAttemptHistoryEntry, InterviewDifficulty, InterviewResult } from '@shared/models';
 import { InterviewHistoryService } from '@shared/services/features/interview/interview-history.service';
 import { InterviewAnalyticsService } from '@shared/services/features/interview/interview-analytics.service';
-import { IntroExposedTextDirective } from '../../introduction/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '../../../directives/intro-exposed-text.directive';
 import { ThemeToggleComponent } from '../../../components/theme-toggle/theme-toggle.component';
 import { TopicPerformanceListComponent } from '../../../components/interview/topic-performance/topic-performance-list.component';
 import { scrollToTopOnEntry } from '@shared/utils/scroll-to-top-on-entry';

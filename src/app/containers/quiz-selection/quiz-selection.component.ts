@@ -75,7 +75,7 @@ import { ScrollDownIndicatorComponent } from '../../components/scroll-down-indic
 import { DashboardFeatureCardsComponent } from '../../components/dashboard-feature-cards/dashboard-feature-cards.component';
 import { DashboardProgressComponent } from '../../components/dashboard-progress/dashboard-progress.component';
 import { CountUpDirective } from '../../directives/count-up.directive';
-import { IntroExposedTextDirective } from '../introduction/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '../../directives/intro-exposed-text.directive';
 
 import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
 

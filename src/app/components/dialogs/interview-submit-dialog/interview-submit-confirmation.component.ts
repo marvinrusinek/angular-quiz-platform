@@ -12,7 +12,7 @@ import {
   viewChild
 } from '@angular/core';
 
-import { IntroExposedTextDirective } from '../../../containers/introduction/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '../../../directives/intro-exposed-text.directive';
 import type { InterviewSubmitDialogData } from './interview-submit-dialog.component';
 import { spokenTimeRemaining } from './interview-submit-spoken';
 

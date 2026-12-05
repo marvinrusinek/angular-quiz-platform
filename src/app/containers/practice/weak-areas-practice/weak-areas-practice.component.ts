@@ -19,7 +19,7 @@ import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metada
 import { capitalizeLead } from '@shared/utils/capitalize-lead';
 import { ThemeToggleComponent } from '../../../components/theme-toggle/theme-toggle.component';
 import { ScrollDownIndicatorComponent } from '../../../components/scroll-down-indicator/scroll-down-indicator.component';
-import { IntroExposedTextDirective } from '../../introduction/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '../../../directives/intro-exposed-text.directive';
 import { CodeSnippetComponent } from '../../../components/code-snippet/code-snippet.component';
 import { scrollToTopOnEntry } from '@shared/utils/scroll-to-top-on-entry';
 

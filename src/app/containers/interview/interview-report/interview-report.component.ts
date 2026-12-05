@@ -15,7 +15,7 @@ import { BackendInterviewResultService } from '@shared/services/interview/backen
 import { formatDuration } from '@shared/utils/format-time';
 import { swallow } from '@shared/utils/error-logging';
 import { scrollToTopOnEntry } from '@shared/utils/scroll-to-top-on-entry';
-import { IntroExposedTextDirective } from '../../introduction/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '../../../directives/intro-exposed-text.directive';
 import { InterviewReviewComponent } from '../../../components/interview/interview-review/interview-review.component';
 import {
   formatReportDate,

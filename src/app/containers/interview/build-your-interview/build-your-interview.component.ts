@@ -48,7 +48,7 @@ import {
   INTERVIEW_TOPIC_OTHER_CATEGORY
 } from './interview-topic-categories';
 import { scrollToTopOnEntry } from '@shared/utils/scroll-to-top-on-entry';
-import { IntroExposedTextDirective } from '../../introduction/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '../../../directives/intro-exposed-text.directive';
 import { InterviewCertificateCalloutComponent } from '../../../components/interview/interview-certificate-callout/interview-certificate-callout.component';
 
 /**

@@ -39,7 +39,7 @@ import { InterviewPaginatorComponent } from '../../../components/interview/inter
 import { InterviewOptionsComponent } from '../../../components/interview/interview-options/interview-options.component';
 import { ThemeToggleComponent } from '../../../components/theme-toggle/theme-toggle.component';
 import { CodeSnippetComponent } from '../../../components/code-snippet/code-snippet.component';
-import { IntroExposedTextDirective } from '../../introduction/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '../../../directives/intro-exposed-text.directive';
 import { spokenTimeRemaining } from '../../../components/dialogs/interview-submit-dialog/interview-submit-spoken';
 import { InterviewSubmitDialogData } from '../../../components/dialogs/interview-submit-dialog/interview-submit-dialog.component';
 import { InterviewSubmitConfirmationComponent } from '../../../components/dialogs/interview-submit-dialog/interview-submit-confirmation.component';

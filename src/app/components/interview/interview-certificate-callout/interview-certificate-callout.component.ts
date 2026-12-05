@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 
-import { IntroExposedTextDirective } from '../../../containers/introduction/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '../../../directives/intro-exposed-text.directive';
 
 import { InterviewCertificateService } from '@shared/services/features/interview/interview-certificate.service';
 import { CertificateClaimService } from '@shared/services/features/interview/certificate-claim.service';

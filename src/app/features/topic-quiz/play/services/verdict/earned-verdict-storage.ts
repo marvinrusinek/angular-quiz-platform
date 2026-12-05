@@ -87,13 +87,15 @@ function validEntry(raw: unknown): raw is EarnedVerdictEntry {
   if (!raw || typeof raw !== 'object') return false;
   const e = raw as Record<string, unknown>;
 
-  if (typeof e['questionText'] !== 'string' || e['questionText'].length === 0) return false;
+  if (typeof e['questionText'] !== 'string' || e['questionText'].length === 0)
+    return false;
   if (typeof e['phase'] !== 'string' || !isTerminal(e['phase'])) return false;
 
   if (!Array.isArray(e['selectedVerdicts'])) return false;
   for (const pair of e['selectedVerdicts']) {
     if (!Array.isArray(pair) || pair.length !== 2) return false;
-    if (typeof pair[0] !== 'string' || typeof pair[1] !== 'boolean') return false;
+    if (typeof pair[0] !== 'string' || typeof pair[1] !== 'boolean')
+      return false;
   }
 
   const resolved = e['isResolvedCorrect'];
@@ -103,16 +105,23 @@ function validEntry(raw: unknown): raw is EarnedVerdictEntry {
     // A partial attempt always carries its own picks and a positive outstanding count; anything else is discarded.
     if ((e['selectedVerdicts'] as unknown[]).length === 0) return false;
     const remaining = e['remainingCorrectCount'];
-    if (typeof remaining !== 'number' || !Number.isInteger(remaining) || remaining < 1) return false;
+    if (
+      typeof remaining !== 'number' ||
+      !Number.isInteger(remaining) ||
+      remaining < 1
+    )
+      return false;
   } else if (e['remainingCorrectCount'] !== undefined) {
     return false;
   }
 
   if (e['correctOptionTexts'] !== undefined) {
     if (!Array.isArray(e['correctOptionTexts'])) return false;
-    if (e['correctOptionTexts'].some((t) => typeof t !== 'string')) return false;
+    if (e['correctOptionTexts'].some((t) => typeof t !== 'string'))
+      return false;
   }
-  if (e['explanation'] !== undefined && typeof e['explanation'] !== 'string') return false;
+  if (e['explanation'] !== undefined && typeof e['explanation'] !== 'string')
+    return false;
 
   return true;
 }
@@ -148,7 +157,13 @@ export function toEarnedEntry(
   if (state.phase === 'incomplete') {
     // A partial attempt is only an attempt while something is selected and correct answers are still outstanding.
     const remaining = state.remainingCorrectCount;
-    if (state.selectedOptionTexts.length === 0 || entry.selectedVerdicts.length === 0 || typeof remaining !== 'number' || remaining < 1) return null;
+    if (
+      state.selectedOptionTexts.length === 0 ||
+      entry.selectedVerdicts.length === 0 ||
+      typeof remaining !== 'number' ||
+      remaining < 1
+    )
+      return null;
     entry.remainingCorrectCount = remaining;
     return entry; // no reveal fields: a partial attempt discloses nothing beyond how its own picks were judged
   }
@@ -178,8 +193,15 @@ export function saveEarnedVerdict(
 
   try {
     const existing = readPayload(quizId);
-    const merged = [...existing.filter((e) => e.questionText !== entry.questionText), entry];
-    const payload: EarnedVerdictPayload = { v: SCHEMA_VERSION, quizId, entries: merged };
+    const merged = [
+      ...existing.filter((e) => e.questionText !== entry.questionText),
+      entry
+    ];
+    const payload: EarnedVerdictPayload = {
+      v: SCHEMA_VERSION,
+      quizId,
+      entries: merged
+    };
     sessionStorage.setItem(keyFor(quizId), JSON.stringify(payload));
   } catch {
     // Storage full, disabled, or unavailable — restore is a convenience, never
@@ -190,8 +212,14 @@ export function saveEarnedVerdict(
 /** Forget one question's stored attempt (its picks were all removed). */
 function removeEarnedVerdict(quizId: string, questionText: string): void {
   try {
-    const remaining = readPayload(quizId).filter((e) => e.questionText !== questionText);
-    const payload: EarnedVerdictPayload = { v: SCHEMA_VERSION, quizId, entries: remaining };
+    const remaining = readPayload(quizId).filter(
+      (e) => e.questionText !== questionText
+    );
+    const payload: EarnedVerdictPayload = {
+      v: SCHEMA_VERSION,
+      quizId,
+      entries: remaining
+    };
     sessionStorage.setItem(keyFor(quizId), JSON.stringify(payload));
   } catch {
     // best effort

@@ -5,7 +5,10 @@ import {
 } from '@features/topic-quiz/play/services/verdict/authorized-correctness';
 import { withCorrectCountBanner } from './correct-count-banner';
 import { loadedNavigationType } from './direct-entry';
-import { bannerCorrectCount, declaredIsMultiAnswer } from './question-type-authority';
+import {
+  bannerCorrectCount,
+  declaredIsMultiAnswer
+} from './question-type-authority';
 import { HeadingInputs } from './heading-model';
 import { withTerminalPeriod } from './terminal-period';
 import { norm } from './text-norm';
@@ -58,7 +61,10 @@ export function buildHeadingInputs(d: HeadingInputDeps): HeadingInputs | null {
 
   const qText = dq.questionText ?? '';
   const selectedTexts = new Set<string>(
-    (((d.selectedOptionService as any).selectedOptionsMap?.get?.(idx) ?? []) as any[])
+    (
+      ((d.selectedOptionService as any).selectedOptionsMap?.get?.(idx) ??
+        []) as any[]
+    )
       .filter((o) => o?.selected !== false)
       .map((o) => norm(o?.text))
   );
@@ -89,7 +95,9 @@ export function buildHeadingInputs(d: HeadingInputDeps): HeadingInputs | null {
   // pins exactly that. Treating unknown as multi withholds instead, which is
   // the safe direction: it can delay a FET, never leak one.
   const declaredMulti =
-    declaredIsMultiAnswer(dq) ?? d.topicQuizTypeRegistry?.isMultiAnswer?.(qText) ?? null;
+    declaredIsMultiAnswer(dq) ??
+    d.topicQuizTypeRegistry?.isMultiAnswer?.(qText) ??
+    null;
   const isMultiAnswer = declaredMulti !== false;
   const ets = d.explanationTextService;
 
@@ -103,7 +111,11 @@ export function buildHeadingInputs(d: HeadingInputDeps): HeadingInputs | null {
   //
   // The verdict only carries an explanation once it is terminal, so there is
   // nothing to disclose early even if the local bank is sitting right there.
-  const verdict = verdictStateForDisplayIndex(d.quizService, idx, d.questionVerdictService);
+  const verdict = verdictStateForDisplayIndex(
+    d.quizService,
+    idx,
+    d.questionVerdictService
+  );
   const verdictComplete = allCorrectSelectedFromVerdict(verdict);
   const authorizedExplanation =
     verdict && (verdict.phase === 'resolved' || verdict.phase === 'expired')
@@ -152,7 +164,9 @@ export function buildHeadingInputs(d: HeadingInputDeps): HeadingInputs | null {
   // selection submits one — so there is nothing selected for it to match.
   const selectedCorrectFromAuthority =
     verdict && verdict.phase !== 'idle'
-      ? [...selectedTexts].filter((t) => selectedVerdictFor(verdict, t) === true).length
+      ? [...selectedTexts].filter(
+          (t) => selectedVerdictFor(verdict, t) === true
+        ).length
       : 0;
 
   // Compose the multi-answer "(N answers are correct)" banner into the question
@@ -171,7 +185,11 @@ export function buildHeadingInputs(d: HeadingInputDeps): HeadingInputs | null {
   // hint is worth losing; a wrong or locally-reconstructed one is not.
   let questionHtml = qText;
   const totalOpts = dq.options?.length ?? 0;
-  const bannerCount = bannerCorrectCount(isMultiAnswer, d.topicQuizTypeRegistry, dq.questionText);
+  const bannerCount = bannerCorrectCount(
+    isMultiAnswer,
+    d.topicQuizTypeRegistry,
+    dq.questionText
+  );
 
   if (bannerCount !== null && totalOpts > 0) {
     const banner = d.quizQuestionManagerService.getNumberOfCorrectAnswersText(
@@ -203,7 +221,8 @@ export function buildHeadingInputs(d: HeadingInputDeps): HeadingInputs | null {
   // The pipeline can store the literal placeholder "No explanation available" in these stores for a question it has not
   // composed yet (it is re-created on arrival at a revisited question). A placeholder is not an explanation: it must
   // neither shadow the remembered composed text nor be remembered itself.
-  const isPlaceholder = (s: string): boolean => /^no explanation available\.?$/i.test(s.trim());
+  const isPlaceholder = (s: string): boolean =>
+    /^no explanation available\.?$/i.test(s.trim());
   const realOrEmpty = (s: string): string => (isPlaceholder(s) ? '' : s);
   const primaryFet =
     realOrEmpty(ets.formattedExplanations?.[idx]?.explanation ?? '') ||
@@ -211,14 +230,20 @@ export function buildHeadingInputs(d: HeadingInputDeps): HeadingInputs | null {
   // The composed text names options BY NUMBER ("Option 2 is correct because…"), so it is only valid for the option order
   // it was composed for. The key therefore carries the displayed option order as well as the quiz and the question text:
   // a reshuffled or retaken attempt (a different order) can never be handed another attempt's numbering.
-  const optionOrder = ((dq.options ?? []) as any[]).map((o) => norm(o?.text)).join('|');
+  const optionOrder = ((dq.options ?? []) as any[])
+    .map((o) => norm(o?.text))
+    .join('|');
   const answeredKey = `${d.quizService.quizId ?? ''}::${qText}::${optionOrder}`;
-  const isRevisit = d.quizNavigationService.isNavigatingToPreviousSig?.() === true;
+  const isRevisit =
+    d.quizNavigationService.isNavigatingToPreviousSig?.() === true;
   const rememberable = verdictAnsweredCorrectly || verdictExpired;
   // An expired question's composed text may also live in the (index-keyed) timeout store; it is only trusted for
   // remembering on the live view, never on a revisit, where the index could belong to a different question.
   const rememberSource =
-    primaryFet || (verdictExpired && !isRevisit ? (ets.timeoutFetByIndex?.get?.(idx) ?? '') : '');
+    primaryFet ||
+    (verdictExpired && !isRevisit
+      ? (ets.timeoutFetByIndex?.get?.(idx) ?? '')
+      : '');
   if (rememberable && rememberSource.trim().length > 0) {
     ets.answeredFetByQuestion?.set?.(answeredKey, rememberSource);
   }
@@ -229,7 +254,9 @@ export function buildHeadingInputs(d: HeadingInputDeps): HeadingInputs | null {
   const composeFromVerdict = (): string => {
     const raw = authorizedExplanation.trim();
     const shown = (dq.options ?? []) as any[];
-    const correct = new Set((verdict?.correctOptionTexts ?? []).map((x) => norm(x)));
+    const correct = new Set(
+      (verdict?.correctOptionTexts ?? []).map((x) => norm(x))
+    );
     if (!raw || shown.length === 0 || correct.size === 0) return '';
     const indices: number[] = [];
     shown.forEach((o, i) => {
@@ -238,7 +265,12 @@ export function buildHeadingInputs(d: HeadingInputDeps): HeadingInputs | null {
     if (indices.length === 0) return '';
     try {
       // The formatter may set `type` on the question it is given: hand it a copy, in the displayed option order.
-      const composed = ets.formatExplanation?.({ ...dq, options: shown }, indices, raw, idx);
+      const composed = ets.formatExplanation?.(
+        { ...dq, options: shown },
+        indices,
+        raw,
+        idx
+      );
       return typeof composed === 'string' ? composed : '';
     } catch {
       return '';
@@ -247,7 +279,9 @@ export function buildHeadingInputs(d: HeadingInputDeps): HeadingInputs | null {
 
   const _fetHtml = withTerminalPeriod(
     primaryFet ||
-      (rememberable ? (ets.answeredFetByQuestion?.get?.(answeredKey) ?? '') : '') || // durable (purge-proof)
+      (rememberable
+        ? (ets.answeredFetByQuestion?.get?.(answeredKey) ?? '')
+        : '') || // durable (purge-proof)
       // The index-keyed timeout store is not consulted on a revisit: after a restart or reshuffle the same index can be a
       // different question.
       (isRevisit ? '' : (ets.timeoutFetByIndex?.get?.(idx) ?? '')) || // durable timeout FET (purge-proof)
@@ -294,9 +328,12 @@ export function buildHeadingInputs(d: HeadingInputDeps): HeadingInputs | null {
     })(),
     hasInteracted: d.quizStateService.hasUserInteracted?.(idx) === true,
     optionsReady:
-      typeof document !== 'undefined' && document.querySelectorAll('.option-row').length > 0,
-    isNavigatingToPrevious: d.quizNavigationService.isNavigatingToPreviousSig?.() === true,
-    interactedThisVisit: d.quizStateService.wasInteractedThisVisit?.(idx) === true,
+      typeof document !== 'undefined' &&
+      document.querySelectorAll('.option-row').length > 0,
+    isNavigatingToPrevious:
+      d.quizNavigationService.isNavigatingToPreviousSig?.() === true,
+    interactedThisVisit:
+      d.quizStateService.wasInteractedThisVisit?.(idx) === true,
     deferFeedback: d.feedbackPolicyService?.feedbackMode?.() === 'deferred',
     verdictEarnedReveal,
     verdictAnsweredCorrectly,

@@ -36,8 +36,14 @@ const QUIZ_SVG = `
 const registeredOn = new WeakSet<MatIconRegistry>();
 
 /** Idempotent per registry instance — safe to call from every `IntroductionComponent` instance. */
-export function registerQuestionCountIcon(iconRegistry: MatIconRegistry, sanitizer: DomSanitizer): void {
+export function registerQuestionCountIcon(
+  iconRegistry: MatIconRegistry,
+  sanitizer: DomSanitizer
+): void {
   if (registeredOn.has(iconRegistry)) return;
   registeredOn.add(iconRegistry);
-  iconRegistry.addSvgIconLiteral(QUESTION_COUNT_ICON, sanitizer.bypassSecurityTrustHtml(QUIZ_SVG));
+  iconRegistry.addSvgIconLiteral(
+    QUESTION_COUNT_ICON,
+    sanitizer.bypassSecurityTrustHtml(QUIZ_SVG)
+  );
 }

@@ -20,11 +20,24 @@ import {
 const earnedSig = signal<Set<string>>(new Set());
 const historySig = signal<{ completedAt: string }[]>([]);
 
-const achievementsStub = { earnedIds: () => earnedSig() } as unknown as AchievementService;
-const historyStub = { history: historySig } as unknown as InterviewHistoryService;
+const achievementsStub = {
+  earnedIds: () => earnedSig()
+} as unknown as AchievementService;
+const historyStub = {
+  history: historySig
+} as unknown as InterviewHistoryService;
 
-const CURRICULUM = ['beginner-complete', 'intermediate-complete', 'advanced-complete'];
-const ALL_SIX = [...CURRICULUM, 'perfect-score', 'interview-master', 'angular-explorer'];
+const CURRICULUM = [
+  'beginner-complete',
+  'intermediate-complete',
+  'advanced-complete'
+];
+const ALL_SIX = [
+  ...CURRICULUM,
+  'perfect-score',
+  'interview-master',
+  'angular-explorer'
+];
 
 function setEarned(ids: string[]): void {
   earnedSig.set(new Set(ids));
@@ -32,7 +45,8 @@ function setEarned(ids: string[]): void {
 function setHistory(completedAts: string[]): void {
   historySig.set(
     completedAts.map(
-      (completedAt, i) => ({ id: 'att-' + i, completedAt }) as { completedAt: string }
+      (completedAt, i) =>
+        ({ id: 'att-' + i, completedAt }) as { completedAt: string }
     )
   );
 }
@@ -214,7 +228,9 @@ describe('InterviewCertificateService — progress model', () => {
     const svc = freshService();
     svc.ensureQualificationStarted();
     const qual = svc.progress().qualificationStartedAt!;
-    setHistory(Array.from({ length: 8 }, (_, i) => offset(qual, (i + 1) * 1000)));
+    setHistory(
+      Array.from({ length: 8 }, (_, i) => offset(qual, (i + 1) * 1000))
+    );
     expect(svc.progress().interviewsRemaining).toBe(0);
   });
 
@@ -223,7 +239,9 @@ describe('InterviewCertificateService — progress model', () => {
     const svc = freshService();
     svc.ensureQualificationStarted();
     const qual = svc.progress().qualificationStartedAt!;
-    setHistory(Array.from({ length: 6 }, (_, i) => offset(qual, (i + 1) * 1000)));
+    setHistory(
+      Array.from({ length: 6 }, (_, i) => offset(qual, (i + 1) * 1000))
+    );
     expect(svc.progress().isEligible).toBe(false); // 6 interviews but no Explorer
   });
 
@@ -286,14 +304,18 @@ describe('InterviewCertificateService — unlock persistence', () => {
     const svc = freshService();
     svc.ensureQualificationStarted();
     const qual = svc.progress().qualificationStartedAt!;
-    setHistory(Array.from({ length: 5 }, (_, i) => offset(qual, (i + 1) * 1000)));
+    setHistory(
+      Array.from({ length: 5 }, (_, i) => offset(qual, (i + 1) * 1000))
+    );
 
     expect(svc.persistenceFailed()).toBe(false);
 
     // Simulate private browsing / quota exceeded.
-    const setItem = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new DOMException('QuotaExceededError');
-    });
+    const setItem = jest
+      .spyOn(Storage.prototype, 'setItem')
+      .mockImplementation(() => {
+        throw new DOMException('QuotaExceededError');
+      });
     try {
       const issued = svc.unlock();
       expect(issued).not.toBeNull(); // the user is not blocked …
@@ -314,13 +336,19 @@ describe('InterviewCertificateService — unlock persistence', () => {
 
 describe('generateCertificateId / validateCertificateRecord', () => {
   it('formats AQ-YYYY-NNNNNN-C, zero-padded, with a check character', () => {
-    const id = generateCertificateId('2026-07-24T12:00:00.000Z', () => 0.000128);
+    const id = generateCertificateId(
+      '2026-07-24T12:00:00.000Z',
+      () => 0.000128
+    );
     expect(id).toMatch(/^AQ-2026-000128-[0-9A-Z]$/);
     expect(isWellFormedCertificateId(id)).toBe(true);
   });
 
   it('the checksum rejects a mistyped or transposed id', () => {
-    const id = generateCertificateId('2026-07-24T12:00:00.000Z', () => 0.000128);
+    const id = generateCertificateId(
+      '2026-07-24T12:00:00.000Z',
+      () => 0.000128
+    );
     const body = id.slice(0, -2); // "AQ-2026-000128"
     const check = id.slice(-1);
     // A transposition inside the body no longer matches the check character.
@@ -354,7 +382,11 @@ describe('generateCertificateId / validateCertificateRecord', () => {
     ).toMatchObject({ unlocked: true, certificateId: 'AQ-2026-000001' });
     expect(validateCertificateRecord(null)).toBeNull();
     expect(
-      validateCertificateRecord({ unlocked: false, certificateId: 'x', unlockedAt: '2026-07-24' })
+      validateCertificateRecord({
+        unlocked: false,
+        certificateId: 'x',
+        unlockedAt: '2026-07-24'
+      })
     ).toBeNull();
   });
 });
@@ -394,14 +426,22 @@ describe('certificate qualification over SANITIZED v2 history', () => {
       configuredDifficulty: 'beginner',
       selectedTopicIds: ['rxjs'],
       topicPerformance: [
-        { topicId: 'rxjs', topicName: 'RxJS', correct: 8, total: 10, percentage: 80 }
+        {
+          topicId: 'rxjs',
+          topicName: 'RxJS',
+          correct: 8,
+          total: 10,
+          percentage: 80
+        }
       ]
     };
   }
 
   function setSanitizedHistory(completedAts: string[]): void {
     historySig.set(
-      completedAts.map((iso, i) => sanitizedAttempt(i, iso)) as unknown as { completedAt: string }[]
+      completedAts.map((iso, i) => sanitizedAttempt(i, iso)) as unknown as {
+        completedAt: string;
+      }[]
     );
   }
 

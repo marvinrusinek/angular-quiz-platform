@@ -27,11 +27,19 @@ export const routes: Routes = [
   ...PROGRESS_ROUTES,
   // Backward compatibility redirects
   { path: 'select', redirectTo: 'quiz', pathMatch: 'full' },
-  { path: 'intro/:quizId', redirectTo: 'quiz/intro/:quizId', pathMatch: 'full' },
+  {
+    path: 'intro/:quizId',
+    redirectTo: 'quiz/intro/:quizId',
+    pathMatch: 'full'
+  },
   {
     path: 'question/:quizId/:questionIndex',
     redirectTo: 'quiz/question/:quizId/:questionIndex',
     pathMatch: 'full'
   },
-  { path: 'results/:quizId', redirectTo: 'quiz/results/:quizId', pathMatch: 'full' }
+  {
+    path: 'results/:quizId',
+    redirectTo: 'quiz/results/:quizId',
+    pathMatch: 'full'
+  }
 ];

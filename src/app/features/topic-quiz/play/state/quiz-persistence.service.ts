@@ -11,7 +11,11 @@ import {
   SK_SELECTED_OPTIONS_MAP,
   SK_USER_ANSWERS
 } from '@shared/constants/session-keys';
-import { readSessionJson, removeSessionKey, writeSessionJson } from '@shared/utils/session-storage';
+import {
+  readSessionJson,
+  removeSessionKey,
+  writeSessionJson
+} from '@shared/utils/session-storage';
 
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { SelectedOptionService } from './selectedoption.service';
@@ -36,7 +40,12 @@ export class QuizPersistenceService {
   // ═══════════════════════════════════════════════════════════════
 
   getEffectiveQuizId(quizId: string): string {
-    return quizId || this.quizService.quizId || localStorage.getItem('lastQuizId') || 'default';
+    return (
+      quizId ||
+      this.quizService.quizId ||
+      localStorage.getItem('lastQuizId') ||
+      'default'
+    );
   }
 
   getDotStatusStorageKey(quizId: string): string {
@@ -53,7 +62,10 @@ export class QuizPersistenceService {
 
   getPersistedProgress(quizId: string): number | null {
     try {
-      const keys = [this.getProgressStorageKey(quizId), 'quiz_progress_default'];
+      const keys = [
+        this.getProgressStorageKey(quizId),
+        'quiz_progress_default'
+      ];
       for (const key of keys) {
         const raw = localStorage.getItem(key);
         if (raw == null) continue;
@@ -84,9 +96,15 @@ export class QuizPersistenceService {
   // DOT STATUS PERSISTENCE
   // ═══════════════════════════════════════════════════════════════
 
-  getPersistedDotStatus(quizId: string, index: number): 'correct' | 'wrong' | null {
+  getPersistedDotStatus(
+    quizId: string,
+    index: number
+  ): 'correct' | 'wrong' | null {
     try {
-      const keys = [this.getDotStatusStorageKey(quizId), 'quiz_dot_status_default'];
+      const keys = [
+        this.getDotStatusStorageKey(quizId),
+        'quiz_dot_status_default'
+      ];
 
       for (const key of keys) {
         const raw = localStorage.getItem(key);
@@ -104,10 +122,17 @@ export class QuizPersistenceService {
     }
   }
 
-  setPersistedDotStatus(quizId: string, index: number, status: 'correct' | 'wrong'): void {
+  setPersistedDotStatus(
+    quizId: string,
+    index: number,
+    status: 'correct' | 'wrong'
+  ): void {
     try {
       const keys = Array.from(
-        new Set([this.getDotStatusStorageKey(quizId), 'quiz_dot_status_default'])
+        new Set([
+          this.getDotStatusStorageKey(quizId),
+          'quiz_dot_status_default'
+        ])
       );
 
       for (const key of keys) {
@@ -124,7 +149,10 @@ export class QuizPersistenceService {
   clearPersistedDotStatus(quizId: string, index: number): void {
     try {
       const keys = Array.from(
-        new Set([this.getDotStatusStorageKey(quizId), 'quiz_dot_status_default'])
+        new Set([
+          this.getDotStatusStorageKey(quizId),
+          'quiz_dot_status_default'
+        ])
       );
 
       for (const key of keys) {
@@ -144,7 +172,10 @@ export class QuizPersistenceService {
   clearAllPersistedDotStatus(quizId: string): void {
     try {
       const keys = Array.from(
-        new Set([this.getDotStatusStorageKey(quizId), 'quiz_dot_status_default'])
+        new Set([
+          this.getDotStatusStorageKey(quizId),
+          'quiz_dot_status_default'
+        ])
       );
       for (const key of keys) localStorage.removeItem(key);
     } catch (err: unknown) {
@@ -222,7 +253,11 @@ export class QuizPersistenceService {
       const lsKeysToRemove: string[] = [];
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (key && (key.startsWith('quiz_dot_status_') || key.startsWith('quiz_progress_'))) {
+        if (
+          key &&
+          (key.startsWith('quiz_dot_status_') ||
+            key.startsWith('quiz_progress_'))
+        ) {
           lsKeysToRemove.push(key);
         }
       }

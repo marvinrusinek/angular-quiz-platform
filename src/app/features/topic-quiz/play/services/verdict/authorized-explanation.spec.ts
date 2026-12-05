@@ -7,7 +7,10 @@ import { of } from 'rxjs';
 import { SharedOptionExplanationService } from '@features/topic-quiz/play/services/shared-option/shared-option-explanation.service';
 import { ExplanationTextService } from '@features/topic-quiz/play/services/explanation/explanation-text.service';
 import { QuestionVerdictService } from './question-verdict.service';
-import { authorizedExplanation, explanationFromVerdict } from './authorized-correctness';
+import {
+  authorizedExplanation,
+  explanationFromVerdict
+} from './authorized-correctness';
 import { IDLE_VERDICT_STATE } from './question-verdict.types';
 import type { QuestionVerdictState } from './question-verdict.types';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
@@ -37,7 +40,8 @@ import { answerStateStub } from '@shared/testing/answer-state-stub';
 
 const QUESTION = 'What does the async pipe do?';
 const LOCAL_LIE = 'LOCAL BANK TEXT — must never be rendered.';
-const AUTHORIZED = 'It subscribes to an observable and marks the component for check.';
+const AUTHORIZED =
+  'It subscribes to an observable and marks the component for check.';
 
 function state(patch: Partial<QuestionVerdictState>): QuestionVerdictState {
   return { ...IDLE_VERDICT_STATE, ...patch } as QuestionVerdictState;
@@ -90,11 +94,17 @@ beforeEach(() => {
       provideHttpClientTesting(),
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
       },
       { provide: API_BASE_URL, useValue: 'https://api.test/api' },
       { provide: ExplanationTextService, useValue: explanationTextStub },
-      { provide: QuizStateService, useValue: { setDisplayState: () => undefined } },
+      {
+        provide: QuizStateService,
+        useValue: { setDisplayState: () => undefined }
+      },
       {
         provide: QuizService,
         useValue: {
@@ -118,7 +128,10 @@ beforeEach(() => {
           uiSelectedTextsForQuestion: () => new Set<string>()
         }
       },
-      { provide: QuestionVerdictService, useValue: { verdictFor: () => verdictState } }
+      {
+        provide: QuestionVerdictService,
+        useValue: { verdictFor: () => verdictState }
+      }
     ]
   });
 
@@ -145,35 +158,52 @@ function fetText(index = 0): string {
 
 describe('the authorized-explanation accessor', () => {
   it('answers only on a terminal phase', () => {
-    expect(explanationFromVerdict(state({ phase: 'resolved', explanation: AUTHORIZED }))).toBe(
-      AUTHORIZED
-    );
-    expect(explanationFromVerdict(state({ phase: 'expired', explanation: AUTHORIZED }))).toBe(
-      AUTHORIZED
-    );
+    expect(
+      explanationFromVerdict(
+        state({ phase: 'resolved', explanation: AUTHORIZED })
+      )
+    ).toBe(AUTHORIZED);
+    expect(
+      explanationFromVerdict(
+        state({ phase: 'expired', explanation: AUTHORIZED })
+      )
+    ).toBe(AUTHORIZED);
   });
 
   it('returns NULL — never a local read — before authorization', () => {
     for (const phase of ['idle', 'checking', 'incomplete', 'error'] as const) {
-      expect(explanationFromVerdict(state({ phase, explanation: AUTHORIZED }))).toBeNull();
+      expect(
+        explanationFromVerdict(state({ phase, explanation: AUTHORIZED }))
+      ).toBeNull();
     }
   });
 
   it('treats a blank authorized explanation as unauthorized, not as empty text', () => {
-    expect(explanationFromVerdict(state({ phase: 'resolved', explanation: '   ' }))).toBeNull();
-    expect(explanationFromVerdict(state({ phase: 'resolved', explanation: null }))).toBeNull();
+    expect(
+      explanationFromVerdict(state({ phase: 'resolved', explanation: '   ' }))
+    ).toBeNull();
+    expect(
+      explanationFromVerdict(state({ phase: 'resolved', explanation: null }))
+    ).toBeNull();
   });
 
   it('resolves by DISPLAY index, so shuffle cannot cross-wire questions', () => {
-    const other = { ...localQuestion(), questionText: 'A different question' } as QuizQuestion;
+    const other = {
+      ...localQuestion(),
+      questionText: 'A different question'
+    } as QuizQuestion;
     questions = [other, localQuestion()];
 
     const byText = new Map<string, QuestionVerdictState>([
-      ['A different question', state({ phase: 'resolved', explanation: 'FIRST' })],
+      [
+        'A different question',
+        state({ phase: 'resolved', explanation: 'FIRST' })
+      ],
       [QUESTION, state({ phase: 'resolved', explanation: 'SECOND' })]
     ]);
     const verdicts = {
-      verdictFor: (_quizId: string, text: string) => byText.get(text) ?? IDLE_VERDICT_STATE
+      verdictFor: (_quizId: string, text: string) =>
+        byText.get(text) ?? IDLE_VERDICT_STATE
     } as never;
     const quizService = TestBed.inject(QuizService);
 
@@ -254,7 +284,9 @@ describe('the FET renders the AUTHORIZED text, never the local bank', () => {
 
   it('renders nothing when there are no options to display and nothing authorized', () => {
     // One of the two early exits that used to return `question.explanation`.
-    questions = [{ ...localQuestion(), options: [] } as unknown as QuizQuestion];
+    questions = [
+      { ...localQuestion(), options: [] } as unknown as QuizQuestion
+    ];
     verdictState = state({ phase: 'checking' });
 
     expect(
@@ -271,7 +303,9 @@ describe('the FET renders the AUTHORIZED text, never the local bank', () => {
   });
 
   it('uses the verdict on that same no-options path once authorized', () => {
-    questions = [{ ...localQuestion(), options: [] } as unknown as QuizQuestion];
+    questions = [
+      { ...localQuestion(), options: [] } as unknown as QuizQuestion
+    ];
     verdictState = state({ phase: 'resolved', explanation: AUTHORIZED });
 
     expect(

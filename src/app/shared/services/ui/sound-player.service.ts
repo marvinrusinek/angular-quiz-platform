@@ -1,4 +1,10 @@
-import { inject, injectAsync, Injector, runInInjectionContext, Service } from '@angular/core';
+import {
+  inject,
+  injectAsync,
+  Injector,
+  runInInjectionContext,
+  Service
+} from '@angular/core';
 
 import type { SoundService } from './sound.service';
 
@@ -39,8 +45,15 @@ export class SoundPlayerService {
     this.enqueue((sound) => sound.play(soundName), stillCurrent);
   }
 
-  playAuthorizedVerdict(key: string, isCorrect: boolean, stillCurrent?: () => boolean): void {
-    this.enqueue((sound) => sound.playAuthorizedVerdict(key, isCorrect), stillCurrent);
+  playAuthorizedVerdict(
+    key: string,
+    isCorrect: boolean,
+    stillCurrent?: () => boolean
+  ): void {
+    this.enqueue(
+      (sound) => sound.playAuthorizedVerdict(key, isCorrect),
+      stillCurrent
+    );
   }
 
   /** A new run must be able to hear its answers again; cues still waiting for the audio layer belong to the old run and are dropped. */
@@ -53,7 +66,10 @@ export class SoundPlayerService {
     }
   }
 
-  private enqueue(action: (sound: SoundService) => void, stillCurrent?: () => boolean): void {
+  private enqueue(
+    action: (sound: SoundService) => void,
+    stillCurrent?: () => boolean
+  ): void {
     const generation = this.generation;
     const run = (sound: SoundService): void => {
       try {

@@ -21,13 +21,16 @@ function contrast(a: string, b: string): number {
  */
 describe('Filter and sort controls — blue text contrast', () => {
   const load = (rel: string): string =>
-    compile(join(__dirname, rel), { loadPaths: [join(__dirname, '../../../')] }).css;
+    compile(join(__dirname, rel), { loadPaths: [join(__dirname, '../../../')] })
+      .css;
   const WHITE = '#ffffff';
   const HOVER = '#eeeeee';
   const OLD_BLUE = '#007aff';
 
   const sort = load('quiz-sort.component.scss');
-  const filter = load('../quiz-difficulty-filter/quiz-difficulty-filter.component.scss');
+  const filter = load(
+    '../quiz-difficulty-filter/quiz-difficulty-filter.component.scss'
+  );
 
   const sortBlock = sort.slice(
     sort.indexOf('.quiz-sort .sort-btn {'),
@@ -48,12 +51,15 @@ describe('Filter and sort controls — blue text contrast', () => {
   it.each([
     ['sort buttons', sortColor],
     ['difficulty dropdown', filterColor]
-  ])('%s: text is at least 4.5:1 on white and on the hover fill', (_name, color) => {
-    expect(color).toBeDefined();
-    expect(color!.toLowerCase()).not.toBe(OLD_BLUE);
-    expect(contrast(color!, WHITE)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(color!, HOVER)).toBeGreaterThanOrEqual(4.5);
-  });
+  ])(
+    '%s: text is at least 4.5:1 on white and on the hover fill',
+    (_name, color) => {
+      expect(color).toBeDefined();
+      expect(color!.toLowerCase()).not.toBe(OLD_BLUE);
+      expect(contrast(color!, WHITE)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(color!, HOVER)).toBeGreaterThanOrEqual(4.5);
+    }
+  );
 
   it('keeps the original blue for borders and the focus ring', () => {
     expect(sortBlock).toContain('border: 1px solid #007aff');

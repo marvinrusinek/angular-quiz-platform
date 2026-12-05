@@ -1,6 +1,9 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting
+} from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { of } from 'rxjs';
 
@@ -37,7 +40,9 @@ function quizServiceStub() {
     // The local path this slice removes. Present so a regression CALLS it and
     // the spy catches it, rather than throwing an unrelated TypeError.
     loadResourcesForQuiz,
-    resources: [{ title: 'LOCAL BANK LINK', url: 'https://local.test', host: 'local' }],
+    resources: [
+      { title: 'LOCAL BANK LINK', url: 'https://local.test', host: 'local' }
+    ],
     totalQuestions: () => 5,
     correctAnswersCountSig: signal(3),
     getFinalResultSnapshot: () => null,
@@ -71,7 +76,8 @@ function build() {
         provide: TopicQuizMetadataService,
         useValue: {
           load: () => of([]),
-          milestoneFor: (quizId: string) => (quizId === QUIZ_ID ? 'Angular Router' : quizId)
+          milestoneFor: (quizId: string) =>
+            quizId === QUIZ_ID ? 'Angular Router' : quizId
         }
       }
     ]
@@ -85,13 +91,16 @@ function build() {
   return fixture;
 }
 
-const resourcesRequest = () => http.expectOne(`${BASE}/quizzes/${QUIZ_ID}/resources`);
+const resourcesRequest = () =>
+  http.expectOne(`${BASE}/quizzes/${QUIZ_ID}/resources`);
 
 /**
  * The resource delivers a response one microtask after it is flushed (it is read through the reactive graph, not in the
  * subscribe callback), so a test lets it settle and then renders.
  */
-const settle = async (fixture: ComponentFixture<StatisticsComponent>): Promise<void> => {
+const settle = async (
+  fixture: ComponentFixture<StatisticsComponent>
+): Promise<void> => {
   await fixture.whenStable();
   fixture.detectChanges();
 };
@@ -109,8 +118,16 @@ describe('resources are sourced from the API', () => {
     resourcesRequest().flush({
       quizId: QUIZ_ID,
       resources: [
-        { title: 'Router guide', url: 'https://angular.dev/router', host: 'Angular' },
-        { title: 'Router API', url: 'https://angular.dev/api/router', host: 'Angular' }
+        {
+          title: 'Router guide',
+          url: 'https://angular.dev/router',
+          host: 'Angular'
+        },
+        {
+          title: 'Router API',
+          url: 'https://angular.dev/api/router',
+          host: 'Angular'
+        }
       ]
     });
     await settle(fixture);
@@ -143,7 +160,9 @@ describe('THE LOCAL BANK IS NOT THE SOURCE, AND NOT A FALLBACK', () => {
     const fixture = build();
     resourcesRequest().flush({
       quizId: QUIZ_ID,
-      resources: [{ title: 'API LINK', url: 'https://api.test/link', host: 'API' }]
+      resources: [
+        { title: 'API LINK', url: 'https://api.test/link', host: 'API' }
+      ]
     });
     await settle(fixture);
 
@@ -158,7 +177,10 @@ describe('THE LOCAL BANK IS NOT THE SOURCE, AND NOT A FALLBACK', () => {
     // break the day the asset is deleted.
     const spy = jest.spyOn(quizDataCache, 'getQuizData');
     const fixture = build();
-    resourcesRequest().flush('boom', { status: 500, statusText: 'Server Error' });
+    resourcesRequest().flush('boom', {
+      status: 500,
+      statusText: 'Server Error'
+    });
     await settle(fixture);
 
     expect(fixture.componentInstance.resources()).toEqual([]);
@@ -182,7 +204,10 @@ describe('a failed resources load is not fatal', () => {
     // Resources are supplemental. The score, totals and elapsed time come from
     // data the component already has, and must survive the panel being empty.
     const fixture = build();
-    resourcesRequest().flush('boom', { status: 503, statusText: 'Unavailable' });
+    resourcesRequest().flush('boom', {
+      status: 503,
+      statusText: 'Unavailable'
+    });
     await settle(fixture);
 
     const metadata = fixture.componentInstance.quizMetadata();

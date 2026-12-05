@@ -33,7 +33,8 @@ import { answerStateStub } from '@shared/testing/answer-state-stub';
 
 // jsdom has no structuredClone; QuizService clones the bank at construction.
 if (typeof (globalThis as any).structuredClone !== 'function') {
-  (globalThis as any).structuredClone = (v: unknown) => JSON.parse(JSON.stringify(v));
+  (globalThis as any).structuredClone = (v: unknown) =>
+    JSON.parse(JSON.stringify(v));
 }
 
 const q = (
@@ -128,7 +129,10 @@ describe('qqc option selection: FET emission branch follows the DECLARED type', 
         },
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+          useValue: {
+            snapshot: { paramMap: { get: () => null } },
+            params: of({})
+          }
         }
       ]
     });

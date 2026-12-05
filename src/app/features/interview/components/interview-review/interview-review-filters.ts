@@ -11,7 +11,12 @@
  */
 export type ReviewStatus = 'correct' | 'incorrect' | 'unanswered';
 
-export type ReviewFilterId = 'all' | 'incorrect' | 'unanswered' | 'correct' | 'flagged';
+export type ReviewFilterId =
+  | 'all'
+  | 'incorrect'
+  | 'unanswered'
+  | 'correct'
+  | 'flagged';
 
 /** The minimal per-question shape a filter needs (a subset of ReviewItem). */
 export interface ReviewFilterItem {

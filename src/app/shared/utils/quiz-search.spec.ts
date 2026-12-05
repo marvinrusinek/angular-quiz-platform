@@ -251,7 +251,9 @@ describe('joined-word prefixes (exact matching)', () => {
     expect(matchesTitleTokens(FORMS, 'angularforms')).toBe(true);
     expect(matchesTitleTokens('Angular-CLI', 'angularc')).toBe(true);
     expect(matchesTitleTokens('Change Detection', 'changede')).toBe(true);
-    expect(matchesTitleTokens('Dependency Injection', 'dependencyi')).toBe(true);
+    expect(matchesTitleTokens('Dependency Injection', 'dependencyi')).toBe(
+      true
+    );
   });
 
   it('joins only CONSECUTIVE words, from the start of a word, in order', () => {

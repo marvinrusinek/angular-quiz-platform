@@ -11,7 +11,9 @@ const unlockedSig = signal(false);
 const progressSig = signal<InterviewCertificateProgress>(progress());
 const claimStatusSig = signal<'none' | 'pending' | 'verified'>('none');
 
-function progress(over: Partial<InterviewCertificateProgress> = {}): InterviewCertificateProgress {
+function progress(
+  over: Partial<InterviewCertificateProgress> = {}
+): InterviewCertificateProgress {
   const angularExplorerEarned = over.angularExplorerEarned ?? false;
   const qualifyingInterviewsCompleted = over.qualifyingInterviewsCompleted ?? 0;
   const requiredInterviews = 5;
@@ -20,10 +22,14 @@ function progress(over: Partial<InterviewCertificateProgress> = {}): InterviewCe
     angularExplorerEarned,
     qualifyingInterviewsCompleted,
     requiredInterviews,
-    interviewsRemaining: Math.max(requiredInterviews - qualifyingInterviewsCompleted, 0),
+    interviewsRemaining: Math.max(
+      requiredInterviews - qualifyingInterviewsCompleted,
+      0
+    ),
     isEligible:
       over.isEligible ??
-      (angularExplorerEarned && qualifyingInterviewsCompleted >= requiredInterviews),
+      (angularExplorerEarned &&
+        qualifyingInterviewsCompleted >= requiredInterviews),
     isUnlocked: over.isUnlocked ?? false,
     ...over
   };
@@ -35,7 +41,9 @@ const certStub = {
   progress: progressSig,
   ensureQualificationStarted
 } as unknown as InterviewCertificateService;
-const claimStub = { status: claimStatusSig } as unknown as CertificateClaimService;
+const claimStub = {
+  status: claimStatusSig
+} as unknown as CertificateClaimService;
 
 function render(): ComponentFixture<InterviewCertificateStatusComponent> {
   TestBed.resetTestingModule();
@@ -60,7 +68,12 @@ describe('InterviewCertificateStatusComponent', () => {
   });
 
   it('shows locked progress (two requirement rows) while requirements remain', () => {
-    progressSig.set(progress({ angularExplorerEarned: false, qualifyingInterviewsCompleted: 2 }));
+    progressSig.set(
+      progress({
+        angularExplorerEarned: false,
+        qualifyingInterviewsCompleted: 2
+      })
+    );
     const el = render().nativeElement as HTMLElement;
     expect(el.querySelector('.ic-status--progress')).not.toBeNull();
     expect(el.querySelectorAll('.ic-check')).toHaveLength(2);
@@ -68,24 +81,48 @@ describe('InterviewCertificateStatusComponent', () => {
   });
 
   it('shows the correct interviews-completed progress', () => {
-    progressSig.set(progress({ angularExplorerEarned: true, qualifyingInterviewsCompleted: 3 }));
+    progressSig.set(
+      progress({
+        angularExplorerEarned: true,
+        qualifyingInterviewsCompleted: 3
+      })
+    );
     const el = render().nativeElement as HTMLElement;
     expect(el.textContent).toContain('Interviews completed: 3 / 5');
   });
 
   it('renders singular/plural next action', () => {
-    progressSig.set(progress({ angularExplorerEarned: true, qualifyingInterviewsCompleted: 4 }));
+    progressSig.set(
+      progress({
+        angularExplorerEarned: true,
+        qualifyingInterviewsCompleted: 4
+      })
+    );
     expect(
-      (render().nativeElement as HTMLElement).querySelector('.ic-status__action')?.textContent
+      (render().nativeElement as HTMLElement).querySelector(
+        '.ic-status__action'
+      )?.textContent
     ).toContain('Complete 1 more interview ');
-    progressSig.set(progress({ angularExplorerEarned: true, qualifyingInterviewsCompleted: 3 }));
+    progressSig.set(
+      progress({
+        angularExplorerEarned: true,
+        qualifyingInterviewsCompleted: 3
+      })
+    );
     expect(
-      (render().nativeElement as HTMLElement).querySelector('.ic-status__action')?.textContent
+      (render().nativeElement as HTMLElement).querySelector(
+        '.ic-status__action'
+      )?.textContent
     ).toContain('Complete 2 more interviews');
   });
 
   it('eligible but not yet claimed: shows a CTA to the claim form, never an automatic unlock', () => {
-    progressSig.set(progress({ angularExplorerEarned: true, qualifyingInterviewsCompleted: 5 }));
+    progressSig.set(
+      progress({
+        angularExplorerEarned: true,
+        qualifyingInterviewsCompleted: 5
+      })
+    );
     const el = render().nativeElement as HTMLElement;
     expect(el.querySelector('.ic-status--progress')).toBeNull();
     const cta = el.querySelector('.ic-status__cta') as HTMLAnchorElement;
@@ -105,23 +142,37 @@ describe('InterviewCertificateStatusComponent', () => {
 
   it('already has a verified certificate: shows only the View Certificate CTA, even if eligible and no legacy record exists', () => {
     claimStatusSig.set('verified');
-    progressSig.set(progress({ angularExplorerEarned: true, qualifyingInterviewsCompleted: 5 }));
+    progressSig.set(
+      progress({
+        angularExplorerEarned: true,
+        qualifyingInterviewsCompleted: 5
+      })
+    );
     const el = render().nativeElement as HTMLElement;
     const cta = el.querySelector('.ic-status__cta') as HTMLAnchorElement;
     expect(cta?.textContent).toContain('View Certificate');
   });
 
   it('accessible: requirement text present, marks aria-hidden, sr summary present', () => {
-    progressSig.set(progress({ angularExplorerEarned: true, qualifyingInterviewsCompleted: 3 }));
+    progressSig.set(
+      progress({
+        angularExplorerEarned: true,
+        qualifyingInterviewsCompleted: 3
+      })
+    );
     const el = render().nativeElement as HTMLElement;
     // Real text carries state (not colour alone).
-    expect(el.querySelector('.ic-check__badge')?.textContent?.trim()).toBeTruthy();
+    expect(
+      el.querySelector('.ic-check__badge')?.textContent?.trim()
+    ).toBeTruthy();
     // Decorative marks hidden from AT.
     for (const m of Array.from(el.querySelectorAll('.ic-check__mark'))) {
       expect(m.getAttribute('aria-hidden')).toBe('true');
     }
     // One screen-reader summary sentence.
-    expect(el.querySelector('.ic-sr')?.textContent).toContain('Certificate progress:');
+    expect(el.querySelector('.ic-sr')?.textContent).toContain(
+      'Certificate progress:'
+    );
   });
 });
 
@@ -138,7 +189,9 @@ describe('InterviewCertificateStatusComponent — heading is one Narrator stop',
     const h2 = el.querySelector('h2')!;
     expect(h2.tagName).toBe('H2');
     expect(h2.closest('[role="group"]')).not.toBeNull();
-    expect(h2.querySelector('[data-intro-visible]')!.getAttribute('aria-hidden')).toBe('true');
+    expect(
+      h2.querySelector('[data-intro-visible]')!.getAttribute('aria-hidden')
+    ).toBe('true');
     const exposed = h2.querySelectorAll('.intro-exposed-text');
     expect(exposed).toHaveLength(1);
     expect(exposed[0].textContent).toBe('Angular Interview Master');
@@ -149,12 +202,22 @@ describe('InterviewCertificateStatusComponent — heading is one Narrator stop',
 
   it('the claim state and the progress state heading are built the same way', () => {
     claimStatusSig.set('none');
-    progressSig.set(progress({ angularExplorerEarned: true, qualifyingInterviewsCompleted: 5, isEligible: true }));
+    progressSig.set(
+      progress({
+        angularExplorerEarned: true,
+        qualifyingInterviewsCompleted: 5,
+        isEligible: true
+      })
+    );
     const claim = render().nativeElement as HTMLElement;
-    expect(claim.querySelector('h2 .intro-exposed-text')!.textContent).toBe('Angular Interview Master');
+    expect(claim.querySelector('h2 .intro-exposed-text')!.textContent).toBe(
+      'Angular Interview Master'
+    );
     progressSig.set(progress());
     const inProgress = render().nativeElement as HTMLElement;
-    expect(inProgress.querySelector('h2 .intro-exposed-text')!.textContent).toBe('Certificate Progress');
+    expect(
+      inProgress.querySelector('h2 .intro-exposed-text')!.textContent
+    ).toBe('Certificate Progress');
   });
 });
 
@@ -164,8 +227,12 @@ describe('InterviewCertificateStatusComponent — the line under the heading is 
     const el = render().nativeElement as HTMLElement;
     const group = el.querySelector('.ic-status__sub-group')!;
     expect(group.getAttribute('role')).toBe('group');
-    expect(group.querySelector('[data-intro-visible]')!.getAttribute('aria-hidden')).toBe('true');
-    expect(group.querySelector('[data-intro-visible]')!.textContent!.trim()).toBe('Certificate Unlocked');
+    expect(
+      group.querySelector('[data-intro-visible]')!.getAttribute('aria-hidden')
+    ).toBe('true');
+    expect(
+      group.querySelector('[data-intro-visible]')!.textContent!.trim()
+    ).toBe('Certificate Unlocked');
     const exposed = group.querySelectorAll('.intro-exposed-text');
     expect(exposed).toHaveLength(1);
     expect(exposed[0].textContent).toBe('Certificate Unlocked');
@@ -176,14 +243,24 @@ describe('InterviewCertificateStatusComponent — the line under the heading is 
 describe('InterviewCertificateStatusComponent — the call to action is named by its own text', () => {
   it('"View Certificate" and "Claim Certificate" carry no aria-label, so Narrator says just the visible text', () => {
     unlockedSig.set(true);
-    const view = (render().nativeElement as HTMLElement).querySelector('.ic-status__cta') as HTMLAnchorElement;
+    const view = (render().nativeElement as HTMLElement).querySelector(
+      '.ic-status__cta'
+    ) as HTMLAnchorElement;
     expect(view.textContent!.trim()).toBe('View Certificate');
     expect(view.hasAttribute('aria-label')).toBe(false);
     expect(view.getAttribute('href')).toContain('/interview/certificate');
 
     unlockedSig.set(false);
-    progressSig.set(progress({ angularExplorerEarned: true, qualifyingInterviewsCompleted: 5, isEligible: true }));
-    const claim = (render().nativeElement as HTMLElement).querySelector('.ic-status__cta') as HTMLAnchorElement;
+    progressSig.set(
+      progress({
+        angularExplorerEarned: true,
+        qualifyingInterviewsCompleted: 5,
+        isEligible: true
+      })
+    );
+    const claim = (render().nativeElement as HTMLElement).querySelector(
+      '.ic-status__cta'
+    ) as HTMLAnchorElement;
     expect(claim.textContent!.trim()).toBe('Claim Certificate');
     expect(claim.hasAttribute('aria-label')).toBe(false);
   });

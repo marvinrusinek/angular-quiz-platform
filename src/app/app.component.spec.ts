@@ -27,24 +27,30 @@ describe('AppComponent — ThemeService is constructed at the application root',
   let fixture: ComponentFixture<AppComponent>;
 
   const dataTheme = () => document.documentElement.getAttribute('data-theme');
-  const hasToggle = () => fixture.nativeElement.querySelector('aqp-theme-toggle') !== null;
+  const hasToggle = () =>
+    fixture.nativeElement.querySelector('aqp-theme-toggle') !== null;
 
   /** `data-theme` writes and persisted-theme writes made since the spies were installed. */
   let attrWrites: jest.SpyInstance;
   let storageWrites: jest.SpyInstance;
   const themeAttrWrites = () =>
     attrWrites.mock.calls.filter(([name]) => name === 'data-theme').length;
-  const themeStorageWrites = () => storageWrites.mock.calls.filter(([key]) => key === KEY).length;
+  const themeStorageWrites = () =>
+    storageWrites.mock.calls.filter(([key]) => key === KEY).length;
 
   async function configure(): Promise<void> {
-    window.matchMedia = jest.fn().mockReturnValue({ matches: false } as MediaQueryList);
+    window.matchMedia = jest
+      .fn()
+      .mockReturnValue({ matches: false } as MediaQueryList);
     attrWrites = jest.spyOn(document.documentElement, 'setAttribute');
     storageWrites = jest.spyOn(Storage.prototype, 'setItem');
 
     await TestBed.configureTestingModule({
       imports: [AppComponent],
       providers: [
-        provideRouter([{ path: 'interview', component: BuildYourInterviewComponent }]),
+        provideRouter([
+          { path: 'interview', component: BuildYourInterviewComponent }
+        ]),
         { provide: SwUpdate, useValue: { isEnabled: false } },
         // Builder collaborators (as in its own spec) — no real requests are made.
         provideHttpClient(),
@@ -121,7 +127,9 @@ describe('AppComponent — ThemeService is constructed at the application root',
     fixture.detectChanges();
     TestBed.tick();
 
-    expect(fixture.nativeElement.querySelector('aqp-build-your-interview')).not.toBeNull(); // Builder really rendered
+    expect(
+      fixture.nativeElement.querySelector('aqp-build-your-interview')
+    ).not.toBeNull(); // Builder really rendered
     expect(hasToggle()).toBe(false); // …with no toggle on it
     expect(dataTheme()).toBe('dark');
   });
@@ -188,7 +196,9 @@ describe('AppComponent — ThemeService is constructed at the application root',
 
     const toggle = TestBed.createComponent(ThemeToggleComponent);
     toggle.detectChanges();
-    const button = toggle.nativeElement.querySelector('button') as HTMLButtonElement;
+    const button = toggle.nativeElement.querySelector(
+      'button'
+    ) as HTMLButtonElement;
 
     button.click();
     TestBed.tick();

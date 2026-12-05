@@ -34,7 +34,8 @@ import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
 
 // jsdom has no structuredClone; QuizService clones the bank at construction.
 if (typeof (globalThis as any).structuredClone !== 'function') {
-  (globalThis as any).structuredClone = (v: unknown) => JSON.parse(JSON.stringify(v));
+  (globalThis as any).structuredClone = (v: unknown) =>
+    JSON.parse(JSON.stringify(v));
 }
 
 const q = (
@@ -84,7 +85,11 @@ describe('qqc FET gate: classification declared, completion still counted', () =
     selected.getSelectedOptionsForQuestion = () =>
       selectedTexts.map((t) => ({ text: t, selected: true }));
 
-    (service as any).emitExplanationForActiveIndex(question, 0, 'THE EXPLANATION');
+    (service as any).emitExplanationForActiveIndex(
+      question,
+      0,
+      'THE EXPLANATION'
+    );
     return displayed;
   };
 
@@ -106,7 +111,10 @@ describe('qqc FET gate: classification declared, completion still counted', () =
         { provide: SelectedOptionService, useValue: selected },
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+          useValue: {
+            snapshot: { paramMap: { get: () => null } },
+            params: of({})
+          }
         }
       ]
     });
@@ -147,11 +155,19 @@ describe('qqc FET gate: classification declared, completion still counted', () =
     // SINGLE. Resolved against the canonical slot this would withhold FET.
     const displayedQ = q(QuestionType.SingleAnswer, 3, 'displayed first');
     displayed = false;
-    quizService.questions = [q(QuestionType.MultipleAnswer, 2, 'canonical first')];
+    quizService.questions = [
+      q(QuestionType.MultipleAnswer, 2, 'canonical first')
+    ];
     quizService.shuffledQuestions = [displayedQ];
-    selected.getSelectedOptionsForQuestion = () => [{ text: 'opt1', selected: true }];
+    selected.getSelectedOptionsForQuestion = () => [
+      { text: 'opt1', selected: true }
+    ];
 
-    (service as any).emitExplanationForActiveIndex(displayedQ, 0, 'THE EXPLANATION');
+    (service as any).emitExplanationForActiveIndex(
+      displayedQ,
+      0,
+      'THE EXPLANATION'
+    );
     expect(displayed).toBe(true);
   });
 
@@ -163,7 +179,9 @@ describe('qqc FET gate: classification declared, completion still counted', () =
   });
 
   it('COMPLETED multi-answer is still authorized', () => {
-    expect(emit(q(QuestionType.MultipleAnswer, 3), ['opt1', 'opt2', 'opt3'])).toBe(true);
+    expect(
+      emit(q(QuestionType.MultipleAnswer, 3), ['opt1', 'opt2', 'opt3'])
+    ).toBe(true);
   });
 
   it('WRONG-before-complete is still unauthorized', () => {
@@ -290,7 +308,10 @@ describe('shared-option checkResolution: completion comes from the verdict', () 
         { provide: SelectedOptionService, useValue: selected },
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+          useValue: {
+            snapshot: { paramMap: { get: () => null } },
+            params: of({})
+          }
         }
       ]
     });
@@ -307,25 +328,33 @@ describe('shared-option checkResolution: completion comes from the verdict', () 
     //
     // Now the type is declared and the completion is authorized, and the gate
     // is skipped only where it could do nothing but veto the verdict.
-    expect(resolution(q(QuestionType.SingleAnswer, 3), ['opt1'], { resolved: true })).toBe(true);
+    expect(
+      resolution(q(QuestionType.SingleAnswer, 3), ['opt1'], { resolved: true })
+    ).toBe(true);
   });
 
   it('DEFECT FIXED: declared TRUEFALSE flagged 3-correct resolves on one authorized pick', () => {
     // trueFalse is single-SELECTION; the authority layer maps it accordingly.
-    expect(resolution(q(QuestionType.TrueFalse, 3), ['opt1'], { resolved: true })).toBe(true);
+    expect(
+      resolution(q(QuestionType.TrueFalse, 3), ['opt1'], { resolved: true })
+    ).toBe(true);
   });
 
   it('declared MULTIPLE partial stays unresolved on an incomplete verdict', () => {
     // The verdict reports `incomplete` -> resolved:false. Completion is not
     // granted by the declared type, and one pick is not the whole set.
-    expect(resolution(q(QuestionType.MultipleAnswer, 3), ['opt1'], { resolved: false })).toBe(
-      false
-    );
+    expect(
+      resolution(q(QuestionType.MultipleAnswer, 3), ['opt1'], {
+        resolved: false
+      })
+    ).toBe(false);
   });
 
   it('declared MULTIPLE resolves when the verdict says the set is complete', () => {
     expect(
-      resolution(q(QuestionType.MultipleAnswer, 3), ['opt1', 'opt2', 'opt3'], { resolved: true })
+      resolution(q(QuestionType.MultipleAnswer, 3), ['opt1', 'opt2', 'opt3'], {
+        resolved: true
+      })
     ).toBe(true);
   });
 
@@ -335,9 +364,11 @@ describe('shared-option checkResolution: completion comes from the verdict', () 
     // multi-answer question down the single-answer branch, where one pick
     // resolved it and released FET early. The verdict says otherwise and now
     // wins. (Previously asserted as `true` — recorded, explicitly not endorsed.)
-    expect(resolution(q(QuestionType.MultipleAnswer, 1), ['opt1'], { resolved: false })).toBe(
-      false
-    );
+    expect(
+      resolution(q(QuestionType.MultipleAnswer, 1), ['opt1'], {
+        resolved: false
+      })
+    ).toBe(false);
   });
 
   it('COMPLETE-BUT-IMPERFECT resolves: completion is not perfection', () => {
@@ -353,15 +384,19 @@ describe('shared-option checkResolution: completion comes from the verdict', () 
   });
 
   it('WRONG-before-complete stays unresolved', () => {
-    expect(resolution(q(QuestionType.MultipleAnswer, 3), ['opt4'], { resolved: false })).toBe(
-      false
-    );
+    expect(
+      resolution(q(QuestionType.MultipleAnswer, 3), ['opt4'], {
+        resolved: false
+      })
+    ).toBe(false);
   });
 
   it('a wrong single-answer pick does not authorize resolution', () => {
     // The verdict phase resolves on a wrong click too, which is why the status
     // is built from isResolvedCorrect rather than the phase.
-    expect(resolution(q(QuestionType.SingleAnswer, 1), ['opt4'], { resolved: false })).toBe(false);
+    expect(
+      resolution(q(QuestionType.SingleAnswer, 1), ['opt4'], { resolved: false })
+    ).toBe(false);
   });
 
   it('completion works with NO `correct` fields when the verdict has evaluated', () => {
@@ -383,10 +418,16 @@ describe('shared-option checkResolution: completion comes from the verdict', () 
     // Options revealed by the UI are not submitted answers. The authorized
     // counts come from selectedVerdicts, which covers only what the user sent,
     // so an unevaluated verdict must not resolve no matter what the UI shows.
-    expect(resolution(q(QuestionType.MultipleAnswer, 3), ['opt1', 'opt2', 'opt3'], null)).toBe(
-      true
-    ); // legacy fallback path, all three genuinely selected
-    expect(resolution(q(QuestionType.MultipleAnswer, 3), [], { resolved: false })).toBe(false); // nothing submitted -> no completion
+    expect(
+      resolution(
+        q(QuestionType.MultipleAnswer, 3),
+        ['opt1', 'opt2', 'opt3'],
+        null
+      )
+    ).toBe(true); // legacy fallback path, all three genuinely selected
+    expect(
+      resolution(q(QuestionType.MultipleAnswer, 3), [], { resolved: false })
+    ).toBe(false); // nothing submitted -> no completion
   });
 
   it('an UNEVALUATED verdict falls back to the legacy local rule, unchanged', () => {
@@ -409,14 +450,20 @@ describe('shared-option checkResolution: completion comes from the verdict', () 
     // and only one was picked. The gate used to overrule the verdict; now it is
     // skipped whenever anything is authorized, so it can only ever help while
     // nothing is.
-    expect(resolution(q(QuestionType.MultipleAnswer, 3), ['opt1'], { resolved: true })).toBe(true);
+    expect(
+      resolution(q(QuestionType.MultipleAnswer, 3), ['opt1'], {
+        resolved: true
+      })
+    ).toBe(true);
   });
 
   it('declared SINGLE still resolves on one pick while the verdict is UNEVALUATED', () => {
     // The type half of the fix reaches the fallback too: the RULE is chosen by
     // the declared type even when the COMPARISON is still local. Counted, three
     // flags would have demanded three picks.
-    expect(resolution(q(QuestionType.SingleAnswer, 3), ['opt1'], null)).toBe(true);
+    expect(resolution(q(QuestionType.SingleAnswer, 3), ['opt1'], null)).toBe(
+      true
+    );
   });
 
   it('declared TRUEFALSE still resolves on one pick while the verdict is UNEVALUATED', () => {
@@ -427,8 +474,12 @@ describe('shared-option checkResolution: completion comes from the verdict', () 
     // The fallback's multi branch compares against the local count, which is
     // all it has; the point is that the declared type — not the count — is what
     // sent it down this branch at all.
-    expect(resolution(q(QuestionType.MultipleAnswer, 1), ['opt1'], null)).toBe(true);
-    expect(resolution(q(QuestionType.MultipleAnswer, 3), ['opt1'], null)).toBe(false);
+    expect(resolution(q(QuestionType.MultipleAnswer, 1), ['opt1'], null)).toBe(
+      true
+    );
+    expect(resolution(q(QuestionType.MultipleAnswer, 3), ['opt1'], null)).toBe(
+      false
+    );
   });
 
   it('NO `correct` fields at all: an evaluated verdict decides both ways', () => {
@@ -446,11 +497,19 @@ describe('shared-option checkResolution: completion comes from the verdict', () 
         ]
       }) as unknown as QuizQuestion;
 
-    expect(resolution(noKey(QuestionType.MultipleAnswer), ['a', 'b'], { resolved: true })).toBe(
-      true
-    );
-    expect(resolution(noKey(QuestionType.MultipleAnswer), ['a'], { resolved: false })).toBe(false);
-    expect(resolution(noKey(QuestionType.SingleAnswer), ['a'], { resolved: true })).toBe(true);
-    expect(resolution(noKey(QuestionType.SingleAnswer), ['b'], { resolved: false })).toBe(false);
+    expect(
+      resolution(noKey(QuestionType.MultipleAnswer), ['a', 'b'], {
+        resolved: true
+      })
+    ).toBe(true);
+    expect(
+      resolution(noKey(QuestionType.MultipleAnswer), ['a'], { resolved: false })
+    ).toBe(false);
+    expect(
+      resolution(noKey(QuestionType.SingleAnswer), ['a'], { resolved: true })
+    ).toBe(true);
+    expect(
+      resolution(noKey(QuestionType.SingleAnswer), ['b'], { resolved: false })
+    ).toBe(false);
   });
 });

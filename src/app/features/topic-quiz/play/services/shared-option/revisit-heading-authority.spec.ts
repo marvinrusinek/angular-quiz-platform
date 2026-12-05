@@ -66,7 +66,10 @@ describe('re-emitting a stored explanation is a render, not an interaction', () 
     // Arriving at a question clears the per-visit mark (navigateToQuestion).
     quizState.clearInteractedThisVisit(IDX);
 
-    explanations.applyExplanationText('Custom attribute directives shine for…', IDX);
+    explanations.applyExplanationText(
+      'Custom attribute directives shine for…',
+      IDX
+    );
 
     expect(quizState.wasInteractedThisVisit(IDX)).toBe(false);
   });
@@ -74,7 +77,10 @@ describe('re-emitting a stored explanation is a render, not an interaction', () 
   it('still records the durable evidence that the question was answered', () => {
     quizState.clearInteractedThisVisit(IDX);
 
-    explanations.applyExplanationText('Custom attribute directives shine for…', IDX);
+    explanations.applyExplanationText(
+      'Custom attribute directives shine for…',
+      IDX
+    );
 
     expect(quizState.hasUserInteracted(IDX)).toBe(true);
     expect(quizState.hasClickedInSession(IDX)).toBe(true);
@@ -82,10 +88,14 @@ describe('re-emitting a stored explanation is a render, not an interaction', () 
 
   it('leaves the heading on the question text for the revisited question', () => {
     quizState.clearInteractedThisVisit(IDX);
-    explanations.applyExplanationText('Custom attribute directives shine for…', IDX);
+    explanations.applyExplanationText(
+      'Custom attribute directives shine for…',
+      IDX
+    );
 
     const inputs: HeadingInputs = {
-      questionHtml: '<p>When is a custom attribute directive a good choice?</p>',
+      questionHtml:
+        '<p>When is a custom attribute directive a good choice?</p>',
       fetHtml: 'Custom attribute directives shine for…',
       isMultiAnswer: true,
       isMultiAnswerComplete: true, // answered on the first visit
@@ -109,7 +119,8 @@ describe('a genuine click still shows the FET on the live view', () => {
     expect(quizState.wasInteractedThisVisit(IDX)).toBe(true);
 
     const inputs: HeadingInputs = {
-      questionHtml: '<p>When is a custom attribute directive a good choice?</p>',
+      questionHtml:
+        '<p>When is a custom attribute directive a good choice?</p>',
       fetHtml: 'Custom attribute directives shine for…',
       isMultiAnswer: true,
       isMultiAnswerComplete: true,

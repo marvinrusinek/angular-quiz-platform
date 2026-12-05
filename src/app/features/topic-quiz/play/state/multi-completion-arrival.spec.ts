@@ -78,7 +78,10 @@ beforeEach(() => {
       provideHttpClientTesting(),
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
       },
       { provide: API_BASE_URL, useValue: 'https://api.test/api' },
       {
@@ -100,8 +103,16 @@ beforeEach(() => {
   quiz = TestBed.inject(QuizService);
 });
 
-const arrive = (qText: string, submitted: string[], result: QuestionCheckResult | null) =>
-  (service as any).applyAuthorizedMultiCompletion(qText, new Set(submitted), result);
+const arrive = (
+  qText: string,
+  submitted: string[],
+  result: QuestionCheckResult | null
+) =>
+  (service as any).applyAuthorizedMultiCompletion(
+    qText,
+    new Set(submitted),
+    result
+  );
 
 /** Q_MULTI sits at display index 1, canonical index 0. */
 const MULTI_DISPLAY_IDX = 1;
@@ -176,7 +187,11 @@ describe('completion, perfect and resolved move together', () => {
   });
 
   it('never sets perfect without completion', () => {
-    for (const submitted of [['map'], ['map', 'filter'], ['map', 'filter', 'Subject']]) {
+    for (const submitted of [
+      ['map'],
+      ['map', 'filter'],
+      ['map', 'filter', 'Subject']
+    ]) {
       quiz.multiAnswerCompletion.clear();
       quiz.multiAnswerPerfect.clear();
       arrive(Q_MULTI, submitted, resolvedMulti());
@@ -208,7 +223,11 @@ describe('identity is the question, not its position', () => {
   });
 
   it('writes nothing for a question that is not on screen', () => {
-    arrive('A question from another quiz entirely', ['map', 'filter'], resolvedMulti());
+    arrive(
+      'A question from another quiz entirely',
+      ['map', 'filter'],
+      resolvedMulti()
+    );
 
     expect([...quiz.multiAnswerCompletion.keys()]).toEqual([]);
   });

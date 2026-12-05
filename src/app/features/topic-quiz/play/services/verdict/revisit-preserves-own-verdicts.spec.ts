@@ -45,7 +45,10 @@ const verdictOf = (text: string): boolean | undefined =>
   service.verdictFor(QUIZ, QUESTION).selectedVerdicts.get(canonicalize(text));
 
 /** Records one `/check` round trip with a scripted server answer. */
-async function check(selected: readonly string[], result: QuestionCheckResult): Promise<void> {
+async function check(
+  selected: readonly string[],
+  result: QuestionCheckResult
+): Promise<void> {
   nextResult = result;
   await firstValueFrom(service.checkAnswer(QUIZ, QUESTION, selected));
 }
@@ -138,9 +141,11 @@ describe('a revisit does not erase the verdicts a player earned', () => {
     // The whole point of the migration: merging preserves earned facts, it does
     // not manufacture them. An untouched option has no verdict, ever.
     expect(verdictOf('Directives')).toBeUndefined();
-    expect(service.verdictFor(QUIZ, QUESTION).selectedVerdicts.has(canonicalize('Services'))).toBe(
-      false
-    );
+    expect(
+      service
+        .verdictFor(QUIZ, QUESTION)
+        .selectedVerdicts.has(canonicalize('Services'))
+    ).toBe(false);
   });
 
   it('still replaces the outstanding count, which IS current', async () => {

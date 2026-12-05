@@ -1,5 +1,10 @@
 import { inject, Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivate, Router, UrlTree } from '@angular/router';
+import {
+  ActivatedRouteSnapshot,
+  CanActivate,
+  Router,
+  UrlTree
+} from '@angular/router';
 
 import { BackendInterviewResultService } from '@features/interview/services/backend-interview-result.service';
 import { BackendInterviewSessionService } from '@features/interview/services/backend-interview-session.service';
@@ -57,7 +62,10 @@ export class BackendInterviewSessionGuard implements CanActivate {
       case 'expired': {
         const verdict = await this.results.confirmFinished();
         if (verdict.kind === 'results') {
-          return this.router.createUrlTree(['/interview/results', verdict.sessionId]);
+          return this.router.createUrlTree([
+            '/interview/results',
+            verdict.sessionId
+          ]);
         }
         if (verdict.kind === 'builder') return this.toBuilder();
         return true; // unresolved: the component renders the retry card

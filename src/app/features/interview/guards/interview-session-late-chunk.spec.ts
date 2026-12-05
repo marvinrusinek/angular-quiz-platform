@@ -47,7 +47,12 @@ function session(remainingSeconds: number): InterviewSessionViewModel {
     expiresAtMs: 1_700_000_000_000 + remainingSeconds * 1000,
     durationSeconds: 900,
     remainingSeconds,
-    config: { mode: 'custom', difficulty: 'mixed', topicIds: ['rxjs'], questionCount: 1 },
+    config: {
+      mode: 'custom',
+      difficulty: 'mixed',
+      topicIds: ['rxjs'],
+      questionCount: 1
+    },
     questions: [
       {
         questionId: 'rxjs:q:0',
@@ -76,7 +81,12 @@ const RESULT: InterviewResultViewModel = {
   percentage: 0,
   durationSeconds: 900,
   timeUsedSeconds: 900,
-  config: { mode: 'custom', difficulty: 'mixed', topicIds: ['rxjs'], questionCount: 1 },
+  config: {
+    mode: 'custom',
+    difficulty: 'mixed',
+    topicIds: ['rxjs'],
+    questionCount: 1
+  },
   byTopic: [],
   review: [],
   focusLossCount: 0
@@ -157,7 +167,10 @@ describe('a session entered while its lazy chunk is still downloading', () => {
   it('makes ONE resume, ONE chunk request, ONE timer start and no result probe or submission', async () => {
     api.resumeSession.mockReturnValue(of(session(900)));
     configure();
-    const sync = jest.spyOn(TestBed.inject(BackendInterviewTimerService), 'syncFromServer');
+    const sync = jest.spyOn(
+      TestBed.inject(BackendInterviewTimerService),
+      'syncFromServer'
+    );
 
     await RouterTestingHarness.create(SESSION_URL);
 
@@ -215,7 +228,9 @@ describe('the timer after a delayed chunk', () => {
 
     await RouterTestingHarness.create(SESSION_URL);
 
-    expect(TestBed.inject(BackendInterviewTimerService).remainingSeconds()).toBe(870);
+    expect(
+      TestBed.inject(BackendInterviewTimerService).remainingSeconds()
+    ).toBe(870);
   });
 
   it('a session whose last 10 s ran out DURING the download expires immediately once the component exists (one submission)', async () => {

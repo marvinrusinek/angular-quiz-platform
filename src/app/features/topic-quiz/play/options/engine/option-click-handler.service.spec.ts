@@ -28,7 +28,8 @@ import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
  */
 
 if (typeof (globalThis as any).structuredClone !== 'function') {
-  (globalThis as any).structuredClone = (v: unknown) => JSON.parse(JSON.stringify(v));
+  (globalThis as any).structuredClone = (v: unknown) =>
+    JSON.parse(JSON.stringify(v));
 }
 
 let service: OptionClickHandlerService;
@@ -40,7 +41,10 @@ beforeEach(() => {
       provideHttpClientTesting(),
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
       },
       { provide: API_BASE_URL, useValue: 'https://api.test/api' }
     ]
@@ -65,13 +69,21 @@ describe('computeMultiAnswerClickState — correct-set-known tri-state', () => {
   });
 
   it('reports a genuine positive remaining count once the correct set is known and incomplete', () => {
-    const state = service.computeMultiAnswerClickState(0, new Set([0]), [0, 1, 2]);
+    const state = service.computeMultiAnswerClickState(
+      0,
+      new Set([0]),
+      [0, 1, 2]
+    );
 
     expect(state.remaining).toBe(2);
   });
 
   it('reports remaining === 0 only once the correct set is known and every correct option is selected', () => {
-    const state = service.computeMultiAnswerClickState(2, new Set([0, 1, 2]), [0, 1, 2]);
+    const state = service.computeMultiAnswerClickState(
+      2,
+      new Set([0, 1, 2]),
+      [0, 1, 2]
+    );
 
     expect(state.remaining).toBe(0);
   });
@@ -198,8 +210,17 @@ describe('resolveCorrectIndices — no quizInitialState dependency', () => {
       options: [{ text: 'A' }, { text: 'B' }, { text: 'C' }]
     };
 
-    const { correctIndices } = service.resolveCorrectIndices(question, 0, true, 'multiple');
-    const state = service.computeMultiAnswerClickState(0, new Set([0]), correctIndices);
+    const { correctIndices } = service.resolveCorrectIndices(
+      question,
+      0,
+      true,
+      'multiple'
+    );
+    const state = service.computeMultiAnswerClickState(
+      0,
+      new Set([0]),
+      correctIndices
+    );
 
     expect(state.remaining).toBeNull();
     expect(state.isClickedCorrect).toBeNull();
@@ -220,13 +241,26 @@ describe('resolveCorrectIndices — no quizInitialState dependency', () => {
       ]
     };
 
-    const { correctIndices } = service.resolveCorrectIndices(question, 0, true, 'multiple');
+    const { correctIndices } = service.resolveCorrectIndices(
+      question,
+      0,
+      true,
+      'multiple'
+    );
     expect(correctIndices).toEqual([0, 2]);
 
-    const partial = service.computeMultiAnswerClickState(0, new Set([0]), correctIndices);
+    const partial = service.computeMultiAnswerClickState(
+      0,
+      new Set([0]),
+      correctIndices
+    );
     expect(partial.remaining).toBe(1);
 
-    const complete = service.computeMultiAnswerClickState(2, new Set([0, 2]), correctIndices);
+    const complete = service.computeMultiAnswerClickState(
+      2,
+      new Set([0, 2]),
+      correctIndices
+    );
     expect(complete.remaining).toBe(0);
     expect(complete.isClickedCorrect).toBe(true);
   });

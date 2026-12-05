@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting
+} from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { of } from 'rxjs';
 
@@ -72,8 +75,10 @@ function build(seconds: number) {
     root,
     section: () => root.querySelector('.time-section') as HTMLElement,
     group: () => root.querySelector('.time-group') as HTMLElement,
-    exposed: () => root.querySelector('.time-group .intro-exposed-text') as HTMLElement,
-    visibleSentence: () => (root.querySelector('.elapsed-time')?.textContent ?? '').trim()
+    exposed: () =>
+      root.querySelector('.time-group .intro-exposed-text') as HTMLElement,
+    visibleSentence: () =>
+      (root.querySelector('.elapsed-time')?.textContent ?? '').trim()
   };
 }
 
@@ -99,7 +104,9 @@ describe('Results elapsed time — Narrator group', () => {
     const t = build(2);
     expect(t.exposed().childNodes).toHaveLength(1);
     expect(t.exposed().firstChild?.nodeType).toBe(Node.TEXT_NODE);
-    expect(t.exposed().textContent).toBe('Completed in 0 minutes and 2 seconds.');
+    expect(t.exposed().textContent).toBe(
+      'Completed in 0 minutes and 2 seconds.'
+    );
     expect(t.exposed().textContent).not.toContain('⏱');
     expect(t.exposed().textContent).not.toMatch(/timer|clock|stopwatch/i);
     expect(t.exposed().textContent).not.toMatch(/[ \n]/);
@@ -140,23 +147,33 @@ describe('Results elapsed time — Narrator group', () => {
     t.fixture.detectChanges();
     TestBed.tick();
     expect(t.visibleSentence()).toBe('Completed in 3 minutes and 5 seconds.');
-    expect(t.exposed().textContent).toBe('Completed in 3 minutes and 5 seconds.');
+    expect(t.exposed().textContent).toBe(
+      'Completed in 3 minutes and 5 seconds.'
+    );
     expect(t.exposed().childNodes).toHaveLength(1);
     t.fixture.componentInstance.completionTimeSig.set(181);
     t.fixture.detectChanges();
     TestBed.tick();
-    expect(t.exposed().textContent).toBe('Completed in 3 minutes and 1 second.');
+    expect(t.exposed().textContent).toBe(
+      'Completed in 3 minutes and 1 second.'
+    );
   });
 
   it('adds no Tab stop and nothing focusable', () => {
     const t = build(2);
     expect(t.group().hasAttribute('tabindex')).toBe(false);
-    expect(t.group().querySelectorAll('[tabindex], a, button, input')).toHaveLength(0);
+    expect(
+      t.group().querySelectorAll('[tabindex], a, button, input')
+    ).toHaveLength(0);
   });
 
   it('leaves the feedback and breakdown groups as they were', () => {
     const t = build(2);
-    expect(t.root.querySelector('.score-feedback-group')?.getAttribute('role')).toBe('group');
-    expect(t.root.querySelector('.score-breakdown')?.getAttribute('role')).toBe('group');
+    expect(
+      t.root.querySelector('.score-feedback-group')?.getAttribute('role')
+    ).toBe('group');
+    expect(t.root.querySelector('.score-breakdown')?.getAttribute('role')).toBe(
+      'group'
+    );
   });
 });

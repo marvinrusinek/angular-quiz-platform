@@ -42,7 +42,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-.wap__sep { margin: 0 8px; }
+.wap__sep {
+  margin: 0 8px;
+}
 
 .wap__question-box {
   border: 1px solid var(--ir-border);
@@ -58,8 +60,13 @@
   color: var(--ir-muted);
 }
 
-.wap__topic-label { font-weight: 700; margin-right: 6px; }
-.wap__topic-name { font-weight: 600; }
+.wap__topic-label {
+  font-weight: 700;
+  margin-right: 6px;
+}
+.wap__topic-name {
+  font-weight: 600;
+}
 
 // The exposed Narrator text spans the full width of its visible text so the rectangle matches it.
 .wap__topic .intro-exposed-text {
@@ -138,9 +145,17 @@
 }
 
 @media (max-width: 600px) {
-  .wap { padding: 12px 14px 96px; }
-  .wap__question-box { padding: 14px 16px; }
+  .wap {
+    padding: 12px 14px 96px;
+  }
+  .wap__question-box {
+    padding: 14px 16px;
+  }
   .wap__nav,
-  .wap__actions { flex-wrap: wrap; }
-  .wap__btn { flex: 1 1 auto; }
+  .wap__actions {
+    flex-wrap: wrap;
+  }
+  .wap__btn {
+    flex: 1 1 auto;
+  }
 }

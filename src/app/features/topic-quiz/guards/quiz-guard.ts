@@ -59,7 +59,10 @@ export class QuizGuard implements CanActivate {
     );
   }
 
-  private normalizeQuestionIndex(questionParam: unknown, quizId: string): number | UrlTree {
+  private normalizeQuestionIndex(
+    questionParam: unknown,
+    quizId: string
+  ): number | UrlTree {
     if (questionParam == null) {
       return this.router.createUrlTree(['/quiz/question', quizId, 1]);
     }

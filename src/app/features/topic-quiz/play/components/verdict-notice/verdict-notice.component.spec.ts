@@ -47,7 +47,9 @@ describe('VerdictNoticeComponent', () => {
   const el = (): HTMLElement => fixture.nativeElement as HTMLElement;
   const button = (): HTMLButtonElement | null => el().querySelector('button');
 
-  beforeEach(() => TestBed.configureTestingModule({ imports: [VerdictNoticeComponent] }));
+  beforeEach(() =>
+    TestBed.configureTestingModule({ imports: [VerdictNoticeComponent] })
+  );
 
   it('shows the message in an alert region, so it is announced when it appears', () => {
     mount(CURRENT_CHECK_FAILED_MESSAGE, true);

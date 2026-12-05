@@ -206,8 +206,11 @@ function fitsWithTypos(searchWord: string, titleWord: string): boolean {
   if (max === 0) return false;
   return (
     editDistanceWithin(searchWord, titleWord, max) <= max ||
-    editDistanceWithin(searchWord, titleWord.slice(0, searchWord.length), max) <=
+    editDistanceWithin(
+      searchWord,
+      titleWord.slice(0, searchWord.length),
       max
+    ) <= max
   );
 }
 

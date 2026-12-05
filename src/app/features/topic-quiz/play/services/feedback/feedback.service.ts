@@ -1,9 +1,17 @@
 import { forwardRef, inject, Service, Injector } from '@angular/core';
 
-import { Option, QuestionType, QuizQuestion, SelectedOption } from '@shared/models';
+import {
+  Option,
+  QuestionType,
+  QuizQuestion,
+  SelectedOption
+} from '@shared/models';
 
 import { QUESTION_ROUTE_REGEX } from '@shared/constants/route-patterns';
-import { pinAllOfTheAboveLast, pinnedIndex1Based } from '@shared/utils/all-of-the-above';
+import {
+  pinAllOfTheAboveLast,
+  pinnedIndex1Based
+} from '@shared/utils/all-of-the-above';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { norm } from '@shared/utils/text-norm';
 
@@ -28,7 +36,10 @@ export class FeedbackService {
   private readonly injector = inject(Injector);
   private readonly selectedOptionService = inject(SelectedOptionService);
 
-  public generateFeedbackForOptions(_correctOptions: Option[], optionsToDisplay: Option[]): string {
+  public generateFeedbackForOptions(
+    _correctOptions: Option[],
+    optionsToDisplay: Option[]
+  ): string {
     const validOptionsToDisplay = (optionsToDisplay || []).filter(
       (opt) => opt && typeof opt === 'object'
     );
@@ -54,7 +65,10 @@ export class FeedbackService {
 
     // URL-authoritative early exit: reconcile recorded clicks against the URL
     // question's correct options; a clean win returns "You're right!" directly.
-    const _urlShortCircuit = this.tryUrlAuthoritativeShortCircuit(selected, targetOption);
+    const _urlShortCircuit = this.tryUrlAuthoritativeShortCircuit(
+      selected,
+      targetOption
+    );
     if (_urlShortCircuit !== null) return _urlShortCircuit;
 
     const quizSvc = this.injector.get(QuizService, null);
@@ -91,7 +105,10 @@ export class FeedbackService {
     const truthOptions: Option[] = (
       resolvedQuestion?.options?.length ? resolvedQuestion.options : optionsRaw
     ) as Option[];
-    correctIndices = this.crossValidateCorrectIndices(correctIndices, truthOptions);
+    correctIndices = this.crossValidateCorrectIndices(
+      correctIndices,
+      truthOptions
+    );
 
     // ── UNKNOWN IS NOT WRONG ─────────────────────────────────────────
     //
@@ -121,7 +138,8 @@ export class FeedbackService {
       // now had nothing to say for a genuinely incomplete multi-answer
       // question — it fell through to this same blank return.
       const isMultiForPartial =
-        question.type === QuestionType.MultipleAnswer || (question as any).multipleAnswer === true;
+        question.type === QuestionType.MultipleAnswer ||
+        (question as any).multipleAnswer === true;
       if (
         isMultiForPartial &&
         selected &&
@@ -130,7 +148,11 @@ export class FeedbackService {
         quizSvc
       ) {
         const verdicts = this.injector.get(QuestionVerdictService, null);
-        const state = verdictStateForDisplayIndex(quizSvc, idxForLookup, verdicts);
+        const state = verdictStateForDisplayIndex(
+          quizSvc,
+          idxForLookup,
+          verdicts
+        );
         if (
           state?.phase === 'incomplete' &&
           typeof state.remainingCorrectCount === 'number' &&
@@ -149,7 +171,9 @@ export class FeedbackService {
           // the same per-option lookup `selection-message.service.ts` already
           // uses for its own (correct) single-answer lock decision.
           const targetVerdict =
-            targetOption?.text != null ? selectedVerdictFor(state, targetOption.text) : undefined;
+            targetOption?.text != null
+              ? selectedVerdictFor(state, targetOption.text)
+              : undefined;
           if (targetVerdict === false) return 'Not this one, try again!';
           const remainingText =
             state.remainingCorrectCount === 1
@@ -179,7 +203,11 @@ export class FeedbackService {
     // on the completion path instead of the partial-progress path.
     if (isMultiMode && typeof idxForLookup === 'number' && quizSvc) {
       const verdicts = this.injector.get(QuestionVerdictService, null);
-      const state = verdictStateForDisplayIndex(quizSvc, idxForLookup, verdicts);
+      const state = verdictStateForDisplayIndex(
+        quizSvc,
+        idxForLookup,
+        verdicts
+      );
       if (state?.phase === 'resolved' && state.isResolvedCorrect === true) {
         return this.buildCorrectFeedback(correctIndices);
       }
@@ -197,13 +225,16 @@ export class FeedbackService {
         idxForLookup
       );
 
-    const totalCorrectRequired = correctIndices.length > 0 ? correctIndices.length : 1;
+    const totalCorrectRequired =
+      correctIndices.length > 0 ? correctIndices.length : 1;
     // Resolved ONLY when every correct option is selected AND no incorrect option
     // is selected. Selecting any wrong option must yield "Not this one, try
     // again!", never the win — even if all correct options are also selected (or
     // a transient all-selected render inflates the correct count).
     const isMultiResolved =
-      isMultiMode && numCorrectSelected >= totalCorrectRequired && numIncorrectSelected === 0;
+      isMultiMode &&
+      numCorrectSelected >= totalCorrectRequired &&
+      numIncorrectSelected === 0;
     if (isMultiResolved) return this.buildCorrectFeedback(correctIndices);
 
     if (!selected || dedupedSelected.length === 0) return '';
@@ -218,7 +249,11 @@ export class FeedbackService {
         totalCorrectRequired
       );
     }
-    return this.buildSingleAnswerFeedback(numCorrectSelected, numIncorrectSelected, correctIndices);
+    return this.buildSingleAnswerFeedback(
+      numCorrectSelected,
+      numIncorrectSelected,
+      correctIndices
+    );
   }
 
   /**
@@ -243,7 +278,8 @@ export class FeedbackService {
         // question — making an incorrect pick go unrecognized and firing a
         // premature "You're right!". Resolve the displayed question instead.
         const urlQ: any =
-          quizSvcEarly?.getDisplayedQuestion?.(urlIdx) ?? (quizSvcEarly?.questions ?? [])[urlIdx];
+          quizSvcEarly?.getDisplayedQuestion?.(urlIdx) ??
+          (quizSvcEarly?.questions ?? [])[urlIdx];
         const urlOpts: any[] = urlQ?.options ?? [];
         if (urlOpts.length > 0) {
           const { correctIdxsURL, correctTextsURL, allTextsURL } =
@@ -324,7 +360,9 @@ export class FeedbackService {
     }
     try {
       const liveSelections =
-        quizSvcEarly?.selectedOptionService?.getSelectedOptionsForQuestion?.(urlIdx) ??
+        quizSvcEarly?.selectedOptionService?.getSelectedOptionsForQuestion?.(
+          urlIdx
+        ) ??
         this.selectedOptionService?.getSelectedOptionsForQuestion?.(urlIdx) ??
         [];
       for (const s of liveSelections) {
@@ -338,7 +376,8 @@ export class FeedbackService {
     // REVISIT it would miss the first-visit correct pick and the win message
     // ("You're right! …") would never fire. uiSelectedTexts remembers it.
     try {
-      const uiTexts = this.selectedOptionService?.uiSelectedTextsForQuestion?.(urlIdx);
+      const uiTexts =
+        this.selectedOptionService?.uiSelectedTextsForQuestion?.(urlIdx);
       if (uiTexts) for (const t of uiTexts) candidateTexts.add(norm(t));
     } catch {
       /* ignore */
@@ -374,7 +413,8 @@ export class FeedbackService {
           // the correct-option numbers in the feedback match the order the user
           // sees. allQs (original order) indexed by a display index is the wrong
           // question once questions/options are shuffled.
-          const displayedQ: QuizQuestion = quizSvc?.getDisplayedQuestion?.(urlIdx) ?? allQs[urlIdx];
+          const displayedQ: QuizQuestion =
+            quizSvc?.getDisplayedQuestion?.(urlIdx) ?? allQs[urlIdx];
           if (urlIdx >= 0 && displayedQ?.options?.length) {
             resolvedIdx = urlIdx;
             resolvedQuestion = displayedQ;
@@ -388,7 +428,9 @@ export class FeedbackService {
       if (resolvedIdx < 0) {
         const passedText = norm(question?.questionText);
         if (passedText && allQs.length) {
-          resolvedIdx = allQs.findIndex((q) => norm(q?.questionText) === passedText);
+          resolvedIdx = allQs.findIndex(
+            (q) => norm(q?.questionText) === passedText
+          );
           if (resolvedIdx >= 0 && allQs[resolvedIdx]?.options?.length) {
             resolvedQuestion = allQs[resolvedIdx];
           }
@@ -410,7 +452,8 @@ export class FeedbackService {
     quizSvc: any
   ): number[] {
     let correctIndices: number[] = [];
-    const canonicalOpts: Option[] = (resolvedQuestion?.options ?? []) as Option[];
+    const canonicalOpts: Option[] = (resolvedQuestion?.options ??
+      []) as Option[];
     for (const [i, o] of canonicalOpts.entries()) {
       if (isOptionCorrect(o)) correctIndices.push(i + 1);
     }
@@ -425,8 +468,11 @@ export class FeedbackService {
     if ((!correctIndices || correctIndices.length === 0) && quizSvc) {
       const qText = norm(question.questionText);
       if (qText) {
-        const allQuestions = (quizSvc as any)._questions || quizSvc.questions || [];
-        const sourceQ = allQuestions.find((q: QuizQuestion) => norm(q.questionText) === qText);
+        const allQuestions =
+          (quizSvc as any)._questions || quizSvc.questions || [];
+        const sourceQ = allQuestions.find(
+          (q: QuizQuestion) => norm(q.questionText) === qText
+        );
         if (sourceQ?.options) {
           const foundIndices = sourceQ.options
             .map((o: Option, i: number) => (isOptionCorrect(o) ? i + 1 : null))
@@ -443,7 +489,10 @@ export class FeedbackService {
    * correct flags of the truth options; on mismatch trust the visual flags.
    * Extracted verbatim.
    */
-  private crossValidateCorrectIndices(correctIndices: number[], truthOptions: Option[]): number[] {
+  private crossValidateCorrectIndices(
+    correctIndices: number[],
+    truthOptions: Option[]
+  ): number[] {
     if (truthOptions.length > 0) {
       const visualCorrect = truthOptions
         .map((o: Option, i: number) => (isOptionCorrect(o) ? i + 1 : null))
@@ -476,27 +525,33 @@ export class FeedbackService {
     isMultiMode: boolean,
     targetOption?: Option,
     displayIndex?: number
-  ): { numCorrectSelected: number; numIncorrectSelected: number; dedupedSelected: any[] } {
+  ): {
+    numCorrectSelected: number;
+    numIncorrectSelected: number;
+    dedupedSelected: any[];
+  } {
     const dedupedSelected = this.dedupeSelected(selected);
     const canonicalOptionsForMatch = this.resolveCanonicalOptionsForMatch(
       quizSvc,
       resolvedQuestion
     );
-    let { numCorrectSelected, numIncorrectSelected } = this.evaluateSelectionCounts(
-      dedupedSelected,
-      optionsRaw,
-      correctIndices,
-      canonicalOptionsForMatch
-    );
-    if (isMultiMode && optionsRaw.length > 0) {
-      ({ numCorrectSelected, numIncorrectSelected } = this.crossCheckMultiCounts(
+    let { numCorrectSelected, numIncorrectSelected } =
+      this.evaluateSelectionCounts(
+        dedupedSelected,
         optionsRaw,
-        targetOption,
-        numCorrectSelected,
-        numIncorrectSelected,
         correctIndices,
-        displayIndex
-      ));
+        canonicalOptionsForMatch
+      );
+    if (isMultiMode && optionsRaw.length > 0) {
+      ({ numCorrectSelected, numIncorrectSelected } =
+        this.crossCheckMultiCounts(
+          optionsRaw,
+          targetOption,
+          numCorrectSelected,
+          numIncorrectSelected,
+          correctIndices,
+          displayIndex
+        ));
     }
 
     // ── THE AUTHORITATIVE COUNT, LAST WORD ───────────────────────────
@@ -559,9 +614,11 @@ export class FeedbackService {
     correctIndices: number[],
     displayIndex?: number
   ): { correct: number; incorrect: number } | null {
-    if (!correctIndices.length || displayIndex == null || displayIndex < 0) return null;
+    if (!correctIndices.length || displayIndex == null || displayIndex < 0)
+      return null;
 
-    const ui = this.selectedOptionService?.uiSelectedTextsForQuestion?.(displayIndex);
+    const ui =
+      this.selectedOptionService?.uiSelectedTextsForQuestion?.(displayIndex);
     if (!ui || ui.size === 0) return null;
 
     const correctTexts = new Set<string>();
@@ -584,7 +641,9 @@ export class FeedbackService {
   }
 
   /** Deduplicate the selected options by optionId (or text). Extracted verbatim. */
-  private dedupeSelected(selected: Array<SelectedOption | Option> | null): any[] {
+  private dedupeSelected(
+    selected: Array<SelectedOption | Option> | null
+  ): any[] {
     const selectedArr = (selected ?? []) as any[];
     const normalizedSelected = new Map<string, any>();
     for (const sel of selectedArr) {
@@ -599,7 +658,10 @@ export class FeedbackService {
    * options (never mutated by gameplay), falling back to the resolved question.
    * Extracted verbatim.
    */
-  private resolveCanonicalOptionsForMatch(quizSvc: any, resolvedQuestion: QuizQuestion): Option[] {
+  private resolveCanonicalOptionsForMatch(
+    quizSvc: any,
+    resolvedQuestion: QuizQuestion
+  ): Option[] {
     let canonicalOptionsForMatch: Option[] = [];
     try {
       const m = window.location.pathname.match(QUESTION_ROUTE_REGEX);
@@ -613,7 +675,9 @@ export class FeedbackService {
         const displayedQ: any = quizSvc?.getDisplayedQuestion?.(urlIdx);
         const allQs: any[] = quizSvc?.questions ?? [];
         const srcOpts: any[] =
-          (displayedQ?.options?.length ? displayedQ.options : allQs[urlIdx]?.options) ?? [];
+          (displayedQ?.options?.length
+            ? displayedQ.options
+            : allQs[urlIdx]?.options) ?? [];
         if (urlIdx >= 0 && srcOpts.length) {
           canonicalOptionsForMatch = srcOpts as Option[];
         }
@@ -649,7 +713,9 @@ export class FeedbackService {
             (o.optionId != null &&
               sel.optionId != null &&
               String(o.optionId) === String(sel.optionId)) ||
-            (o.text && sel.text && String(o.text).trim() === String(sel.text).trim())
+            (o.text &&
+              sel.text &&
+              String(o.text).trim() === String(sel.text).trim())
         );
       }
 
@@ -710,7 +776,9 @@ export class FeedbackService {
     // it is shuffle-correct for the same reason.
     const hasAuthorizedIdentity = correctIndices.length > 0;
     const isCorrectAt = (option: Option, index: number): boolean =>
-      hasAuthorizedIdentity ? correctIndices.includes(index + 1) : isOptionCorrect(option);
+      hasAuthorizedIdentity
+        ? correctIndices.includes(index + 1)
+        : isOptionCorrect(option);
 
     // CROSS-VISIT SELECTIONS. `o.selected` is rebuilt per visit, so on a REVISIT
     // the first visit's picks are absent from it and the recovery this method
@@ -723,7 +791,9 @@ export class FeedbackService {
     // history, not answer-key material.
     const uiSelected =
       displayIndex != null
-        ? (this.selectedOptionService?.uiSelectedTextsForQuestion?.(displayIndex) ?? null)
+        ? (this.selectedOptionService?.uiSelectedTextsForQuestion?.(
+            displayIndex
+          ) ?? null)
         : null;
 
     const isSelected = (option: Option): boolean =>
@@ -758,7 +828,9 @@ export class FeedbackService {
     if (
       targetOption &&
       targetOption.selected &&
-      (targetIdx >= 0 ? isCorrectAt(targetOption, targetIdx) : isOptionCorrect(targetOption))
+      (targetIdx >= 0
+        ? isCorrectAt(targetOption, targetIdx)
+        : isOptionCorrect(targetOption))
     ) {
       const alreadyCounted = optionsRaw.some(
         (o, i) =>
@@ -774,7 +846,10 @@ export class FeedbackService {
       if (!alreadyCounted) rawCorrectSelected++;
     }
     if (rawCorrectSelected > numCorrectSelected) {
-      return { numCorrectSelected: rawCorrectSelected, numIncorrectSelected: rawIncorrectSelected };
+      return {
+        numCorrectSelected: rawCorrectSelected,
+        numIncorrectSelected: rawIncorrectSelected
+      };
     }
     return { numCorrectSelected, numIncorrectSelected };
   }
@@ -789,7 +864,8 @@ export class FeedbackService {
     const pinned = this.toPinnedRevealIndices(indices);
     const deduped = Array.from(new Set(pinned)).sort((a, b) => a - b);
     if (deduped.length === 0) return '';
-    if (deduped.length === 1) return `The correct answer is Option ${deduped[0]}.`;
+    if (deduped.length === 1)
+      return `The correct answer is Option ${deduped[0]}.`;
     const list = `${deduped.slice(0, -1).join(', ')}${deduped.length > 2 ? ',' : ''} and ${deduped[deduped.length - 1]}`;
     return `The correct answers are Options ${list}.`;
   }
@@ -799,9 +875,12 @@ export class FeedbackService {
     try {
       const quizSvc: any = this.injector.get(QuizService, null);
       const idx = quizSvc?.currentQuestionIndex;
-      const displayOpts: Option[] = quizSvc?.getDisplayedQuestion?.(idx)?.options ?? [];
+      const displayOpts: Option[] =
+        quizSvc?.getDisplayedQuestion?.(idx)?.options ?? [];
       if (!displayOpts.length) return indices;
-      return indices.map((n) => pinnedIndex1Based(displayOpts, n, (o: any) => o?.text));
+      return indices.map((n) =>
+        pinnedIndex1Based(displayOpts, n, (o: any) => o?.text)
+      );
     } catch {
       return indices;
     }
@@ -813,10 +892,18 @@ export class FeedbackService {
   }
 
   /** "That's correct! Please select N more correct answer(s)." Extracted verbatim. */
-  private buildPartialFeedback(totalCorrectRequired: number, numCorrectSelected: number): string {
-    const remainingTotal = Math.max(totalCorrectRequired - numCorrectSelected, 0);
+  private buildPartialFeedback(
+    totalCorrectRequired: number,
+    numCorrectSelected: number
+  ): string {
+    const remainingTotal = Math.max(
+      totalCorrectRequired - numCorrectSelected,
+      0
+    );
     const remainingText =
-      remainingTotal === 1 ? '1 more correct answer' : `${remainingTotal} more correct answers`;
+      remainingTotal === 1
+        ? '1 more correct answer'
+        : `${remainingTotal} more correct answers`;
     return `That's correct! Please select ${remainingText}.`;
   }
 
@@ -832,10 +919,13 @@ export class FeedbackService {
         (o.optionId != null &&
           targetOption.optionId != null &&
           String(o.optionId) === String(targetOption.optionId)) ||
-        (o.text && targetOption.text && String(o.text).trim() === String(targetOption.text).trim())
+        (o.text &&
+          targetOption.text &&
+          String(o.text).trim() === String(targetOption.text).trim())
     );
     return (
-      isOptionCorrect(targetOption) || (matchIdx >= 0 && correctIndices.includes(matchIdx + 1))
+      isOptionCorrect(targetOption) ||
+      (matchIdx >= 0 && correctIndices.includes(matchIdx + 1))
     );
   }
 
@@ -853,11 +943,19 @@ export class FeedbackService {
     totalCorrectRequired: number
   ): string {
     if (targetOption) {
-      if (this.isTargetOptionCorrect(targetOption, optionsRaw, correctIndices)) {
-        if (numCorrectSelected >= totalCorrectRequired && numIncorrectSelected === 0) {
+      if (
+        this.isTargetOptionCorrect(targetOption, optionsRaw, correctIndices)
+      ) {
+        if (
+          numCorrectSelected >= totalCorrectRequired &&
+          numIncorrectSelected === 0
+        ) {
           return this.buildCorrectFeedback(correctIndices);
         }
-        return this.buildPartialFeedback(totalCorrectRequired, numCorrectSelected);
+        return this.buildPartialFeedback(
+          totalCorrectRequired,
+          numCorrectSelected
+        );
       }
       return 'Not this one, try again!';
     }
@@ -868,7 +966,10 @@ export class FeedbackService {
       return this.buildCorrectFeedback(correctIndices);
     }
     if (numCorrectSelected > 0) {
-      return this.buildPartialFeedback(totalCorrectRequired, numCorrectSelected);
+      return this.buildPartialFeedback(
+        totalCorrectRequired,
+        numCorrectSelected
+      );
     }
     return 'Please select the correct answers to continue.';
   }
@@ -885,7 +986,10 @@ export class FeedbackService {
     return 'Not this one, try again!';
   }
 
-  public setCorrectMessage(optionsToDisplay?: Option[], question?: QuizQuestion): string {
+  public setCorrectMessage(
+    optionsToDisplay?: Option[],
+    question?: QuizQuestion
+  ): string {
     if (!optionsToDisplay || optionsToDisplay.length === 0) {
       return 'Feedback unavailable.';
     }
@@ -898,7 +1002,9 @@ export class FeedbackService {
       const allQs: QuizQuestion[] = quizSvc?.questions ?? [];
       const passedText = norm(question?.questionText);
       if (passedText && allQs.length) {
-        const idx = allQs.findIndex((q) => norm(q?.questionText) === passedText);
+        const idx = allQs.findIndex(
+          (q) => norm(q?.questionText) === passedText
+        );
         if (idx >= 0 && allQs[idx]?.options?.length) canonicalQ = allQs[idx];
       }
     } catch {}
@@ -923,7 +1029,8 @@ export class FeedbackService {
     const deduped = Array.from(new Set(indices)).sort((a, b) => a - b);
     if (deduped.length === 0) return 'No correct options found.';
 
-    const optionsText = deduped.length === 1 ? 'answer is Option' : 'answers are Options';
+    const optionsText =
+      deduped.length === 1 ? 'answer is Option' : 'answers are Options';
     const optionStrings =
       deduped.length > 1
         ? `${deduped.slice(0, -1).join(', ')}${deduped.length > 2 ? ',' : ''} and ${deduped.slice(-1)}`

@@ -37,7 +37,8 @@ import type { Option, Quiz } from '@shared/models';
  */
 
 if (typeof (globalThis as any).structuredClone !== 'function') {
-  (globalThis as any).structuredClone = (v: unknown) => JSON.parse(JSON.stringify(v));
+  (globalThis as any).structuredClone = (v: unknown) =>
+    JSON.parse(JSON.stringify(v));
 }
 
 const QUIZ = 'dependency-injection';
@@ -53,10 +54,15 @@ const QUESTIONS = [
     ]
   }
 ];
-const BANK = [{ quizId: QUIZ, milestone: 'DI', questions: QUESTIONS }] as unknown as Quiz[];
+const BANK = [
+  { quizId: QUIZ, milestone: 'DI', questions: QUESTIONS }
+] as unknown as Quiz[];
 
 function settle(): void {
-  const bed = TestBed as unknown as { tick?: () => void; flushEffects?: () => void };
+  const bed = TestBed as unknown as {
+    tick?: () => void;
+    flushEffects?: () => void;
+  };
   if (typeof bed.tick === 'function') bed.tick();
   else if (typeof bed.flushEffects === 'function') bed.flushEffects();
 }
@@ -80,7 +86,10 @@ describe('OptionFeedbackEffectsService — repaint convergence', () => {
         provideHttpClientTesting(),
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+          useValue: {
+            snapshot: { paramMap: { get: () => null } },
+            params: of({})
+          }
         },
         { provide: API_BASE_URL, useValue: 'https://api.test/api' }
       ]
@@ -187,7 +196,9 @@ describe('OptionFeedbackEffectsService — repaint convergence', () => {
     // Simulate option-lock-policy stamping a plain-field correctness change on
     // the SAME binding objects (exactly how production does it — no signal).
     (bindings() as any[])[0].isCorrect = true;
-    verdicts.checkAnswer(QUIZ, QTEXT, ['Alpha']).subscribe({ error: () => undefined });
+    verdicts
+      .checkAnswer(QUIZ, QTEXT, ['Alpha'])
+      .subscribe({ error: () => undefined });
     settle();
 
     expect(setSpy.mock.calls.length).toBe(baseline + 1); // genuine change still paints

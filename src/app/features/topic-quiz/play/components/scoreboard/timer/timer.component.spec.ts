@@ -48,9 +48,9 @@ describe('TimerComponent — combined timer menu control', () => {
     expect(button.getAttribute('aria-label')).toBe('Timer 29 seconds');
     expect(button.querySelector('.leader')?.textContent).toBe('Timer▼');
     expect(button.querySelector('.scoreboard')?.textContent).toBe('0:29');
-    expect(button.querySelector('.scoreboard-timer')?.getAttribute(
-      'aria-hidden'
-    )).toBe('true');
+    expect(
+      button.querySelector('.scoreboard-timer')?.getAttribute('aria-hidden')
+    ).toBe('true');
     expect(button.closest('[aria-hidden="true"]')).toBeNull();
   });
 
@@ -64,7 +64,9 @@ describe('TimerComponent — combined timer menu control', () => {
   ])('formats elapsed %s seconds consistently', (seconds, clock, name) => {
     const { fixture } = mount(seconds, 'stopwatch');
     expect(control(fixture).getAttribute('aria-label')).toBe(name);
-    expect(control(fixture).querySelector('.scoreboard')?.textContent).toBe(clock);
+    expect(control(fixture).querySelector('.scoreboard')?.textContent).toBe(
+      clock
+    );
   });
 
   it('updates the name and display, preserves the warning, and clamps expiry', async () => {
@@ -73,14 +75,18 @@ describe('TimerComponent — combined timer menu control', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(control(fixture).getAttribute('aria-label')).toBe('Timer 1 second');
-    expect(control(fixture).querySelector('.scoreboard.low-time')).not.toBeNull();
+    expect(
+      control(fixture).querySelector('.scoreboard.low-time')
+    ).not.toBeNull();
 
     elapsedTime$.next(35);
     await fixture.whenStable();
     fixture.detectChanges();
     expect(fixture.componentInstance.displayTime()).toBe(0);
     expect(control(fixture).getAttribute('aria-label')).toBe('Timer 0 seconds');
-    expect(control(fixture).querySelector('.scoreboard')?.textContent).toBe('0:00');
+    expect(control(fixture).querySelector('.scoreboard')?.textContent).toBe(
+      '0:00'
+    );
     expect(fixture.nativeElement.querySelector('[aria-live]')).toBeNull();
   });
 

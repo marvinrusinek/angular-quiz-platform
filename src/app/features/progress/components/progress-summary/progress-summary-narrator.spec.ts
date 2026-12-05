@@ -42,7 +42,9 @@ const topic = (id: string, name: string, pct: number): WeakTopic => ({
 const weakTopics = signal<WeakTopic[]>([]);
 const insufficient = signal(false);
 
-function mount(variant: 'full' | 'details' = 'details'): ComponentFixture<ProgressSummaryComponent> {
+function mount(
+  variant: 'full' | 'details' = 'details'
+): ComponentFixture<ProgressSummaryComponent> {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     imports: [ProgressSummaryComponent],
@@ -50,7 +52,12 @@ function mount(variant: 'full' | 'details' = 'details'): ComponentFixture<Progre
       provideRouter([]),
       {
         provide: WeakAreasService,
-        useValue: { weakTopics, hasWeakTopics: signal(true), hasInsufficientData: insufficient, weakTopicIds: signal<string[]>([]) }
+        useValue: {
+          weakTopics,
+          hasWeakTopics: signal(true),
+          hasInsufficientData: insufficient,
+          weakTopicIds: signal<string[]>([])
+        }
       },
       { provide: PracticeSessionService, useValue: { start: jest.fn() } }
     ]
@@ -62,7 +69,10 @@ function mount(variant: 'full' | 'details' = 'details'): ComponentFixture<Progre
   return fixture;
 }
 
-const exposed = (el: Element): string[] => [...el.querySelectorAll('.intro-exposed-text')].map((e) => e.textContent ?? '');
+const exposed = (el: Element): string[] =>
+  [...el.querySelectorAll('.intro-exposed-text')].map(
+    (e) => e.textContent ?? ''
+  );
 
 describe('ProgressSummaryComponent — one Narrator stop per row', () => {
   beforeEach(() => {
@@ -72,12 +82,22 @@ describe('ProgressSummaryComponent — one Narrator stop per row', () => {
 
   it('Overall Progress is one phrase, "Overall Progress, 100%", with the bar hidden from assistive technology', () => {
     const el = mount().nativeElement as HTMLElement;
-    const row = el.querySelector('.progress-summary__rows:not(.progress-summary__rows--difficulty):not(.progress-summary__rows--highlights) .progress-summary__row')!;
+    const row = el.querySelector(
+      '.progress-summary__rows:not(.progress-summary__rows--difficulty):not(.progress-summary__rows--highlights) .progress-summary__row'
+    )!;
     expect(row.getAttribute('role')).toBe('group');
     expect(exposed(row)).toEqual(['Overall Progress, 100%']);
-    expect(row.querySelector('[data-intro-visible]')!.getAttribute('aria-hidden')).toBe('true');
-    expect(row.querySelector('.progress-summary__bar')!.closest('[aria-hidden="true"]')).not.toBeNull();
-    expect(row.querySelector('.intro-exposed-text')!.closest('[aria-hidden="true"]')).toBeNull();
+    expect(
+      row.querySelector('[data-intro-visible]')!.getAttribute('aria-hidden')
+    ).toBe('true');
+    expect(
+      row
+        .querySelector('.progress-summary__bar')!
+        .closest('[aria-hidden="true"]')
+    ).not.toBeNull();
+    expect(
+      row.querySelector('.intro-exposed-text')!.closest('[aria-hidden="true"]')
+    ).toBeNull();
   });
 
   it('each difficulty is one phrase from its own numbers, with no list semantics', () => {
@@ -92,8 +112,19 @@ describe('ProgressSummaryComponent — one Narrator stop per row', () => {
     ]);
     for (const r of rows) expect(r.getAttribute('role')).toBe('group');
     // the visible labels, counts and bars are unchanged
-    expect(rows.map((r) => r.querySelector('.progress-summary__label')!.textContent!.trim())).toEqual(['Beginner', 'Intermediate', 'Advanced']);
-    expect(rows.map((r) => r.querySelector('.progress-summary__count')!.textContent!.replace(/\s+/g, ' ').trim())).toEqual(['6 / 6', '8 / 6', '6 / 6']);
+    expect(
+      rows.map((r) =>
+        r.querySelector('.progress-summary__label')!.textContent!.trim()
+      )
+    ).toEqual(['Beginner', 'Intermediate', 'Advanced']);
+    expect(
+      rows.map((r) =>
+        r
+          .querySelector('.progress-summary__count')!
+          .textContent!.replace(/\s+/g, ' ')
+          .trim()
+      )
+    ).toEqual(['6 / 6', '8 / 6', '6 / 6']);
     expect(rows[0].querySelector('[role="progressbar"]')).not.toBeNull();
   });
 
@@ -103,52 +134,95 @@ describe('ProgressSummaryComponent — one Narrator stop per row', () => {
     expect(stats.getAttribute('role')).toBe('none');
     expect(stats.hasAttribute('aria-label')).toBe(false);
     const tiles = [...stats.querySelectorAll('.progress-summary__stat')];
-    expect(tiles.map((t) => exposed(t))).toEqual([['Average Score, 85%'], ['Perfect Scores, 8'], ['Questions Completed, 148']]);
+    expect(tiles.map((t) => exposed(t))).toEqual([
+      ['Average Score, 85%'],
+      ['Perfect Scores, 8'],
+      ['Questions Completed, 148']
+    ]);
     for (const t of tiles) {
       expect(t.getAttribute('role')).toBe('group');
-      expect(t.querySelector('[data-intro-visible]')!.getAttribute('aria-hidden')).toBe('true');
+      expect(
+        t.querySelector('[data-intro-visible]')!.getAttribute('aria-hidden')
+      ).toBe('true');
     }
   });
 
   it('Strongest is one group: label, quiz name and percentage', () => {
     const el = mount().nativeElement as HTMLElement;
-    const row = el.querySelector('.progress-summary__rows--highlights .progress-summary__row')!;
+    const row = el.querySelector(
+      '.progress-summary__rows--highlights .progress-summary__row'
+    )!;
     expect(exposed(row)).toEqual(['Strongest,\nComponents, 90%']);
   });
 
   it('Needs Review lists every topic with its percentage in one group', () => {
-    weakTopics.set([topic('rxjs', 'RxJS', 42.4), topic('signals', 'Signals', 61.1)]);
+    weakTopics.set([
+      topic('rxjs', 'RxJS', 42.4),
+      topic('signals', 'Signals', 61.1)
+    ]);
     const el = mount().nativeElement as HTMLElement;
-    const rows = [...el.querySelectorAll('.progress-summary__rows--highlights .progress-summary__row')];
+    const rows = [
+      ...el.querySelectorAll(
+        '.progress-summary__rows--highlights .progress-summary__row'
+      )
+    ];
     const review = rows[rows.length - 1];
-    expect(exposed(review)).toEqual(['Needs Review,\nRxJS, 42%;\nSignals, 61%']);
-    expect(review.querySelector('.progress-summary__weak-list')!.getAttribute('role')).toBe('none');
-    expect([...review.querySelectorAll('li')].map((l) => l.textContent!.trim())).toEqual(['RxJS — 42%', 'Signals — 61%']);
+    expect(exposed(review)).toEqual([
+      'Needs Review,\nRxJS, 42%;\nSignals, 61%'
+    ]);
+    expect(
+      review.querySelector('.progress-summary__weak-list')!.getAttribute('role')
+    ).toBe('none');
+    expect(
+      [...review.querySelectorAll('li')].map((l) => l.textContent!.trim())
+    ).toEqual(['RxJS — 42%', 'Signals — 61%']);
   });
 
   it('Needs Review with a single quiz has no trailing semicolon', () => {
     weakTopics.set([topic('rxjs', 'RxJS', 42.4)]);
     const el = mount().nativeElement as HTMLElement;
-    const rows = [...el.querySelectorAll('.progress-summary__rows--highlights .progress-summary__row')];
-    expect(exposed(rows[rows.length - 1])).toEqual(['Needs Review,\nRxJS, 42%']);
+    const rows = [
+      ...el.querySelectorAll(
+        '.progress-summary__rows--highlights .progress-summary__row'
+      )
+    ];
+    expect(exposed(rows[rows.length - 1])).toEqual([
+      'Needs Review,\nRxJS, 42%'
+    ]);
   });
 
   it('Needs Review empty states read the same message the panel shows', () => {
     insufficient.set(false);
     let el = mount().nativeElement as HTMLElement;
-    let rows = [...el.querySelectorAll('.progress-summary__rows--highlights .progress-summary__row')];
-    expect(exposed(rows[rows.length - 1])).toEqual(['Needs Review,\nNo weak areas detected.']);
+    let rows = [
+      ...el.querySelectorAll(
+        '.progress-summary__rows--highlights .progress-summary__row'
+      )
+    ];
+    expect(exposed(rows[rows.length - 1])).toEqual([
+      'Needs Review,\nNo weak areas detected.'
+    ]);
 
     insufficient.set(true);
     el = mount().nativeElement as HTMLElement;
-    rows = [...el.querySelectorAll('.progress-summary__rows--highlights .progress-summary__row')];
-    expect(exposed(rows[rows.length - 1])).toEqual(['Needs Review,\nComplete a quiz or interview to identify weak areas.']);
+    rows = [
+      ...el.querySelectorAll(
+        '.progress-summary__rows--highlights .progress-summary__row'
+      )
+    ];
+    expect(exposed(rows[rows.length - 1])).toEqual([
+      'Needs Review,\nComplete a quiz or interview to identify weak areas.'
+    ]);
   });
 
   it('the full variant adds "Completed, n out of m" and keeps its heading', () => {
     const el = mount('full').nativeElement as HTMLElement;
-    expect(el.querySelector('.progress-summary__heading')!.textContent).toContain('Your Progress');
-    const first = el.querySelector('.progress-summary__rows .progress-summary__row')!;
+    expect(
+      el.querySelector('.progress-summary__heading')!.textContent
+    ).toContain('Your Progress');
+    const first = el.querySelector(
+      '.progress-summary__rows .progress-summary__row'
+    )!;
     expect(exposed(first)).toEqual(['Completed, 20 out of 20']);
   });
 
@@ -158,7 +232,9 @@ describe('ProgressSummaryComponent — one Narrator stop per row', () => {
     expect(el.querySelector('[role="img"], svg, img')).toBeNull();
     for (const g of Array.from(el.querySelectorAll('[role="group"]'))) {
       expect(g.querySelectorAll('.intro-exposed-text')).toHaveLength(1);
-      expect(g.querySelector('.intro-exposed-text')!.childNodes).toHaveLength(1);
+      expect(g.querySelector('.intro-exposed-text')!.childNodes).toHaveLength(
+        1
+      );
     }
   });
 });

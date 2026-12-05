@@ -36,11 +36,15 @@ describe('CountUpDirective', () => {
     rafCallbacks = [];
     realRaf = window.requestAnimationFrame;
     // Capture rAF callbacks so the test drives the frame timeline deterministically.
-    (window as any).requestAnimationFrame = (cb: FrameRequestCallback): number => {
+    (window as any).requestAnimationFrame = (
+      cb: FrameRequestCallback
+    ): number => {
       rafCallbacks.push(cb);
       return rafCallbacks.length;
     };
-    window.matchMedia = jest.fn().mockReturnValue({ matches: false } as MediaQueryList);
+    window.matchMedia = jest
+      .fn()
+      .mockReturnValue({ matches: false } as MediaQueryList);
   });
 
   afterEach(() => {
@@ -52,7 +56,8 @@ describe('CountUpDirective', () => {
   // pending in rafCallbacks.
   async function build(value: number): Promise<HTMLElement> {
     TestBed.configureTestingModule({ imports: [HostComponent] });
-    const fixture: ComponentFixture<HostComponent> = TestBed.createComponent(HostComponent);
+    const fixture: ComponentFixture<HostComponent> =
+      TestBed.createComponent(HostComponent);
     fixture.componentInstance.value = value;
     fixture.detectChanges();
     await fixture.whenStable(); // runs afterNextRender → animate() → setTimeout

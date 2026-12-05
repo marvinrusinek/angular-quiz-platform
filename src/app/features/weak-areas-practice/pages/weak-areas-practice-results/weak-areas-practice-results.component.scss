@@ -98,9 +98,13 @@
   gap: 12px;
 }
 
-.wapr__topic:last-child { border-bottom: 0; }
+.wapr__topic:last-child {
+  border-bottom: 0;
+}
 
-.wapr__topic-name { font-weight: 600; }
+.wapr__topic-name {
+  font-weight: 600;
+}
 
 .wapr__topic-score {
   display: inline-flex;
@@ -110,7 +114,9 @@
   white-space: nowrap;
 }
 
-.wapr__topic-pct { font-weight: 800; }
+.wapr__topic-pct {
+  font-weight: 800;
+}
 
 // ── review ───────────────────────────────────────────────────────
 .wapr__entry {
@@ -118,7 +124,10 @@
   padding: 16px 0 4px;
 }
 
-.wapr__entry:first-of-type { border-top: 0; padding-top: 0; }
+.wapr__entry:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
 
 .wapr__entry-meta {
   position: relative; // the group the exposed text is laid out in
@@ -127,7 +136,9 @@
   color: var(--ir-muted);
 }
 
-.wapr__sep { margin: 0 8px; }
+.wapr__sep {
+  margin: 0 8px;
+}
 
 .wapr__entry-question {
   margin: 0 0 10px;
@@ -136,7 +147,9 @@
   line-height: 1.4;
 }
 
-.wapr__entry-result { margin: 0 0 10px; }
+.wapr__entry-result {
+  margin: 0 0 10px;
+}
 
 .wapr__badge {
   position: relative; // the group the exposed text is laid out in
@@ -148,9 +161,15 @@
   font-weight: 800;
 }
 
-.wapr__badge--correct { color: var(--ir-correct); }
-.wapr__badge--incorrect { color: var(--ir-incorrect); }
-.wapr__badge--skipped { color: var(--ir-muted); }
+.wapr__badge--correct {
+  color: var(--ir-correct);
+}
+.wapr__badge--incorrect {
+  color: var(--ir-incorrect);
+}
+.wapr__badge--skipped {
+  color: var(--ir-muted);
+}
 
 .wapr__answers {
   margin: 0 0 10px;
@@ -167,14 +186,18 @@
   margin-top: 8px;
 }
 
-.wapr__answers-value { margin: 2px 0 0; }
+.wapr__answers-value {
+  margin: 2px 0 0;
+}
 
 .wapr__answer-list {
   margin: 0;
   padding-left: 20px;
 }
 
-.wapr__muted { color: var(--ir-muted); }
+.wapr__muted {
+  color: var(--ir-muted);
+}
 
 .wapr__entry-explanation {
   margin: 10px 0 0;
@@ -244,12 +267,22 @@
 }
 
 @media (max-width: 600px) {
-  .wapr { padding: 12px 14px 96px; }
+  .wapr {
+    padding: 12px 14px 96px;
+  }
   .wapr__score,
   .wapr__topics,
   .wapr__review,
-  .wapr__none { padding: 14px 16px; }
-  .wapr__topic-visible { flex-wrap: wrap; }
-  .wapr__actions { flex-wrap: wrap; }
-  .wapr__btn { flex: 1 1 auto; }
+  .wapr__none {
+    padding: 14px 16px;
+  }
+  .wapr__topic-visible {
+    flex-wrap: wrap;
+  }
+  .wapr__actions {
+    flex-wrap: wrap;
+  }
+  .wapr__btn {
+    flex: 1 1 auto;
+  }
 }

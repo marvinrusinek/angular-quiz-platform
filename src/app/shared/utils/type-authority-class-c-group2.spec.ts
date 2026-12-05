@@ -30,7 +30,8 @@ import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
 
 // jsdom has no structuredClone; QuizService clones the bank at construction.
 if (typeof (globalThis as any).structuredClone !== 'function') {
-  (globalThis as any).structuredClone = (v: unknown) => JSON.parse(JSON.stringify(v));
+  (globalThis as any).structuredClone = (v: unknown) =>
+    JSON.parse(JSON.stringify(v));
 }
 
 const q = (
@@ -85,7 +86,9 @@ describe('qqc cold-load fallback: declared type decides which component loads', 
         // the real name — a missing method would throw and land in the catch,
         // making these tests pass for the wrong reason.
         isMultipleAnswerInteraction: () =>
-          primary === 'throws' ? throwError(() => new Error('cold load: no emission')) : of() // completes without emitting -> firstValueFrom EmptyError
+          primary === 'throws'
+            ? throwError(() => new Error('cold load: no emission'))
+            : of() // completes without emitting -> firstValueFrom EmptyError
       },
       dynamicComponentService: {
         loadComponent: (_c: unknown, isMulti: boolean) => {
@@ -99,7 +102,11 @@ describe('qqc cold-load fallback: declared type decides which component loads', 
       containerInitialized: true
     };
 
-    await service.runLoadDynamicComponent(host, question, question.options as Option[]);
+    await service.runLoadDynamicComponent(
+      host,
+      question,
+      question.options as Option[]
+    );
     return loadedAsMulti;
   };
 
@@ -111,7 +118,10 @@ describe('qqc cold-load fallback: declared type decides which component loads', 
         { provide: API_BASE_URL, useValue: 'https://api.test/api' },
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+          useValue: {
+            snapshot: { paramMap: { get: () => null } },
+            params: of({})
+          }
         }
       ]
     });
@@ -119,12 +129,16 @@ describe('qqc cold-load fallback: declared type decides which component loads', 
   });
 
   it('declared MULTIPLE loads multi even when the bank flags only one correct', async () => {
-    expect(await resolveOnColdLoad(q(QuestionType.MultipleAnswer, 1))).toBe(true);
+    expect(await resolveOnColdLoad(q(QuestionType.MultipleAnswer, 1))).toBe(
+      true
+    );
   });
 
   it('declared SINGLE loads single even when the bank flags three correct', async () => {
     // THE REGRESSION THIS PINS — the count promoted unconditionally.
-    expect(await resolveOnColdLoad(q(QuestionType.SingleAnswer, 3))).toBe(false);
+    expect(await resolveOnColdLoad(q(QuestionType.SingleAnswer, 3))).toBe(
+      false
+    );
   });
 
   it('declared TRUEFALSE loads single-selection despite a misleading count', async () => {
@@ -135,7 +149,9 @@ describe('qqc cold-load fallback: declared type decides which component loads', 
 
   it('declared MULTIPLE loads multi with NO `correct` properties present', async () => {
     // The shape the API returns once the answer key stops shipping entirely.
-    expect(await resolveOnColdLoad(bare(QuestionType.MultipleAnswer))).toBe(true);
+    expect(await resolveOnColdLoad(bare(QuestionType.MultipleAnswer))).toBe(
+      true
+    );
   });
 
   it('UNDECLARED still falls back to the count', async () => {
@@ -148,8 +164,12 @@ describe('qqc cold-load fallback: declared type decides which component loads', 
 
   it('resolves the same way when the primary observable completes EMPTY', async () => {
     // The literal cold-load shape described in the catch comment.
-    expect(await resolveOnColdLoad(q(QuestionType.SingleAnswer, 3), 'empty')).toBe(false);
-    expect(await resolveOnColdLoad(q(QuestionType.MultipleAnswer, 1), 'empty')).toBe(true);
+    expect(
+      await resolveOnColdLoad(q(QuestionType.SingleAnswer, 3), 'empty')
+    ).toBe(false);
+    expect(
+      await resolveOnColdLoad(q(QuestionType.MultipleAnswer, 1), 'empty')
+    ).toBe(true);
   });
 
   it('uses the question PASSED IN, not any positional lookup, under shuffle', async () => {
@@ -170,7 +190,9 @@ describe('qqc cold-load fallback: declared type decides which component loads', 
     loadedAsMulti = null;
     const host: any = {
       dynamicAnswerContainer: () => ({ clear: () => {} }),
-      quizQuestionManagerService: { isMultipleAnswerInteraction: () => of(true) },
+      quizQuestionManagerService: {
+        isMultipleAnswerInteraction: () => of(true)
+      },
       dynamicComponentService: {
         loadComponent: (_c: unknown, isMulti: boolean) => {
           loadedAsMulti = isMulti;
@@ -182,7 +204,11 @@ describe('qqc cold-load fallback: declared type decides which component loads', 
     };
 
     const question = q(QuestionType.SingleAnswer, 1);
-    await service.runLoadDynamicComponent(host, question, question.options as Option[]);
+    await service.runLoadDynamicComponent(
+      host,
+      question,
+      question.options as Option[]
+    );
     expect(loadedAsMulti).toBe(true);
   });
 });

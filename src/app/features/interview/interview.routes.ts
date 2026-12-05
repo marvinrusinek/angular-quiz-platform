@@ -12,7 +12,9 @@ export const INTERVIEW_ROUTES: Routes = [
   {
     path: 'interview',
     loadComponent: () =>
-      import('./pages/build-your-interview/build-your-interview.component').then((m) => m.BuildYourInterviewComponent)
+      import('./pages/build-your-interview/build-your-interview.component').then(
+        (m) => m.BuildYourInterviewComponent
+      )
   },
   // Backend-backed Interview session. The builder creates the assessment on the
   // server and navigates here with the (non-secret) session id; the bearer
@@ -23,7 +25,9 @@ export const INTERVIEW_ROUTES: Routes = [
     // Lazy: the guard stays eager and unchanged, so a refused URL never downloads the session code; the chunk is
     // fetched after the guard approves.
     loadComponent: () =>
-      import('./pages/interview-session/interview-session.component').then((m) => m.InterviewSessionComponent),
+      import('./pages/interview-session/interview-session.component').then(
+        (m) => m.InterviewSessionComponent
+      ),
     canActivate: [BackendInterviewSessionGuard]
   },
   // Legacy id-less path: send anyone holding an old link back to the builder.
@@ -36,7 +40,9 @@ export const INTERVIEW_ROUTES: Routes = [
     path: 'interview/results/:sessionId',
     // Lazy; the guard stays eager (see the session route).
     loadComponent: () =>
-      import('./pages/interview-results/interview-results.component').then((m) => m.InterviewResultsComponent),
+      import('./pages/interview-results/interview-results.component').then(
+        (m) => m.InterviewResultsComponent
+      ),
     canActivate: [BackendInterviewResultGuard]
   },
   // Id-less legacy path: nothing identifies which attempt to show.
@@ -50,7 +56,9 @@ export const INTERVIEW_ROUTES: Routes = [
     // Lazy: the guard stays eager and unchanged (it runs BEFORE this chunk is fetched, so a refused URL never loads
     // the report code); the component is fetched on first successful navigation.
     loadComponent: () =>
-      import('./pages/interview-report/interview-report.component').then((m) => m.InterviewReportComponent),
+      import('./pages/interview-report/interview-report.component').then(
+        (m) => m.InterviewReportComponent
+      ),
     canActivate: [BackendInterviewResultGuard]
   },
   { path: 'interview/report', redirectTo: 'interview', pathMatch: 'full' },
@@ -62,7 +70,9 @@ export const INTERVIEW_ROUTES: Routes = [
     path: 'interview/history',
     // Lazy; the fragment guard stays eager (it redirects old #topic-trends links before the chunk is needed).
     loadComponent: () =>
-      import('./pages/interview-history/interview-history.component').then((m) => m.InterviewHistoryComponent),
+      import('./pages/interview-history/interview-history.component').then(
+        (m) => m.InterviewHistoryComponent
+      ),
     canActivate: [interviewHistoryFragmentGuard],
     // A fragment change on an already-open History page (an old tab, a
     // history entry) is not a params change: re-run the guard so it redirects.

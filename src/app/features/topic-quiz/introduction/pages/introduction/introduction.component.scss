@@ -353,16 +353,16 @@ mat-card-actions {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 28px;   // padding between the image and the meta
+  gap: 28px; // padding between the image and the meta
 
   .quiz-topic-box {
-    margin: 0;   // the row centers the group now (was auto-centered)
+    margin: 0; // the row centers the group now (was auto-centered)
   }
 }
 
 @media (max-width: 600px) {
   .image-meta-row {
-    flex-direction: column;   // stack image over meta on small screens
+    flex-direction: column; // stack image over meta on small screens
     gap: 12px;
   }
 }
@@ -428,9 +428,15 @@ mat-card-actions {
   }
 
   .meta-difficulty {
-    &.difficulty-beginner { color: vars.$green-angular-leaf; }
-    &.difficulty-intermediate { color: vars.$fuel-yellow; }
-    &.difficulty-advanced { color: vars.$fire-red; }
+    &.difficulty-beginner {
+      color: vars.$green-angular-leaf;
+    }
+    &.difficulty-intermediate {
+      color: vars.$fuel-yellow;
+    }
+    &.difficulty-advanced {
+      color: vars.$fire-red;
+    }
   }
 }
 

@@ -2,7 +2,10 @@ import { signal } from '@angular/core';
 
 import { QuizService } from './quiz.service';
 import { SK_RESULTS_REACHED_ATTEMPT } from '@shared/constants/session-keys';
-import { toDurableFinalResult, type FinalResult } from '@shared/models/Final-Result.model';
+import {
+  toDurableFinalResult,
+  type FinalResult
+} from '@shared/models/Final-Result.model';
 
 /**
  * Regression coverage for the direct-route Results bypass (Finding 1 of the
@@ -27,7 +30,10 @@ describe('QuizService#hasValidResultFor', () => {
   }
 
   function persistSnapshot(result: FinalResult): void {
-    sessionStorage.setItem('finalResult', JSON.stringify(toDurableFinalResult(result)));
+    sessionStorage.setItem(
+      'finalResult',
+      JSON.stringify(toDurableFinalResult(result))
+    );
   }
 
   afterEach(() => {

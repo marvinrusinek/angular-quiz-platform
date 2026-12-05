@@ -35,16 +35,15 @@ describe('QuestionResolutionService — multiPerfect authority (over-highlight r
       isQuestionResolved: jest.fn().mockReturnValue(false),
       isMultiAnswerPerfect: jest.fn().mockReturnValue(false),
       questionCorrectness: new Map<number, boolean>(),
-      getQuestionsInDisplayOrder: jest
-        .fn()
-        .mockReturnValue([
-          { questionText: 'Q0' },
-          { questionText: 'Q1' },
-          {
-            questionText: 'Which of the following statements are true? Select all that apply.',
-            type: 'multiple'
-          }
-        ]),
+      getQuestionsInDisplayOrder: jest.fn().mockReturnValue([
+        { questionText: 'Q0' },
+        { questionText: 'Q1' },
+        {
+          questionText:
+            'Which of the following statements are true? Select all that apply.',
+          type: 'multiple'
+        }
+      ]),
       questions: []
     };
 
@@ -54,7 +53,9 @@ describe('QuestionResolutionService — multiPerfect authority (over-highlight r
         { provide: QuizService, useValue: quizService },
         {
           provide: SelectedOptionService,
-          useValue: { getSelectedOptionsForQuestion: jest.fn().mockReturnValue([]) }
+          useValue: {
+            getSelectedOptionsForQuestion: jest.fn().mockReturnValue([])
+          }
         },
         {
           provide: QuestionVerdictService,
@@ -78,7 +79,10 @@ describe('QuestionResolutionService — multiPerfect authority (over-highlight r
     // ...but the question was NEVER a clean, full multi-answer completion.
     quizService.isMultiAnswerPerfect.mockReturnValue(false);
 
-    const res = service.resolveQuestionState(QIDX, { includeDot: false, includeSelections: false });
+    const res = service.resolveQuestionState(QIDX, {
+      includeDot: false,
+      includeSelections: false
+    });
 
     expect(res.multiPerfect).toBe(false);
     expect(res.fullyResolvedCorrect).toBe(false);
@@ -88,7 +92,10 @@ describe('QuestionResolutionService — multiPerfect authority (over-highlight r
     quizService.isQuestionResolved.mockReturnValue(true);
     quizService.isMultiAnswerPerfect.mockReturnValue(true);
 
-    const res = service.resolveQuestionState(QIDX, { includeDot: false, includeSelections: false });
+    const res = service.resolveQuestionState(QIDX, {
+      includeDot: false,
+      includeSelections: false
+    });
 
     expect(res.multiPerfect).toBe(true);
     expect(res.fullyResolvedCorrect).toBe(true);

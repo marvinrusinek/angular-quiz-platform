@@ -47,11 +47,17 @@ beforeEach(() => {
       provideHttpClientTesting(),
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
       },
       { provide: API_BASE_URL, useValue: 'https://api.test/api' },
       QqcOrchClickService,
-      { provide: QuestionVerdictService, useValue: { verdictFor: () => verdictState } }
+      {
+        provide: QuestionVerdictService,
+        useValue: { verdictFor: () => verdictState }
+      }
     ]
   });
   service = TestBed.inject(QqcOrchClickService);
@@ -60,7 +66,12 @@ beforeEach(() => {
 /** Bindings whose `correct` flags are unreliable (or absent when omitted). */
 function bindings(withFlags = true): any[] {
   const mk = (id: number, text: string, correct?: boolean) => ({
-    option: { optionId: id, text, ...(correct === undefined ? {} : { correct }), active: true },
+    option: {
+      optionId: id,
+      text,
+      ...(correct === undefined ? {} : { correct }),
+      active: true
+    },
     isSelected: false,
     disabled: false,
     highlight: false
@@ -78,7 +89,11 @@ function host(bs: any[]) {
       getQuestionsInDisplayOrder: () => [
         {
           questionText: QUESTION,
-          options: [{ text: 'map', correct: true }, { text: 'Subject' }, { text: 'Observable' }]
+          options: [
+            { text: 'map', correct: true },
+            { text: 'Subject' },
+            { text: 'Observable' }
+          ]
         }
       ],
       questions: [{ questionText: QUESTION }],
@@ -97,7 +112,13 @@ function host(bs: any[]) {
 
 /** Invoke the private single-answer lock exactly as the click path does. */
 const applyLock = (h: any, bs: any[], evtOpt: any) =>
-  (service as any).applySingleAnswerDisable(h, 0, { questionText: QUESTION }, evtOpt, 0);
+  (service as any).applySingleAnswerDisable(
+    h,
+    0,
+    { questionText: QUESTION },
+    evtOpt,
+    0
+  );
 
 const disabledOf = (bs: any[]) => bs.map((b) => b.disabled);
 
@@ -242,6 +263,8 @@ describe('identity is textual, not positional', () => {
     applyLock(host(bs), bs, answer.option);
 
     expect(answer.disabled).toBe(false);
-    expect(bs.filter((b) => b.option.text !== 'map').every((b) => b.disabled)).toBe(true);
+    expect(
+      bs.filter((b) => b.option.text !== 'map').every((b) => b.disabled)
+    ).toBe(true);
   });
 });

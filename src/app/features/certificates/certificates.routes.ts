@@ -11,7 +11,9 @@ export const CERTIFICATES_ROUTES: Routes = [
   {
     path: 'interview/certificate',
     loadComponent: () =>
-      import('./pages/interview-certificate/interview-certificate.component').then((m) => m.InterviewCertificateComponent)
+      import('./pages/interview-certificate/interview-certificate.component').then(
+        (m) => m.InterviewCertificateComponent
+      )
   },
   // Required name/verified-email claim form (new issuance, or recovery of an
   // existing one via the same form). More specific path listed first.

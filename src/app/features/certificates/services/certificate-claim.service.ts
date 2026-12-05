@@ -71,7 +71,9 @@ export class CertificateClaimService {
     this._busy.set(true);
     this._submitError.set(null);
     try {
-      await firstValueFrom(this.api.submitClaim(name, email, this.eligibilitySnapshot()));
+      await firstValueFrom(
+        this.api.submitClaim(name, email, this.eligibilitySnapshot())
+      );
       this.setState({ version: 1, status: 'pending' });
     } catch (err: unknown) {
       this._submitError.set(this.messageFor(err));
@@ -136,7 +138,9 @@ export class CertificateClaimService {
     const token = this._state().retrievalToken;
     if (!token) return;
     try {
-      const certificate = await firstValueFrom(this.api.getCertificateByRetrievalToken(token));
+      const certificate = await firstValueFrom(
+        this.api.getCertificateByRetrievalToken(token)
+      );
       this.setState({ ...this._state(), status: 'verified', certificate });
     } catch {
       // Keep the last-known state — see this method's own doc comment.
@@ -173,7 +177,10 @@ export class CertificateClaimService {
 
   private load(): CertificateClaimState {
     return validateCertificateClaimState(
-      readLocalJson<unknown>(SK_CERTIFICATE_CLAIM, EMPTY_CERTIFICATE_CLAIM_STATE)
+      readLocalJson<unknown>(
+        SK_CERTIFICATE_CLAIM,
+        EMPTY_CERTIFICATE_CLAIM_STATE
+      )
     );
   }
 }

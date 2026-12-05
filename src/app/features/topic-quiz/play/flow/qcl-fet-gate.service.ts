@@ -60,7 +60,8 @@ export class QclFetGateService {
       requestAnimationFrame(() => {
         setTimeout(() => {
           const stillCurrent =
-            ets._gateToken === ets._currentGateToken && adjustedIndex === getCurrentIndex();
+            ets._gateToken === ets._currentGateToken &&
+            adjustedIndex === getCurrentIndex();
           if (!stillCurrent) return;
           ets._fetLocked = false;
         }, 100);
@@ -86,7 +87,13 @@ export class QclFetGateService {
     currentQuestionIndex: number;
     currentQuestion: QuizQuestion | null;
   }): { explanationHtml: string; question: QuizQuestion | null } {
-    const { qIdx, questionsArray, quiz, currentQuestionIndex, currentQuestion } = params;
+    const {
+      qIdx,
+      questionsArray,
+      quiz,
+      currentQuestionIndex,
+      currentQuestion
+    } = params;
 
     this.explanationTextService._activeIndex = qIdx;
     this.explanationTextService.latestExplanationIndex = qIdx;
@@ -107,21 +114,32 @@ export class QclFetGateService {
 
     let formatted = this.explanationTextService.getFormattedSync(qIdx);
     if (!formatted) {
-      const correctIndices = this.explanationTextService.getCorrectOptionIndices(
-        question,
-        question.options,
-        qIdx
-      );
+      const correctIndices =
+        this.explanationTextService.getCorrectOptionIndices(
+          question,
+          question.options,
+          qIdx
+        );
 
-      formatted = this.explanationTextService.formatExplanation(question, correctIndices, rawExpl);
-      this.explanationTextService.setExplanationTextForQuestionIndex(qIdx, formatted);
+      formatted = this.explanationTextService.formatExplanation(
+        question,
+        correctIndices,
+        rawExpl
+      );
+      this.explanationTextService.setExplanationTextForQuestionIndex(
+        qIdx,
+        formatted
+      );
     }
 
     this.explanationTextService.explanationsInitialized = true;
 
     this.explanationTextService.setExplanationText(formatted, { index: qIdx });
     this.explanationTextService.setShouldDisplayExplanation(true);
-    this.quizStateService.setDisplayState({ mode: 'explanation', answered: true });
+    this.quizStateService.setDisplayState({
+      mode: 'explanation',
+      answered: true
+    });
 
     return { explanationHtml: formatted, question };
   }
@@ -139,7 +157,10 @@ export class QclFetGateService {
       shouldDisableExplanation: false
     };
 
-    const questionState = this.quizStateService.getQuestionState(quizId, questionIndex);
+    const questionState = this.quizStateService.getQuestionState(
+      quizId,
+      questionIndex
+    );
     if (!questionState) return noOp;
 
     if (!questionState.selectedOptions) questionState.selectedOptions = [];
@@ -149,14 +170,20 @@ export class QclFetGateService {
 
     const isAnswered = questionState.isAnswered;
     const explanationAlreadyDisplayed = questionState.explanationDisplayed;
-    const shouldDisableExplanation = !isAnswered && !explanationAlreadyDisplayed;
+    const shouldDisableExplanation =
+      !isAnswered && !explanationAlreadyDisplayed;
 
     if (isAnswered || explanationAlreadyDisplayed) {
       let explanationText = '';
 
-      if (Number.isFinite(questionIndex) && this.explanationTextService.explanationsInitialized) {
+      if (
+        Number.isFinite(questionIndex) &&
+        this.explanationTextService.explanationsInitialized
+      ) {
         const explanation$ =
-          this.explanationTextService.getFormattedExplanationTextForQuestion(questionIndex);
+          this.explanationTextService.getFormattedExplanationTextForQuestion(
+            questionIndex
+          );
         explanationText = (await firstValueFrom(explanation$)) ?? '';
 
         if (!explanationText?.trim()) {
@@ -166,7 +193,9 @@ export class QclFetGateService {
         explanationText = 'No explanation available';
       }
 
-      this.explanationTextService.setExplanationText(explanationText, { index: questionIndex });
+      this.explanationTextService.setExplanationText(explanationText, {
+        index: questionIndex
+      });
       this.explanationTextService.setResetComplete(true);
       this.explanationTextService.setShouldDisplayExplanation(true);
       this.explanationTextService.lockExplanation();
@@ -181,7 +210,9 @@ export class QclFetGateService {
     } else if (shouldDisableExplanation) {
       if (!this.explanationTextService.isExplanationLocked()) {
         this.explanationTextService.setResetComplete(false);
-        this.explanationTextService.setExplanationText('', { index: questionIndex });
+        this.explanationTextService.setExplanationText('', {
+          index: questionIndex
+        });
         this.explanationTextService.setShouldDisplayExplanation(false);
       }
 
@@ -238,7 +269,11 @@ export class QclFetGateService {
     let finalExplanation: string;
     let finalIndex = index;
 
-    if (explanation && typeof explanation === 'object' && 'payload' in explanation) {
+    if (
+      explanation &&
+      typeof explanation === 'object' &&
+      'payload' in explanation
+    ) {
       finalExplanation = explanation.payload;
       finalIndex = 'index' in explanation ? explanation.index : index;
     } else {
@@ -247,8 +282,12 @@ export class QclFetGateService {
 
     if (!finalExplanation) return null;
 
-    const currentHasPrefix = currentExplanation?.toLowerCase().includes('correct because');
-    const incomingHasPrefix = finalExplanation.toLowerCase().includes('correct because');
+    const currentHasPrefix = currentExplanation
+      ?.toLowerCase()
+      .includes('correct because');
+    const incomingHasPrefix = finalExplanation
+      .toLowerCase()
+      .includes('correct because');
     if (currentHasPrefix && !incomingHasPrefix) return null;
 
     return { text: finalExplanation, index: finalIndex };

@@ -85,13 +85,21 @@ export class BackendInterviewSessionService {
   private readonly _status = signal<BackendSessionStatus>('idle');
   private readonly _errorReason = signal<SessionErrorReason>('unreachable');
   private readonly _sessionId = signal<string>('');
-  private readonly _questions = signal<readonly InterviewQuestionViewModel[]>([]);
+  private readonly _questions = signal<readonly InterviewQuestionViewModel[]>(
+    []
+  );
   /** CONFIRMED by the server. */
-  private readonly _answers = signal<ReadonlyMap<string, readonly number[]>>(new Map());
+  private readonly _answers = signal<ReadonlyMap<string, readonly number[]>>(
+    new Map()
+  );
   /** Optimistic overlay, cleared as saves confirm or roll back. */
-  private readonly _optimistic = signal<ReadonlyMap<string, readonly number[]>>(new Map());
+  private readonly _optimistic = signal<ReadonlyMap<string, readonly number[]>>(
+    new Map()
+  );
   private readonly _currentIndex = signal(0);
-  private readonly _config = signal<InterviewSessionConfigViewModel | null>(null);
+  private readonly _config = signal<InterviewSessionConfigViewModel | null>(
+    null
+  );
   private readonly _createdAtMs = signal(0);
   private readonly _expiresAtMs = signal(0);
   private readonly _durationSeconds = signal(0);
@@ -122,7 +130,9 @@ export class BackendInterviewSessionService {
    * piggybacked on `_answers`/`_optimistic`. Marking never touches an answer.
    */
   private readonly _confirmedFlags = signal<ReadonlySet<string>>(new Set());
-  private readonly _optimisticFlags = signal<ReadonlyMap<string, boolean>>(new Map());
+  private readonly _optimisticFlags = signal<ReadonlyMap<string, boolean>>(
+    new Map()
+  );
 
   private token = '';
   private resumeInFlight: Promise<ResumeOutcome> | null = null;
@@ -149,7 +159,8 @@ export class BackendInterviewSessionService {
   readonly expiresAtMs = this._expiresAtMs.asReadonly();
   readonly durationSeconds = this._durationSeconds.asReadonly();
   readonly serverRemainingSeconds = this._serverRemainingSeconds.asReadonly();
-  readonly serverRemainingReceivedAtMs = this._serverRemainingReceivedAtMs.asReadonly();
+  readonly serverRemainingReceivedAtMs =
+    this._serverRemainingReceivedAtMs.asReadonly();
   readonly answeredCount = this._answeredCount.asReadonly();
   readonly pendingSaveCount = this._pendingSaveCount.asReadonly();
   readonly error = this._error.asReadonly();
@@ -168,11 +179,14 @@ export class BackendInterviewSessionService {
   readonly confirmedAnswers = this._answers.asReadonly();
 
   /** What the UI renders: confirmed answers with the optimistic overlay applied. */
-  readonly displayedAnswers = computed<ReadonlyMap<string, readonly number[]>>(() => {
-    const merged = new Map(this._answers());
-    for (const [questionId, selection] of this._optimistic()) merged.set(questionId, selection);
-    return merged;
-  });
+  readonly displayedAnswers = computed<ReadonlyMap<string, readonly number[]>>(
+    () => {
+      const merged = new Map(this._answers());
+      for (const [questionId, selection] of this._optimistic())
+        merged.set(questionId, selection);
+      return merged;
+    }
+  );
 
   readonly currentQuestion = computed<InterviewQuestionViewModel | null>(
     () => this._questions()[this._currentIndex()] ?? null
@@ -214,7 +228,10 @@ export class BackendInterviewSessionService {
    * minimal reference. The raw token is held in memory + sessionStorage and is
    * never logged.
    */
-  activateCreatedSession(session: InterviewSessionViewModel, sessionToken: string): void {
+  activateCreatedSession(
+    session: InterviewSessionViewModel,
+    sessionToken: string
+  ): void {
     this.token = sessionToken;
     this.hydrate(session, 0);
     this.storage.write(session.sessionId, sessionToken, 0);
@@ -266,7 +283,10 @@ export class BackendInterviewSessionService {
       this.hydrate(session, reference.currentIndex);
       return { kind: 'active' };
     } catch (err: unknown) {
-      const error = err instanceof InterviewApiError ? err : new InterviewApiError('UNKNOWN', 0);
+      const error =
+        err instanceof InterviewApiError
+          ? err
+          : new InterviewApiError('UNKNOWN', 0);
       this._error.set(error);
 
       switch (error.code) {
@@ -288,14 +308,19 @@ export class BackendInterviewSessionService {
     }
   }
 
-  private hydrate(session: InterviewSessionViewModel, requestedIndex: number): void {
+  private hydrate(
+    session: InterviewSessionViewModel,
+    requestedIndex: number
+  ): void {
     this._sessionId.set(session.sessionId);
     // Order is delivered by the server and preserved verbatim.
     this._questions.set(session.questions);
     this._answers.set(new Map(session.answers));
     this._optimistic.set(new Map());
     this._confirmedFlags.set(
-      new Set([...session.flags].filter(([, flagged]) => flagged).map(([id]) => id))
+      new Set(
+        [...session.flags].filter(([, flagged]) => flagged).map(([id]) => id)
+      )
     );
     this._optimisticFlags.set(new Map());
     this.reviewSaveState.clear();
@@ -306,7 +331,9 @@ export class BackendInterviewSessionService {
     this._serverRemainingSeconds.set(session.remainingSeconds);
     this._serverRemainingReceivedAtMs.set(this.clock.nowMs()); // refreshed on every create / resume / activate
     this._answeredCount.set(session.answers.size);
-    this._currentIndex.set(this.clampIndex(requestedIndex, session.questions.length));
+    this._currentIndex.set(
+      this.clampIndex(requestedIndex, session.questions.length)
+    );
     this._pendingSaveCount.set(0);
     this._saving.set(new Set());
     this._failed.set(new Set());
@@ -375,7 +402,10 @@ export class BackendInterviewSessionService {
   ): Promise<SaveOutcome> {
     const question = this._questions().find((q) => q.questionId === questionId);
     if (!question) {
-      return { kind: 'failed', error: new InterviewApiError('BAD_REQUEST', 400) };
+      return {
+        kind: 'failed',
+        error: new InterviewApiError('BAD_REQUEST', 400)
+      };
     }
 
     const next = canonicalize(nextSelectedOptionIds);
@@ -391,7 +421,9 @@ export class BackendInterviewSessionService {
 
     // Serialize per question: the previous request must settle before this one
     // is sent, so the backend's last write is the user's last selection.
-    const run = state.chain.then(() => this.performSave(questionId, next, version));
+    const run = state.chain.then(() =>
+      this.performSave(questionId, next, version)
+    );
     state.chain = run.catch(() => undefined);
     return run;
   }
@@ -405,7 +437,12 @@ export class BackendInterviewSessionService {
 
     try {
       const response = await firstValueFrom(
-        this.api.saveAnswer(this._sessionId(), this.token, questionId, selection)
+        this.api.saveAnswer(
+          this._sessionId(),
+          this.token,
+          questionId,
+          selection
+        )
       );
 
       // A newer save has already been requested — its response is the truth.
@@ -423,7 +460,10 @@ export class BackendInterviewSessionService {
       this.markSaving(questionId, false);
       return { kind: 'saved', selectedOptionIds: canonical };
     } catch (err: unknown) {
-      const error = err instanceof InterviewApiError ? err : new InterviewApiError('UNKNOWN', 0);
+      const error =
+        err instanceof InterviewApiError
+          ? err
+          : new InterviewApiError('UNKNOWN', 0);
 
       // A stale failure must never clobber a newer optimistic value.
       if (version < state.requestedVersion) {
@@ -446,19 +486,29 @@ export class BackendInterviewSessionService {
   private stateFor(questionId: string): QuestionSaveState {
     let state = this.saveState.get(questionId);
     if (!state) {
-      state = { requestedVersion: 0, confirmedVersion: 0, chain: Promise.resolve() };
+      state = {
+        requestedVersion: 0,
+        confirmedVersion: 0,
+        chain: Promise.resolve()
+      };
       this.saveState.set(questionId, state);
     }
     return state;
   }
 
-  private applyOptimistic(questionId: string, selection: readonly number[]): void {
+  private applyOptimistic(
+    questionId: string,
+    selection: readonly number[]
+  ): void {
     const next = new Map(this._optimistic());
     next.set(questionId, selection);
     this._optimistic.set(next);
   }
 
-  private commitConfirmed(questionId: string, selection: readonly number[]): void {
+  private commitConfirmed(
+    questionId: string,
+    selection: readonly number[]
+  ): void {
     const answers = new Map(this._answers());
     if (selection.length === 0) answers.delete(questionId);
     else answers.set(questionId, selection);
@@ -542,7 +592,9 @@ export class BackendInterviewSessionService {
 
     this.applyOptimisticFlag(questionId, flagged);
 
-    const run = state.chain.then(() => this.performFlagSave(questionId, flagged, version));
+    const run = state.chain.then(() =>
+      this.performFlagSave(questionId, flagged, version)
+    );
     state.chain = run.catch(() => undefined);
     await run;
   }
@@ -556,7 +608,12 @@ export class BackendInterviewSessionService {
 
     try {
       const response = await firstValueFrom(
-        this.api.setReviewFlag(this._sessionId(), this.token, questionId, flagged)
+        this.api.setReviewFlag(
+          this._sessionId(),
+          this.token,
+          questionId,
+          flagged
+        )
       );
 
       if (version < state.requestedVersion) return; // a newer toggle already won
@@ -575,7 +632,11 @@ export class BackendInterviewSessionService {
   private reviewState(questionId: string): ReviewSaveState {
     let state = this.reviewSaveState.get(questionId);
     if (!state) {
-      state = { requestedVersion: 0, confirmedVersion: 0, chain: Promise.resolve() };
+      state = {
+        requestedVersion: 0,
+        confirmedVersion: 0,
+        chain: Promise.resolve()
+      };
       this.reviewSaveState.set(questionId, state);
     }
     return state;
@@ -625,12 +686,17 @@ export class BackendInterviewSessionService {
       // the user believes they changed.
       await this.awaitPendingSaves();
 
-      const result = await firstValueFrom(this.api.submitSession(this._sessionId(), this.token));
+      const result = await firstValueFrom(
+        this.api.submitSession(this._sessionId(), this.token)
+      );
       this._result.set(result);
       this._status.set('submitted');
       return result;
     } catch (err: unknown) {
-      const error = err instanceof InterviewApiError ? err : new InterviewApiError('UNKNOWN', 0);
+      const error =
+        err instanceof InterviewApiError
+          ? err
+          : new InterviewApiError('UNKNOWN', 0);
       this._error.set(error);
       throw error;
     } finally {

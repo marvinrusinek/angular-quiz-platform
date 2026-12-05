@@ -3,7 +3,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { InterviewAnalytics, TopicPerformance } from '@shared/models';
 import { TopicPerformanceListComponent } from './topic-performance-list.component';
 
-function tp(topicId: string, pct: number, band: TopicPerformance['band']): TopicPerformance {
+function tp(
+  topicId: string,
+  pct: number,
+  band: TopicPerformance['band']
+): TopicPerformance {
   return {
     topicId,
     topicName: topicId.toUpperCase(),
@@ -32,10 +36,14 @@ describe('TopicPerformanceListComponent', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  beforeEach(() => TestBed.configureTestingModule({ imports: [TopicPerformanceListComponent] }));
+  beforeEach(() =>
+    TestBed.configureTestingModule({ imports: [TopicPerformanceListComponent] })
+  );
 
   it('renders a row per topic with an accessible label', () => {
-    const el = render(analytics([tp('forms', 80, 'strong'), tp('http', 40, 'weak')]));
+    const el = render(
+      analytics([tp('forms', 80, 'strong'), tp('http', 40, 'weak')])
+    );
     const rows = el.querySelectorAll('.topic-row');
     expect(rows).toHaveLength(2);
     expect(rows[0].getAttribute('aria-label')).toContain('80 percent');
@@ -51,8 +59,12 @@ describe('TopicPerformanceListComponent', () => {
         [tp('b', 30, 'weak')]
       )
     );
-    expect(el.querySelector('#ir-strongest')?.textContent).toContain('Strongest');
-    expect(el.querySelector('#ir-needs-review')?.textContent).toContain('Needs Review');
+    expect(el.querySelector('#ir-strongest')?.textContent).toContain(
+      'Strongest'
+    );
+    expect(el.querySelector('#ir-needs-review')?.textContent).toContain(
+      'Needs Review'
+    );
   });
 
   it('renders nothing for empty or null analytics', () => {

@@ -69,7 +69,10 @@ describe('SelectionMessageService integration', () => {
 
   /** Verdict fixtures, named for the user-visible situation they represent. */
   const setVerdict = (idx: number, state: Partial<QuestionVerdictState>) => {
-    verdictByText.set(qText(idx), { ...IDLE_VERDICT_STATE, ...state } as QuestionVerdictState);
+    verdictByText.set(qText(idx), {
+      ...IDLE_VERDICT_STATE,
+      ...state
+    } as QuestionVerdictState);
     verdictTick.update((n) => n + 1);
   };
 
@@ -85,7 +88,11 @@ describe('SelectionMessageService integration', () => {
   const multiPartial = (idx: number) =>
     setVerdict(idx, { phase: 'incomplete', remainingCorrectCount: 2 });
   const multiComplete = (idx: number) =>
-    setVerdict(idx, { phase: 'resolved', isResolvedCorrect: true, remainingCorrectCount: 0 });
+    setVerdict(idx, {
+      phase: 'resolved',
+      isResolvedCorrect: true,
+      remainingCorrectCount: 0
+    });
   const timedOutUnanswered = (idx: number) =>
     setVerdict(idx, { phase: 'expired', isResolvedCorrect: null });
 
@@ -123,8 +130,14 @@ describe('SelectionMessageService integration', () => {
       providers: [
         SelectionMessageService,
         { provide: QuizService, useValue: quizServiceMock },
-        { provide: SelectedOptionService, useValue: { selectedOptionsMap: new Map() } },
-        { provide: QuizDotStatusService, useValue: { timedOutFetForced: new Set<number>() } },
+        {
+          provide: SelectedOptionService,
+          useValue: { selectedOptionsMap: new Map() }
+        },
+        {
+          provide: QuizDotStatusService,
+          useValue: { timedOutFetForced: new Set<number>() }
+        },
         {
           provide: QuestionVerdictService,
           useValue: {
@@ -133,13 +146,18 @@ describe('SelectionMessageService integration', () => {
               return verdictByText.get(text) ?? IDLE_VERDICT_STATE;
             },
             terminalVerdicts$: {
-              pipe: () => ({ subscribe: () => ({ closed: true, unsubscribe() {} }) })
+              pipe: () => ({
+                subscribe: () => ({ closed: true, unsubscribe() {} })
+              })
             }
           }
         },
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+          useValue: {
+            snapshot: { paramMap: { get: () => null } },
+            params: of({})
+          }
         }
       ]
     });

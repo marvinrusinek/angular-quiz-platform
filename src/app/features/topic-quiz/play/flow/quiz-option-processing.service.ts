@@ -10,7 +10,11 @@ import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
-import { SK_DISPLAY_MODE, SK_DOT_CONFIRMED, SK_IS_ANSWERED } from '@shared/constants/session-keys';
+import {
+  SK_DISPLAY_MODE,
+  SK_DOT_CONFIRMED,
+  SK_IS_ANSWERED
+} from '@shared/constants/session-keys';
 import { writeSessionString } from '@shared/utils/session-storage';
 
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
@@ -158,7 +162,8 @@ export class QuizOptionProcessingService {
         this.quizStateService.setQuestionState(quizId, idx, {
           ...prev,
           isAnswered: true,
-          explanationText: params.explanationToDisplay || prev.explanationText || ''
+          explanationText:
+            params.explanationToDisplay || prev.explanationText || ''
         });
       }
     }
@@ -208,10 +213,11 @@ export class QuizOptionProcessingService {
       (optionsToDisplay as Option[]) ||
       [];
 
-    const correctOptionsForQuestion = this.dotStatusService.getResolvedCorrectOptions(
-      questionForSelection as QuizQuestion | null | undefined,
-      optionsForImmediateScoring
-    );
+    const correctOptionsForQuestion =
+      this.dotStatusService.getResolvedCorrectOptions(
+        questionForSelection as QuizQuestion | null | undefined,
+        optionsForImmediateScoring
+      );
 
     // S5b: the PRISTINE MULTI-ANSWER GUARD that used to run here cross-checked
     // `correctCountForQuestion` against a `quizInitialState` global-bank scan
@@ -222,12 +228,13 @@ export class QuizOptionProcessingService {
 
     const isSingleAnswerQuestion = correctCountForQuestion === 1;
 
-    const immediateSelections = this.quizScoringService.buildImmediateSelectionsForScoring(
-      idx,
-      liveSelections,
-      option,
-      isSingleAnswerQuestion
-    );
+    const immediateSelections =
+      this.quizScoringService.buildImmediateSelectionsForScoring(
+        idx,
+        liveSelections,
+        option,
+        isSingleAnswerQuestion
+      );
 
     let liveCorrectness = this.dotStatusService.evaluateSelectionCorrectness({
       index: idx,
@@ -239,7 +246,8 @@ export class QuizOptionProcessingService {
     });
 
     let usedExplicitPayloadCorrectness = false;
-    const hasExplicitCorrectFlag = option?.correct !== undefined && option?.correct !== null;
+    const hasExplicitCorrectFlag =
+      option?.correct !== undefined && option?.correct !== null;
 
     if (hasExplicitCorrectFlag) {
       const payloadCorrect = isOptionCorrect(option);
@@ -255,7 +263,8 @@ export class QuizOptionProcessingService {
       }
     }
 
-    const canPersistOptimisticStatus = isSingleAnswerQuestion && liveCorrectness === true;
+    const canPersistOptimisticStatus =
+      isSingleAnswerQuestion && liveCorrectness === true;
 
     return {
       liveCorrectness,
@@ -281,7 +290,8 @@ export class QuizOptionProcessingService {
     liveCorrectness: boolean | null;
     quizId: string;
   }): SingleAnswerResult {
-    const { option, idx, optionsForImmediateScoring, liveCorrectness, quizId } = params;
+    const { option, idx, optionsForImmediateScoring, liveCorrectness, quizId } =
+      params;
 
     const normalize = (value: unknown): string => norm(value);
     const clickedOptionId = String(option?.optionId ?? '').trim();
@@ -295,19 +305,28 @@ export class QuizOptionProcessingService {
       const optText = normalize(opt?.text);
       const isCorrect = isOptionCorrect(opt);
 
-      const idMatch = clickedOptionId !== '' && optId !== '' && clickedOptionId === optId;
-      const textMatch = clickedText !== '' && optText !== '' && clickedText === optText;
+      const idMatch =
+        clickedOptionId !== '' && optId !== '' && clickedOptionId === optId;
+      const textMatch =
+        clickedText !== '' && optText !== '' && clickedText === optText;
       return isCorrect && (idMatch || textMatch);
     });
 
-    const payloadIndex = Number((option as any)?.displayIndex ?? (option as any)?.index ?? -1);
+    const payloadIndex = Number(
+      (option as any)?.displayIndex ?? (option as any)?.index ?? -1
+    );
     const indexMatchedCorrect =
-      Number.isInteger(payloadIndex) && payloadIndex >= 0 && payloadIndex < sourceOptions.length
+      Number.isInteger(payloadIndex) &&
+      payloadIndex >= 0 &&
+      payloadIndex < sourceOptions.length
         ? isOptionCorrect(sourceOptions[payloadIndex])
         : false;
 
     const clickedIsCorrect =
-      payloadSaysCorrect || matchedCorrectOption || indexMatchedCorrect || liveCorrectness === true;
+      payloadSaysCorrect ||
+      matchedCorrectOption ||
+      indexMatchedCorrect ||
+      liveCorrectness === true;
 
     if (clickedIsCorrect) {
       this.quizPersistence.setPersistedDotStatus(quizId, idx, 'correct');
@@ -390,7 +409,8 @@ export class QuizOptionProcessingService {
     // credits an unresolved question, so there is nothing to retract: a
     // question only enters the ledger as correct once the server says so.
 
-    if (immediateMultiDotStatus) this.persistMultiDotStatus(idx, quizId, immediateMultiDotStatus);
+    if (immediateMultiDotStatus)
+      this.persistMultiDotStatus(idx, quizId, immediateMultiDotStatus);
 
     return {
       allCorrectSelected,
@@ -434,14 +454,19 @@ export class QuizOptionProcessingService {
 
     this.addClickedOptionToSelections(option, currentSelections);
 
-    const correctOptionEntries = this.dotStatusService.getResolvedCorrectOptionEntries(
-      questionForSelection,
-      optionsForImmediateScoring
-    );
+    const correctOptionEntries =
+      this.dotStatusService.getResolvedCorrectOptionEntries(
+        questionForSelection,
+        optionsForImmediateScoring
+      );
     const everyCorrectSelected = correctOptionEntries.every(
       ({ option: correctOpt, index: correctOptIndex }) =>
         currentSelections.some((selection) =>
-          this.dotStatusService.selectionMatchesOption(selection, correctOpt, correctOptIndex)
+          this.dotStatusService.selectionMatchesOption(
+            selection,
+            correctOpt,
+            correctOptIndex
+          )
         )
     );
 
@@ -488,13 +513,19 @@ export class QuizOptionProcessingService {
     option: SelectedOption,
     currentSelections: SelectedOption[]
   ): void {
-    const clickedIndex = Number((option as any)?.displayIndex ?? (option as any)?.index ?? -1);
+    const clickedIndex = Number(
+      (option as any)?.displayIndex ?? (option as any)?.index ?? -1
+    );
     const optionIsCurrentlySelected =
       option?.selected === true ||
       (option as any)?.checked === true ||
       (option as any)?.isSelected === true;
     const alreadyIncluded = currentSelections.some((selection) =>
-      this.dotStatusService.selectionMatchesOption(selection, option, clickedIndex)
+      this.dotStatusService.selectionMatchesOption(
+        selection,
+        option,
+        clickedIndex
+      )
     );
     if (optionIsCurrentlySelected && !alreadyIncluded && option) {
       currentSelections.push(option as SelectedOption);
@@ -511,7 +542,9 @@ export class QuizOptionProcessingService {
     hasIncorrectSelection: boolean,
     hasAnyCorrectSelection: boolean
   ): 'correct' | 'wrong' | null {
-    const clickedIndex = Number((option as any)?.displayIndex ?? (option as any)?.index ?? -1);
+    const clickedIndex = Number(
+      (option as any)?.displayIndex ?? (option as any)?.index ?? -1
+    );
     const clickedOptionIsCorrect =
       isOptionCorrect(option) ||
       this.dotStatusService.matchesAnyCorrectOption(
@@ -525,7 +558,9 @@ export class QuizOptionProcessingService {
         isOptionCorrect(optionsForImmediateScoring[clickedIndex]));
 
     const explicitSelectedState =
-      option?.selected ?? (option as any)?.checked ?? (option as any)?.isSelected;
+      option?.selected ??
+      (option as any)?.checked ??
+      (option as any)?.isSelected;
     const clickedOptionIsStillSelected = currentSelections.some((selection) =>
       this.dotStatusService.selectionMatchesOption(
         selection,
@@ -548,7 +583,11 @@ export class QuizOptionProcessingService {
   }
 
   /** Persist the immediate multi dot status across the dot-status caches/services. Extracted verbatim. */
-  private persistMultiDotStatus(idx: number, quizId: string, status: 'correct' | 'wrong'): void {
+  private persistMultiDotStatus(
+    idx: number,
+    quizId: string,
+    status: 'correct' | 'wrong'
+  ): void {
     this.dotStatusService.activeDotClickStatus.set(idx, status);
     this.quizPersistence.setPersistedDotStatus(quizId, idx, status);
     this.dotStatusService.pendingDotStatusOverrides.set(idx, status);
@@ -566,9 +605,11 @@ export class QuizOptionProcessingService {
     immediateMultiDotStatus: 'correct' | 'wrong' | null;
     quizId: string;
   }): Promise<void> {
-    const { idx, isSingleAnswerQuestion, immediateMultiDotStatus, quizId } = params;
+    const { idx, isSingleAnswerQuestion, immediateMultiDotStatus, quizId } =
+      params;
 
-    const authoritativeCorrectness = await this.quizService.checkIfAnsweredCorrectly(idx, false);
+    const authoritativeCorrectness =
+      await this.quizService.checkIfAnsweredCorrectly(idx, false);
 
     if (authoritativeCorrectness === true) {
       // S5b: the PRISTINE GUARD that used to run here cross-checked
@@ -583,7 +624,11 @@ export class QuizOptionProcessingService {
       // server agreed.
       this.quizPersistence.setPersistedDotStatus(quizId, idx, 'correct');
     } else if (!isSingleAnswerQuestion && immediateMultiDotStatus) {
-      this.quizPersistence.setPersistedDotStatus(quizId, idx, immediateMultiDotStatus);
+      this.quizPersistence.setPersistedDotStatus(
+        quizId,
+        idx,
+        immediateMultiDotStatus
+      );
     }
   }
 
@@ -604,8 +649,12 @@ export class QuizOptionProcessingService {
 
     // Persist to session
     try {
-      const currentIndices = this.selectedOptionService.getSelectedOptionIndices(idx);
-      sessionStorage.setItem(`quiz_selection_${idx}`, JSON.stringify(currentIndices));
+      const currentIndices =
+        this.selectedOptionService.getSelectedOptionIndices(idx);
+      sessionStorage.setItem(
+        `quiz_selection_${idx}`,
+        JSON.stringify(currentIndices)
+      );
       if (isQuestionComplete) {
         sessionStorage.setItem(SK_IS_ANSWERED, 'true');
         sessionStorage.setItem(SK_DISPLAY_MODE + idx, 'explanation');
@@ -628,7 +677,10 @@ export class QuizOptionProcessingService {
           sessionStorage.setItem(SK_DOT_CONFIRMED + idx, finalDotStatus);
         } else {
           const clickedCorrect = isOptionCorrect(params.option);
-          sessionStorage.setItem(SK_DOT_CONFIRMED + idx, clickedCorrect ? 'correct' : 'wrong');
+          sessionStorage.setItem(
+            SK_DOT_CONFIRMED + idx,
+            clickedCorrect ? 'correct' : 'wrong'
+          );
         }
       }
     } catch (err: unknown) {

@@ -60,28 +60,38 @@ export class TopicQuizMetadataService {
   private readonly apiBaseUrl = inject(API_BASE_URL);
 
   /** quizId → facts, for the metadata the server has returned so far. */
-  private readonly _factsByQuiz = signal<ReadonlyMap<string, readonly string[]>>(new Map());
+  private readonly _factsByQuiz = signal<
+    ReadonlyMap<string, readonly string[]>
+  >(new Map());
 
   /** Read by consumers through `factsFor`; exposed so a computed can track it. */
   readonly factsByQuiz: Signal<ReadonlyMap<string, readonly string[]>> =
     this._factsByQuiz.asReadonly();
 
   /** quizId → tile/intro image URL, from the same metadata response. */
-  private readonly _imageByQuiz = signal<ReadonlyMap<string, string>>(new Map());
+  private readonly _imageByQuiz = signal<ReadonlyMap<string, string>>(
+    new Map()
+  );
 
   /** Exposed so a template-facing computed can track it. */
-  readonly imageByQuiz: Signal<ReadonlyMap<string, string>> = this._imageByQuiz.asReadonly();
+  readonly imageByQuiz: Signal<ReadonlyMap<string, string>> =
+    this._imageByQuiz.asReadonly();
 
   /** quizId → display title (`milestone`), from the same response. */
-  private readonly _milestoneByQuiz = signal<ReadonlyMap<string, string>>(new Map());
+  private readonly _milestoneByQuiz = signal<ReadonlyMap<string, string>>(
+    new Map()
+  );
 
   readonly milestoneByQuiz: Signal<ReadonlyMap<string, string>> =
     this._milestoneByQuiz.asReadonly();
 
   /** quizId → tile summary/description, from the same response. */
-  private readonly _summaryByQuiz = signal<ReadonlyMap<string, string>>(new Map());
+  private readonly _summaryByQuiz = signal<ReadonlyMap<string, string>>(
+    new Map()
+  );
 
-  readonly summaryByQuiz: Signal<ReadonlyMap<string, string>> = this._summaryByQuiz.asReadonly();
+  readonly summaryByQuiz: Signal<ReadonlyMap<string, string>> =
+    this._summaryByQuiz.asReadonly();
 
   /**
    * quizId → difficulty, from the same response. Set for EVERY entry (unlike
@@ -89,7 +99,9 @@ export class TopicQuizMetadataService {
    * this map's keys as the full known-quiz set, so an entry must exist even
    * when its difficulty is absent.
    */
-  private readonly _difficultyByQuiz = signal<ReadonlyMap<string, string | null>>(new Map());
+  private readonly _difficultyByQuiz = signal<
+    ReadonlyMap<string, string | null>
+  >(new Map());
 
   readonly difficultyByQuiz: Signal<ReadonlyMap<string, string | null>> =
     this._difficultyByQuiz.asReadonly();
@@ -100,7 +112,9 @@ export class TopicQuizMetadataService {
    * unknown to metadata" (key absent, defer to the resolver) from "quiz
    * known but the server didn't report a count" (key present, value null).
    */
-  private readonly _questionCountByQuiz = signal<ReadonlyMap<string, number | null>>(new Map());
+  private readonly _questionCountByQuiz = signal<
+    ReadonlyMap<string, number | null>
+  >(new Map());
 
   readonly questionCountByQuiz: Signal<ReadonlyMap<string, number | null>> =
     this._questionCountByQuiz.asReadonly();
@@ -136,12 +150,14 @@ export class TopicQuizMetadataService {
   load(): Observable<readonly QuizMetadataEntryDto[]> {
     if (this.inFlight) return this.inFlight;
 
-    this.inFlight = this.http.get<QuizMetadataListBody>(`${this.apiBaseUrl}/quizzes`).pipe(
-      map((body) => body?.quizzes ?? []),
-      tap((entries) => this.applyEntries(entries)),
-      catchError(() => of([] as readonly QuizMetadataEntryDto[])),
-      shareReplay({ bufferSize: 1, refCount: false })
-    );
+    this.inFlight = this.http
+      .get<QuizMetadataListBody>(`${this.apiBaseUrl}/quizzes`)
+      .pipe(
+        map((body) => body?.quizzes ?? []),
+        tap((entries) => this.applyEntries(entries)),
+        catchError(() => of([] as readonly QuizMetadataEntryDto[])),
+        shareReplay({ bufferSize: 1, refCount: false })
+      );
 
     return this.inFlight;
   }
@@ -160,22 +176,31 @@ export class TopicQuizMetadataService {
       facts.set(
         entry.quizId,
         Array.isArray(entry.facts)
-          ? entry.facts.filter((f): f is string => typeof f === 'string' && f.trim().length > 0)
+          ? entry.facts.filter(
+              (f): f is string => typeof f === 'string' && f.trim().length > 0
+            )
           : []
       );
       if (typeof entry.image === 'string' && entry.image.trim().length > 0) {
         images.set(entry.quizId, entry.image.trim());
       }
-      if (typeof entry.milestone === 'string' && entry.milestone.trim().length > 0) {
+      if (
+        typeof entry.milestone === 'string' &&
+        entry.milestone.trim().length > 0
+      ) {
         milestones.set(entry.quizId, entry.milestone.trim());
       }
-      if (typeof entry.summary === 'string' && entry.summary.trim().length > 0) {
+      if (
+        typeof entry.summary === 'string' &&
+        entry.summary.trim().length > 0
+      ) {
         summaries.set(entry.quizId, entry.summary.trim());
       }
       difficulties.set(entry.quizId, entry.difficulty ?? null);
       questionCounts.set(
         entry.quizId,
-        Number.isFinite(entry.questionCount) && (entry.questionCount as number) >= 0
+        Number.isFinite(entry.questionCount) &&
+          (entry.questionCount as number) >= 0
           ? (entry.questionCount as number)
           : null
       );

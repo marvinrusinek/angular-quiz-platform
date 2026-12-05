@@ -23,7 +23,10 @@ import { TimerService } from '@features/topic-quiz/play/services/timer/timer.ser
 
 import type { QuizComponent } from '@features/topic-quiz/play/pages/quiz/quiz.component';
 import { withCorrectCountBanner } from '@shared/utils/correct-count-banner';
-import { bannerCorrectCount, declaredIsMultiAnswer } from '@shared/utils/question-type-authority';
+import {
+  bannerCorrectCount,
+  declaredIsMultiAnswer
+} from '@shared/utils/question-type-authority';
 import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
 import { swallow } from '@shared/utils/error-logging';
 
@@ -55,7 +58,10 @@ export class QuizSetupRouteService {
   // ── public methods ──────────────────────────────────────────────
 
   // â”€â”€ Route events â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  subscribeToRouteEvents(host: Host, loadQuestions: (host: Host) => Promise<void>): void {
+  subscribeToRouteEvents(
+    host: Host,
+    loadQuestions: (host: Host) => Promise<void>
+  ): void {
     this.router.events
       .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe(async () => {
@@ -63,7 +69,10 @@ export class QuizSetupRouteService {
           routeQuizId,
           index: idx,
           isQuizSwitch
-        } = this.quizRouteService.parseNavigationEndParams(host.activatedRoute, host.quizId());
+        } = this.quizRouteService.parseNavigationEndParams(
+          host.activatedRoute,
+          host.quizId()
+        );
 
         if (isQuizSwitch && routeQuizId) {
           this.quizNavigationService.resetForNewQuiz();
@@ -80,7 +89,10 @@ export class QuizSetupRouteService {
         // Force-update combinedQuestionData so the template always
         // has question data after URL navigation. Prefer quizService.questions
         // getter which returns shuffled data when shuffle is active.
-        const question = this.quizService.questions?.[idx] ?? host.questionsArray()?.[idx] ?? null;
+        const question =
+          this.quizService.questions?.[idx] ??
+          host.questionsArray()?.[idx] ??
+          null;
         if (question && question.options?.length > 0) {
           const payload = {
             question,
@@ -104,7 +116,10 @@ export class QuizSetupRouteService {
       });
   }
 
-  private resetComponentStateForQuizSwitch(host: Host, routeQuizId: string): void {
+  private resetComponentStateForQuizSwitch(
+    host: Host,
+    routeQuizId: string
+  ): void {
     host.questionsArray.set([]);
     host.currentQuestion.set(null);
     host.optionsToDisplaySig.set([]);
@@ -176,7 +191,10 @@ export class QuizSetupRouteService {
           sms._multiAnswerCompletionLock?.clear?.();
           sms._multiAnswerPreLock?.clear?.();
         } catch (err: unknown) {
-          console.error('QuizSetupRouteService.subscribeToQuestionIndex lock clear failed:', err);
+          console.error(
+            'QuizSetupRouteService.subscribeToQuestionIndex lock clear failed:',
+            err
+          );
         }
 
         // Start the timer on both initial load and navigation (unless answered)
@@ -195,10 +213,15 @@ export class QuizSetupRouteService {
             prev.get('quizId') === curr.get('quizId')
         )
       )
-      .subscribe((params: ParamMap) => void this.handleParamMapChange(host, params));
+      .subscribe(
+        (params: ParamMap) => void this.handleParamMapChange(host, params)
+      );
   }
 
-  private async handleParamMapChange(host: Host, params: ParamMap): Promise<void> {
+  private async handleParamMapChange(
+    host: Host,
+    params: ParamMap
+  ): Promise<void> {
     const quizId = params.get('quizId') ?? '';
     const indexParam = params.get('questionIndex');
     const index = Number(indexParam) - 1;
@@ -206,7 +229,9 @@ export class QuizSetupRouteService {
 
     if (host.quizId() && host.quizId() !== quizId) {
       this.dotStatusService.clearAllMaps();
-      this.quizPersistence.clearClickConfirmedDotStatus(host.totalQuestions() || 20);
+      this.quizPersistence.clearClickConfirmedDotStatus(
+        host.totalQuestions() || 20
+      );
       host.progressSig.set(0);
       this.quizStateService.reset();
     }
@@ -220,10 +245,11 @@ export class QuizSetupRouteService {
     this.timerService.resetTimerFlagsFor(index);
 
     try {
-      const result = await this.quizContentLoaderService.loadQuestionFromRouteChange({
-        quizId,
-        index
-      });
+      const result =
+        await this.quizContentLoaderService.loadQuestionFromRouteChange({
+          quizId,
+          index
+        });
       if (!result.success || !result.question) return;
 
       host.totalQuestions.set(result.totalQuestions);
@@ -293,17 +319,21 @@ export class QuizSetupRouteService {
   }
 
   subscribeRouterAndInit(host: Host): void {
-    host.activatedRoute.data.pipe(takeUntilDestroyed(host.destroyRef)).subscribe((data: any) => {
-      const quizData = data['quizData'];
-      // S6f: existence only — quizData.questions is always [] now (the
-      // resolver no longer carries the bank's real question content).
-      if (!quizData?.quizId) {
-        void this.router.navigate(['/select']);
-        return;
-      }
-      host.quizId.set(quizData.quizId);
-      host.questionIndex.set(+host.activatedRoute.snapshot.params['questionIndex']);
-    });
+    host.activatedRoute.data
+      .pipe(takeUntilDestroyed(host.destroyRef))
+      .subscribe((data: any) => {
+        const quizData = data['quizData'];
+        // S6f: existence only — quizData.questions is always [] now (the
+        // resolver no longer carries the bank's real question content).
+        if (!quizData?.quizId) {
+          void this.router.navigate(['/select']);
+          return;
+        }
+        host.quizId.set(quizData.quizId);
+        host.questionIndex.set(
+          +host.activatedRoute.snapshot.params['questionIndex']
+        );
+      });
   }
 
   setupNavigation(host: Host): void {
@@ -327,7 +357,8 @@ export class QuizSetupRouteService {
 
     this.quizContentLoaderService.lockAndPurgeFet(adjustedIndex);
 
-    if (host.previousIndex() === adjustedIndex && !host.isNavigatedByUrl()) return;
+    if (host.previousIndex() === adjustedIndex && !host.isNavigatedByUrl())
+      return;
 
     host.currentQuestionIndex.set(adjustedIndex);
     host.previousIndex.set(adjustedIndex);
@@ -335,7 +366,9 @@ export class QuizSetupRouteService {
     this.quizService.currentQuestionIndexSubject.next(adjustedIndex);
 
     host.explanationToDisplay.set('');
-    this.quizContentLoaderService.resetDisplayExplanationText(host.currentQuestionIndex());
+    this.quizContentLoaderService.resetDisplayExplanationText(
+      host.currentQuestionIndex()
+    );
     this.quizContentLoaderService.clearAllOptionStates();
     this.nextButtonStateService.setNextButtonState(false);
 
@@ -348,15 +381,24 @@ export class QuizSetupRouteService {
         () => host.currentQuestionIndex(),
         () => host.cdRef.markForCheck()
       );
-      setTimeout(() => this.quizContentLoaderService.enableAllOptionPointerEvents(), 200);
+      setTimeout(
+        () => this.quizContentLoaderService.enableAllOptionPointerEvents(),
+        200
+      );
     } catch (err: unknown) {
-      console.error('QuizSetupRouteService.handleRouteIndexChange content update failed:', err);
+      console.error(
+        'QuizSetupRouteService.handleRouteIndexChange content update failed:',
+        err
+      );
     } finally {
       host.isNavigatedByUrl.set(false);
     }
   }
 
-  async loadQuestionByRouteIndex(host: Host, routeIndex: number): Promise<void> {
+  async loadQuestionByRouteIndex(
+    host: Host,
+    routeIndex: number
+  ): Promise<void> {
     try {
       const result = await this.quizContentLoaderService.loadQuestionByRoute({
         routeIndex,
@@ -392,9 +434,13 @@ export class QuizSetupRouteService {
       host.questionToDisplaySig.set(result.questionText);
       host.optionsToDisplaySig.set(result.optionsWithIds);
       setTimeout(() => {
-        this.quizContentLoaderService.restoreSelectedOptionsFromSession(host.optionsToDisplaySig());
+        this.quizContentLoaderService.restoreSelectedOptionsFromSession(
+          host.optionsToDisplaySig()
+        );
         setTimeout(() => {
-          const prev = host.optionsToDisplaySig().find((opt: Option) => opt.selected);
+          const prev = host
+            .optionsToDisplaySig()
+            .find((opt: Option) => opt.selected);
           if (prev)
             this.selectedOptionService.reapplySelectionForQuestion(
               prev,
@@ -403,7 +449,10 @@ export class QuizSetupRouteService {
         }, 50);
       }, 50);
     } catch (err: unknown) {
-      console.error('QuizSetupRouteService.loadQuestionByRouteIndex question load failed:', err);
+      console.error(
+        'QuizSetupRouteService.loadQuestionByRouteIndex question load failed:',
+        err
+      );
       host.cdRef.markForCheck();
     }
   }

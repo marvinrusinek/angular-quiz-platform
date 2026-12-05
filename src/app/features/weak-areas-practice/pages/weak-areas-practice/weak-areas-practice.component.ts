@@ -60,7 +60,8 @@ export class WeakAreasPracticeComponent {
 
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
   /** The button that moves on: Next, or Finish Practice on the last question (only one of them exists at a time). */
-  private readonly advanceButton = viewChild<ElementRef<HTMLButtonElement>>('advanceButton');
+  private readonly advanceButton =
+    viewChild<ElementRef<HTMLButtonElement>>('advanceButton');
   private readonly injector = inject(Injector);
 
   readonly total = this.session.total;
@@ -110,12 +111,17 @@ export class WeakAreasPracticeComponent {
     // /check response is the only thing entitled to hand it over. Stored explanations are written to follow
     // "Option N is correct because ...", so many open in lowercase; shown on its own it starts with a capital.
     return capitalizeLead(
-      this.verdicts.verdictFor(question.sourceQuizId, question.questionText ?? '').explanation
+      this.verdicts.verdictFor(
+        question.sourceQuizId,
+        question.questionText ?? ''
+      ).explanation
     );
   });
 
   /** The topic as ONE spoken phrase: "Topic: RxJS". */
-  readonly topicSpoken = computed(() => $localize`Topic: ${this.currentTopicName()}`);
+  readonly topicSpoken = computed(
+    () => $localize`Topic: ${this.currentTopicName()}`
+  );
 
   /**
    * Focus follows a SUCCESSFUL resolution to the button that moves on, so a keyboard / screen-reader user lands on "Next" (or
@@ -159,7 +165,9 @@ export class WeakAreasPracticeComponent {
     scrollToTopOnEntry();
     // Move focus to the practice heading after navigation so keyboard and screen reader users land on the session rather than
     // mid-page. preventScroll: the focus moves the cursor only; the page stays where the entry scroll put it.
-    afterNextRender(() => this.heading()?.nativeElement.focus({ preventScroll: true }));
+    afterNextRender(() =>
+      this.heading()?.nativeElement.focus({ preventScroll: true })
+    );
   }
 
   /**
@@ -179,37 +187,48 @@ export class WeakAreasPracticeComponent {
     if (!question || !quizId) return;
 
     const selectedTexts = (question.options ?? [])
-      .filter((option) => option.optionId != null && optionIds.includes(option.optionId))
+      .filter(
+        (option) =>
+          option.optionId != null && optionIds.includes(option.optionId)
+      )
       .map((option) => option.text ?? '')
       .filter((text) => text.length > 0);
 
     if (selectedTexts.length === 0) return;
 
-    this.verdicts.check(quizId, question.questionText ?? '', selectedTexts).subscribe({
-      error: () => {
-        /* verdict marked errored; UI stays neutral */
-      }
-    });
+    this.verdicts
+      .check(quizId, question.questionText ?? '', selectedTexts)
+      .subscribe({
+        error: () => {
+          /* verdict marked errored; UI stays neutral */
+        }
+      });
   }
 
   /** Correct option texts the server released for the current question. */
   readonly revealedCorrectTexts = computed<readonly string[]>(() => {
     const question = this.currentQuestion();
     if (!question?.sourceQuizId) return [];
-    return this.verdicts.verdictFor(question.sourceQuizId, question.questionText ?? '')
-      .correctTexts;
+    return this.verdicts.verdictFor(
+      question.sourceQuizId,
+      question.questionText ?? ''
+    ).correctTexts;
   });
 
   /** Picked option texts the server judged wrong. Never unpicked options. */
   readonly knownIncorrectTexts = computed<readonly string[]>(() => {
     const question = this.currentQuestion();
     if (!question?.sourceQuizId) return [];
-    const verdict = this.verdicts.verdictFor(question.sourceQuizId, question.questionText ?? '');
+    const verdict = this.verdicts.verdictFor(
+      question.sourceQuizId,
+      question.questionText ?? ''
+    );
     const wrong: string[] = [];
     for (const option of question.options ?? []) {
       const text = option.text ?? '';
       if (!text) continue;
-      if (verdict.selectedVerdicts.get(normalizeText(text)) === false) wrong.push(text);
+      if (verdict.selectedVerdicts.get(normalizeText(text)) === false)
+        wrong.push(text);
     }
     return wrong;
   });
@@ -260,5 +279,9 @@ export class WeakAreasPracticeComponent {
 
 /** Matches the server's canonicalization closely enough to compare texts. */
 function normalizeText(text: string | null | undefined): string {
-  return (text ?? '').normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
+  return (text ?? '')
+    .normalize('NFC')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
 }

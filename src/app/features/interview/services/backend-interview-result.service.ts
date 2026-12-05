@@ -145,11 +145,16 @@ export class BackendInterviewResultService {
     this._loading.set(true);
     this._error.set(null);
     try {
-      const result = await firstValueFrom(this.api.getResult(routeSessionId, token));
+      const result = await firstValueFrom(
+        this.api.getResult(routeSessionId, token)
+      );
       if (!isUsableResult(result)) return this.fail('malformed');
       return this.adopt(result);
     } catch (err: unknown) {
-      const error = err instanceof InterviewApiError ? err : new InterviewApiError('UNKNOWN', 0);
+      const error =
+        err instanceof InterviewApiError
+          ? err
+          : new InterviewApiError('UNKNOWN', 0);
       switch (error.code) {
         case 'UNAUTHORIZED':
           // A reference that cannot fetch its own result is dead weight.
@@ -201,7 +206,9 @@ export class BackendInterviewResultService {
     return { kind: 'loaded', result };
   }
 
-  private fail(kind: Exclude<ResultLoadOutcome['kind'], 'loaded'>): ResultLoadOutcome {
+  private fail(
+    kind: Exclude<ResultLoadOutcome['kind'], 'loaded'>
+  ): ResultLoadOutcome {
     this._error.set(kind);
     return { kind };
   }
@@ -212,7 +219,9 @@ export class BackendInterviewResultService {
  * only guards against a response that is not a result at all (a proxy error
  * page, a truncated body) being rendered as one.
  */
-function isUsableResult(result: InterviewResultViewModel | null | undefined): boolean {
+function isUsableResult(
+  result: InterviewResultViewModel | null | undefined
+): boolean {
   return (
     !!result &&
     typeof result.sessionId === 'string' &&

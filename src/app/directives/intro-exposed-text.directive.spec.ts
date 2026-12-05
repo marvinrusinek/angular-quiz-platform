@@ -46,7 +46,11 @@ class SpreadHostComponent {
  * covered by the browser checks; jsdom has no Range geometry.
  */
 describe('IntroExposedTextDirective', () => {
-  let observers: Array<{ observe: jest.Mock; disconnect: jest.Mock; cb: () => void }>;
+  let observers: Array<{
+    observe: jest.Mock;
+    disconnect: jest.Mock;
+    cb: () => void;
+  }>;
   let fontsResolve: () => void;
   const realRO = (globalThis as { ResizeObserver?: unknown }).ResizeObserver;
   const realFonts = Object.getOwnPropertyDescriptor(document, 'fonts');
@@ -64,7 +68,9 @@ describe('IntroExposedTextDirective', () => {
       configurable: true,
       value: { ready: new Promise<void>((r) => (fontsResolve = r)) }
     });
-    TestBed.configureTestingModule({ imports: [HostComponent, SpreadHostComponent] });
+    TestBed.configureTestingModule({
+      imports: [HostComponent, SpreadHostComponent]
+    });
   });
 
   afterEach(() => {
@@ -77,7 +83,9 @@ describe('IntroExposedTextDirective', () => {
     const fixture = TestBed.createComponent(HostComponent);
     fixture.detectChanges();
     TestBed.tick();
-    const exposed = (fixture.nativeElement as HTMLElement).querySelector('.intro-exposed-text')!;
+    const exposed = (fixture.nativeElement as HTMLElement).querySelector(
+      '.intro-exposed-text'
+    )!;
     return { fixture, exposed };
   };
 
@@ -100,7 +108,9 @@ describe('IntroExposedTextDirective', () => {
   it('observes the group and the visible content, and nothing else', () => {
     render();
     expect(observers).toHaveLength(1);
-    const observed = observers[0].observe.mock.calls.map(([el]) => (el as HTMLElement).className || (el as HTMLElement).tagName);
+    const observed = observers[0].observe.mock.calls.map(
+      ([el]) => (el as HTMLElement).className || (el as HTMLElement).tagName
+    );
     expect(observed).toEqual(['group', 'DIV']);
   });
 
@@ -146,7 +156,9 @@ describe('IntroExposedTextDirective', () => {
 
     it('observes the parent of the group, not the group it resizes (no feedback loop)', () => {
       const root = renderSpread();
-      const observed = observers[0].observe.mock.calls.map(([el]) => (el as HTMLElement).className || (el as HTMLElement).tagName);
+      const observed = observers[0].observe.mock.calls.map(
+        ([el]) => (el as HTMLElement).className || (el as HTMLElement).tagName
+      );
       expect(observed).toContain('column');
       expect(observed).not.toContain('group');
       expect(root.querySelector('.group')).not.toBeNull();
@@ -210,9 +222,19 @@ describe('IntroExposedTextDirective: redundant re-fits', () => {
       }
     };
     // jsdom has no layout: give every element the same, fixed geometry.
-    rectSpy = jest.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
-      left: 10, top: 20, right: 210, bottom: 60, width: 200, height: 40, x: 10, y: 20, toJSON: () => ({})
-    } as DOMRect);
+    rectSpy = jest
+      .spyOn(Element.prototype, 'getBoundingClientRect')
+      .mockReturnValue({
+        left: 10,
+        top: 20,
+        right: 210,
+        bottom: 60,
+        width: 200,
+        height: 40,
+        x: 10,
+        y: 20,
+        toJSON: () => ({})
+      } as DOMRect);
   });
 
   afterEach(() => {
@@ -220,7 +242,9 @@ describe('IntroExposedTextDirective: redundant re-fits', () => {
     (globalThis as { ResizeObserver?: unknown }).ResizeObserver = realRO;
   });
 
-  const settle = async (f: ReturnType<typeof TestBed.createComponent<CoverHostComponent>>): Promise<void> => {
+  const settle = async (
+    f: ReturnType<typeof TestBed.createComponent<CoverHostComponent>>
+  ): Promise<void> => {
     f.detectChanges();
     TestBed.tick();
     await Promise.resolve();
@@ -229,13 +253,20 @@ describe('IntroExposedTextDirective: redundant re-fits', () => {
   it('writes nothing when a re-fit has identical inputs, but still re-fits on a real change', async () => {
     const f = TestBed.createComponent(CoverHostComponent);
     await settle(f);
-    const host = f.nativeElement.querySelector('[data-intro-visible] + span') as HTMLElement;
+    const host = f.nativeElement.querySelector(
+      '[data-intro-visible] + span'
+    ) as HTMLElement;
     expect(host.childNodes).toHaveLength(1);
     expect(callbacks.length).toBeGreaterThan(0);
 
     const records: MutationRecord[] = [];
     const mo = new MutationObserver((rs) => records.push(...rs));
-    mo.observe(host, { childList: true, characterData: true, subtree: true, attributes: true });
+    mo.observe(host, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+      attributes: true
+    });
 
     // the ResizeObserver callback fires again and again with the same geometry
     for (let i = 0; i < 4; i++) callbacks.forEach((cb) => cb());
@@ -249,7 +280,9 @@ describe('IntroExposedTextDirective: redundant re-fits', () => {
     records.push(...mo.takeRecords());
     expect(records.length).toBeGreaterThan(0);
     // cover mode lays a single sentence out as two rows (newline-separated) even without layout
-    expect((host.textContent ?? '').replace(/\n/g, ' ')).toBe('Completed in 0 minutes and 2 seconds.');
+    expect((host.textContent ?? '').replace(/\n/g, ' ')).toBe(
+      'Completed in 0 minutes and 2 seconds.'
+    );
     expect(host.childNodes).toHaveLength(1);
     mo.disconnect();
   });
@@ -257,13 +290,17 @@ describe('IntroExposedTextDirective: redundant re-fits', () => {
   it('re-fits again after the text goes A, B, A (the effect restored the raw text)', async () => {
     const f = TestBed.createComponent(CoverHostComponent);
     await settle(f);
-    const host = f.nativeElement.querySelector('[data-intro-visible] + span') as HTMLElement;
+    const host = f.nativeElement.querySelector(
+      '[data-intro-visible] + span'
+    ) as HTMLElement;
     f.componentInstance.text.set('B');
     await settle(f);
     f.componentInstance.text.set('Completed in 0 minutes and 1 second.');
     await settle(f);
     // cover mode lays a single sentence out as two rows (newline-separated) even without layout
-    expect((host.textContent ?? '').replace(/\n/g, ' ')).toBe('Completed in 0 minutes and 1 second.');
+    expect((host.textContent ?? '').replace(/\n/g, ' ')).toBe(
+      'Completed in 0 minutes and 1 second.'
+    );
     expect(host.childNodes).toHaveLength(1);
   });
 });

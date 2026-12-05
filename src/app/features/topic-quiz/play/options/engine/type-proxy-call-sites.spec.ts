@@ -31,10 +31,14 @@ import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
 
 // jsdom has no structuredClone; QuizService clones the bank at construction.
 if (typeof (globalThis as any).structuredClone !== 'function') {
-  (globalThis as any).structuredClone = (v: unknown) => JSON.parse(JSON.stringify(v));
+  (globalThis as any).structuredClone = (v: unknown) =>
+    JSON.parse(JSON.stringify(v));
 }
 
-const q = (type: QuestionType | undefined, correctCount: number): QuizQuestion =>
+const q = (
+  type: QuestionType | undefined,
+  correctCount: number
+): QuizQuestion =>
   ({
     questionText: 'Which of these?',
     type,
@@ -68,7 +72,10 @@ beforeEach(() => {
       { provide: API_BASE_URL, useValue: 'https://api.test/api' },
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
       }
     ]
   });
@@ -102,7 +109,9 @@ describe('interaction mode follows the DECLARED type, not the answer key', () =>
     // made a declared type discard it, and a click on a declared-single question
     // then cleared the other options' highlight. Declared type replaces the
     // COUNT only; an explicit mode input keeps its voice.
-    expect(isMultiMode(q(QuestionType.SingleAnswer, 1), 1, 1, 'multiple')).toBe(true);
+    expect(isMultiMode(q(QuestionType.SingleAnswer, 1), 1, 1, 'multiple')).toBe(
+      true
+    );
   });
 
   it('works when options carry no `correct` property whatsoever', () => {

@@ -1,5 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot, convertToParamMap, Router, UrlTree } from '@angular/router';
+import {
+  ActivatedRouteSnapshot,
+  convertToParamMap,
+  Router,
+  UrlTree
+} from '@angular/router';
 
 import { QuizResultGuard } from './quiz-result-guard';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
@@ -61,7 +66,9 @@ describe('QuizResultGuard', () => {
   it("Quiz A completed, then direct navigation to Quiz B's results URL: redirected to Quiz B's intro, never activated", () => {
     // hasValidResultFor('quizB') is false because Quiz B was never completed
     // (only Quiz A was) — the guard must never let this route activate.
-    quizService.hasValidResultFor.mockImplementation((id: string) => id === 'quizA');
+    quizService.hasValidResultFor.mockImplementation(
+      (id: string) => id === 'quizA'
+    );
 
     const result = guard.canActivate(makeRoute('quizB'));
 

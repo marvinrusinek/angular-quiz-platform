@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting
+} from '@angular/common/http/testing';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 
@@ -61,7 +64,8 @@ const AUTHORIZED_CORRECT = ['map', 'filter'];
 const AUTHORIZED_EXPLANATION = 'map and filter are operators.';
 
 if (typeof (globalThis as any).structuredClone !== 'function') {
-  (globalThis as any).structuredClone = (value: unknown) => JSON.parse(JSON.stringify(value));
+  (globalThis as any).structuredClone = (value: unknown) =>
+    JSON.parse(JSON.stringify(value));
 }
 
 let http: HttpTestingController;
@@ -81,13 +85,18 @@ function flushReveal(): void {
     .expectOne({ method: 'POST', url: `${BASE}/quizzes/${QUIZ}/attempts` })
     .flush({ attemptReceipt: 'a' });
   http
-    .expectOne({ method: 'POST', url: `${BASE}/quizzes/${QUIZ}/questions/start` })
+    .expectOne({
+      method: 'POST',
+      url: `${BASE}/quizzes/${QUIZ}/questions/start`
+    })
     .flush({ questionReceipt: 'q' });
-  http.expectOne({ method: 'POST', url: `${BASE}/quizzes/${QUIZ}/check` }).flush({
-    status: 'expired',
-    correctOptionTexts: AUTHORIZED_CORRECT,
-    explanation: AUTHORIZED_EXPLANATION
-  });
+  http
+    .expectOne({ method: 'POST', url: `${BASE}/quizzes/${QUIZ}/check` })
+    .flush({
+      status: 'expired',
+      correctOptionTexts: AUTHORIZED_CORRECT,
+      explanation: AUTHORIZED_EXPLANATION
+    });
 }
 
 beforeEach(() => {
@@ -98,10 +107,16 @@ beforeEach(() => {
       provideHttpClient(),
       provideHttpClientTesting(),
       { provide: API_BASE_URL, useValue: BASE },
-      { provide: TOPIC_QUIZ_VERDICT_ADAPTER, useExisting: ApiTopicQuizVerdictAdapter },
+      {
+        provide: TOPIC_QUIZ_VERDICT_ADAPTER,
+        useExisting: ApiTopicQuizVerdictAdapter
+      },
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
       }
     ]
   });
@@ -115,7 +130,9 @@ beforeEach(() => {
   // mocked bank. S4 removed that constructor-time seed (it was handing every
   // session the FIRST quiz in the bank regardless of route), so a spec that
   // needs questions now has to say so.
-  quizService.questions = JSON.parse(JSON.stringify(LYING_BANK[0]!.questions)) as never;
+  quizService.questions = JSON.parse(
+    JSON.stringify(LYING_BANK[0]!.questions)
+  ) as never;
 });
 
 /**
@@ -223,7 +240,9 @@ describe('failure stays closed', () => {
         for (const text of ['map', 'filter', 'Observable']) {
           expect(paintsCorrect(text)).toBe(false);
         }
-        expect(verdicts.verdictFor(QUIZ, QUESTION).correctOptionTexts).toEqual([]);
+        expect(verdicts.verdictFor(QUIZ, QUESTION).correctOptionTexts).toEqual(
+          []
+        );
         done();
       }
     });
@@ -232,7 +251,10 @@ describe('failure stays closed', () => {
       .expectOne({ method: 'POST', url: `${BASE}/quizzes/${QUIZ}/attempts` })
       .flush({ attemptReceipt: 'a' });
     http
-      .expectOne({ method: 'POST', url: `${BASE}/quizzes/${QUIZ}/questions/start` })
+      .expectOne({
+        method: 'POST',
+        url: `${BASE}/quizzes/${QUIZ}/questions/start`
+      })
       .flush({ questionReceipt: 'q' });
     http
       .expectOne({ method: 'POST', url: `${BASE}/quizzes/${QUIZ}/check` })
@@ -251,12 +273,19 @@ describe('failure stays closed', () => {
       .expectOne({ method: 'POST', url: `${BASE}/quizzes/${QUIZ}/attempts` })
       .flush({ attemptReceipt: 'a' });
     http
-      .expectOne({ method: 'POST', url: `${BASE}/quizzes/${QUIZ}/questions/start` })
+      .expectOne({
+        method: 'POST',
+        url: `${BASE}/quizzes/${QUIZ}/questions/start`
+      })
       .flush({ questionReceipt: 'q' });
     // The signed deadline has not passed, so the server answers normally.
     http
       .expectOne({ method: 'POST', url: `${BASE}/quizzes/${QUIZ}/check` })
-      .flush({ status: 'incomplete', selectedVerdicts: [], remainingCorrectCount: 2 });
+      .flush({
+        status: 'incomplete',
+        selectedVerdicts: [],
+        remainingCorrectCount: 2
+      });
   });
 });
 
@@ -268,13 +297,21 @@ describe('duplicate expiry and revisit', () => {
     // The user navigates away and back; the question is still expired.
     verdicts.revealExpiredQuestion(QUIZ, QUESTION).subscribe();
 
-    http.expectNone({ method: 'POST', url: `${BASE}/quizzes/${QUIZ}/attempts` });
-    http.expectNone({ method: 'POST', url: `${BASE}/quizzes/${QUIZ}/questions/start` });
-    http.expectOne({ method: 'POST', url: `${BASE}/quizzes/${QUIZ}/check` }).flush({
-      status: 'expired',
-      correctOptionTexts: AUTHORIZED_CORRECT,
-      explanation: AUTHORIZED_EXPLANATION
+    http.expectNone({
+      method: 'POST',
+      url: `${BASE}/quizzes/${QUIZ}/attempts`
     });
+    http.expectNone({
+      method: 'POST',
+      url: `${BASE}/quizzes/${QUIZ}/questions/start`
+    });
+    http
+      .expectOne({ method: 'POST', url: `${BASE}/quizzes/${QUIZ}/check` })
+      .flush({
+        status: 'expired',
+        correctOptionTexts: AUTHORIZED_CORRECT,
+        explanation: AUTHORIZED_EXPLANATION
+      });
 
     expect(verdicts.verdictFor(QUIZ, QUESTION).phase).toBe('expired');
   });
@@ -286,30 +323,46 @@ describe('duplicate expiry and revisit', () => {
     // Nothing re-requested; the state simply persists in memory.
     expect(verdicts.verdictFor(QUIZ, QUESTION).phase).toBe('expired');
     expect(paintsCorrect('filter')).toBe(true);
-    expect(verdicts.verdictFor(QUIZ, QUESTION).explanation).toBe(AUTHORIZED_EXPLANATION);
+    expect(verdicts.verdictFor(QUIZ, QUESTION).explanation).toBe(
+      AUTHORIZED_EXPLANATION
+    );
   });
 
   it('a stale normal /check response cannot overwrite the expired verdict', () => {
     // A selection check is already in flight when the timer runs out.
-    verdicts.checkAnswer(QUIZ, QUESTION, ['map']).subscribe({ error: () => undefined });
+    verdicts
+      .checkAnswer(QUIZ, QUESTION, ['map'])
+      .subscribe({ error: () => undefined });
     http
       .expectOne({ method: 'POST', url: `${BASE}/quizzes/${QUIZ}/attempts` })
       .flush({ attemptReceipt: 'a' });
     http
-      .expectOne({ method: 'POST', url: `${BASE}/quizzes/${QUIZ}/questions/start` })
+      .expectOne({
+        method: 'POST',
+        url: `${BASE}/quizzes/${QUIZ}/questions/start`
+      })
       .flush({ questionReceipt: 'q' });
-    const pendingCheck = http.expectOne({ method: 'POST', url: `${BASE}/quizzes/${QUIZ}/check` });
+    const pendingCheck = http.expectOne({
+      method: 'POST',
+      url: `${BASE}/quizzes/${QUIZ}/check`
+    });
 
     verdicts.revealExpiredQuestion(QUIZ, QUESTION).subscribe();
-    http.expectOne({ method: 'POST', url: `${BASE}/quizzes/${QUIZ}/check` }).flush({
-      status: 'expired',
-      correctOptionTexts: AUTHORIZED_CORRECT,
-      explanation: AUTHORIZED_EXPLANATION
-    });
+    http
+      .expectOne({ method: 'POST', url: `${BASE}/quizzes/${QUIZ}/check` })
+      .flush({
+        status: 'expired',
+        correctOptionTexts: AUTHORIZED_CORRECT,
+        explanation: AUTHORIZED_EXPLANATION
+      });
     expect(verdicts.verdictFor(QUIZ, QUESTION).phase).toBe('expired');
 
     // The older selection response lands afterwards and must be ignored.
-    pendingCheck.flush({ status: 'incomplete', selectedVerdicts: [], remainingCorrectCount: 1 });
+    pendingCheck.flush({
+      status: 'incomplete',
+      selectedVerdicts: [],
+      remainingCorrectCount: 1
+    });
 
     expect(verdicts.verdictFor(QUIZ, QUESTION).phase).toBe('expired');
     expect(paintsCorrect('filter')).toBe(true);

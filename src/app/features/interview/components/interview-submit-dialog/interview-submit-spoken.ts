@@ -10,10 +10,18 @@ export function spokenTimeRemaining(value: string): string {
   const minutes = Number(m[2]);
   const seconds = Number(m[3]);
   const parts: string[] = [];
-  if (hours > 0) parts.push(hours === 1 ? $localize`1 hour` : $localize`${hours} hours`);
-  if (minutes > 0) parts.push(minutes === 1 ? $localize`1 minute` : $localize`${minutes} minutes`);
+  if (hours > 0)
+    parts.push(hours === 1 ? $localize`1 hour` : $localize`${hours} hours`);
+  if (minutes > 0)
+    parts.push(
+      minutes === 1 ? $localize`1 minute` : $localize`${minutes} minutes`
+    );
   if (seconds > 0 || parts.length === 0) {
-    parts.push(seconds === 1 ? $localize`1 second` : $localize`${seconds} seconds`);
+    parts.push(
+      seconds === 1 ? $localize`1 second` : $localize`${seconds} seconds`
+    );
   }
-  return parts.length > 1 ? $localize`${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0];
+  return parts.length > 1
+    ? $localize`${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`
+    : parts[0];
 }

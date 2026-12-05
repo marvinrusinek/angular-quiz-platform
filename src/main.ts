@@ -1,5 +1,9 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
+import {
+  provideHttpClient,
+  withFetch,
+  withInterceptors
+} from '@angular/common/http';
 import { provideRouter, withPreloading } from '@angular/router';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import {
@@ -15,9 +19,15 @@ import { routes } from './app/router/quiz-routing.routes';
 import { QuizPlayPrefetchStrategy } from './app/core/routing/quiz-play-prefetch';
 import { AppComponent } from './app/app.component';
 import { PwaUpdateService } from '@shared/services/pwa-update.service';
-import { GlobalErrorHandler, installGlobalErrorLogging } from '@shared/utils/error-logging';
+import {
+  GlobalErrorHandler,
+  installGlobalErrorLogging
+} from '@shared/utils/error-logging';
 import { installCloudflareAnalytics } from '@shared/utils/cloudflare-analytics';
-import { provideApiBaseUrl, provideInterviewApiBaseUrl } from '@shared/tokens/api-base-url.token';
+import {
+  provideApiBaseUrl,
+  provideInterviewApiBaseUrl
+} from '@shared/tokens/api-base-url.token';
 import { apiErrorInterceptor } from '@shared/http/api-error.interceptor';
 import { provideApiTopicQuizVerdictAdapter } from '@features/topic-quiz/play/services/verdict/verdict-adapter';
 import { InterviewSessionReferenceStorage } from '@features/interview/services/interview-session-reference.storage';
@@ -64,9 +74,13 @@ bootstrapApplication(AppComponent, {
      * Idempotent, and scoped to an explicit key list.
      */
     provideAppInitializer(() => {
-      const removed = inject(InterviewSessionReferenceStorage).purgeLegacyKeys();
+      const removed = inject(
+        InterviewSessionReferenceStorage
+      ).purgeLegacyKeys();
       if (removed.length > 0) {
-        console.log(`[bootstrap] purged legacy Interview keys: ${removed.join(', ')}`);
+        console.log(
+          `[bootstrap] purged legacy Interview keys: ${removed.join(', ')}`
+        );
       }
     }),
     // Prompt deployed users to reload onto a freshly-deployed bundle.

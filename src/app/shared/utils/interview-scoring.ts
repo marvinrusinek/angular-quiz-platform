@@ -22,7 +22,10 @@ function setsEqual(a: Set<number>, b: Set<number>): boolean {
 // A question is correct only when the selected optionIds EXACTLY match the set
 // of correct optionIds (a partial multi-answer is incorrect; unanswered is
 // incorrect). Shared by scoring and the per-question Review.
-export function isAnswerCorrect(question: QuizQuestion, selectedIds: number[]): boolean {
+export function isAnswerCorrect(
+  question: QuizQuestion,
+  selectedIds: number[]
+): boolean {
   const selected = new Set((selectedIds ?? []).filter((id) => id != null));
   if (selected.size === 0) return false;
   const correctIds = new Set(

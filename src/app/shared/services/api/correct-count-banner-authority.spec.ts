@@ -1,5 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting
+} from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
 
 import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
@@ -81,7 +84,9 @@ describe('correct-count banner — declared cardinality, never counted', () => {
   /** Load the registry from a `/questions` payload shaped like the real one. */
   function load(questions: Record<string, unknown>[]): void {
     registry.load(QUIZ).subscribe();
-    http.expectOne(`${BASE}/quizzes/${QUIZ}/questions`).flush({ quizId: QUIZ, questions });
+    http
+      .expectOne(`${BASE}/quizzes/${QUIZ}/questions`)
+      .flush({ quizId: QUIZ, questions });
   }
 
   /** Exactly what the endpoint sends: texts only, and NO `correct` anywhere. */
@@ -91,7 +96,12 @@ describe('correct-count banner — declared cardinality, never counted', () => {
       type: 'multiple',
       difficulty: 'intermediate',
       correctCount: 3,
-      options: [{ text: 'mergeMap' }, { text: 'tap' }, { text: 'switchMap' }, { text: 'concatMap' }]
+      options: [
+        { text: 'mergeMap' },
+        { text: 'tap' },
+        { text: 'switchMap' },
+        { text: 'concatMap' }
+      ]
     },
     {
       questionText: SINGLE_Q,
@@ -106,14 +116,18 @@ describe('correct-count banner — declared cardinality, never counted', () => {
     load(apiQuestions);
     // Nothing has been selected and no option carries correctness — the banner
     // still knows there are three.
-    expect(bannerFor(registry, manager, MULTI_Q)).toContain('(3 answers are correct)');
+    expect(bannerFor(registry, manager, MULTI_Q)).toContain(
+      '(3 answers are correct)'
+    );
   });
 
   it('API-sourced options carry NO correct flag, yet the count survives', () => {
     load(apiQuestions);
     for (const question of apiQuestions) {
       for (const option of question['options'] as Record<string, unknown>[]) {
-        expect(Object.prototype.hasOwnProperty.call(option, 'correct')).toBe(false);
+        expect(Object.prototype.hasOwnProperty.call(option, 'correct')).toBe(
+          false
+        );
       }
     }
     expect(registry.correctCountOf(MULTI_Q)).toBe(3);
@@ -140,7 +154,9 @@ describe('correct-count banner — declared cardinality, never counted', () => {
 
   it('FAILS CLOSED when the API never answered at all', () => {
     registry.load(QUIZ).subscribe();
-    http.expectOne(`${BASE}/quizzes/${QUIZ}/questions`).error(new ProgressEvent('offline'));
+    http
+      .expectOne(`${BASE}/quizzes/${QUIZ}/questions`)
+      .error(new ProgressEvent('offline'));
 
     expect(registry.correctCountOf(MULTI_Q)).toBeNull();
     expect(bannerFor(registry, manager, MULTI_Q)).toBe(MULTI_Q);

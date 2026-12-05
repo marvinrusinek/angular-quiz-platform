@@ -152,7 +152,9 @@
     border-color: var(--ir-accent);
     color: #fff;
 
-    .ih-filter__count { color: rgba(255, 255, 255, 0.85); }
+    .ih-filter__count {
+      color: rgba(255, 255, 255, 0.85);
+    }
   }
 
   &:focus-visible {
@@ -289,7 +291,7 @@
     margin-top: 16px;
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;   // space between "Review Answers" and "View Summary"
+    gap: 10px; // space between "Review Answers" and "View Summary"
     justify-content: flex-end;
   }
 }
@@ -329,9 +331,15 @@ button.ih-btn {
 
 // Mobile: single-column summary/stats, no horizontal overflow.
 @media (max-width: 600px) {
-  .ih-summary { grid-template-columns: repeat(2, 1fr); }
-  .ih-card__stats { grid-template-columns: 1fr 1fr; }
-  .ih-card__head { flex-wrap: wrap; }
+  .ih-summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .ih-card__stats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ih-card__head {
+    flex-wrap: wrap;
+  }
 }
 
 [data-theme='dark'] .interview-history {

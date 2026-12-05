@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 
@@ -34,7 +39,9 @@ export class DashboardProgressComponent {
   });
 
   /** True once at least one quiz is completed; until then the average is unavailable (never shown as 0%). */
-  readonly averageAvailable = computed(() => (this.summary()?.completedCount ?? 0) > 0);
+  readonly averageAvailable = computed(
+    () => (this.summary()?.completedCount ?? 0) > 0
+  );
 
   /** Spoken phrases: each is the ONE exposed text item of its statistic's group (see the template). */
   readonly completedLabel = computed(
@@ -60,10 +67,18 @@ export class DashboardProgressComponent {
    */
   private exposedRows(phrase: string, value: string): string {
     const prefix = `${value} `;
-    return phrase.startsWith(prefix) ? prefix + phrase.slice(prefix.length).replace(/ /g, '\u00A0') : phrase;
+    return phrase.startsWith(prefix)
+      ? prefix + phrase.slice(prefix.length).replace(/ /g, '\u00A0')
+      : phrase;
   }
 
-  readonly completedExposed = computed(() => this.exposedRows(this.completedLabel(), String(this.completed())));
-  readonly averageExposed = computed(() => this.exposedRows(this.averageLabel(), this.average()));
-  readonly perfectExposed = computed(() => this.exposedRows(this.perfectLabel(), String(this.perfect())));
+  readonly completedExposed = computed(() =>
+    this.exposedRows(this.completedLabel(), String(this.completed()))
+  );
+  readonly averageExposed = computed(() =>
+    this.exposedRows(this.averageLabel(), this.average())
+  );
+  readonly perfectExposed = computed(() =>
+    this.exposedRows(this.perfectLabel(), String(this.perfect()))
+  );
 }

@@ -15,7 +15,8 @@ describe('CodeSnippetComponent', () => {
     component = fixture.componentInstance;
     fixture.componentRef.setInput('code', code);
     fixture.componentRef.setInput('language', language);
-    if (filename !== undefined) fixture.componentRef.setInput('filename', filename);
+    if (filename !== undefined)
+      fixture.componentRef.setInput('filename', filename);
     fixture.detectChanges();
   }
 
@@ -30,14 +31,16 @@ describe('CodeSnippetComponent', () => {
 
   it('shows the language label', () => {
     setup('const x = 1;', 'typescript');
-    expect(el().querySelector('.code-snippet__language')!.textContent).toContain('TypeScript');
+    expect(
+      el().querySelector('.code-snippet__language')!.textContent
+    ).toContain('TypeScript');
   });
 
   it('shows the filename only when provided', () => {
     setup('const x = 1;', 'typescript', 'counter.component.ts');
-    expect(el().querySelector('.code-snippet__filename')!.textContent).toContain(
-      'counter.component.ts'
-    );
+    expect(
+      el().querySelector('.code-snippet__filename')!.textContent
+    ).toContain('counter.component.ts');
   });
 
   it('omits the filename element when not provided', () => {
@@ -77,7 +80,9 @@ describe('CodeSnippetComponent', () => {
     );
     // Rendered as visible text — never bound/interpreted by Angular a second time.
     expect(el().querySelector('code')!.textContent).toContain('{{ count() }}');
-    expect(el().querySelector('code')!.textContent).toContain('(click)="count.update(v => v + 1)"');
+    expect(el().querySelector('code')!.textContent).toContain(
+      '(click)="count.update(v => v + 1)"'
+    );
   });
 
   // ── security ────────────────────────────────────────────────────────
@@ -89,7 +94,9 @@ describe('CodeSnippetComponent', () => {
     const malicious = '<script>window.__CODE_SNIPPET_XSS__ = true</script>';
 
     afterEach(() => {
-      delete (window as unknown as Record<string, unknown>)['__CODE_SNIPPET_XSS__'];
+      delete (window as unknown as Record<string, unknown>)[
+        '__CODE_SNIPPET_XSS__'
+      ];
     });
 
     it('never executes the script', () => {
@@ -128,7 +135,9 @@ describe('CodeSnippetComponent', () => {
         'html'
       );
       expect(el().querySelectorAll('button').length).toBe(0); // no REAL button was created
-      expect(el().querySelector('code')!.textContent).toContain('<button>Click</button>');
+      expect(el().querySelector('code')!.textContent).toContain(
+        '<button>Click</button>'
+      );
       el()
         .querySelector('code')!
         .dispatchEvent(new MouseEvent('click', { bubbles: true }));

@@ -16,9 +16,12 @@ describe('QuizFactComponent', () => {
     fixture.componentRef.setInput('facts', facts);
     fixture.detectChanges();
   };
-  const factSection = (): HTMLElement | null => fixture.nativeElement.querySelector('.quiz-fact');
+  const factSection = (): HTMLElement | null =>
+    fixture.nativeElement.querySelector('.quiz-fact');
   const factText = (): string =>
-    (fixture.nativeElement.querySelector('.quiz-fact__text')?.textContent ?? '').trim();
+    (
+      fixture.nativeElement.querySelector('.quiz-fact__text')?.textContent ?? ''
+    ).trim();
 
   it('shows the single fact when the quiz has exactly one fact', () => {
     setFacts(['HttpClient parses JSON by default.']);
@@ -29,7 +32,9 @@ describe('QuizFactComponent', () => {
   it('shows exactly ONE of the facts when the quiz has multiple', () => {
     const facts = ['Fact A', 'Fact B', 'Fact C'];
     setFacts(facts);
-    expect(fixture.nativeElement.querySelectorAll('.quiz-fact__text').length).toBe(1);
+    expect(
+      fixture.nativeElement.querySelectorAll('.quiz-fact__text').length
+    ).toBe(1);
     expect(facts).toContain(factText());
   });
 
@@ -68,8 +73,10 @@ describe('QuizFactComponent', () => {
     expect(component.fact()).toBe(first);
   });
 
-  const group = (): HTMLElement => fixture.nativeElement.querySelector('.quiz-fact__group');
-  const exposed = (): HTMLElement => group().querySelector('.intro-exposed-text') as HTMLElement;
+  const group = (): HTMLElement =>
+    fixture.nativeElement.querySelector('.quiz-fact__group');
+  const exposed = (): HTMLElement =>
+    group().querySelector('.intro-exposed-text') as HTMLElement;
 
   it('is ONE group (not a graphic): the visible label, icon and paragraph are hidden from AT', () => {
     setFacts(['Some fact']);
@@ -79,11 +86,15 @@ describe('QuizFactComponent', () => {
     expect(fixture.nativeElement.querySelector('[role="img"]')).toBeNull();
     expect(group().hasAttribute('aria-label')).toBe(false);
     // Visible content is unchanged but hidden from assistive technology as one unit.
-    const visible = group().querySelector('[data-intro-visible]') as HTMLElement;
+    const visible = group().querySelector(
+      '[data-intro-visible]'
+    ) as HTMLElement;
     expect(visible.getAttribute('aria-hidden')).toBe('true');
     const label = visible.querySelector('.quiz-fact__heading') as HTMLElement;
     expect(label.textContent).toContain('Angular Fact');
-    expect(label.querySelector('.quiz-fact__icon')?.textContent?.trim()).toBe('💡');
+    expect(label.querySelector('.quiz-fact__icon')?.textContent?.trim()).toBe(
+      '💡'
+    );
     expect(factText()).toBe('Some fact');
     // The icon is never announced on its own, and the exposed text does not contain it.
     expect(exposed().textContent).not.toContain('💡');
@@ -96,9 +107,15 @@ describe('QuizFactComponent', () => {
     expect(exposed().firstChild?.nodeType).toBe(Node.TEXT_NODE);
     expect(exposed().textContent).toBe('Angular Fact. Some fact');
     expect(exposed().textContent).toBe(component.exposedText());
-    const visibleLabel = (group().querySelector('.quiz-fact__heading')?.textContent ?? '').replace('💡', '').trim();
+    const visibleLabel = (
+      group().querySelector('.quiz-fact__heading')?.textContent ?? ''
+    )
+      .replace('💡', '')
+      .trim();
     expect(visibleLabel).toBe(component.label);
-    expect(exposed().textContent!.startsWith(component.label + '. ')).toBe(true);
+    expect(exposed().textContent!.startsWith(component.label + '. ')).toBe(
+      true
+    );
     expect(exposed().textContent!.endsWith(factText())).toBe(true);
   });
 
@@ -106,7 +123,9 @@ describe('QuizFactComponent', () => {
     setFacts(['Some fact']);
     const sec = factSection()!;
     expect(sec.querySelector('h1,h2,h3,h4,h5,h6')).toBeNull();
-    expect(sec.querySelector('a,button,input,select,textarea,[tabindex]')).toBeNull();
+    expect(
+      sec.querySelector('a,button,input,select,textarea,[tabindex]')
+    ).toBeNull();
     expect(sec.querySelector('[aria-live]')).toBeNull();
     expect(group().hasAttribute('tabindex')).toBe(false);
   });
@@ -119,7 +138,10 @@ describe('QuizFactComponent', () => {
   });
 
   it('keeps the exposed text one text node for facts with punctuation, quotes and long text', () => {
-    const long = 'providedIn: "root" makes a service tree-shakable: if nothing injects it, it is dropped from the production bundle. '.repeat(3).trim();
+    const long =
+      'providedIn: "root" makes a service tree-shakable: if nothing injects it, it is dropped from the production bundle. '
+        .repeat(3)
+        .trim();
     setFacts([long]);
     expect(exposed().childNodes).toHaveLength(1);
     expect(exposed().textContent).toBe('Angular Fact. ' + long);

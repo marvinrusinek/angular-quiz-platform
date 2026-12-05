@@ -60,7 +60,11 @@ export class InterviewPaginatorComponent {
   private readonly injector = inject(Injector);
 
   /** A gap the user opened, valid only for the question it was opened on (moving to another question closes it again). */
-  private readonly opened = signal<{ from: number; to: number; at: number } | null>(null);
+  private readonly opened = signal<{
+    from: number;
+    to: number;
+    at: number;
+  } | null>(null);
 
   // First, last, and a ±2 window around the current question, with a button for
   // any omitted gap. Example (Q8 of 20): 1 … 6 7 8 9 10 … 20. Opening a gap lists its questions in place.
@@ -85,7 +89,8 @@ export class InterviewPaginatorComponent {
         const from = prev + 1;
         const to = idx - 1;
         if (openGap && openGap.from === from && openGap.to === to) {
-          for (let i = from; i <= to; i++) items.push({ kind: 'page', index: i });
+          for (let i = from; i <= to; i++)
+            items.push({ kind: 'page', index: i });
         } else {
           items.push({ kind: 'ellipsis', key: `e${from}-${to}`, from, to });
         }
@@ -123,7 +128,10 @@ export class InterviewPaginatorComponent {
     if (this.disabled()) return;
     this.opened.set({ from: item.from, to: item.to, at: this.currentIndex() });
     afterNextRender(
-      () => this.host.nativeElement.querySelector<HTMLElement>(`button[data-index="${item.from}"]`)?.focus(),
+      () =>
+        this.host.nativeElement
+          .querySelector<HTMLElement>(`button[data-index="${item.from}"]`)
+          ?.focus(),
       { injector: this.injector }
     );
   }

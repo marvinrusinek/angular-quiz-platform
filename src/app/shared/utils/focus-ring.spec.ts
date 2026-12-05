@@ -5,7 +5,8 @@ describe('focusWithRing', () => {
   let other: HTMLButtonElement;
 
   beforeEach(() => {
-    document.body.innerHTML = '<button id="a">Next</button><button id="b">Other</button>';
+    document.body.innerHTML =
+      '<button id="a">Next</button><button id="b">Other</button>';
     button = document.getElementById('a') as HTMLButtonElement;
     other = document.getElementById('b') as HTMLButtonElement;
   });

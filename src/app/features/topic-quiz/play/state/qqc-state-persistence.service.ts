@@ -41,15 +41,24 @@ export class QqcStatePersistenceService {
       const { questionIndex } = params;
 
       if (params.explanationText) {
-        sessionStorage.setItem(`explanationText_${questionIndex}`, params.explanationText);
+        sessionStorage.setItem(
+          `explanationText_${questionIndex}`,
+          params.explanationText
+        );
       }
 
       if (params.displayMode) {
-        sessionStorage.setItem(`displayMode_${questionIndex}`, params.displayMode);
+        sessionStorage.setItem(
+          `displayMode_${questionIndex}`,
+          params.displayMode
+        );
       }
 
       if (params.optionsToDisplay?.length > 0) {
-        sessionStorage.setItem(`options_${questionIndex}`, JSON.stringify(params.optionsToDisplay));
+        sessionStorage.setItem(
+          `options_${questionIndex}`,
+          JSON.stringify(params.optionsToDisplay)
+        );
       }
 
       if (params.selectedOptions?.length > 0) {
@@ -60,7 +69,10 @@ export class QqcStatePersistenceService {
       }
 
       if (params.feedbackText) {
-        sessionStorage.setItem(`feedbackText_${questionIndex}`, params.feedbackText);
+        sessionStorage.setItem(
+          `feedbackText_${questionIndex}`,
+          params.feedbackText
+        );
       }
     } catch (err) {
       swallow('qqc-state-persistence.service#1', err);

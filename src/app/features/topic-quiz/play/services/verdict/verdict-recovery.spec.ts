@@ -3,8 +3,14 @@ import { NEVER, Observable, Subject } from 'rxjs';
 
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
-import { QuestionVerdictService, VERDICT_CHECK_TIMEOUT_MS } from './question-verdict.service';
-import { QuestionVerdictError, type QuestionCheckResult } from './question-verdict.types';
+import {
+  QuestionVerdictService,
+  VERDICT_CHECK_TIMEOUT_MS
+} from './question-verdict.service';
+import {
+  QuestionVerdictError,
+  type QuestionCheckResult
+} from './question-verdict.types';
 import { TOPIC_QUIZ_VERDICT_ADAPTER } from './verdict-adapter';
 
 /**
@@ -53,9 +59,17 @@ beforeEach(() => {
   calls = [];
   credit = jest.fn();
   const adapter = {
-    check: (_quiz: string, _q: string, texts: readonly string[]): Observable<QuestionCheckResult> =>
+    check: (
+      _quiz: string,
+      _q: string,
+      texts: readonly string[]
+    ): Observable<QuestionCheckResult> =>
       new Observable<QuestionCheckResult>((subscriber) => {
-        const entry = { texts, subject: new Subject<QuestionCheckResult>(), unsubscribed: false };
+        const entry = {
+          texts,
+          subject: new Subject<QuestionCheckResult>(),
+          unsubscribed: false
+        };
         calls.push(entry);
         const inner = entry.subject.subscribe(subscriber);
         return () => {
@@ -245,7 +259,9 @@ describe('recovery introduces no client-side correctness', () => {
 
   it('a failed check surfaces the coarse domain error only', () => {
     let seen: unknown;
-    verdicts.checkAnswer(QUIZ, SINGLE, ['a']).subscribe({ error: (e) => (seen = e) });
+    verdicts
+      .checkAnswer(QUIZ, SINGLE, ['a'])
+      .subscribe({ error: (e) => (seen = e) });
     fail(0);
     expect(seen).toBeInstanceOf(QuestionVerdictError);
   });

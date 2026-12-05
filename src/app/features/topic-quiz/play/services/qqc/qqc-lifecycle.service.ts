@@ -2,7 +2,15 @@ import { DestroyRef, Service } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { Observable, Subscription } from 'rxjs';
-import { distinctUntilChanged, filter, map, skipWhile, switchMap, take, tap } from 'rxjs/operators';
+import {
+  distinctUntilChanged,
+  filter,
+  map,
+  skipWhile,
+  switchMap,
+  take,
+  tap
+} from 'rxjs/operators';
 
 import { Option, QuestionPayload, QuizQuestion } from '@shared/models';
 
@@ -87,7 +95,8 @@ export class QqcLifecycleService {
     currentQuestionIndex: number;
     fixedQuestionIndex: number;
   } {
-    const questionIndexParam = activatedRoute.snapshot.paramMap.get('questionIndex');
+    const questionIndexParam =
+      activatedRoute.snapshot.paramMap.get('questionIndex');
     const routeIndex = questionIndexParam !== null ? +questionIndexParam : 1;
     const idx = Math.max(0, routeIndex - 1); // Normalize to 0-based
     return { currentQuestionIndex: idx, fixedQuestionIndex: idx };

@@ -15,6 +15,9 @@
  * heading.) Each of those write-paths must produce the identical banner markup;
  * routing them all through this helper guarantees they do.
  */
-export function withCorrectCountBanner(questionText: string, banner: string): string {
+export function withCorrectCountBanner(
+  questionText: string,
+  banner: string
+): string {
   return `${questionText} <span class="correct-count">${banner}</span>`;
 }

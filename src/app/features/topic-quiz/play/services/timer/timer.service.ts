@@ -42,12 +42,16 @@ export class TimerService implements OnDestroy {
 
   private static _initTimerType(): 'countdown' | 'stopwatch' {
     try {
-      return localStorage.getItem('timerType') === 'stopwatch' ? 'stopwatch' : 'countdown';
+      return localStorage.getItem('timerType') === 'stopwatch'
+        ? 'stopwatch'
+        : 'countdown';
     } catch {
       return 'countdown';
     }
   }
-  readonly timerTypeSig = signal<'countdown' | 'stopwatch'>(TimerService._initTimerType());
+  readonly timerTypeSig = signal<'countdown' | 'stopwatch'>(
+    TimerService._initTimerType()
+  );
   public timerType$ = toObservable(this.timerTypeSig);
   /** Derived from timerTypeSig — single source of truth. */
   readonly isCountdown = computed(() => this.timerTypeSig() === 'countdown');
@@ -76,10 +80,11 @@ export class TimerService implements OnDestroy {
   }
 
   private setupTimer(): void {
-    this.stopTimerSignalSubscription = this.selectedOptionService.stopTimer$.subscribe(() => {
-      if (!this.isTimerRunning) return;
-      this.stopTimer(undefined, { force: true });
-    });
+    this.stopTimerSignalSubscription =
+      this.selectedOptionService.stopTimer$.subscribe(() => {
+        if (!this.isTimerRunning) return;
+        this.stopTimer(undefined, { force: true });
+      });
   }
 
   // NOTE: this service is providedIn: 'root', so ngOnDestroy only runs at app
@@ -93,16 +98,19 @@ export class TimerService implements OnDestroy {
   }
 
   private listenForCorrectSelections(): void {
-    this.stopTimerSignalSubscription = this.selectedOptionService.stopTimer$.subscribe(() => {
-      if (!this.isTimerRunning) return;
-      this.handleStopTimerSignal();
-    });
+    this.stopTimerSignalSubscription =
+      this.selectedOptionService.stopTimer$.subscribe(() => {
+        if (!this.isTimerRunning) return;
+        this.handleStopTimerSignal();
+      });
   }
 
   private handleStopTimerSignal(): void {
     if (!this.isTimerRunning) return;
 
-    const activeQuestionIndex = this.normalizeQuestionIndex(this.quizService?.currentQuestionIndex);
+    const activeQuestionIndex = this.normalizeQuestionIndex(
+      this.quizService?.currentQuestionIndex
+    );
     if (activeQuestionIndex < 0) {
       this.stopTimer(undefined, { force: true });
       return;
@@ -217,7 +225,10 @@ export class TimerService implements OnDestroy {
   }
 
   /** Records the signed deadline for a question. Does not start anything. */
-  public setAuthorizedDeadline(questionIndex: number, deadlineMs: number): void {
+  public setAuthorizedDeadline(
+    questionIndex: number,
+    deadlineMs: number
+  ): void {
     if (questionIndex == null || questionIndex < 0) return;
     // Before the store, never after: beginNewRun clears the deadline map, so a
     // late identity check would discard the very deadline being recorded.
@@ -243,7 +254,10 @@ export class TimerService implements OnDestroy {
    * upward, it just starts partway in.
    */
   public startTimerUntil(deadlineMs: number): void {
-    const remainingSeconds = Math.max(0, Math.ceil((deadlineMs - Date.now()) / 1000));
+    const remainingSeconds = Math.max(
+      0,
+      Math.ceil((deadlineMs - Date.now()) / 1000)
+    );
 
     if (remainingSeconds <= 0) {
       this.expireImmediately();
@@ -251,7 +265,12 @@ export class TimerService implements OnDestroy {
     }
 
     const alreadyElapsed = Math.max(0, this.timePerQuestion - remainingSeconds);
-    this.startTimer(this.timePerQuestion, this.isCountdown(), true, alreadyElapsed);
+    this.startTimer(
+      this.timePerQuestion,
+      this.isCountdown(),
+      true,
+      alreadyElapsed
+    );
   }
 
   /**
@@ -309,7 +328,10 @@ export class TimerService implements OnDestroy {
     // restartForQuestion is called for a new question.
     if (this.hasExpiredForRun) return;
 
-    if (this._lastStartedAtMs > 0 && nowMs - this._lastStartedAtMs < this.timePerQuestion * 1000) {
+    if (
+      this._lastStartedAtMs > 0 &&
+      nowMs - this._lastStartedAtMs < this.timePerQuestion * 1000
+    ) {
       // Re-arm running flag in case a rogue stop slipped through
       if (!this.isTimerRunning && this.timerSubscription) {
         this.isTimerRunning = true;
@@ -347,7 +369,9 @@ export class TimerService implements OnDestroy {
           // LIVE expiry — the user is watching it happen, so this one does
           // authorize the reveal.
           this.expiredOnArrivalSig.set(-1);
-          this.expiredForQuestionIndexSig.set(this.quizService.currentQuestionIndex);
+          this.expiredForQuestionIndexSig.set(
+            this.quizService.currentQuestionIndex
+          );
           this.expiredSubject.next();
           if (isCountdown) this.stopTimer(undefined, { force: true });
         }
@@ -379,7 +403,9 @@ export class TimerService implements OnDestroy {
     // capture: whichever flow stops the timer on a correct answer records the
     // seconds taken, so a frozen revisit shows the right seconds-remaining.
     if (this.isTimerRunning) {
-      const stopIdx = this.normalizeQuestionIndex(this.quizService?.currentQuestionIndex);
+      const stopIdx = this.normalizeQuestionIndex(
+        this.quizService?.currentQuestionIndex
+      );
       const curElapsed = this.elapsedTimeSig();
       if (
         stopIdx >= 0 &&
@@ -439,7 +465,9 @@ export class TimerService implements OnDestroy {
     this.elapsedTimeSig.set(0); // reset elapsed time for observers
   }
 
-  public attemptStopTimerForQuestion(options: StopTimerAttemptOptions = {}): boolean {
+  public attemptStopTimerForQuestion(
+    options: StopTimerAttemptOptions = {}
+  ): boolean {
     // Guard: NOTHING may stop the timer without authority
     if (!this._authoritativeStop) return false;
 
@@ -526,7 +554,9 @@ export class TimerService implements OnDestroy {
       if (isMultiple) {
         // pull from SelectedOptionService for this question
         const fromStore =
-          this.selectedOptionService?.getSelectedOptionsForQuestion(normalizedIndex) ?? [];
+          this.selectedOptionService?.getSelectedOptionsForQuestion(
+            normalizedIndex
+          ) ?? [];
 
         if (fromStore.length > 0) {
           selectedOptionsFinal = fromStore;
@@ -541,7 +571,9 @@ export class TimerService implements OnDestroy {
       const quizId = (this.quizService as any)?.quizId as string | undefined;
       const questionText = question.questionText;
       const verdictState =
-        quizId && questionText ? this.verdicts.verdictFor(quizId, questionText) : null;
+        quizId && questionText
+          ? this.verdicts.verdictFor(quizId, questionText)
+          : null;
 
       let shouldStop = false;
 
@@ -554,7 +586,8 @@ export class TimerService implements OnDestroy {
         // means the check is still in flight, which is not a reason to stop —
         // the timer keeps running and this re-runs when the verdict lands.
         const firstSelected = selectedOptionsFinal[0] as any;
-        shouldStop = selectedVerdictFor(verdictState, firstSelected?.text) === true;
+        shouldStop =
+          selectedVerdictFor(verdictState, firstSelected?.text) === true;
       }
 
       // Stop timer if conditions met
@@ -637,7 +670,8 @@ export class TimerService implements OnDestroy {
    */
   public hasRecordedCorrectCompletion(questionIndex: number): boolean {
     const questionText =
-      this.quizService?.getQuestionsInDisplayOrder?.()?.[questionIndex]?.questionText ??
+      this.quizService?.getQuestionsInDisplayOrder?.()?.[questionIndex]
+        ?.questionText ??
       this.quizService?.questions?.[questionIndex]?.questionText;
     const quizId = this.quizService?.quizId;
     if (!quizId || !questionText) return false;
@@ -658,7 +692,9 @@ export class TimerService implements OnDestroy {
     // the timer from 0 on an already-answered question.
     if (
       this._runningForQuestion === questionIndex &&
-      (this.isTimerRunning || this.hasExpiredForRun || this.stoppedForQuestion.has(questionIndex))
+      (this.isTimerRunning ||
+        this.hasExpiredForRun ||
+        this.stoppedForQuestion.has(questionIndex))
     ) {
       return;
     }
@@ -745,7 +781,9 @@ export class TimerService implements OnDestroy {
     // would otherwise clobber the displayed question's frozen time with another
     // question's value. No bogus 0:00 fallback — leave the display untouched
     // when nothing was captured (the timer is still stopped either way).
-    const activeIdx = this.normalizeQuestionIndex(this.quizService?.currentQuestionIndex);
+    const activeIdx = this.normalizeQuestionIndex(
+      this.quizService?.currentQuestionIndex
+    );
     const taken = this.elapsedTimes[questionIndex];
     if (questionIndex === activeIdx && typeof taken === 'number' && taken > 0) {
       this.elapsedTimeSig.set(taken);
@@ -760,7 +798,11 @@ export class TimerService implements OnDestroy {
   public recordElapsedForAnsweredQuestion(questionIndex: number): void {
     if (questionIndex == null || questionIndex < 0) return;
     const current = this.elapsedTimeSig();
-    if (typeof current === 'number' && current > 0 && !(this.elapsedTimes[questionIndex] > 0)) {
+    if (
+      typeof current === 'number' &&
+      current > 0 &&
+      !(this.elapsedTimes[questionIndex] > 0)
+    ) {
       this.elapsedTimes[questionIndex] = current;
       this.saveTimerState();
     }
@@ -828,7 +870,10 @@ export class TimerService implements OnDestroy {
   public setDurableCompletionTime(quizId: string, total: number): void {
     if (!quizId || !(total > 0)) return;
     try {
-      localStorage.setItem(this.durableCompletionTimeKey(quizId), String(total));
+      localStorage.setItem(
+        this.durableCompletionTimeKey(quizId),
+        String(total)
+      );
     } catch {
       /* ignore */
     }
@@ -838,7 +883,9 @@ export class TimerService implements OnDestroy {
   public getDurableCompletionTime(quizId: string): number {
     if (!quizId) return 0;
     try {
-      const n = Number(localStorage.getItem(this.durableCompletionTimeKey(quizId)));
+      const n = Number(
+        localStorage.getItem(this.durableCompletionTimeKey(quizId))
+      );
       return Number.isFinite(n) && n > 0 ? n : 0;
     } catch {
       return 0;

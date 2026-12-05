@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting
+} from '@angular/common/http/testing';
 
 import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
 import {
@@ -113,12 +116,24 @@ describe('the mapped questions', () => {
       'Select every operator',
       'Is a Subject also an Observable?'
     ]);
-    expect(views.map((v) => v.type)).toEqual(['single', 'multiple', 'trueFalse']);
-    expect(views.map((v) => v.difficulty)).toEqual(['beginner', null, 'advanced']);
+    expect(views.map((v) => v.type)).toEqual([
+      'single',
+      'multiple',
+      'trueFalse'
+    ]);
+    expect(views.map((v) => v.difficulty)).toEqual([
+      'beginner',
+      null,
+      'advanced'
+    ]);
   });
 
   it('preserves exact option text and order', () => {
-    expect(load()[1]!.options.map((o) => o.text)).toEqual(['map', 'filter', 'Observable']);
+    expect(load()[1]!.options.map((o) => o.text)).toEqual([
+      'map',
+      'filter',
+      'Observable'
+    ]);
   });
 
   it('exposes ONLY text on an option', () => {
@@ -200,7 +215,11 @@ describe('the response cannot smuggle correctness through', () => {
 });
 
 describe('code snippet', () => {
-  const SNIPPET = { language: 'typescript', code: 'const x = 1;', filename: 'x.ts' };
+  const SNIPPET = {
+    language: 'typescript',
+    code: 'const x = 1;',
+    filename: 'x.ts'
+  };
 
   it('is absent when the question has none', () => {
     const view = load()[0]!;
@@ -219,7 +238,12 @@ describe('code snippet', () => {
   it('filename is optional on the snippet itself', () => {
     const views = load({
       quizId: QUIZ,
-      questions: [{ ...RESPONSE.questions[0], codeSnippet: { language: 'json', code: '{}' } }]
+      questions: [
+        {
+          ...RESPONSE.questions[0],
+          codeSnippet: { language: 'json', code: '{}' }
+        }
+      ]
     });
     expect(views[0]!.codeSnippet).toEqual({ language: 'json', code: '{}' });
   });
@@ -227,14 +251,24 @@ describe('code snippet', () => {
   it('rejects an unsupported language rather than guessing', () => {
     expectErrorHelper({
       quizId: QUIZ,
-      questions: [{ ...RESPONSE.questions[0], codeSnippet: { language: 'python', code: 'x = 1' } }]
+      questions: [
+        {
+          ...RESPONSE.questions[0],
+          codeSnippet: { language: 'python', code: 'x = 1' }
+        }
+      ]
     });
   });
 
   it('rejects an empty code string', () => {
     expectErrorHelper({
       quizId: QUIZ,
-      questions: [{ ...RESPONSE.questions[0], codeSnippet: { language: 'typescript', code: '' } }]
+      questions: [
+        {
+          ...RESPONSE.questions[0],
+          codeSnippet: { language: 'typescript', code: '' }
+        }
+      ]
     });
   });
 
@@ -266,7 +300,9 @@ describe('failure is closed', () => {
   it('a network failure errors rather than falling back', () => {
     let error: unknown;
     service.loadQuestions(QUIZ).subscribe({ error: (e) => (error = e) });
-    http.expectOne({ method: 'GET', url: URL }).error(new ProgressEvent('network error'));
+    http
+      .expectOne({ method: 'GET', url: URL })
+      .error(new ProgressEvent('network error'));
 
     expect(error).toBeInstanceOf(TopicQuizQuestionsError);
   });
@@ -280,7 +316,12 @@ describe('failure is closed', () => {
     expectError({
       quizId: QUIZ,
       questions: [
-        { questionText: 'Q?', type: 'mystery', difficulty: null, options: [{ text: 'A' }] }
+        {
+          questionText: 'Q?',
+          type: 'mystery',
+          difficulty: null,
+          options: [{ text: 'A' }]
+        }
       ]
     });
   });
@@ -288,14 +329,23 @@ describe('failure is closed', () => {
   it('a question with no options errors', () => {
     expectError({
       quizId: QUIZ,
-      questions: [{ questionText: 'Q?', type: 'single', difficulty: null, options: [] }]
+      questions: [
+        { questionText: 'Q?', type: 'single', difficulty: null, options: [] }
+      ]
     });
   });
 
   it('an option with no text errors', () => {
     expectError({
       quizId: QUIZ,
-      questions: [{ questionText: 'Q?', type: 'single', difficulty: null, options: [{ text: '' }] }]
+      questions: [
+        {
+          questionText: 'Q?',
+          type: 'single',
+          difficulty: null,
+          options: [{ text: '' }]
+        }
+      ]
     });
   });
 
@@ -304,7 +354,10 @@ describe('failure is closed', () => {
     service.loadQuestions(QUIZ).subscribe({ error: (e) => (error = e) });
     http
       .expectOne({ method: 'GET', url: URL })
-      .flush({ message: 'stack trace from server' }, { status: 400, statusText: 'Bad Request' });
+      .flush(
+        { message: 'stack trace from server' },
+        { status: 400, statusText: 'Bad Request' }
+      );
 
     expect((error as Error).message).toBe('Could not load questions');
     expect(JSON.stringify(error)).not.toContain('stack trace');

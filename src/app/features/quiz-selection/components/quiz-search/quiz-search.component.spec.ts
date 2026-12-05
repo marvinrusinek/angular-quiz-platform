@@ -25,7 +25,8 @@ describe('QuizSearchComponent — visual search hint', () => {
     return emitted;
   }
 
-  const nameSpan = (): HTMLElement | null => root().querySelector('span[hidden]');
+  const nameSpan = (): HTMLElement | null =>
+    root().querySelector('span[hidden]');
 
   it('names the input by aria-labelledby to ONE permanent hidden span, present when empty, typed and cleared', () => {
     const check = (): void => {
@@ -50,7 +51,9 @@ describe('QuizSearchComponent — visual search hint', () => {
   it('gives every instance its own naming-span id', () => {
     const other = TestBed.createComponent(QuizSearchComponent);
     other.detectChanges();
-    const otherSpan = (other.nativeElement as HTMLElement).querySelector('span[hidden]')!;
+    const otherSpan = (other.nativeElement as HTMLElement).querySelector(
+      'span[hidden]'
+    )!;
     expect(otherSpan.id).not.toBe(nameSpan()!.id);
     other.destroy();
   });

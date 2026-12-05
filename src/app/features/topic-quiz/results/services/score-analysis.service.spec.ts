@@ -12,7 +12,10 @@ const QUIZ_ID = 'test-quiz';
 // Minimal stub exposing only the two selection maps buildAnalysis() reads.
 class SelectedOptionStub {
   rawSelectionsMap = new Map<number, { optionId?: number; text?: string }[]>();
-  selectedOptionsMap = new Map<number, { optionId?: number; text?: string }[]>();
+  selectedOptionsMap = new Map<
+    number,
+    { optionId?: number; text?: string }[]
+  >();
 }
 
 /**
@@ -50,7 +53,9 @@ function authorizeAll(verdicts: VerdictStub, questions: QuizQuestion[]): void {
   for (const question of questions) {
     verdicts.authorize(
       question.questionText ?? '',
-      (question.options ?? []).filter((o) => o.correct === true).map((o) => o.text)
+      (question.options ?? [])
+        .filter((o) => o.correct === true)
+        .map((o) => o.text)
     );
   }
 }
@@ -112,7 +117,11 @@ describe('ScoreAnalysisService', () => {
 
   it('requires ALL correct options for a multi-answer question', () => {
     const questions = [
-      q('Q?', [{ text: 'A', correct: true }, { text: 'B', correct: true }, { text: 'C' }])
+      q('Q?', [
+        { text: 'A', correct: true },
+        { text: 'B', correct: true },
+        { text: 'C' }
+      ])
     ];
     // Only one of the two correct answers selected.
     selection.rawSelectionsMap.set(0, [{ optionId: 0, text: 'A' }]);
@@ -162,7 +171,9 @@ describe('ScoreAnalysisService', () => {
     // Deliberately NOT authorized — no verdict was ever recorded, which is what
     // a skipped question looks like. The fixture still carries `correct: true`
     // flags, so any reversion to scanning the bank fails these.
-    const unanswered = () => [q('Skipped?', [{ text: 'A', correct: true }, { text: 'B' }])];
+    const unanswered = () => [
+      q('Skipped?', [{ text: 'A', correct: true }, { text: 'B' }])
+    ];
 
     it('does not credit it, even though the local flags say A is correct', () => {
       selection.rawSelectionsMap.set(0, [{ optionId: 0, text: 'A' }]);
@@ -197,6 +208,8 @@ describe('ScoreAnalysisService', () => {
 
   it('handles empty / missing input safely', () => {
     expect(service.buildAnalysis([])).toEqual([]);
-    expect(service.buildAnalysis(undefined as unknown as QuizQuestion[])).toEqual([]);
+    expect(
+      service.buildAnalysis(undefined as unknown as QuizQuestion[])
+    ).toEqual([]);
   });
 });

@@ -71,7 +71,9 @@ let timer: TimerService;
 /** Mutable so a test can simulate the transient "quizId not yet settled" window. */
 let quizIdRef: { value: string };
 
-function channel(texts: readonly string[] = []): Observable<QuestionCheckResult> {
+function channel(
+  texts: readonly string[] = []
+): Observable<QuestionCheckResult> {
   return new Observable<QuestionCheckResult>((subscriber) => {
     const entry: Ch = { texts, subject: new Subject<QuestionCheckResult>() };
     checks.push(entry);
@@ -98,7 +100,8 @@ async function mount(): Promise<void> {
     questions$: NEVER,
     quizReset$: NEVER,
     currentQuestionIndex$: NEVER,
-    getQuestionsInDisplayOrder: () => (quizIdRef.value ? [{ questionText: Q1 }] : []),
+    getQuestionsInDisplayOrder: () =>
+      quizIdRef.value ? [{ questionText: Q1 }] : [],
     isShuffleEnabled: () => false,
     getCurrentQuizId: () => quizIdRef.value,
     getCurrentQuestionIndex: () => 0,
@@ -131,7 +134,10 @@ async function mount(): Promise<void> {
       },
       {
         provide: SelectionMessageService,
-        useValue: { selectionMessageSig: signal(''), isCompletedInSession: () => false }
+        useValue: {
+          selectionMessageSig: signal(''),
+          isCompletedInSession: () => false
+        }
       }
     ]
   });
@@ -160,9 +166,13 @@ async function mount(): Promise<void> {
 }
 
 const nextButton = (): HTMLButtonElement | null =>
-  (fixture.nativeElement as HTMLElement).querySelector('.nav-btn[aria-label="Next Question"]');
+  (fixture.nativeElement as HTMLElement).querySelector(
+    '.nav-btn[aria-label="Next Question"]'
+  );
 function pick(): void {
-  verdicts.checkAnswer(QUIZ, Q1, ['low-power mode']).subscribe({ error: () => undefined });
+  verdicts
+    .checkAnswer(QUIZ, Q1, ['low-power mode'])
+    .subscribe({ error: () => undefined });
 }
 function resolve(i: number, r: QuestionCheckResult): void {
   checks[i]!.subject.next(r);

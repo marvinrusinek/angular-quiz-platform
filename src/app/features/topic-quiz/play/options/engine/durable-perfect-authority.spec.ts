@@ -57,7 +57,8 @@ const BANK_QUESTION = {
 };
 
 /** Bindings in display order; `correct` flags are never consulted on the authorized path. */
-const bindings = () => BANK_QUESTION.options.map((o, i) => ({ option: { ...o }, index: i }));
+const bindings = () =>
+  BANK_QUESTION.options.map((o, i) => ({ option: { ...o }, index: i }));
 
 beforeEach(() => {
   verdictState = IDLE_VERDICT_STATE;
@@ -69,7 +70,10 @@ beforeEach(() => {
       provideHttpClientTesting(),
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
       },
       { provide: API_BASE_URL, useValue: 'https://api.test/api' },
       {
@@ -98,7 +102,10 @@ beforeEach(() => {
         provide: TimerService,
         useValue: { stopTimer: () => undefined, resetTimer: () => undefined }
       },
-      { provide: QuestionVerdictService, useValue: { verdictFor: () => verdictState } }
+      {
+        provide: QuestionVerdictService,
+        useValue: { verdictFor: () => verdictState }
+      }
     ]
   });
   service = TestBed.inject(SocAnswerProcessingService);
@@ -111,7 +118,13 @@ const comp = () => ({
 
 /** Invoke the private helper exactly as the multi-answer click flow does. */
 const durablePerfect = (durable: number[], effective: number[] = []) =>
-  (service as any).computeAllCorrectInDurable(comp(), 0, 0, new Set(durable), effective);
+  (service as any).computeAllCorrectInDurable(
+    comp(),
+    0,
+    0,
+    new Set(durable),
+    effective
+  );
 
 describe('perfect means every answer AND nothing wrong', () => {
   it('is true when both correct options are selected and nothing else', () => {

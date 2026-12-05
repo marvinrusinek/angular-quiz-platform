@@ -67,12 +67,16 @@ export type AuthorizedResolved = (question: QuizQuestion) => boolean;
  * `null` means UNDECLARED — never "single". Callers fail closed on it rather
  * than guessing; see `canAdvanceFromQuestion`.
  */
-export function declaredMultiAnswer(question: QuizQuestion | null | undefined): boolean | null {
+export function declaredMultiAnswer(
+  question: QuizQuestion | null | undefined
+): boolean | null {
   return declaredIsMultiAnswer(question);
 }
 
 /** Multi-answer, for consumers that only render. Undeclared renders single. */
-export function isMultiAnswerQuestion(question: QuizQuestion | null | undefined): boolean {
+export function isMultiAnswerQuestion(
+  question: QuizQuestion | null | undefined
+): boolean {
   return declaredIsMultiAnswer(question) === true;
 }
 
@@ -173,9 +177,15 @@ export function computePracticeResult(params: {
   const review: PracticeReviewEntry[] = [];
 
   for (const [index, question] of questions.entries()) {
-    const selectedIds = (answersByIndex[index] ?? []).filter((id) => id != null);
+    const selectedIds = (answersByIndex[index] ?? []).filter(
+      (id) => id != null
+    );
     const isAnswered = selectedIds.length > 0;
-    const isCorrect = isQuestionResolved(question, selectedIds, authorizedResolved);
+    const isCorrect = isQuestionResolved(
+      question,
+      selectedIds,
+      authorizedResolved
+    );
 
     if (isAnswered) answered++;
     if (isCorrect) correct++;
@@ -209,7 +219,8 @@ export function computePracticeResult(params: {
 
   const perTopic = [...perTopicMap.values()].map((entry) => ({
     ...entry,
-    percentage: entry.total > 0 ? Math.round((entry.correct / entry.total) * 100) : 0
+    percentage:
+      entry.total > 0 ? Math.round((entry.correct / entry.total) * 100) : 0
   }));
 
   return {

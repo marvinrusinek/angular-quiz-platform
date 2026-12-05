@@ -123,12 +123,20 @@ export class QuizAnswerEvaluationService {
       resolvedAnswers
     );
     const allSelectedAreCorrect = correctnessArray.every((v) => v === true);
-    const isCorrect = allSelectedAreCorrect && correctnessArray.length === numberOfCorrectAnswers;
+    const isCorrect =
+      allSelectedAreCorrect &&
+      correctnessArray.length === numberOfCorrectAnswers;
     const answerIds = resolvedAnswers
       .map((a) => a.optionId)
       .filter((id): id is number => id !== undefined);
 
-    return { isCorrect, numberOfCorrectAnswers, multipleAnswer, resolvedAnswers, answerIds };
+    return {
+      isCorrect,
+      numberOfCorrectAnswers,
+      multipleAnswer,
+      resolvedAnswers,
+      answerIds
+    };
   }
 
   // `verifyScoreAgainstPristine()` is GONE.

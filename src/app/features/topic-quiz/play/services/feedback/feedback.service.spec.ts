@@ -22,8 +22,19 @@ import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
 
-function opt(optionId: number, text: string, correct: boolean, selected = false): Option {
-  return { optionId, text, correct, selected, value: optionId } as unknown as Option;
+function opt(
+  optionId: number,
+  text: string,
+  correct: boolean,
+  selected = false
+): Option {
+  return {
+    optionId,
+    text,
+    correct,
+    selected,
+    value: optionId
+  } as unknown as Option;
 }
 
 function multiQuestion(options: Option[]): QuizQuestion {
@@ -44,7 +55,8 @@ describe('FeedbackService.buildFeedbackMessage — multi-answer win condition', 
       currentQuestionIndex: 0,
       getCurrentQuestionIndex: () => 0,
       questions: [] as QuizQuestion[],
-      getDisplayedQuestion: (_i: number) => undefined as QuizQuestion | undefined,
+      getDisplayedQuestion: (_i: number) =>
+        undefined as QuizQuestion | undefined,
       getPristineCorrectTextsForQuestion: (_t: string) => new Set<string>()
     };
 
@@ -54,7 +66,10 @@ describe('FeedbackService.buildFeedbackMessage — multi-answer win condition', 
         { provide: QuizService, useValue: quizService },
         {
           provide: ExplanationTextService,
-          useValue: { latestExplanationIndex: -1, getCorrectOptionIndices: () => [] }
+          useValue: {
+            latestExplanationIndex: -1,
+            getCorrectOptionIndices: () => []
+          }
         },
         {
           provide: SelectedOptionService,
@@ -177,7 +192,9 @@ describe('FeedbackService.buildFeedbackMessage — multi-answer win condition', 
 describe('FeedbackService.buildFeedbackMessage — partial-progress from authorized remainingCorrectCount', () => {
   let service: FeedbackService;
   let quizService: any;
-  let verdictService: { verdictFor: (quizId: string, questionText: string) => any };
+  let verdictService: {
+    verdictFor: (quizId: string, questionText: string) => any;
+  };
   let currentVerdict: any;
 
   function apiOpt(text: string): Option {
@@ -205,7 +222,8 @@ describe('FeedbackService.buildFeedbackMessage — partial-progress from authori
       currentQuestionIndex: 0,
       getCurrentQuestionIndex: () => 0,
       questions: [apiMultiQuestion()],
-      getDisplayedQuestion: (_i: number) => undefined as QuizQuestion | undefined,
+      getDisplayedQuestion: (_i: number) =>
+        undefined as QuizQuestion | undefined,
       getPristineCorrectTextsForQuestion: (_t: string) => new Set<string>()
     };
 
@@ -216,7 +234,10 @@ describe('FeedbackService.buildFeedbackMessage — partial-progress from authori
         { provide: QuestionVerdictService, useValue: verdictService },
         {
           provide: ExplanationTextService,
-          useValue: { latestExplanationIndex: -1, getCorrectOptionIndices: () => [] }
+          useValue: {
+            latestExplanationIndex: -1,
+            getCorrectOptionIndices: () => []
+          }
         },
         {
           provide: SelectedOptionService,
@@ -234,7 +255,14 @@ describe('FeedbackService.buildFeedbackMessage — partial-progress from authori
     const q = apiMultiQuestion();
     const alpha = q.options![0];
     alpha.selected = true;
-    const msg = service.buildFeedbackMessage(q, [alpha], false, false, 0, q.options);
+    const msg = service.buildFeedbackMessage(
+      q,
+      [alpha],
+      false,
+      false,
+      0,
+      q.options
+    );
     expect(msg).toBe('');
   });
 
@@ -253,7 +281,14 @@ describe('FeedbackService.buildFeedbackMessage — partial-progress from authori
       isResolvedCorrect: null
     };
 
-    const msg = service.buildFeedbackMessage(q, [alpha], false, false, 0, q.options);
+    const msg = service.buildFeedbackMessage(
+      q,
+      [alpha],
+      false,
+      false,
+      0,
+      q.options
+    );
     expect(msg).toBe("That's correct! Please select 1 more correct answer.");
   });
 
@@ -272,7 +307,14 @@ describe('FeedbackService.buildFeedbackMessage — partial-progress from authori
       isResolvedCorrect: null
     };
 
-    const msg = service.buildFeedbackMessage(q, [alpha], false, false, 0, q.options);
+    const msg = service.buildFeedbackMessage(
+      q,
+      [alpha],
+      false,
+      false,
+      0,
+      q.options
+    );
     expect(msg).toBe("That's correct! Please select 2 more correct answers.");
   });
 
@@ -298,7 +340,15 @@ describe('FeedbackService.buildFeedbackMessage — partial-progress from authori
 
     // targetOption identifies which click this message is FOR — bravo, the
     // one that was actually just (wrongly) clicked.
-    const msg = service.buildFeedbackMessage(q, [alpha, bravo], false, false, 0, q.options, bravo);
+    const msg = service.buildFeedbackMessage(
+      q,
+      [alpha, bravo],
+      false,
+      false,
+      0,
+      q.options,
+      bravo
+    );
     expect(msg).toBe('Not this one, try again!');
   });
 
@@ -361,7 +411,14 @@ describe('FeedbackService.buildFeedbackMessage — partial-progress from authori
       isResolvedCorrect: null
     };
 
-    const msg = service.buildFeedbackMessage(q, [right], false, false, 0, q.options);
+    const msg = service.buildFeedbackMessage(
+      q,
+      [right],
+      false,
+      false,
+      0,
+      q.options
+    );
     expect(msg).toBe('');
   });
 });
@@ -385,9 +442,15 @@ describe('FeedbackService.buildFeedbackMessage — single-answer', () => {
         },
         {
           provide: ExplanationTextService,
-          useValue: { latestExplanationIndex: -1, getCorrectOptionIndices: () => [] }
+          useValue: {
+            latestExplanationIndex: -1,
+            getCorrectOptionIndices: () => []
+          }
         },
-        { provide: SelectedOptionService, useValue: { getSelectedOptionsForQuestion: () => [] } }
+        {
+          provide: SelectedOptionService,
+          useValue: { getSelectedOptionsForQuestion: () => [] }
+        }
       ]
     });
     service = TestBed.inject(FeedbackService);
@@ -408,7 +471,15 @@ describe('FeedbackService.buildFeedbackMessage — single-answer', () => {
     const q = singleQuestion();
     const right = q.options![0];
     right.selected = true;
-    const msg = service.buildFeedbackMessage(q, [right], false, false, 0, q.options, right);
+    const msg = service.buildFeedbackMessage(
+      q,
+      [right],
+      false,
+      false,
+      0,
+      q.options,
+      right
+    );
     expect(msg).toBe("You're right! The correct answer is Option 1.");
   });
 
@@ -416,7 +487,15 @@ describe('FeedbackService.buildFeedbackMessage — single-answer', () => {
     const q = singleQuestion();
     const wrong = q.options![1];
     wrong.selected = true;
-    const msg = service.buildFeedbackMessage(q, [wrong], false, false, 0, q.options, wrong);
+    const msg = service.buildFeedbackMessage(
+      q,
+      [wrong],
+      false,
+      false,
+      0,
+      q.options,
+      wrong
+    );
     expect(msg).toBe('Not this one, try again!');
   });
 });

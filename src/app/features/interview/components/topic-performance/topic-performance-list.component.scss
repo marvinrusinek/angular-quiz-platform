@@ -22,7 +22,9 @@
   padding: 6px 0;
   font-size: 14px;
 
-  .topic-name { font-weight: 600; }
+  .topic-name {
+    font-weight: 600;
+  }
 
   .topic-bar {
     height: 8px;
@@ -45,9 +47,15 @@
 
   // Colour the bar fill by performance band (graphical indicator; the numeric
   // score text always conveys the same info for a11y).
-  &--strong .topic-bar__fill { background: var(--ir-band-strong, #3aa564); }
-  &--moderate .topic-bar__fill { background: var(--ir-band-moderate, #cf9016); }
-  &--weak .topic-bar__fill { background: var(--ir-band-weak, #d75a54); }
+  &--strong .topic-bar__fill {
+    background: var(--ir-band-strong, #3aa564);
+  }
+  &--moderate .topic-bar__fill {
+    background: var(--ir-band-moderate, #cf9016);
+  }
+  &--weak .topic-bar__fill {
+    background: var(--ir-band-weak, #d75a54);
+  }
 }
 
 // Strongest / Needs Review — two compact columns that stack on mobile.
@@ -96,8 +104,12 @@
     font-weight: 700;
   }
 
-  &--strong .topic-highlight__mark { color: var(--ir-band-strong-text, #2f8f4a); }
-  &--weak .topic-highlight__mark { color: var(--ir-band-weak-text, #c0392b); }
+  &--strong .topic-highlight__mark {
+    color: var(--ir-band-strong-text, #2f8f4a);
+  }
+  &--weak .topic-highlight__mark {
+    color: var(--ir-band-weak-text, #c0392b);
+  }
 }
 
 // Mobile: stack each topic row (name over score) — no horizontal scrolling.
@@ -109,9 +121,16 @@
       'bar  bar';
     row-gap: 6px;
 
-    .topic-name { grid-area: name; }
-    .topic-score { grid-area: score; text-align: right; }
-    .topic-bar { grid-area: bar; }
+    .topic-name {
+      grid-area: name;
+    }
+    .topic-score {
+      grid-area: score;
+      text-align: right;
+    }
+    .topic-bar {
+      grid-area: bar;
+    }
   }
 
   .topic-highlights {

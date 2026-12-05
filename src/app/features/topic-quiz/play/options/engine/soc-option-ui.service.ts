@@ -30,13 +30,21 @@ export class SocOptionUiService {
 
   // ── public methods ──────────────────────────────────────────────
 
-  handleSelection(comp: any, option: SelectedOption, index: number, optionId: number): void {
-    const normalizedId = optionId != null && !isNaN(Number(optionId)) ? Number(optionId) : null;
-    const effectiveId = normalizedId !== null && normalizedId > -1 ? normalizedId : index;
+  handleSelection(
+    comp: any,
+    option: SelectedOption,
+    index: number,
+    optionId: number
+  ): void {
+    const normalizedId =
+      optionId != null && !isNaN(Number(optionId)) ? Number(optionId) : null;
+    const effectiveId =
+      normalizedId !== null && normalizedId > -1 ? normalizedId : index;
 
     const currentQuestion = comp.currentQuestion();
     const correctCount =
-      currentQuestion?.options?.filter((o: any) => isOptionCorrect(o)).length ?? 0;
+      currentQuestion?.options?.filter((o: any) => isOptionCorrect(o)).length ??
+      0;
     // DECLARED TYPE FIRST. This decides whether a click CLEARS the other
     // options or toggles just this one, so a declared single-answer question
     // the local bank happened to flag twice used to behave as a checkbox group.
@@ -81,7 +89,10 @@ export class SocOptionUiService {
 
       const selOpt: SelectedOption = {
         ...option,
-        optionId: option.optionId != null && option.optionId !== -1 ? option.optionId : effectiveId,
+        optionId:
+          option.optionId != null && option.optionId !== -1
+            ? option.optionId
+            : effectiveId,
         displayIndex: index,
         questionIndex: qIdx,
         selected: option.selected
@@ -95,7 +106,11 @@ export class SocOptionUiService {
     if (optionBinding) optionBinding.isSelected = option.selected;
   }
 
-  handleBackwardNavigationOptionClick(comp: any, option: any, index: number): void {
+  handleBackwardNavigationOptionClick(
+    comp: any,
+    option: any,
+    index: number
+  ): void {
     const optionBinding = comp.optionBindings()[index];
 
     if (comp.type === 'single') {
@@ -132,7 +147,8 @@ export class SocOptionUiService {
 
     const selIndices = new Set<number>();
     for (const s of selectedOptions) {
-      const sIdx = (s as any).displayIndex ?? (s as any).index ?? (s as any).idx;
+      const sIdx =
+        (s as any).displayIndex ?? (s as any).index ?? (s as any).idx;
       if (sIdx != null && Number.isFinite(Number(sIdx))) {
         selIndices.add(Number(sIdx));
       }
@@ -155,10 +171,17 @@ export class SocOptionUiService {
 
     for (const binding of comp.optionBindings()) {
       if (binding && binding.option) {
-        binding.disabled = comp.computeDisabledState(binding.option, binding.index);
+        binding.disabled = comp.computeDisabledState(
+          binding.option,
+          binding.index
+        );
 
         const qIndex = comp.currentQuestionIndex;
-        const isLocked = this.optionLockService.isLocked(binding, binding.index, qIndex);
+        const isLocked = this.optionLockService.isLocked(
+          binding,
+          binding.index,
+          qIndex
+        );
 
         binding.cssClasses = this.optionService.getOptionClasses(
           binding,
@@ -175,7 +198,12 @@ export class SocOptionUiService {
         binding.optionIcon = this.optionService.getOptionIcon(
           binding,
           binding.index,
-          currentOptionCorrectness(binding, this.quizService, qIndex, this.verdicts)
+          currentOptionCorrectness(
+            binding,
+            this.quizService,
+            qIndex,
+            this.verdicts
+          )
         );
 
         binding.optionCursor = this.optionService.getOptionCursor(
@@ -207,11 +235,15 @@ export class SocOptionUiService {
             for (let j = comp.selectedOptionHistory.length - 1; j >= 0; j--) {
               const histId = comp.selectedOptionHistory[j];
               let hIdx = comp.optionsToDisplay.findIndex(
-                (_: any, oIdx: number) => oIdx === histId || String(oIdx) === String(histId)
+                (_: any, oIdx: number) =>
+                  oIdx === histId || String(oIdx) === String(histId)
               );
               if (hIdx === -1) {
                 hIdx = comp.optionsToDisplay.findIndex(
-                  (o: any) => o.optionId != null && o.optionId !== -1 && o.optionId == histId
+                  (o: any) =>
+                    o.optionId != null &&
+                    o.optionId !== -1 &&
+                    o.optionId == histId
                 );
               }
 
@@ -243,7 +275,11 @@ export class SocOptionUiService {
       ? displayQuestion.options
       : comp.currentQuestion()?.options;
 
-    if (Array.isArray(comp.optionsToDisplay) && comp.optionsToDisplay.length > 0) return;
+    if (
+      Array.isArray(comp.optionsToDisplay) &&
+      comp.optionsToDisplay.length > 0
+    )
+      return;
 
     if (Array.isArray(fallbackOptions) && fallbackOptions.length > 0) {
       comp.optionsToDisplay = fallbackOptions.map((option: any) => ({

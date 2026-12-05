@@ -1,5 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting
+} from '@angular/common/http/testing';
 import {
   HttpClient,
   HttpErrorResponse,
@@ -47,9 +50,14 @@ describe('apiErrorInterceptor', () => {
   });
 
   it('an API error is rethrown as the SAME HttpErrorResponse, status and body untouched', async () => {
-    const promise = firstValueFrom(http.get(`${BASE}/quizzes/does-not-exist/questions`));
+    const promise = firstValueFrom(
+      http.get(`${BASE}/quizzes/does-not-exist/questions`)
+    );
     const req = backend.expectOne(`${BASE}/quizzes/does-not-exist/questions`);
-    req.flush({ message: 'not found' }, { status: 404, statusText: 'Not Found' });
+    req.flush(
+      { message: 'not found' },
+      { status: 404, statusText: 'Not Found' }
+    );
 
     await expect(promise).rejects.toBeInstanceOf(HttpErrorResponse);
     await promise.catch((err: HttpErrorResponse) => {
@@ -60,10 +68,15 @@ describe('apiErrorInterceptor', () => {
 
   it('preserves the exact original status across a range of failures (400/401/404/500/network)', async () => {
     for (const status of [400, 401, 404, 500, 0] as const) {
-      const promise = firstValueFrom(http.get(`${BASE}/quizzes/${status}/check`));
+      const promise = firstValueFrom(
+        http.get(`${BASE}/quizzes/${status}/check`)
+      );
       const req = backend.expectOne(`${BASE}/quizzes/${status}/check`);
       if (status === 0)
-        req.error(new ProgressEvent('error'), { status: 0, statusText: 'Unknown Error' });
+        req.error(new ProgressEvent('error'), {
+          status: 0,
+          statusText: 'Unknown Error'
+        });
       else req.flush({}, { status, statusText: 'error' });
       await expect(promise).rejects.toMatchObject({ status });
     }
@@ -76,9 +89,14 @@ describe('apiErrorInterceptor', () => {
   });
 
   it('also recognizes a request to the Interview/Spring base, and rethrows unchanged', async () => {
-    const promise = firstValueFrom(http.get(`${INTERVIEW_BASE}/interview-sessions/is_1`));
+    const promise = firstValueFrom(
+      http.get(`${INTERVIEW_BASE}/interview-sessions/is_1`)
+    );
     const req = backend.expectOne(`${INTERVIEW_BASE}/interview-sessions/is_1`);
-    req.flush({ message: 'not found' }, { status: 404, statusText: 'Not Found' });
+    req.flush(
+      { message: 'not found' },
+      { status: 404, statusText: 'Not Found' }
+    );
 
     await expect(promise).rejects.toBeInstanceOf(HttpErrorResponse);
     await promise.catch((err: HttpErrorResponse) => {
@@ -88,20 +106,28 @@ describe('apiErrorInterceptor', () => {
   });
 
   it('never logs the request body, response body, or query string — only method/path/status/classification', async () => {
-    const logSpy = jest.spyOn(console, 'debug').mockImplementation(() => undefined);
+    const logSpy = jest
+      .spyOn(console, 'debug')
+      .mockImplementation(() => undefined);
     (globalThis as any).__swallowVerbose = true; // force swallow() to log regardless of isDevMode()
 
     const promise = firstValueFrom(
-      http.post(`${BASE}/quizzes/dependency-injection/check?token=shouldNeverBeLogged`, {
-        questionText: 'secret question text',
-        selectedOptionTexts: ['secret selection']
-      })
+      http.post(
+        `${BASE}/quizzes/dependency-injection/check?token=shouldNeverBeLogged`,
+        {
+          questionText: 'secret question text',
+          selectedOptionTexts: ['secret selection']
+        }
+      )
     ).catch(() => undefined);
 
     const req = backend.expectOne(
       `${BASE}/quizzes/dependency-injection/check?token=shouldNeverBeLogged`
     );
-    req.flush({ serverSecretField: 'should not be logged' }, { status: 400, statusText: 'error' });
+    req.flush(
+      { serverSecretField: 'should not be logged' },
+      { status: 400, statusText: 'error' }
+    );
     await promise;
 
     expect(logSpy).toHaveBeenCalled();
@@ -124,7 +150,9 @@ describe('apiErrorInterceptor', () => {
     // all) — the error propagates either way — so this must inspect the log
     // side effect, not just the rethrown error, or it would pass even if
     // neither base matched.
-    const logSpy = jest.spyOn(console, 'debug').mockImplementation(() => undefined);
+    const logSpy = jest
+      .spyOn(console, 'debug')
+      .mockImplementation(() => undefined);
     (globalThis as any).__swallowVerbose = true;
 
     TestBed.resetTestingModule();
@@ -133,15 +161,18 @@ describe('apiErrorInterceptor', () => {
         provideHttpClient(withInterceptors([apiErrorInterceptor])),
         provideHttpClientTesting(),
         { provide: API_BASE_URL, useValue: PROD_API_BASE_URL },
-        { provide: INTERVIEW_API_BASE_URL, useValue: INTERVIEW_PROD_API_BASE_URL }
+        {
+          provide: INTERVIEW_API_BASE_URL,
+          useValue: INTERVIEW_PROD_API_BASE_URL
+        }
       ]
     });
     const realHttp = TestBed.inject(HttpClient);
     const realBackend = TestBed.inject(HttpTestingController);
 
-    const nodePromise = firstValueFrom(realHttp.get(`${PROD_API_BASE_URL}/quizzes`)).catch(
-      () => undefined
-    );
+    const nodePromise = firstValueFrom(
+      realHttp.get(`${PROD_API_BASE_URL}/quizzes`)
+    ).catch(() => undefined);
     realBackend
       .expectOne(`${PROD_API_BASE_URL}/quizzes`)
       .flush({}, { status: 500, statusText: 'error' });

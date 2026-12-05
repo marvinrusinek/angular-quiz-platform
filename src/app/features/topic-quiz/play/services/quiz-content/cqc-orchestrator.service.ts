@@ -132,20 +132,24 @@ export class CqcOrchestratorService {
         ? sigIdx
         : host.currentIndex >= 0
           ? host.currentIndex
-          : (host.quizService.getCurrentQuestionIndex?.() ?? host.currentQuestionIndexValue ?? 0);
+          : (host.quizService.getCurrentQuestionIndex?.() ??
+            host.currentQuestionIndexValue ??
+            0);
     // An expiry that was ALREADY TRUE ON ARRIVAL (returning to a question whose deadline had passed) names its own
     // question. This host's index can still read the question just LEFT while the navigation settles, and recording the
     // timeout against it marked a question that never expired (and was still inside its own deadline) as timed out for
     // the rest of the session, which locked its options when the user came back to it.
     const arrivalIdx = host.timerService.expiredOnArrivalSig?.();
-    const idx = typeof arrivalIdx === 'number' && arrivalIdx >= 0 ? arrivalIdx : hostIdx;
+    const idx =
+      typeof arrivalIdx === 'number' && arrivalIdx >= 0 ? arrivalIdx : hostIdx;
 
     // A previously-answered question being revisited keeps its question text
     // even if its timer expires again — only a first-time (unanswered) expiry
     // stamps the FET. A genuine answer sets clickConfirmedDotStatus
     // ('correct'/'wrong'); skip the entire timeout-FET machinery (durable flag +
     // direct DOM write) so the heading stays the question text on revisit.
-    const _dot = host.selectedOptionService?.clickConfirmedDotStatus?.get?.(idx);
+    const _dot =
+      host.selectedOptionService?.clickConfirmedDotStatus?.get?.(idx);
     const alreadyAnswered =
       _dot === 'correct' ||
       _dot === 'wrong' ||
@@ -172,8 +176,14 @@ export class CqcOrchestratorService {
 
     q = q ?? null;
     if (q?.explanation) {
-      const visualOpts = host.quizQuestionComponent?.()?.optionsToDisplay ?? q.options;
-      host.explanationTextService.storeFormattedExplanation(idx, q.explanation, q, visualOpts);
+      const visualOpts =
+        host.quizQuestionComponent?.()?.optionsToDisplay ?? q.options;
+      host.explanationTextService.storeFormattedExplanation(
+        idx,
+        q.explanation,
+        q,
+        visualOpts
+      );
     }
 
     // Timer expiry no longer writes the heading directly — the single-source
@@ -217,13 +227,20 @@ export class CqcOrchestratorService {
         //     (take(1) prevented a leak but not a post-destroy write).
         // concatMap would preserve the stale write, mergeMap keeps the race, and
         // exhaustMap would drop legitimate newer indices.
-        switchMap((index: number) => host.quizService.isAnswered(index).pipe(take(1))),
+        switchMap((index: number) =>
+          host.quizService.isAnswered(index).pipe(take(1))
+        ),
         takeUntilDestroyed(host.destroyRef)
       )
       .subscribe((isAnswered: boolean) => {
         if (!isAnswered) {
-          host.quizStateService.setDisplayState({ mode: 'question', answered: false });
-          host.explanationTextService.setIsExplanationTextDisplayed(false, { force: true });
+          host.quizStateService.setDisplayState({
+            mode: 'question',
+            answered: false
+          });
+          host.explanationTextService.setIsExplanationTextDisplayed(false, {
+            force: true
+          });
         }
       });
   }
@@ -252,20 +269,26 @@ export class CqcOrchestratorService {
   }
 
   runEmitContentAvailableState(host: Host): void {
-    host.isContentAvailable$.pipe(takeUntilDestroyed(host.destroyRef)).subscribe({
-      next: (isAvailable: boolean) => {
-        host.isContentAvailableChange.emit(isAvailable);
-        host.quizDataService.updateContentAvailableState(isAvailable);
-      },
-      error: () => {}
-    });
+    host.isContentAvailable$
+      .pipe(takeUntilDestroyed(host.destroyRef))
+      .subscribe({
+        next: (isAvailable: boolean) => {
+          host.isContentAvailableChange.emit(isAvailable);
+          host.quizDataService.updateContentAvailableState(isAvailable);
+        },
+        error: () => {}
+      });
   }
 
   runLoadQuizDataFromRoute(host: Host): void {
     this.questionNav.runLoadQuizDataFromRoute(host);
   }
 
-  async runLoadQuestion(host: Host, quizId: string, zeroBasedIndex: number): Promise<void> {
+  async runLoadQuestion(
+    host: Host,
+    quizId: string,
+    zeroBasedIndex: number
+  ): Promise<void> {
     return this.questionNav.runLoadQuestion(host, quizId, zeroBasedIndex);
   }
 
@@ -305,33 +328,39 @@ export class CqcOrchestratorService {
   // callers of its own (fully dead), and it depended on the now-removed
   // client-bank-backed QuizDataService#getAllExplanationTextsForQuiz().
 
-  runUpdateCorrectAnswersDisplay(host: Host, question: QuizQuestion | null): Observable<void> {
+  runUpdateCorrectAnswersDisplay(
+    host: Host,
+    question: QuizQuestion | null
+  ): Observable<void> {
     if (!question) return of(void 0);
 
-    return host.quizQuestionManagerService.isMultipleAnswerQuestion(question).pipe(
-      tap((isMultipleAnswer: boolean) => {
-        // DECLARED, not tallied — `question.options.filter(o => o.correct)`
-        // made this banner an answer-key read. Null omits it.
-        const bannerCount = bannerCorrectCount(
-          isMultipleAnswer,
-          this.topicQuizTypeRegistry,
-          question.questionText
-        );
-        const explanationDisplayed = host.explanationTextService.isExplanationTextDisplayedSig();
-        const newCorrectAnswersText =
-          bannerCount !== null && !explanationDisplayed
-            ? host.quizQuestionManagerService.getNumberOfCorrectAnswersText(
-                bannerCount,
-                question.options?.length ?? 0
-              )
-            : '';
+    return host.quizQuestionManagerService
+      .isMultipleAnswerQuestion(question)
+      .pipe(
+        tap((isMultipleAnswer: boolean) => {
+          // DECLARED, not tallied — `question.options.filter(o => o.correct)`
+          // made this banner an answer-key read. Null omits it.
+          const bannerCount = bannerCorrectCount(
+            isMultipleAnswer,
+            this.topicQuizTypeRegistry,
+            question.questionText
+          );
+          const explanationDisplayed =
+            host.explanationTextService.isExplanationTextDisplayedSig();
+          const newCorrectAnswersText =
+            bannerCount !== null && !explanationDisplayed
+              ? host.quizQuestionManagerService.getNumberOfCorrectAnswersText(
+                  bannerCount,
+                  question.options?.length ?? 0
+                )
+              : '';
 
-        if (host.correctAnswersTextSig() !== newCorrectAnswersText) {
-          host.correctAnswersTextSig.set(newCorrectAnswersText);
-        }
-      }),
-      map(() => void 0)
-    );
+          if (host.correctAnswersTextSig() !== newCorrectAnswersText) {
+            host.correctAnswersTextSig.set(newCorrectAnswersText);
+          }
+        }),
+        map(() => void 0)
+      );
   }
 
   runInitializeCombinedQuestionData(host: Host): void {
@@ -356,9 +385,14 @@ export class CqcOrchestratorService {
         host.isExplanationTextDisplayed$.pipe(startWith(false)),
         host.activeFetText$.pipe(startWith(''))
       ]).pipe(
-        map((arr: any): CombinedQuestionDataType => this.mapToCombinedQuestionData(host, arr)),
+        map(
+          (arr: any): CombinedQuestionDataType =>
+            this.mapToCombinedQuestionData(host, arr)
+        ),
         filter(
-          (data: CombinedQuestionDataType | null): data is CombinedQuestionDataType => data !== null
+          (
+            data: CombinedQuestionDataType | null
+          ): data is CombinedQuestionDataType => data !== null
         ),
         catchError((_error: Error) =>
           of<CombinedQuestionDataType>(this.buildCombinedQuestionDataFallback())
@@ -368,7 +402,10 @@ export class CqcOrchestratorService {
   }
 
   /** Project the combineLatest tuple into combined question data. Extracted verbatim. */
-  private mapToCombinedQuestionData(host: Host, arr: any): CombinedQuestionDataType {
+  private mapToCombinedQuestionData(
+    host: Host,
+    arr: any
+  ): CombinedQuestionDataType {
     const quiz: {
       currentQuestion: QuizQuestion | null;
       currentOptions: Option[];
@@ -380,9 +417,17 @@ export class CqcOrchestratorService {
     const formattedExplanation: string = arr[3];
     const safeQuizData = quiz?.currentQuestion
       ? quiz
-      : { currentQuestion: null, currentOptions: [], explanation: '', currentIndex: 0 };
+      : {
+          currentQuestion: null,
+          currentOptions: [],
+          explanation: '',
+          currentIndex: 0
+        };
 
-    const currentQuizData = this.buildCurrentQuizData(safeQuizData, !!isExplanationDisplayed);
+    const currentQuizData = this.buildCurrentQuizData(
+      safeQuizData,
+      !!isExplanationDisplayed
+    );
 
     return host.calculateCombinedQuestionData(
       currentQuizData,
@@ -398,12 +443,15 @@ export class CqcOrchestratorService {
     isExplanationDisplayed: boolean
   ): CombinedQuestionDataType {
     const selectionMessage =
-      'selectionMessage' in safeQuizData ? (safeQuizData as any).selectionMessage || '' : '';
+      'selectionMessage' in safeQuizData
+        ? (safeQuizData as any).selectionMessage || ''
+        : '';
     return {
       currentQuestion: safeQuizData.currentQuestion,
       currentOptions: safeQuizData.currentOptions ?? [],
       options: safeQuizData.currentOptions ?? [],
-      questionText: safeQuizData.currentQuestion?.questionText || 'No question available',
+      questionText:
+        safeQuizData.currentQuestion?.questionText || 'No question available',
       explanation: safeQuizData.explanation ?? '',
       correctAnswersText: '',
       isExplanationDisplayed,
@@ -444,26 +492,39 @@ export class CqcOrchestratorService {
   }> {
     return host.quizService.questionPayload$.pipe(
       withLatestFrom(host.quizService.currentQuestionIndex$),
-      filter((value: [QuestionPayload | null, number]): value is [QuestionPayload, number] => {
-        const [payload] = value;
-        return (
-          !!payload &&
-          !!payload.question &&
-          Array.isArray(payload.options) &&
-          payload.options.length > 0
-        );
-      }),
+      filter(
+        (
+          value: [QuestionPayload | null, number]
+        ): value is [QuestionPayload, number] => {
+          const [payload] = value;
+          return (
+            !!payload &&
+            !!payload.question &&
+            Array.isArray(payload.options) &&
+            payload.options.length > 0
+          );
+        }
+      ),
       map(([payload, index]: [QuestionPayload, number]) => ({
         payload,
-        index: Number.isFinite(index) ? index : host.currentIndex >= 0 ? host.currentIndex : 0
+        index: Number.isFinite(index)
+          ? index
+          : host.currentIndex >= 0
+            ? host.currentIndex
+            : 0
       })),
       map(({ payload, index }: { payload: QuestionPayload; index: number }) => {
         const normalizedOptions = payload.options
           .map((option, optionIndex) => ({
             ...option,
-            optionId: typeof option.optionId === 'number' ? option.optionId : optionIndex + 1,
+            optionId:
+              typeof option.optionId === 'number'
+                ? option.optionId
+                : optionIndex + 1,
             displayOrder:
-              typeof option.displayOrder === 'number' ? option.displayOrder : optionIndex
+              typeof option.displayOrder === 'number'
+                ? option.displayOrder
+                : optionIndex
           }))
           .sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
 
@@ -475,7 +536,10 @@ export class CqcOrchestratorService {
         return {
           currentQuestion: normalizedQuestion,
           currentOptions: normalizedOptions,
-          explanation: payload.explanation?.trim() || payload.question.explanation?.trim() || '',
+          explanation:
+            payload.explanation?.trim() ||
+            payload.question.explanation?.trim() ||
+            '',
           currentIndex: index
         };
       }),
@@ -502,7 +566,10 @@ export class CqcOrchestratorService {
               .toLowerCase()
               .replace(/\s+/g, ' ');
 
-          const questionKey = (q: QuizQuestion | null | undefined, idx?: number) => {
+          const questionKey = (
+            q: QuizQuestion | null | undefined,
+            idx?: number
+          ) => {
             const textKey = norm(q?.questionText);
             return `${textKey}#${Number.isFinite(idx) ? idx : -1}`;
           };
@@ -514,7 +581,10 @@ export class CqcOrchestratorService {
 
           if (prev.explanation !== curr.explanation) return false;
 
-          return host.haveSameOptionOrder(prev.currentOptions, curr.currentOptions);
+          return host.haveSameOptionOrder(
+            prev.currentOptions,
+            curr.currentOptions
+          );
         }
       ),
       shareReplay({ bufferSize: 1, refCount: true }),
@@ -582,7 +652,10 @@ export class CqcOrchestratorService {
     );
     const correctAnswersText =
       bannerCount !== null
-        ? host.quizQuestionManagerService.getNumberOfCorrectAnswersText(bannerCount, totalOptions)
+        ? host.quizQuestionManagerService.getNumberOfCorrectAnswersText(
+            bannerCount,
+            totalOptions
+          )
         : '';
 
     const explanationText = isExplanationDisplayed
@@ -605,7 +678,11 @@ export class CqcOrchestratorService {
     };
   }
 
-  runHaveSameOptionOrder(_host: Host, left: Option[] = [], right: Option[] = []): boolean {
+  runHaveSameOptionOrder(
+    _host: Host,
+    left: Option[] = [],
+    right: Option[] = []
+  ): boolean {
     if (!Array.isArray(left) || !Array.isArray(right)) return false;
     if (left.length !== right.length) return false;
 

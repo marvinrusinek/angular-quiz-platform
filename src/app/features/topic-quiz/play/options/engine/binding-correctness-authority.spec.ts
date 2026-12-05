@@ -23,10 +23,14 @@ import type { Option } from '@shared/models';
 
 // jsdom has no structuredClone; the factory clones each option with it.
 if (typeof (globalThis as any).structuredClone !== 'function') {
-  (globalThis as any).structuredClone = (value: unknown) => JSON.parse(JSON.stringify(value));
+  (globalThis as any).structuredClone = (value: unknown) =>
+    JSON.parse(JSON.stringify(value));
 }
 
-const cfg = (optionsToDisplay: Option[], type: 'single' | 'multiple' = 'multiple') => ({
+const cfg = (
+  optionsToDisplay: Option[],
+  type: 'single' | 'multiple' = 'multiple'
+) => ({
   optionsToDisplay,
   type,
   showFeedback: false,
@@ -46,7 +50,9 @@ beforeEach(() => {
 
 describe('a freshly built binding knows nothing about correctness', () => {
   it('reports unknown even when the option claims to be correct', () => {
-    const bindings = factory.createBindings(cfg([{ text: 'map', correct: true } as Option]));
+    const bindings = factory.createBindings(
+      cfg([{ text: 'map', correct: true } as Option])
+    );
 
     expect(bindings[0].isCorrect).toBeNull();
     // Not false — that would mean a verdict had said "wrong".
@@ -86,7 +92,10 @@ describe('a freshly built binding knows nothing about correctness', () => {
 
   it('still tracks selection, which is not correctness', () => {
     const bindings = factory.createBindings(
-      cfg([{ text: 'map', selected: true } as Option, { text: 'filter' } as Option])
+      cfg([
+        { text: 'map', selected: true } as Option,
+        { text: 'filter' } as Option
+      ])
     );
 
     expect(bindings[0].isSelected).toBe(true);
@@ -98,7 +107,9 @@ describe('radio vs checkbox follows the declared type, not the answer key', () =
   it('renders checkboxes for a multiple-answer question with no correct flags', () => {
     const bare = [{ text: 'map' }, { text: 'filter' }] as Option[];
 
-    expect(factory.createBindings(cfg(bare, 'multiple'))[0].appHighlightInputType).toBe('checkbox');
+    expect(
+      factory.createBindings(cfg(bare, 'multiple'))[0].appHighlightInputType
+    ).toBe('checkbox');
   });
 
   it('renders radios for a single-answer question even with several correct flags', () => {
@@ -110,6 +121,8 @@ describe('radio vs checkbox follows the declared type, not the answer key', () =
       { text: 'filter', correct: true }
     ] as Option[];
 
-    expect(factory.createBindings(cfg(lying, 'single'))[0].appHighlightInputType).toBe('radio');
+    expect(
+      factory.createBindings(cfg(lying, 'single'))[0].appHighlightInputType
+    ).toBe('radio');
   });
 });

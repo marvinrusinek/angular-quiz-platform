@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input
+} from '@angular/core';
 
 import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
 
@@ -28,11 +33,17 @@ export class AchievementsSummaryComponent {
   readonly total = input<number>(0);
 
   /** The whole badge text as ONE localized string, e.g. "Achievements 3 / 6" (rendered as a single text node). */
-  readonly summaryText = computed(() => $localize`Achievements ${this.earned()} / ${this.total()}`);
+  readonly summaryText = computed(
+    () => $localize`Achievements ${this.earned()} / ${this.total()}`
+  );
 
   /** The spoken phrase as ONE localized string, e.g. "Achievements 3 of 6" (screen-reader-only; the visible text keeps the slash). */
-  readonly spokenText = computed(() => $localize`Achievements ${this.earned()} of ${this.total()}`);
+  readonly spokenText = computed(
+    () => $localize`Achievements ${this.earned()} of ${this.total()}`
+  );
 
   /** Plain-language summary, e.g. "Achievements: 3 of 6 earned". Not bound in the template (the visible text is the accessible content); kept for the cross-component test that compares Quiz Selection and Results. */
-  readonly label = computed(() => `Achievements: ${this.earned()} of ${this.total()} earned`);
+  readonly label = computed(
+    () => `Achievements: ${this.earned()} of ${this.total()} earned`
+  );
 }

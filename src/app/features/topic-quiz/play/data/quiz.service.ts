@@ -1,6 +1,19 @@
-import { inject, Injector, Service, signal, WritableSignal } from '@angular/core';
+import {
+  inject,
+  Injector,
+  Service,
+  signal,
+  WritableSignal
+} from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
-import { BehaviorSubject, firstValueFrom, from, Observable, of, Subject } from 'rxjs';
+import {
+  BehaviorSubject,
+  firstValueFrom,
+  from,
+  Observable,
+  of,
+  Subject
+} from 'rxjs';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 
 import {
@@ -116,7 +129,9 @@ export class QuizService {
    * held Map would not notify, which is why the maps are private and reached
    * through the accessors below.
    */
-  private readonly _multiAnswerCompletion = signal<ReadonlyMap<number, boolean>>(new Map());
+  private readonly _multiAnswerCompletion = signal<
+    ReadonlyMap<number, boolean>
+  >(new Map());
   /** Reactive handle for computed/template use. */
   readonly multiAnswerCompletionSig = this._multiAnswerCompletion.asReadonly();
 
@@ -127,7 +142,9 @@ export class QuizService {
    * completion is true. That difference is what keeps a wrong pick's red repaint
    * instead of greying it out with the losers.
    */
-  private readonly _multiAnswerPerfect = signal<ReadonlyMap<number, boolean>>(new Map());
+  private readonly _multiAnswerPerfect = signal<ReadonlyMap<number, boolean>>(
+    new Map()
+  );
   readonly multiAnswerPerfectSig = this._multiAnswerPerfect.asReadonly();
 
   /**
@@ -147,7 +164,9 @@ export class QuizService {
    * so a single-answer question can be resolved while both multi states stay
    * false — which is exactly the distinction the old union could not express.
    */
-  private readonly _questionResolved = signal<ReadonlyMap<number, boolean>>(new Map());
+  private readonly _questionResolved = signal<ReadonlyMap<number, boolean>>(
+    new Map()
+  );
   readonly questionResolvedSig = this._questionResolved.asReadonly();
 
   // ── Semantic accessors ─────────────────────────────────────────────
@@ -237,7 +256,10 @@ export class QuizService {
     try {
       return localStorage.getItem(SK_SHUFFLED_QUESTIONS_QUIZ_ID);
     } catch (err: unknown) {
-      console.error('QuizService.questionsQuizId localStorage read failed:', err);
+      console.error(
+        'QuizService.questionsQuizId localStorage read failed:',
+        err
+      );
       return null;
     }
   })();
@@ -247,7 +269,8 @@ export class QuizService {
   // index changes in the same microtask as the signal write â€” avoids the
   // toObservable() async lag that caused FET-to-q-text flicker on Next.
   currentQuestionIndexSubject = new BehaviorSubject<number>(0);
-  currentQuestionIndex$: Observable<number> = this.currentQuestionIndexSubject.asObservable();
+  currentQuestionIndex$: Observable<number> =
+    this.currentQuestionIndexSubject.asObservable();
 
   selectedOptionsMap: Map<number, SelectedOption[]> = new Map();
 
@@ -291,7 +314,9 @@ export class QuizService {
   multipleAnswer = false;
 
   currentQuestionSig = signal<QuizQuestion | null>(null);
-  public currentQuestion$: Observable<QuizQuestion | null> = toObservable(this.currentQuestionSig);
+  public currentQuestion$: Observable<QuizQuestion | null> = toObservable(
+    this.currentQuestionSig
+  );
 
   currentOptionsSig = signal<Option[]>([]);
   totalQuestions$: Observable<number> = toObservable(this.totalQuestions);
@@ -316,7 +341,10 @@ export class QuizService {
       const stored = localStorage.getItem(SK_SHUFFLED_QUESTIONS);
       return stored ? JSON.parse(stored) : [];
     } catch (err: unknown) {
-      console.error('QuizService.shuffledQuestions localStorage parse failed:', err);
+      console.error(
+        'QuizService.shuffledQuestions localStorage parse failed:',
+        err
+      );
       return [];
     }
   })();
@@ -340,7 +368,9 @@ export class QuizService {
   optionsSource: Subject<Option[]> = new Subject<Option[]>();
 
   nextQuestionSig = signal<QuizQuestion | null>(null);
-  nextQuestion$: Observable<QuizQuestion | null> = toObservable(this.nextQuestionSig);
+  nextQuestion$: Observable<QuizQuestion | null> = toObservable(
+    this.nextQuestionSig
+  );
 
   nextOptionsSig = signal<Option[]>([]);
   nextOptions$: Observable<Option[]> = toObservable(this.nextOptionsSig);
@@ -491,7 +521,10 @@ export class QuizService {
     // or failed load changes nothing. Resolved lazily to avoid a DI cycle —
     // the registry's HTTP stack would otherwise be constructed with QuizService.
     try {
-      this.injector.get(TopicQuizTypeRegistry, null)?.load(this.quizId).subscribe();
+      this.injector
+        .get(TopicQuizTypeRegistry, null)
+        ?.load(this.quizId)
+        .subscribe();
     } catch (err: unknown) {
       swallow('quiz.service.ts type-registry load', err);
     }
@@ -602,7 +635,9 @@ export class QuizService {
 
   getQuestionsInDisplayOrder(): QuizQuestion[] {
     const shuffled = this.shuffledQuestions ?? [];
-    return this.isShuffleEnabled() && shuffled.length ? shuffled : (this.questions ?? []);
+    return this.isShuffleEnabled() && shuffled.length
+      ? shuffled
+      : (this.questions ?? []);
   }
 
   /**
@@ -637,15 +672,21 @@ export class QuizService {
       if (registry) {
         // `load` is cached per quiz, so this rides on the in-flight request the
         // setQuizData path already started rather than issuing a second one.
-        typesLoaded = firstValueFrom(registry.load(quizId)).catch(() => undefined);
+        typesLoaded = firstValueFrom(registry.load(quizId)).catch(
+          () => undefined
+        );
       }
     } catch (err: unknown) {
       swallow('quiz.service.ts type-registry load', err);
     }
 
-    const questions = await this.dataLoader.fetchQuizQuestions(quizId, this.questionsSig, (qs) => {
-      this._questions = qs;
-    });
+    const questions = await this.dataLoader.fetchQuizQuestions(
+      quizId,
+      this.questionsSig,
+      (qs) => {
+        this._questions = qs;
+      }
+    );
 
     // Awaited, unlike the fire-and-forget load at setQuizData: stamping after
     // the questions render would leave the first question mid-flight on the
@@ -707,7 +748,8 @@ export class QuizService {
       previousQuestion.explanation === question.explanation
     )
       return;
-    if (!Array.isArray(question.options) || question.options.length === 0) return;
+    if (!Array.isArray(question.options) || question.options.length === 0)
+      return;
 
     const updatedOptions = question.options.map((option, index) => ({
       ...option,
@@ -715,7 +757,9 @@ export class QuizService {
       // PRESERVE ABSENCE. `option.correct ?? false` turns "nobody has said" into
       // "this option is WRONG" for every API-sourced option, and the result is
       // published to `currentQuestionSig`, which consumers read as live state.
-      ...(option.correct === undefined ? {} : { correct: isOptionCorrect(option) }),
+      ...(option.correct === undefined
+        ? {}
+        : { correct: isOptionCorrect(option) }),
       selected: option.selected ?? false,
       active: option.active ?? true,
       showIcon: option.showIcon ?? false
@@ -724,8 +768,13 @@ export class QuizService {
     this.currentQuestionSig.set({ ...question, options: updatedOptions });
   }
 
-  public getCurrentQuestion(questionIndex: number): Observable<QuizQuestion | null> {
-    return this.questionResolver.getCurrentQuestion(questionIndex, this.questions);
+  public getCurrentQuestion(
+    questionIndex: number
+  ): Observable<QuizQuestion | null> {
+    return this.questionResolver.getCurrentQuestion(
+      questionIndex,
+      this.questions
+    );
   }
 
   public getLastKnownOptions(): Option[] {
@@ -733,7 +782,9 @@ export class QuizService {
   }
 
   // Get the current options for the current quiz and question
-  getCurrentOptions(questionIndex: number = this.currentQuestionIndex ?? 0): Observable<Option[]> {
+  getCurrentOptions(
+    questionIndex: number = this.currentQuestionIndex ?? 0
+  ): Observable<Option[]> {
     return this.optionsService.getCurrentOptions(questionIndex, (idx) =>
       this.getQuestionByIndex(idx)
     );
@@ -763,11 +814,15 @@ export class QuizService {
             .filter((t: string) => !!t)
         );
         const _selectedTexts = new Set(
-          _selections.map((s: SelectedOption) => norm(s?.text)).filter((t: string) => !!t)
+          _selections
+            .map((s: SelectedOption) => norm(s?.text))
+            .filter((t: string) => !!t)
         );
         const _userAnsweredCorrectly =
           _correctTexts.size > 0 &&
-          [...(_correctTexts as Set<string>)].every((t: string) => _selectedTexts.has(t));
+          [...(_correctTexts as Set<string>)].every((t: string) =>
+            _selectedTexts.has(t)
+          );
         // Trust the durable scoring map as a fallback when selections are
         // empty (they can be transiently cleared on navigation). If the
         // question is recorded correct AND the multi-perfect flag is set,
@@ -778,7 +833,10 @@ export class QuizService {
           this.wipeCompletionStateAt(safeIndex);
         }
       } catch (err: unknown) {
-        console.error('QuizService.setCurrentQuestionIndex answer-state check failed:', err);
+        console.error(
+          'QuizService.setCurrentQuestionIndex answer-state check failed:',
+          err
+        );
         // If the check fails for any reason, fall back to clearing
         // (safer than leaving a possibly-stale flag set).
         this.wipeCompletionStateAt(safeIndex);
@@ -800,7 +858,9 @@ export class QuizService {
         const restoredAnswers = question.options.filter(
           (o: Option) =>
             selectedIds.has(o.optionId) ||
-            prevSelected.some((s) => (s.text || '').trim() === (o.text || '').trim())
+            prevSelected.some(
+              (s) => (s.text || '').trim() === (o.text || '').trim()
+            )
         );
         this.answers = restoredAnswers;
       } else {
@@ -830,7 +890,8 @@ export class QuizService {
     if (typeof inputIdx === 'number' && inputIdx >= 0) return inputIdx;
     const svcIdx = this.getCurrentQuestionIndex();
     if (typeof svcIdx === 'number' && svcIdx >= 0) return svcIdx;
-    return Number.isFinite(this.currentQuestionIndex) && this.currentQuestionIndex >= 0
+    return Number.isFinite(this.currentQuestionIndex) &&
+      this.currentQuestionIndex >= 0
       ? this.currentQuestionIndex
       : 0;
   }
@@ -928,7 +989,12 @@ export class QuizService {
     totalQuestions: number,
     attemptId: string
   ): void {
-    this.scoringService.recordCompletedQuizScore(quizId, score, totalQuestions, attemptId);
+    this.scoringService.recordCompletedQuizScore(
+      quizId,
+      score,
+      totalQuestions,
+      attemptId
+    );
   }
 
   startNewAttempt(): string {
@@ -992,7 +1058,10 @@ export class QuizService {
     this.quizId = '';
   }
 
-  setCanonicalQuestions(quizId: string, questions: QuizQuestion[] | null | undefined): void {
+  setCanonicalQuestions(
+    quizId: string,
+    questions: QuizQuestion[] | null | undefined
+  ): void {
     this.dataLoader.setCanonicalQuestions(
       quizId,
       questions,
@@ -1053,10 +1122,16 @@ export class QuizService {
    * needed the answer key to ask a question that has nothing to do with the
    * answers. The declared type carries the cardinality without the identities.
    */
-  public isDeclaredMultiAnswer(questionText: string | null | undefined): boolean | null {
+  public isDeclaredMultiAnswer(
+    questionText: string | null | undefined
+  ): boolean | null {
     if (!questionText) return null;
     try {
-      return this.injector.get(TopicQuizTypeRegistry, null)?.isMultiAnswer(questionText) ?? null;
+      return (
+        this.injector
+          .get(TopicQuizTypeRegistry, null)
+          ?.isMultiAnswer(questionText) ?? null
+      );
     } catch {
       return null;
     }
@@ -1079,9 +1154,13 @@ export class QuizService {
     const key = norm(questionText);
     if (!key || !this.quizId) return new Set<string>();
 
-    const state = this.verdictsOrNull()?.verdictFor(this.quizId, questionText ?? '');
+    const state = this.verdictsOrNull()?.verdictFor(
+      this.quizId,
+      questionText ?? ''
+    );
     if (!state) return new Set<string>();
-    if (state.phase !== 'resolved' && state.phase !== 'expired') return new Set<string>();
+    if (state.phase !== 'resolved' && state.phase !== 'expired')
+      return new Set<string>();
 
     const texts = new Set<string>();
     for (const text of state.correctOptionTexts ?? []) {
@@ -1106,10 +1185,18 @@ export class QuizService {
     optionText: string | null | undefined
   ): boolean | null {
     if (!questionText || !optionText || !this.quizId) return null;
-    return this.verdictsOrNull()?.verdictForOption(this.quizId, questionText, optionText) ?? null;
+    return (
+      this.verdictsOrNull()?.verdictForOption(
+        this.quizId,
+        questionText,
+        optionText
+      ) ?? null
+    );
   }
 
-  public getPristineQuestionByText(questionText: string | null | undefined): QuizQuestion | null {
+  public getPristineQuestionByText(
+    questionText: string | null | undefined
+  ): QuizQuestion | null {
     const key = norm(questionText);
     if (!key) return null;
     if (!this._pristineByQText) {
@@ -1127,7 +1214,9 @@ export class QuizService {
    * per click. Derived on-demand from the pristine-by-text cache and
    * memoized so repeat lookups are also O(1).
    */
-  public getPristineCorrectTextsForQuestion(questionText: string | null | undefined): Set<string> {
+  public getPristineCorrectTextsForQuestion(
+    questionText: string | null | undefined
+  ): Set<string> {
     const key = norm(questionText);
     if (!key) return new Set();
     if (!this._correctTextsByQText) this._correctTextsByQText = new Map();
@@ -1156,7 +1245,9 @@ export class QuizService {
    * actual Option references (not clones) so callers needing full option
    * objects don't have to re-walk quizInitialState.
    */
-  public getPristineCorrectOptionsForQuestion(questionText: string | null | undefined): Option[] {
+  public getPristineCorrectOptionsForQuestion(
+    questionText: string | null | undefined
+  ): Option[] {
     const key = norm(questionText);
     if (!key) return [];
     if (!this._correctOptionsByQText) this._correctOptionsByQText = new Map();
@@ -1168,7 +1259,9 @@ export class QuizService {
       this._correctOptionsByQText.set(key, empty);
       return empty;
     }
-    const opts = ((pq as any).options ?? []).filter((o: any) => isOptionCorrect(o)) as Option[];
+    const opts = ((pq as any).options ?? []).filter((o: any) =>
+      isOptionCorrect(o)
+    ) as Option[];
     this._correctOptionsByQText.set(key, opts);
     return opts;
   }
@@ -1177,7 +1270,9 @@ export class QuizService {
    * Convenience: number of pristine correct options for a given live
    * questionText. Derived from the cached correct-options helper.
    */
-  public getPristineCorrectCountForQuestion(questionText: string | null | undefined): number {
+  public getPristineCorrectCountForQuestion(
+    questionText: string | null | undefined
+  ): number {
     return this.getPristineCorrectOptionsForQuestion(questionText).length;
   }
 
@@ -1232,7 +1327,10 @@ export class QuizService {
     try {
       localStorage.setItem(SK_USER_ANSWERS, JSON.stringify(this.userAnswers));
     } catch (err: unknown) {
-      console.error('QuizService.updateUserAnswer localStorage write failed:', err);
+      console.error(
+        'QuizService.updateUserAnswer localStorage write failed:',
+        err
+      );
     }
 
     let question = this.questions[questionIndex];
@@ -1264,7 +1362,8 @@ export class QuizService {
       const resolved = this.resolveCanonicalQuestion(qIndex, null);
       if (resolved) currentQuestionValue = resolved;
     } else {
-      currentQuestionValue = this.questions[qIndex] ?? this.currentQuestionSig();
+      currentQuestionValue =
+        this.questions[qIndex] ?? this.currentQuestionSig();
     }
 
     if (!currentQuestionValue) return false;
@@ -1283,7 +1382,12 @@ export class QuizService {
     this.answers = result.resolvedAnswers;
 
     if (updateScore && result.answerIds.length > 0) {
-      this.incrementScore(result.answerIds, result.isCorrect, this.multipleAnswer, qIndex);
+      this.incrementScore(
+        result.answerIds,
+        result.isCorrect,
+        this.multipleAnswer,
+        qIndex
+      );
     }
 
     return result.isCorrect;
@@ -1310,7 +1414,8 @@ export class QuizService {
     isMultipleAnswer: boolean,
     questionIndex: number = -1
   ): void {
-    const qIndex = questionIndex >= 0 ? questionIndex : this.currentQuestionIndex;
+    const qIndex =
+      questionIndex >= 0 ? questionIndex : this.currentQuestionIndex;
     this.scoringService.incrementScore(
       answers,
       correctAnswerFound,
@@ -1356,7 +1461,12 @@ export class QuizService {
   }
 
   private resolveShuffleQuizId(): string | null {
-    return this.quizId || this.activeQuiz?.quizId || this.selectedQuiz?.quizId || null;
+    return (
+      this.quizId ||
+      this.activeQuiz?.quizId ||
+      this.selectedQuiz?.quizId ||
+      null
+    );
   }
 
   private resolveCanonicalQuestion(
@@ -1446,7 +1556,10 @@ export class QuizService {
       const parsed = JSON.parse(raw) as FinalResult;
       return toDurableFinalResult(parsed);
     } catch (err: unknown) {
-      console.error('QuizService.getFinalResultSnapshot sessionStorage parse failed:', err);
+      console.error(
+        'QuizService.getFinalResultSnapshot sessionStorage parse failed:',
+        err
+      );
       return null;
     }
   }
@@ -1471,7 +1584,10 @@ export class QuizService {
     try {
       const attemptId = this.getCurrentAttemptId();
       if (!attemptId) return false;
-      return sessionStorage.getItem(SK_RESULTS_REACHED_ATTEMPT) === `${quizId}|${attemptId}`;
+      return (
+        sessionStorage.getItem(SK_RESULTS_REACHED_ATTEMPT) ===
+        `${quizId}|${attemptId}`
+      );
     } catch (err: unknown) {
       swallow('quiz.service.ts#hasValidResultFor', err);
       return false;

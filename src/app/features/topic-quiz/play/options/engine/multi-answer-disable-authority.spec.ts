@@ -56,11 +56,15 @@ function makeComp(
   mode: 'truthful' | 'lying' | 'bare' = 'lying',
   order: 'forward' | 'reversed' = 'forward'
 ) {
-  const texts = order === 'forward' ? [...OPTION_TEXTS] : [...OPTION_TEXTS].reverse();
+  const texts =
+    order === 'forward' ? [...OPTION_TEXTS] : [...OPTION_TEXTS].reverse();
   const opts = texts.map((text, i) => {
-    const trulyCorrect = TRUE_CORRECT.map((c) => OPTION_TEXTS[c]).includes(text);
+    const trulyCorrect = TRUE_CORRECT.map((c) => OPTION_TEXTS[c]).includes(
+      text
+    );
     if (mode === 'bare') return { optionId: i + 1, text };
-    if (mode === 'truthful') return { optionId: i + 1, text, correct: trulyCorrect };
+    if (mode === 'truthful')
+      return { optionId: i + 1, text, correct: trulyCorrect };
     return { optionId: i + 1, text, correct: !trulyCorrect }; // inverted
   });
 
@@ -98,7 +102,10 @@ beforeEach(() => {
       provideHttpClientTesting(),
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
       },
       { provide: API_BASE_URL, useValue: 'https://api.test/api' },
       {
@@ -106,7 +113,9 @@ beforeEach(() => {
         useValue: {
           quizId: 'rxjs',
           questions: [{ questionText: QUESTION, options: [] }],
-          getQuestionsInDisplayOrder: () => [{ questionText: QUESTION, options: [] }],
+          getQuestionsInDisplayOrder: () => [
+            { questionText: QUESTION, options: [] }
+          ],
           getCurrentQuestionIndex: () => 0,
           isShuffleEnabled: () => false,
           shuffledQuestions: [],
@@ -131,14 +140,22 @@ beforeEach(() => {
         useValue: { stopTimer: () => undefined, resetTimer: () => undefined }
       },
       { provide: FeedbackService, useValue: { setCorrectMessage: () => '' } },
-      { provide: QuestionVerdictService, useValue: { verdictFor: () => verdictState } }
+      {
+        provide: QuestionVerdictService,
+        useValue: { verdictFor: () => verdictState }
+      }
     ]
   });
   service = TestBed.inject(SocAnswerProcessingService);
 });
 
 /** Drive the mutation with a deliberately misleading local correct set. */
-const run = (c: any, clickedIndex: number, durable: number[], correctIdxs = LYING_INDICES) =>
+const run = (
+  c: any,
+  clickedIndex: number,
+  durable: number[],
+  correctIdxs = LYING_INDICES
+) =>
   (service as any).applyMultiAnswerDisableState(
     c,
     clickedIndex,
@@ -180,9 +197,15 @@ describe('while incomplete, an unselected option reveals nothing', () => {
     const subjectUpd = bindingUpdates[1];
     expect(filterUpd.isCorrect).toEqual(subjectUpd.isCorrect);
     expect(filterUpd.disabled).toEqual(subjectUpd.disabled);
-    expect(filterUpd.optionOverrides.correct).toEqual(subjectUpd.optionOverrides.correct);
-    expect(filterUpd.optionOverrides.highlight).toEqual(subjectUpd.optionOverrides.highlight);
-    expect(filterUpd.optionOverrides.showIcon).toEqual(subjectUpd.optionOverrides.showIcon);
+    expect(filterUpd.optionOverrides.correct).toEqual(
+      subjectUpd.optionOverrides.correct
+    );
+    expect(filterUpd.optionOverrides.highlight).toEqual(
+      subjectUpd.optionOverrides.highlight
+    );
+    expect(filterUpd.optionOverrides.showIcon).toEqual(
+      subjectUpd.optionOverrides.showIcon
+    );
   });
 
   it('clears the bank flag off the option copy instead of passing it through', () => {
@@ -382,15 +405,18 @@ describe('the verdict outranks the local answer key', () => {
 });
 
 describe('an unchecked question falls back rather than guessing', () => {
-  it.each([['idle'], ['checking'], ['error']] as const)('uses the local set while %s', (phase) => {
-    verdictState = state({ phase });
-    const c = makeComp();
-    // Fallback consults effectiveCorrectIndices, here the truthful [0, 2].
-    const { clickState } = run(c, 0, [0], TRUE_CORRECT);
+  it.each([['idle'], ['checking'], ['error']] as const)(
+    'uses the local set while %s',
+    (phase) => {
+      verdictState = state({ phase });
+      const c = makeComp();
+      // Fallback consults effectiveCorrectIndices, here the truthful [0, 2].
+      const { clickState } = run(c, 0, [0], TRUE_CORRECT);
 
-    expect(clickState.isClickedCorrect).toBe(true);
-    expect(clickState.remaining).toBe(1);
-  });
+      expect(clickState.isClickedCorrect).toBe(true);
+      expect(clickState.remaining).toBe(1);
+    }
+  );
 
   it('falls back when the verdict cannot answer for the clicked option', () => {
     // Knows about a DIFFERENT pick, nothing for the one just clicked.

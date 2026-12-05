@@ -17,7 +17,8 @@ export class QqcOrchResetService {
     host: Host,
     options?: { preserveVisualState?: boolean; preserveExplanation?: boolean }
   ): Promise<void> {
-    const result = host.resetManager.computeResetQuestionStateBeforeNavigation(options);
+    const result =
+      host.resetManager.computeResetQuestionStateBeforeNavigation(options);
     host.currentQuestion.set(result.currentQuestion);
     host.selectedOption = result.selectedOption;
     host.options.set(result.resetOptions);
@@ -46,7 +47,9 @@ export class QqcOrchResetService {
       }
     }, 0);
 
-    const resetDelay = host.resetManager.computeResetDelay(result.preserveVisualState);
+    const resetDelay = host.resetManager.computeResetDelay(
+      result.preserveVisualState
+    );
     if (resetDelay > 0) await delay(resetDelay);
   }
 
@@ -63,7 +66,8 @@ export class QqcOrchResetService {
       formattedByIndex: host._formattedByIndex,
       clearSharedOptionForceDisable: () =>
         host.sharedOptionComponent?.()?.clearForceDisableAllOptions?.(),
-      resolveFormatted: (idx: number, opts: any) => host.resolveFormatted(idx, opts)
+      resolveFormatted: (idx: number, opts: any) =>
+        host.resolveFormatted(idx, opts)
     });
 
     host.handledOnExpiry.delete(result.i0);
@@ -73,7 +77,10 @@ export class QqcOrchResetService {
 
     if (result.hasSelections) {
       host.optionsToDisplay.set(
-        host.resetManager.restoreSelectionsAndIcons(result.i0, host.optionsToDisplay())
+        host.resetManager.restoreSelectionsAndIcons(
+          result.i0,
+          host.optionsToDisplay()
+        )
       );
       host.cdRef.markForCheck();
     }

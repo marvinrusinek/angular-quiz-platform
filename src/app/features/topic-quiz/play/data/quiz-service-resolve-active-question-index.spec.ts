@@ -23,7 +23,8 @@
 // jsdom doesn't expose structuredClone in some versions; polyfill before
 // the QuizService module is loaded (its field initializer calls it).
 if (typeof (globalThis as any).structuredClone !== 'function') {
-  (globalThis as any).structuredClone = (v: any) => JSON.parse(JSON.stringify(v));
+  (globalThis as any).structuredClone = (v: any) =>
+    JSON.parse(JSON.stringify(v));
 }
 
 import { provideHttpClient } from '@angular/common/http';
@@ -44,7 +45,10 @@ describe('QuizService.resolveActiveQuestionIndex', () => {
         provideHttpClientTesting(),
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+          useValue: {
+            snapshot: { paramMap: { get: () => null } },
+            params: of({})
+          }
         }
       ]
     });

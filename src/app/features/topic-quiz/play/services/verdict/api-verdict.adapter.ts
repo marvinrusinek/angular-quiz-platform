@@ -100,7 +100,10 @@ export class ApiTopicQuizVerdictAdapter implements TopicQuizVerdictAdapter {
     return this.submit(quizId, questionText, selectedOptionTexts);
   }
 
-  revealExpired(quizId: string, questionText: string): Observable<QuestionExpiredResult> {
+  revealExpired(
+    quizId: string,
+    questionText: string
+  ): Observable<QuestionExpiredResult> {
     return this.submit(quizId, questionText, []).pipe(
       switchMap((result) =>
         // Only the server may declare expiry. If it answered anything else the

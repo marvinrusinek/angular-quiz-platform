@@ -27,7 +27,8 @@ import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
  */
 
 // jsdom has no structuredClone; QuizService clones the quiz bundle on construction.
-(globalThis as any).structuredClone ??= (v: unknown) => JSON.parse(JSON.stringify(v));
+(globalThis as any).structuredClone ??= (v: unknown) =>
+  JSON.parse(JSON.stringify(v));
 
 let quiz: QuizService;
 
@@ -38,7 +39,10 @@ beforeEach(() => {
       provideHttpClientTesting(),
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
       },
       { provide: API_BASE_URL, useValue: 'https://api.test/api' }
     ]
@@ -48,7 +52,9 @@ beforeEach(() => {
 
 describe('an async write is observed by a computed consumer', () => {
   it('recomputes when completion arrives later', () => {
-    const view = TestBed.runInInjectionContext(() => computed(() => quiz.isMultiAnswerComplete(2)));
+    const view = TestBed.runInInjectionContext(() =>
+      computed(() => quiz.isMultiAnswerComplete(2))
+    );
     expect(view()).toBe(false);
 
     // The arrival path writes from a subscription callback — no click, no
@@ -59,7 +65,9 @@ describe('an async write is observed by a computed consumer', () => {
   });
 
   it('recomputes when resolved arrives later', () => {
-    const view = TestBed.runInInjectionContext(() => computed(() => quiz.isQuestionResolved(1)));
+    const view = TestBed.runInInjectionContext(() =>
+      computed(() => quiz.isQuestionResolved(1))
+    );
     expect(view()).toBe(false);
 
     quiz.markQuestionResolved(1);
@@ -68,7 +76,9 @@ describe('an async write is observed by a computed consumer', () => {
   });
 
   it('recomputes when perfect arrives later', () => {
-    const view = TestBed.runInInjectionContext(() => computed(() => quiz.isMultiAnswerPerfect(0)));
+    const view = TestBed.runInInjectionContext(() =>
+      computed(() => quiz.isMultiAnswerPerfect(0))
+    );
     expect(view()).toBe(false);
 
     quiz.markMultiAnswerPerfect(0);
@@ -122,7 +132,9 @@ describe('reactivity did not make the state lazy', () => {
 
 describe('clearing is reactive too', () => {
   it('clearing one question notifies consumers', () => {
-    const view = TestBed.runInInjectionContext(() => computed(() => quiz.isMultiAnswerComplete(6)));
+    const view = TestBed.runInInjectionContext(() =>
+      computed(() => quiz.isMultiAnswerComplete(6))
+    );
     quiz.markMultiAnswerComplete(6);
     expect(view()).toBe(true);
 
@@ -144,7 +156,9 @@ describe('clearing is reactive too', () => {
   });
 
   it('a full reset notifies and clears every question', () => {
-    const view = TestBed.runInInjectionContext(() => computed(() => quiz.isQuestionResolved(8)));
+    const view = TestBed.runInInjectionContext(() =>
+      computed(() => quiz.isQuestionResolved(8))
+    );
     quiz.markQuestionResolved(8);
     quiz.markQuestionResolved(9);
     expect(view()).toBe(true);

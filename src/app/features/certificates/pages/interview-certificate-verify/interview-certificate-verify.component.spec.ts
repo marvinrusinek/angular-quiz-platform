@@ -16,12 +16,17 @@ const claimStub = {
   certificate: certificateSig
 } as unknown as CertificateClaimService;
 
-function render(hash: string): ComponentFixture<InterviewCertificateVerifyComponent> {
+function render(
+  hash: string
+): ComponentFixture<InterviewCertificateVerifyComponent> {
   window.location.hash = hash;
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     imports: [InterviewCertificateVerifyComponent],
-    providers: [provideRouter([]), { provide: CertificateClaimService, useValue: claimStub }]
+    providers: [
+      provideRouter([]),
+      { provide: CertificateClaimService, useValue: claimStub }
+    ]
   });
   const fixture = TestBed.createComponent(InterviewCertificateVerifyComponent);
   fixture.detectChanges();
@@ -36,7 +41,10 @@ describe('InterviewCertificateVerifyComponent — SAFETY: never auto-verifies on
   });
 
   it('on mount, calls ONLY previewToken — never confirmToken — even for a perfectly valid token', async () => {
-    previewToken.mockResolvedValue({ claimedName: 'Ada Lovelace', emailMasked: 'a**@example.com' });
+    previewToken.mockResolvedValue({
+      claimedName: 'Ada Lovelace',
+      emailMasked: 'a**@example.com'
+    });
     render('#token=raw-token-value');
     await Promise.resolve();
     expect(previewToken).toHaveBeenCalledWith('raw-token-value');
@@ -44,7 +52,10 @@ describe('InterviewCertificateVerifyComponent — SAFETY: never auto-verifies on
   });
 
   it('reloading the page (simulated by rendering again) still never confirms — repeat visits are as safe as the first', async () => {
-    previewToken.mockResolvedValue({ claimedName: 'Ada Lovelace', emailMasked: 'a**@example.com' });
+    previewToken.mockResolvedValue({
+      claimedName: 'Ada Lovelace',
+      emailMasked: 'a**@example.com'
+    });
     render('#token=raw-token-value');
     await Promise.resolve();
     render('#token=raw-token-value'); // simulates a reload of the same link
@@ -53,7 +64,10 @@ describe('InterviewCertificateVerifyComponent — SAFETY: never auto-verifies on
   });
 
   it('confirmToken fires ONLY after the explicit button click', async () => {
-    previewToken.mockResolvedValue({ claimedName: 'Ada Lovelace', emailMasked: 'a**@example.com' });
+    previewToken.mockResolvedValue({
+      claimedName: 'Ada Lovelace',
+      emailMasked: 'a**@example.com'
+    });
     confirmToken.mockResolvedValue({
       certificateId: 'AQ-2026-000128-K',
       recipientName: 'Ada Lovelace',
@@ -76,7 +90,9 @@ describe('InterviewCertificateVerifyComponent — SAFETY: never auto-verifies on
   });
 
   it('an EXPIRED token surfaces the expired message from preview, without attempting to confirm', async () => {
-    previewToken.mockRejectedValue(new CertificateClaimApiError('TOKEN_EXPIRED', 410));
+    previewToken.mockRejectedValue(
+      new CertificateClaimApiError('TOKEN_EXPIRED', 410)
+    );
     const fixture = render('#token=expired-token');
     await Promise.resolve();
     fixture.detectChanges();
@@ -86,14 +102,21 @@ describe('InterviewCertificateVerifyComponent — SAFETY: never auto-verifies on
   });
 
   it('a REUSED (already-used) token surfaces that message on confirm, not success', async () => {
-    previewToken.mockResolvedValue({ claimedName: 'Ada Lovelace', emailMasked: 'a**@example.com' });
-    confirmToken.mockRejectedValue(new CertificateClaimApiError('TOKEN_ALREADY_USED', 409));
+    previewToken.mockResolvedValue({
+      claimedName: 'Ada Lovelace',
+      emailMasked: 'a**@example.com'
+    });
+    confirmToken.mockRejectedValue(
+      new CertificateClaimApiError('TOKEN_ALREADY_USED', 409)
+    );
     const fixture = render('#token=used-token');
     await Promise.resolve();
     fixture.detectChanges();
 
     await fixture.componentInstance.confirm();
     expect(fixture.componentInstance.view()).toBe('error');
-    expect(fixture.componentInstance.errorMessage()).toContain('already been used');
+    expect(fixture.componentInstance.errorMessage()).toContain(
+      'already been used'
+    );
   });
 });

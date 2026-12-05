@@ -7,7 +7,10 @@ import {
   PerformanceInsightsInput,
   TopicRecordLike
 } from '@shared/utils/performance-insights';
-import { calculateWeakTopics, TopicAttemptLike } from '@shared/utils/weak-areas';
+import {
+  calculateWeakTopics,
+  TopicAttemptLike
+} from '@shared/utils/weak-areas';
 import {
   PerformanceInsightsComponent,
   TOPICS_COLLAPSED_COUNT
@@ -15,7 +18,8 @@ import {
 
 // ── factories ───────────────────────────────────────────────────────
 
-const day = (n: number): string => new Date(Date.UTC(2026, 6, n, 10, 0, 0)).toISOString();
+const day = (n: number): string =>
+  new Date(Date.UTC(2026, 6, n, 10, 0, 0)).toISOString();
 
 const rec = (
   attemptId: string,
@@ -23,7 +27,13 @@ const rec = (
   n: number,
   correct: number,
   total: number
-): TopicRecordLike => ({ attemptId, source, completedAt: day(n), correct, total });
+): TopicRecordLike => ({
+  attemptId,
+  source,
+  completedAt: day(n),
+  correct,
+  total
+});
 
 type TopicSpec = [topicId: string, correct: number, total: number];
 
@@ -38,7 +48,9 @@ const att = (n: number, topics: TopicSpec[]): TopicAttemptLike => ({
   }))
 });
 
-function insightsFrom(over: Partial<PerformanceInsightsInput> = {}): PerformanceInsights {
+function insightsFrom(
+  over: Partial<PerformanceInsightsInput> = {}
+): PerformanceInsights {
   const attempts = over.attempts ?? [];
   return buildPerformanceInsights({
     topicRecords: [],
@@ -50,7 +62,10 @@ function insightsFrom(over: Partial<PerformanceInsightsInput> = {}): Performance
 }
 
 /** Four Topic Quiz attempts: previous two at 78%, recent two at 84% → +6 pts. */
-const quizRecords = (recentCorrect = 84, previousCorrect = 78): TopicRecordLike[] => [
+const quizRecords = (
+  recentCorrect = 84,
+  previousCorrect = 78
+): TopicRecordLike[] => [
   rec('q1', 'topic-quiz', 1, previousCorrect, 100),
   rec('q2', 'topic-quiz', 2, previousCorrect, 100),
   rec('q3', 'topic-quiz', 3, recentCorrect, 100),
@@ -84,15 +99,23 @@ describe('PerformanceInsightsComponent', () => {
   };
   /** What Narrator reads: one entry per exposed text node, in DOM (reading) order. */
   const spoken = (node: Element | null | undefined): string[] =>
-    Array.from(node?.querySelectorAll('.intro-exposed-text') ?? []).map((e) => e.textContent ?? '');
-  const q = (sel: string): HTMLElement | null => el.querySelector<HTMLElement>(sel);
-  const qa = (sel: string): HTMLElement[] => Array.from(el.querySelectorAll<HTMLElement>(sel));
+    Array.from(node?.querySelectorAll('.intro-exposed-text') ?? []).map(
+      (e) => e.textContent ?? ''
+    );
+  const q = (sel: string): HTMLElement | null =>
+    el.querySelector<HTMLElement>(sel);
+  const qa = (sel: string): HTMLElement[] =>
+    Array.from(el.querySelectorAll<HTMLElement>(sel));
   const section = (headingId: string): HTMLElement | null =>
     el.querySelector<HTMLElement>(`section[aria-labelledby="${headingId}"]`);
   const overview = (source: string): HTMLElement | null =>
-    q(`section[aria-labelledby="pi-overview-heading"] li[data-source="${source}"]`);
+    q(
+      `section[aria-labelledby="pi-overview-heading"] li[data-source="${source}"]`
+    );
   const recent = (source: string): HTMLElement | null =>
-    q(`section[aria-labelledby="pi-recent-heading"] li[data-source="${source}"]`);
+    q(
+      `section[aria-labelledby="pi-recent-heading"] li[data-source="${source}"]`
+    );
 
   // ── empty and limited data ────────────────────────────────────────
 
@@ -123,7 +146,9 @@ describe('PerformanceInsightsComponent', () => {
     it('with ONLY Interview history, shows no Topic Quiz or Practice rows', () => {
       show(
         insightsFrom({
-          interviewAttempts: [{ id: 'i1', completedAt: day(1), score: 7, totalQuestions: 10 }]
+          interviewAttempts: [
+            { id: 'i1', completedAt: day(1), score: 7, totalQuestions: 10 }
+          ]
         })
       );
       expect(overview('interview')).not.toBeNull();
@@ -134,9 +159,17 @@ describe('PerformanceInsightsComponent', () => {
     });
 
     it('with ONLY Practice history, it is labelled Practice and never Topic Quiz', () => {
-      show(insightsFrom({ topicRecords: [rec('p1', 'weak-areas-practice', 1, 2, 4)] }));
-      expect(norm(overview('weak-areas-practice'))).toContain('Weak Areas Practice');
-      expect(norm(overview('weak-areas-practice'))).toContain('drawn from your weaker topics');
+      show(
+        insightsFrom({
+          topicRecords: [rec('p1', 'weak-areas-practice', 1, 2, 4)]
+        })
+      );
+      expect(norm(overview('weak-areas-practice'))).toContain(
+        'Weak Areas Practice'
+      );
+      expect(norm(overview('weak-areas-practice'))).toContain(
+        'drawn from your weaker topics'
+      );
       expect(overview('topic-quiz')).toBeNull();
       expect(norm(el)).not.toContain('Topic Quiz');
     });
@@ -144,8 +177,12 @@ describe('PerformanceInsightsComponent', () => {
     it('with ONE attempt, shows its accuracy and sample size but no comparison', () => {
       show(insightsFrom({ topicRecords: [rec('q1', 'topic-quiz', 1, 3, 4)] }));
       expect(norm(overview('topic-quiz'))).toContain('75%');
-      expect(norm(overview('topic-quiz'))).toContain('3 / 4 questions · 1 attempt');
-      expect(norm(recent('topic-quiz'))).toContain('Not enough history for a comparison yet.');
+      expect(norm(overview('topic-quiz'))).toContain(
+        '3 / 4 questions · 1 attempt'
+      );
+      expect(norm(recent('topic-quiz'))).toContain(
+        'Not enough history for a comparison yet.'
+      );
     });
 
     it('with insufficient comparison history, never displays a 0-point delta', () => {
@@ -171,7 +208,10 @@ describe('PerformanceInsightsComponent', () => {
   describe('performance overview', () => {
     const mixed = (): PerformanceInsights =>
       insightsFrom({
-        topicRecords: [...quizRecords(), rec('p1', 'weak-areas-practice', 5, 1, 10)],
+        topicRecords: [
+          ...quizRecords(),
+          rec('p1', 'weak-areas-practice', 5, 1, 10)
+        ],
         interviewAttempts: [
           { id: 'i1', completedAt: day(2), score: 6, totalQuestions: 10 },
           { id: 'i2', completedAt: day(6), score: 9, totalQuestions: 10 }
@@ -194,18 +234,30 @@ describe('PerformanceInsightsComponent', () => {
     it('gives each source its own accuracy, question counts and attempt count', () => {
       show(mixed());
       expect(norm(overview('topic-quiz'))).toContain('81%'); // (78+78+84+84)/400 = 324/400
-      expect(norm(overview('topic-quiz'))).toContain('324 / 400 questions · 4 attempts');
+      expect(norm(overview('topic-quiz'))).toContain(
+        '324 / 400 questions · 4 attempts'
+      );
       expect(norm(overview('interview'))).toContain('75%');
-      expect(norm(overview('interview'))).toContain('15 / 20 questions · 2 attempts');
+      expect(norm(overview('interview'))).toContain(
+        '15 / 20 questions · 2 attempts'
+      );
       expect(norm(overview('weak-areas-practice'))).toContain('10%');
-      expect(norm(overview('weak-areas-practice'))).toContain('1 / 10 questions · 1 attempt');
+      expect(norm(overview('weak-areas-practice'))).toContain(
+        '1 / 10 questions · 1 attempt'
+      );
     });
 
     it('states what each source measures, so they cannot be read as one thing', () => {
       show(mixed());
-      expect(norm(overview('topic-quiz'))).toContain('Instant feedback, retries allowed.');
-      expect(norm(overview('interview'))).toContain('One submission, no feedback until the end.');
-      expect(norm(overview('weak-areas-practice'))).toContain('drawn from your weaker topics');
+      expect(norm(overview('topic-quiz'))).toContain(
+        'Instant feedback, retries allowed.'
+      );
+      expect(norm(overview('interview'))).toContain(
+        'One submission, no feedback until the end.'
+      );
+      expect(norm(overview('weak-areas-practice'))).toContain(
+        'drawn from your weaker topics'
+      );
     });
 
     it('NEVER shows a combined Topic Quiz + Interview figure or a skill score', () => {
@@ -218,7 +270,9 @@ describe('PerformanceInsightsComponent', () => {
 
     it('never puts a percentage on screen without its question count', () => {
       show(mixed());
-      for (const row of qa('section[aria-labelledby="pi-overview-heading"] li')) {
+      for (const row of qa(
+        'section[aria-labelledby="pi-overview-heading"] li'
+      )) {
         expect(norm(row)).toMatch(/\d+%/);
         expect(norm(row)).toMatch(/\d+ \/ \d+ questions/);
       }
@@ -258,17 +312,27 @@ describe('PerformanceInsightsComponent', () => {
 
     it('exposes the change to assistive tech in words', () => {
       show(insightsFrom({ topicRecords: quizRecords(84, 78) }));
-      expect(spoken(recent('topic-quiz'))[0]).toContain('Topic Quiz, up 6 percentage points,');
+      expect(spoken(recent('topic-quiz'))[0]).toContain(
+        'Topic Quiz, up 6 percentage points,'
+      );
 
       show(insightsFrom({ topicRecords: quizRecords(60, 90) }));
-      expect(spoken(recent('topic-quiz'))[0]).toContain('Topic Quiz, down 30 percentage points,');
+      expect(spoken(recent('topic-quiz'))[0]).toContain(
+        'Topic Quiz, down 30 percentage points,'
+      );
 
       show(insightsFrom({ topicRecords: quizRecords(80, 80) }));
-      expect(spoken(recent('topic-quiz'))[0]).toContain('Topic Quiz, no change, 0 percentage points,');
+      expect(spoken(recent('topic-quiz'))[0]).toContain(
+        'Topic Quiz, no change, 0 percentage points,'
+      );
     });
 
     it('never labels a change good, bad, improving or declining', () => {
-      for (const records of [quizRecords(90, 50), quizRecords(50, 90), quizRecords(70, 70)]) {
+      for (const records of [
+        quizRecords(90, 50),
+        quizRecords(50, 90),
+        quizRecords(70, 70)
+      ]) {
         show(insightsFrom({ topicRecords: records }));
         expect(norm(section('pi-recent-heading'))).not.toMatch(
           /improv|declin|good|bad|better|worse|great|struggl/i
@@ -280,7 +344,9 @@ describe('PerformanceInsightsComponent', () => {
       show(
         insightsFrom({
           topicRecords: [rec('q1', 'topic-quiz', 1, 3, 4)],
-          interviewAttempts: [{ id: 'i1', completedAt: day(1), score: 5, totalQuestions: 10 }]
+          interviewAttempts: [
+            { id: 'i1', completedAt: day(1), score: 5, totalQuestions: 10 }
+          ]
         })
       );
       expect(recent('topic-quiz')).not.toBeNull();
@@ -288,7 +354,11 @@ describe('PerformanceInsightsComponent', () => {
     });
 
     it('lists Practice here only once its comparison is real', () => {
-      show(insightsFrom({ topicRecords: [rec('p1', 'weak-areas-practice', 1, 2, 4)] }));
+      show(
+        insightsFrom({
+          topicRecords: [rec('p1', 'weak-areas-practice', 1, 2, 4)]
+        })
+      );
       expect(recent('weak-areas-practice')).toBeNull();
 
       show(
@@ -310,7 +380,9 @@ describe('PerformanceInsightsComponent', () => {
   describe('performance by topic', () => {
     it('shows name, percentage and correct / total for each topic', () => {
       show(insightsFrom({ attempts: [att(1, [['signals', 22, 24]])] }));
-      const row = q('section[aria-labelledby="pi-topics-heading"] li[data-topic="signals"]')!;
+      const row = q(
+        'section[aria-labelledby="pi-topics-heading"] li[data-topic="signals"]'
+      )!;
       expect(norm(row)).toContain('SIGNALS');
       expect(norm(row)).toContain('92%');
       expect(norm(row)).toContain('22 / 24 questions');
@@ -318,7 +390,9 @@ describe('PerformanceInsightsComponent', () => {
 
     it('shows an under-sampled topic with its counts but does not rate it', () => {
       show(insightsFrom({ attempts: [att(1, [['http', 2, 2]])] }));
-      const row = q('section[aria-labelledby="pi-topics-heading"] li[data-topic="http"]')!;
+      const row = q(
+        'section[aria-labelledby="pi-topics-heading"] li[data-topic="http"]'
+      )!;
       expect(norm(row)).toContain('2 / 2 questions');
       expect(norm(row)).toContain('too few answers to rate yet');
       expect(norm(row)).not.toContain('100%');
@@ -331,7 +405,8 @@ describe('PerformanceInsightsComponent', () => {
       );
       show(insightsFrom({ attempts: [att(1, many)] }));
 
-      const items = (): HTMLElement[] => qa('section[aria-labelledby="pi-topics-heading"] li');
+      const items = (): HTMLElement[] =>
+        qa('section[aria-labelledby="pi-topics-heading"] li');
       const toggle = q('.pi__toggle') as HTMLButtonElement;
       expect(items()).toHaveLength(TOPICS_COLLAPSED_COUNT);
       expect(toggle.getAttribute('aria-expanded')).toBe('false');
@@ -340,7 +415,9 @@ describe('PerformanceInsightsComponent', () => {
       toggle.click();
       fixture.detectChanges();
       expect(items()).toHaveLength(8);
-      expect((q('.pi__toggle') as HTMLButtonElement).getAttribute('aria-expanded')).toBe('true');
+      expect(
+        (q('.pi__toggle') as HTMLButtonElement).getAttribute('aria-expanded')
+      ).toBe('true');
       expect(norm(q('.pi__toggle'))).toBe('Show fewer topics');
 
       (q('.pi__toggle') as HTMLButtonElement).click();
@@ -389,7 +466,9 @@ describe('PerformanceInsightsComponent', () => {
     it('lists Strongest best-first with counts', () => {
       show(insightsFrom({ attempts }));
       expect(topicIn('pi-strongest-heading')).toEqual(['great', 'solid']);
-      const row = q('section[aria-labelledby="pi-strongest-heading"] li[data-topic="great"]')!;
+      const row = q(
+        'section[aria-labelledby="pi-strongest-heading"] li[data-topic="great"]'
+      )!;
       expect(norm(row)).toContain('100%');
       expect(norm(row)).toContain('10 / 10 questions');
     });
@@ -397,7 +476,9 @@ describe('PerformanceInsightsComponent', () => {
     it('lists Needs Review with its counts, from the Weak Areas result', () => {
       show(insightsFrom({ attempts }));
       expect(topicIn('pi-review-heading')).toEqual(['weak']);
-      const row = q('section[aria-labelledby="pi-review-heading"] li[data-topic="weak"]')!;
+      const row = q(
+        'section[aria-labelledby="pi-review-heading"] li[data-topic="weak"]'
+      )!;
       expect(norm(row)).toContain('50%');
       expect(norm(row)).toContain('5 / 10 questions');
     });
@@ -405,7 +486,8 @@ describe('PerformanceInsightsComponent', () => {
     it('never shows one topic under BOTH Strongest and Needs Review', () => {
       show(insightsFrom({ attempts }));
       const strong = new Set(topicIn('pi-strongest-heading'));
-      for (const id of topicIn('pi-review-heading')) expect(strong.has(id)).toBe(false);
+      for (const id of topicIn('pi-review-heading'))
+        expect(strong.has(id)).toBe(false);
     });
 
     describe('several topics render as separate rows', () => {
@@ -442,7 +524,9 @@ describe('PerformanceInsightsComponent', () => {
         (headingId, ids, names, figures) => {
           show(insightsFrom({ attempts: many }));
 
-          const list = q(`section[aria-labelledby="${headingId}"] ul`) as HTMLElement;
+          const list = q(
+            `section[aria-labelledby="${headingId}"] ul`
+          ) as HTMLElement;
           expect(list.tagName).toBe('UL');
           expect(rows(headingId)).toHaveLength(3);
           expect(rows(headingId).map((li) => li.dataset['topic'])).toEqual(ids);
@@ -463,7 +547,9 @@ describe('PerformanceInsightsComponent', () => {
 
       it('keeps every row of both lists apart from the other list', () => {
         show(insightsFrom({ attempts: many }));
-        const review = new Set(rows('pi-review-heading').map((li) => li.dataset['topic']));
+        const review = new Set(
+          rows('pi-review-heading').map((li) => li.dataset['topic'])
+        );
         for (const li of rows('pi-strongest-heading'))
           expect(review.has(li.dataset['topic'])).toBe(false);
       });
@@ -493,7 +579,9 @@ describe('PerformanceInsightsComponent', () => {
     it('links to the existing Interview History rather than rebuilding trends', () => {
       show(
         insightsFrom({
-          interviewAttempts: [{ id: 'i1', completedAt: day(1), score: 7, totalQuestions: 10 }]
+          interviewAttempts: [
+            { id: 'i1', completedAt: day(1), score: 7, totalQuestions: 10 }
+          ]
         })
       );
       const link = q('a.pi__link')!;
@@ -508,7 +596,9 @@ describe('PerformanceInsightsComponent', () => {
       show(
         insightsFrom({
           topicRecords: quizRecords(),
-          interviewAttempts: [{ id: 'i1', completedAt: day(1), score: 7, totalQuestions: 10 }]
+          interviewAttempts: [
+            { id: 'i1', completedAt: day(1), score: 7, totalQuestions: 10 }
+          ]
         })
       );
       const note = norm(q('.pi__note'));
@@ -521,7 +611,9 @@ describe('PerformanceInsightsComponent', () => {
     it('mentions only the retention that applies to what is shown', () => {
       show(
         insightsFrom({
-          interviewAttempts: [{ id: 'i1', completedAt: day(1), score: 7, totalQuestions: 10 }]
+          interviewAttempts: [
+            { id: 'i1', completedAt: day(1), score: 7, totalQuestions: 10 }
+          ]
         })
       );
       expect(norm(q('.pi__note'))).toContain('20 most recent interviews');
@@ -537,7 +629,9 @@ describe('PerformanceInsightsComponent', () => {
           ]
         })
       );
-      expect(norm(q('.pi__note')).match(/200 most recent topic results/g)).toHaveLength(1);
+      expect(
+        norm(q('.pi__note')).match(/200 most recent topic results/g)
+      ).toHaveLength(1);
     });
   });
 
@@ -547,7 +641,9 @@ describe('PerformanceInsightsComponent', () => {
     const full = (): PerformanceInsights =>
       insightsFrom({
         topicRecords: quizRecords(),
-        interviewAttempts: [{ id: 'i1', completedAt: day(1), score: 7, totalQuestions: 10 }],
+        interviewAttempts: [
+          { id: 'i1', completedAt: day(1), score: 7, totalQuestions: 10 }
+        ],
         attempts: [
           att(1, [
             ['weak', 5, 10],
@@ -584,11 +680,16 @@ describe('PerformanceInsightsComponent', () => {
       expect(q('table')).toBeNull();
       expect(qa('ul.pi__list').length).toBeGreaterThan(0);
       // (the exposed Narrator text nodes carry the directive's own positioning style)
-      expect(qa('[style]:not(.intro-exposed-text):not([role="group"])')).toHaveLength(0);
+      expect(
+        qa('[style]:not(.intro-exposed-text):not([role="group"])')
+      ).toHaveLength(0);
     });
 
     it('makes the topic toggle a real button with aria-expanded', () => {
-      const many: TopicSpec[] = Array.from({ length: 7 }, (_, i) => [`t${i}`, 4, 5] as TopicSpec);
+      const many: TopicSpec[] = Array.from(
+        { length: 7 },
+        (_, i) => [`t${i}`, 4, 5] as TopicSpec
+      );
       show(insightsFrom({ attempts: [att(1, many)] }));
       const toggle = q('.pi__toggle')!;
       expect(toggle.tagName).toBe('BUTTON');
@@ -600,7 +701,9 @@ describe('PerformanceInsightsComponent', () => {
       show(full());
       // Nothing is styled by a good/bad modifier class.
       expect(
-        qa('[class*="--up"], [class*="--down"], [class*="--good"], [class*="--bad"]')
+        qa(
+          '[class*="--up"], [class*="--down"], [class*="--good"], [class*="--bad"]'
+        )
       ).toHaveLength(0);
     });
   });
@@ -649,7 +752,9 @@ describe('PerformanceInsightsComponent', () => {
       show(everything());
       const sections = qa('section.pi__section');
       expect(sections[0].querySelector('hr')).toBeNull();
-      expect(sections[sections.length - 1].lastElementChild!.tagName).not.toBe('HR');
+      expect(sections[sections.length - 1].lastElementChild!.tagName).not.toBe(
+        'HR'
+      );
     });
 
     it('never puts one between individual topics or items', () => {
@@ -664,14 +769,26 @@ describe('PerformanceInsightsComponent', () => {
       expect(opens()).toEqual(['pi-recent-heading']);
 
       // Topics + Strongest, but nothing needs review.
-      show(insightsFrom({ topicRecords: quizRecords(), attempts: [att(1, [['solid', 9, 10]])] }));
-      expect(opens()).toEqual(['pi-recent-heading', 'pi-topics-heading', 'pi-strongest-heading']);
+      show(
+        insightsFrom({
+          topicRecords: quizRecords(),
+          attempts: [att(1, [['solid', 9, 10]])]
+        })
+      );
+      expect(opens()).toEqual([
+        'pi-recent-heading',
+        'pi-topics-heading',
+        'pi-strongest-heading'
+      ]);
     });
 
     it('always has exactly one fewer divider than categories, whatever is shown', () => {
       for (const data of [
         insightsFrom({ topicRecords: quizRecords() }),
-        insightsFrom({ topicRecords: quizRecords(), attempts: [att(1, [['solid', 9, 10]])] }),
+        insightsFrom({
+          topicRecords: quizRecords(),
+          attempts: [att(1, [['solid', 9, 10]])]
+        }),
         everything()
       ]) {
         show(data);
@@ -708,7 +825,10 @@ describe('PerformanceInsightsComponent', () => {
   describe('Narrator reading stops', () => {
     const mixed = (): PerformanceInsights =>
       insightsFrom({
-        topicRecords: [...quizRecords(), rec('p1', 'weak-areas-practice', 5, 1, 10)],
+        topicRecords: [
+          ...quizRecords(),
+          rec('p1', 'weak-areas-practice', 5, 1, 10)
+        ],
         interviewAttempts: [
           { id: 'i1', completedAt: day(2), score: 6, totalQuestions: 10 },
           { id: 'i2', completedAt: day(6), score: 9, totalQuestions: 10 }
@@ -741,7 +861,11 @@ describe('PerformanceInsightsComponent', () => {
         const card = overview(src)!;
         expect(card.querySelectorAll('[role="group"]')).toHaveLength(1);
         expect(card.querySelectorAll('.intro-exposed-text')).toHaveLength(1);
-        expect(card.querySelector('[data-intro-visible]')!.getAttribute('aria-hidden')).toBe('true');
+        expect(
+          card
+            .querySelector('[data-intro-visible]')!
+            .getAttribute('aria-hidden')
+        ).toBe('true');
         // no trailing period in what is spoken
         expect(spoken(card)[0]).not.toMatch(/\.$/);
       }
@@ -770,25 +894,39 @@ describe('PerformanceInsightsComponent', () => {
       const card = recent('topic-quiz')!;
       expect(card.querySelectorAll('[role="group"]')).toHaveLength(1);
       expect(card.querySelectorAll('.intro-exposed-text')).toHaveLength(1);
-      expect(card.querySelector('[data-intro-visible]')!.getAttribute('aria-hidden')).toBe('true');
+      expect(
+        card.querySelector('[data-intro-visible]')!.getAttribute('aria-hidden')
+      ).toBe('true');
       expect(spoken(card)[0]).not.toMatch(/\.$/);
       // the visible text keeps its punctuation
       expect(norm(card)).toContain('Recent 84% · Previous 78%');
-      expect(norm(card)).toContain('(168 / 200 questions) compared with the 2 before (156 / 200).');
+      expect(norm(card)).toContain(
+        '(168 / 200 questions) compared with the 2 before (156 / 200).'
+      );
     });
 
     it('Recent Performance: negative, unchanged and "1 attempt" wording', () => {
       show(insightsFrom({ topicRecords: quizRecords(60, 90) }));
-      expect(spoken(recent('topic-quiz'))[0].split('\n')[0]).toBe('Topic Quiz, down 30 percentage points,');
+      expect(spoken(recent('topic-quiz'))[0].split('\n')[0]).toBe(
+        'Topic Quiz, down 30 percentage points,'
+      );
       show(insightsFrom({ topicRecords: quizRecords(80, 80) }));
-      expect(spoken(recent('topic-quiz'))[0].split('\n')[0]).toBe('Topic Quiz, no change, 0 percentage points,');
+      expect(spoken(recent('topic-quiz'))[0].split('\n')[0]).toBe(
+        'Topic Quiz, no change, 0 percentage points,'
+      );
     });
 
     it('Recent Performance with no comparison: the name and the reason together, in one stop', () => {
       show(insightsFrom({ topicRecords: [rec('q1', 'topic-quiz', 1, 3, 4)] }));
-      expect(spoken(recent('topic-quiz'))).toEqual(['Topic Quiz,\nNot enough history for a comparison yet']);
-      expect(recent('topic-quiz')!.querySelectorAll('[role="group"]')).toHaveLength(1);
-      expect(norm(recent('topic-quiz'))).toContain('Not enough history for a comparison yet.');
+      expect(spoken(recent('topic-quiz'))).toEqual([
+        'Topic Quiz,\nNot enough history for a comparison yet'
+      ]);
+      expect(
+        recent('topic-quiz')!.querySelectorAll('[role="group"]')
+      ).toHaveLength(1);
+      expect(norm(recent('topic-quiz'))).toContain(
+        'Not enough history for a comparison yet.'
+      );
     });
 
     it('Performance by Topic: a topic and its percentage together, then its question count', () => {
@@ -796,50 +934,91 @@ describe('PerformanceInsightsComponent', () => {
       (q('.pi__toggle') as HTMLButtonElement).click();
       fixture.detectChanges();
       const row = (id: string): HTMLElement =>
-        q(`section[aria-labelledby="pi-topics-heading"] li[data-topic="${id}"]`)!;
+        q(
+          `section[aria-labelledby="pi-topics-heading"] li[data-topic="${id}"]`
+        )!;
       // ONE exposed text node per topic: name, percentage and question count (one line per visible line)
-      expect(spoken(row('signals'))).toEqual(['SIGNALS, 33%,\n3 out of 9 questions']);
-      expect(spoken(row('router'))).toEqual(['ROUTER, 95%,\n21 out of 22 questions']);
+      expect(spoken(row('signals'))).toEqual([
+        'SIGNALS, 33%,\n3 out of 9 questions'
+      ]);
+      expect(spoken(row('router'))).toEqual([
+        'ROUTER, 95%,\n21 out of 22 questions'
+      ]);
     });
 
     it('Performance by Topic: an under-sampled topic reads its name, then its counts and why it is not rated', () => {
       show(mixed());
-      const tiny = q('section[aria-labelledby="pi-topics-heading"] li[data-topic="tiny"]');
+      const tiny = q(
+        'section[aria-labelledby="pi-topics-heading"] li[data-topic="tiny"]'
+      );
       // only the first five topics show until expanded
       if (tiny) {
-        expect(spoken(tiny)).toEqual(['TINY,\n2 out of 2 questions, too few answers to rate yet']);
+        expect(spoken(tiny)).toEqual([
+          'TINY,\n2 out of 2 questions, too few answers to rate yet'
+        ]);
       } else {
         (q('.pi__toggle') as HTMLButtonElement).click();
         fixture.detectChanges();
         expect(
-          spoken(q('section[aria-labelledby="pi-topics-heading"] li[data-topic="tiny"]'))
+          spoken(
+            q(
+              'section[aria-labelledby="pi-topics-heading"] li[data-topic="tiny"]'
+            )
+          )
         ).toEqual(['TINY,\n2 out of 2 questions, too few answers to rate yet']);
       }
     });
 
     it('uses "1 question", not "1 questions", when the total is one', () => {
       show(insightsFrom({ attempts: [att(1, [['one', 1, 1]])] }));
-      const row = q('section[aria-labelledby="pi-topics-heading"] li[data-topic="one"]')!;
-      expect(spoken(row)).toEqual(['ONE,\n1 out of 1 question, too few answers to rate yet']);
+      const row = q(
+        'section[aria-labelledby="pi-topics-heading"] li[data-topic="one"]'
+      )!;
+      expect(spoken(row)).toEqual([
+        'ONE,\n1 out of 1 question, too few answers to rate yet'
+      ]);
     });
 
     it.each([
-      ['pi-strongest-heading', ['pipes', 'router', 'forms'], [['PIPES, 100%,\n10 out of 10 questions'], ['ROUTER, 95%,\n21 out of 22 questions'], ['FORMS, 91%,\n10 out of 11 questions']]],
-      ['pi-review-heading', ['signals', 'http', 'di'], [['SIGNALS, 33%,\n3 out of 9 questions'], ['HTTP, 67%,\n2 out of 3 questions'], ['DI, 72%,\n18 out of 25 questions']]]
-    ])('%s: each topic, its percentage and its question count are ONE stop, in ranking order', (headingId, ids, expected) => {
-      show(mixed());
-      const rows = qa(`section[aria-labelledby="${headingId}"] ul > li`);
-      expect(rows.map((r) => r.dataset['topic'])).toEqual(ids);
-      expect(rows.map((r) => spoken(r))).toEqual(expected);
-      // one group, one exposed node, over the visible name, figure and count
-      for (const r of rows) {
-        expect(r.querySelectorAll('[role="group"]')).toHaveLength(1);
-        const pair = r.querySelector('.pi__stop--row')!;
-        expect(pair.getAttribute('role')).toBe('group');
-        expect(pair.querySelectorAll('.intro-exposed-text')).toHaveLength(1);
-        expect(pair.querySelector('[data-intro-visible]')!.getAttribute('aria-hidden')).toBe('true');
+      [
+        'pi-strongest-heading',
+        ['pipes', 'router', 'forms'],
+        [
+          ['PIPES, 100%,\n10 out of 10 questions'],
+          ['ROUTER, 95%,\n21 out of 22 questions'],
+          ['FORMS, 91%,\n10 out of 11 questions']
+        ]
+      ],
+      [
+        'pi-review-heading',
+        ['signals', 'http', 'di'],
+        [
+          ['SIGNALS, 33%,\n3 out of 9 questions'],
+          ['HTTP, 67%,\n2 out of 3 questions'],
+          ['DI, 72%,\n18 out of 25 questions']
+        ]
+      ]
+    ])(
+      '%s: each topic, its percentage and its question count are ONE stop, in ranking order',
+      (headingId, ids, expected) => {
+        show(mixed());
+        const rows = qa(`section[aria-labelledby="${headingId}"] ul > li`);
+        expect(rows.map((r) => r.dataset['topic'])).toEqual(ids);
+        expect(rows.map((r) => spoken(r))).toEqual(expected);
+        // one group, one exposed node, over the visible name, figure and count
+        for (const r of rows) {
+          expect(r.querySelectorAll('[role="group"]')).toHaveLength(1);
+          const pair = r.querySelector('.pi__stop--row')!;
+          expect(pair.getAttribute('role')).toBe('group');
+          expect(pair.querySelectorAll('.intro-exposed-text')).toHaveLength(1);
+          expect(
+            pair
+              .querySelector('[data-intro-visible]')!
+              .getAttribute('aria-hidden')
+          ).toBe('true');
+        }
       }
-    });
+    );
 
     it('Strongest Topics empty state reads the same sentence the panel shows', () => {
       show(insightsFrom({ attempts: [att(1, [['weak', 2, 10]])] }));
@@ -850,13 +1029,18 @@ describe('PerformanceInsightsComponent', () => {
 
     it('has no list semantics, no image role, and exactly one exposed text node per group', () => {
       show(mixed());
-      for (const ul of qa('ul.pi__list')) expect(ul.getAttribute('role')).toBe('none');
+      for (const ul of qa('ul.pi__list'))
+        expect(ul.getAttribute('role')).toBe('none');
       for (const li of qa('li')) expect(li.getAttribute('role')).toBe('none');
       expect(q('[role="img"], svg, img')).toBeNull();
       for (const g of qa('[role="group"]')) {
         expect(g.querySelectorAll('.intro-exposed-text')).toHaveLength(1);
-        expect(g.querySelector('.intro-exposed-text')!.childNodes).toHaveLength(1);
-        expect(g.querySelector('[data-intro-visible]')!.getAttribute('aria-hidden')).toBe('true');
+        expect(g.querySelector('.intro-exposed-text')!.childNodes).toHaveLength(
+          1
+        );
+        expect(
+          g.querySelector('[data-intro-visible]')!.getAttribute('aria-hidden')
+        ).toBe('true');
       }
       // nothing visible is left exposed next to its transparent copy
       expect(qa('[aria-label]')).toHaveLength(0);

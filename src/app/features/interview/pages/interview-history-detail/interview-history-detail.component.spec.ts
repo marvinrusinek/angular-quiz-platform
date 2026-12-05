@@ -1,5 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import {
+  ActivatedRoute,
+  convertToParamMap,
+  provideRouter
+} from '@angular/router';
 import { of } from 'rxjs';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
@@ -21,14 +25,29 @@ function entry(id: string, i: number): InterviewAttemptHistoryEntry {
     configuredDifficulty: 'mixed',
     selectedTopicIds: ['forms', 'http'],
     topicPerformance: [
-      { topicId: 'forms', topicName: 'Forms', correct: 4, total: 5, percentage: 80 },
-      { topicId: 'http', topicName: 'HTTP', correct: 1, total: 2, percentage: 50 }
+      {
+        topicId: 'forms',
+        topicName: 'Forms',
+        correct: 4,
+        total: 5,
+        percentage: 80
+      },
+      {
+        topicId: 'http',
+        topicName: 'HTTP',
+        correct: 1,
+        total: 2,
+        percentage: 50
+      }
     ]
   };
 }
 
 function seed(attempts: InterviewAttemptHistoryEntry[]): void {
-  localStorage.setItem(SK_INTERVIEW_HISTORY, JSON.stringify({ version: 2, attempts }));
+  localStorage.setItem(
+    SK_INTERVIEW_HISTORY,
+    JSON.stringify({ version: 2, attempts })
+  );
 }
 
 function render(id: string): ComponentFixture<InterviewHistoryDetailComponent> {
@@ -37,7 +56,10 @@ function render(id: string): ComponentFixture<InterviewHistoryDetailComponent> {
     imports: [InterviewHistoryDetailComponent],
     providers: [
       provideRouter([]),
-      { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id })) } },
+      {
+        provide: ActivatedRoute,
+        useValue: { paramMap: of(convertToParamMap({ id })) }
+      },
       // The page asks the BACKEND for a past review; no durable pointer is
       // seeded here, so it never issues a request and shows the note instead.
       provideHttpClient(),
@@ -69,8 +91,12 @@ describe('InterviewHistoryDetailComponent', () => {
     // date line's one exposed phrase.
     const ro = el.querySelector('.ihd__readonly');
     expect(ro?.textContent).toContain('Read Only');
-    expect(ro?.closest('[data-intro-visible]')?.getAttribute('aria-hidden')).toBe('true');
-    const phrase = ro?.closest('[role="group"]')?.querySelector('.intro-exposed-text')?.textContent;
+    expect(
+      ro?.closest('[data-intro-visible]')?.getAttribute('aria-hidden')
+    ).toBe('true');
+    const phrase = ro
+      ?.closest('[role="group"]')
+      ?.querySelector('.intro-exposed-text')?.textContent;
     expect(phrase).toMatch(/, Read only$/);
   });
 
@@ -79,14 +105,20 @@ describe('InterviewHistoryDetailComponent', () => {
     const el = render('a1').nativeElement as HTMLElement;
     // No durable pointer for this attempt, so the server is never asked and
     // the page says so rather than implying the answers were kept locally.
-    expect(el.querySelector('.ihd-note .intro-exposed-text')?.textContent).toContain('Detailed answers are unavailable because the original interview session is no longer accessible.');
+    expect(
+      el.querySelector('.ihd-note .intro-exposed-text')?.textContent
+    ).toContain(
+      'Detailed answers are unavailable because the original interview session is no longer accessible.'
+    );
     expect(el.querySelector('aqp-interview-review')).toBeNull();
   });
 
   it('never renders answers from LOCAL storage — they come from the backend', () => {
     // Even if a stale store still carried v1 review data, it must not render:
     // the field is gone from the schema and the page fetches from the server.
-    seed([{ ...entry('a1', 1), review: [{ questionText: 'leftover' }] } as never]);
+    seed([
+      { ...entry('a1', 1), review: [{ questionText: 'leftover' }] } as never
+    ]);
     const el = render('a1').nativeElement as HTMLElement;
 
     expect(el.textContent).not.toContain('leftover');
@@ -97,13 +129,17 @@ describe('InterviewHistoryDetailComponent', () => {
     seed([entry('a1', 1)]);
     const el = render('a1').nativeElement as HTMLElement;
     expect(el.querySelectorAll('.topic-row').length).toBeGreaterThan(0);
-    expect(el.querySelector('.topics-heading')?.textContent).toContain('Topic Performance');
+    expect(el.querySelector('.topics-heading')?.textContent).toContain(
+      'Topic Performance'
+    );
   });
 
   it('shows performance context (attempt N of M) from the shared trends', () => {
     seed([entry('a1', 1), entry('a2', 2), entry('a3', 3)]);
     const el = render('a2').nativeElement as HTMLElement;
-    expect(el.querySelector('.ihd-context__line')?.textContent).toContain('Attempt 2 of 3');
+    expect(el.querySelector('.ihd-context__line')?.textContent).toContain(
+      'Attempt 2 of 3'
+    );
   });
 
   it('includes the shared elevator scroll chevron on a found detail page', () => {
@@ -115,7 +151,9 @@ describe('InterviewHistoryDetailComponent', () => {
   it('shows a not-found state for an unknown id', () => {
     seed([entry('a1', 1)]);
     const el = render('does-not-exist').nativeElement as HTMLElement;
-    expect(el.querySelector('.ihd__notfound')?.textContent).toContain('Interview not found');
+    expect(el.querySelector('.ihd__notfound')?.textContent).toContain(
+      'Interview not found'
+    );
     expect(el.querySelector('.score-pct')).toBeNull();
   });
 });

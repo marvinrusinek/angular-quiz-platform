@@ -49,10 +49,13 @@ const QUESTIONS: QuizQuestion[] = [
   }
 ] as unknown as QuizQuestion[];
 
-const BANK = [{ quizId: QUIZ, milestone: 'RxJS', questions: QUESTIONS }] as unknown as Quiz[];
+const BANK = [
+  { quizId: QUIZ, milestone: 'RxJS', questions: QUESTIONS }
+] as unknown as Quiz[];
 
 if (typeof (globalThis as any).structuredClone !== 'function') {
-  (globalThis as any).structuredClone = (value: unknown) => JSON.parse(JSON.stringify(value));
+  (globalThis as any).structuredClone = (value: unknown) =>
+    JSON.parse(JSON.stringify(value));
 }
 
 const canon = (t: string) => t.trim().toLowerCase();
@@ -98,9 +101,11 @@ let verdicts: QuestionVerdictService;
 let selectedOptionService: SelectedOptionService;
 
 const question = () => QUESTIONS[0]!;
-const status = () => evaluation.getResolutionStatus(question(), [] as never, false);
+const status = () =>
+  evaluation.getResolutionStatus(question(), [] as never, false);
 
-const submit = (texts: string[]) => selectedOptionService.setUiSelectedTextsForQuestion(0, texts);
+const submit = (texts: string[]) =>
+  selectedOptionService.setUiSelectedTextsForQuestion(0, texts);
 
 beforeEach(() => {
   setQuizDataCache(JSON.parse(JSON.stringify(BANK)) as Quiz[], []);
@@ -112,7 +117,10 @@ beforeEach(() => {
       { provide: TOPIC_QUIZ_VERDICT_ADAPTER, useValue: stubAdapter() },
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
       }
     ]
   });
@@ -193,7 +201,9 @@ describe('the verdict overrules the local bank', () => {
 
     // strict=true means "no incorrect selections" — preserved from the old
     // local implementation.
-    expect(evaluation.getResolutionStatus(question(), [] as never, true).resolved).toBe(false);
+    expect(
+      evaluation.getResolutionStatus(question(), [] as never, true).resolved
+    ).toBe(false);
   });
 });
 
@@ -222,7 +232,8 @@ describe('partial selections', () => {
 describe('isQuestionComplete follows the verdict', () => {
   /** The method only checks that SOMETHING is selected; counts come from the verdict. */
   const anySelection = [{ optionId: 1, text: 'map' }] as never;
-  const isComplete = () => evaluation.isQuestionComplete(question(), anySelection);
+  const isComplete = () =>
+    evaluation.isQuestionComplete(question(), anySelection);
 
   it('an UNTOUCHED question is not complete, despite local correct flags', () => {
     expect(QUESTIONS[0]!.options[0]!.correct).toBe(true);

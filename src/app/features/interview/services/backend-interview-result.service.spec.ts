@@ -28,7 +28,9 @@ import type { InterviewResultViewModel } from '@shared/models/interview/intervie
  */
 const TOKEN = 'a'.repeat(43);
 
-function result(over: Partial<InterviewResultViewModel> = {}): InterviewResultViewModel {
+function result(
+  over: Partial<InterviewResultViewModel> = {}
+): InterviewResultViewModel {
   return {
     sessionId: 'is_1',
     submittedAtMs: Date.parse('2026-08-01T12:00:00.000Z'),
@@ -41,7 +43,12 @@ function result(over: Partial<InterviewResultViewModel> = {}): InterviewResultVi
     percentage: 70,
     durationSeconds: 900,
     timeUsedSeconds: 540,
-    config: { mode: 'custom', difficulty: 'beginner', topicIds: ['rxjs'], questionCount: 10 },
+    config: {
+      mode: 'custom',
+      difficulty: 'beginner',
+      topicIds: ['rxjs'],
+      questionCount: 10
+    },
     byTopic: [
       {
         topicId: 'rxjs',
@@ -88,10 +95,14 @@ let api: {
 };
 
 const fails = (code: InterviewApiErrorCode, status: number) =>
-  api.getResult.mockReturnValue(throwError(() => new InterviewApiError(code, status)));
+  api.getResult.mockReturnValue(
+    throwError(() => new InterviewApiError(code, status))
+  );
 
 const snapshot = (sessionId: string) =>
-  ({ paramMap: convertToParamMap({ sessionId }) }) as unknown as ActivatedRouteSnapshot;
+  ({
+    paramMap: convertToParamMap({ sessionId })
+  }) as unknown as ActivatedRouteSnapshot;
 
 const url = (value: unknown) => router.serializeUrl(value as never);
 
@@ -292,7 +303,13 @@ describe('history recording', () => {
     await service.load('is_1');
 
     const raw = localStorage.getItem(SK_INTERVIEW_HISTORY) ?? '';
-    for (const banned of ['review', 'explanation', 'correctOptionIds', 'Because.', 'options']) {
+    for (const banned of [
+      'review',
+      'explanation',
+      'correctOptionIds',
+      'Because.',
+      'options'
+    ]) {
       expect(raw).not.toContain(banned);
     }
   });
@@ -321,14 +338,18 @@ describe('guard', () => {
     storage.write('is_1', TOKEN, 0);
     fails('CONFLICT', 409);
 
-    expect(url(await guard.canActivate(snapshot('is_1')))).toBe('/interview/session/is_1');
+    expect(url(await guard.canActivate(snapshot('is_1')))).toBe(
+      '/interview/session/is_1'
+    );
   });
 
   it('redirects to the builder with no reference or a mismatched id', async () => {
     expect(url(await guard.canActivate(snapshot('is_1')))).toBe('/interview');
 
     storage.write('is_1', TOKEN, 0);
-    expect(url(await guard.canActivate(snapshot('is_other')))).toBe('/interview');
+    expect(url(await guard.canActivate(snapshot('is_other')))).toBe(
+      '/interview'
+    );
   });
 
   it('redirects to the builder when the reference is unauthorized', async () => {
@@ -366,7 +387,10 @@ describe('confirmFinished', () => {
     storage.write('is_1', TOKEN, 0);
     api.getResult.mockReturnValue(of(result()));
 
-    expect(await service.confirmFinished()).toEqual({ kind: 'results', sessionId: 'is_1' });
+    expect(await service.confirmFinished()).toEqual({
+      kind: 'results',
+      sessionId: 'is_1'
+    });
     expect(service.result()?.sessionId).toBe('is_1');
     expect(api.getResult).toHaveBeenCalledWith('is_1', TOKEN);
   });
@@ -405,7 +429,9 @@ describe('confirmFinished', () => {
 
   it('a body that is not a usable result cannot confirm it either', async () => {
     storage.write('is_1', TOKEN, 0);
-    api.getResult.mockReturnValue(of({ sessionId: '' } as unknown as InterviewResultViewModel));
+    api.getResult.mockReturnValue(
+      of({ sessionId: '' } as unknown as InterviewResultViewModel)
+    );
 
     expect(await service.confirmFinished()).toEqual({ kind: 'unresolved' });
     expect(service.result()).toBeNull();
@@ -417,7 +443,10 @@ describe('overlapping loads', () => {
     storage.write('is_1', TOKEN, 0);
     api.getResult.mockReturnValue(of(result()));
 
-    const [a, b] = await Promise.all([service.load('is_1'), service.load('is_1')]);
+    const [a, b] = await Promise.all([
+      service.load('is_1'),
+      service.load('is_1')
+    ]);
 
     expect(a.kind).toBe('loaded');
     expect(b.kind).toBe('loaded');

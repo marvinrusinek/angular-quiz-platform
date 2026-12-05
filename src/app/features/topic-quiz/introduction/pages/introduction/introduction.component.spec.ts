@@ -35,7 +35,9 @@ import { QuizStartSpinnerService } from '@shared/services/ui/quiz-start-spinner.
 describe('IntroductionComponent — API-backed question count (Stage 14 regression A)', () => {
   const questionCountMap = new Map<string, number | null>([['typescript', 10]]);
   const milestoneMap = new Map<string, string>([['typescript', 'TypeScript']]);
-  const difficultyMap = new Map<string, string | null>([['typescript', 'beginner']]);
+  const difficultyMap = new Map<string, string | null>([
+    ['typescript', 'beginner']
+  ]);
   const imageMap = new Map<string, string>();
   const factsMap = new Map<string, readonly string[]>();
   const summaryMap = new Map<string, string>();
@@ -61,19 +63,31 @@ describe('IntroductionComponent — API-backed question count (Stage 14 regressi
         provideNoopAnimations(),
         { provide: QuizDotStatusService, useValue: {} },
         { provide: TopicQuizMetadataService, useValue: makeMetadataApi() },
-        { provide: QuizDataService, useValue: { clearQuizQuestionCache: jest.fn() } },
+        {
+          provide: QuizDataService,
+          useValue: { clearQuizQuestionCache: jest.fn() }
+        },
         { provide: QuizNavigationService, useValue: {} },
         { provide: QuizPersistenceService, useValue: {} },
         {
           provide: QuizService,
-          useValue: { clearStoredCorrectAnswersText: jest.fn(), setCheckedShuffle: jest.fn() }
+          useValue: {
+            clearStoredCorrectAnswersText: jest.fn(),
+            setCheckedShuffle: jest.fn()
+          }
         },
         { provide: QuizShuffleService, useValue: {} },
         { provide: SelectedOptionService, useValue: {} },
         { provide: TimerService, useValue: { timePerQuestion: 30 } },
         { provide: QuizStartSpinnerService, useValue: {} },
-        { provide: ActivatedRoute, useValue: { params: of({ quizId: 'typescript' }) } },
-        { provide: Router, useValue: { navigate: jest.fn().mockResolvedValue(true) } }
+        {
+          provide: ActivatedRoute,
+          useValue: { params: of({ quizId: 'typescript' }) }
+        },
+        {
+          provide: Router,
+          useValue: { navigate: jest.fn().mockResolvedValue(true) }
+        }
       ]
     });
   }
@@ -120,7 +134,10 @@ describe('IntroductionComponent — API-backed question count (Stage 14 regressi
    * no text for sighted users to see or an AT to read.
    */
   it('renders the real API summary in the opening bolded paragraph, not blank', () => {
-    summaryMap.set('typescript', 'TypeScript makes it easier to read and debug JavaScript code.');
+    summaryMap.set(
+      'typescript',
+      'TypeScript makes it easier to read and debug JavaScript code.'
+    );
     configureTestBed();
     const fixture = TestBed.createComponent(IntroductionComponent);
     fixture.detectChanges();
@@ -128,7 +145,9 @@ describe('IntroductionComponent — API-backed question count (Stage 14 regressi
     expect(fixture.componentInstance.selectedQuiz()?.summary).toBe(
       'TypeScript makes it easier to read and debug JavaScript code.'
     );
-    const boldText = (fixture.nativeElement as HTMLElement).querySelector('.bold-text');
+    const boldText = (fixture.nativeElement as HTMLElement).querySelector(
+      '.bold-text'
+    );
     expect(boldText?.textContent?.trim()).toBe(
       'TypeScript makes it easier to read and debug JavaScript code.'
     );
@@ -203,7 +222,11 @@ describe('IntroductionComponent — API-backed question count (Stage 14 regressi
     expect(subtitle.hasAttribute('aria-roledescription')).toBe(false);
     expect(subtitle.hasAttribute('aria-labelledby')).toBe(false);
     expect(subtitle.getAttribute('tabindex')).toBe('0');
-    expect(subtitle.querySelector('[data-intro-visible]')?.getAttribute('aria-hidden')).toBe('true');
+    expect(
+      subtitle
+        .querySelector('[data-intro-visible]')
+        ?.getAttribute('aria-hidden')
+    ).toBe('true');
 
     const exposed = subtitle.querySelector('.intro-exposed-text')!;
     // Exactly one text node, with both sentences, a newline where the <br> is.
@@ -212,7 +235,9 @@ describe('IntroductionComponent — API-backed question count (Stage 14 regressi
     expect(exposed.textContent).toBe(
       'How well versed are you in TypeScript?\nTake the quiz and find out!'
     );
-    expect(exposed.textContent).toBe(fixture.componentInstance.subtitleExposedTextSig());
+    expect(exposed.textContent).toBe(
+      fixture.componentInstance.subtitleExposedTextSig()
+    );
     // The exposed text is not itself hidden or focusable.
     expect(exposed.closest('[aria-hidden="true"]')).toBeNull();
     expect(subtitle.querySelectorAll('[tabindex], a, button')).toHaveLength(0);
@@ -247,7 +272,9 @@ describe('IntroductionComponent — API-backed question count (Stage 14 regressi
     const fixture = TestBed.createComponent(IntroductionComponent);
     fixture.detectChanges();
 
-    const paragraph = (fixture.nativeElement as HTMLElement).querySelector('p.intro-centered-text');
+    const paragraph = (fixture.nativeElement as HTMLElement).querySelector(
+      'p.intro-centered-text'
+    );
     expect(paragraph).toBeTruthy();
 
     // No child elements at all — exactly one text node, the actual point
@@ -280,7 +307,9 @@ describe('IntroductionComponent — API-backed question count (Stage 14 regressi
 describe('IntroductionComponent — instant first paint from seeded metadata (Stage 15 follow-up)', () => {
   const questionCountMap = new Map<string, number | null>([['typescript', 10]]);
   const milestoneMap = new Map<string, string>([['typescript', 'TypeScript']]);
-  const difficultyMap = new Map<string, string | null>([['typescript', 'beginner']]);
+  const difficultyMap = new Map<string, string | null>([
+    ['typescript', 'beginner']
+  ]);
   const imageMap = new Map<string, string>();
   const factsMap = new Map<string, readonly string[]>();
   const summaryMap = new Map<string, string>();
@@ -308,19 +337,28 @@ describe('IntroductionComponent — instant first paint from seeded metadata (St
         provideNoopAnimations(),
         { provide: QuizDotStatusService, useValue: {} },
         { provide: TopicQuizMetadataService, useValue: metadataApi },
-        { provide: QuizDataService, useValue: { clearQuizQuestionCache: jest.fn() } },
+        {
+          provide: QuizDataService,
+          useValue: { clearQuizQuestionCache: jest.fn() }
+        },
         { provide: QuizNavigationService, useValue: {} },
         { provide: QuizPersistenceService, useValue: {} },
         {
           provide: QuizService,
-          useValue: { clearStoredCorrectAnswersText: jest.fn(), setCheckedShuffle: jest.fn() }
+          useValue: {
+            clearStoredCorrectAnswersText: jest.fn(),
+            setCheckedShuffle: jest.fn()
+          }
         },
         { provide: QuizShuffleService, useValue: {} },
         { provide: SelectedOptionService, useValue: {} },
         { provide: TimerService, useValue: { timePerQuestion: 30 } },
         { provide: QuizStartSpinnerService, useValue: {} },
         { provide: ActivatedRoute, useValue: { params: of({ quizId }) } },
-        { provide: Router, useValue: { navigate: jest.fn().mockResolvedValue(true) } }
+        {
+          provide: Router,
+          useValue: { navigate: jest.fn().mockResolvedValue(true) }
+        }
       ]
     });
   }
@@ -345,7 +383,9 @@ describe('IntroductionComponent — instant first paint from seeded metadata (St
     const fixture = TestBed.createComponent(IntroductionComponent);
     fixture.detectChanges();
 
-    const loadingEl = (fixture.nativeElement as HTMLElement).querySelector('.loading-message');
+    const loadingEl = (fixture.nativeElement as HTMLElement).querySelector(
+      '.loading-message'
+    );
     expect(loadingEl).toBeNull();
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).not.toContain('Loading');
@@ -358,7 +398,9 @@ describe('IntroductionComponent — instant first paint from seeded metadata (St
     const fixture = TestBed.createComponent(IntroductionComponent);
     fixture.detectChanges();
 
-    pending.next([{ quizId: 'typescript', milestone: 'TypeScript', questionCount: 10 }]);
+    pending.next([
+      { quizId: 'typescript', milestone: 'TypeScript', questionCount: 10 }
+    ]);
     fixture.detectChanges();
 
     expect(fixture.componentInstance.selectedQuiz()?.quizId).toBe('typescript');
@@ -379,7 +421,9 @@ describe('IntroductionComponent — instant first paint from seeded metadata (St
 
     // The live response arrives but still doesn't include it — still no
     // fabricated quiz; selectedQuiz stays null.
-    pending.next([{ quizId: 'typescript', milestone: 'TypeScript', questionCount: 10 }]);
+    pending.next([
+      { quizId: 'typescript', milestone: 'TypeScript', questionCount: 10 }
+    ]);
     fixture.detectChanges();
     expect(fixture.componentInstance.selectedQuiz()).toBeNull();
   });
@@ -418,7 +462,9 @@ describe('IntroductionComponent — Start Quiz spinner lifecycle (cold-start fix
   let routerNavigate: jest.Mock;
   let spinner: QuizStartSpinnerService;
   let component: IntroductionComponent;
-  let fixture: ReturnType<typeof TestBed.createComponent<IntroductionComponent>>;
+  let fixture: ReturnType<
+    typeof TestBed.createComponent<IntroductionComponent>
+  >;
 
   const ACTIVE_QUIZ: Quiz = {
     quizId: 'typescript',
@@ -432,7 +478,9 @@ describe('IntroductionComponent — Start Quiz spinner lifecycle (cold-start fix
   // A real (non-empty) result — prepareAndSetCurrentQuiz treats an EMPTY
   // array as the failure signal (see its own doc comment), so every test
   // representing a genuine SUCCESS must resolve with at least one question.
-  const FAKE_QUESTIONS = [{ questionText: 'Q1', options: [] }] as unknown as QuizQuestion[];
+  const FAKE_QUESTIONS = [
+    { questionText: 'Q1', options: [] }
+  ] as unknown as QuizQuestion[];
 
   function configureTestBed(): void {
     prepareQuizSession$ = new ReplaySubject<QuizQuestion[]>(1);
@@ -443,7 +491,9 @@ describe('IntroductionComponent — Start Quiz spinner lifecycle (cold-start fix
       prepareQuizSession: jest.fn(() => prepareQuizSession$.asObservable())
     };
     quizNavigationService = {
-      resolveEffectiveQuizId: jest.fn((override?: string) => override ?? 'typescript'),
+      resolveEffectiveQuizId: jest.fn(
+        (override?: string) => override ?? 'typescript'
+      ),
       ensureSessionQuestions: jest.fn().mockResolvedValue(undefined),
       tryResolveQuestion: jest.fn().mockResolvedValue(null),
       resetUIAndNavigate: jest.fn().mockResolvedValue(true)
@@ -454,7 +504,10 @@ describe('IntroductionComponent — Start Quiz spinner lifecycle (cold-start fix
       imports: [IntroductionComponent],
       providers: [
         provideNoopAnimations(),
-        { provide: QuizDotStatusService, useValue: { clearAllMaps: jest.fn() } },
+        {
+          provide: QuizDotStatusService,
+          useValue: { clearAllMaps: jest.fn() }
+        },
         {
           provide: TopicQuizMetadataService,
           useValue: {
@@ -513,7 +566,10 @@ describe('IntroductionComponent — Start Quiz spinner lifecycle (cold-start fix
         // The REAL service — this suite exists specifically to prove ITS
         // behavior, unlike the describe blocks above which stub it out.
         QuizStartSpinnerService,
-        { provide: ActivatedRoute, useValue: { params: of({ quizId: 'typescript' }) } },
+        {
+          provide: ActivatedRoute,
+          useValue: { params: of({ quizId: 'typescript' }) }
+        },
         { provide: Router, useValue: { navigate: routerNavigate } }
       ]
     });
@@ -616,7 +672,9 @@ describe('IntroductionComponent — Start Quiz spinner lifecycle (cold-start fix
     // like "Start the Quiz!" does), a fresh Subject standing in for the
     // backend now actually responding.
     prepareQuizSession$ = new ReplaySubject<QuizQuestion[]>(1);
-    quizDataService.prepareQuizSession.mockImplementation(() => prepareQuizSession$.asObservable());
+    quizDataService.prepareQuizSession.mockImplementation(() =>
+      prepareQuizSession$.asObservable()
+    );
 
     const retried = component.onStartQuiz('typescript');
     expect(component.startFailed()).toBe(false); // cleared immediately on the new attempt
@@ -706,7 +764,9 @@ describe('IntroductionComponent — bounded 45s Start Quiz timeout', () => {
   let routerNavigate: jest.Mock;
   let spinner: QuizStartSpinnerService;
   let component: IntroductionComponent;
-  let fixture: ReturnType<typeof TestBed.createComponent<IntroductionComponent>>;
+  let fixture: ReturnType<
+    typeof TestBed.createComponent<IntroductionComponent>
+  >;
 
   const ACTIVE_QUIZ: Quiz = {
     quizId: 'typescript',
@@ -717,7 +777,9 @@ describe('IntroductionComponent — bounded 45s Start Quiz timeout', () => {
     facts: []
   };
 
-  const FAKE_QUESTIONS = [{ questionText: 'Q1', options: [] }] as unknown as QuizQuestion[];
+  const FAKE_QUESTIONS = [
+    { questionText: 'Q1', options: [] }
+  ] as unknown as QuizQuestion[];
 
   function configureTestBed(): void {
     prepareQuizSession$ = new ReplaySubject<QuizQuestion[]>(1);
@@ -728,7 +790,9 @@ describe('IntroductionComponent — bounded 45s Start Quiz timeout', () => {
       prepareQuizSession: jest.fn(() => prepareQuizSession$.asObservable())
     };
     quizNavigationService = {
-      resolveEffectiveQuizId: jest.fn((override?: string) => override ?? 'typescript'),
+      resolveEffectiveQuizId: jest.fn(
+        (override?: string) => override ?? 'typescript'
+      ),
       ensureSessionQuestions: jest.fn().mockResolvedValue(undefined),
       tryResolveQuestion: jest.fn().mockResolvedValue(null),
       resetUIAndNavigate: jest.fn().mockResolvedValue(true)
@@ -739,7 +803,10 @@ describe('IntroductionComponent — bounded 45s Start Quiz timeout', () => {
       imports: [IntroductionComponent],
       providers: [
         provideNoopAnimations(),
-        { provide: QuizDotStatusService, useValue: { clearAllMaps: jest.fn() } },
+        {
+          provide: QuizDotStatusService,
+          useValue: { clearAllMaps: jest.fn() }
+        },
         {
           provide: TopicQuizMetadataService,
           useValue: {
@@ -796,7 +863,10 @@ describe('IntroductionComponent — bounded 45s Start Quiz timeout', () => {
         },
         { provide: TimerService, useValue: { timePerQuestion: 30 } },
         QuizStartSpinnerService,
-        { provide: ActivatedRoute, useValue: { params: of({ quizId: 'typescript' }) } },
+        {
+          provide: ActivatedRoute,
+          useValue: { params: of({ quizId: 'typescript' }) }
+        },
         { provide: Router, useValue: { navigate: routerNavigate } }
       ]
     });
@@ -904,7 +974,9 @@ describe('IntroductionComponent — bounded 45s Start Quiz timeout', () => {
 
     // Retry — a fresh cache entry means a fresh Observable this time.
     const freshSource = new ReplaySubject<QuizQuestion[]>(1);
-    quizDataService.prepareQuizSession.mockImplementation(() => freshSource.asObservable());
+    quizDataService.prepareQuizSession.mockImplementation(() =>
+      freshSource.asObservable()
+    );
 
     const retried = component.onStartQuiz('typescript');
     expect(component.startFailed()).toBe(false);
@@ -951,9 +1023,15 @@ describe('IntroductionComponent — bounded 45s Start Quiz timeout', () => {
  * assertion target, exactly as a browser tab would show it.
  */
 describe('IntroductionComponent — browser tab title (document-title fix)', () => {
-  const questionCountMap = new Map<string, number | null>([['dependency-injection', 7]]);
-  const milestoneMap = new Map<string, string>([['dependency-injection', 'Dependency Injection']]);
-  const difficultyMap = new Map<string, string | null>([['dependency-injection', 'intermediate']]);
+  const questionCountMap = new Map<string, number | null>([
+    ['dependency-injection', 7]
+  ]);
+  const milestoneMap = new Map<string, string>([
+    ['dependency-injection', 'Dependency Injection']
+  ]);
+  const difficultyMap = new Map<string, string | null>([
+    ['dependency-injection', 'intermediate']
+  ]);
   const imageMap = new Map<string, string>();
   const factsMap = new Map<string, readonly string[]>();
   const summaryMap = new Map<string, string>();
@@ -979,19 +1057,31 @@ describe('IntroductionComponent — browser tab title (document-title fix)', () 
         provideNoopAnimations(),
         { provide: QuizDotStatusService, useValue: {} },
         { provide: TopicQuizMetadataService, useValue: makeMetadataApi() },
-        { provide: QuizDataService, useValue: { clearQuizQuestionCache: jest.fn() } },
+        {
+          provide: QuizDataService,
+          useValue: { clearQuizQuestionCache: jest.fn() }
+        },
         { provide: QuizNavigationService, useValue: {} },
         { provide: QuizPersistenceService, useValue: {} },
         {
           provide: QuizService,
-          useValue: { clearStoredCorrectAnswersText: jest.fn(), setCheckedShuffle: jest.fn() }
+          useValue: {
+            clearStoredCorrectAnswersText: jest.fn(),
+            setCheckedShuffle: jest.fn()
+          }
         },
         { provide: QuizShuffleService, useValue: {} },
         { provide: SelectedOptionService, useValue: {} },
         { provide: TimerService, useValue: { timePerQuestion: 30 } },
         { provide: QuizStartSpinnerService, useValue: {} },
-        { provide: ActivatedRoute, useValue: { params: of({ quizId: 'dependency-injection' }) } },
-        { provide: Router, useValue: { navigate: jest.fn().mockResolvedValue(true) } }
+        {
+          provide: ActivatedRoute,
+          useValue: { params: of({ quizId: 'dependency-injection' }) }
+        },
+        {
+          provide: Router,
+          useValue: { navigate: jest.fn().mockResolvedValue(true) }
+        }
       ]
     });
   }
@@ -1007,14 +1097,18 @@ describe('IntroductionComponent — browser tab title (document-title fix)', () 
     const fixture = TestBed.createComponent(IntroductionComponent);
     fixture.detectChanges();
 
-    expect(document.title).toBe('Dependency Injection Quiz | Angular Quiz Platform');
+    expect(document.title).toBe(
+      'Dependency Injection Quiz | Angular Quiz Platform'
+    );
   });
 
   it('restores the original title on destroy, if this instance ever changed it', () => {
     configureTestBed();
     const fixture = TestBed.createComponent(IntroductionComponent);
     fixture.detectChanges();
-    expect(document.title).toBe('Dependency Injection Quiz | Angular Quiz Platform');
+    expect(document.title).toBe(
+      'Dependency Injection Quiz | Angular Quiz Platform'
+    );
 
     fixture.destroy();
     expect(document.title).toBe(ORIGINAL_TITLE);
@@ -1042,19 +1136,31 @@ describe('IntroductionComponent — browser tab title (document-title fix)', () 
             summaryFor: () => ''
           }
         },
-        { provide: QuizDataService, useValue: { clearQuizQuestionCache: jest.fn() } },
+        {
+          provide: QuizDataService,
+          useValue: { clearQuizQuestionCache: jest.fn() }
+        },
         { provide: QuizNavigationService, useValue: {} },
         { provide: QuizPersistenceService, useValue: {} },
         {
           provide: QuizService,
-          useValue: { clearStoredCorrectAnswersText: jest.fn(), setCheckedShuffle: jest.fn() }
+          useValue: {
+            clearStoredCorrectAnswersText: jest.fn(),
+            setCheckedShuffle: jest.fn()
+          }
         },
         { provide: QuizShuffleService, useValue: {} },
         { provide: SelectedOptionService, useValue: {} },
         { provide: TimerService, useValue: { timePerQuestion: 30 } },
         { provide: QuizStartSpinnerService, useValue: {} },
-        { provide: ActivatedRoute, useValue: { params: of({ quizId: 'nonexistent-quiz' }) } },
-        { provide: Router, useValue: { navigate: jest.fn().mockResolvedValue(true) } }
+        {
+          provide: ActivatedRoute,
+          useValue: { params: of({ quizId: 'nonexistent-quiz' }) }
+        },
+        {
+          provide: Router,
+          useValue: { navigate: jest.fn().mockResolvedValue(true) }
+        }
       ]
     });
     const fixture = TestBed.createComponent(IntroductionComponent);
@@ -1084,10 +1190,14 @@ describe('IntroductionComponent — browser tab title (document-title fix)', () 
 describe('IntroductionComponent — Narrator/keyboard accessibility (2026-10-15 candidate)', () => {
   const questionCountMap = new Map<string, number | null>([['typescript', 10]]);
   const milestoneMap = new Map<string, string>([['typescript', 'TypeScript']]);
-  const difficultyMap = new Map<string, string | null>([['typescript', 'beginner']]);
+  const difficultyMap = new Map<string, string | null>([
+    ['typescript', 'beginner']
+  ]);
   const imageMap = new Map<string, string>();
   const factsMap = new Map<string, readonly string[]>();
-  const summaryMap = new Map<string, string>([['typescript', 'TypeScript summary.']]);
+  const summaryMap = new Map<string, string>([
+    ['typescript', 'TypeScript summary.']
+  ]);
 
   const makeMetadataApi = (): any => ({
     load: jest.fn(() => of([{ quizId: 'typescript' }])),
@@ -1110,19 +1220,31 @@ describe('IntroductionComponent — Narrator/keyboard accessibility (2026-10-15 
         provideNoopAnimations(),
         { provide: QuizDotStatusService, useValue: {} },
         { provide: TopicQuizMetadataService, useValue: makeMetadataApi() },
-        { provide: QuizDataService, useValue: { clearQuizQuestionCache: jest.fn() } },
+        {
+          provide: QuizDataService,
+          useValue: { clearQuizQuestionCache: jest.fn() }
+        },
         { provide: QuizNavigationService, useValue: {} },
         { provide: QuizPersistenceService, useValue: {} },
         {
           provide: QuizService,
-          useValue: { clearStoredCorrectAnswersText: jest.fn(), setCheckedShuffle: jest.fn() }
+          useValue: {
+            clearStoredCorrectAnswersText: jest.fn(),
+            setCheckedShuffle: jest.fn()
+          }
         },
         { provide: QuizShuffleService, useValue: {} },
         { provide: SelectedOptionService, useValue: {} },
         { provide: TimerService, useValue: { timePerQuestion: 30 } },
         { provide: QuizStartSpinnerService, useValue: {} },
-        { provide: ActivatedRoute, useValue: { params: of({ quizId: 'typescript' }) } },
-        { provide: Router, useValue: { navigate: jest.fn().mockResolvedValue(true) } }
+        {
+          provide: ActivatedRoute,
+          useValue: { params: of({ quizId: 'typescript' }) }
+        },
+        {
+          provide: Router,
+          useValue: { navigate: jest.fn().mockResolvedValue(true) }
+        }
       ]
     });
   }
@@ -1175,16 +1297,20 @@ describe('IntroductionComponent — Narrator/keyboard accessibility (2026-10-15 
     // Visible rows: hidden from AT, same wording and short "~N min" as before.
     const visible = group.querySelector('[data-intro-visible]')!;
     expect(visible.getAttribute('aria-hidden')).toBe('true');
-    const rows = Array.from(visible.querySelectorAll('.meta-item > span')).map((r) =>
-      (r.textContent ?? '').replace(/\s+/g, ' ').trim()
+    const rows = Array.from(visible.querySelectorAll('.meta-item > span')).map(
+      (r) => (r.textContent ?? '').replace(/\s+/g, ' ').trim()
     );
     expect(rows).toEqual(['Beginner', '10 Questions', '~5 min']);
 
     // Exactly one exposed text node, one line per row, from the shared signals.
     const exposed = group.querySelector('.intro-exposed-text')!;
     expect(exposed.childNodes).toHaveLength(1);
-    expect(exposed.textContent).toBe('Beginner\n10 Questions\napproximately 5 minutes');
-    expect(exposed.textContent).toBe(fixture.componentInstance.quizMetaExposedTextSig());
+    expect(exposed.textContent).toBe(
+      'Beginner\n10 Questions\napproximately 5 minutes'
+    );
+    expect(exposed.textContent).toBe(
+      fixture.componentInstance.quizMetaExposedTextSig()
+    );
     expect(exposed.closest('[aria-hidden="true"]')).toBeNull();
   });
 
@@ -1192,8 +1318,12 @@ describe('IntroductionComponent — Narrator/keyboard accessibility (2026-10-15 
     configureTestBed();
     const fixture = TestBed.createComponent(IntroductionComponent);
     fixture.detectChanges();
-    const group = (fixture.nativeElement as HTMLElement).querySelector('.quiz-meta')!;
-    expect(group.querySelectorAll('[tabindex], a, button, input')).toHaveLength(0);
+    const group = (fixture.nativeElement as HTMLElement).querySelector(
+      '.quiz-meta'
+    )!;
+    expect(group.querySelectorAll('[tabindex], a, button, input')).toHaveLength(
+      0
+    );
   });
 
   it('drops the difficulty row and its exposed line when the quiz has no difficulty', () => {
@@ -1204,9 +1334,9 @@ describe('IntroductionComponent — Narrator/keyboard accessibility (2026-10-15 
     const root = fixture.nativeElement as HTMLElement;
 
     expect(root.querySelector('.meta-difficulty')).toBeNull();
-    expect(root.querySelector('.quiz-meta .intro-exposed-text')?.textContent).toBe(
-      '10 Questions\napproximately 5 minutes'
-    );
+    expect(
+      root.querySelector('.quiz-meta .intro-exposed-text')?.textContent
+    ).toBe('10 Questions\napproximately 5 minutes');
     difficultyMap.set('typescript', 'beginner'); // restore for later tests in this file
   });
 
@@ -1217,13 +1347,13 @@ describe('IntroductionComponent — Narrator/keyboard accessibility (2026-10-15 
     fixture.componentInstance.questionCountSig.set(1);
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
-    const rows = Array.from(root.querySelectorAll('.quiz-meta-visible .meta-item > span')).map((r) =>
-      (r.textContent ?? '').replace(/\s+/g, ' ').trim()
-    );
+    const rows = Array.from(
+      root.querySelectorAll('.quiz-meta-visible .meta-item > span')
+    ).map((r) => (r.textContent ?? '').replace(/\s+/g, ' ').trim());
     expect(rows[1]).toBe('1 Question');
-    expect(root.querySelector('.quiz-meta .intro-exposed-text')?.textContent).toBe(
-      'Beginner\n1 Question\napproximately 1 minutes'
-    );
+    expect(
+      root.querySelector('.quiz-meta .intro-exposed-text')?.textContent
+    ).toBe('Beginner\n1 Question\napproximately 1 minutes');
   });
 
   it('moves the Narrator cursor to the title WITHOUT ever scrolling the page (preventScroll), and only after the entry scroll', () => {
@@ -1231,9 +1361,13 @@ describe('IntroductionComponent — Narrator/keyboard accessibility (2026-10-15 
     const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => {
       order.push('scrollTo');
     });
-    const focus = jest.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function (this: HTMLElement, options?: FocusOptions) {
-      order.push(`focus:${this.tagName}:${options?.preventScroll === true ? 'preventScroll' : 'scrolls'}`);
-    });
+    const focus = jest
+      .spyOn(HTMLElement.prototype, 'focus')
+      .mockImplementation(function (this: HTMLElement, options?: FocusOptions) {
+        order.push(
+          `focus:${this.tagName}:${options?.preventScroll === true ? 'preventScroll' : 'scrolls'}`
+        );
+      });
     configureTestBed();
     const fixture = TestBed.createComponent(IntroductionComponent);
     fixture.detectChanges();
@@ -1241,13 +1375,17 @@ describe('IntroductionComponent — Narrator/keyboard accessibility (2026-10-15 
     expect(order).toContain('focus:H1:preventScroll');
     expect(order.some((o) => o.endsWith(':scrolls'))).toBe(false); // no focus call may scroll the page
     expect(order.indexOf('scrollTo')).toBeGreaterThan(-1);
-    expect(order.indexOf('scrollTo')).toBeLessThan(order.indexOf('focus:H1:preventScroll'));
+    expect(order.indexOf('scrollTo')).toBeLessThan(
+      order.indexOf('focus:H1:preventScroll')
+    );
     scrollTo.mockRestore();
     focus.mockRestore();
   });
 
   it('opens at the TOP (arriving from the long Quiz Selection page)', () => {
-    const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const scrollTo = jest
+      .spyOn(window, 'scrollTo')
+      .mockImplementation(() => undefined);
     configureTestBed();
     const fixture = TestBed.createComponent(IntroductionComponent);
     fixture.detectChanges();
@@ -1256,9 +1394,13 @@ describe('IntroductionComponent — Narrator/keyboard accessibility (2026-10-15 
   });
 
   it('a Back/Forward (popstate) return keeps the browser own scroll position', () => {
-    const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const scrollTo = jest
+      .spyOn(window, 'scrollTo')
+      .mockImplementation(() => undefined);
     configureTestBed();
-    (TestBed.inject(Router) as unknown as { currentNavigation: () => unknown }).currentNavigation = () => ({ trigger: 'popstate' }); // this spec's Router is a stub
+    (
+      TestBed.inject(Router) as unknown as { currentNavigation: () => unknown }
+    ).currentNavigation = () => ({ trigger: 'popstate' }); // this spec's Router is a stub
     const fixture = TestBed.createComponent(IntroductionComponent);
     fixture.detectChanges();
     expect(scrollTo).not.toHaveBeenCalled();
@@ -1269,10 +1411,17 @@ describe('IntroductionComponent — Narrator/keyboard accessibility (2026-10-15 
     configureTestBed();
     const fixture = TestBed.createComponent(IntroductionComponent);
     fixture.detectChanges();
-    const img = (fixture.nativeElement as HTMLElement).querySelector('.quiz-topic-image');
+    const img = (fixture.nativeElement as HTMLElement).querySelector(
+      '.quiz-topic-image'
+    );
     expect(img?.getAttribute('alt')).toBe('TypeScript quiz');
     expect(img?.hasAttribute('tabindex')).toBe(false);
-    for (const a of ['aria-label', 'aria-labelledby', 'aria-describedby', 'title']) {
+    for (const a of [
+      'aria-label',
+      'aria-labelledby',
+      'aria-describedby',
+      'title'
+    ]) {
       expect(img?.hasAttribute(a)).toBe(false);
     }
   });
@@ -1283,14 +1432,18 @@ describe('IntroductionComponent — Narrator/keyboard accessibility (2026-10-15 
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
 
-    const countIcon = root.querySelectorAll('.quiz-meta-visible .meta-item')[1]?.querySelector('mat-icon');
+    const countIcon = root
+      .querySelectorAll('.quiz-meta-visible .meta-item')[1]
+      ?.querySelector('mat-icon');
     expect(countIcon?.tagName.toLowerCase()).toBe('mat-icon');
     // No ligature text left behind — svgIcon mode renders an inline <svg>,
     // never the literal word "quiz" as text content.
     expect(countIcon?.textContent?.trim()).toBe('');
     expect(countIcon?.getAttribute('aria-hidden')).toBe('true');
 
-    const svg = await firstValueFrom(TestBed.inject(MatIconRegistry).getNamedSvgIcon(QUESTION_COUNT_ICON));
+    const svg = await firstValueFrom(
+      TestBed.inject(MatIconRegistry).getNamedSvgIcon(QUESTION_COUNT_ICON)
+    );
     expect(svg.tagName.toLowerCase()).toBe('svg');
     expect(svg.querySelector('path')).not.toBeNull();
   });
@@ -1304,10 +1457,14 @@ describe('IntroductionComponent — Narrator/keyboard accessibility (2026-10-15 
  */
 describe('IntroductionComponent — Angular entrance animation', () => {
   const dir = __dirname;
-  const read = (name: string) => readFileSync(join(dir, name), 'utf8').replace(/\r\n/g, '\n');
+  const read = (name: string) =>
+    readFileSync(join(dir, name), 'utf8').replace(/\r\n/g, '\n');
   const html = read('introduction.component.html');
   const scss = read('introduction.component.scss');
-  const animationsTs = readFileSync(join(process.cwd(), 'src/app/animations/animations.ts'), 'utf8');
+  const animationsTs = readFileSync(
+    join(process.cwd(), 'src/app/animations/animations.ts'),
+    'utf8'
+  );
 
   const questionCountMap = new Map<string, number | null>([['typescript', 10]]);
   const milestoneMap = new Map<string, string>([['typescript', 'TypeScript']]);
@@ -1315,10 +1472,14 @@ describe('IntroductionComponent — Angular entrance animation', () => {
     load: jest.fn(() => of([{ quizId: 'typescript' }])),
     questionCountByQuiz: signal(questionCountMap),
     milestoneByQuiz: signal(milestoneMap),
-    difficultyByQuiz: signal(new Map<string, string | null>([['typescript', 'beginner']])),
+    difficultyByQuiz: signal(
+      new Map<string, string | null>([['typescript', 'beginner']])
+    ),
     imageByQuiz: signal(new Map<string, string>()),
     factsByQuiz: signal(new Map<string, readonly string[]>()),
-    summaryByQuiz: signal(new Map<string, string>([['typescript', 'TypeScript summary.']])),
+    summaryByQuiz: signal(
+      new Map<string, string>([['typescript', 'TypeScript summary.']])
+    ),
     milestoneFor: (id: string) => milestoneMap.get(id) ?? id,
     imageFor: () => '',
     factsFor: () => [],
@@ -1344,16 +1505,31 @@ describe('IntroductionComponent — Angular entrance animation', () => {
         provideNoopAnimations(),
         { provide: QuizDotStatusService, useValue: {} },
         { provide: TopicQuizMetadataService, useValue: metadata() },
-        { provide: QuizDataService, useValue: { clearQuizQuestionCache: jest.fn() } },
+        {
+          provide: QuizDataService,
+          useValue: { clearQuizQuestionCache: jest.fn() }
+        },
         { provide: QuizNavigationService, useValue: {} },
         { provide: QuizPersistenceService, useValue: {} },
-        { provide: QuizService, useValue: { clearStoredCorrectAnswersText: jest.fn(), setCheckedShuffle: jest.fn() } },
+        {
+          provide: QuizService,
+          useValue: {
+            clearStoredCorrectAnswersText: jest.fn(),
+            setCheckedShuffle: jest.fn()
+          }
+        },
         { provide: QuizShuffleService, useValue: {} },
         { provide: SelectedOptionService, useValue: {} },
         { provide: TimerService, useValue: { timePerQuestion: 30 } },
         { provide: QuizStartSpinnerService, useValue: {} },
-        { provide: ActivatedRoute, useValue: { params: of({ quizId: 'typescript' }) } },
-        { provide: Router, useValue: { navigate: jest.fn().mockResolvedValue(true) } }
+        {
+          provide: ActivatedRoute,
+          useValue: { params: of({ quizId: 'typescript' }) }
+        },
+        {
+          provide: Router,
+          useValue: { navigate: jest.fn().mockResolvedValue(true) }
+        }
       ]
     });
     const fixture = TestBed.createComponent(IntroductionComponent);
@@ -1364,14 +1540,18 @@ describe('IntroductionComponent — Angular entrance animation', () => {
   afterEach(() => setMatchMedia(false));
 
   it('reuses the shared trigger from animations.ts (one definition, others intact)', () => {
-    expect(SlideLeftToRightAnimation.slideLeftToRight.name).toBe('slideLeftToRight');
+    expect(SlideLeftToRightAnimation.slideLeftToRight.name).toBe(
+      'slideLeftToRight'
+    );
     expect(animationsTs.match(/trigger\('slideLeftToRight'/g)).toHaveLength(1);
     expect(animationsTs).toContain('export const ChangeRouteAnimation');
     expect(animationsTs).toContain('export const correctAnswerAnim');
   });
 
   it('applies the trigger to the existing card, with no extra wrapper', () => {
-    expect(html).toMatch(/<mat-card\s+class="quiz-card"\s+@slideLeftToRight\s+\[@\.disabled\]="motionDisabled"\s*>/);
+    expect(html).toMatch(
+      /<mat-card\s+class="quiz-card"\s+@slideLeftToRight\s+\[@\.disabled\]="motionDisabled"\s*>/
+    );
     expect(html).not.toMatch(/\[@slideLeftToRight\]|\(@slideLeftToRight/); // no callbacks
   });
 
@@ -1384,8 +1564,12 @@ describe('IntroductionComponent — Angular entrance animation', () => {
     expect(root.querySelector('h1')?.getAttribute('tabindex')).toBe('-1');
     const start = root.querySelector('button.start-btn') as HTMLButtonElement;
     expect(start.getAttribute('aria-label')).toBe('Start the Quiz');
-    expect(root.querySelector('mat-card.quiz-card')?.getAttribute('aria-hidden')).toBeNull();
-    expect(root.querySelector('mat-card.quiz-card')?.hasAttribute('role')).toBe(false);
+    expect(
+      root.querySelector('mat-card.quiz-card')?.getAttribute('aria-hidden')
+    ).toBeNull();
+    expect(root.querySelector('mat-card.quiz-card')?.hasAttribute('role')).toBe(
+      false
+    );
   });
 
   it('leaves the exposed state of the Start button ALONE while preparing: only a dimming class, never disabled or aria-disabled', () => {
@@ -1393,8 +1577,15 @@ describe('IntroductionComponent — Angular entrance animation', () => {
     const fixture = create();
     const root = fixture.nativeElement as HTMLElement;
     const comp = fixture.componentInstance as any;
-    const start = (): HTMLButtonElement => root.querySelector('button.start-btn') as HTMLButtonElement;
-    const exposed = (): string => JSON.stringify({ disabled: start().disabled, ariaDisabled: start().getAttribute('aria-disabled'), label: start().getAttribute('aria-label'), tabindex: start().getAttribute('tabindex') });
+    const start = (): HTMLButtonElement =>
+      root.querySelector('button.start-btn') as HTMLButtonElement;
+    const exposed = (): string =>
+      JSON.stringify({
+        disabled: start().disabled,
+        ariaDisabled: start().getAttribute('aria-disabled'),
+        label: start().getAttribute('aria-label'),
+        tabindex: start().getAttribute('tabindex')
+      });
     const before = exposed();
     expect(start().classList.contains('is-starting')).toBe(false);
 
@@ -1445,12 +1636,16 @@ describe('IntroductionComponent — Angular entrance animation', () => {
     });
 
     it('leaves the mat-card-actions margin unchanged', () => {
-      expect(scss.replace(/\s+/g, ' ')).toMatch(/mat-card-actions \{[^}]*margin-top: -20px;/);
+      expect(scss.replace(/\s+/g, ' ')).toMatch(
+        /mat-card-actions \{[^}]*margin-top: -20px;/
+      );
     });
   });
 
   it('styles the preparing (.is-starting) state like the old disabled state', () => {
-    expect(scss.replace(/\s+/g, ' ')).toContain('&:disabled, &.is-starting { opacity: 0.65; cursor: not-allowed; }');
+    expect(scss.replace(/\s+/g, ' ')).toContain(
+      '&:disabled, &.is-starting { opacity: 0.65; cursor: not-allowed; }'
+    );
   });
 
   it('honours prefers-reduced-motion by disabling Angular animations for the card', () => {
@@ -1468,7 +1663,8 @@ describe('IntroductionComponent — Angular entrance animation', () => {
   });
 
   it('keeps the clone-hide rule for every element except the intro card', () => {
-    expect(scss).toContain(`:host ::ng-deep .ng-animating:not(mat-card.quiz-card) {
+    expect(scss)
+      .toContain(`:host ::ng-deep .ng-animating:not(mat-card.quiz-card) {
   opacity: 0 !important;
   border: none !important;
   box-shadow: none !important;
@@ -1481,7 +1677,9 @@ describe('IntroductionComponent — Angular entrance animation', () => {
   it('adds no animation event callbacks (nothing can move focus or announce)', () => {
     const ts = readFileSync(join(dir, 'introduction.component.ts'), 'utf8');
     expect(ts).not.toMatch(/AnimationEvent/);
-    expect(ts).toContain('animations: [SlideLeftToRightAnimation.slideLeftToRight]');
+    expect(ts).toContain(
+      'animations: [SlideLeftToRightAnimation.slideLeftToRight]'
+    );
   });
 });
 
@@ -1508,41 +1706,69 @@ describe('IntroductionComponent — Shuffle switch is ONE Narrator stop', () => 
             summaryFor: () => 'Summary.'
           }
         },
-        { provide: QuizDataService, useValue: { clearQuizQuestionCache: jest.fn() } },
+        {
+          provide: QuizDataService,
+          useValue: { clearQuizQuestionCache: jest.fn() }
+        },
         { provide: QuizNavigationService, useValue: {} },
         { provide: QuizPersistenceService, useValue: {} },
-        { provide: QuizService, useValue: { clearStoredCorrectAnswersText: jest.fn(), setCheckedShuffle: jest.fn() } },
+        {
+          provide: QuizService,
+          useValue: {
+            clearStoredCorrectAnswersText: jest.fn(),
+            setCheckedShuffle: jest.fn()
+          }
+        },
         { provide: QuizShuffleService, useValue: {} },
         { provide: SelectedOptionService, useValue: {} },
         { provide: TimerService, useValue: { timePerQuestion: 30 } },
         { provide: QuizStartSpinnerService, useValue: {} },
-        { provide: ActivatedRoute, useValue: { params: of({ quizId: 'typescript' }) } },
-        { provide: Router, useValue: { navigate: jest.fn().mockResolvedValue(true) } }
+        {
+          provide: ActivatedRoute,
+          useValue: { params: of({ quizId: 'typescript' }) }
+        },
+        {
+          provide: Router,
+          useValue: { navigate: jest.fn().mockResolvedValue(true) }
+        }
       ]
     });
     const fixture = TestBed.createComponent(IntroductionComponent);
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
-    return { fixture, root, button: root.querySelector('mat-slide-toggle button[role="switch"]') as HTMLButtonElement };
+    return {
+      fixture,
+      root,
+      button: root.querySelector(
+        'mat-slide-toggle button[role="switch"]'
+      ) as HTMLButtonElement
+    };
   }
 
   it('keeps the real switch semantics (role="switch", aria-checked) and names it explicitly: "Shuffle questions and answers"', () => {
     const { button } = mount();
     expect(button.getAttribute('role')).toBe('switch');
     expect(button.getAttribute('aria-checked')).toBe('false');
-    expect(button.getAttribute('aria-label')).toBe('Shuffle questions and answers');
+    expect(button.getAttribute('aria-label')).toBe(
+      'Shuffle questions and answers'
+    );
     expect(button.hasAttribute('aria-labelledby')).toBe(false); // named once, not also via the label
   });
 
   it('hides the visible label copy from assistive technology, so nothing else in the toggle is a second reading stop', () => {
     const { root } = mount();
     const toggle = root.querySelector('mat-slide-toggle') as HTMLElement;
-    const hidden = toggle.querySelector('label span[aria-hidden="true"]') as HTMLElement;
+    const hidden = toggle.querySelector(
+      'label span[aria-hidden="true"]'
+    ) as HTMLElement;
     expect(hidden.textContent!.trim()).toBe('Shuffle questions and answers'); // still on screen
     const exposedText = Array.from(toggle.querySelectorAll('*')).filter(
       (el) =>
         el.closest('[aria-hidden="true"]') === null &&
-        Array.from(el.childNodes).some((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== '')
+        Array.from(el.childNodes).some(
+          (n) =>
+            n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== ''
+        )
     );
     expect(exposedText).toEqual([]);
   });
@@ -1550,7 +1776,11 @@ describe('IntroductionComponent — Shuffle switch is ONE Narrator stop', () => 
   it('adds no role, tabindex or other Tab stop beyond the switch itself', () => {
     const { root } = mount();
     const toggle = root.querySelector('mat-slide-toggle') as HTMLElement;
-    expect(toggle.querySelectorAll('button, a, input, [tabindex]:not([tabindex="-1"])').length).toBe(1);
+    expect(
+      toggle.querySelectorAll(
+        'button, a, input, [tabindex]:not([tabindex="-1"])'
+      ).length
+    ).toBe(1);
     expect(toggle.querySelector('label')!.hasAttribute('role')).toBe(false);
   });
 
@@ -1562,7 +1792,9 @@ describe('IntroductionComponent — Shuffle switch is ONE Narrator stop', () => 
     button.click(); // Space on a focused button dispatches this same click
     fixture.detectChanges();
     expect(button.getAttribute('aria-checked')).toBe('false');
-    const label = root.querySelector('mat-slide-toggle label') as HTMLLabelElement;
+    const label = root.querySelector(
+      'mat-slide-toggle label'
+    ) as HTMLLabelElement;
     expect(label.getAttribute('for')).toBe(button.id);
     label.click(); // clicking the visible text still toggles
     fixture.detectChanges();
@@ -1571,24 +1803,38 @@ describe('IntroductionComponent — Shuffle switch is ONE Narrator stop', () => 
 });
 
 describe('IntroductionComponent — the programmatically focused title shows no focus ring', () => {
-  const dir = join(process.cwd(), 'src/app/features/topic-quiz/introduction/pages/introduction');
-  const scss = readFileSync(join(dir, 'introduction.component.scss'), 'utf8').replace(/\r\n/g, '\n');
+  const dir = join(
+    process.cwd(),
+    'src/app/features/topic-quiz/introduction/pages/introduction'
+  );
+  const scss = readFileSync(
+    join(dir, 'introduction.component.scss'),
+    'utf8'
+  ).replace(/\r\n/g, '\n');
   const html = readFileSync(join(dir, 'introduction.component.html'), 'utf8');
   const ts = readFileSync(join(dir, 'introduction.component.ts'), 'utf8');
 
   it('removes the outline for the tabindex -1 title only (:focus and :focus-visible)', () => {
     expect(scss).toContain("h1[matCardTitle][tabindex='-1']:focus,");
-    expect(scss).toMatch(/h1\[matCardTitle\]\[tabindex='-1'\]:focus-visible\s*\{\s*outline:\s*none;\s*\}/);
+    expect(scss).toMatch(
+      /h1\[matCardTitle\]\[tabindex='-1'\]:focus-visible\s*\{\s*outline:\s*none;\s*\}/
+    );
   });
 
   it('keeps the heading a programmatic target (tabindex -1, focused with preventScroll) and the rings on the Tab stops', () => {
     expect(html).toMatch(/<h1 matCardTitle #introTitle tabindex="-1"/);
     expect(ts).toContain('focus({ preventScroll: true })');
-    expect(scss).toMatch(/\.intro-subtitle-text\s*\{[^}]*&:focus-visible\s*\{\s*outline: 2px solid/s);
-    expect(scss).toMatch(/p:focus-visible\s*\{\s*outline: 2px solid var\(--intro-accent\)/);
+    expect(scss).toMatch(
+      /\.intro-subtitle-text\s*\{[^}]*&:focus-visible\s*\{\s*outline: 2px solid/s
+    );
+    expect(scss).toMatch(
+      /p:focus-visible\s*\{\s*outline: 2px solid var\(--intro-accent\)/
+    );
   });
 
   it('does not blanket-remove outlines: no global focus reset was added to this stylesheet', () => {
-    expect(scss).not.toMatch(/(^|\n)\s*(\*|:focus|:focus-visible)\s*\{[^}]*outline:\s*none/);
+    expect(scss).not.toMatch(
+      /(^|\n)\s*(\*|:focus|:focus-visible)\s*\{[^}]*outline:\s*none/
+    );
   });
 });

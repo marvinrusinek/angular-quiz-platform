@@ -1,6 +1,10 @@
 import { Service } from '@angular/core';
 
-import { DifficultyLevel, DifficultyRecommendation, Quiz } from '@shared/models';
+import {
+  DifficultyLevel,
+  DifficultyRecommendation,
+  Quiz
+} from '@shared/models';
 
 type Level = 'beginner' | 'intermediate' | 'advanced';
 
@@ -58,14 +62,18 @@ export class DifficultyRecommendationService {
     }
 
     const stats = (level: Level): LevelStats => {
-      const group = list.filter((q) => (q.difficulty ?? '').toLowerCase() === level);
+      const group = list.filter(
+        (q) => (q.difficulty ?? '').toLowerCase() === level
+      );
       const completedQuizzes = group.filter((q) => isCompleted(q.quizId));
       const scores = completedQuizzes.map((q) => bestScores[q.quizId]);
       return {
         total: group.length,
         completed: completedQuizzes.length,
         ratio: group.length === 0 ? 1 : completedQuizzes.length / group.length,
-        avg: scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : 0
+        avg: scores.length
+          ? scores.reduce((a, b) => a + b, 0) / scores.length
+          : 0
       };
     };
 
@@ -92,7 +100,10 @@ export class DifficultyRecommendationService {
       action
     });
 
-    const browse = (difficulty: Level, label: string): DifficultyRecommendation['action'] => ({
+    const browse = (
+      difficulty: Level,
+      label: string
+    ): DifficultyRecommendation['action'] => ({
       label,
       kind: 'browse',
       difficulty
@@ -124,7 +135,10 @@ export class DifficultyRecommendationService {
 
     // ── Advanced: ready for it ────────────────────────────────────────
     // "Keep Improving": already in Advanced but the average has dropped.
-    if (advanced.completed > 0 && advanced.avg < DifficultyRecommendationService.SCORE_THRESHOLD) {
+    if (
+      advanced.completed > 0 &&
+      advanced.avg < DifficultyRecommendationService.SCORE_THRESHOLD
+    ) {
       return rec(
         'advanced',
         $localize`Continue strengthening your Advanced knowledge.`,

@@ -19,7 +19,10 @@ describe('ReturnComponent — Results actions', () => {
 
   beforeEach(() => {
     sessionStorage.clear();
-    TestBed.configureTestingModule({ imports: [ReturnComponent], providers: [provideRouter([])] });
+    TestBed.configureTestingModule({
+      imports: [ReturnComponent],
+      providers: [provideRouter([])]
+    });
     fixture = TestBed.createComponent(ReturnComponent);
     el = fixture.nativeElement as HTMLElement;
     fixture.detectChanges();
@@ -76,19 +79,34 @@ describe('ReturnComponent — Results actions', () => {
     const progress = progressButton()!;
     const walker = document.createTreeWalker(progress, NodeFilter.SHOW_TEXT);
     const texts: Text[] = [];
-    for (let n = walker.nextNode(); n; n = walker.nextNode()) texts.push(n as Text);
+    for (let n = walker.nextNode(); n; n = walker.nextNode())
+      texts.push(n as Text);
     // no whitespace-only / no-break-space-only text node (it was a blank text line Narrator stopped on)
-    expect(texts.filter((n) => /^[\s\u00a0]*$/.test(n.data) && n.data.includes('\u00a0'))).toEqual([]);
-    const exposed = texts.filter((n) => !n.parentElement!.closest('[aria-hidden="true"]') && n.data.trim());
+    expect(
+      texts.filter(
+        (n) => /^[\s\u00a0]*$/.test(n.data) && n.data.includes('\u00a0')
+      )
+    ).toEqual([]);
+    const exposed = texts.filter(
+      (n) => !n.parentElement!.closest('[aria-hidden="true"]') && n.data.trim()
+    );
     expect(exposed.map((n) => n.data.trim())).toEqual(['View Your Progress']);
-    expect(progress.querySelector('.mdc-button__label')?.hasAttribute('aria-hidden')).toBe(false);
-    expect(progress.querySelector('.material-icons')?.getAttribute('aria-hidden')).toBe('true');
+    expect(
+      progress.querySelector('.mdc-button__label')?.hasAttribute('aria-hidden')
+    ).toBe(false);
+    expect(
+      progress.querySelector('.material-icons')?.getAttribute('aria-hidden')
+    ).toBe('true');
   });
 
   it('keeps the icon-to-label spacing in CSS (scoped to the progress action), not in a text node', () => {
-    const scss = fs.readFileSync(path.join(__dirname, 'return.component.scss'), 'utf8').replace(/\s+/g, ' ');
+    const scss = fs
+      .readFileSync(path.join(__dirname, 'return.component.scss'), 'utf8')
+      .replace(/\s+/g, ' ');
     expect(progressButton()!.classList.contains('progress-link')).toBe(true);
-    expect(scss).toContain('.progress-link .mdc-button__label { margin-inline-start: calc(0.556em + 4px); }');
+    expect(scss).toContain(
+      '.progress-link .mdc-button__label { margin-inline-start: calc(0.556em + 4px); }'
+    );
   });
 
   it('leaves Restart Quiz and Select Quiz unchanged (native buttons with their titles)', () => {
@@ -98,7 +116,9 @@ describe('ReturnComponent — Results actions', () => {
     expect(select.tagName).toBe('BUTTON');
     expect(restart.hasAttribute('aria-label')).toBe(false);
     expect(select.hasAttribute('aria-label')).toBe(false);
-    expect(restart.querySelector('.mdc-button__label')?.hasAttribute('aria-hidden')).toBe(false);
+    expect(
+      restart.querySelector('.mdc-button__label')?.hasAttribute('aria-hidden')
+    ).toBe(false);
   });
 
   it('keeps the remaining actions, unchanged', () => {
@@ -108,7 +128,9 @@ describe('ReturnComponent — Results actions', () => {
   });
 
   it('offers no external-site action or link (only in-app navigation)', () => {
-    expect(fixture.nativeElement.textContent).not.toMatch(/Back to (the )?(original |external )?site/i);
+    expect(fixture.nativeElement.textContent).not.toMatch(
+      /Back to (the )?(original |external )?site/i
+    );
     expect(fixture.nativeElement.querySelector('a[href^="http"]')).toBeNull();
   });
 
@@ -139,7 +161,10 @@ describe('ReturnComponent — Restart and Select are native buttons', () => {
 
   beforeEach(() => {
     sessionStorage.clear();
-    TestBed.configureTestingModule({ imports: [ReturnComponent], providers: [provideRouter([])] });
+    TestBed.configureTestingModule({
+      imports: [ReturnComponent],
+      providers: [provideRouter([])]
+    });
     fixture = TestBed.createComponent(ReturnComponent);
     el = fixture.nativeElement as HTMLElement;
     fixture.detectChanges();
@@ -153,13 +178,16 @@ describe('ReturnComponent — Restart and Select are native buttons', () => {
   const button = (title: string): HTMLButtonElement =>
     el.querySelector<HTMLButtonElement>(`button.btn[title="${title}"]`)!;
 
-  it.each(['restart', 'select quiz'])('"%s" is a <button type="button">', (title) => {
-    const b = button(title);
-    expect(b).not.toBeNull();
-    expect(b.tagName).toBe('BUTTON');
-    expect(b.type).toBe('button');
-    expect(b.disabled).toBe(false);
-  });
+  it.each(['restart', 'select quiz'])(
+    '"%s" is a <button type="button">',
+    (title) => {
+      const b = button(title);
+      expect(b).not.toBeNull();
+      expect(b.tagName).toBe('BUTTON');
+      expect(b.type).toBe('button');
+      expect(b.disabled).toBe(false);
+    }
+  );
 
   it('is in the Tab order (not tabindex -1) and takes focus', () => {
     document.body.appendChild(el);
@@ -208,7 +236,10 @@ describe('ReturnComponent — Restart clears the progression marker', () => {
 
   beforeEach(() => {
     sessionStorage.clear();
-    TestBed.configureTestingModule({ imports: [ReturnComponent], providers: [provideRouter([])] });
+    TestBed.configureTestingModule({
+      imports: [ReturnComponent],
+      providers: [provideRouter([])]
+    });
     fixture = TestBed.createComponent(ReturnComponent);
     fixture.detectChanges();
   });
@@ -216,7 +247,10 @@ describe('ReturnComponent — Restart clears the progression marker', () => {
   afterEach(() => sessionStorage.clear());
 
   it('restartQuiz() calls QuizProgressionService.clear()', () => {
-    const clearSpy = jest.spyOn(TestBed.inject(QuizProgressionService), 'clear');
+    const clearSpy = jest.spyOn(
+      TestBed.inject(QuizProgressionService),
+      'clear'
+    );
     jest.spyOn(Router.prototype, 'navigate').mockResolvedValue(true);
 
     fixture.componentInstance.restartQuiz();

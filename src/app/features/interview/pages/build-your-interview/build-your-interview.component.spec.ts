@@ -1,10 +1,16 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting
+} from '@angular/common/http/testing';
 import { Router } from '@angular/router';
 
-import { API_BASE_URL, INTERVIEW_API_BASE_URL } from '@shared/tokens/api-base-url.token';
+import {
+  API_BASE_URL,
+  INTERVIEW_API_BASE_URL
+} from '@shared/tokens/api-base-url.token';
 import { Observable, of, throwError } from 'rxjs';
 
 import { InterviewApiService } from '@features/interview/services/api/interview-api.service';
@@ -71,13 +77,26 @@ function toMetadata(quizzes: Quiz[]) {
 function makeQuiz(quizId: string, difficulty: QuizDifficulty, n: number): Quiz {
   const questions = Array.from({ length: n }, (_, i) => ({
     questionText: `${quizId}-q${i + 1}`,
-    options: [{ text: 'A', correct: true }, { text: 'B' }, { text: 'C' }, { text: 'D' }],
+    options: [
+      { text: 'A', correct: true },
+      { text: 'B' },
+      { text: 'C' },
+      { text: 'D' }
+    ],
     explanation: 'e'
   }));
-  return { quizId, milestone: quizId.toUpperCase(), summary: '', image: '', difficulty, questions };
+  return {
+    quizId,
+    milestone: quizId.toUpperCase(),
+    summary: '',
+    image: '',
+    difficulty,
+    questions
+  };
 }
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const CATALOG: Quiz[] = [
   makeQuiz('ts', 'beginner', 10),
@@ -216,7 +235,11 @@ describe('BuildYourInterviewComponent', () => {
     );
     // templates/forms/router are Core Angular; rxjs is Reactive; 'ts' (not a real
     // quizId) falls through to Other.
-    expect(byTitle.get('Core Angular')).toEqual(['templates', 'forms', 'router']);
+    expect(byTitle.get('Core Angular')).toEqual([
+      'templates',
+      'forms',
+      'router'
+    ]);
     expect(byTitle.get('Reactive Angular')).toEqual(['rxjs']);
     expect(byTitle.get('Other')).toEqual(['ts']);
   });
@@ -317,7 +340,9 @@ describe('BuildYourInterviewComponent', () => {
     const api = TestBed.inject(InterviewApiService);
     const builder = TestBed.inject(AssessmentBuilderService);
 
-    const createSpy = jest.spyOn(api, 'createSession').mockReturnValue(of(CREATED));
+    const createSpy = jest
+      .spyOn(api, 'createSession')
+      .mockReturnValue(of(CREATED));
     const buildSpy = jest.spyOn(builder, 'build');
 
     setDifficulty('beginner');
@@ -342,7 +367,10 @@ describe('BuildYourInterviewComponent', () => {
     expect(buildSpy).not.toHaveBeenCalled();
 
     expect(spinner.showForStart).toHaveBeenCalledTimes(1);
-    expect(router.navigate).toHaveBeenCalledWith(['/interview/session', 'is_test_1']);
+    expect(router.navigate).toHaveBeenCalledWith([
+      '/interview/session',
+      'is_test_1'
+    ]);
   });
 
   it('does NOT fall back to local generation when the API fails', async () => {
@@ -352,7 +380,9 @@ describe('BuildYourInterviewComponent', () => {
 
     jest
       .spyOn(api, 'createSession')
-      .mockReturnValue(throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 0)));
+      .mockReturnValue(
+        throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 0))
+      );
     const buildSpy = jest.spyOn(builder, 'build');
 
     setDifficulty('beginner');
@@ -375,7 +405,9 @@ describe('BuildYourInterviewComponent', () => {
 
   it('a double invocation produces exactly ONE request', async () => {
     const api = TestBed.inject(InterviewApiService);
-    const createSpy = jest.spyOn(api, 'createSession').mockReturnValue(of(CREATED));
+    const createSpy = jest
+      .spyOn(api, 'createSession')
+      .mockReturnValue(of(CREATED));
 
     setDifficulty('beginner');
     component.toggleTopic('ts', true);
@@ -427,7 +459,9 @@ describe('BuildYourInterviewComponent', () => {
     const api = TestBed.inject(InterviewApiService);
     const createSpy = jest
       .spyOn(api, 'createSession')
-      .mockReturnValue(throwError(() => new InterviewApiError('BAD_REQUEST', 400)));
+      .mockReturnValue(
+        throwError(() => new InterviewApiError('BAD_REQUEST', 400))
+      );
 
     setDifficulty('beginner');
     component.toggleTopic('ts', true);
@@ -457,7 +491,9 @@ describe('BuildYourInterviewComponent', () => {
     const api = TestBed.inject(InterviewApiService);
     const createSpy = jest
       .spyOn(api, 'createSession')
-      .mockReturnValueOnce(throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 504)))
+      .mockReturnValueOnce(
+        throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 504))
+      )
       .mockReturnValueOnce(of(CREATED));
 
     setDifficulty('beginner');
@@ -474,7 +510,10 @@ describe('BuildYourInterviewComponent', () => {
     expect(secondBody).toEqual(firstBody);
 
     expect(router.navigate).toHaveBeenCalledTimes(1);
-    expect(router.navigate).toHaveBeenCalledWith(['/interview/session', 'is_test_1']);
+    expect(router.navigate).toHaveBeenCalledWith([
+      '/interview/session',
+      'is_test_1'
+    ]);
     expect(component.createError()).toBeNull();
     expect(component.createRetryable()).toBe(false);
   });
@@ -507,7 +546,10 @@ describe('BuildYourInterviewComponent', () => {
       expect(secondBody).toEqual(firstBody);
 
       expect(router.navigate).toHaveBeenCalledTimes(1);
-      expect(router.navigate).toHaveBeenCalledWith(['/interview/session', 'is_test_1']);
+      expect(router.navigate).toHaveBeenCalledWith([
+        '/interview/session',
+        'is_test_1'
+      ]);
       expect(component.createError()).toBeNull();
     } finally {
       jest.useRealTimers();
@@ -525,8 +567,12 @@ describe('BuildYourInterviewComponent', () => {
     const api = TestBed.inject(InterviewApiService);
     const createSpy = jest
       .spyOn(api, 'createSession')
-      .mockReturnValueOnce(throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 504)))
-      .mockReturnValueOnce(throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 504)))
+      .mockReturnValueOnce(
+        throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 504))
+      )
+      .mockReturnValueOnce(
+        throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 504))
+      )
       .mockReturnValueOnce(of(CREATED));
 
     setDifficulty('beginner');
@@ -547,7 +593,10 @@ describe('BuildYourInterviewComponent', () => {
     expect(bodies[2]).toEqual(bodies[0]);
 
     expect(router.navigate).toHaveBeenCalledTimes(1);
-    expect(router.navigate).toHaveBeenCalledWith(['/interview/session', 'is_test_1']);
+    expect(router.navigate).toHaveBeenCalledWith([
+      '/interview/session',
+      'is_test_1'
+    ]);
     expect(component.createError()).toBeNull();
     expect(component.createRetryable()).toBe(false);
   });
@@ -563,7 +612,9 @@ describe('BuildYourInterviewComponent', () => {
     const api = TestBed.inject(InterviewApiService);
     const createSpy = jest
       .spyOn(api, 'createSession')
-      .mockReturnValue(throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 504)));
+      .mockReturnValue(
+        throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 504))
+      );
 
     setDifficulty('beginner');
     component.toggleTopic('ts', true);
@@ -587,9 +638,15 @@ describe('BuildYourInterviewComponent', () => {
     const api = TestBed.inject(InterviewApiService);
     const createSpy = jest
       .spyOn(api, 'createSession')
-      .mockReturnValueOnce(throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 504)))
-      .mockReturnValueOnce(throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 504)))
-      .mockReturnValueOnce(throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 504)))
+      .mockReturnValueOnce(
+        throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 504))
+      )
+      .mockReturnValueOnce(
+        throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 504))
+      )
+      .mockReturnValueOnce(
+        throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 504))
+      )
       .mockReturnValueOnce(of(CREATED));
 
     setDifficulty('beginner');
@@ -605,14 +662,19 @@ describe('BuildYourInterviewComponent', () => {
     expect(createSpy).toHaveBeenCalledTimes(4); // exactly one more call — retryInterview() never auto-chains
     expect(createSpy.mock.calls[3][1]).toBe(originalKey);
     expect(createSpy.mock.calls[3][0]).toEqual(originalBody);
-    expect(router.navigate).toHaveBeenCalledWith(['/interview/session', 'is_test_1']);
+    expect(router.navigate).toHaveBeenCalledWith([
+      '/interview/session',
+      'is_test_1'
+    ]);
   });
 
   it('a 401 (UNAUTHORIZED) receives no automatic retry', async () => {
     const api = TestBed.inject(InterviewApiService);
     const createSpy = jest
       .spyOn(api, 'createSession')
-      .mockReturnValue(throwError(() => new InterviewApiError('UNAUTHORIZED', 401)));
+      .mockReturnValue(
+        throwError(() => new InterviewApiError('UNAUTHORIZED', 401))
+      );
 
     setDifficulty('beginner');
     component.toggleTopic('ts', true);
@@ -630,7 +692,9 @@ describe('BuildYourInterviewComponent', () => {
     const api = TestBed.inject(InterviewApiService);
     const createSpy = jest
       .spyOn(api, 'createSession')
-      .mockReturnValue(throwError(() => new InterviewApiError('CONFLICT', 409)));
+      .mockReturnValue(
+        throwError(() => new InterviewApiError('CONFLICT', 409))
+      );
 
     setDifficulty('beginner');
     component.toggleTopic('ts', true);
@@ -650,7 +714,9 @@ describe('BuildYourInterviewComponent', () => {
     let resolveSecond!: () => void;
     const createSpy = jest
       .spyOn(api, 'createSession')
-      .mockReturnValueOnce(throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 504)))
+      .mockReturnValueOnce(
+        throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 504))
+      )
       .mockReturnValueOnce(
         new Observable((subscriber) => {
           resolveSecond = () => {
@@ -711,7 +777,9 @@ describe('BuildYourInterviewComponent', () => {
     let rejectSecond!: (err: unknown) => void;
     const createSpy = jest
       .spyOn(api, 'createSession')
-      .mockReturnValueOnce(throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 504))) // attempt 1 fails immediately
+      .mockReturnValueOnce(
+        throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 504))
+      ) // attempt 1 fails immediately
       .mockReturnValueOnce(
         new Observable((subscriber) => {
           rejectSecond = (err) => subscriber.error(err); // retry 1 — held open until we control it
@@ -752,7 +820,10 @@ describe('BuildYourInterviewComponent', () => {
 
     await component.startInterview();
 
-    expect(router.navigate).toHaveBeenCalledWith(['/interview/session', 'is_test_1']);
+    expect(router.navigate).toHaveBeenCalledWith([
+      '/interview/session',
+      'is_test_1'
+    ]);
     const visibilityListenerCalls = addEventListenerSpy.mock.calls.filter(
       (c) => c[0] === 'visibilitychange'
     );
@@ -764,7 +835,9 @@ describe('BuildYourInterviewComponent', () => {
     const api = TestBed.inject(InterviewApiService);
     const createSpy = jest
       .spyOn(api, 'createSession')
-      .mockReturnValue(throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 504)));
+      .mockReturnValue(
+        throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 504))
+      );
 
     setDifficulty('beginner');
     component.toggleTopic('ts', true);
@@ -783,7 +856,9 @@ describe('BuildYourInterviewComponent', () => {
     const api = TestBed.inject(InterviewApiService);
     jest
       .spyOn(api, 'createSession')
-      .mockReturnValue(throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 503)));
+      .mockReturnValue(
+        throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 503))
+      );
 
     setDifficulty('beginner');
     component.toggleTopic('ts', true);
@@ -793,7 +868,9 @@ describe('BuildYourInterviewComponent', () => {
 
     expect(component.createRetryable()).toBe(true);
     expect(component.createError()).not.toContain('still waking up');
-    expect(component.createError()).toContain('Cannot reach the interview service');
+    expect(component.createError()).toContain(
+      'Cannot reach the interview service'
+    );
   });
 
   // ── reload recovery (persisted pending create) ───────────────────
@@ -853,7 +930,9 @@ describe('BuildYourInterviewComponent', () => {
     expect(freshComponent.createError()).toContain('may not have finished');
 
     const api = TestBed.inject(InterviewApiService);
-    const createSpy = jest.spyOn(api, 'createSession').mockReturnValue(of(CREATED));
+    const createSpy = jest
+      .spyOn(api, 'createSession')
+      .mockReturnValue(of(CREATED));
     // No request was fired merely by restoring/rendering the recovered state.
     expect(createSpy).not.toHaveBeenCalled();
 
@@ -867,13 +946,19 @@ describe('BuildYourInterviewComponent', () => {
       'interviewPendingCreate:v1',
       JSON.stringify({
         idempotencyKey: 'stale-key',
-        request: { mode: 'custom', difficulty: 'beginner', topicIds: ['ts'], questionCount: 10 },
+        request: {
+          mode: 'custom',
+          difficulty: 'beginner',
+          topicIds: ['ts'],
+          questionCount: 10
+        },
         expiresAtMs: Date.now() - 1_000 // already expired
       })
     );
 
     const freshFixture = TestBed.createComponent(
-      (await import('./build-your-interview.component')).BuildYourInterviewComponent
+      (await import('./build-your-interview.component'))
+        .BuildYourInterviewComponent
     );
     const freshComponent = freshFixture.componentInstance;
     freshFixture.detectChanges();
@@ -901,8 +986,14 @@ describe('BuildYourInterviewComponent — Spring warm-up (Phase 2)', () => {
     await TestBed.configureTestingModule({
       imports: [BuildYourInterviewComponent],
       providers: [
-        { provide: Router, useValue: { navigate: jest.fn().mockResolvedValue(true) } },
-        { provide: QuizStartSpinnerService, useValue: { showForStart: jest.fn() } },
+        {
+          provide: Router,
+          useValue: { navigate: jest.fn().mockResolvedValue(true) }
+        },
+        {
+          provide: QuizStartSpinnerService,
+          useValue: { showForStart: jest.fn() }
+        },
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: API_BASE_URL, useValue: 'http://node.test/api' },
@@ -922,7 +1013,9 @@ describe('BuildYourInterviewComponent — Spring warm-up (Phase 2)', () => {
   it('sends at most one Spring health warm-up per Builder lifecycle', () => {
     fixture.detectChanges(); // ngOnInit
 
-    const healthReqs = httpMock.match((req) => req.url === 'http://spring.test/api/health');
+    const healthReqs = httpMock.match(
+      (req) => req.url === 'http://spring.test/api/health'
+    );
     expect(healthReqs).toHaveLength(1);
     expect(healthReqs[0].request.method).toBe('GET');
     healthReqs[0].flush({ status: 'UP' });
@@ -939,8 +1032,12 @@ describe('BuildYourInterviewComponent — Spring warm-up (Phase 2)', () => {
 
     // Both requests exist SIMULTANEOUSLY, before either has been flushed —
     // proof neither is sequenced behind the other.
-    const healthReq = httpMock.expectOne((req) => req.url === 'http://spring.test/api/health');
-    const metadataReq = httpMock.expectOne((req) => req.url === 'http://node.test/api/quizzes');
+    const healthReq = httpMock.expectOne(
+      (req) => req.url === 'http://spring.test/api/health'
+    );
+    const metadataReq = httpMock.expectOne(
+      (req) => req.url === 'http://node.test/api/quizzes'
+    );
 
     // Resolve Node's FIRST — the warm-up must not have been required for it to proceed.
     metadataReq.flush({ quizzes: [] });
@@ -953,8 +1050,13 @@ describe('BuildYourInterviewComponent — Spring warm-up (Phase 2)', () => {
   it('a warm-up failure never blocks anything or displays an error', () => {
     fixture.detectChanges();
 
-    const healthReq = httpMock.expectOne((req) => req.url === 'http://spring.test/api/health');
-    healthReq.error(new ProgressEvent('error'), { status: 503, statusText: 'Service Unavailable' });
+    const healthReq = httpMock.expectOne(
+      (req) => req.url === 'http://spring.test/api/health'
+    );
+    healthReq.error(new ProgressEvent('error'), {
+      status: 503,
+      statusText: 'Service Unavailable'
+    });
 
     // Nothing observable changed — no error signal exists for warm-up at
     // all, and the rest of the component is unaffected.
@@ -976,7 +1078,9 @@ describe('BuildYourInterviewComponent — Spring warm-up (Phase 2)', () => {
     // Selection, or this Builder) must never cancel an in-flight app-level
     // wake-up another component may still be relying on.
     fixture.detectChanges();
-    const healthReq = httpMock.expectOne((req) => req.url === 'http://spring.test/api/health');
+    const healthReq = httpMock.expectOne(
+      (req) => req.url === 'http://spring.test/api/health'
+    );
 
     expect(() => fixture.destroy()).not.toThrow();
     expect(healthReq.cancelled).toBe(false);
@@ -988,14 +1092,18 @@ describe('BuildYourInterviewComponent — Spring warm-up (Phase 2)', () => {
     // Node's own metadata request is unrelated to the warm-up and was never
     // subject to takeUntilDestroyed here, so it must NOT be cancelled by the
     // same destroy.
-    const metadataReq = httpMock.expectOne((req) => req.url === 'http://node.test/api/quizzes');
+    const metadataReq = httpMock.expectOne(
+      (req) => req.url === 'http://node.test/api/quizzes'
+    );
     expect(metadataReq.cancelled).toBe(false);
     metadataReq.flush({ quizzes: [] }); // satisfy httpMock.verify() in afterEach
   });
 
   it('the warm-up never goes to Node', () => {
     fixture.detectChanges();
-    const nodeHealthAttempts = httpMock.match((req) => req.url === 'http://node.test/api/health');
+    const nodeHealthAttempts = httpMock.match(
+      (req) => req.url === 'http://node.test/api/health'
+    );
     expect(nodeHealthAttempts).toHaveLength(0);
 
     httpMock
@@ -1008,7 +1116,9 @@ describe('BuildYourInterviewComponent — Spring warm-up (Phase 2)', () => {
 
   it('the warm-up carries no Authorization header, no idempotency key, and no body', () => {
     fixture.detectChanges();
-    const healthReq = httpMock.expectOne((req) => req.url === 'http://spring.test/api/health');
+    const healthReq = httpMock.expectOne(
+      (req) => req.url === 'http://spring.test/api/health'
+    );
 
     expect(healthReq.request.headers.has('Authorization')).toBe(false);
     expect(healthReq.request.headers.has('Idempotency-Key')).toBe(false);
@@ -1032,7 +1142,9 @@ describe('BuildYourInterviewComponent — Spring warm-up (Phase 2)', () => {
     // Simulates Quiz Selection's earlier call, already in flight before the
     // Builder even exists.
     coordinator.warmUp().subscribe();
-    const earlierReq = httpMock.expectOne((req) => req.url === 'http://spring.test/api/health');
+    const earlierReq = httpMock.expectOne(
+      (req) => req.url === 'http://spring.test/api/health'
+    );
 
     fixture.detectChanges(); // Builder's own ngOnInit → warmUpSpring()
 
@@ -1068,11 +1180,16 @@ describe('BuildYourInterviewComponent — Spring warm-up (Phase 2)', () => {
     });
     httpMock
       .expectOne((req) => req.url === 'http://spring.test/api/health')
-      .error(new ProgressEvent('error'), { status: 503, statusText: 'Service Unavailable' });
+      .error(new ProgressEvent('error'), {
+        status: 503,
+        statusText: 'Service Unavailable'
+      });
 
     fixture.detectChanges(); // Builder's own ngOnInit — the one allowed fallback
 
-    const fallbackReq = httpMock.expectOne((req) => req.url === 'http://spring.test/api/health');
+    const fallbackReq = httpMock.expectOne(
+      (req) => req.url === 'http://spring.test/api/health'
+    );
     expect(fallbackReq.request.method).toBe('GET');
     fallbackReq.flush({ status: 'UP' });
 
@@ -1207,7 +1324,9 @@ describe('BuildYourInterviewComponent — spinner cleanup on destroy (concurrenc
     const api = TestBed.inject(InterviewApiService);
     jest
       .spyOn(api, 'createSession')
-      .mockReturnValue(throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 0)));
+      .mockReturnValue(
+        throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 0))
+      );
 
     component.setDifficulty('beginner');
     component.toggleTopic('ts', true);
@@ -1237,7 +1356,9 @@ describe('BuildYourInterviewComponent — spinner cleanup on destroy (concurrenc
     const api = TestBed.inject(InterviewApiService);
     jest
       .spyOn(api, 'createSession')
-      .mockReturnValueOnce(throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 504)))
+      .mockReturnValueOnce(
+        throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 504))
+      )
       .mockReturnValueOnce(of(CREATED));
 
     component.setDifficulty('beginner');
@@ -1280,7 +1401,10 @@ describe('BuildYourInterviewComponent — production with NO configured API orig
       providers: [
         // Unconfigured origin: the real service is used, so every call fails
         // closed exactly as it would in an unconfigured production build.
-        { provide: Router, useValue: { navigate: jest.fn().mockResolvedValue(true) } },
+        {
+          provide: Router,
+          useValue: { navigate: jest.fn().mockResolvedValue(true) }
+        },
         {
           provide: QuizStartSpinnerService,
           useValue: {
@@ -1327,7 +1451,9 @@ describe('BuildYourInterviewComponent — production with NO configured API orig
     // own `configured` guard (mirroring InterviewApiService's) returns
     // `of(undefined)` without ever touching HttpClient.
     http.expectNone((req) => req.url.includes('/health'));
-    http.match((req) => req.url.endsWith('/quizzes')).forEach((r) => r.flush({ quizzes: [] }));
+    http
+      .match((req) => req.url.endsWith('/quizzes'))
+      .forEach((r) => r.flush({ quizzes: [] }));
   });
 
   it('RENDERS — the page must not die because the API is unconfigured', () => {

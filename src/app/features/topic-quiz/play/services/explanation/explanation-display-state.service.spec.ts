@@ -15,7 +15,9 @@ describe('ExplanationDisplayStateService', () => {
       resetFormatterState: jest.fn(),
       resetProcessedQuestionsState: jest.fn(),
       validateAndCorrectFetPrefix: jest.fn((text: string) => text),
-      formattedExplanationSig: Object.assign(jest.fn().mockReturnValue(''), { set: jest.fn() }),
+      formattedExplanationSig: Object.assign(jest.fn().mockReturnValue(''), {
+        set: jest.fn()
+      }),
       formattedExplanation$: new BehaviorSubject<string>('').asObservable(),
       formattedExplanations: {},
       fetByIndex: new Map<number, string>(),
@@ -218,8 +220,12 @@ describe('ExplanationDisplayStateService', () => {
   // ── prepareExplanationText ──────────────────────────────────────────
 
   it('prepareExplanationText returns the explanation or a fallback', () => {
-    expect(service.prepareExplanationText({ explanation: 'Hi' } as any)).toBe('Hi');
-    expect(service.prepareExplanationText({} as any)).toBe('No explanation available');
+    expect(service.prepareExplanationText({ explanation: 'Hi' } as any)).toBe(
+      'Hi'
+    );
+    expect(service.prepareExplanationText({} as any)).toBe(
+      'No explanation available'
+    );
   });
 
   // ── getLatestFormattedExplanation ───────────────────────────────────
@@ -246,7 +252,9 @@ describe('ExplanationDisplayStateService', () => {
     expect(service.latestExplanation).toBe('Because reasons');
     expect(service.latestExplanationIndex).toBe(5);
     expect(formatterMock.fetByIndex.get(5)).toBe('Because reasons');
-    expect(formatterMock.formattedExplanationSig.set).toHaveBeenCalledWith('Because reasons');
+    expect(formatterMock.formattedExplanationSig.set).toHaveBeenCalledWith(
+      'Because reasons'
+    );
     expect(service.shouldDisplayExplanationSig()).toBe(true);
     expect(service.isExplanationTextDisplayedSig()).toBe(true);
     // applyFormattedEmit leaves the lock engaged for the active question.
@@ -331,7 +339,9 @@ describe('ExplanationDisplayStateService', () => {
         cb(0);
         return 1;
       }) as any);
-      cafSpy = jest.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {});
+      cafSpy = jest
+        .spyOn(window, 'cancelAnimationFrame')
+        .mockImplementation(() => {});
     });
 
     afterEach(() => {

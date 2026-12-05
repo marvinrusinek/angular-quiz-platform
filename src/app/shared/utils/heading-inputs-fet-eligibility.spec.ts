@@ -47,12 +47,19 @@ const QUESTION = "What is the primary job of Angular's change detection?";
 const RIGHT_TEXT = 'Keep the view (DOM) in sync with the data model.';
 const WRONG_TEXT = 'Compile TypeScript into JavaScript.';
 const OTHER_CORRECT_TEXT = 'Bundle the application for production.';
-const AUTHORIZED_EXPLANATION = 'Option 1 is correct because it keeps the view in sync.';
+const AUTHORIZED_EXPLANATION =
+  'Option 1 is correct because it keeps the view in sync.';
 
 interface DepsOverrides {
   questionType?: QuestionType;
   selectedOptionTexts?: string[];
-  verdictPhase?: 'idle' | 'checking' | 'incomplete' | 'resolved' | 'expired' | 'error';
+  verdictPhase?:
+    | 'idle'
+    | 'checking'
+    | 'incomplete'
+    | 'resolved'
+    | 'expired'
+    | 'error';
   isResolvedCorrect?: boolean | null;
   remainingCorrectCount?: number | null;
   selectedVerdicts?: [string, boolean][];
@@ -76,7 +83,8 @@ function deps(over: DepsOverrides) {
     idx: IDX,
     quizService: {
       quizId: 'change-detection',
-      getQuestionsInDisplayOrder: () => Object.assign([], { [IDX]: question, length: IDX + 1 }),
+      getQuestionsInDisplayOrder: () =>
+        Object.assign([], { [IDX]: question, length: IDX + 1 }),
       questions: Object.assign([], { [IDX]: question, length: IDX + 1 }),
       isShuffleEnabled: () => false,
       shuffledQuestions: [],
@@ -93,7 +101,9 @@ function deps(over: DepsOverrides) {
       expiredOnArrivalSig: () => -1
     },
     selectedOptionService: {
-      selectedOptionsMap: new Map([[IDX, selectedTexts.map((text) => ({ text, selected: true }))]])
+      selectedOptionsMap: new Map([
+        [IDX, selectedTexts.map((text) => ({ text, selected: true }))]
+      ])
     },
     quizStateService: {
       hasUserInteracted: () => over.hasInteracted === true,

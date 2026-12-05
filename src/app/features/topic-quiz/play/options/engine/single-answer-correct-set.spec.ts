@@ -67,7 +67,10 @@ function makeComp(mode: 'lying' | 'bare' | 'truthful') {
       }
     }),
     currentQuestion: () => ({ questionText: QUESTION, options: opts }),
-    getQuestionAtDisplayIndex: () => ({ questionText: QUESTION, options: opts }),
+    getQuestionAtDisplayIndex: () => ({
+      questionText: QUESTION,
+      options: opts
+    }),
     _multiSelectByQuestion: new Map<number, Set<number>>(),
     disabledOptionsPerQuestion: new Map<number, Set<number>>(),
     cdRef: { markForCheck: () => undefined, detectChanges: () => undefined },
@@ -86,14 +89,19 @@ beforeEach(() => {
       provideHttpClientTesting(),
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
       },
       { provide: API_BASE_URL, useValue: 'https://api.test/api' },
       {
         provide: QuizService,
         useValue: {
           quizId: 'rxjs',
-          questions: [{ questionText: QUESTION, options: optionsFor('truthful') }],
+          questions: [
+            { questionText: QUESTION, options: optionsFor('truthful') }
+          ],
           getQuestionsInDisplayOrder: () => [
             { questionText: QUESTION, options: optionsFor('truthful') }
           ],
@@ -118,7 +126,10 @@ beforeEach(() => {
         useValue: { stopTimer: () => undefined, resetTimer: () => undefined }
       },
       { provide: FeedbackService, useValue: { setCorrectMessage: () => '' } },
-      { provide: QuestionVerdictService, useValue: { verdictFor: () => IDLE_VERDICT_STATE } }
+      {
+        provide: QuestionVerdictService,
+        useValue: { verdictFor: () => IDLE_VERDICT_STATE }
+      }
     ]
   });
   service = TestBed.inject(SocAnswerProcessingService);
@@ -131,7 +142,12 @@ beforeEach(() => {
  * are other concerns with their own authority chains.
  */
 function lockAfterCorrectPick(c: any, index: number) {
-  (service as any).applySingleAnswerCorrectBindings(c, index, 0, new Set([index]));
+  (service as any).applySingleAnswerCorrectBindings(
+    c,
+    index,
+    0,
+    new Set([index])
+  );
   return c.bindings;
 }
 

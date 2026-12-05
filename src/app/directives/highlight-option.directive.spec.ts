@@ -32,7 +32,9 @@ function makeOption(overrides: Partial<Option> = {}): Option {
   };
 }
 
-function makeConfig(overrides: Partial<SharedOptionConfig> = {}): SharedOptionConfig {
+function makeConfig(
+  overrides: Partial<SharedOptionConfig> = {}
+): SharedOptionConfig {
   return {
     option: makeOption(),
     optionsToDisplay: [],
@@ -56,7 +58,10 @@ function makeConfig(overrides: Partial<SharedOptionConfig> = {}): SharedOptionCo
   };
 }
 
-function makeBinding(option: Option, overrides: Partial<OptionBindings> = {}): OptionBindings {
+function makeBinding(
+  option: Option,
+  overrides: Partial<OptionBindings> = {}
+): OptionBindings {
   return {
     aqpHighlightOption: true,
     index: 0,
@@ -131,7 +136,10 @@ describe('HighlightOptionDirective', () => {
     fixture = TestBed.createComponent(HostComponent);
     host = fixture.componentInstance;
     fixture.componentRef.setInput('config', config);
-    fixture.componentRef.setInput('binding', binding ?? makeBinding(config.option));
+    fixture.componentRef.setInput(
+      'binding',
+      binding ?? makeBinding(config.option)
+    );
     el = fixture.nativeElement.querySelector('.opt') as HTMLElement;
   }
 
@@ -165,8 +173,16 @@ describe('HighlightOptionDirective', () => {
 
   describe('2. showIcon: cleared when unselected, preserved when selected/highlighted', () => {
     it('clears an existing showIcon on an option the config says is NOT selected', () => {
-      const option = makeOption({ showIcon: true, selected: false, highlight: false });
-      const config = makeConfig({ option, isOptionSelected: false, shouldResetBackground: false });
+      const option = makeOption({
+        showIcon: true,
+        selected: false,
+        highlight: false
+      });
+      const config = makeConfig({
+        option,
+        isOptionSelected: false,
+        shouldResetBackground: false
+      });
       build(config);
 
       fixture.detectChanges();
@@ -183,8 +199,16 @@ describe('HighlightOptionDirective', () => {
     // cover each of the three signals this method actually checks.
 
     it('preserves an existing showIcon via option.selected', () => {
-      const option = makeOption({ showIcon: true, selected: true, highlight: false });
-      const config = makeConfig({ option, isOptionSelected: false, shouldResetBackground: false });
+      const option = makeOption({
+        showIcon: true,
+        selected: true,
+        highlight: false
+      });
+      const config = makeConfig({
+        option,
+        isOptionSelected: false,
+        shouldResetBackground: false
+      });
       build(config);
 
       fixture.detectChanges();
@@ -194,8 +218,16 @@ describe('HighlightOptionDirective', () => {
     });
 
     it('preserves an existing showIcon via option.highlight', () => {
-      const option = makeOption({ showIcon: true, selected: false, highlight: true });
-      const config = makeConfig({ option, isOptionSelected: false, shouldResetBackground: false });
+      const option = makeOption({
+        showIcon: true,
+        selected: false,
+        highlight: true
+      });
+      const config = makeConfig({
+        option,
+        isOptionSelected: false,
+        shouldResetBackground: false
+      });
       build(config);
 
       fixture.detectChanges();
@@ -205,8 +237,16 @@ describe('HighlightOptionDirective', () => {
     });
 
     it('preserves an existing showIcon via binding.isSelected (the live-binding path)', () => {
-      const option = makeOption({ showIcon: true, selected: false, highlight: false });
-      const config = makeConfig({ option, isOptionSelected: false, shouldResetBackground: false });
+      const option = makeOption({
+        showIcon: true,
+        selected: false,
+        highlight: false
+      });
+      const config = makeConfig({
+        option,
+        isOptionSelected: false,
+        shouldResetBackground: false
+      });
       const binding = makeBinding(option, { isSelected: true });
       build(config, binding);
 
@@ -219,7 +259,11 @@ describe('HighlightOptionDirective', () => {
 
   describe('3. shouldResetBackground overrides stale selected/highlighted state', () => {
     it('clears showIcon even when the option looks selected AND highlighted', () => {
-      const option = makeOption({ showIcon: true, selected: true, highlight: true });
+      const option = makeOption({
+        showIcon: true,
+        selected: true,
+        highlight: true
+      });
       const config = makeConfig({
         option,
         isOptionSelected: true,
@@ -237,8 +281,16 @@ describe('HighlightOptionDirective', () => {
 
   describe('4. the directive never forces showIcon=true', () => {
     it('leaves showIcon falsy on a selected option whose showIcon was never set to true by anything else', () => {
-      const option = makeOption({ showIcon: undefined, selected: true, highlight: true });
-      const config = makeConfig({ option, isOptionSelected: true, shouldResetBackground: false });
+      const option = makeOption({
+        showIcon: undefined,
+        selected: true,
+        highlight: true
+      });
+      const config = makeConfig({
+        option,
+        isOptionSelected: true,
+        shouldResetBackground: false
+      });
       const binding = makeBinding(option, { isSelected: true });
       build(config, binding);
 
@@ -249,7 +301,11 @@ describe('HighlightOptionDirective', () => {
     });
 
     it('leaves showIcon false on a freshly-constructed, unselected option (it was already false, not flipped)', () => {
-      const option = makeOption({ showIcon: false, selected: false, highlight: false });
+      const option = makeOption({
+        showIcon: false,
+        selected: false,
+        highlight: false
+      });
       const config = makeConfig({ option });
       build(config);
 
@@ -265,7 +321,11 @@ describe('HighlightOptionDirective', () => {
     afterEach(() => jest.useRealTimers());
 
     it("does not clear a newly-selected option's icon when optionBinding schedules updateHighlight()'s setTimeout", () => {
-      const option = makeOption({ showIcon: false, selected: false, highlight: false });
+      const option = makeOption({
+        showIcon: false,
+        selected: false,
+        highlight: false
+      });
       const config = makeConfig({ option, isOptionSelected: false });
       const binding = makeBinding(option, { isSelected: false });
       build(config, binding);
@@ -297,7 +357,11 @@ describe('HighlightOptionDirective', () => {
       // fixture.destroy() and clobbered a value set afterward back to its
       // pre-destruction state. Fixed with a minimal `destroyed` flag
       // (set in ngOnDestroy) checked first inside the callback.
-      const option = makeOption({ showIcon: true, selected: false, highlight: false });
+      const option = makeOption({
+        showIcon: true,
+        selected: false,
+        highlight: false
+      });
       const config = makeConfig({ option, isOptionSelected: false });
       const binding = makeBinding(option, { isSelected: false });
       build(config, binding);
@@ -318,7 +382,11 @@ describe('HighlightOptionDirective', () => {
     });
 
     it('still clears showIcon via the deferred callback when nothing selected it in the interim', () => {
-      const option = makeOption({ showIcon: true, selected: false, highlight: false });
+      const option = makeOption({
+        showIcon: true,
+        selected: false,
+        highlight: false
+      });
       const config = makeConfig({ option, isOptionSelected: false });
       const binding = makeBinding(option, { isSelected: false });
       build(config, binding);
@@ -363,7 +431,11 @@ describe('HighlightOptionDirective', () => {
 
   describe('7. the host click handler is a no-op', () => {
     it('does not change selection/icon state or emit resetBackground/optionClicked on click', () => {
-      const option = makeOption({ showIcon: false, selected: false, highlight: false });
+      const option = makeOption({
+        showIcon: false,
+        selected: false,
+        highlight: false
+      });
       const config = makeConfig({ option, isOptionSelected: false });
       const binding = makeBinding(option, { isSelected: false });
       build(config, binding);

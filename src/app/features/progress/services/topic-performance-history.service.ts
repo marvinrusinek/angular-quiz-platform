@@ -73,7 +73,12 @@ export class TopicPerformanceHistoryService {
   record(
     attemptId: string,
     source: TopicPerformanceSource,
-    topics: readonly { topicId: string; topicName?: string; correct: number; total: number }[]
+    topics: readonly {
+      topicId: string;
+      topicName?: string;
+      correct: number;
+      total: number;
+    }[]
   ): void {
     if (!attemptId || topics.length === 0) return;
 
@@ -99,14 +104,18 @@ export class TopicPerformanceHistoryService {
 
     // Append, then keep the NEWEST records. Older valid entries are never
     // rewritten or dropped except by this bounded retention.
-    const next = frozen([...existing, ...incoming].slice(-TOPIC_PERFORMANCE_HISTORY_MAX));
+    const next = frozen(
+      [...existing, ...incoming].slice(-TOPIC_PERFORMANCE_HISTORY_MAX)
+    );
     this._records.set(next);
     this.save(next);
   }
 
   /** True when this attempt has already been recorded (durable, not in-memory). */
   hasRecorded(attemptId: string): boolean {
-    return !!attemptId && this._records().some((r) => r.attemptId === attemptId);
+    return (
+      !!attemptId && this._records().some((r) => r.attemptId === attemptId)
+    );
   }
 
   // ── internals ───────────────────────────────────────────────────

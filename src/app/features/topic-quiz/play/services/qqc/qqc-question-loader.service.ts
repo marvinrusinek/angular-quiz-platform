@@ -1,6 +1,11 @@
 import { inject, Service } from '@angular/core';
 
-import { Option, OptionBindings, QuizQuestion, SharedOptionConfig } from '@shared/models';
+import {
+  Option,
+  OptionBindings,
+  QuizQuestion,
+  SharedOptionConfig
+} from '@shared/models';
 
 import { ExplanationTextService } from '@features/topic-quiz/play/services/explanation/explanation-text.service';
 import { NextButtonStateService } from '@features/topic-quiz/play/state/next-button-state.service';
@@ -211,7 +216,11 @@ export class QqcQuestionLoaderService {
   waitForDomStable(extra?: number): Promise<void> {
     return this.qql.waitForDomStable(extra);
   }
-  setQuestionDetails(questionText: string, options: Option[], explanationText: string): void {
+  setQuestionDetails(
+    questionText: string,
+    options: Option[],
+    explanationText: string
+  ): void {
     this.qql.setQuestionDetails(questionText, options, explanationText);
   }
   resetQuestionState(index?: number): void {
@@ -223,7 +232,9 @@ export class QqcQuestionLoaderService {
 
   // ─── Fetch (delegated) ───────────────────────────────────────
 
-  async loadQuizData(quizId: string | null | undefined): Promise<QuizQuestion[] | null> {
+  async loadQuizData(
+    quizId: string | null | undefined
+  ): Promise<QuizQuestion[] | null> {
     return this.fetch.loadQuizData(quizId);
   }
 
@@ -234,7 +245,9 @@ export class QqcQuestionLoaderService {
     return this.fetch.ensureQuestionsLoaded(questionsArray, quizId);
   }
 
-  async fetchQuestionsIfNeeded(questionsArray: QuizQuestion[] | null): Promise<QuizQuestion[]> {
+  async fetchQuestionsIfNeeded(
+    questionsArray: QuizQuestion[] | null
+  ): Promise<QuizQuestion[]> {
     return this.fetch.fetchQuestionsIfNeeded(questionsArray);
   }
 
@@ -246,7 +259,10 @@ export class QqcQuestionLoaderService {
     return this.fetch.checkEndOfQuiz(params);
   }
 
-  canRenderQuestionInstantly(questionsArray: QuizQuestion[], index: number): boolean {
+  canRenderQuestionInstantly(
+    questionsArray: QuizQuestion[],
+    index: number
+  ): boolean {
     return this.fetch.canRenderQuestionInstantly(questionsArray, index);
   }
 
@@ -263,7 +279,11 @@ export class QqcQuestionLoaderService {
 
   async fetchAndProcessQuizQuestions(params: {
     quizId: string;
-    prepareQuestion: (quizId: string, question: QuizQuestion, index: number) => Promise<void>;
+    prepareQuestion: (
+      quizId: string,
+      question: QuizQuestion,
+      index: number
+    ) => Promise<void>;
   }): Promise<QuizQuestion[]> {
     return this.fetch.fetchAndProcessQuizQuestions(params);
   }
@@ -273,7 +293,11 @@ export class QqcQuestionLoaderService {
     questionsArray: QuizQuestion[],
     quizId: string | null | undefined
   ): Promise<void> {
-    return this.fetch.ensureQuestionIsFullyLoaded(index, questionsArray, quizId);
+    return this.fetch.ensureQuestionIsFullyLoaded(
+      index,
+      questionsArray,
+      quizId
+    );
   }
 
   async loadCurrentQuestion(params: {
@@ -289,7 +313,10 @@ export class QqcQuestionLoaderService {
     return this.fetch.loadCurrentQuestion(params);
   }
 
-  async waitForQuestionData(params: { currentQuestionIndex: number; quizId: string }): Promise<{
+  async waitForQuestionData(params: {
+    currentQuestionIndex: number;
+    quizId: string;
+  }): Promise<{
     currentQuestion: QuizQuestion | null;
     optionsToDisplay: Option[];
     currentQuestionIndex: number;
@@ -297,7 +324,9 @@ export class QqcQuestionLoaderService {
     return this.fetch.waitForQuestionData(params);
   }
 
-  async performQuizDataAndRoutingInit(params: { quizId: string | null | undefined }): Promise<{
+  async performQuizDataAndRoutingInit(params: {
+    quizId: string | null | undefined;
+  }): Promise<{
     questions: QuizQuestion[];
     quiz: any;
   } | null> {
@@ -306,7 +335,10 @@ export class QqcQuestionLoaderService {
 
   // ─── Option Build (delegated) ────────────────────────────────
 
-  buildFreshOptions(question: QuizQuestion, currentQuestionIndex: number): Option[] {
+  buildFreshOptions(
+    question: QuizQuestion,
+    currentQuestionIndex: number
+  ): Option[] {
     return this.optionBuild.buildFreshOptions(question, currentQuestionIndex);
   }
 
@@ -330,8 +362,14 @@ export class QqcQuestionLoaderService {
     );
   }
 
-  buildOptionBindings(clonedOptions: Option[], isMultipleAnswer: boolean): OptionBindings[] {
-    return this.optionBuild.buildOptionBindings(clonedOptions, isMultipleAnswer);
+  buildOptionBindings(
+    clonedOptions: Option[],
+    isMultipleAnswer: boolean
+  ): OptionBindings[] {
+    return this.optionBuild.buildOptionBindings(
+      clonedOptions,
+      isMultipleAnswer
+    );
   }
 
   buildSharedOptionConfig(params: {
@@ -344,7 +382,10 @@ export class QqcQuestionLoaderService {
     return this.optionBuild.buildSharedOptionConfig(params);
   }
 
-  prepareOptionsForQuestion(params: { question: QuizQuestion; currentOptionsLength: number }): {
+  prepareOptionsForQuestion(params: {
+    question: QuizQuestion;
+    currentOptionsLength: number;
+  }): {
     enrichedOptions: Option[];
     shouldClearFirst: boolean;
   } {
@@ -484,7 +525,8 @@ export class QqcQuestionLoaderService {
     // Verify no shared references
     let hasSharedRefs = false;
     if (params.questionsArray?.[params.currentQuestionIndex - 1]?.options) {
-      const prev = params.questionsArray[params.currentQuestionIndex - 1].options;
+      const prev =
+        params.questionsArray[params.currentQuestionIndex - 1].options;
       const curr = optionsToDisplay;
       hasSharedRefs = prev.some((p, i) => p === curr[i]);
     }
@@ -492,7 +534,12 @@ export class QqcQuestionLoaderService {
     // Compute question text
     const questionToDisplay = currentQuestion.questionText?.trim() || '';
 
-    return { currentQuestion, optionsToDisplay, questionToDisplay, hasSharedRefs };
+    return {
+      currentQuestion,
+      optionsToDisplay,
+      questionToDisplay,
+      hasSharedRefs
+    };
   }
 
   /**
@@ -516,7 +563,9 @@ export class QqcQuestionLoaderService {
 
     // Reset selection and button state before processing question
     if (!params.shouldKeepExplanationVisible) {
-      this.selectedOptionService.clearSelectionsForQuestion(params.currentQuestionIndex);
+      this.selectedOptionService.clearSelectionsForQuestion(
+        params.currentQuestionIndex
+      );
       this.selectedOptionService.setAnswered(false);
 
       // A DURABLY-COMPLETE QUESTION MUST NOT STRAND NEXT DISABLED.
@@ -533,7 +582,10 @@ export class QqcQuestionLoaderService {
       // question instead: is THIS question actually complete?
       const verdict = this.questionVerdictService.verdictFor(
         this.quizService.quizId ?? '',
-        questionTextForDisplayIndex(this.quizService, params.currentQuestionIndex) ?? ''
+        questionTextForDisplayIndex(
+          this.quizService,
+          params.currentQuestionIndex
+        ) ?? ''
       );
       if (allCorrectSelectedFromVerdict(verdict) === true) {
         this.nextButtonStateService.setNextButtonState(true);
@@ -664,7 +716,9 @@ export class QqcQuestionLoaderService {
       setTimeout(async () => {
         const formatted = await params.getFormattedExplanation(question, index);
         const explanationText =
-          formatted?.explanation || question.explanation || 'No explanation available';
+          formatted?.explanation ||
+          question.explanation ||
+          'No explanation available';
         params.updateExplanationUI(index, explanationText);
       }, 50);
 
@@ -692,7 +746,9 @@ export class QqcQuestionLoaderService {
     questionToDisplay: string;
   } | null> {
     // Fetch questions if not already available
-    const questionsArray = await this.fetch.fetchQuestionsIfNeeded(params.questionsArray);
+    const questionsArray = await this.fetch.fetchQuestionsIfNeeded(
+      params.questionsArray
+    );
 
     // Set totalQuestions before selection messages are computed
     if (questionsArray?.length > 0) {
@@ -720,13 +776,18 @@ export class QqcQuestionLoaderService {
     }
 
     // Validate current index
-    if (params.currentQuestionIndex < 0 || params.currentQuestionIndex >= questionsArray.length) {
+    if (
+      params.currentQuestionIndex < 0 ||
+      params.currentQuestionIndex >= questionsArray.length
+    ) {
       throw new Error(`Invalid question index: ${params.currentQuestionIndex}`);
     }
 
     const potentialQuestion = questionsArray[params.currentQuestionIndex];
     if (!potentialQuestion) {
-      throw new Error(`No question found for index ${params.currentQuestionIndex}`);
+      throw new Error(
+        `No question found for index ${params.currentQuestionIndex}`
+      );
     }
 
     if (params.signal?.aborted) {
@@ -810,12 +871,14 @@ export class QqcQuestionLoaderService {
     const currentQuestion = effectiveQuestions?.[params.zeroBasedIndex] ?? null;
     if (!currentQuestion) return null;
 
-    const optionsToDisplay = (currentQuestion.options ?? []).map((opt: Option) => ({
-      ...opt,
-      active: true,
-      feedback: undefined,
-      showIcon: false
-    }));
+    const optionsToDisplay = (currentQuestion.options ?? []).map(
+      (opt: Option) => ({
+        ...opt,
+        active: true,
+        feedback: undefined,
+        showIcon: false
+      })
+    );
 
     const isAnswered = await params.isAnyOptionSelected(params.zeroBasedIndex);
     if (isAnswered) await params.updateExplanationText(params.zeroBasedIndex);

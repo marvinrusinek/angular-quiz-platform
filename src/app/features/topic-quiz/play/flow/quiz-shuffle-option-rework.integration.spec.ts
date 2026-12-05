@@ -45,7 +45,9 @@ describe('Option-shuffle rework — invariants', () => {
     localStorage.clear();
     svc = new QuizShuffleService();
     // Deterministic, non-identity permutation: reverse.
-    jest.spyOn(ArrayUtils, 'shuffleArray').mockImplementation((a: any[]) => [...a].reverse());
+    jest
+      .spyOn(ArrayUtils, 'shuffleArray')
+      .mockImplementation((a: any[]) => [...a].reverse());
   });
 
   afterEach(() => {
@@ -55,11 +57,18 @@ describe('Option-shuffle rework — invariants', () => {
 
   it('I-C1: options are actually shuffled (reversed) and correctness travels', () => {
     const qs = makeQuestions();
-    svc.prepareShuffle(QUIZ_ID, qs, { shuffleQuestions: false, shuffleOptions: true });
+    svc.prepareShuffle(QUIZ_ID, qs, {
+      shuffleQuestions: false,
+      shuffleOptions: true
+    });
     const [shuffled] = svc.buildShuffledQuestions(QUIZ_ID, qs);
 
     // Reverse of [Alpha, Bravo, Charlie] → [Charlie, Bravo, Alpha]
-    expect(shuffled.options.map((o) => o.text)).toEqual(['Charlie', 'Bravo', 'Alpha']);
+    expect(shuffled.options.map((o) => o.text)).toEqual([
+      'Charlie',
+      'Bravo',
+      'Alpha'
+    ]);
 
     // The correct option ('Alpha') is now LAST but still flagged correct.
     const alpha = shuffled.options.find((o) => o.text === 'Alpha')!;
@@ -70,7 +79,10 @@ describe('Option-shuffle rework — invariants', () => {
 
   it('I-A1: each option keeps a stable optionId after the reorder (id ≠ display position)', () => {
     const qs = makeQuestions();
-    svc.prepareShuffle(QUIZ_ID, qs, { shuffleQuestions: false, shuffleOptions: true });
+    svc.prepareShuffle(QUIZ_ID, qs, {
+      shuffleQuestions: false,
+      shuffleOptions: true
+    });
     const [shuffled] = svc.buildShuffledQuestions(QUIZ_ID, qs);
 
     // 'Alpha' was original position 0 → id ...01, and must keep it even though
@@ -82,7 +94,10 @@ describe('Option-shuffle rework — invariants', () => {
 
   it('I-A2: assignOptionIds is IDEMPOTENT — re-running on the displayed array must NOT renumber by position', () => {
     const qs = makeQuestions();
-    svc.prepareShuffle(QUIZ_ID, qs, { shuffleQuestions: false, shuffleOptions: true });
+    svc.prepareShuffle(QUIZ_ID, qs, {
+      shuffleQuestions: false,
+      shuffleOptions: true
+    });
     const [shuffled] = svc.buildShuffledQuestions(QUIZ_ID, qs);
 
     const before = shuffled.options.map((o) => o.optionId);
@@ -98,11 +113,21 @@ describe('Option-shuffle rework — invariants', () => {
 
   it('I-A3: navigation does not reshuffle — same option order on every build', () => {
     const qs = makeQuestions();
-    svc.prepareShuffle(QUIZ_ID, qs, { shuffleQuestions: false, shuffleOptions: true });
-    const first = svc.buildShuffledQuestions(QUIZ_ID, qs)[0].options.map((o) => o.text);
+    svc.prepareShuffle(QUIZ_ID, qs, {
+      shuffleQuestions: false,
+      shuffleOptions: true
+    });
+    const first = svc
+      .buildShuffledQuestions(QUIZ_ID, qs)[0]
+      .options.map((o) => o.text);
     // Re-preparing (as happens on each navigation) must be a no-op for the order.
-    svc.prepareShuffle(QUIZ_ID, qs, { shuffleQuestions: false, shuffleOptions: true });
-    const second = svc.buildShuffledQuestions(QUIZ_ID, qs)[0].options.map((o) => o.text);
+    svc.prepareShuffle(QUIZ_ID, qs, {
+      shuffleQuestions: false,
+      shuffleOptions: true
+    });
+    const second = svc
+      .buildShuffledQuestions(QUIZ_ID, qs)[0]
+      .options.map((o) => o.text);
     expect(second).toEqual(first);
   });
 });

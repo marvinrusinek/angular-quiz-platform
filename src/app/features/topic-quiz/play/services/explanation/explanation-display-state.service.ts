@@ -1,7 +1,19 @@
 import { inject, Service, Injector, signal } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
-import { BehaviorSubject, firstValueFrom, Observable, ReplaySubject, Subject } from 'rxjs';
-import { distinctUntilChanged, filter, map, take, timeout } from 'rxjs/operators';
+import {
+  BehaviorSubject,
+  firstValueFrom,
+  Observable,
+  ReplaySubject,
+  Subject
+} from 'rxjs';
+import {
+  distinctUntilChanged,
+  filter,
+  map,
+  take,
+  timeout
+} from 'rxjs/operators';
 
 import { FET_UNLOCK_WATCHDOG_MS } from '@shared/constants/timing';
 
@@ -36,7 +48,9 @@ export class ExplanationDisplayStateService {
   private displayedByContext = new Map<string, boolean>();
 
   isExplanationTextDisplayedSig = signal<boolean>(false);
-  isExplanationTextDisplayed$ = toObservable(this.isExplanationTextDisplayedSig);
+  isExplanationTextDisplayed$ = toObservable(
+    this.isExplanationTextDisplayedSig
+  );
 
   private readonly isExplanationDisplayedSig = signal<boolean>(false);
 
@@ -180,7 +194,12 @@ export class ExplanationDisplayStateService {
     if (this.multiAnswerGuardBlocks(trimmed, options, targetIdx)) return;
     if (this.shouldSkipWrite(trimmed, contextKey, signature, options)) return;
 
-    const finalExplanation = this.commitExplanationState(trimmed, contextKey, signature, targetIdx);
+    const finalExplanation = this.commitExplanationState(
+      trimmed,
+      contextKey,
+      signature,
+      targetIdx
+    );
 
     const qIdx = targetIdx !== null ? targetIdx : this._activeIndex;
     this.updateIndexedStorage(qIdx, finalExplanation);
@@ -208,13 +227,16 @@ export class ExplanationDisplayStateService {
         const activeIdx = targetIdx ?? quizSvc.getCurrentQuestionIndex?.() ?? 0;
         const rawQ: any = quizSvc?.questions?.[activeIdx];
         const rawOpts: any[] = rawQ?.options ?? [];
-        const correctCount = rawOpts.filter((o: any) => isOptionCorrect(o)).length;
+        const correctCount = rawOpts.filter((o: any) =>
+          isOptionCorrect(o)
+        ).length;
         if (correctCount > 1) {
           const correctTexts = rawOpts
             .filter((o: any) => isOptionCorrect(o))
             .map((o: any) => norm(o?.text))
             .filter((t: string) => !!t);
-          const selections = selectedSvc.getSelectedOptionsForQuestion(activeIdx) ?? [];
+          const selections =
+            selectedSvc.getSelectedOptionsForQuestion(activeIdx) ?? [];
           const selTexts = new Set(
             selections
               .filter((s: any) => s?.selected !== false)
@@ -222,7 +244,8 @@ export class ExplanationDisplayStateService {
               .filter((t: string) => !!t)
           );
           const allCorrectSelected =
-            correctTexts.length > 0 && correctTexts.every((t: string) => selTexts.has(t));
+            correctTexts.length > 0 &&
+            correctTexts.every((t: string) => selTexts.has(t));
           if (!allCorrectSelected) return true;
         }
       }
@@ -258,7 +281,8 @@ export class ExplanationDisplayStateService {
 
     if (!options.force) {
       const previous = this.explanationByContext.get(contextKey) ?? '';
-      if (previous === trimmed && signature === this.lastExplanationSignature) return true;
+      if (previous === trimmed && signature === this.lastExplanationSignature)
+        return true;
     }
     return false;
   }
@@ -292,7 +316,10 @@ export class ExplanationDisplayStateService {
   }
 
   // Update the per-index subjects and collections if the index is valid.
-  private updateIndexedStorage(qIdx: number | null | undefined, finalExplanation: string): void {
+  private updateIndexedStorage(
+    qIdx: number | null | undefined,
+    finalExplanation: string
+  ): void {
     if (!(typeof qIdx === 'number' && qIdx >= 0)) return;
 
     const trimmedFinal = (finalExplanation ?? '').trim();
@@ -322,7 +349,9 @@ export class ExplanationDisplayStateService {
     }
 
     // Broadcast the change to the collection
-    this.formatter.explanationsUpdatedSig.set({ ...this.formatter.formattedExplanations });
+    this.formatter.explanationsUpdatedSig.set({
+      ...this.formatter.formattedExplanations
+    });
   }
 
   setExplanationTextForQuestionIndex(index: number, explanation: string): void {
@@ -351,7 +380,9 @@ export class ExplanationDisplayStateService {
    * Sister methods (see `getLatestFormattedExplanation`, `getFormattedExplanation`)
    * have different shapes / fallbacks and are NOT interchangeable.
    */
-  public getFormattedExplanationTextForQuestion(questionIndex: number): Observable<string | null> {
+  public getFormattedExplanationTextForQuestion(
+    questionIndex: number
+  ): Observable<string | null> {
     const FALLBACK = null;
 
     if (this._fetLocked) {
@@ -571,7 +602,8 @@ export class ExplanationDisplayStateService {
 
     if (!options.force) {
       const previous = this.displayedByContext.get(contextKey);
-      if (previous === isDisplayed && signature === this.lastDisplayedSignature) return;
+      if (previous === isDisplayed && signature === this.lastDisplayedSignature)
+        return;
     }
 
     if (isDisplayed) {
@@ -585,7 +617,8 @@ export class ExplanationDisplayStateService {
     this.lastDisplayedSignature = signature;
     const aggregated = this.computeContextualFlag(this.displayedByContext);
 
-    if (!options.force && aggregated === this.isExplanationTextDisplayedSig()) return;
+    if (!options.force && aggregated === this.isExplanationTextDisplayedSig())
+      return;
 
     // Update the canonical BehaviorSubject
     this.isExplanationTextDisplayedSig.set(aggregated);
@@ -617,23 +650,29 @@ export class ExplanationDisplayStateService {
         const quizSvc = this.injector.get(QuizService, null);
         const selectedSvc = this.injector.get(SelectedOptionService, null);
         if (quizSvc && selectedSvc) {
-          const activeIdx = this._activeIndexValue ?? quizSvc.getCurrentQuestionIndex?.() ?? 0;
+          const activeIdx =
+            this._activeIndexValue ?? quizSvc.getCurrentQuestionIndex?.() ?? 0;
 
           // SHUFFLED FIX: use display-order question source
-          const _isShufG = quizSvc?.isShuffleEnabled?.() && quizSvc?.shuffledQuestions?.length > 0;
+          const _isShufG =
+            quizSvc?.isShuffleEnabled?.() &&
+            quizSvc?.shuffledQuestions?.length > 0;
           const rawQ: any = _isShufG
             ? (quizSvc?.getQuestionsInDisplayOrder?.()?.[activeIdx] ??
               quizSvc?.shuffledQuestions?.[activeIdx] ??
               quizSvc?.questions?.[activeIdx])
             : quizSvc?.questions?.[activeIdx];
           const rawOpts: any[] = rawQ?.options ?? [];
-          const correctCount = rawOpts.filter((o: any) => isOptionCorrect(o)).length;
+          const correctCount = rawOpts.filter((o: any) =>
+            isOptionCorrect(o)
+          ).length;
           if (correctCount > 1) {
             const correctTexts = rawOpts
               .filter((o: any) => isOptionCorrect(o))
               .map((o: any) => norm(o?.text))
               .filter((t: string) => !!t);
-            const selections = selectedSvc.getSelectedOptionsForQuestion(activeIdx) ?? [];
+            const selections =
+              selectedSvc.getSelectedOptionsForQuestion(activeIdx) ?? [];
             const selTexts = new Set(
               selections
                 .filter((s: any) => s?.selected !== false)
@@ -641,11 +680,13 @@ export class ExplanationDisplayStateService {
                 .filter((t: string) => !!t)
             );
             const allCorrectSelected =
-              correctTexts.length > 0 && correctTexts.every((t: string) => selTexts.has(t));
+              correctTexts.length > 0 &&
+              correctTexts.every((t: string) => selTexts.has(t));
             if (!allCorrectSelected) {
               // Check questionCorrectness override before blocking
               const scoringSvc = quizSvc?.scoringService;
-              const scoredCorrect = scoringSvc?.questionCorrectness?.get(activeIdx) === true;
+              const scoredCorrect =
+                scoringSvc?.questionCorrectness?.get(activeIdx) === true;
               if (!scoredCorrect) {
                 return;
               }
@@ -662,7 +703,8 @@ export class ExplanationDisplayStateService {
 
     if (!options.force) {
       const previous = this.shouldDisplayByContext.get(contextKey);
-      if (previous === shouldDisplay && signature === this.lastDisplaySignature) return;
+      if (previous === shouldDisplay && signature === this.lastDisplaySignature)
+        return;
     }
 
     if (shouldDisplay) {
@@ -676,7 +718,8 @@ export class ExplanationDisplayStateService {
     this.lastDisplaySignature = signature;
     const aggregated = this.computeContextualFlag(this.shouldDisplayByContext);
 
-    if (!options.force && aggregated === this.shouldDisplayExplanationSig()) return;
+    if (!options.force && aggregated === this.shouldDisplayExplanationSig())
+      return;
 
     // Normal reactive push (this is your main subject)
     this.shouldDisplayExplanationSig.set(aggregated);
@@ -818,8 +861,11 @@ export class ExplanationDisplayStateService {
 
       if (quizSvc) {
         const isShuffled = quizSvc.isShuffleEnabled?.() ?? false;
-        const shuffled = Array.isArray(quizSvc.shuffledQuestions) ? quizSvc.shuffledQuestions : [];
-        const baseQuestions = isShuffled && shuffled.length > 0 ? shuffled : quizSvc.questions;
+        const shuffled = Array.isArray(quizSvc.shuffledQuestions)
+          ? quizSvc.shuffledQuestions
+          : [];
+        const baseQuestions =
+          isShuffled && shuffled.length > 0 ? shuffled : quizSvc.questions;
 
         // Prefer display-order accessor when available
         const displayQuestions =
@@ -827,17 +873,22 @@ export class ExplanationDisplayStateService {
             ? quizSvc.getQuestionsInDisplayOrder()
             : baseQuestions;
 
-        const question = displayQuestions?.[index] ?? baseQuestions?.[index] ?? null;
+        const question =
+          displayQuestions?.[index] ?? baseQuestions?.[index] ?? null;
         let correctCount = 0;
 
         if (question && Array.isArray(question.options)) {
-          correctCount = question.options.filter((o: any) => isOptionCorrect(o)).length;
+          correctCount = question.options.filter((o: any) =>
+            isOptionCorrect(o)
+          ).length;
         }
 
         // Determine authoritative correct count from RAW questions (unmutated).
         const rawQs = quizSvc.questions ?? [];
         const rawQ: any = rawQs[index] ?? question;
-        const rawCorrectCount = (rawQ?.options ?? []).filter((o: any) => isOptionCorrect(o)).length;
+        const rawCorrectCount = (rawQ?.options ?? []).filter((o: any) =>
+          isOptionCorrect(o)
+        ).length;
         const effectiveCorrectCount = Math.max(correctCount, rawCorrectCount);
 
         if (!bypassGuard && effectiveCorrectCount > 1) {
@@ -851,10 +902,13 @@ export class ExplanationDisplayStateService {
               .filter((t: string) => !!t)
           );
           const selTexts = new Set(
-            (selections as any[]).map((s: any) => norm(s?.text)).filter((t: string) => !!t)
+            (selections as any[])
+              .map((s: any) => norm(s?.text))
+              .filter((t: string) => !!t)
           );
           const allCorrectSel =
-            rawCorrectTexts.size > 0 && [...rawCorrectTexts].every((t) => selTexts.has(t));
+            rawCorrectTexts.size > 0 &&
+            [...rawCorrectTexts].every((t) => selTexts.has(t));
 
           const oisPerfect = quizSvc.isQuestionResolved(index);
 
@@ -864,7 +918,10 @@ export class ExplanationDisplayStateService {
         }
       }
     } catch (err: unknown) {
-      console.error('ExplanationDisplayStateService.emitFormatted multi-answer guard failed:', err);
+      console.error(
+        'ExplanationDisplayStateService.emitFormatted multi-answer guard failed:',
+        err
+      );
     }
     return false;
   }
@@ -874,7 +931,10 @@ export class ExplanationDisplayStateService {
     this.latestExplanationIndex = index;
 
     // Validate prefix option numbers against visual data
-    const validatedText = this.formatter.validateAndCorrectFetPrefix(trimmed, index);
+    const validatedText = this.formatter.validateAndCorrectFetPrefix(
+      trimmed,
+      index
+    );
 
     this.latestExplanation = validatedText;
 
@@ -912,7 +972,12 @@ export class ExplanationDisplayStateService {
     const token = this._currentGateToken;
 
     // Pre-guards
-    if (this._fetLocked || index !== this._activeIndex || token !== this._gateToken) return;
+    if (
+      this._fetLocked ||
+      index !== this._activeIndex ||
+      token !== this._gateToken
+    )
+      return;
 
     const trimmed = (text ?? '').trim();
     if (!trimmed || trimmed === this.latestExplanation?.trim()) return;
@@ -921,7 +986,11 @@ export class ExplanationDisplayStateService {
 
     // One-frame emit with re-checks
     requestAnimationFrame(() => {
-      if (this._fetLocked || index !== this._activeIndex || token !== this._currentGateToken)
+      if (
+        this._fetLocked ||
+        index !== this._activeIndex ||
+        token !== this._currentGateToken
+      )
         return;
       this.formatter.formattedExplanationSig.set(trimmed);
       this.shouldDisplayExplanationSig.set(true);
@@ -946,7 +1015,11 @@ export class ExplanationDisplayStateService {
 
   // Reset explanation state cleanly for a new index
   public resetForIndex(index: number): void {
-    if (this._activeIndex !== null && this._activeIndex !== -1 && this._activeIndex !== index) {
+    if (
+      this._activeIndex !== null &&
+      this._activeIndex !== -1 &&
+      this._activeIndex !== index
+    ) {
       this.gate.closePrimaryGate(this._activeIndex);
 
       this.latestExplanation = '';

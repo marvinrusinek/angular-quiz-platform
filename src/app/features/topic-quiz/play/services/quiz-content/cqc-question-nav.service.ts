@@ -42,7 +42,8 @@ export class CqcQuestionNavService {
         const navEntries = performance.getEntriesByType(
           'navigation'
         ) as PerformanceNavigationTiming[];
-        isPageRefresh = navEntries.length > 0 && navEntries[0].type === 'reload';
+        isPageRefresh =
+          navEntries.length > 0 && navEntries[0].type === 'reload';
       } catch {
         /* ignore */
       }
@@ -52,10 +53,13 @@ export class CqcQuestionNavService {
       if (host._refreshInitialIdx == null) {
         let urlIdx: number | null = null;
         try {
-          const match = (window?.location?.pathname ?? '').match(QUESTION_ROUTE_REGEX);
+          const match = (window?.location?.pathname ?? '').match(
+            QUESTION_ROUTE_REGEX
+          );
           if (match && match[1]) {
             const oneBased = parseInt(match[1], 10);
-            if (Number.isFinite(oneBased) && oneBased >= 1) urlIdx = oneBased - 1;
+            if (Number.isFinite(oneBased) && oneBased >= 1)
+              urlIdx = oneBased - 1;
           }
         } catch {
           /* ignore */
@@ -145,10 +149,13 @@ export class CqcQuestionNavService {
       ? host.quizService.shuffledQuestions[idx]
       : host.quizService.questions[idx];
 
-    const hasSelectedOption = currentQuestion?.options?.some((o: Option) => o.selected) ?? false;
-    const quizServiceHasSelections = host.quizService.selectedOptionsMap?.has(idx) ?? false;
+    const hasSelectedOption =
+      currentQuestion?.options?.some((o: Option) => o.selected) ?? false;
+    const quizServiceHasSelections =
+      host.quizService.selectedOptionsMap?.has(idx) ?? false;
     const selectedOptionServiceHasSelections =
-      (host.selectedOptionService.selectedOptionsMap?.get(idx)?.length ?? 0) > 0;
+      (host.selectedOptionService.selectedOptionsMap?.get(idx)?.length ?? 0) >
+      0;
     const hasTrackedInteraction = host.quizStateService.hasUserInteracted(idx);
     const hasAnswerEvidence =
       hasSelectedOption ||
@@ -164,7 +171,10 @@ export class CqcQuestionNavService {
     // the question text while a dot/Next (flag unset) showed the FET. Answer
     // state (selections/scoring) is preserved — the cleanup below still runs
     // only when there is no answer evidence at all.
-    host.quizStateService.setDisplayState({ mode: 'question', answered: false });
+    host.quizStateService.setDisplayState({
+      mode: 'question',
+      answered: false
+    });
 
     if (!hasAnswerEvidence) {
       ets.resetForIndex(idx);
@@ -209,7 +219,9 @@ export class CqcQuestionNavService {
         host.currentQuestionIndexValue = zeroBasedIndex;
 
         try {
-          host.quizService.scoringService?.restoreScoreFromPersistence?.(quizId);
+          host.quizService.scoringService?.restoreScoreFromPersistence?.(
+            quizId
+          );
         } catch {
           /* ignore */
         }
@@ -238,7 +250,11 @@ export class CqcQuestionNavService {
       .subscribe();
   }
 
-  async runLoadQuestion(host: Host, quizId: string, zeroBasedIndex: number): Promise<void> {
+  async runLoadQuestion(
+    host: Host,
+    quizId: string,
+    zeroBasedIndex: number
+  ): Promise<void> {
     if (zeroBasedIndex == null || isNaN(zeroBasedIndex)) return;
 
     try {
@@ -251,7 +267,11 @@ export class CqcQuestionNavService {
         zeroBasedIndex >= 0 &&
         zeroBasedIndex < questions.length
       ) {
-        const question = this.resolveQuestionForIndex(host, questions, zeroBasedIndex);
+        const question = this.resolveQuestionForIndex(
+          host,
+          questions,
+          zeroBasedIndex
+        );
         this.applyQuestionLoad(host, question);
         this.runEagerFetRegeneration(host, question, zeroBasedIndex);
       }
@@ -317,7 +337,8 @@ export class CqcQuestionNavService {
     if (host._refreshInitialLoadConsumed == null) {
       host._refreshInitialLoadConsumed = false;
     }
-    const isInitialLoadAfterRefresh = isPageRefresh && !host._refreshInitialLoadConsumed;
+    const isInitialLoadAfterRefresh =
+      isPageRefresh && !host._refreshInitialLoadConsumed;
     if (isInitialLoadAfterRefresh) {
       host._refreshInitialIdx = zeroBasedIndex;
     }
@@ -353,7 +374,9 @@ export class CqcQuestionNavService {
     }
     try {
       host.explanationTextService.fetByIndex?.delete(zeroBasedIndex);
-      delete (host.explanationTextService.formattedExplanations as any)[zeroBasedIndex];
+      delete (host.explanationTextService.formattedExplanations as any)[
+        zeroBasedIndex
+      ];
     } catch {
       /* ignore */
     }

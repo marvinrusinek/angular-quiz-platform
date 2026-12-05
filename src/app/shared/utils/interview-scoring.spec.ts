@@ -38,14 +38,19 @@ describe('isAnswerCorrect — exact set equality', () => {
   });
 
   it('tolerates missing options and null ids', () => {
-    expect(isAnswerCorrect({ questionText: 'q', explanation: '', options: [] }, [1])).toBe(false);
+    expect(
+      isAnswerCorrect({ questionText: 'q', explanation: '', options: [] }, [1])
+    ).toBe(false);
     expect(isAnswerCorrect(single, [null as unknown as number, 1])).toBe(true);
   });
 });
 
 describe('the local interview scorer is gone', () => {
   it('no longer exports computeInterviewResult', () => {
-    const scoring = jest.requireActual('./interview-scoring') as Record<string, unknown>;
+    const scoring = jest.requireActual('./interview-scoring') as Record<
+      string,
+      unknown
+    >;
     expect(scoring['computeInterviewResult']).toBeUndefined();
     expect(typeof scoring['isAnswerCorrect']).toBe('function');
   });

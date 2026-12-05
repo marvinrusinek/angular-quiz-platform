@@ -60,13 +60,17 @@ export class QqcSubscriptionWiringService {
     return this.router.events
       .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe(() => {
-        const paramIndex = params.activatedRoute.snapshot.paramMap.get('questionIndex');
+        const paramIndex =
+          params.activatedRoute.snapshot.paramMap.get('questionIndex');
         const index = paramIndex ? +paramIndex : 0;
 
         const questionsLength = params.getQuestionsLength();
         if (questionsLength === 0) return;
 
-        const adjustedIndex = Math.max(0, Math.min(index - 1, questionsLength - 1));
+        const adjustedIndex = Math.max(
+          0,
+          Math.min(index - 1, questionsLength - 1)
+        );
         params.onRouteChange(adjustedIndex);
       });
   }
@@ -75,8 +79,12 @@ export class QqcSubscriptionWiringService {
    * Creates navigation flag subscription.
    * Extracted from subscribeToNavigationFlags().
    */
-  createNavigationFlagSubscription(onNavigating: (isNavigating: boolean) => void): Subscription {
-    return this.quizNavigationService.getIsNavigatingToPrevious().subscribe(onNavigating);
+  createNavigationFlagSubscription(
+    onNavigating: (isNavigating: boolean) => void
+  ): Subscription {
+    return this.quizNavigationService
+      .getIsNavigatingToPrevious()
+      .subscribe(onNavigating);
   }
 
   /**
@@ -152,7 +160,10 @@ export class QqcSubscriptionWiringService {
     destroyRef: DestroyRef;
     onNavigationSuccess: () => void;
     onNavigatingBack: (sharedOptionComponent: any) => void;
-    onNavigationToQuestion: (data: { question: QuizQuestion; options: Option[] }) => void;
+    onNavigationToQuestion: (data: {
+      question: QuizQuestion;
+      options: Option[];
+    }) => void;
     onExplanationReset: () => void;
     onRenderReset: () => void;
     onResetUIForNewQuestion: () => void;
@@ -203,9 +214,11 @@ export class QqcSubscriptionWiringService {
     );
 
     subs.push(
-      untilGone(this.quizNavigationService.resetUIForNewQuestion$).subscribe(() => {
-        callbacks.onResetUIForNewQuestion();
-      })
+      untilGone(this.quizNavigationService.resetUIForNewQuestion$).subscribe(
+        () => {
+          callbacks.onResetUIForNewQuestion();
+        }
+      )
     );
 
     return subs;
@@ -243,9 +256,11 @@ export class QqcSubscriptionWiringService {
     timerExpired$: Observable<void>;
     onExpired: () => void;
   }): Subscription {
-    return params.timerExpired$.pipe(takeUntilDestroyed(params.destroyRef)).subscribe(() => {
-      params.onExpired();
-    });
+    return params.timerExpired$
+      .pipe(takeUntilDestroyed(params.destroyRef))
+      .subscribe(() => {
+        params.onExpired();
+      });
   }
 
   /**
@@ -258,11 +273,13 @@ export class QqcSubscriptionWiringService {
     timerStop$: Observable<any>;
     onTimerStopped: () => void;
   }): Subscription {
-    return params.timerStop$.pipe(skip(1), takeUntilDestroyed(params.destroyRef)).subscribe(() => {
-      queueMicrotask(() => {
-        params.onTimerStopped();
+    return params.timerStop$
+      .pipe(skip(1), takeUntilDestroyed(params.destroyRef))
+      .subscribe(() => {
+        queueMicrotask(() => {
+          params.onTimerStopped();
+        });
       });
-    });
   }
 
   /**
@@ -307,7 +324,10 @@ export class QqcSubscriptionWiringService {
     activatedRoute: ActivatedRoute;
     getTotalQuestions: () => number;
     parseRouteIndex: (rawParam: string | null) => number;
-    onRouteChange: (zeroBasedIndex: number, displayIndex: number) => Promise<void>;
+    onRouteChange: (
+      zeroBasedIndex: number,
+      displayIndex: number
+    ) => Promise<void>;
   }): Subscription {
     return params.activatedRoute.paramMap.subscribe(async (paramMap) => {
       const rawParam = paramMap.get('questionIndex');

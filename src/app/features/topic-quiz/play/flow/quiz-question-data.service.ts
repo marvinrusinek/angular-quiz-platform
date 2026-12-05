@@ -26,7 +26,9 @@ export class QuizQuestionDataService {
   // FETCH QUESTION DETAILS
   // ═══════════════════════════════════════════════════════════════
 
-  async fetchQuestionDetails(questionIndex: number): Promise<QuizQuestion | null> {
+  async fetchQuestionDetails(
+    questionIndex: number
+  ): Promise<QuizQuestion | null> {
     try {
       const resolvedQuestion: QuizQuestion | null = await firstValueFrom(
         this.quizService.getQuestionByIndex(questionIndex)
@@ -50,7 +52,9 @@ export class QuizQuestionDataService {
       let explanation = 'No explanation available';
       if (this.explanationTextService.explanationsInitialized) {
         const fetchedExplanation = await firstValueFrom(
-          this.explanationTextService.getFormattedExplanationTextForQuestion(questionIndex)
+          this.explanationTextService.getFormattedExplanationTextForQuestion(
+            questionIndex
+          )
         );
         explanation = fetchedExplanation?.trim() || 'No explanation available';
       }
@@ -68,7 +72,9 @@ export class QuizQuestionDataService {
       const correctCount = options.filter((opt: Option) => opt.correct).length;
       const type =
         this.topicQuizTypeRegistry.questionTypeOf(trimmedText) ??
-        (correctCount > 1 ? QuestionType.MultipleAnswer : QuestionType.SingleAnswer);
+        (correctCount > 1
+          ? QuestionType.MultipleAnswer
+          : QuestionType.SingleAnswer);
 
       const question: QuizQuestion = {
         questionText: trimmedText,
@@ -94,11 +100,12 @@ export class QuizQuestionDataService {
     return hydratedQuestions.map((question, index) => {
       const rawExplanation = (question.explanation ?? '').trim();
 
-      const correctIndices = this.explanationTextService.getCorrectOptionIndices(
-        question,
-        question.options,
-        index
-      );
+      const correctIndices =
+        this.explanationTextService.getCorrectOptionIndices(
+          question,
+          question.options,
+          index
+        );
 
       const formattedText = this.explanationTextService.formatExplanation(
         question,
@@ -116,21 +123,23 @@ export class QuizQuestionDataService {
 
   forceRegenerateExplanation(question: QuizQuestion, index: number): void {
     if (question && question.options) {
-      const correctIndices = this.explanationTextService.getCorrectOptionIndices(
-        question,
-        question.options,
-        index
-      );
+      const correctIndices =
+        this.explanationTextService.getCorrectOptionIndices(
+          question,
+          question.options,
+          index
+        );
 
       // `?? ''` matches formatExplanationsForQuestions above. Questions from
       // `/questions` carry no explanation at all — the FET body is authorized
       // by the verdict — so this formats an empty body rather than reaching
       // for a bank value that no longer exists.
-      const formattedExplanation = this.explanationTextService.formatExplanation(
-        question,
-        correctIndices,
-        question.explanation ?? ''
-      );
+      const formattedExplanation =
+        this.explanationTextService.formatExplanation(
+          question,
+          correctIndices,
+          question.explanation ?? ''
+        );
 
       this.explanationTextService.storeFormattedExplanation(
         index,

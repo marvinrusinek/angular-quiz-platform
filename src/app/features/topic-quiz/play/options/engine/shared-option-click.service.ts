@@ -146,8 +146,14 @@ export class SharedOptionClickService {
       // question's correct option whose index didn't trigger change). The
       // rapid-duplicate guards below dedup if (change) does also fire. The
       // single-correct-disabled exception is preserved.
-      const alreadySelected = !!(binding?.option?.selected || binding?.isSelected);
-      if (alreadySelected && !(isSingleMode && isCorrectOpt && binding.disabled)) return;
+      const alreadySelected = !!(
+        binding?.option?.selected || binding?.isSelected
+      );
+      if (
+        alreadySelected &&
+        !(isSingleMode && isCorrectOpt && binding.disabled)
+      )
+        return;
     }
 
     if (isRapidDuplicate) return;
@@ -166,7 +172,9 @@ export class SharedOptionClickService {
 
     if (comp.type === 'single') {
       if (comp.form.get('selectedOptionId')?.value !== index) {
-        comp.form.get('selectedOptionId')?.setValue(index, { emitEvent: false });
+        comp.form
+          .get('selectedOptionId')
+          ?.setValue(index, { emitEvent: false });
       }
     } else {
       const ctrl = comp.form.get(String(index));
@@ -224,7 +232,10 @@ export class SharedOptionClickService {
         verdictStateForDisplayIndex(this.quizService, qIdx, this.verdicts)
       );
       if (authorized === true) {
-        this.timerService.stopTimer?.(undefined, { force: true, bypassAntiThrash: true });
+        this.timerService.stopTimer?.(undefined, {
+          force: true,
+          bypassAntiThrash: true
+        });
         return;
       }
       if (authorized === false) return;
@@ -239,7 +250,9 @@ export class SharedOptionClickService {
       const passedText = norm(comp.currentQuestion()?.questionText);
       let canonicalQ: any = null;
       if (passedText && allQs.length) {
-        const cIdx = allQs.findIndex((q: any) => norm(q?.questionText) === passedText);
+        const cIdx = allQs.findIndex(
+          (q: any) => norm(q?.questionText) === passedText
+        );
         if (cIdx >= 0) canonicalQ = allQs[cIdx];
       }
       if (!canonicalQ) canonicalQ = allQs[qIdx] ?? comp.currentQuestion();
@@ -253,7 +266,10 @@ export class SharedOptionClickService {
       if (allCorrectIdxs.length > 0) {
         const allSelected = allCorrectIdxs.every((ci) => durableSet.has(ci));
         if (allSelected) {
-          this.timerService.stopTimer?.(undefined, { force: true, bypassAntiThrash: true });
+          this.timerService.stopTimer?.(undefined, {
+            force: true,
+            bypassAntiThrash: true
+          });
         }
       }
     } catch {}
@@ -303,7 +319,8 @@ export class SharedOptionClickService {
       ? (_idx: number, _skip?: boolean) => {
           /* no-op in shuffled mode */
         }
-      : (idx: number, skipGuard?: boolean) => comp.emitExplanation(idx, skipGuard);
+      : (idx: number, skipGuard?: boolean) =>
+          comp.emitExplanation(idx, skipGuard);
 
     try {
       this.optionInteractionService.handleOptionClick(
@@ -348,7 +365,9 @@ export class SharedOptionClickService {
       if (liveQText && allQs.length) {
         const atQIdx = norm(allQs[qIdx]?.questionText);
         if (liveQText !== atQIdx) {
-          const fixed = allQs.findIndex((q: any) => norm(q?.questionText) === liveQText);
+          const fixed = allQs.findIndex(
+            (q: any) => norm(q?.questionText) === liveQText
+          );
           if (fixed >= 0) qIdx = fixed;
         }
       }
@@ -360,7 +379,8 @@ export class SharedOptionClickService {
       // original question lands there). Text-fingerprint the live question into
       // the display order to recover the true position.
       if (liveQText) {
-        const displayQs: any[] = this.quizService?.getQuestionsInDisplayOrder?.() ?? [];
+        const displayQs: any[] =
+          this.quizService?.getQuestionsInDisplayOrder?.() ?? [];
         if (displayQs.length) {
           const atDisplayIdx = norm(displayQs[displayIdx]?.questionText);
           if (liveQText !== atDisplayIdx) {
@@ -393,7 +413,8 @@ export class SharedOptionClickService {
    * from runOptionContentClick.
    */
   private resolveEffectiveCorrectIndices(comp: any, qIdx: number) {
-    const liveQuestion = comp.currentQuestion() ?? comp.getQuestionAtDisplayIndex(qIdx);
+    const liveQuestion =
+      comp.currentQuestion() ?? comp.getQuestionAtDisplayIndex(qIdx);
 
     if (!comp._correctIndicesByQuestion.has(qIdx)) {
       const result = this.clickHandler.resolveCorrectIndices(
@@ -423,7 +444,8 @@ export class SharedOptionClickService {
       // routing.
       const qTextForLookup = isShuffled
         ? (comp.currentQuestion()?.questionText ??
-          this.quizService?.getQuestionsInDisplayOrder?.()?.[qIdx]?.questionText ??
+          this.quizService?.getQuestionsInDisplayOrder?.()?.[qIdx]
+            ?.questionText ??
           this.quizService?.shuffledQuestions?.[qIdx]?.questionText ??
           comp.getQuestionAtDisplayIndex?.(qIdx)?.questionText)
         : (comp.currentQuestion()?.questionText ??
@@ -436,9 +458,12 @@ export class SharedOptionClickService {
         this.quizService.getAuthorizedCorrectTextsForQuestion(qTextForLookup);
       if (pristineCorrectTexts.size > 0) {
         const rebuilt: number[] = [];
-        const bindings: any[] = Array.isArray(comp.optionBindings()) ? comp.optionBindings() : [];
+        const bindings: any[] = Array.isArray(comp.optionBindings())
+          ? comp.optionBindings()
+          : [];
         for (let i = 0; i < bindings.length; i++) {
-          if (pristineCorrectTexts.has(norm(bindings[i]?.option?.text))) rebuilt.push(i);
+          if (pristineCorrectTexts.has(norm(bindings[i]?.option?.text)))
+            rebuilt.push(i);
         }
         if (rebuilt.length > 0) {
           effectiveCorrectIndices = rebuilt;
@@ -446,7 +471,10 @@ export class SharedOptionClickService {
         }
       }
     } catch (err: unknown) {
-      console.error('SharedOptionClickService.runOptionContentClick pristine-rebuild failed:', err);
+      console.error(
+        'SharedOptionClickService.runOptionContentClick pristine-rebuild failed:',
+        err
+      );
     }
     const effectiveCorrectCount = effectiveCorrectIndices.length;
 
@@ -463,14 +491,28 @@ export class SharedOptionClickService {
     // registry-first (answer.component.resolveQuestionType). A registry MISS
     // is deliberately NOT treated as single — that would silently downgrade
     // multi-answer questions while the request is in flight.
-    const declaredMulti = this.typeRegistry.isMultiAnswer(liveQuestion?.questionText);
+    const declaredMulti = this.typeRegistry.isMultiAnswer(
+      liveQuestion?.questionText
+    );
     const isMultiFromQ =
-      declaredMulti !== null ? declaredMulti : comp.isMultiMode || comp.type === 'multiple';
+      declaredMulti !== null
+        ? declaredMulti
+        : comp.isMultiMode || comp.type === 'multiple';
 
-    return { effectiveCorrectIndices, effectiveCorrectCount, isShuffled, isMultiFromQ };
+    return {
+      effectiveCorrectIndices,
+      effectiveCorrectCount,
+      isShuffled,
+      isMultiFromQ
+    };
   }
 
-  runOptionContentClick(comp: any, binding: any, index: number, event: any): void {
+  runOptionContentClick(
+    comp: any,
+    binding: any,
+    index: number,
+    event: any
+  ): void {
     const now = Date.now();
     if (
       comp._lastRunClickIndex === index &&
@@ -488,7 +530,10 @@ export class SharedOptionClickService {
     this.delegateToHandleOptionClick(comp, binding, index, event, state);
     this.syncClickStateToComp(comp, state);
 
-    const { qIdx, displayIdx, durableSet } = this.resolveScoringContext(comp, index);
+    const { qIdx, displayIdx, durableSet } = this.resolveScoringContext(
+      comp,
+      index
+    );
 
     // If auto-reveal already stamped the live bindings with
     // _autoRevealedCorrect (all-incorrects-exhausted scenario), use
@@ -496,16 +541,27 @@ export class SharedOptionClickService {
     // captured before auto-reveal ran and would wipe the green
     // highlight, disabled state, and correct-option CSS class.
     const liveBindings = comp.optionBindings();
-    const autoRevealed = liveBindings?.some((b: any) => b?._autoRevealedCorrect);
+    const autoRevealed = liveBindings?.some(
+      (b: any) => b?._autoRevealedCorrect
+    );
     comp.optionBindings.set(autoRevealed ? liveBindings : state.optionBindings);
 
     this.nextButtonStateService.forceEnable(2000);
     this.selectedOptionService.setAnswered(true, true);
 
-    const { effectiveCorrectIndices, effectiveCorrectCount, isShuffled, isMultiFromQ } =
-      this.resolveEffectiveCorrectIndices(comp, qIdx);
+    const {
+      effectiveCorrectIndices,
+      effectiveCorrectCount,
+      isShuffled,
+      isMultiFromQ
+    } = this.resolveEffectiveCorrectIndices(comp, qIdx);
 
-    this.maybeStopTimerWhenAllCorrect(comp, qIdx, effectiveCorrectIndices, durableSet);
+    this.maybeStopTimerWhenAllCorrect(
+      comp,
+      qIdx,
+      effectiveCorrectIndices,
+      durableSet
+    );
 
     // â”€â”€â”€ Delegate to answer processing sub-services â”€â”€â”€
 
@@ -572,9 +628,9 @@ export class SharedOptionClickService {
       if (clickedBinding) {
         const key = comp.keyOf(clickedBinding.option, index);
         const byKey = comp.feedbackConfigs[key];
-        const byIdx = (Object.values(comp.feedbackConfigs) as FeedbackProps[]).find(
-          (c: any) => c?.idx === index && c.showFeedback
-        );
+        const byIdx = (
+          Object.values(comp.feedbackConfigs) as FeedbackProps[]
+        ).find((c: any) => c?.idx === index && c.showFeedback);
         const activeCfg = comp.activeFeedbackConfig();
         let cfg: FeedbackProps | undefined =
           (byKey?.showFeedback ? byKey : undefined) ??
@@ -652,11 +708,20 @@ export class SharedOptionClickService {
 
   // ── Option UI (delegated) ──────────────────────────────────────
 
-  handleSelection(comp: any, option: SelectedOption, index: number, optionId: number): void {
+  handleSelection(
+    comp: any,
+    option: SelectedOption,
+    index: number,
+    optionId: number
+  ): void {
     this.optionUi.handleSelection(comp, option, index, optionId);
   }
 
-  handleBackwardNavigationOptionClick(comp: any, option: any, index: number): void {
+  handleBackwardNavigationOptionClick(
+    comp: any,
+    option: any,
+    index: number
+  ): void {
     this.optionUi.handleBackwardNavigationOptionClick(comp, option, index);
   }
 
@@ -691,7 +756,12 @@ export class SharedOptionClickService {
   ): void {
     const ctx = existingCtx ?? comp.buildOptionUiSyncContext();
 
-    this.optionUiSyncService.updateOptionAndUI(optionBinding, index, event, ctx);
+    this.optionUiSyncService.updateOptionAndUI(
+      optionBinding,
+      index,
+      event,
+      ctx
+    );
 
     this.applyFeedbackStateFromCtx(comp, ctx, optionBinding, index, event);
     this.syncSelectedOptionsFromCtx(comp, ctx);
@@ -725,7 +795,9 @@ export class SharedOptionClickService {
     comp.lastSelectedOptionId = ctx.lastFeedbackOptionId;
 
     const feedbackKey = comp.keyOf(optionBinding.option, index);
-    const syncedConfig = comp.feedbackConfigs[feedbackKey] as FeedbackProps | undefined;
+    const syncedConfig = comp.feedbackConfigs[feedbackKey] as
+      | FeedbackProps
+      | undefined;
     if (syncedConfig?.showFeedback) {
       comp.activeFeedbackConfig.set(syncedConfig);
       comp.currentFeedbackConfig = syncedConfig;
@@ -770,7 +842,12 @@ export class SharedOptionClickService {
    * option, force exactly the clicked index selected across all bindings.
    * Extracted verbatim.
    */
-  private applySingleAnswerSelectionGuard(comp: any, ctx: any, index: number, event: any): void {
+  private applySingleAnswerSelectionGuard(
+    comp: any,
+    ctx: any,
+    index: number,
+    event: any
+  ): void {
     const isCheckedForGuard = 'checked' in event ? event.checked : true;
     if (isCheckedForGuard && ctx.type === 'single') {
       const correctCount = (ctx.optionBindings ?? []).filter((b: any) =>

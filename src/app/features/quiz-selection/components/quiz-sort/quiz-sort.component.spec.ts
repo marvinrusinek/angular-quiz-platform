@@ -19,24 +19,35 @@ describe('QuizSortComponent', () => {
   let difficultyEmits: DifficultyDirection[];
   let alphaEmits: AlphaDirection[];
 
-  function render(difficulty: DifficultyDirection = 'asc', alpha: AlphaDirection = 'az'): void {
+  function render(
+    difficulty: DifficultyDirection = 'asc',
+    alpha: AlphaDirection = 'az'
+  ): void {
     TestBed.configureTestingModule({ providers: [provideNoopAnimations()] });
     fixture = TestBed.createComponent(QuizSortComponent);
     difficultyEmits = [];
     alphaEmits = [];
-    fixture.componentInstance.difficultyDirectionChange.subscribe((d) => difficultyEmits.push(d));
-    fixture.componentInstance.alphaDirectionChange.subscribe((a) => alphaEmits.push(a));
+    fixture.componentInstance.difficultyDirectionChange.subscribe((d) =>
+      difficultyEmits.push(d)
+    );
+    fixture.componentInstance.alphaDirectionChange.subscribe((a) =>
+      alphaEmits.push(a)
+    );
     fixture.componentRef.setInput('difficultyDirection', difficulty);
     fixture.componentRef.setInput('alphaDirection', alpha);
     fixture.detectChanges();
   }
 
   const root = (): HTMLElement => fixture.nativeElement;
-  const difficultyBtn = (): HTMLButtonElement => root().querySelector('.sort-btn--difficulty')!;
-  const alphaBtn = (): HTMLButtonElement => root().querySelector('.sort-btn--alpha')!;
-  const text = (el: Element): string => (el.textContent ?? '').replace(/\s+/g, ' ').trim();
+  const difficultyBtn = (): HTMLButtonElement =>
+    root().querySelector('.sort-btn--difficulty')!;
+  const alphaBtn = (): HTMLButtonElement =>
+    root().querySelector('.sort-btn--alpha')!;
+  const text = (el: Element): string =>
+    (el.textContent ?? '').replace(/\s+/g, ' ').trim();
   const tooltipOf = (selector: string): string =>
-    fixture.debugElement.query(By.css(selector)).injector.get(MatTooltip).message;
+    fixture.debugElement.query(By.css(selector)).injector.get(MatTooltip)
+      .message;
   const DIFFICULTY = '.sort-btn--difficulty';
   const ALPHA = '.sort-btn--alpha';
 
@@ -48,13 +59,16 @@ describe('QuizSortComponent', () => {
     it('is exactly two native buttons: Difficulty and the alphabetical toggle', () => {
       const buttons = Array.from(root().querySelectorAll('button'));
       expect(buttons).toHaveLength(2);
-      expect(buttons.every((b) => b.getAttribute('type') === 'button')).toBe(true);
+      expect(buttons.every((b) => b.getAttribute('type') === 'button')).toBe(
+        true
+      );
       // Visible text per button (the icon is a separate, decorative element; the
       // gap between word and arrow is CSS `gap`, not a space character).
-      expect(buttons.map((b) => b.querySelector('.sort-btn__text')?.textContent?.trim())).toEqual([
-        'Difficulty',
-        'A–Z'
-      ]);
+      expect(
+        buttons.map((b) =>
+          b.querySelector('.sort-btn__text')?.textContent?.trim()
+        )
+      ).toEqual(['Difficulty', 'A–Z']);
       expect(buttons[0].querySelectorAll('mat-icon')).toHaveLength(1);
       expect(buttons[1].querySelectorAll('mat-icon')).toHaveLength(0);
     });
@@ -79,7 +93,9 @@ describe('QuizSortComponent', () => {
         render(direction);
 
         const btn = difficultyBtn();
-        expect(btn.querySelector('.sort-btn__text')?.textContent?.trim()).toBe('Difficulty');
+        expect(btn.querySelector('.sort-btn__text')?.textContent?.trim()).toBe(
+          'Difficulty'
+        );
         expect(btn.querySelector('mat-icon')?.textContent?.trim()).toBe(icon);
       }
     );
@@ -137,14 +153,23 @@ describe('QuizSortComponent', () => {
     it.each([
       ['asc', 'Sort by difficulty ascending'],
       ['desc', 'Sort by difficulty descending']
-    ] as const)('Difficulty (%s): accessible name is "%s"', (direction, name) => {
-      render(direction);
-      expect(difficultyBtn().getAttribute('aria-label')).toBe(name);
-    });
+    ] as const)(
+      'Difficulty (%s): accessible name is "%s"',
+      (direction, name) => {
+        render(direction);
+        expect(difficultyBtn().getAttribute('aria-label')).toBe(name);
+      }
+    );
 
     it.each([
-      ['az', 'Sort alphabetically A to Z within each difficulty. Select to sort Z to A.'],
-      ['za', 'Sort alphabetically Z to A within each difficulty. Select to sort A to Z.']
+      [
+        'az',
+        'Sort alphabetically A to Z within each difficulty. Select to sort Z to A.'
+      ],
+      [
+        'za',
+        'Sort alphabetically Z to A within each difficulty. Select to sort A to Z.'
+      ]
     ] as const)(
       'Alphabetical (%s): name and tooltip are "%s" without a duplicate description',
       async (direction, name) => {
@@ -162,8 +187,12 @@ describe('QuizSortComponent', () => {
       fixture.componentRef.setInput('alphaDirection', 'za');
       fixture.detectChanges();
 
-      expect(difficultyBtn().getAttribute('aria-label')).toBe('Sort by difficulty descending');
-      expect(alphaBtn().getAttribute('aria-label')).toBe('Sort alphabetically Z to A within each difficulty. Select to sort A to Z.');
+      expect(difficultyBtn().getAttribute('aria-label')).toBe(
+        'Sort by difficulty descending'
+      );
+      expect(alphaBtn().getAttribute('aria-label')).toBe(
+        'Sort alphabetically Z to A within each difficulty. Select to sort A to Z.'
+      );
     });
 
     it('the current state is conveyed in WORDS — the arrow icon is decorative and hidden from assistive tech', () => {
@@ -172,8 +201,12 @@ describe('QuizSortComponent', () => {
       const icon = difficultyBtn().querySelector('mat-icon')!;
       expect(icon.getAttribute('aria-hidden')).toBe('true');
       // The visible word "Difficulty" is inside the accessible name (label-in-name).
-      expect(difficultyBtn().getAttribute('aria-label')!.toLowerCase()).toContain('difficulty');
-      expect(difficultyBtn().getAttribute('aria-label')).toContain('descending');
+      expect(
+        difficultyBtn().getAttribute('aria-label')!.toLowerCase()
+      ).toContain('difficulty');
+      expect(difficultyBtn().getAttribute('aria-label')).toContain(
+        'descending'
+      );
     });
 
     it('tooltips say what ACTIVATING the button does, and follow the state', () => {
@@ -181,7 +214,9 @@ describe('QuizSortComponent', () => {
       expect(tooltipOf(DIFFICULTY)).toBe(
         'Beginner to Advanced. Select to sort Advanced to Beginner.'
       );
-      expect(tooltipOf(ALPHA)).toBe('Sort alphabetically A to Z within each difficulty. Select to sort Z to A.');
+      expect(tooltipOf(ALPHA)).toBe(
+        'Sort alphabetically A to Z within each difficulty. Select to sort Z to A.'
+      );
 
       fixture.componentRef.setInput('difficultyDirection', 'desc');
       fixture.componentRef.setInput('alphaDirection', 'za');
@@ -189,7 +224,9 @@ describe('QuizSortComponent', () => {
       expect(tooltipOf(DIFFICULTY)).toBe(
         'Advanced to Beginner. Select to sort Beginner to Advanced.'
       );
-      expect(tooltipOf(ALPHA)).toBe('Sort alphabetically Z to A within each difficulty. Select to sort A to Z.');
+      expect(tooltipOf(ALPHA)).toBe(
+        'Sort alphabetically Z to A within each difficulty. Select to sort A to Z.'
+      );
     });
 
     it('is keyboard-operable: native, focusable, in the tab order', () => {

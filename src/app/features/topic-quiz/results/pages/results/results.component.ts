@@ -122,7 +122,9 @@ export class ResultsComponent implements OnInit {
   private readonly reviewRevealService = inject(ReviewRevealService);
   private readonly completedReview = inject(CompletedReviewStoreService);
   private readonly achievementService = inject(AchievementService);
-  private readonly topicPerformanceHistory = inject(TopicPerformanceHistoryService);
+  private readonly topicPerformanceHistory = inject(
+    TopicPerformanceHistoryService
+  );
   private readonly themeService = inject(ThemeService);
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly cdRef = inject(ChangeDetectorRef);
@@ -136,14 +138,16 @@ export class ResultsComponent implements OnInit {
   readonly headerLabel = signal('');
 
   readonly menuOpen = signal(false);
-  readonly activeSection = signal<'score' | 'report' | 'summary' | 'highscores' | 'resources'>(
-    this.restoreActiveSection()
-  );
+  readonly activeSection = signal<
+    'score' | 'report' | 'summary' | 'highscores' | 'resources'
+  >(this.restoreActiveSection());
 
   readonly finalResult = signal<FinalResult | null>(null);
   // Answers fetched AFTER completion for questions that already had a receipt.
   // In memory only, and never merged into the persisted result.
-  private readonly reviewReveals = signal<ReadonlyMap<string, ReviewReveal>>(new Map());
+  private readonly reviewReveals = signal<ReadonlyMap<string, ReviewReveal>>(
+    new Map()
+  );
   // The questions a reveal is checked against. After a full page reload this page's own list is empty until
   // the questions are loaded again (the accordion reads the same shared signal), so fall back to it: a restored
   // reveal is still only shown when it matches a question's displayed option texts.
@@ -161,10 +165,12 @@ export class ResultsComponent implements OnInit {
 
   // This page's own heading — the entry-focus target (see
   // focusResultsHeadingOnce()'s own comment in the constructor).
-  private readonly resultsHeading = viewChild<ElementRef<HTMLElement>>('resultsHeading');
+  private readonly resultsHeading =
+    viewChild<ElementRef<HTMLElement>>('resultsHeading');
   // The hamburger toggle: where focus returns when the menu closes while
   // focus is inside it (see closeMenuKeepingFocus()).
-  private readonly menuToggle = viewChild<ElementRef<HTMLElement>>('menuToggle');
+  private readonly menuToggle =
+    viewChild<ElementRef<HTMLElement>>('menuToggle');
   private readonly injector = inject(Injector);
   // Guards focusResultsHeadingOnce()'s effect: the quizId most recently
   // focused for, NOT a one-shot boolean (see that effect's own comment).
@@ -369,14 +375,20 @@ export class ResultsComponent implements OnInit {
     //
     // Facts come from the metadata endpoint. Not awaited: the panel renders
     // nothing until they arrive, and never blocks the rest of the page.
-    this.metadataApi.load().pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
+    this.metadataApi
+      .load()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe();
     this.fetchQuizIdFromParams();
     this.setCompletedQuiz();
 
-    this.detailedSummaryQuestions.set(this.quizService.getQuestionsInDisplayOrder());
+    this.detailedSummaryQuestions.set(
+      this.quizService.getQuestionsInDisplayOrder()
+    );
 
     this.updateHeaderLabel(
-      this.quizService.totalQuestions() || this.detailedSummaryQuestions().length
+      this.quizService.totalQuestions() ||
+        this.detailedSummaryQuestions().length
     );
 
     const routeQuizId = this.quizId();
@@ -403,16 +415,24 @@ export class ResultsComponent implements OnInit {
     // persisted snapshot is what a revisit reads. (On revisit,
     // getFinalResultSnapshot() returns the saved snapshot and this branch is
     // skipped, preserving the captured data.)
-    if (!snapshot && this.routeResultIsValid && this.quizService.totalQuestions() > 0) {
+    if (
+      !snapshot &&
+      this.routeResultIsValid &&
+      this.quizService.totalQuestions() > 0
+    ) {
       const correct = this.quizService.correctAnswersCountSig();
       const total = this.quizService.totalQuestions();
 
       // Ensure the selection maps are populated (from the durable store) before
       // deriving per-question correctness in the current display order.
       this.selectedOptionService.recoverAnswersForResults();
-      const analysis = this.scoreAnalysisService.buildAnalysis(this.detailedSummaryQuestions());
+      const analysis = this.scoreAnalysisService.buildAnalysis(
+        this.detailedSummaryQuestions()
+      );
       const completionTime =
-        this.timerService.calculateTotalElapsedTime(this.timerService.elapsedTimes) ||
+        this.timerService.calculateTotalElapsedTime(
+          this.timerService.elapsedTimes
+        ) ||
         this.timerService.completionTime ||
         0;
 
@@ -514,7 +534,9 @@ export class ResultsComponent implements OnInit {
     if (this.menuOpen()) this.closeMenuKeepingFocus();
   }
 
-  setActiveSection(section: 'score' | 'report' | 'summary' | 'highscores' | 'resources'): void {
+  setActiveSection(
+    section: 'score' | 'report' | 'summary' | 'highscores' | 'resources'
+  ): void {
     this.activeSection.set(section);
     writeSessionString('resultsActiveSection', section);
     this.closeMenuKeepingFocus();
@@ -578,7 +600,11 @@ export class ResultsComponent implements OnInit {
       const lsKeysToRemove: string[] = [];
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (key && (key.startsWith('quiz_dot_status_') || key.startsWith('quiz_progress_'))) {
+        if (
+          key &&
+          (key.startsWith('quiz_dot_status_') ||
+            key.startsWith('quiz_progress_'))
+        ) {
           lsKeysToRemove.push(key);
         }
       }
@@ -602,7 +628,12 @@ export class ResultsComponent implements OnInit {
     this.router.navigate(['/select/']);
   }
 
-  private restoreActiveSection(): 'score' | 'report' | 'summary' | 'highscores' | 'resources' {
+  private restoreActiveSection():
+    | 'score'
+    | 'report'
+    | 'summary'
+    | 'highscores'
+    | 'resources' {
     try {
       const stored = sessionStorage.getItem('resultsActiveSection');
       if (
@@ -621,14 +652,16 @@ export class ResultsComponent implements OnInit {
   }
 
   private fetchQuizIdFromParams(): void {
-    this.activatedRoute.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      const routeQuizId = params.get('quizId');
-      if (routeQuizId) {
-        this.quizId.set(routeQuizId);
-        this.setCompletedQuiz();
-        this.cdRef.markForCheck();
-      }
-    });
+    this.activatedRoute.paramMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((params) => {
+        const routeQuizId = params.get('quizId');
+        if (routeQuizId) {
+          this.quizId.set(routeQuizId);
+          this.setCompletedQuiz();
+          this.cdRef.markForCheck();
+        }
+      });
   }
 
   private setCompletedQuiz(): void {
@@ -786,7 +819,8 @@ export class ResultsComponent implements OnInit {
     const restored = this.completedReview.load(result);
     if (restored.size > 0) {
       const next = new Map(this.reviewReveals());
-      for (const [key, reveal] of restored) if (!next.has(key)) next.set(key, reveal);
+      for (const [key, reveal] of restored)
+        if (!next.has(key)) next.set(key, reveal);
       this.reviewReveals.set(next);
       this.cdRef.markForCheck();
     }
@@ -825,14 +859,20 @@ export class ResultsComponent implements OnInit {
         explanation: item.explanation ?? ''
       });
     }
-    this.completedReview.save(result, [...earned, ...this.reviewReveals().values()]);
+    this.completedReview.save(result, [
+      ...earned,
+      ...this.reviewReveals().values()
+    ]);
   }
 
   private persistResultsToSession(result: FinalResult): void {
     try {
       // Sanitized: the authorized reveal stays in memory for this session and
       // never becomes a durable answer cache. See toDurableFinalResult.
-      sessionStorage.setItem('finalResult', JSON.stringify(toDurableFinalResult(result)));
+      sessionStorage.setItem(
+        'finalResult',
+        JSON.stringify(toDurableFinalResult(result))
+      );
     } catch (err: unknown) {
       swallow('results.component.ts', err);
     }

@@ -97,7 +97,9 @@ export class QqcNavigationHandlerService {
    */
   async captureElapsedOnHide(): Promise<void> {
     try {
-      const snap = await firstValueFrom<number>(this.timerService.elapsedTime$.pipe(take(1)));
+      const snap = await firstValueFrom<number>(
+        this.timerService.elapsedTime$.pipe(take(1))
+      );
       this._elapsedAtHide = snap;
     } catch {
       this._elapsedAtHide = null;
@@ -127,7 +129,9 @@ export class QqcNavigationHandlerService {
 
       let candidate = elapsedLive;
       if (this._hiddenAt != null && this._elapsedAtHide != null) {
-        const hiddenDeltaSec = Math.floor((performance.now() - this._hiddenAt) / 1000);
+        const hiddenDeltaSec = Math.floor(
+          (performance.now() - this._hiddenAt) / 1000
+        );
         candidate = this._elapsedAtHide + hiddenDeltaSec;
       }
 
@@ -162,7 +166,10 @@ export class QqcNavigationHandlerService {
    * Restores core quiz state from persistence after a visibility change.
    * Returns the restored state for the component to apply.
    */
-  restoreQuizState(params: { currentQuestionIndex: number; optionsToDisplay: Option[] }): {
+  restoreQuizState(params: {
+    currentQuestionIndex: number;
+    optionsToDisplay: Option[];
+  }): {
     explanationText: string;
     displayMode: string;
     parsedOptions: Option[] | null;
@@ -171,7 +178,9 @@ export class QqcNavigationHandlerService {
     optionsToDisplay: Option[];
   } {
     try {
-      const restored = this.statePersistence.restoreState(params.currentQuestionIndex);
+      const restored = this.statePersistence.restoreState(
+        params.currentQuestionIndex
+      );
       let optionsToDisplay = params.optionsToDisplay;
 
       // Restore options
@@ -226,7 +235,10 @@ export class QqcNavigationHandlerService {
    * Restores the FET display state after visibility change.
    * Returns whether explanation should be displayed.
    */
-  restoreFetDisplayState(params: { quizId: string; currentQuestionIndex: number }): {
+  restoreFetDisplayState(params: {
+    quizId: string;
+    currentQuestionIndex: number;
+  }): {
     shouldShowExplanation: boolean;
     explanationText: string;
   } {
@@ -240,28 +252,41 @@ export class QqcNavigationHandlerService {
       // latestExplanation lets a previously-answered question's FET (e.g.
       // Q1) bleed onto an unanswered Q2 on tab return.
       const ownFetText =
-        typeof qState?.explanationText === 'string' ? qState.explanationText.trim() : '';
-      const thisQHasOwnFet = qState?.explanationDisplayed === true && ownFetText.length > 0;
+        typeof qState?.explanationText === 'string'
+          ? qState.explanationText.trim()
+          : '';
+      const thisQHasOwnFet =
+        qState?.explanationDisplayed === true && ownFetText.length > 0;
 
       // A durably timed-out question always shows its FET on tab return —
       // and counts as answered so the Next button stays enabled — even when
       // the persisted state didn't capture the explanation text. Mirrors the
       // heading FET re-assertion gated on the same durable timeout flag.
-      const durablyTimedOut = this.dotStatusService?.timedOutFetForced?.has(qIdx) === true;
+      const durablyTimedOut =
+        this.dotStatusService?.timedOutFetForced?.has(qIdx) === true;
       const fallbackFetText = durablyTimedOut
         ? ownFetText ||
           this.explanationTextService.fetByIndex?.get(qIdx)?.trim() ||
-          (this.explanationTextService.formattedExplanations?.[qIdx]?.explanation ?? '').trim()
+          (
+            this.explanationTextService.formattedExplanations?.[qIdx]
+              ?.explanation ?? ''
+          ).trim()
         : '';
 
       const showFet = thisQHasOwnFet || durablyTimedOut;
       const fetText = thisQHasOwnFet ? ownFetText : fallbackFetText;
 
       if (showFet) {
-        this.explanationTextService.setShouldDisplayExplanation(true, { force: true });
-        this.explanationTextService.setIsExplanationTextDisplayed(true, { force: true });
+        this.explanationTextService.setShouldDisplayExplanation(true, {
+          force: true
+        });
+        this.explanationTextService.setIsExplanationTextDisplayed(true, {
+          force: true
+        });
         if (fetText) {
-          this.explanationTextService.setExplanationText(fetText, { force: true });
+          this.explanationTextService.setExplanationText(fetText, {
+            force: true
+          });
         }
         // A timed-out question is answered — re-assert so the Next-button
         // stream (driven by selectedOptionService.isAnswered$) stays enabled
@@ -275,8 +300,12 @@ export class QqcNavigationHandlerService {
           } catch {}
         }
       } else {
-        this.explanationTextService.setShouldDisplayExplanation(false, { force: true });
-        this.explanationTextService.setIsExplanationTextDisplayed(false, { force: true });
+        this.explanationTextService.setShouldDisplayExplanation(false, {
+          force: true
+        });
+        this.explanationTextService.setIsExplanationTextDisplayed(false, {
+          force: true
+        });
       }
 
       return {
@@ -292,7 +321,10 @@ export class QqcNavigationHandlerService {
    * Handles FET purge logic when user navigated to another question while hidden.
    */
   purgeFetIfNavigatedWhileHidden(currentQuestionIndex: number): void {
-    if (this._wasHidden && currentQuestionIndex !== this.explanationTextService._activeIndex) {
+    if (
+      this._wasHidden &&
+      currentQuestionIndex !== this.explanationTextService._activeIndex
+    ) {
       this.explanationTextService.purgeAndDefer(currentQuestionIndex);
     }
 
@@ -434,7 +466,10 @@ export class QqcNavigationHandlerService {
     visibilityRestoreInProgress: boolean;
     suppressDisplayStateUntil: number;
   }): boolean {
-    if (params.visibilityRestoreInProgress || performance.now() < params.suppressDisplayStateUntil)
+    if (
+      params.visibilityRestoreInProgress ||
+      performance.now() < params.suppressDisplayStateUntil
+    )
       return false; // suppressed
 
     return true; // allowed
@@ -525,12 +560,17 @@ export class QqcNavigationHandlerService {
 
     // Ensure options are ready (fallback if restore returned empty)
     if (!Array.isArray(optionsToDisplay) || optionsToDisplay.length === 0) {
-      if (params.currentQuestion && Array.isArray(params.currentQuestion.options)) {
-        optionsToDisplay = params.currentQuestion.options.map((option, index) => ({
-          ...option,
-          optionId: option.optionId ?? index,
-          correct: option.correct ?? false
-        }));
+      if (
+        params.currentQuestion &&
+        Array.isArray(params.currentQuestion.options)
+      ) {
+        optionsToDisplay = params.currentQuestion.options.map(
+          (option, index) => ({
+            ...option,
+            optionId: option.optionId ?? index,
+            correct: option.correct ?? false
+          })
+        );
       } else {
         return {
           currentExplanationText: restoredState.explanationText,
@@ -554,7 +594,9 @@ export class QqcNavigationHandlerService {
       }, 50);
 
       try {
-        feedbackText = await params.generateFeedbackText(params.currentQuestion);
+        feedbackText = await params.generateFeedbackText(
+          params.currentQuestion
+        );
       } catch {}
     }
 

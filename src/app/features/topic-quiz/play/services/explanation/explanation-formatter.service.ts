@@ -3,7 +3,12 @@ import { toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { Observable, of } from 'rxjs';
 
-import { FormattedExplanation, Option, QuestionType, QuizQuestion } from '@shared/models';
+import {
+  FormattedExplanation,
+  Option,
+  QuestionType,
+  QuizQuestion
+} from '@shared/models';
 
 import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
 import {
@@ -12,7 +17,10 @@ import {
 } from '@features/topic-quiz/play/services/verdict/authorized-correctness';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuizShuffleService } from '@features/topic-quiz/play/flow/quiz-shuffle.service';
-import { pinAllOfTheAboveLast, pinnedIndex1Based } from '@shared/utils/all-of-the-above';
+import {
+  pinAllOfTheAboveLast,
+  pinnedIndex1Based
+} from '@shared/utils/all-of-the-above';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { norm } from '@shared/utils/text-norm';
 import { withTerminalPeriod } from '@shared/utils/terminal-period';
@@ -29,10 +37,12 @@ export class ExplanationFormatterService {
   formattedExplanation$ = toObservable(this.formattedExplanationSig);
   private formattedExplanationByQuestionText = new Map<string, string>();
 
-  public readonly explanationsUpdatedSig = signal<Record<number, FormattedExplanation>>(
-    this.formattedExplanations
+  public readonly explanationsUpdatedSig = signal<
+    Record<number, FormattedExplanation>
+  >(this.formattedExplanations);
+  public readonly explanationsUpdated$ = toObservable(
+    this.explanationsUpdatedSig
   );
-  public readonly explanationsUpdated$ = toObservable(this.explanationsUpdatedSig);
 
   processedQuestions: Set<string> = new Set<string>();
   readonly explanationsInitializedSig = signal<boolean>(false);
@@ -132,7 +142,8 @@ export class ExplanationFormatterService {
     // not arrived either, this returns without storing anything at all. The
     // heading renders nothing, which is the honest state for "not yet checked".
     const rawExplanation =
-      question?.explanation?.trim() || this.authorizedExplanationFor(questionIndex);
+      question?.explanation?.trim() ||
+      this.authorizedExplanationFor(questionIndex);
 
     if (!rawExplanation) {
       return of({ questionIndex, explanation: '' });
@@ -150,7 +161,12 @@ export class ExplanationFormatterService {
     );
     let formattedExplanation = alreadyFormattedRe.test(rawExplanation)
       ? rawExplanation
-      : this.formatExplanation(question, correctOptionIndices, rawExplanation, questionIndex);
+      : this.formatExplanation(
+          question,
+          correctOptionIndices,
+          rawExplanation,
+          questionIndex
+        );
 
     // Normalize the terminal period ONCE, up front, so the stored value, the
     // signal, the coalescing comparison below, and the returned value all agree
@@ -158,15 +174,21 @@ export class ExplanationFormatterService {
     formattedExplanation = this.ensureTerminalPeriod(formattedExplanation);
 
     // Store and sync (but coalesce to avoid redundant emits)
-    const prev = this.formattedExplanations[questionIndex]?.explanation?.trim() || '';
+    const prev =
+      this.formattedExplanations[questionIndex]?.explanation?.trim() || '';
     if (prev !== formattedExplanation) {
-      this.storeFormattedExplanation(questionIndex, formattedExplanation, question);
+      this.storeFormattedExplanation(
+        questionIndex,
+        formattedExplanation,
+        question
+      );
       this.syncFormattedExplanationState(questionIndex, formattedExplanation);
       this.updateFormattedExplanation(formattedExplanation);
     }
 
     // Prevent duplicate processing
-    const questionKey = question?.questionText ?? JSON.stringify({ i: questionIndex });
+    const questionKey =
+      question?.questionText ?? JSON.stringify({ i: questionIndex });
     this.processedQuestions.add(questionKey);
 
     return of({
@@ -197,11 +219,17 @@ export class ExplanationFormatterService {
     if (!explanation || explanation.trim() === '') return;
 
     const trimmedExplanation = explanation.trim();
-    const incomingAlreadyFormatted = this.fetAlreadyFormattedRe.test(trimmedExplanation);
+    const incomingAlreadyFormatted =
+      this.fetAlreadyFormattedRe.test(trimmedExplanation);
 
     let formattedExplanation =
       force && incomingAlreadyFormatted
-        ? this.resolveForcedFormatted(index, question, options, trimmedExplanation)
+        ? this.resolveForcedFormatted(
+            index,
+            question,
+            options,
+            trimmedExplanation
+          )
         : this.resolveDefaultFormatted(
             index,
             question,
@@ -222,7 +250,12 @@ export class ExplanationFormatterService {
     // sentence-ending punctuation (leave it untouched if it does).
     formattedExplanation = this.ensureTerminalPeriod(formattedExplanation);
 
-    this.commitFormattedExplanation(index, question, formattedExplanation, force);
+    this.commitFormattedExplanation(
+      index,
+      question,
+      formattedExplanation,
+      force
+    );
   }
 
   /**
@@ -244,7 +277,11 @@ export class ExplanationFormatterService {
     if (!prefixMatch || !prefixMatch[1]) return [];
     const rawNumbers = prefixMatch[1].match(/\d+/g) || [];
     return Array.from(
-      new Set(rawNumbers.map((n) => Number(n)).filter((n) => Number.isFinite(n) && n > 0))
+      new Set(
+        rawNumbers
+          .map((n) => Number(n))
+          .filter((n) => Number.isFinite(n) && n > 0)
+      )
     ).sort((a, b) => a - b);
   }
 
@@ -261,7 +298,9 @@ export class ExplanationFormatterService {
     const quizSvc = this.injector.get(QuizService, null);
     const verdicts = this.injector.get(QuestionVerdictService, null);
     if (!quizSvc || !verdicts) return '';
-    return (authorizedExplanation(quizSvc, displayIndex, verdicts) ?? '').trim();
+    return (
+      authorizedExplanation(quizSvc, displayIndex, verdicts) ?? ''
+    ).trim();
   }
 
   /** Visual correct-option indices from the snapshot: by answer-text first, then by correct flags. */
@@ -277,7 +316,10 @@ export class ExplanationFormatterService {
         if (quizSvc) {
           const shuffledQs = quizSvc.shuffledQuestions;
           const isShuffled = quizSvc.isShuffleEnabled?.() ?? false;
-          const questions = isShuffled && shuffledQs?.length > 0 ? shuffledQs : quizSvc.questions;
+          const questions =
+            isShuffled && shuffledQs?.length > 0
+              ? shuffledQs
+              : quizSvc.questions;
           if (Array.isArray(questions) && questions[index]) {
             opts = questions[index].options ?? [];
           }
@@ -308,8 +350,13 @@ export class ExplanationFormatterService {
   }
 
   /** The question with the passed options spliced in (when non-empty). */
-  private questionWithOptions(question: QuizQuestion, options?: Option[]): QuizQuestion {
-    return Array.isArray(options) && options.length > 0 ? { ...question, options } : question;
+  private questionWithOptions(
+    question: QuizQuestion,
+    options?: Option[]
+  ): QuizQuestion {
+    return Array.isArray(options) && options.length > 0
+      ? { ...question, options }
+      : question;
   }
 
   /** Two index arrays are identical (same length, same order). */
@@ -331,12 +378,23 @@ export class ExplanationFormatterService {
     trimmedExplanation: string
   ): string {
     const prefixIndices = this.parseLeadingOptionIndices(trimmedExplanation);
-    const visualSnapshotIndices = this.getVisualIndicesFromSnapshot(index, question, options);
-    const hasComparableData = prefixIndices.length > 0 && visualSnapshotIndices.length > 0;
-    if (!hasComparableData || this.sameIndices(prefixIndices, visualSnapshotIndices)) {
+    const visualSnapshotIndices = this.getVisualIndicesFromSnapshot(
+      index,
+      question,
+      options
+    );
+    const hasComparableData =
+      prefixIndices.length > 0 && visualSnapshotIndices.length > 0;
+    if (
+      !hasComparableData ||
+      this.sameIndices(prefixIndices, visualSnapshotIndices)
+    ) {
       return trimmedExplanation;
     }
-    const rawExplanation = this.stripFetPrefix(trimmedExplanation, trimmedExplanation);
+    const rawExplanation = this.stripFetPrefix(
+      trimmedExplanation,
+      trimmedExplanation
+    );
     return this.formatExplanation(
       this.questionWithOptions(question, options),
       visualSnapshotIndices,
@@ -356,7 +414,11 @@ export class ExplanationFormatterService {
     const rawExplanation = incomingAlreadyFormatted
       ? this.stripFetPrefix(trimmedExplanation, trimmedExplanation)
       : trimmedExplanation;
-    const correctOptionIndices = this.getCorrectOptionIndices(question, options, index);
+    const correctOptionIndices = this.getCorrectOptionIndices(
+      question,
+      options,
+      index
+    );
     return this.formatExplanation(
       this.questionWithOptions(question, options),
       correctOptionIndices,
@@ -373,14 +435,22 @@ export class ExplanationFormatterService {
     options: Option[] | undefined,
     trimmedExplanation: string
   ): string {
-    const finalPrefixIndices = this.parseLeadingOptionIndices(formattedExplanation);
-    const finalVisualIndices = this.getVisualIndicesFromSnapshot(index, question, options);
+    const finalPrefixIndices =
+      this.parseLeadingOptionIndices(formattedExplanation);
+    const finalVisualIndices = this.getVisualIndicesFromSnapshot(
+      index,
+      question,
+      options
+    );
     const mismatch =
       finalPrefixIndices.length > 0 &&
       finalVisualIndices.length > 0 &&
       !this.sameIndices(finalPrefixIndices, finalVisualIndices);
     if (!mismatch) return formattedExplanation;
-    const rawExplanation = this.stripFetPrefix(formattedExplanation, trimmedExplanation);
+    const rawExplanation = this.stripFetPrefix(
+      formattedExplanation,
+      trimmedExplanation
+    );
     return this.formatExplanation(
       this.questionWithOptions(question, options),
       finalVisualIndices,
@@ -398,13 +468,22 @@ export class ExplanationFormatterService {
   ): void {
     if (!force && this.lockedFetIndices.has(index)) {
       const existing =
-        this.fetByIndex.get(index) ?? this.formattedExplanations[index]?.explanation ?? '';
+        this.fetByIndex.get(index) ??
+        this.formattedExplanations[index]?.explanation ??
+        '';
       if (existing.trim() === formattedExplanation.trim()) return;
     }
-    this.formattedExplanations[index] = { questionIndex: index, explanation: formattedExplanation };
+    this.formattedExplanations[index] = {
+      questionIndex: index,
+      explanation: formattedExplanation
+    };
     this.fetByIndex.set(index, formattedExplanation);
     this.lockedFetIndices.add(index);
-    this.storeFormattedExplanationForQuestion(question, index, formattedExplanation);
+    this.storeFormattedExplanationForQuestion(
+      question,
+      index,
+      formattedExplanation
+    );
     this.explanationsUpdatedSig.set({ ...this.formattedExplanations });
   }
 
@@ -439,11 +518,23 @@ export class ExplanationFormatterService {
     options?: Option[],
     displayIndex?: number
   ): number[] {
-    const opts = this.resolveOptionsForCorrectness(question, options, displayIndex);
+    const opts = this.resolveOptionsForCorrectness(
+      question,
+      options,
+      displayIndex
+    );
     const targetQuestionText = question?.questionText || '';
     const qIdx = this.resolveCorrectIndicesQIdx(displayIndex);
-    const qTextNormFull = (question?.questionText || targetQuestionText || '').toLowerCase();
-    const isSingleChoice = this.computeIsSingleChoice(question, opts, qTextNormFull);
+    const qTextNormFull = (
+      question?.questionText ||
+      targetQuestionText ||
+      ''
+    ).toLowerCase();
+    const isSingleChoice = this.computeIsSingleChoice(
+      question,
+      opts,
+      qTextNormFull
+    );
     const lowerExpContent = (question?.explanation || '').toLowerCase();
 
     // ── AUTHORIZED IDENTITY FIRST, AND ALONE ─────────────────────────
@@ -493,7 +584,10 @@ export class ExplanationFormatterService {
    * position. `authorizedCorrectTexts` normalizes with the shared `norm`, and
    * this side uses the same helper, so the two agree by construction.
    */
-  private authorizedCorrectIndices(opts: Option[], displayIndex?: number): number[] | null {
+  private authorizedCorrectIndices(
+    opts: Option[],
+    displayIndex?: number
+  ): number[] | null {
     if (!Array.isArray(opts) || opts.length === 0) return null;
     if (typeof displayIndex !== 'number' || displayIndex < 0) return null;
 
@@ -504,7 +598,11 @@ export class ExplanationFormatterService {
     const verdicts = this.injector.get(QuestionVerdictService, null);
     if (!quizSvc || !verdicts) return null;
 
-    const correctTexts = authorizedCorrectTexts(quizSvc, displayIndex, verdicts);
+    const correctTexts = authorizedCorrectTexts(
+      quizSvc,
+      displayIndex,
+      verdicts
+    );
     if (!correctTexts || correctTexts.size === 0) return null;
 
     const indices = opts
@@ -598,7 +696,8 @@ export class ExplanationFormatterService {
     opts: Option[],
     qTextNormFull: string
   ): boolean {
-    const isExplicitMulti = qTextNormFull.includes('apply') || qTextNormFull.includes('multiple');
+    const isExplicitMulti =
+      qTextNormFull.includes('apply') || qTextNormFull.includes('multiple');
     const qTypeRaw = String(question?.type || '').toLowerCase();
     const correctFlagCount = opts.filter((o) => isOptionCorrect(o)).length;
     return (
@@ -624,7 +723,9 @@ export class ExplanationFormatterService {
       .filter((n): n is number => n !== null);
     if (internalCorrectIndices.length === 0) return null;
 
-    let result = Array.from(new Set(internalCorrectIndices)).sort((a, b) => a - b);
+    let result = Array.from(new Set(internalCorrectIndices)).sort(
+      (a, b) => a - b
+    );
     // Safeguard: multiple flags for single-choice -> refine by explanation keyword.
     if (result.length > 1 && isSingleChoice && lowerExpContent.length > 5) {
       const matchingExp = result.filter((idx) => {
@@ -641,11 +742,19 @@ export class ExplanationFormatterService {
    * Constructor hard-lock for Q5, else a single unique option mention. Returns
    * null to fall through. Extracted verbatim.
    */
-  private tryExplanationKeywordScan(opts: Option[], lowerExpContent: string): number[] | null {
+  private tryExplanationKeywordScan(
+    opts: Option[],
+    lowerExpContent: string
+  ): number[] | null {
     if (lowerExpContent.length <= 5) return null;
     // HARD-LOCK for Constructor Question (Q5).
-    if (lowerExpContent.includes('constructor') && lowerExpContent.includes('instantiation')) {
-      const found = opts.findIndex((o) => (o.text || '').toLowerCase().includes('constructor'));
+    if (
+      lowerExpContent.includes('constructor') &&
+      lowerExpContent.includes('instantiation')
+    ) {
+      const found = opts.findIndex((o) =>
+        (o.text || '').toLowerCase().includes('constructor')
+      );
       if (found !== -1) return [found + 1];
     }
     const uniqueMention = opts
@@ -729,7 +838,11 @@ export class ExplanationFormatterService {
           targetQuestionText
         );
         if (pristine) {
-          return this.extractPristineCorrectSets(pristine, question, targetQuestionText);
+          return this.extractPristineCorrectSets(
+            pristine,
+            question,
+            targetQuestionText
+          );
         }
       }
     } catch (err: unknown) {
@@ -738,7 +851,10 @@ export class ExplanationFormatterService {
         err
       );
     }
-    return { correctTexts: new Set<string>(), correctIds: new Set<string | number>() };
+    return {
+      correctTexts: new Set<string>(),
+      correctIds: new Set<string | number>()
+    };
   }
 
   /** Resolve the pristine question via the shuffle map, then a question-text fallback. Extracted verbatim. */
@@ -754,10 +870,12 @@ export class ExplanationFormatterService {
       origIdx !== null ? quizSvc.getPristineQuestion(origIdx) : null;
     // ROBUSTNESS FIX: find origIdx by question text if mapping fails.
     if (!pristine && targetQuestionText) {
-      const canonical = quizSvc.quizDataLoader.getCanonicalQuestions(resolvedQuizId);
+      const canonical =
+        quizSvc.quizDataLoader.getCanonicalQuestions(resolvedQuizId);
       const foundIdx = canonical.findIndex(
         (q: QuizQuestion) =>
-          this.normalizeLocalText(q.questionText) === this.normalizeLocalText(targetQuestionText)
+          this.normalizeLocalText(q.questionText) ===
+          this.normalizeLocalText(targetQuestionText)
       );
       if (foundIdx !== -1) pristine = canonical[foundIdx];
     }
@@ -779,7 +897,9 @@ export class ExplanationFormatterService {
     const correctTexts = new Set<string>();
     const correctIds = new Set<string | number>();
     const pristineText = this.normalizeLocalText(pristine.questionText);
-    const currentText = this.normalizeLocalText(question?.questionText || targetQuestionText);
+    const currentText = this.normalizeLocalText(
+      question?.questionText || targetQuestionText
+    );
     if (pristineText !== currentText) return { correctTexts, correctIds };
 
     // Check both answer (if populated) and options (standard raw data).
@@ -839,12 +959,21 @@ export class ExplanationFormatterService {
     qTextNormFull: string
   ): number[] | null {
     if (correctTexts.size === 0 && correctIds.size === 0) return null;
-    const indices = this.mapOptionsToCorrectIndices(opts, correctTexts, correctIds);
+    const indices = this.mapOptionsToCorrectIndices(
+      opts,
+      correctTexts,
+      correctIds
+    );
     if (indices.length === 0) return null;
 
     let result = Array.from(new Set(indices)).sort((a, b) => a - b);
     if (isSingleChoice && result.length > 1) {
-      result = this.narrowSingleChoiceResult(result, opts, lowerExpContent, qTextNormFull);
+      result = this.narrowSingleChoiceResult(
+        result,
+        opts,
+        lowerExpContent,
+        qTextNormFull
+      );
     }
     return result;
   }
@@ -860,12 +989,17 @@ export class ExplanationFormatterService {
         if (!option) return null;
         const normalizedInput = this.normalizeLocalText(option.text);
         // PRIORITY 1: Match by TEXT (stable across ID reassignments).
-        if (correctTexts.size > 0 && normalizedInput && correctTexts.has(normalizedInput)) {
+        if (
+          correctTexts.size > 0 &&
+          normalizedInput &&
+          correctTexts.has(normalizedInput)
+        ) {
           return idx + 1;
         }
         // PRIORITY 2: Match by ID (only if text matching didn't find anything).
         if (correctTexts.size === 0) {
-          const oid = option.optionId !== undefined ? Number(option.optionId) : null;
+          const oid =
+            option.optionId !== undefined ? Number(option.optionId) : null;
           if (oid !== null && correctIds.has(oid)) return idx + 1;
         }
         return null;
@@ -931,7 +1065,11 @@ export class ExplanationFormatterService {
     const first = word.charAt(0);
     if (first < 'A' || first > 'Z') return text; // first char isn't an uppercase letter
     if (/[A-Z]/.test(word.slice(1))) return text; // internal caps -> identifier/acronym
-    if (ExplanationFormatterService.LEAD_WORD_EXCEPTIONS.has(word.replace(/[^\w]+$/, '')))
+    if (
+      ExplanationFormatterService.LEAD_WORD_EXCEPTIONS.has(
+        word.replace(/[^\w]+$/, '')
+      )
+    )
       return text;
     return ws + first.toLowerCase() + word.slice(1) + tail;
   }
@@ -955,7 +1093,9 @@ export class ExplanationFormatterService {
     }
 
     // Normalize incoming indices
-    let indices: number[] = Array.isArray(correctOptionIndices) ? correctOptionIndices.slice() : [];
+    let indices: number[] = Array.isArray(correctOptionIndices)
+      ? correctOptionIndices.slice()
+      : [];
 
     // Renumber to the PINNED display order ("All of the above" last) so the FET
     // "Option N" matches what the user sees. The passed indices are positions in
@@ -963,8 +1103,13 @@ export class ExplanationFormatterService {
     // used for display. pinAllOfTheAboveLast is a no-op without an AOTA option,
     // so non-AOTA questions are unaffected. `pinnedOptions` is used for any
     // subsequent index→option lookups below so they stay consistent.
-    const pinnedOptions = pinAllOfTheAboveLast(question?.options ?? [], (o) => o?.text);
-    indices = indices.map((n) => pinnedIndex1Based(question?.options ?? [], n, (o) => o?.text));
+    const pinnedOptions = pinAllOfTheAboveLast(
+      question?.options ?? [],
+      (o) => o?.text
+    );
+    indices = indices.map((n) =>
+      pinnedIndex1Based(question?.options ?? [], n, (o) => o?.text)
+    );
 
     // Stabilize: dedupe + sort so multi-answer phrasing is consistent
     indices = Array.from(new Set(indices)).sort((a, b) => a - b);
@@ -979,7 +1124,8 @@ export class ExplanationFormatterService {
     // Multi-answer
     const qTextNorm = (question?.questionText ?? '').toLowerCase();
     const isExplicitMulti =
-      qTextNorm.includes('all that apply') || qTextNorm.includes('select multiple');
+      qTextNorm.includes('all that apply') ||
+      qTextNorm.includes('select multiple');
 
     // Also detect multi-answer from actual data: if multiple correct flags exist, it IS multi-answer.
     const dataCorrectCount = (question?.options ?? []).filter((o: any) =>
@@ -989,7 +1135,9 @@ export class ExplanationFormatterService {
 
     if (
       indices.length > 1 &&
-      (question.type === QuestionType.MultipleAnswer || isExplicitMulti || isDataMulti)
+      (question.type === QuestionType.MultipleAnswer ||
+        isExplicitMulti ||
+        isDataMulti)
     ) {
       question.type = QuestionType.MultipleAnswer;
 
@@ -1009,7 +1157,8 @@ export class ExplanationFormatterService {
       let targetIndex = indices[0];
 
       const qTextRef = (question?.questionText || '').toLowerCase();
-      const isExplicitMultiRef = qTextRef.includes('apply') || qTextRef.includes('multiple');
+      const isExplicitMultiRef =
+        qTextRef.includes('apply') || qTextRef.includes('multiple');
       if (!isExplicitMultiRef && !isDataMulti && indices.length > 1) {
         const expLower = e.toLowerCase();
         const verified = indices.filter((idx) => {
@@ -1026,10 +1175,13 @@ export class ExplanationFormatterService {
       // the correct option's value, instead of "Option N is correct because ...".
       // Only the displayed prefix changes; the question stays single-answer.
       const tfOpts = question?.options ?? [];
-      const tfCorrect = String(tfOpts.find((o: any) => isOptionCorrect(o))?.text ?? '')
+      const tfCorrect = String(
+        tfOpts.find((o: any) => isOptionCorrect(o))?.text ?? ''
+      )
         .trim()
         .toLowerCase();
-      const isTrueFalse = tfOpts.length === 2 && (tfCorrect === 'true' || tfCorrect === 'false');
+      const isTrueFalse =
+        tfOpts.length === 2 && (tfCorrect === 'true' || tfCorrect === 'false');
       const result = isTrueFalse
         ? `The statement is ${tfCorrect} because ${eLead}`
         : `Option ${targetIndex} is correct because ${eLead}`;
@@ -1040,7 +1192,10 @@ export class ExplanationFormatterService {
     return e;
   }
 
-  syncFormattedExplanationState(questionIndex: number, formattedExplanation: string): void {
+  syncFormattedExplanationState(
+    questionIndex: number,
+    formattedExplanation: string
+  ): void {
     this.formattedExplanations[questionIndex] = {
       questionIndex,
       explanation: formattedExplanation
@@ -1049,16 +1204,25 @@ export class ExplanationFormatterService {
 
   isQuestionValid(question: QuizQuestion): boolean {
     return (
-      !!question && !!question.questionText && !this.processedQuestions.has(question.questionText)
+      !!question &&
+      !!question.questionText &&
+      !this.processedQuestions.has(question.questionText)
     );
   }
 
-  buildQuestionKey(questionText: string | null | undefined, index?: number): string | null {
-    const normalizedText = (questionText ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+  buildQuestionKey(
+    questionText: string | null | undefined,
+    index?: number
+  ): string | null {
+    const normalizedText = (questionText ?? '')
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, ' ');
 
     if (!normalizedText && (index === undefined || index < 0)) return null;
 
-    const indexPart = typeof index === 'number' && index >= 0 ? `|${index}` : '';
+    const indexPart =
+      typeof index === 'number' && index >= 0 ? `|${index}` : '';
     return `${normalizedText}${indexPart}`;
   }
 
@@ -1091,14 +1255,19 @@ export class ExplanationFormatterService {
         /^(?:option|options)\s+([^]*?)\s+(?:is|are)\s+correct\s+because\s+/i
       );
       if (prefixMatch?.[1]) {
-        const prefixNums = (prefixMatch[1].match(/\d+/g) || []).map(Number).filter((n) => n > 0);
+        const prefixNums = (prefixMatch[1].match(/\d+/g) || [])
+          .map(Number)
+          .filter((n) => n > 0);
         if (prefixNums.length > 0) {
           const quizSvc = this.injector.get(QuizService, null);
 
           if (quizSvc) {
             const shuffledQs = quizSvc.shuffledQuestions;
             const isShuffled = quizSvc.isShuffleEnabled?.() ?? false;
-            const questions = isShuffled && shuffledQs?.length > 0 ? shuffledQs : quizSvc.questions;
+            const questions =
+              isShuffled && shuffledQs?.length > 0
+                ? shuffledQs
+                : quizSvc.questions;
             const qData = Array.isArray(questions) ? questions[index] : null;
             if (qData?.options?.length > 0) {
               const normalize = (s: unknown): string =>
@@ -1117,12 +1286,16 @@ export class ExplanationFormatterService {
               let visualIndices: number[] = [];
               if (answerTexts.size > 0) {
                 visualIndices = qData.options
-                  .map((o: any, i: number) => (answerTexts.has(normalize(o?.text)) ? i + 1 : null))
+                  .map((o: any, i: number) =>
+                    answerTexts.has(normalize(o?.text)) ? i + 1 : null
+                  )
                   .filter((n: number | null): n is number => n !== null);
               }
               if (visualIndices.length === 0) {
                 visualIndices = qData.options
-                  .map((o: any, i: number) => (isOptionCorrect(o) ? i + 1 : null))
+                  .map((o: any, i: number) =>
+                    isOptionCorrect(o) ? i + 1 : null
+                  )
                   .filter((n: number | null): n is number => n !== null);
               }
               if (visualIndices.length > 0) {
@@ -1134,7 +1307,12 @@ export class ExplanationFormatterService {
                 if (!matches) {
                   let raw = trimmed.replace(alreadyFormattedRe, '').trim();
                   if (!raw) raw = trimmed;
-                  return this.formatExplanation(qData, sortedVisual, raw, index);
+                  return this.formatExplanation(
+                    qData,
+                    sortedVisual,
+                    raw,
+                    index
+                  );
                 }
               }
             }

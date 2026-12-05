@@ -65,7 +65,9 @@ export abstract class BaseQuestion<
   readonly config = input<SharedOptionConfig | undefined>(undefined);
 
   // ── models ──────────────────────────────────────────────────────
-  readonly questionInput = input<QuizQuestion | null>(null, { alias: 'question' });
+  readonly questionInput = input<QuizQuestion | null>(null, {
+    alias: 'question'
+  });
   readonly question = linkedSignal(this.questionInput);
   readonly optionsToDisplay = model<Option[]>([]);
   readonly correctMessageInput = input<string>('', { alias: 'correctMessage' });
@@ -102,18 +104,20 @@ export abstract class BaseQuestion<
     )
       return;
 
-    const clonedOptions = (options ?? this.question()!.options ?? []).map((opt, idx) => ({
-      ...opt,
-      optionId: opt.optionId ?? idx,
-      // PRESERVE ABSENCE. `opt.correct ?? false` turns "nobody has said" into
-      // "this option is WRONG" for every API-sourced option, and this array
-      // becomes `sharedOptionConfig.optionsToDisplay` — which the binding
-      // rebuild then clones into `optionBindings[].option`. That is why BOTH
-      // renderer containers carried the claim while every question container
-      // was already clean.
-      ...(opt.correct === undefined ? {} : { correct: isOptionCorrect(opt) }),
-      feedback: opt.feedback
-    }));
+    const clonedOptions = (options ?? this.question()!.options ?? []).map(
+      (opt, idx) => ({
+        ...opt,
+        optionId: opt.optionId ?? idx,
+        // PRESERVE ABSENCE. `opt.correct ?? false` turns "nobody has said" into
+        // "this option is WRONG" for every API-sourced option, and this array
+        // becomes `sharedOptionConfig.optionsToDisplay` — which the binding
+        // rebuild then clones into `optionBindings[].option`. That is why BOTH
+        // renderer containers carried the claim while every question container
+        // was already clean.
+        ...(opt.correct === undefined ? {} : { correct: isOptionCorrect(opt) }),
+        feedback: opt.feedback
+      })
+    );
 
     this.sharedOptionConfig = {
       ...this.getDefaultSharedOptionConfig(),
@@ -209,14 +213,18 @@ export abstract class BaseQuestion<
   }
 
   updateCorrectMessageForQuestion(): void {
-    this.correctMessage.set(this.feedbackService.setCorrectMessage(this.optionsToDisplay()));
+    this.correctMessage.set(
+      this.feedbackService.setCorrectMessage(this.optionsToDisplay())
+    );
     this.correctMessageChange.emit(this.correctMessage());
     this.cdRef.markForCheck();
   }
 
   protected initializeQuestion(): void {
     try {
-      const qqc = (this as any).quizQuestionComponent ?? (this as any)._quizQuestionComponent;
+      const qqc =
+        (this as any).quizQuestionComponent ??
+        (this as any)._quizQuestionComponent;
       qqc?._fetEarlyShown?.clear();
     } catch (err: unknown) {
       swallow('base-question.ts', err);

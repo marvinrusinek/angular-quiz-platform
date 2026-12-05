@@ -26,7 +26,8 @@ function service(): QuizScoringService {
       {
         provide: QuizService,
         useValue: {
-          getQuestionsInDisplayOrder: () => TEXTS.map((t) => ({ questionText: t })),
+          getQuestionsInDisplayOrder: () =>
+            TEXTS.map((t) => ({ questionText: t })),
           isShuffleEnabled: () => false
         }
       }
@@ -41,7 +42,8 @@ const ledgerTrue = (s: QuizScoringService): number =>
 const credit = (s: QuizScoringService, ...idx: number[]): void =>
   idx.forEach((i) => s.creditResolvedQuestion(QUIZ, TEXTS[i]));
 
-const storedCount = (): number => Number(localStorage.getItem('correctAnswersCount'));
+const storedCount = (): number =>
+  Number(localStorage.getItem('correctAnswersCount'));
 
 /** A page refresh: a brand-new service instance over the SAME localStorage. */
 const refresh = (): QuizScoringService => {
@@ -89,7 +91,9 @@ describe('QuizScoringService — the ledger is the single source of the count', 
 
     it('through incrementScore (click-time path) as well: 7/7', () => {
       const s = refresh();
-      TEXTS.forEach((_, i) => s.incrementScore([], true, false, i, false, QUIZ));
+      TEXTS.forEach((_, i) =>
+        s.incrementScore([], true, false, i, false, QUIZ)
+      );
       expect(ledgerTrue(s)).toBe(7);
       expect(s.correctAnswersCountSig()).toBe(7);
     });

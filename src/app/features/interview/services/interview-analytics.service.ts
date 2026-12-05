@@ -59,7 +59,10 @@ export class InterviewAnalyticsService {
     const k =
       topics.length < 2 || allEqual
         ? 0
-        : Math.min(InterviewAnalyticsService.MAX_HIGHLIGHTS, Math.floor(topics.length / 2));
+        : Math.min(
+            InterviewAnalyticsService.MAX_HIGHLIGHTS,
+            Math.floor(topics.length / 2)
+          );
 
     return Object.freeze({
       topics: Object.freeze(byBest),
@@ -76,6 +79,11 @@ export class InterviewAnalyticsService {
 
   // Canonical order — best first: higher %, then more questions (a stronger
   // signal), then name A→Z. Needs-Review reverses this exact order.
-  private readonly compareBestFirst = (a: TopicPerformance, b: TopicPerformance): number =>
-    b.percentage - a.percentage || b.total - a.total || a.topicName.localeCompare(b.topicName);
+  private readonly compareBestFirst = (
+    a: TopicPerformance,
+    b: TopicPerformance
+  ): number =>
+    b.percentage - a.percentage ||
+    b.total - a.total ||
+    a.topicName.localeCompare(b.topicName);
 }

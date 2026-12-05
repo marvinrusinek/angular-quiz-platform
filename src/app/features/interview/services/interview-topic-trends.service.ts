@@ -80,14 +80,18 @@ export function calculateTopicDirection(
 }
 
 /** Aggregate topic percentage from raw correct/total sums (0–100). */
-export function calculateAggregateTopicPercentage(points: readonly TopicTrendPoint[]): number {
+export function calculateAggregateTopicPercentage(
+  points: readonly TopicTrendPoint[]
+): number {
   const correct = points.reduce((s, p) => s + p.correct, 0);
   const total = points.reduce((s, p) => s + p.total, 0);
   return total > 0 ? round((correct / total) * 100) : 0;
 }
 
 /** Aggregate percentage → strength band. */
-export function getTopicStrengthBand(aggregatePercentage: number): TopicStrengthBand {
+export function getTopicStrengthBand(
+  aggregatePercentage: number
+): TopicStrengthBand {
   if (aggregatePercentage >= STRONG_MIN) return 'strong';
   if (aggregatePercentage >= MODERATE_MIN) return 'moderate';
   return 'weak';
@@ -110,10 +114,16 @@ export function buildTopicTrend(
 ): TopicTrend {
   const appearances = points.length;
   const totalQuestions = points.reduce((s, p) => s + p.total, 0);
-  const latestPercentage = appearances > 0 ? points[appearances - 1].percentage : 0;
-  const previousPercentage = appearances >= 2 ? points[appearances - 2].percentage : null;
-  const change = previousPercentage !== null ? latestPercentage - previousPercentage : null;
-  const direction = calculateTopicDirection(latestPercentage, previousPercentage);
+  const latestPercentage =
+    appearances > 0 ? points[appearances - 1].percentage : 0;
+  const previousPercentage =
+    appearances >= 2 ? points[appearances - 2].percentage : null;
+  const change =
+    previousPercentage !== null ? latestPercentage - previousPercentage : null;
+  const direction = calculateTopicDirection(
+    latestPercentage,
+    previousPercentage
+  );
   const aggregatePercentage = calculateAggregateTopicPercentage(points);
   const strengthBand = getTopicStrengthBand(aggregatePercentage);
   const isPriority = isPriorityTopic(aggregatePercentage, direction);
@@ -172,7 +182,8 @@ export function summarizeTopicTrends(
     improvingCount: topics.filter((t) => t.direction === 'improving').length,
     steadyCount: topics.filter((t) => t.direction === 'steady').length,
     needsAttentionCount: topics.filter((t) => t.isPriority).length,
-    insufficientCount: topics.filter((t) => t.direction === 'insufficient').length
+    insufficientCount: topics.filter((t) => t.direction === 'insufficient')
+      .length
   };
 }
 
@@ -201,7 +212,9 @@ export function calculateTopicTrends(
 ): InterviewTopicTrendsResult {
   const pointsByTopic = buildTopicTrendPoints(attempts);
   // Reuse the shared aggregation for topic names (raw correct/total identical).
-  const names = new Map(aggregateTopicPercentages(attempts).map((t) => [t.topicId, t.topicName]));
+  const names = new Map(
+    aggregateTopicPercentages(attempts).map((t) => [t.topicId, t.topicName])
+  );
 
   const topics = [...pointsByTopic.entries()].map(([topicId, points]) =>
     buildTopicTrend(topicId, names.get(topicId) ?? topicId, points)

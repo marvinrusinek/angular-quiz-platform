@@ -21,7 +21,10 @@ import { SK_FURTHEST_UNLOCKED } from '@shared/constants/session-keys';
  */
 describe('QuizProgressionService', () => {
   let service: QuizProgressionService;
-  let quizService: { getCurrentAttemptId: jest.Mock; startNewAttempt: jest.Mock };
+  let quizService: {
+    getCurrentAttemptId: jest.Mock;
+    startNewAttempt: jest.Mock;
+  };
   let currentAttemptId: string;
   let mintCount: number;
 
@@ -43,7 +46,10 @@ describe('QuizProgressionService', () => {
     };
 
     TestBed.configureTestingModule({
-      providers: [QuizProgressionService, { provide: QuizService, useValue: quizService }]
+      providers: [
+        QuizProgressionService,
+        { provide: QuizService, useValue: quizService }
+      ]
     });
     service = TestBed.inject(QuizProgressionService);
   });
@@ -179,9 +185,11 @@ describe('QuizProgressionService', () => {
     });
 
     it('a failed persistence write does not leave an apparently unlocked in-memory state', () => {
-      const setItemSpy = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-        throw new Error('quota exceeded');
-      });
+      const setItemSpy = jest
+        .spyOn(Storage.prototype, 'setItem')
+        .mockImplementation(() => {
+          throw new Error('quota exceeded');
+        });
       try {
         expect(() => service.unlockThrough('angular', 2, 6)).not.toThrow();
         // The write failed — there is no separate in-memory cache to drift,
@@ -317,7 +325,12 @@ describe('QuizProgressionService', () => {
     it('a stale schema version fails closed to 1', () => {
       sessionStorage.setItem(
         SK_FURTHEST_UNLOCKED,
-        JSON.stringify({ v: 999, quizId: 'angular', attemptId: ATTEMPT_A, index: 5 })
+        JSON.stringify({
+          v: 999,
+          quizId: 'angular',
+          attemptId: ATTEMPT_A,
+          index: 5
+        })
       );
       expect(service.getFurthestUnlocked('angular', 6)).toBe(1);
     });
@@ -325,19 +338,34 @@ describe('QuizProgressionService', () => {
     it('a non-integer or out-of-range index fails closed to 1', () => {
       sessionStorage.setItem(
         SK_FURTHEST_UNLOCKED,
-        JSON.stringify({ v: 1, quizId: 'angular', attemptId: ATTEMPT_A, index: 0 })
+        JSON.stringify({
+          v: 1,
+          quizId: 'angular',
+          attemptId: ATTEMPT_A,
+          index: 0
+        })
       );
       expect(service.getFurthestUnlocked('angular', 6)).toBe(1);
 
       sessionStorage.setItem(
         SK_FURTHEST_UNLOCKED,
-        JSON.stringify({ v: 1, quizId: 'angular', attemptId: ATTEMPT_A, index: 2.5 })
+        JSON.stringify({
+          v: 1,
+          quizId: 'angular',
+          attemptId: ATTEMPT_A,
+          index: 2.5
+        })
       );
       expect(service.getFurthestUnlocked('angular', 6)).toBe(1);
 
       sessionStorage.setItem(
         SK_FURTHEST_UNLOCKED,
-        JSON.stringify({ v: 1, quizId: 'angular', attemptId: ATTEMPT_A, index: -3 })
+        JSON.stringify({
+          v: 1,
+          quizId: 'angular',
+          attemptId: ATTEMPT_A,
+          index: -3
+        })
       );
       expect(service.getFurthestUnlocked('angular', 6)).toBe(1);
     });

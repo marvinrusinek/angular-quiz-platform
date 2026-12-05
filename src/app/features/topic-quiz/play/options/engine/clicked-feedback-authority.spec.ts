@@ -56,7 +56,10 @@ beforeEach(() => {
       provideHttpClientTesting(),
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
       },
       { provide: API_BASE_URL, useValue: 'https://api.test/api' },
       {
@@ -64,7 +67,9 @@ beforeEach(() => {
         useValue: {
           quizId: 'rxjs',
           questions: [{ questionText: QUESTION, options: OPTIONS }],
-          getQuestionsInDisplayOrder: () => [{ questionText: QUESTION, options: OPTIONS }],
+          getQuestionsInDisplayOrder: () => [
+            { questionText: QUESTION, options: OPTIONS }
+          ],
           isShuffleEnabled: () => false,
           shuffledQuestions: [],
           totalQuestions: () => 1,
@@ -84,8 +89,14 @@ beforeEach(() => {
         provide: TimerService,
         useValue: { stopTimer: () => undefined, resetTimer: () => undefined }
       },
-      { provide: FeedbackService, useValue: { setCorrectMessage: () => 'correct message' } },
-      { provide: QuestionVerdictService, useValue: { verdictFor: () => verdictState } }
+      {
+        provide: FeedbackService,
+        useValue: { setCorrectMessage: () => 'correct message' }
+      },
+      {
+        provide: QuestionVerdictService,
+        useValue: { verdictFor: () => verdictState }
+      }
     ]
   });
   service = TestBed.inject(SocAnswerProcessingService);
@@ -103,7 +114,11 @@ function comp(options = OPTIONS) {
 }
 
 /** Invoke the private builder and read the correctness it stamped. */
-function clickedCorrect(c: any, index: number, effectiveCorrectIndices: number[]): boolean {
+function clickedCorrect(
+  c: any,
+  index: number,
+  effectiveCorrectIndices: number[]
+): boolean {
   (service as any).buildMultiAnswerFeedbackDisplay(
     c,
     index,

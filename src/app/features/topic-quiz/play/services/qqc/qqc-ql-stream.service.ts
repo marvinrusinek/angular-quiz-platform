@@ -134,10 +134,11 @@ export class QqcQlStreamService {
       const quizId = this.quizService.getCurrentQuizId();
       if (!quizId) return;
 
-      const hasCachedQuestion = this.quizService.quizDataLoader.hasCachedQuestion(
-        quizId,
-        questionIndex
-      );
+      const hasCachedQuestion =
+        this.quizService.quizDataLoader.hasCachedQuestion(
+          quizId,
+          questionIndex
+        );
 
       if (!hasCachedQuestion) {
         this.hasContentLoaded = false;
@@ -161,8 +162,12 @@ export class QqcQlStreamService {
           explanation: string | null;
         };
 
-        const question$ = this.quizService.getQuestionByIndex(questionIndex).pipe(take(1));
-        const options$ = this.quizService.getCurrentOptions(questionIndex).pipe(take(1));
+        const question$ = this.quizService
+          .getQuestionByIndex(questionIndex)
+          .pipe(take(1));
+        const options$ = this.quizService
+          .getCurrentOptions(questionIndex)
+          .pipe(take(1));
         const explanation$ = this.explanationTextService.explanationsInitialized
           ? this.explanationTextService
               .getFormattedExplanationTextForQuestion(questionIndex)
@@ -260,7 +265,11 @@ export class QqcQlStreamService {
     // render it. Idempotent per question, so arriving here after the direct
     // route already activated the same question replays the same deadline
     // rather than granting a second one.
-    this.questionTimingService.activateQuestionTiming(this.activeQuizId, q.questionText, index);
+    this.questionTimingService.activateQuestionTiming(
+      this.activeQuizId,
+      q.questionText,
+      index
+    );
 
     this.emitQaPayload(q, cloned, index, explanation);
 
@@ -298,7 +307,8 @@ export class QqcQlStreamService {
   }
 
   private readRouteParam(param: string): string | null {
-    let snapshot: ActivatedRouteSnapshot | null = this.router.routerState.snapshot.root;
+    let snapshot: ActivatedRouteSnapshot | null =
+      this.router.routerState.snapshot.root;
 
     while (snapshot) {
       const value = snapshot.paramMap?.get(param);
@@ -314,12 +324,21 @@ export class QqcQlStreamService {
   private canServeQuestionFromCache(index: number): boolean {
     const activeQuizId = this.activeQuizId ?? this.quizService.quizId ?? null;
 
-    if (activeQuizId && this.quizService.quizDataLoader.hasCachedQuestion(activeQuizId, index))
+    if (
+      activeQuizId &&
+      this.quizService.quizDataLoader.hasCachedQuestion(activeQuizId, index)
+    )
       return true;
 
-    if (!Array.isArray(this.questionsArray) || this.questionsArray.length === 0) return false;
+    if (!Array.isArray(this.questionsArray) || this.questionsArray.length === 0)
+      return false;
 
-    if (!Number.isInteger(index) || index < 0 || index >= this.questionsArray.length) return false;
+    if (
+      !Number.isInteger(index) ||
+      index < 0 ||
+      index >= this.questionsArray.length
+    )
+      return false;
 
     const question = this.questionsArray[index];
     if (!question) return false;
@@ -376,7 +395,10 @@ export class QqcQlStreamService {
   private async fetchQuestionAndOptions(
     index: number
   ): Promise<{ q: QuizQuestion | null; opts: Option[] }> {
-    const quizId = this.readRouteParam('quizId') ?? this.activeQuizId ?? this.quizService.quizId;
+    const quizId =
+      this.readRouteParam('quizId') ??
+      this.activeQuizId ??
+      this.quizService.quizId;
     if (!quizId) {
       return { q: null, opts: [] };
     }
@@ -386,7 +408,10 @@ export class QqcQlStreamService {
       this.lastQuizId = quizId;
     }
 
-    if (this.quizService.isShuffleEnabled() && this.quizService.shuffledQuestions?.length > 0) {
+    if (
+      this.quizService.isShuffleEnabled() &&
+      this.quizService.shuffledQuestions?.length > 0
+    ) {
       this.questionsArray = [...this.quizService.shuffledQuestions];
     } else {
       let questions = this.quizService.questions;
@@ -476,7 +501,8 @@ export class QqcQlStreamService {
       active: true
     }));
 
-    const active: Option[] = this.quizService.quizOptions.assignOptionActiveStates(hydrated, false);
+    const active: Option[] =
+      this.quizService.quizOptions.assignOptionActiveStates(hydrated, false);
 
     const options: Option[] =
       typeof structuredClone === 'function'
@@ -512,7 +538,11 @@ export class QqcQlStreamService {
       selectionMessage: this.selectionMessageService.getCurrentMessage()
     });
 
-    this.setQuestionDetails(question.questionText.trim(), optionsForPayload, explanationForPayload);
+    this.setQuestionDetails(
+      question.questionText.trim(),
+      optionsForPayload,
+      explanationForPayload
+    );
     this.currentQuestionIndex = index;
     this.shouldRenderQuestionComponent = true;
 
@@ -526,16 +556,27 @@ export class QqcQlStreamService {
     });
   }
 
-  private async postEmitUpdates(q: QuizQuestion, opts: Option[], idx: number): Promise<void> {
+  private async postEmitUpdates(
+    q: QuizQuestion,
+    opts: Option[],
+    idx: number
+  ): Promise<void> {
     const optionIdSet = new Set(
-      opts.map((opt) => opt.optionId).filter((id): id is number => typeof id === 'number')
+      opts
+        .map((opt) => opt.optionId)
+        .filter((id): id is number => typeof id === 'number')
     );
-    const selectedOptions = this.selectedOptionService.getSelectedOptionsForQuestion(idx);
+    const selectedOptions =
+      this.selectedOptionService.getSelectedOptionsForQuestion(idx);
     const validSelections = (selectedOptions ?? []).filter((opt: any) =>
       optionIdSet.has(opt.optionId ?? -1)
     );
-    const quizIdForState = this.quizService.quizId ?? this.activeQuizId ?? 'default-quiz';
-    const questionState = this.quizStateService.getQuestionState(quizIdForState, idx);
+    const quizIdForState =
+      this.quizService.quizId ?? this.activeQuizId ?? 'default-quiz';
+    const questionState = this.quizStateService.getQuestionState(
+      quizIdForState,
+      idx
+    );
 
     let isAnswered = validSelections.length > 0;
 
@@ -576,7 +617,8 @@ export class QqcQlStreamService {
     // which wrongly reads 'correct' for a multi-answer question with only
     // SOME of its required correct options picked. See
     // TimerService#hasRecordedCorrectCompletion.
-    const answeredCorrectly = this.timerService.hasRecordedCorrectCompletion(idx);
+    const answeredCorrectly =
+      this.timerService.hasRecordedCorrectCompletion(idx);
 
     // Only the answered branches touch the timer here. An unanswered question's
     // countdown belongs to QuestionTimingService, which may already have
@@ -590,7 +632,10 @@ export class QqcQlStreamService {
 
     if (isAnswered) {
       explanationText = q.explanation?.trim() || 'No explanation available';
-      this.explanationTextService.setExplanationTextForQuestionIndex(idx, explanationText);
+      this.explanationTextService.setExplanationTextForQuestionIndex(
+        idx,
+        explanationText
+      );
 
       this.quizStateService.setDisplayState({
         mode: 'explanation',
@@ -648,7 +693,8 @@ export class QqcQlStreamService {
     options: Option[],
     explanationText: string
   ): void {
-    this.questionToDisplay = questionText?.trim() || 'No question text available';
+    this.questionToDisplay =
+      questionText?.trim() || 'No question text available';
 
     this.optionsToDisplay = Array.isArray(options) ? options : [];
 
@@ -727,10 +773,16 @@ export class QqcQlStreamService {
     const i0 = Math.trunc(index);
     if (i0 < 0) return;
 
-    if (!Array.isArray(this.questionsArray) || i0 >= this.questionsArray.length) return;
+    if (!Array.isArray(this.questionsArray) || i0 >= this.questionsArray.length)
+      return;
 
     const question = this.questionsArray[i0];
-    if (!question || !Array.isArray(question.options) || question.options.length === 0) return;
+    if (
+      !question ||
+      !Array.isArray(question.options) ||
+      question.options.length === 0
+    )
+      return;
 
     const options = question.options;
     const correctCount = options.reduce(
@@ -780,7 +832,10 @@ export class QqcQlStreamService {
 
     try {
       let allQuestions: QuizQuestion[];
-      if (this.quizService.isShuffleEnabled() && this.quizService.shuffledQuestions?.length > 0) {
+      if (
+        this.quizService.isShuffleEnabled() &&
+        this.quizService.shuffledQuestions?.length > 0
+      ) {
         allQuestions = this.quizService.shuffledQuestions;
       } else {
         allQuestions = (await firstValueFrom(
@@ -892,7 +947,10 @@ export class QqcQlStreamService {
       this._lastQuestionText = '';
       this._lastRenderedIndex = -1;
     } catch (err: unknown) {
-      swallow('qqc-ql-stream.service.ts clearQuestionTextBeforeNavigation', err);
+      swallow(
+        'qqc-ql-stream.service.ts clearQuestionTextBeforeNavigation',
+        err
+      );
     }
   }
 

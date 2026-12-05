@@ -62,7 +62,10 @@ describe('session-storage helpers', () => {
 
   it('writeSessionJson serializes and stores the value', () => {
     writeSessionJson('k', { x: 1, y: [2, 3] });
-    expect(JSON.parse(sessionStorage.getItem('k')!)).toEqual({ x: 1, y: [2, 3] });
+    expect(JSON.parse(sessionStorage.getItem('k')!)).toEqual({
+      x: 1,
+      y: [2, 3]
+    });
   });
 
   it('writeSessionJson round-trips via readSessionJson', () => {

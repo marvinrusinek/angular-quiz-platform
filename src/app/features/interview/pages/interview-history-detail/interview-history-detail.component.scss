@@ -249,7 +249,9 @@
   text-align: center;
   padding: 48px 16px;
 
-  .ihd__title { margin: 0 0 8px; }
+  .ihd__title {
+    margin: 0 0 8px;
+  }
 
   &-sub {
     margin: 0 0 18px;
@@ -283,8 +285,12 @@
 }
 
 @media (max-width: 600px) {
-  .ihd-stats { grid-template-columns: repeat(2, 1fr); }
-  .ihd__bar { flex-wrap: wrap; }
+  .ihd-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .ihd__bar {
+    flex-wrap: wrap;
+  }
 }
 
 [data-theme='dark'] .interview-history-detail {
@@ -300,7 +306,9 @@
   --ir-band-strong-text: #6fd68c;
   --ir-band-weak-text: #f28b84;
 
-  .ihd-note { background: rgba(255, 255, 255, 0.06); }
+  .ihd-note {
+    background: rgba(255, 255, 255, 0.06);
+  }
 
   // The "Back to Interview History" button: the page's hairline border (#363636) is nearly
   // invisible on the dark surface. Same border, fill and hover as the Interview Readiness and

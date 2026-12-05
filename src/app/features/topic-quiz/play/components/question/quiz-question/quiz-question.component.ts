@@ -63,12 +63,17 @@ const EXPLANATION_PURGE_DELAY_MS = 500;
     '(window:visibilitychange)': 'onVisibilityChange()'
   }
 })
-export class QuizQuestionComponent extends BaseQuestion implements OnInit, AfterViewInit {
+export class QuizQuestionComponent
+  extends BaseQuestion
+  implements OnInit, AfterViewInit
+{
   // ── injects ─────────────────────────────────────────────────────
   public readonly explanationTextService = inject(ExplanationTextService);
   public readonly nextButtonStateService = inject(NextButtonStateService);
   public readonly qqcFacade = inject(QuizQuestionFacadeService);
-  public readonly quizQuestionManagerService = inject(QuizQuestionManagerService);
+  public readonly quizQuestionManagerService = inject(
+    QuizQuestionManagerService
+  );
   protected readonly quizShuffleService = inject(QuizShuffleService);
   public readonly selectionMessageService = inject(SelectionMessageService);
   public readonly timerService = inject(TimerService);
@@ -77,7 +82,9 @@ export class QuizQuestionComponent extends BaseQuestion implements OnInit, After
   public readonly router = inject(Router);
 
   // ── viewChilds ──────────────────────────────────────────────────
-  readonly dynamicAnswerContainer = viewChild('dynamicAnswerContainer', { read: ViewContainerRef });
+  readonly dynamicAnswerContainer = viewChild('dynamicAnswerContainer', {
+    read: ViewContainerRef
+  });
   readonly sharedOptionComponent = viewChild(SharedOptionComponent);
 
   // ── outputs ─────────────────────────────────────────────────────
@@ -256,7 +263,10 @@ export class QuizQuestionComponent extends BaseQuestion implements OnInit, After
         this.questionPayloadSig.set(value);
         this.hydrateFromPayload(value);
       } catch (err: unknown) {
-        console.error('QuizQuestionComponent questionPayload hydration failed:', err);
+        console.error(
+          'QuizQuestionComponent questionPayload hydration failed:',
+          err
+        );
       }
     });
   }
@@ -390,7 +400,10 @@ export class QuizQuestionComponent extends BaseQuestion implements OnInit, After
     this.componentOrchestrator.runApplyExplanationFlags(this, flags);
   }
 
-  applyDisplayState(state: { mode: 'question' | 'explanation'; answered: boolean }): void {
+  applyDisplayState(state: {
+    mode: 'question' | 'explanation';
+    answered: boolean;
+  }): void {
     if (this._isDestroyed) return;
     this.displayMode.set(state.mode);
     this.isAnswered.set(state.answered);
@@ -426,8 +439,15 @@ export class QuizQuestionComponent extends BaseQuestion implements OnInit, After
     this.componentOrchestrator.runSetupRouteChangeHandler(this);
   }
 
-  async updateExplanationIfAnswered(index: number, question: QuizQuestion): Promise<void> {
-    return this.componentOrchestrator.runUpdateExplanationIfAnswered(this, index, question);
+  async updateExplanationIfAnswered(
+    index: number,
+    question: QuizQuestion
+  ): Promise<void> {
+    return this.componentOrchestrator.runUpdateExplanationIfAnswered(
+      this,
+      index,
+      question
+    );
   }
 
   handlePageVisibilityChange(isHidden: boolean): void {
@@ -438,7 +458,11 @@ export class QuizQuestionComponent extends BaseQuestion implements OnInit, After
     question: QuizQuestion,
     options: Option[]
   ): Promise<void> {
-    return this.componentOrchestrator.runLoadDynamicComponent(this, question, options);
+    return this.componentOrchestrator.runLoadDynamicComponent(
+      this,
+      question,
+      options
+    );
   }
 
   public async loadQuestion(signal?: AbortSignal): Promise<boolean> {
@@ -448,7 +472,10 @@ export class QuizQuestionComponent extends BaseQuestion implements OnInit, After
   public async generateFeedbackText(question: QuizQuestion): Promise<string> {
     if (!this.optionsToDisplay()?.length) this.populateOptionsToDisplay();
     this.feedbackText.set(
-      this.feedbackManager.generateFeedbackText(question, this.optionsToDisplay())
+      this.feedbackManager.generateFeedbackText(
+        question,
+        this.optionsToDisplay()
+      )
     );
     if (!this._isDestroyed) this.feedbackTextChange.emit(this.feedbackText());
     return this.feedbackText();
@@ -459,7 +486,10 @@ export class QuizQuestionComponent extends BaseQuestion implements OnInit, After
   }
 
   async isAnyOptionSelected(questionIndex: number): Promise<boolean> {
-    return this.componentOrchestrator.runIsAnyOptionSelected(this, questionIndex);
+    return this.componentOrchestrator.runIsAnyOptionSelected(
+      this,
+      questionIndex
+    );
   }
 
   setQuestionOptions(): void {
@@ -493,7 +523,10 @@ export class QuizQuestionComponent extends BaseQuestion implements OnInit, After
   }
 
   handleTimerStoppedForActiveQuestion(reason: 'timeout' | 'stopped'): void {
-    this.componentOrchestrator.runHandleTimerStoppedForActiveQuestion(this, reason);
+    this.componentOrchestrator.runHandleTimerStoppedForActiveQuestion(
+      this,
+      reason
+    );
   }
 
   updateOptionHighlighting(selectedKeys: Set<string | number>): void {
@@ -521,8 +554,15 @@ export class QuizQuestionComponent extends BaseQuestion implements OnInit, After
     );
   }
 
-  async performInitialSelectionFlow(event: any, option: SelectedOption): Promise<void> {
-    return this.componentOrchestrator.runPerformInitialSelectionFlow(this, event, option);
+  async performInitialSelectionFlow(
+    event: any,
+    option: SelectedOption
+  ): Promise<void> {
+    return this.componentOrchestrator.runPerformInitialSelectionFlow(
+      this,
+      event,
+      option
+    );
   }
 
   async applyFeedbackIfNeeded(option: SelectedOption): Promise<void> {
@@ -534,7 +574,10 @@ export class QuizQuestionComponent extends BaseQuestion implements OnInit, After
   }
 
   public async applyOptionFeedback(selectedOption: Option): Promise<void> {
-    return this.componentOrchestrator.runApplyOptionFeedback(this, selectedOption);
+    return this.componentOrchestrator.runApplyOptionFeedback(
+      this,
+      selectedOption
+    );
   }
 
   async finalizeSelection(
@@ -555,14 +598,20 @@ export class QuizQuestionComponent extends BaseQuestion implements OnInit, After
   }
 
   async updateExplanationDisplay(shouldDisplay: boolean): Promise<void> {
-    return this.componentOrchestrator.runUpdateExplanationDisplay(this, shouldDisplay);
+    return this.componentOrchestrator.runUpdateExplanationDisplay(
+      this,
+      shouldDisplay
+    );
   }
 
   public async resetQuestionStateBeforeNavigation(options?: {
     preserveVisualState?: boolean;
     preserveExplanation?: boolean;
   }): Promise<void> {
-    return this.componentOrchestrator.runResetQuestionStateBeforeNavigation(this, options);
+    return this.componentOrchestrator.runResetQuestionStateBeforeNavigation(
+      this,
+      options
+    );
   }
 
   async updateExplanationText(index: number): Promise<string> {
@@ -591,7 +640,12 @@ export class QuizQuestionComponent extends BaseQuestion implements OnInit, After
     option: SelectedOption,
     optionIndex: number
   ): Promise<void> {
-    return this.componentOrchestrator.runSelectOption(this, currentQuestion, option, optionIndex);
+    return this.componentOrchestrator.runSelectOption(
+      this,
+      currentQuestion,
+      option,
+      optionIndex
+    );
   }
 
   unselectOption(): void {
@@ -605,16 +659,28 @@ export class QuizQuestionComponent extends BaseQuestion implements OnInit, After
 
   async prepareAndSetExplanationText(questionIndex: number): Promise<string> {
     if (this._isDestroyed) return '';
-    return this.componentOrchestrator.runPrepareAndSetExplanationText(this, questionIndex);
+    return this.componentOrchestrator.runPrepareAndSetExplanationText(
+      this,
+      questionIndex
+    );
   }
 
-  public async fetchAndSetExplanationText(questionIndex: number): Promise<void> {
+  public async fetchAndSetExplanationText(
+    questionIndex: number
+  ): Promise<void> {
     if (this._isDestroyed) return;
-    return this.componentOrchestrator.runFetchAndSetExplanationText(this, questionIndex);
+    return this.componentOrchestrator.runFetchAndSetExplanationText(
+      this,
+      questionIndex
+    );
   }
 
   updateExplanationUI(questionIndex: number, explanationText: string): void {
-    this.componentOrchestrator.runUpdateExplanationUI(this, questionIndex, explanationText);
+    this.componentOrchestrator.runUpdateExplanationUI(
+      this,
+      questionIndex,
+      explanationText
+    );
   }
 
   async onSubmit(): Promise<void> {
@@ -649,7 +715,10 @@ export class QuizQuestionComponent extends BaseQuestion implements OnInit, After
   emitPassiveNow(index: number): void {
     this.componentOrchestrator.runEmitPassiveNow(this, index);
   }
-  disableAllBindingsAndOptions(): { optionBindings: OptionBindings[]; optionsToDisplay: Option[] } {
+  disableAllBindingsAndOptions(): {
+    optionBindings: OptionBindings[];
+    optionsToDisplay: Option[];
+  } {
     return this.componentOrchestrator.runDisableAllBindingsAndOptions(this);
   }
   forceDisableSharedOption(): void {
@@ -658,14 +727,20 @@ export class QuizQuestionComponent extends BaseQuestion implements OnInit, After
   }
 
   public revealFeedbackForAllOptions(canonicalOpts: Option[]): void {
-    this.componentOrchestrator.runRevealFeedbackForAllOptions(this, canonicalOpts);
+    this.componentOrchestrator.runRevealFeedbackForAllOptions(
+      this,
+      canonicalOpts
+    );
   }
 
   updateShouldRenderOptions(options: Option[] | null | undefined): void {
     this.componentOrchestrator.runUpdateShouldRenderOptions(this, options);
   }
 
-  safeSetDisplayState(state: { mode: 'question' | 'explanation'; answered: boolean }): void {
+  safeSetDisplayState(state: {
+    mode: 'question' | 'explanation';
+    answered: boolean;
+  }): void {
     this.componentOrchestrator.runSafeSetDisplayState(this, state);
   }
 

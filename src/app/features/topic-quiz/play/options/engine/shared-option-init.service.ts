@@ -1,7 +1,18 @@
-import { ChangeDetectorRef, Service, WritableSignal, inject } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Service,
+  WritableSignal,
+  inject
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormGroup } from '@angular/forms';
-import { animationFrameScheduler, BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
+import {
+  animationFrameScheduler,
+  BehaviorSubject,
+  combineLatest,
+  Observable,
+  of
+} from 'rxjs';
 import { distinctUntilChanged, filter, observeOn } from 'rxjs/operators';
 
 import {
@@ -62,7 +73,11 @@ export interface SharedOptionComponentLike {
   currentFeedbackConfig: FeedbackProps;
   feedbackConfigs: { [key: string]: FeedbackProps };
   activeFeedbackConfig: WritableSignal<FeedbackProps | null>;
-  _feedbackDisplay: { idx: number; optionId?: number | null; config: FeedbackProps } | null;
+  _feedbackDisplay: {
+    idx: number;
+    optionId?: number | null;
+    config: FeedbackProps;
+  } | null;
   selectedOptions: Set<number | string>;
   clickedOptionIds: Set<number | string>;
   selectedOptionHistory: (number | string)[];
@@ -89,7 +104,11 @@ export interface SharedOptionComponentLike {
   _isMultiModeCache: boolean | null;
   _lastHandledIndex: number | null;
   _lastHandledTime: number | null;
-  _lastClickFeedback: { index: number; config: FeedbackProps; questionIdx: number } | null;
+  _lastClickFeedback: {
+    index: number;
+    config: FeedbackProps;
+    questionIdx: number;
+  } | null;
   _multiSelectByQuestion: Map<number, Set<number>>;
   _correctIndicesByQuestion: Map<number, number[]>;
   _pendingHighlightRAF: number | null;
@@ -165,7 +184,9 @@ export class SharedOptionInitService {
     // RESOLVE: comp.optionBindings is a signal in -clean / plain array in -main.
     const _rawBindings = (comp as any).optionBindings;
     const _bindings: any[] =
-      typeof _rawBindings === 'function' ? (_rawBindings() ?? []) : (_rawBindings ?? []);
+      typeof _rawBindings === 'function'
+        ? (_rawBindings() ?? [])
+        : (_rawBindings ?? []);
     for (const b of _bindings) {
       if (!b) continue;
       delete b._timerExpiredStamped;
@@ -189,7 +210,10 @@ export class SharedOptionInitService {
         el.classList.remove('correct-option');
       }
     } catch (err: unknown) {
-      swallow('shared-option-init.service.ts option-row DOM strip (non-browser env)', err);
+      swallow(
+        'shared-option-init.service.ts option-row DOM strip (non-browser env)',
+        err
+      );
     }
     comp.selectedOptions.clear();
     comp.selectedOptionMap.clear();
@@ -233,23 +257,25 @@ export class SharedOptionInitService {
    * Corresponds to SharedOptionComponent.subscribeToTimerExpiration().
    */
   subscribeToTimerExpiration(comp: SharedOptionComponentLike): void {
-    this.timerService.expired$.pipe(takeUntilDestroyed(comp.destroyRef)).subscribe(() => {
-      // TIME IS UP — that is ALL this subscriber may conclude.
-      //
-      // It used to also rebuild `timeoutCorrectOptionKeys` from the local bank
-      // (option.correct, then optionId, then text). That made it a SECOND,
-      // racing source of timeout correctness: this and the orchestrator's
-      // authorized reveal both subscribe to the same `expired$` emission, so
-      // whichever ran last won — and this one could overwrite verdict-derived
-      // keys with locally-derived ones.
-      //
-      // Timeout correctness now comes from exactly one place:
-      // QuestionVerdictService.revealExpiredQuestion() -> correctOptionTexts,
-      // written by QqcOrchTimerService. Painting waits for that verdict rather
-      // than filling the gap from data that is about to stop existing.
-      comp.timerExpiredForQuestion.set(true);
-      comp.cdRef.markForCheck();
-    });
+    this.timerService.expired$
+      .pipe(takeUntilDestroyed(comp.destroyRef))
+      .subscribe(() => {
+        // TIME IS UP — that is ALL this subscriber may conclude.
+        //
+        // It used to also rebuild `timeoutCorrectOptionKeys` from the local bank
+        // (option.correct, then optionId, then text). That made it a SECOND,
+        // racing source of timeout correctness: this and the orchestrator's
+        // authorized reveal both subscribe to the same `expired$` emission, so
+        // whichever ran last won — and this one could overwrite verdict-derived
+        // keys with locally-derived ones.
+        //
+        // Timeout correctness now comes from exactly one place:
+        // QuestionVerdictService.revealExpiredQuestion() -> correctOptionTexts,
+        // written by QqcOrchTimerService. Painting waits for that verdict rather
+        // than filling the gap from data that is about to stop existing.
+        comp.timerExpiredForQuestion.set(true);
+        comp.cdRef.markForCheck();
+      });
   }
 
   /**
@@ -340,7 +366,10 @@ export class SharedOptionInitService {
       // Use generateOptionBindings for consistency (handles deduplication, showOptions, etc.)
       comp.generateOptionBindings();
     } catch (err: unknown) {
-      console.error('SharedOptionInitService.initializeOptionBindings binding init failed:', err);
+      console.error(
+        'SharedOptionInitService.initializeOptionBindings binding init failed:',
+        err
+      );
       comp.optionBindingsInitialized.set(false);
     }
   }
@@ -350,7 +379,11 @@ export class SharedOptionInitService {
     comp.synchronizeOptionBindings();
 
     // Initialize display flags if form and bindings are ready
-    if (comp.form && comp.optionBindings()?.length > 0 && comp.optionsToDisplay?.length > 0) {
+    if (
+      comp.form &&
+      comp.optionBindings()?.length > 0 &&
+      comp.optionsToDisplay?.length > 0
+    ) {
       comp.renderReady.set(true);
       comp.viewReady.set(true);
     }
@@ -392,9 +425,11 @@ export class SharedOptionInitService {
   private wireFinalRenderReady(comp: SharedOptionComponentLike): void {
     const finalReady$ = comp.finalRenderReady$();
     if (!finalReady$) return;
-    finalReady$.pipe(takeUntilDestroyed(comp.destroyRef)).subscribe((ready: boolean) => {
-      comp.finalRenderReady = ready;
-    });
+    finalReady$
+      .pipe(takeUntilDestroyed(comp.destroyRef))
+      .subscribe((ready: boolean) => {
+        comp.finalRenderReady = ready;
+      });
   }
 
   /** Regenerate feedback when the question index or latest options change (combined to avoid races). */
@@ -438,7 +473,8 @@ export class SharedOptionInitService {
     const bindingsAlignWithOpts = this.bindingsAlignWithOptions(comp, opts);
     let hasPersistedForIdx = false;
     try {
-      const persisted = this.selectedOptionService.getSelectedOptionsForQuestion(idx) ?? [];
+      const persisted =
+        this.selectedOptionService.getSelectedOptionsForQuestion(idx) ?? [];
       hasPersistedForIdx = persisted.length > 0;
     } catch (err: unknown) {
       swallow('shared-option-init.service.ts applyQuestionChangeReset', err);
@@ -473,7 +509,10 @@ export class SharedOptionInitService {
   }
 
   /** Do the current bindings' optionIds already match the new question's options? */
-  private bindingsAlignWithOptions(comp: SharedOptionComponentLike, opts: Option[]): boolean {
+  private bindingsAlignWithOptions(
+    comp: SharedOptionComponentLike,
+    opts: Option[]
+  ): boolean {
     const bindingIds = (comp.optionBindings() ?? [])
       .map((b: any) => b?.option?.optionId)
       .filter((id: any) => id != null && id !== -1);
@@ -519,7 +558,8 @@ export class SharedOptionInitService {
     const question = comp.getQuestionAtDisplayIndex(idx);
     if (!question?.options) return;
 
-    const selections = this.selectedOptionService.getSelectedOptionsForQuestion(idx) || [];
+    const selections =
+      this.selectedOptionService.getSelectedOptionsForQuestion(idx) || [];
     const freshFeedback = this.feedbackService.buildFeedbackMessage(
       question,
       selections,
@@ -532,18 +572,15 @@ export class SharedOptionInitService {
     comp.feedbackConfigs = {};
     comp.activeFeedbackConfig.set(null);
 
-    const { lastSelectedId, hasSelection } = this.applyFeedbackConfigsToBindings(
-      comp,
-      opts,
-      question,
-      freshFeedback
-    );
+    const { lastSelectedId, hasSelection } =
+      this.applyFeedbackConfigsToBindings(comp, opts, question, freshFeedback);
 
     if (hasSelection) {
       comp.showFeedback.set(true);
       // Keep feedback on the most recently clicked option unless it's still valid.
       const isCurrentFeedbackSelected =
-        comp.lastFeedbackOptionId !== -1 && comp.selectedOptions.has(comp.lastFeedbackOptionId);
+        comp.lastFeedbackOptionId !== -1 &&
+        comp.selectedOptions.has(comp.lastFeedbackOptionId);
       if (!isCurrentFeedbackSelected) {
         comp.lastFeedbackOptionId = lastSelectedId;
       }
@@ -566,7 +603,10 @@ export class SharedOptionInitService {
       b.feedback = freshFeedback;
 
       const key = comp.keyOf(b.option, i);
-      const optId = b.option.optionId != null && b.option.optionId > -1 ? b.option.optionId : i;
+      const optId =
+        b.option.optionId != null && b.option.optionId > -1
+          ? b.option.optionId
+          : i;
 
       if (b.isSelected) {
         lastSelectedId = optId;
@@ -597,7 +637,9 @@ export class SharedOptionInitService {
   subscribeToSelectionChanges(comp: SharedOptionComponentLike): void {
     this.selectedOptionService.selectedOption$
       .pipe(
-        distinctUntilChanged((prev, curr) => JSON.stringify(prev) === JSON.stringify(curr)),
+        distinctUntilChanged(
+          (prev, curr) => JSON.stringify(prev) === JSON.stringify(curr)
+        ),
         observeOn(animationFrameScheduler),
         takeUntilDestroyed(comp.destroyRef)
       )
@@ -707,7 +749,10 @@ export class SharedOptionInitService {
       // Ensure we have a unique and valid numeric optionId
       // Fallback to index if source is missing ID or has placeholder -1
       const rawId = opt.optionId;
-      const finalId = rawId !== undefined && rawId !== null && String(rawId) !== '-1' ? rawId : idx;
+      const finalId =
+        rawId !== undefined && rawId !== null && String(rawId) !== '-1'
+          ? rawId
+          : idx;
 
       return {
         ...opt,
@@ -726,7 +771,9 @@ export class SharedOptionInitService {
   // Resolve index via content matching to avoid race conditions between Service
   // and Input. We search the QuizService for the question that actually contains
   // these options, falling back to the input index.
-  private resolveQuestionIndexByContent(comp: SharedOptionComponentLike): number {
+  private resolveQuestionIndexByContent(
+    comp: SharedOptionComponentLike
+  ): number {
     let qIndex = this.quizService.currentQuestionIndex ?? 0;
     const inputIndex = comp.resolveCurrentQuestionIndex();
 
@@ -752,8 +799,12 @@ export class SharedOptionInitService {
 
   // Rehydrate selection state from the Service (persistence) so options show as
   // selected (Green/Red) when navigating back.
-  private rehydrateSavedSelections(comp: SharedOptionComponentLike, qIndex: number): void {
-    const saved = this.selectedOptionService.getSelectedOptionsForQuestion(qIndex);
+  private rehydrateSavedSelections(
+    comp: SharedOptionComponentLike,
+    qIndex: number
+  ): void {
+    const saved =
+      this.selectedOptionService.getSelectedOptionsForQuestion(qIndex);
     if (!(saved?.length > 0)) return;
 
     // Match saved selections to options by optionId/text FIRST (stable),
@@ -769,7 +820,11 @@ export class SharedOptionInitService {
       let matchedSaved: any = null;
       const isSaved = saved.some((s) => {
         // Skip unselect traces that lack visual flags
-        if ((s as any)?.selected === false && !(s as any)?.showIcon && !(s as any)?.highlight) {
+        if (
+          (s as any)?.selected === false &&
+          !(s as any)?.showIcon &&
+          !(s as any)?.highlight
+        ) {
           return false;
         }
         const sId = (s as any).optionId;
@@ -808,7 +863,8 @@ export class SharedOptionInitService {
         opt.showIcon = true;
         (opt as any).highlight = true;
         if (opt.selected) {
-          const effectiveId = opt.optionId != null && opt.optionId !== -1 ? opt.optionId : idx;
+          const effectiveId =
+            opt.optionId != null && opt.optionId !== -1 ? opt.optionId : idx;
           comp.selectedOptions.add(Number(effectiveId));
         }
       }
@@ -817,8 +873,12 @@ export class SharedOptionInitService {
 
   // Determine question type based on options, but respect explicit input first.
   // Use authoritative question from service to ensure 'correct' flags are present.
-  private applyAuthoritativeQuestionType(comp: SharedOptionComponentLike, qIndex: number): void {
-    const authoritativeQuestion = this.quizService.questions[qIndex] || comp.currentQuestion();
+  private applyAuthoritativeQuestionType(
+    comp: SharedOptionComponentLike,
+    qIndex: number
+  ): void {
+    const authoritativeQuestion =
+      this.quizService.questions[qIndex] || comp.currentQuestion();
     if (comp.type !== 'multiple' && authoritativeQuestion) {
       comp.type = comp.determineQuestionType(authoritativeQuestion);
     }

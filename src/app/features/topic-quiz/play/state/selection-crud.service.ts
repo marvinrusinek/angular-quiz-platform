@@ -25,7 +25,11 @@ export class SelectionCrudService {
   // ── syncSelectionState ──────────────────────────────────────
 
   // Helper to sync state from external components (like SharedOptionComponent)
-  syncSelectionState(host: Host, questionIndex: number, options: SelectedOption[]): void {
+  syncSelectionState(
+    host: Host,
+    questionIndex: number,
+    options: SelectedOption[]
+  ): void {
     // Store RAW selections to a DURABLE location that survives clearState/resetAll.
     // clearState() wipes rawSelectionsMap, selectedOptionsMap, AND sessionStorage.
     // Only localStorage with a distinct key survives every reset path.
@@ -57,7 +61,8 @@ export class SelectionCrudService {
         if (!c || c.optionId == null) continue;
         const cText = norm((c as any).text);
         const dup = history.some(
-          (h: any) => h.optionId === c.optionId && norm((h as any).text) === cText
+          (h: any) =>
+            h.optionId === c.optionId && norm((h as any).text) === cText
         );
         if (!dup) {
           history.push({
@@ -99,10 +104,15 @@ export class SelectionCrudService {
     const existing = host.selectedOptionsMap.get(idx) ?? [];
 
     // Canonicalize existing options
-    const existingCanonical = this.idResolver.canonicalizeSelectionsForQuestion(idx, existing);
+    const existingCanonical = this.idResolver.canonicalizeSelectionsForQuestion(
+      idx,
+      existing
+    );
 
     const fallbackIdx =
-      (option as any).index ?? (option as any).displayIndex ?? (option as any).idx;
+      (option as any).index ??
+      (option as any).displayIndex ??
+      (option as any).idx;
     const newCanonical = this.idResolver.canonicalizeOptionForQuestion(
       idx,
       {
@@ -201,9 +211,13 @@ export class SelectionCrudService {
       host.selectedOptionsMap.get(questionIndex) || []
     );
     const updatedOptions = currentOptions.filter((o) => {
-      const matchesId = o.optionId === canonicalId || (canonicalId === null && o.optionId === -1);
+      const matchesId =
+        o.optionId === canonicalId ||
+        (canonicalId === null && o.optionId === -1);
       const matchesIndex =
-        indexHint != null ? o.displayIndex === indexHint || (o as any).index === indexHint : true;
+        indexHint != null
+          ? o.displayIndex === indexHint || (o as any).index === indexHint
+          : true;
       return !(matchesId && matchesIndex);
     });
 
@@ -264,23 +278,27 @@ export class SelectionCrudService {
       host.optionSnapshotByQuestion.set(qIndex, optionsSnapshot);
     }
 
-    const enriched: SelectedOption = this.idResolver.canonicalizeOptionForQuestion(
-      qIndex,
-      {
-        ...option,
-        questionIndex: qIndex,
-        selected: true,
-        highlight: true,
-        showIcon: true
-      },
-      option.text || (option as any).index
-    );
+    const enriched: SelectedOption =
+      this.idResolver.canonicalizeOptionForQuestion(
+        qIndex,
+        {
+          ...option,
+          questionIndex: qIndex,
+          selected: true,
+          highlight: true,
+          showIcon: true
+        },
+        option.text || (option as any).index
+      );
 
     // HARD RULE: Single-answer questions may never accumulate selections
     if (isMultipleAnswer === false) host.selectedOptionsMap.set(qIndex, []);
 
     const current = host.selectedOptionsMap.get(qIndex) || [];
-    let canonicalCurrent = this.idResolver.canonicalizeSelectionsForQuestion(qIndex, current);
+    let canonicalCurrent = this.idResolver.canonicalizeSelectionsForQuestion(
+      qIndex,
+      current
+    );
 
     // If single answer, clear previous selections
     if (isMultipleAnswer === false) canonicalCurrent = [];
@@ -348,7 +366,9 @@ export class SelectionCrudService {
 
   // ── setSelectedOptions ──────────────────────────────────────
   setSelectedOptions(host: Host, options: SelectedOption[]): void {
-    const normalizedOptions = Array.isArray(options) ? options.filter(Boolean) : [];
+    const normalizedOptions = Array.isArray(options)
+      ? options.filter(Boolean)
+      : [];
 
     if (normalizedOptions.length === 0) {
       host.selectedOption = [];
@@ -365,19 +385,24 @@ export class SelectionCrudService {
 
       if (qIndex === undefined || qIndex === null) continue;
 
-      const enrichedOption: SelectedOption = this.idResolver.canonicalizeOptionForQuestion(
-        qIndex,
-        {
-          ...option,
-          questionIndex: qIndex,
-          selected: true,
-          highlight: true,
-          showIcon: true
-        },
-        option.text || (option as any).index
-      );
+      const enrichedOption: SelectedOption =
+        this.idResolver.canonicalizeOptionForQuestion(
+          qIndex,
+          {
+            ...option,
+            questionIndex: qIndex,
+            selected: true,
+            highlight: true,
+            showIcon: true
+          },
+          option.text || (option as any).index
+        );
 
-      if (enrichedOption?.optionId === undefined || enrichedOption.optionId === null) continue;
+      if (
+        enrichedOption?.optionId === undefined ||
+        enrichedOption.optionId === null
+      )
+        continue;
 
       const existing = groupedSelections.get(qIndex) ?? [];
       existing.push(enrichedOption);
@@ -472,7 +497,10 @@ export class SelectionCrudService {
       }
     }
 
-    const committed = host.commitSelections(questionIndex, Array.from(merged.values()));
+    const committed = host.commitSelections(
+      questionIndex,
+      Array.from(merged.values())
+    );
 
     // VITAL: Update the live map so getSelectedOptionsForQuestion can see it
     // and saveState can persist it to sessionStorage. Without this, the map
@@ -512,7 +540,11 @@ export class SelectionCrudService {
 
   // ── setSelectionsForQuestion ────────────────────────────────
 
-  setSelectionsForQuestion(host: Host, qIndex: number, selections: SelectedOption[]): void {
+  setSelectionsForQuestion(
+    host: Host,
+    qIndex: number,
+    selections: SelectedOption[]
+  ): void {
     const committed = host.commitSelections(qIndex, selections);
     host.selectedOptionSig.set(committed);
   }
@@ -538,7 +570,9 @@ export class SelectionCrudService {
 
     // Prefer the caller-provided snapshot (fresh UI state) if available
     const source: Option[] =
-      Array.isArray(optionsSnapshot) && optionsSnapshot.length > 0 ? optionsSnapshot : options;
+      Array.isArray(optionsSnapshot) && optionsSnapshot.length > 0
+        ? optionsSnapshot
+        : options;
 
     if (Array.isArray(source) && source.length > 0) {
       host.optionSnapshotByQuestion.set(
@@ -547,7 +581,12 @@ export class SelectionCrudService {
       );
     }
 
-    const resolved = this.idResolver.resolveOptionFromSource(questionIndex, optionId, text, source);
+    const resolved = this.idResolver.resolveOptionFromSource(
+      questionIndex,
+      optionId,
+      text,
+      source
+    );
 
     if (!resolved) return; // canonicalOptionId is null — early return
 
@@ -570,15 +609,21 @@ export class SelectionCrudService {
       currentSelections
     );
     const filteredSelections = canonicalCurrent.filter(
-      (s) => !(s.optionId === canonicalOptionId && s.questionIndex === questionIndex)
+      (s) =>
+        !(s.optionId === canonicalOptionId && s.questionIndex === questionIndex)
     );
     const updatedSelections = [...filteredSelections, newSelection];
-    const committedSelections = host.commitSelections(questionIndex, updatedSelections);
+    const committedSelections = host.commitSelections(
+      questionIndex,
+      updatedSelections
+    );
 
     if (!Array.isArray(host.selectedOptionIndices[questionIndex])) {
       host.selectedOptionIndices[questionIndex] = [];
     }
-    if (!host.selectedOptionIndices[questionIndex].includes(canonicalOptionId)) {
+    if (
+      !host.selectedOptionIndices[questionIndex].includes(canonicalOptionId)
+    ) {
       host.selectedOptionIndices[questionIndex].push(canonicalOptionId);
     }
 
@@ -600,18 +645,27 @@ export class SelectionCrudService {
 
   // ── addSelectedOptionIndex ───────────────────────────────────
 
-  addSelectedOptionIndex(host: Host, questionIndex: number, optionIndex: number): void {
+  addSelectedOptionIndex(
+    host: Host,
+    questionIndex: number,
+    optionIndex: number
+  ): void {
     const options = this.idResolver.canonicalizeSelectionsForQuestion(
       questionIndex,
       host.selectedOptionsMap.get(questionIndex) || []
     );
-    const canonicalId = this.idResolver.resolveCanonicalOptionId(questionIndex, optionIndex);
+    const canonicalId = this.idResolver.resolveCanonicalOptionId(
+      questionIndex,
+      optionIndex
+    );
     const existingOption = options.find((o: any) => o.optionId === canonicalId);
 
     if (!existingOption) {
       const canonicalOptions = this.idResolver.getKnownOptions(questionIndex);
       const resolvedIndex =
-        typeof canonicalId === 'number' && canonicalId >= 0 ? canonicalId : optionIndex;
+        typeof canonicalId === 'number' && canonicalId >= 0
+          ? canonicalId
+          : optionIndex;
 
       const canonicalOption =
         Array.isArray(canonicalOptions) &&
@@ -641,15 +695,23 @@ export class SelectionCrudService {
 
   // ── removeSelectedOptionIndex ──────────────────────────────
 
-  removeSelectedOptionIndex(host: Host, questionIndex: number, optionIndex: number): void {
+  removeSelectedOptionIndex(
+    host: Host,
+    questionIndex: number,
+    optionIndex: number
+  ): void {
     if (Array.isArray(host.selectedOptionIndices[questionIndex])) {
-      const optionPos = host.selectedOptionIndices[questionIndex].indexOf(optionIndex);
+      const optionPos =
+        host.selectedOptionIndices[questionIndex].indexOf(optionIndex);
       if (optionPos > -1) {
         host.selectedOptionIndices[questionIndex].splice(optionPos, 1);
       }
     }
 
-    const canonicalId = this.idResolver.resolveCanonicalOptionId(questionIndex, optionIndex);
+    const canonicalId = this.idResolver.resolveCanonicalOptionId(
+      questionIndex,
+      optionIndex
+    );
     if (canonicalId == null) return;
 
     const currentOptions = this.idResolver.canonicalizeSelectionsForQuestion(
@@ -657,7 +719,9 @@ export class SelectionCrudService {
       host.selectedOptionsMap.get(questionIndex) || []
     );
 
-    const updatedOptions = currentOptions.filter((option: any) => option.optionId !== canonicalId);
+    const updatedOptions = currentOptions.filter(
+      (option: any) => option.optionId !== canonicalId
+    );
     if (updatedOptions.length === currentOptions.length) return;
 
     host.commitSelections(questionIndex, updatedOptions);
@@ -666,15 +730,26 @@ export class SelectionCrudService {
   // ── addSelection ────────────────────────────────────────────
 
   // Add (and persist) one option for a question
-  public addSelection(host: Host, questionIndex: number, option: SelectedOption): void {
+  public addSelection(
+    host: Host,
+    questionIndex: number,
+    option: SelectedOption
+  ): void {
     // Get or initialize the list for this question
     const list = this.idResolver.canonicalizeSelectionsForQuestion(
       questionIndex,
       host.selectedOptionsMap.get(questionIndex) || []
     );
-    const canonicalOption = this.idResolver.canonicalizeOptionForQuestion(questionIndex, option);
+    const canonicalOption = this.idResolver.canonicalizeOptionForQuestion(
+      questionIndex,
+      option
+    );
 
-    if (canonicalOption?.optionId === undefined || canonicalOption.optionId === null) return;
+    if (
+      canonicalOption?.optionId === undefined ||
+      canonicalOption.optionId === null
+    )
+      return;
 
     // If this optionId is already in the list, skip
     if (list.some((sel) => sel.optionId === canonicalOption.optionId)) return;
@@ -706,7 +781,10 @@ export class SelectionCrudService {
     if (!Number.isFinite(idx) || idx < 0) idx = 0; // pure numeric key
 
     const prevSelections = host.ensureBucket(idx).map((o: any) => ({ ...o })); // clone
-    const canonicalSelected = this.idResolver.canonicalizeOptionForQuestion(idx, selectedOption);
+    const canonicalSelected = this.idResolver.canonicalizeOptionForQuestion(
+      idx,
+      selectedOption
+    );
 
     if (canonicalSelected?.optionId == null) return;
 
@@ -715,7 +793,9 @@ export class SelectionCrudService {
       const already = prevSelections.find(
         (opt: any) => opt.optionId === canonicalSelected.optionId
       );
-      updatedSelections = already ? prevSelections : [...prevSelections, { ...canonicalSelected }];
+      updatedSelections = already
+        ? prevSelections
+        : [...prevSelections, { ...canonicalSelected }];
     } else {
       updatedSelections = [{ ...canonicalSelected }]; // single-answer: replace
     }
@@ -731,7 +811,10 @@ export class SelectionCrudService {
     optionIndex: number,
     action: 'add' | 'remove'
   ): void {
-    const canonicalId = this.idResolver.resolveCanonicalOptionId(questionIndex, optionIndex);
+    const canonicalId = this.idResolver.resolveCanonicalOptionId(
+      questionIndex,
+      optionIndex
+    );
     if (canonicalId == null) return;
 
     const options = this.idResolver.canonicalizeSelectionsForQuestion(

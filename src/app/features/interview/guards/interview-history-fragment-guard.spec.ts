@@ -1,5 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot, Router, UrlTree, provideRouter } from '@angular/router';
+import {
+  ActivatedRouteSnapshot,
+  Router,
+  UrlTree,
+  provideRouter
+} from '@angular/router';
 
 import { interviewHistoryFragmentGuard } from './interview-history-fragment-guard';
 
@@ -25,7 +30,9 @@ describe('interviewHistoryFragmentGuard', () => {
   });
 
   it('redirects a #readiness link to the Interview Readiness page', () => {
-    expect(router.serializeUrl(run('readiness') as UrlTree)).toBe('/interview/readiness');
+    expect(router.serializeUrl(run('readiness') as UrlTree)).toBe(
+      '/interview/readiness'
+    );
   });
 
   it('lets Interview History open for no fragment or an unrelated one', () => {

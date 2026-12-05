@@ -1,5 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting
+} from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
@@ -23,7 +26,11 @@ const BASE = 'https://api.test/api';
 const QUIZ_ID = 'router';
 const LINKS = [
   { title: 'Router guide', url: 'https://angular.dev/router', host: 'Angular' },
-  { title: 'Router API', url: 'https://angular.dev/api/router', host: 'Angular' }
+  {
+    title: 'Router API',
+    url: 'https://angular.dev/api/router',
+    host: 'Angular'
+  }
 ];
 
 let http: HttpTestingController;
@@ -59,7 +66,10 @@ function build(): void {
           timePerQuestion: 30
         }
       },
-      { provide: TopicQuizMetadataService, useValue: { load: () => of([]), milestoneFor: () => 'Angular Router' } }
+      {
+        provide: TopicQuizMetadataService,
+        useValue: { load: () => of([]), milestoneFor: () => 'Angular Router' }
+      }
     ]
   });
   http = TestBed.inject(HttpTestingController);
@@ -72,12 +82,25 @@ function build(): void {
 const request = () => http.expectOne(`${BASE}/quizzes/${QUIZ_ID}/resources`);
 const el = (): HTMLElement => fixture.nativeElement as HTMLElement;
 // The resource rows are native buttons (not links) that open the destination in a new tab.
-const links = (): HTMLButtonElement[] => Array.from(el().querySelectorAll<HTMLButtonElement>('.resources-view .resources-rows button'));
+const links = (): HTMLButtonElement[] =>
+  Array.from(
+    el().querySelectorAll<HTMLButtonElement>(
+      '.resources-view .resources-rows button'
+    )
+  );
 /** The VISIBLE text of a row (its aria-hidden .resource-visible span), not the one exposed text phrase. */
-const visibleText = (a: HTMLElement): string => a.querySelector('[data-intro-visible]')!.textContent!.replace(/\s+/g, ' ').trim();
+const visibleText = (a: HTMLElement): string =>
+  a
+    .querySelector('[data-intro-visible]')!
+    .textContent!.replace(/\s+/g, ' ')
+    .trim();
 /** The ONE exposed phrase of a row link. */
-const exposedText = (a: HTMLElement): string => a.querySelector('.resource-exposed')!.textContent!;
-const status = (): string => (el().querySelector('.resources-status')?.textContent ?? '').replace(/\s+/g, ' ').trim();
+const exposedText = (a: HTMLElement): string =>
+  a.querySelector('.resource-exposed')!.textContent!;
+const status = (): string =>
+  (el().querySelector('.resources-status')?.textContent ?? '')
+    .replace(/\s+/g, ' ')
+    .trim();
 
 /**
  * The resource delivers a response one microtask after it is flushed (it is read through the reactive graph, not in the
@@ -98,7 +121,10 @@ describe('Learning Resources view: always-visible list', () => {
   });
 
   it('shows every link at once, in the API order, with nothing to expand', () => {
-    expect(links().map((a) => visibleText(a))).toEqual(['Router guide — Angular', 'Router API — Angular']);
+    expect(links().map((a) => visibleText(a))).toEqual([
+      'Router guide — Angular',
+      'Router API — Angular'
+    ]);
   });
 
   it('introduces the topic once before the list without adding a toggle', () => {
@@ -110,9 +136,14 @@ describe('Learning Resources view: always-visible list', () => {
     expect(introduction.childNodes).toHaveLength(1);
     expect(introduction.firstChild!.nodeType).toBe(Node.TEXT_NODE);
     expect(introduction.closest('[aria-hidden="true"]')).toBeNull();
-    expect(introduction.nextElementSibling?.classList.contains('resources-rows'))
-      .toBe(true);
-    expect(el().querySelector('.resources-header, .resources-caret, h3, .section-title')).toBeNull();
+    expect(
+      introduction.nextElementSibling?.classList.contains('resources-rows')
+    ).toBe(true);
+    expect(
+      el().querySelector(
+        '.resources-header, .resources-caret, h3, .section-title'
+      )
+    ).toBeNull();
     expect(el().querySelector('[aria-expanded]')).toBeNull();
     expect(el().textContent).not.toContain('Use these resources');
   });
@@ -125,10 +156,16 @@ describe('Learning Resources view: always-visible list', () => {
       expect(a.getAttribute('type')).toBe('button');
       expect(a.hasAttribute('href')).toBe(false);
       a.click();
-      expect(open).toHaveBeenLastCalledWith(new URL(LINKS[i].url).href, '_blank', 'noopener,noreferrer');
+      expect(open).toHaveBeenLastCalledWith(
+        new URL(LINKS[i].url).href,
+        '_blank',
+        'noopener,noreferrer'
+      );
       expect(a.hasAttribute('tabindex')).toBe(false);
       expect(a.hasAttribute('role')).toBe(false);
-      expect(a.closest('[aria-hidden="true"], [role="group"], [role="img"]')).toBeNull();
+      expect(
+        a.closest('[aria-hidden="true"], [role="group"], [role="img"]')
+      ).toBeNull();
     }
   });
 
@@ -136,13 +173,21 @@ describe('Learning Resources view: always-visible list', () => {
   // .resource-visible span, which also carries the font reference marker) is hidden, and ONE transparent text node
   // "[Title] [Source]" is exposed and fitted to the link's own box. There is no aria-label or aria-labelledby competing with it.
   it('each row is ONE native link with ONE exposed "[Title] [Source]" phrase and its visible text hidden', () => {
-    expect(links().map((a) => visibleText(a))).toEqual(['Router guide — Angular', 'Router API — Angular']);
-    expect(links().map((a) => exposedText(a))).toEqual(['Router guide Angular', 'Router API Angular']);
+    expect(links().map((a) => visibleText(a))).toEqual([
+      'Router guide — Angular',
+      'Router API — Angular'
+    ]);
+    expect(links().map((a) => exposedText(a))).toEqual([
+      'Router guide Angular',
+      'Router API Angular'
+    ]);
     for (const a of links()) {
       expect(a.hasAttribute('aria-label')).toBe(false);
       expect(a.hasAttribute('aria-labelledby')).toBe(false);
       expect(a.hasAttribute('aria-hidden')).toBe(false); // the link itself stays exposed
-      const visible = a.querySelector(':scope > [data-intro-visible]') as HTMLElement;
+      const visible = a.querySelector(
+        ':scope > [data-intro-visible]'
+      ) as HTMLElement;
       expect(visible.getAttribute('aria-hidden')).toBe('true');
       // the font reference marker is on the visible span itself (no <strong> wrapper), and it is the ONLY marker in the row
       expect(visible.classList.contains('resource-visible')).toBe(true);
@@ -152,7 +197,9 @@ describe('Learning Resources view: always-visible list', () => {
       expect(visible.childNodes).toHaveLength(1);
       expect(visible.firstChild!.nodeType).toBe(3);
       expect(visible.querySelector('*')).toBeNull();
-      const exposed = a.querySelector(':scope > .resource-exposed') as HTMLElement;
+      const exposed = a.querySelector(
+        ':scope > .resource-exposed'
+      ) as HTMLElement;
       expect(exposed.closest('[aria-hidden="true"]')).toBeNull();
       expect(exposed.childNodes).toHaveLength(1);
       expect(exposed.firstChild!.nodeType).toBe(3);
@@ -172,7 +219,9 @@ describe('Learning Resources view: always-visible list', () => {
   it('a resource with no source shows just its title', () => {
     const c = TestBed.createComponent(QuizResourcesComponent);
     c.componentRef.setInput('status', 'ready');
-    c.componentRef.setInput('resources', [{ title: 'Docs', url: 'https://d.test', host: '' }]);
+    c.componentRef.setInput('resources', [
+      { title: 'Docs', url: 'https://d.test', host: '' }
+    ]);
     c.detectChanges();
     const a = (c.nativeElement as HTMLElement).querySelector('button')!;
     expect(visibleText(a)).toBe('Docs');
@@ -191,7 +240,10 @@ describe('Learning Resources view: always-visible list', () => {
       { title: 'Not a URL', url: 'not a url', host: '' }
     ]);
     c.detectChanges();
-    for (const button of Array.from((c.nativeElement as HTMLElement).querySelectorAll('button'))) button.click();
+    for (const button of Array.from(
+      (c.nativeElement as HTMLElement).querySelectorAll('button')
+    ))
+      button.click();
     expect(open).not.toHaveBeenCalled();
   });
 
@@ -200,23 +252,35 @@ describe('Learning Resources view: always-visible list', () => {
     open.mockClear();
     const c = TestBed.createComponent(QuizResourcesComponent);
     c.componentRef.setInput('status', 'ready');
-    c.componentRef.setInput('resources', [{ title: 'Old', url: 'https://example.test/old', host: 'Old host' }]);
+    c.componentRef.setInput('resources', [
+      { title: 'Old', url: 'https://example.test/old', host: 'Old host' }
+    ]);
     c.detectChanges();
     TestBed.tick();
-    c.componentRef.setInput('resources', [{ title: 'New title', url: 'https://example.test/new', host: 'New host' }]);
+    c.componentRef.setInput('resources', [
+      { title: 'New title', url: 'https://example.test/new', host: 'New host' }
+    ]);
     c.detectChanges();
     TestBed.tick();
     const button = (c.nativeElement as HTMLElement).querySelector('button')!;
     expect(exposedText(button)).toBe('New title New host');
     button.click();
-    expect(open).toHaveBeenCalledWith('https://example.test/new', '_blank', 'noopener,noreferrer');
+    expect(open).toHaveBeenCalledWith(
+      'https://example.test/new',
+      '_blank',
+      'noopener,noreferrer'
+    );
   });
 
   it('is a native unordered list of items, each holding exactly one link (no roles, landmarks or extra elements)', () => {
     const view = el().querySelector('.resources-view')!;
-    expect(view.querySelectorAll('ol, table, [role], [aria-labelledby]')).toHaveLength(0);
+    expect(
+      view.querySelectorAll('ol, table, [role], [aria-labelledby]')
+    ).toHaveLength(0);
     // no aria-label anywhere in the list: each row's name is its one exposed text phrase
-    expect(view.querySelectorAll('.resources-rows [aria-label]')).toHaveLength(0);
+    expect(view.querySelectorAll('.resources-rows [aria-label]')).toHaveLength(
+      0
+    );
     const list = view.querySelector('.resources-list > ul.resources-rows')!;
     expect(list).not.toBeNull();
     const items = Array.from(list.children);
@@ -230,7 +294,9 @@ describe('Learning Resources view: always-visible list', () => {
 
   it('the decorative icon is CSS only: no icon element or text is exposed next to the links', () => {
     const view = el().querySelector('.resources-view')!;
-    expect(view.querySelectorAll('mat-icon, i, svg, img, [class*="icon"]')).toHaveLength(0);
+    expect(
+      view.querySelectorAll('mat-icon, i, svg, img, [class*="icon"]')
+    ).toHaveLength(0);
     expect(view.textContent).not.toContain('🔗');
   });
 });
@@ -239,7 +305,9 @@ describe('Learning Resources view: loading, none, could not load', () => {
   it('says it is loading until the request settles', async () => {
     build();
     expect(status()).toContain('Loading learning resources');
-    expect(el().querySelector('.resources-status')!.getAttribute('role')).toBe('status');
+    expect(el().querySelector('.resources-status')!.getAttribute('role')).toBe(
+      'status'
+    );
     request().flush({ quizId: QUIZ_ID, resources: LINKS });
     await settle();
     expect(el().querySelector('.resources-status')).toBeNull();
@@ -249,7 +317,9 @@ describe('Learning Resources view: loading, none, could not load', () => {
     build();
     request().flush({ quizId: QUIZ_ID, resources: [] });
     await settle();
-    expect(status()).toBe('There are no learning resources for Angular Router yet.');
+    expect(status()).toBe(
+      'There are no learning resources for Angular Router yet.'
+    );
     expect(links()).toHaveLength(0);
     expect(el().querySelector('.resources-retry')).toBeNull();
   });
@@ -260,8 +330,12 @@ describe('Learning Resources view: loading, none, could not load', () => {
     await settle();
     expect(status()).toContain("couldn't be loaded");
     expect(status()).not.toContain('There are no learning resources');
-    expect(el().querySelector('.resources-status')!.getAttribute('role')).toBe('alert');
-    expect(el().querySelector<HTMLButtonElement>('button.resources-retry')!.type).toBe('button');
+    expect(el().querySelector('.resources-status')!.getAttribute('role')).toBe(
+      'alert'
+    );
+    expect(
+      el().querySelector<HTMLButtonElement>('button.resources-retry')!.type
+    ).toBe('button');
   });
 
   it('Try again requests the resources again and shows the links when it works', async () => {

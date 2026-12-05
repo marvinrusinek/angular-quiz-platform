@@ -14,7 +14,9 @@ const QUESTION_ID = 'q_INTERNAL_question_777';
 const SOURCE_QUIZ_ID = 'source-quiz-internal-id';
 const SUBMITTED = new Date(2026, 8, 26, 12, 0, 0).getTime(); // local noon
 
-function makeResult(over: Partial<InterviewResultViewModel> = {}): InterviewResultViewModel {
+function makeResult(
+  over: Partial<InterviewResultViewModel> = {}
+): InterviewResultViewModel {
   return {
     sessionId: SESSION_ID,
     submittedAtMs: SUBMITTED,
@@ -118,7 +120,9 @@ describe('InterviewReportComponent', () => {
   let printSpy: jest.SpyInstance;
   let scrollSpy: jest.SpyInstance;
 
-  async function open(sessionId = SESSION_ID): Promise<InterviewReportComponent> {
+  async function open(
+    sessionId = SESSION_ID
+  ): Promise<InterviewReportComponent> {
     const harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl(
       `/interview/report/${sessionId}`,
@@ -129,8 +133,10 @@ describe('InterviewReportComponent', () => {
     return component;
   }
 
-  const q = (sel: string): HTMLElement | null => el.querySelector<HTMLElement>(sel);
-  const qa = (sel: string): HTMLElement[] => Array.from(el.querySelectorAll<HTMLElement>(sel));
+  const q = (sel: string): HTMLElement | null =>
+    el.querySelector<HTMLElement>(sel);
+  const qa = (sel: string): HTMLElement[] =>
+    Array.from(el.querySelectorAll<HTMLElement>(sel));
   const text = (n: Element | null | undefined): string =>
     (n?.textContent ?? '').replace(/\s+/g, ' ').trim();
 
@@ -140,14 +146,22 @@ describe('InterviewReportComponent', () => {
     document.title = 'Angular Quiz Platform';
     result = signal<InterviewResultViewModel | null>(makeResult());
     printSpy = jest.spyOn(window, 'print').mockImplementation(() => undefined);
-    scrollSpy = jest.spyOn(window, 'scrollTo').mockImplementation(() => undefined); // jsdom: not implemented
+    scrollSpy = jest
+      .spyOn(window, 'scrollTo')
+      .mockImplementation(() => undefined); // jsdom: not implemented
     TestBed.configureTestingModule({
       providers: [
         provideNoopAnimations(),
         provideRouter([
-          { path: 'interview/report/:sessionId', component: InterviewReportComponent }
+          {
+            path: 'interview/report/:sessionId',
+            component: InterviewReportComponent
+          }
         ]),
-        { provide: BackendInterviewResultService, useValue: { result: result.asReadonly() } }
+        {
+          provide: BackendInterviewResultService,
+          useValue: { result: result.asReadonly() }
+        }
       ]
     });
   });
@@ -164,7 +178,11 @@ describe('InterviewReportComponent', () => {
 
     it('has one h1 "Interview Report", h2 sections and question h3s — no skipped level', () => {
       expect(qa('h1').map(text)).toEqual(['Interview Report']);
-      expect(qa('h2').map(text)).toEqual(['Summary', 'Performance by Topic', 'Question Review']);
+      expect(qa('h2').map(text)).toEqual([
+        'Summary',
+        'Performance by Topic',
+        'Question Review'
+      ]);
       const levels = qa('h1, h2, h3, h4').map((h) => Number(h.tagName[1]));
       levels.forEach((l, i) => {
         if (i > 0) expect(l).toBeLessThanOrEqual(levels[i - 1] + 1);
@@ -199,7 +217,13 @@ describe('InterviewReportComponent', () => {
     it('reads each of the seven summary statistics as ONE group with one exposed phrase', () => {
       const groups = qa('.rp-summary > [role="group"]');
       expect(groups.length).toBe(7);
-      expect(groups.map((g) => [...g.querySelectorAll('.intro-exposed-text')].map((n) => n.textContent))).toEqual([
+      expect(
+        groups.map((g) =>
+          [...g.querySelectorAll('.intro-exposed-text')].map(
+            (n) => n.textContent
+          )
+        )
+      ).toEqual([
         ['Score, 1 out of 3'],
         ['Percentage, 33%'],
         ['Correct, 1'],
@@ -208,15 +232,20 @@ describe('InterviewReportComponent', () => {
         ['Total duration, 30 minutes, 0 seconds'],
         ['Time used, 12 minutes, 34 seconds']
       ]);
-      for (const g of groups) expect(g.querySelector('[data-intro-visible]')?.getAttribute('aria-hidden')).toBe('true');
+      for (const g of groups)
+        expect(
+          g.querySelector('[data-intro-visible]')?.getAttribute('aria-hidden')
+        ).toBe('true');
       expect(q('.rp-summary')!.getAttribute('role')).toBe('none');
     });
 
     it('reads the subtitle as ONE phrase: no spoken separator and no <time> stop', () => {
       const group = q('.rp__subtitle-group')!;
-      expect([...group.querySelectorAll('.intro-exposed-text')].map((n) => n.textContent)).toEqual([
-        'Mid-Level Angular Developer, September 26, 2026'
-      ]);
+      expect(
+        [...group.querySelectorAll('.intro-exposed-text')].map(
+          (n) => n.textContent
+        )
+      ).toEqual(['Mid-Level Angular Developer, September 26, 2026']);
       const visible = group.querySelector('[data-intro-visible]')!;
       expect(visible.getAttribute('aria-hidden')).toBe('true');
       expect(visible.querySelector('time')).not.toBeNull(); // sighted users keep it; AT never sees it
@@ -236,30 +265,65 @@ describe('InterviewReportComponent', () => {
       expect(rows.map((r) => r.getAttribute('role'))).toEqual(['none', 'none']);
       expect(rows[0].querySelector(':scope > .intro-exposed-text')).toBeNull();
       const spoken = rows.map((r) =>
-        [...r.querySelectorAll(':scope > [role="group"]')].map((g) => [...g.querySelectorAll('.intro-exposed-text')].map((n) => n.textContent).join(''))
+        [...r.querySelectorAll(':scope > [role="group"]')].map((g) =>
+          [...g.querySelectorAll('.intro-exposed-text')]
+            .map((n) => n.textContent)
+            .join('')
+        )
       );
       expect(spoken).toEqual([
-        ['Topic: Angular Router', 'Correct: 1', 'Incorrect: 1', 'Unanswered: 0', 'Total: 2', 'Percentage: 50%'],
-        ['Topic: Angular Forms', 'Correct: 0', 'Incorrect: 0', 'Unanswered: 1', 'Total: 1', 'Percentage: 0%']
+        [
+          'Topic: Angular Router',
+          'Correct: 1',
+          'Incorrect: 1',
+          'Unanswered: 0',
+          'Total: 2',
+          'Percentage: 50%'
+        ],
+        [
+          'Topic: Angular Forms',
+          'Correct: 0',
+          'Incorrect: 0',
+          'Unanswered: 1',
+          'Total: 1',
+          'Percentage: 0%'
+        ]
       ]);
       // Each stop hides its visible value from AT (the visible values keep the original column order).
       for (const g of qa('.rp-topics__cell')) {
-        expect(g.querySelector('[data-intro-visible]')?.getAttribute('aria-hidden')).toBe('true');
+        expect(
+          g.querySelector('[data-intro-visible]')?.getAttribute('aria-hidden')
+        ).toBe('true');
         expect(g.querySelectorAll('.intro-exposed-text')).toHaveLength(1);
       }
-      expect(rows.map((r) => qa('.rp-topics__cell').length && Array.from(r.children).map((c) => text(c.querySelector('[data-intro-visible]'))))).toEqual([
+      expect(
+        rows.map(
+          (r) =>
+            qa('.rp-topics__cell').length &&
+            Array.from(r.children).map((c) =>
+              text(c.querySelector('[data-intro-visible]'))
+            )
+        )
+      ).toEqual([
         ['Angular Router', '1', '1', '0', '2', '50%'],
         ['Angular Forms', '0', '0', '1', '1', '0%']
       ]);
       // The header row is visual only.
       expect(q('.rp-topics__head')?.getAttribute('aria-hidden')).toBe('true');
       expect(Array.from(q('.rp-topics__head')!.children).map(text)).toEqual([
-        'Topic', 'Correct', 'Incorrect', 'Unanswered', 'Total', 'Percentage'
+        'Topic',
+        'Correct',
+        'Incorrect',
+        'Unanswered',
+        'Total',
+        'Percentage'
       ]);
     });
 
     it('gives each summary statistic the whole card as its box', () => {
-      expect(qa('.rp-summary > [role="group"] > .intro-exposed-text')).toHaveLength(7);
+      expect(
+        qa('.rp-summary > [role="group"] > .intro-exposed-text')
+      ).toHaveLength(7);
     });
 
     it('Question Review: number, question, topic and type are ONE stop; then each option; then the explanation', () => {
@@ -268,9 +332,13 @@ describe('InterviewReportComponent', () => {
       expect(head.getAttribute('role')).toBe('group');
       const h3 = head.querySelector('h3') as HTMLElement;
       expect(h3).not.toBeNull(); // heading semantics kept
-      const spoken = [...head.querySelectorAll('.intro-exposed-text')].map((n) => n.textContent);
+      const spoken = [...head.querySelectorAll('.intro-exposed-text')].map(
+        (n) => n.textContent
+      );
       expect(spoken).toHaveLength(1);
-      const question = (head.querySelector('.rv-question')!.textContent ?? '').replace(new RegExp(String.fromCharCode(92) + 's+', 'g'), ' ').trim();
+      const question = (head.querySelector('.rv-question')!.textContent ?? '')
+        .replace(new RegExp(String.fromCharCode(92) + 's+', 'g'), ' ')
+        .trim();
       expect(spoken[0]!.startsWith('Question 1. ')).toBe(true);
       expect(spoken[0]).toContain(question);
       expect(spoken[0]).toMatch(/(Single|Multiple) answers?\.$/i);
@@ -284,26 +352,47 @@ describe('InterviewReportComponent', () => {
       expect(badge.parentElement).toBe(head.parentElement);
       expect(badge.textContent).toMatch(/Correct|Incorrect|Unanswered/);
       // No separate stops for the pieces, and no spoken-only "Question N:" prefix.
-      expect(article.querySelector('.rv-g--num, .rv-g--topic, .rv-sr')).toBeNull();
+      expect(
+        article.querySelector('.rv-g--num, .rv-g--topic, .rv-sr')
+      ).toBeNull();
       // Reading order: the head, then the options (each its own stop), then the explanation.
       const optionCount = article.querySelectorAll('.rv-option').length;
       expect(optionCount).toBeGreaterThan(1);
-      expect(article.querySelectorAll('.rv-option[role="group"]')).toHaveLength(optionCount);
-      expect(article.querySelector('.rv-options')!.getAttribute('role')).toBe('none');
+      expect(article.querySelectorAll('.rv-option[role="group"]')).toHaveLength(
+        optionCount
+      );
+      expect(article.querySelector('.rv-options')!.getAttribute('role')).toBe(
+        'none'
+      );
       // The explanation heading and body are ONE stop ("Explanation. <text>"); the h4 is kept.
-      const expl = article.querySelector('.rv-explanation .rv-g') as HTMLElement | null;
+      const expl = article.querySelector(
+        '.rv-explanation .rv-g'
+      ) as HTMLElement | null;
       if (expl) {
         expect(expl.getAttribute('role')).toBe('group');
         expect(expl.querySelector('h4')).not.toBeNull();
         expect(expl.querySelectorAll('.intro-exposed-text')).toHaveLength(1);
-        expect(expl.querySelector('.intro-exposed-text')!.textContent!.startsWith('Explanation. ')).toBe(true);
-        expect(expl.querySelector('[data-intro-visible]')!.getAttribute('aria-hidden')).toBe('true');
+        expect(
+          expl
+            .querySelector('.intro-exposed-text')!
+            .textContent!.startsWith('Explanation. ')
+        ).toBe(true);
+        expect(
+          expl
+            .querySelector('[data-intro-visible]')!
+            .getAttribute('aria-hidden')
+        ).toBe('true');
         expect(article.querySelectorAll('.rv-explanation h4')).toHaveLength(1);
       }
-      const order = ['.rv-g--head', '.rv-options', '.rv-explanation'].map((sel) => article.querySelector(sel));
+      const order = ['.rv-g--head', '.rv-options', '.rv-explanation'].map(
+        (sel) => article.querySelector(sel)
+      );
       for (let i = 1; i < order.length; i++) {
         if (order[i] && order[i - 1]) {
-          expect(order[i - 1]!.compareDocumentPosition(order[i]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+          expect(
+            order[i - 1]!.compareDocumentPosition(order[i]!) &
+              Node.DOCUMENT_POSITION_FOLLOWING
+          ).toBeTruthy();
         }
       }
     });
@@ -336,7 +425,9 @@ describe('InterviewReportComponent', () => {
     it("the report's own controls are only Print and Back — it adds no filtering of its own", () => {
       // The Review component's filter toolbar and summary are hidden by the report
       // stylesheet (jsdom applies no CSS): the browser E2E asserts they are not visible.
-      expect(qa('.rp__actions button').map(text)).toEqual(['Print / Save as PDF']);
+      expect(qa('.rp__actions button').map(text)).toEqual([
+        'Print / Save as PDF'
+      ]);
       expect(qa('.rp__actions a').map(text)).toEqual(['Back to Results']);
       expect(qa('.rv-filters-toolbar').length).toBe(1); // the element the hiding rule targets exists
     });
@@ -355,7 +446,12 @@ describe('InterviewReportComponent', () => {
     it('shows the chosen difficulty for a custom interview and calls it Custom Interview', async () => {
       result.set(
         makeResult({
-          config: { mode: 'custom', difficulty: 'advanced', topicIds: ['router'], questionCount: 3 }
+          config: {
+            mode: 'custom',
+            difficulty: 'advanced',
+            topicIds: ['router'],
+            questionCount: 3
+          }
         })
       );
       await open();
@@ -411,7 +507,9 @@ describe('InterviewReportComponent', () => {
     it('writes NOTHING to localStorage or sessionStorage — no answer-bearing report data persists', async () => {
       const component = await open();
       component.print();
-      expect(Object.keys(localStorage).filter((k) => k !== 'quiz-app-theme')).toEqual([]);
+      expect(
+        Object.keys(localStorage).filter((k) => k !== 'quiz-app-theme')
+      ).toEqual([]);
       expect(Object.keys(sessionStorage)).toEqual([]);
     });
   });
@@ -427,9 +525,17 @@ describe('InterviewReportComponent', () => {
 
     it('Back to Results is a router link to the SAME attempt — not a session-ending action', async () => {
       await open();
-      const back = qa('a').find((a) => text(a) === 'Back to Results') as HTMLAnchorElement;
-      expect(back.getAttribute('href')).toBe(`/interview/results/${SESSION_ID}`);
-      expect(qa('button').some((b) => /return|selection|build another/i.test(text(b)))).toBe(false);
+      const back = qa('a').find(
+        (a) => text(a) === 'Back to Results'
+      ) as HTMLAnchorElement;
+      expect(back.getAttribute('href')).toBe(
+        `/interview/results/${SESSION_ID}`
+      );
+      expect(
+        qa('button').some((b) =>
+          /return|selection|build another/i.test(text(b))
+        )
+      ).toBe(false);
     });
 
     it('marks the on-screen controls as non-printing', async () => {
@@ -521,7 +627,9 @@ describe('InterviewReportComponent', () => {
       expect(text(q('[role="alert"]'))).toContain('no longer available');
       expect(qa('article.rv-item')).toHaveLength(0);
       expect(q('table')).toBeNull();
-      expect(qa('a').map((a) => a.getAttribute('href'))).toEqual(['/interview']);
+      expect(qa('a').map((a) => a.getAttribute('href'))).toEqual([
+        '/interview'
+      ]);
     });
 
     it("never shows a DIFFERENT session's result under this URL", async () => {

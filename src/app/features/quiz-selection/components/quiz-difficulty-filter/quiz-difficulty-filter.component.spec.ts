@@ -24,14 +24,18 @@ describe('QuizDifficultyFilterComponent', () => {
     TestBed.configureTestingModule({});
     fixture = TestBed.createComponent(QuizDifficultyFilterComponent);
     emitted = [];
-    fixture.componentInstance.difficultyChange.subscribe((v) => emitted.push(v));
+    fixture.componentInstance.difficultyChange.subscribe((v) =>
+      emitted.push(v)
+    );
     fixture.componentRef.setInput('difficulty', value);
     fixture.detectChanges();
   }
 
-  const select = (): HTMLSelectElement => fixture.nativeElement.querySelector('select')!;
+  const select = (): HTMLSelectElement =>
+    fixture.nativeElement.querySelector('select')!;
   const options = (): HTMLOptionElement[] => Array.from(select().options);
-  const text = (e: Element): string => (e.textContent ?? '').replace(/\s+/g, ' ').trim();
+  const text = (e: Element): string =>
+    (e.textContent ?? '').replace(/\s+/g, ' ').trim();
   const shown = (): string => text(select().options[select().selectedIndex]);
 
   /** Choose an option the way the browser reports it: set the value, then fire "change". */
@@ -97,9 +101,13 @@ describe('QuizDifficultyFilterComponent', () => {
 
       expect(select().tagName).toBe('SELECT');
       expect(select().multiple).toBe(false);
-      expect(select().getAttribute('aria-label')).toBe('Filter quizzes by difficulty');
+      expect(select().getAttribute('aria-label')).toBe(
+        'Filter quizzes by difficulty'
+      );
       expect(select().hasAttribute('role')).toBe(false);
-      expect(fixture.nativeElement.querySelector('mat-select, mat-option')).toBeNull();
+      expect(
+        fixture.nativeElement.querySelector('mat-select, mat-option')
+      ).toBeNull();
     });
 
     it('is in the tab order and can take focus', () => {
@@ -114,7 +122,9 @@ describe('QuizDifficultyFilterComponent', () => {
   describe('tooltip and accessible name', () => {
     const TIP = 'Filter quizzes by difficulty';
     const tooltip = (): MatTooltip =>
-      fixture.debugElement.query(By.directive(MatTooltip)).injector.get(MatTooltip);
+      fixture.debugElement
+        .query(By.directive(MatTooltip))
+        .injector.get(MatTooltip);
 
     it.each(['all', 'beginner', 'intermediate', 'advanced'] as const)(
       'the tooltip is "Filter quizzes by difficulty" when "%s" is selected — it never varies with the selection',
@@ -127,7 +137,12 @@ describe('QuizDifficultyFilterComponent', () => {
     it('the tooltip does not change as the selection changes', () => {
       render('all');
       const seen: string[] = [tooltip().message];
-      for (const next of ['beginner', 'intermediate', 'advanced', 'all'] as const) {
+      for (const next of [
+        'beginner',
+        'intermediate',
+        'advanced',
+        'all'
+      ] as const) {
         fixture.componentRef.setInput('difficulty', next);
         fixture.detectChanges();
         seen.push(tooltip().message);
@@ -138,7 +153,9 @@ describe('QuizDifficultyFilterComponent', () => {
     it('the accessible name is the same fixed text, so the tooltip is not announced as a second description', () => {
       render('beginner');
       expect(select().getAttribute('aria-label')).toBe(TIP);
-      expect(select().getAttribute('aria-describedby') ?? '').not.toContain('cdk-describedby');
+      expect(select().getAttribute('aria-describedby') ?? '').not.toContain(
+        'cdk-describedby'
+      );
     });
 
     it('the tooltip steps aside when the select is pressed (the native list opens over it)', () => {
@@ -155,7 +172,9 @@ describe('QuizDifficultyFilterComponent', () => {
 
       expect(shown()).toBe('All Difficulties');
       expect(shown()).not.toBe(TIP);
-      expect(fixture.nativeElement.textContent).not.toContain('Quiz Difficulties');
+      expect(fixture.nativeElement.textContent).not.toContain(
+        'Quiz Difficulties'
+      );
     });
   });
 

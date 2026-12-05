@@ -2,7 +2,10 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AchievementService } from './achievement.service';
-import { InterviewAttemptHistoryEntry, InterviewTopicHistoryEntry } from '@shared/models';
+import {
+  InterviewAttemptHistoryEntry,
+  InterviewTopicHistoryEntry
+} from '@shared/models';
 import { SK_QUIZ_ACHIEVEMENTS } from '@shared/constants/session-keys';
 import { InterviewHistoryService } from '@features/interview/services/interview-history.service';
 import { InterviewReadinessService } from '@features/interview/services/interview-readiness.service';
@@ -28,7 +31,13 @@ import {
  */
 
 function topic(topicId: string, pct: number): InterviewTopicHistoryEntry {
-  return { topicId, topicName: topicId.toUpperCase(), correct: pct, total: 100, percentage: pct };
+  return {
+    topicId,
+    topicName: topicId.toUpperCase(),
+    correct: pct,
+    total: 100,
+    percentage: pct
+  };
 }
 
 function attempt(
@@ -52,7 +61,9 @@ function attempt(
 }
 
 /** Five 92% attempts over just TWO topics: 93.6 with fake full coverage, ~77.6 against a 10-topic catalogue. */
-const HISTORY = [0, 1, 2, 3, 4].map((i) => attempt(i, 92, [topic('forms', 92), topic('di', 92)]));
+const HISTORY = [0, 1, 2, 3, 4].map((i) =>
+  attempt(i, 92, [topic('forms', 92), topic('di', 92)])
+);
 
 function catalogue(count: number): InterviewTopic[] {
   const named = ['forms', 'di'];
@@ -89,7 +100,8 @@ describe('AchievementService — Interview Master vs the Interview catalogue', (
   }
 
   const stored = (): string => localStorage.getItem(SK_QUIZ_ACHIEVEMENTS) ?? '';
-  const flush = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+  const flush = (): Promise<void> =>
+    new Promise((resolve) => setTimeout(resolve, 0));
 
   beforeEach(() => {
     topics.set([]);
@@ -98,27 +110,27 @@ describe('AchievementService — Interview Master vs the Interview catalogue', (
 
   it('user lands on Quiz Selection / Results without visiting the Builder (catalogue idle): NOT awarded, NOT persisted', () => {
     setup();
-    expect(service.evaluateInterviewAchievements().map((d) => d.id)).not.toContain(
-      'interview-master'
-    );
+    expect(
+      service.evaluateInterviewAchievements().map((d) => d.id)
+    ).not.toContain('interview-master');
     expect(stored()).not.toContain('interview-master');
   });
 
   it('catalogue still loading: NOT awarded, NOT persisted', () => {
     status.set('loading');
     setup();
-    expect(service.evaluateInterviewAchievements().map((d) => d.id)).not.toContain(
-      'interview-master'
-    );
+    expect(
+      service.evaluateInterviewAchievements().map((d) => d.id)
+    ).not.toContain('interview-master');
     expect(stored()).not.toContain('interview-master');
   });
 
   it('catalogue failed to load (unavailable): fail closed — NOT awarded, NOT persisted', async () => {
     status.set('unavailable');
     setup();
-    expect(service.evaluateInterviewAchievements().map((d) => d.id)).not.toContain(
-      'interview-master'
-    );
+    expect(
+      service.evaluateInterviewAchievements().map((d) => d.id)
+    ).not.toContain('interview-master');
     await flush();
     expect(service.earnedIds().has('interview-master')).toBe(false);
     expect(stored()).not.toContain('interview-master');
@@ -128,9 +140,9 @@ describe('AchievementService — Interview Master vs the Interview catalogue', (
     topics.set(catalogue(10));
     status.set('ready');
     setup();
-    expect(service.evaluateInterviewAchievements().map((d) => d.id)).not.toContain(
-      'interview-master'
-    );
+    expect(
+      service.evaluateInterviewAchievements().map((d) => d.id)
+    ).not.toContain('interview-master');
     expect(stored()).not.toContain('interview-master');
   });
 
@@ -138,7 +150,9 @@ describe('AchievementService — Interview Master vs the Interview catalogue', (
     topics.set(catalogue(2));
     status.set('ready');
     setup();
-    expect(service.evaluateInterviewAchievements().map((d) => d.id)).toContain('interview-master');
+    expect(service.evaluateInterviewAchievements().map((d) => d.id)).toContain(
+      'interview-master'
+    );
     expect(stored()).toContain('interview-master');
     expect(load).not.toHaveBeenCalled(); // already loaded: no extra request
   });
@@ -148,9 +162,9 @@ describe('AchievementService — Interview Master vs the Interview catalogue', (
       topics.set(catalogue(2));
       status.set('ready');
     });
-    expect(service.evaluateInterviewAchievements().map((d) => d.id)).not.toContain(
-      'interview-master'
-    );
+    expect(
+      service.evaluateInterviewAchievements().map((d) => d.id)
+    ).not.toContain('interview-master');
     expect(stored()).not.toContain('interview-master'); // nothing persisted while unverified
 
     await flush();

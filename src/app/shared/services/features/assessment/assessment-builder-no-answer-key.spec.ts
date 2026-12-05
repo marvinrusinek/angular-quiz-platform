@@ -22,7 +22,12 @@ const API_VIEWS = [
     type: 'multiple' as const,
     difficulty: 'intermediate',
     correctCount: 2,
-    options: [{ text: 'mergeMap' }, { text: 'tap' }, { text: 'switchMap' }, { text: 'filter' }]
+    options: [
+      { text: 'mergeMap' },
+      { text: 'tap' },
+      { text: 'switchMap' },
+      { text: 'filter' }
+    ]
   },
   {
     questionText: 'Is a signal synchronous?',
@@ -59,14 +64,18 @@ describe('AssessmentBuilder — API questions in, no answer key out', () => {
   });
 
   const pools = () =>
-    new Map<string, readonly QuizQuestion[]>([['rxjs', questionsFromApiViews(API_VIEWS)]]);
+    new Map<string, readonly QuizQuestion[]>([
+      ['rxjs', questionsFromApiViews(API_VIEWS)]
+    ]);
 
   it('emits practice options with NO own `correct` property', () => {
     const built = builder().buildPractice(['rxjs'], 10, pools())!;
     expect(built.questions.length).toBe(3);
 
     for (const option of allOptions(built.questions)) {
-      expect(Object.prototype.hasOwnProperty.call(option, 'correct')).toBe(false);
+      expect(Object.prototype.hasOwnProperty.call(option, 'correct')).toBe(
+        false
+      );
     }
   });
 
@@ -80,8 +89,12 @@ describe('AssessmentBuilder — API questions in, no answer key out', () => {
   it('never fabricates `answer` or `explanation`', () => {
     const built = builder().buildPractice(['rxjs'], 10, pools())!;
     for (const question of built.questions) {
-      expect(Object.prototype.hasOwnProperty.call(question, 'answer')).toBe(false);
-      expect(Object.prototype.hasOwnProperty.call(question, 'explanation')).toBe(false);
+      expect(Object.prototype.hasOwnProperty.call(question, 'answer')).toBe(
+        false
+      );
+      expect(
+        Object.prototype.hasOwnProperty.call(question, 'explanation')
+      ).toBe(false);
     }
     const serialized = JSON.stringify(built.questions);
     expect(serialized).not.toContain('"answer"');
@@ -90,8 +103,12 @@ describe('AssessmentBuilder — API questions in, no answer key out', () => {
 
   it('PRESERVES the declared type through cloning and shuffling', () => {
     const built = builder().buildPractice(['rxjs'], 10, pools())!;
-    const multi = built.questions.find((q) => q.questionText?.startsWith('Which operator'));
-    const single = built.questions.find((q) => q.questionText?.startsWith('Is a signal'));
+    const multi = built.questions.find((q) =>
+      q.questionText?.startsWith('Which operator')
+    );
+    const single = built.questions.find((q) =>
+      q.questionText?.startsWith('Is a signal')
+    );
 
     expect(multi!.type).toBe(QuestionType.MultipleAnswer);
     expect(single!.type).toBe(QuestionType.SingleAnswer);
@@ -107,7 +124,9 @@ describe('AssessmentBuilder — API questions in, no answer key out', () => {
       }
     }
 
-    const aota = built.questions.find((q) => q.questionText?.startsWith('All of the above'));
+    const aota = built.questions.find((q) =>
+      q.questionText?.startsWith('All of the above')
+    );
     const texts = (aota!.options ?? []).map((o) => o.text);
     expect(texts[texts.length - 1]).toBe('All of the above');
   });
@@ -133,7 +152,9 @@ describe('AssessmentBuilder — API questions in, no answer key out', () => {
       correct: (apiOption as { correct?: boolean }).correct === true
     };
 
-    expect(Object.prototype.hasOwnProperty.call(fabricated, 'correct')).toBe(true);
+    expect(Object.prototype.hasOwnProperty.call(fabricated, 'correct')).toBe(
+      true
+    );
     expect(fabricated.correct).toBe(false);
     expect(JSON.stringify([fabricated])).toContain('"correct":false');
   });

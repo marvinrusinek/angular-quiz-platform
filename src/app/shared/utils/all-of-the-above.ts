@@ -28,7 +28,10 @@ export function isAllOfTheAbove(text: unknown): boolean {
  * an already-pinned array yields the same order, so it can't cause churn.
  * Returns the input unchanged when there's nothing to pin.
  */
-export function pinAllOfTheAboveLast<T>(items: T[], getText: (item: T) => unknown): T[] {
+export function pinAllOfTheAboveLast<T>(
+  items: T[],
+  getText: (item: T) => unknown
+): T[] {
   if (!Array.isArray(items) || items.length < 2) return items;
   if (!items.some((item) => isAllOfTheAbove(getText(item)))) return items;
   const rest = items.filter((item) => !isAllOfTheAbove(getText(item)));
@@ -47,7 +50,11 @@ export function pinnedIndex1Based<T>(
   canonicalIndex1Based: number,
   getText: (item: T) => unknown
 ): number {
-  if (!Array.isArray(items) || canonicalIndex1Based < 1 || canonicalIndex1Based > items.length) {
+  if (
+    !Array.isArray(items) ||
+    canonicalIndex1Based < 1 ||
+    canonicalIndex1Based > items.length
+  ) {
     return canonicalIndex1Based;
   }
   const target = items[canonicalIndex1Based - 1];

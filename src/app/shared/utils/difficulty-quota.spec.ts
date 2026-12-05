@@ -10,8 +10,11 @@ const dist = (b: number, i: number, a: number): DifficultyDistribution => ({
   intermediate: i,
   advanced: a
 });
-const total = (q: { beginner: number; intermediate: number; advanced: number }): number =>
-  q.beginner + q.intermediate + q.advanced;
+const total = (q: {
+  beginner: number;
+  intermediate: number;
+  advanced: number;
+}): number => q.beginner + q.intermediate + q.advanced;
 
 describe('isValidDistribution', () => {
   it('accepts shares that total exactly 100', () => {
@@ -120,7 +123,10 @@ describe('calculateDifficultyQuota — algorithm properties', () => {
 
   it('every shipped preset resolves to its own questionCount', () => {
     for (const preset of INTERVIEW_PRESETS) {
-      const quota = calculateDifficultyQuota(preset.questionCount, preset.difficultyDistribution);
+      const quota = calculateDifficultyQuota(
+        preset.questionCount,
+        preset.difficultyDistribution
+      );
       expect(total(quota)).toBe(preset.questionCount);
     }
   });

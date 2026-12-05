@@ -1,4 +1,8 @@
-export type DifficultyLevel = 'beginner' | 'intermediate' | 'advanced' | 'complete';
+export type DifficultyLevel =
+  | 'beginner'
+  | 'intermediate'
+  | 'advanced'
+  | 'complete';
 
 /** Optional call-to-action attached to a recommendation. */
 export interface DifficultyAction {

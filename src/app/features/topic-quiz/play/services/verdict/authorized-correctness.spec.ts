@@ -3,7 +3,10 @@ import {
   authorizedCorrectTexts,
   selectedVerdictFor
 } from './authorized-correctness';
-import { IDLE_VERDICT_STATE, type QuestionVerdictState } from './question-verdict.types';
+import {
+  IDLE_VERDICT_STATE,
+  type QuestionVerdictState
+} from './question-verdict.types';
 import type { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import type { QuestionVerdictService } from './question-verdict.service';
 
@@ -55,7 +58,9 @@ describe('the full correct set is only readable once it is authorized', () => {
 
   it('is withheld while idle, checking or errored', () => {
     for (const phase of ['idle', 'checking', 'error'] as const) {
-      expect(authorizedCorrectTexts(quizStub(), 0, verdictsStub(state({ phase })))).toBeNull();
+      expect(
+        authorizedCorrectTexts(quizStub(), 0, verdictsStub(state({ phase })))
+      ).toBeNull();
     }
   });
 
@@ -66,16 +71,20 @@ describe('the full correct set is only readable once it is authorized', () => {
       isResolvedCorrect: true
     });
 
-    expect([...(authorizedCorrectTexts(quizStub(), 0, verdictsStub(s)) ?? [])].sort()).toEqual([
-      'filter',
-      'map'
-    ]);
+    expect(
+      [...(authorizedCorrectTexts(quizStub(), 0, verdictsStub(s)) ?? [])].sort()
+    ).toEqual(['filter', 'map']);
   });
 
   it('is released once expired — the deadline reveals it too', () => {
-    const s = state({ phase: 'expired', correctOptionTexts: ['map', 'filter'] });
+    const s = state({
+      phase: 'expired',
+      correctOptionTexts: ['map', 'filter']
+    });
 
-    expect(authorizedCorrectTexts(quizStub(), 0, verdictsStub(s))?.has('map')).toBe(true);
+    expect(
+      authorizedCorrectTexts(quizStub(), 0, verdictsStub(s))?.has('map')
+    ).toBe(true);
   });
 
   it('is null — not an empty set — when unauthorized, so callers cannot read it as "nothing is correct"', () => {
@@ -118,28 +127,38 @@ describe('a selected option carries its own verdict', () => {
 describe('completion is read from authorized facts only', () => {
   it('is true when the question resolved correctly', () => {
     expect(
-      allCorrectSelectedFromVerdict(state({ phase: 'resolved', isResolvedCorrect: true }))
+      allCorrectSelectedFromVerdict(
+        state({ phase: 'resolved', isResolvedCorrect: true })
+      )
     ).toBe(true);
   });
 
   it('is false when the question resolved incorrectly', () => {
     expect(
-      allCorrectSelectedFromVerdict(state({ phase: 'resolved', isResolvedCorrect: false }))
+      allCorrectSelectedFromVerdict(
+        state({ phase: 'resolved', isResolvedCorrect: false })
+      )
     ).toBe(false);
   });
 
   it('uses the outstanding COUNT while incomplete — never which options', () => {
     expect(
-      allCorrectSelectedFromVerdict(state({ phase: 'incomplete', remainingCorrectCount: 0 }))
+      allCorrectSelectedFromVerdict(
+        state({ phase: 'incomplete', remainingCorrectCount: 0 })
+      )
     ).toBe(true);
     expect(
-      allCorrectSelectedFromVerdict(state({ phase: 'incomplete', remainingCorrectCount: 2 }))
+      allCorrectSelectedFromVerdict(
+        state({ phase: 'incomplete', remainingCorrectCount: 2 })
+      )
     ).toBe(false);
   });
 
   it('is unknown when nothing has been checked', () => {
     expect(allCorrectSelectedFromVerdict(state({ phase: 'idle' }))).toBeNull();
-    expect(allCorrectSelectedFromVerdict(state({ phase: 'checking' }))).toBeNull();
+    expect(
+      allCorrectSelectedFromVerdict(state({ phase: 'checking' }))
+    ).toBeNull();
     expect(allCorrectSelectedFromVerdict(null)).toBeNull();
   });
 });

@@ -63,7 +63,8 @@ export class QqcOrchQuestionLoadService {
         // declared type. REMOVE THE COUNT IN /questions CONTENT CUTOVER.
         isMultipleAnswer = resolveIsMultiAnswer(
           question,
-          (question.options ?? []).filter((o: Option) => isOptionCorrect(o)).length > 1
+          (question.options ?? []).filter((o: Option) => isOptionCorrect(o))
+            .length > 1
         );
       }
 
@@ -105,12 +106,18 @@ export class QqcOrchQuestionLoadService {
       host.questionData.set(configured.questionData);
       host.sharedOptionConfig = configured.sharedOptionConfig;
       host.cdRef.markForCheck();
-      await (instance as any).initializeSharedOptionConfig(configured.clonedOptions);
+      await (instance as any).initializeSharedOptionConfig(
+        configured.clonedOptions
+      );
       if (!Object.prototype.hasOwnProperty.call(instance, 'onOptionClicked')) {
         instance.onOptionClicked = host.onOptionClicked.bind(host);
       }
       host.updateShouldRenderOptions(instance.optionsToDisplay());
-      if (host.displayStateManager.computeRenderReadiness(instance.optionsToDisplay())) {
+      if (
+        host.displayStateManager.computeRenderReadiness(
+          instance.optionsToDisplay()
+        )
+      ) {
         host.shouldRenderOptions.set(true);
       }
       try {
@@ -144,11 +151,15 @@ export class QqcOrchQuestionLoadService {
   private prepareForLoad(host: Host): LoadPrep {
     this.applyPreLoadFlags(host);
 
-    const shouldPreserveVisualState = host.questionLoader.canRenderQuestionInstantly(
-      host.questionsArray(),
-      host.currentQuestionIndex()
+    const shouldPreserveVisualState =
+      host.questionLoader.canRenderQuestionInstantly(
+        host.questionsArray(),
+        host.currentQuestionIndex()
+      );
+    const explanationSnapshot = this.captureExplanationSnapshot(
+      host,
+      shouldPreserveVisualState
     );
-    const explanationSnapshot = this.captureExplanationSnapshot(host, shouldPreserveVisualState);
     const shouldKeepExplanationVisible = explanationSnapshot.shouldRestore;
 
     host.questionLoader.performPreLoadReset({
@@ -159,12 +170,20 @@ export class QqcOrchQuestionLoadService {
 
     this.applyLoadingState(host, shouldPreserveVisualState);
 
-    return { shouldPreserveVisualState, shouldKeepExplanationVisible, explanationSnapshot };
+    return {
+      shouldPreserveVisualState,
+      shouldKeepExplanationVisible,
+      explanationSnapshot
+    };
   }
 
   // Reset, restore/clear the explanation, load the question, and publish the
   // result. Throws propagate to runLoadQuestion's catch; redirect/empty -> false.
-  private async performLoad(host: Host, prep: LoadPrep, signal?: AbortSignal): Promise<boolean> {
+  private async performLoad(
+    host: Host,
+    prep: LoadPrep,
+    signal?: AbortSignal
+  ): Promise<boolean> {
     host.selectedOptionId = null;
     const lockedIndex = host.currentQuestionIndex();
 
@@ -205,7 +224,10 @@ export class QqcOrchQuestionLoadService {
     host.forceQuestionDisplay.set(true);
   }
 
-  private captureExplanationSnapshot(host: Host, shouldPreserveVisualState: boolean): any {
+  private captureExplanationSnapshot(
+    host: Host,
+    shouldPreserveVisualState: boolean
+  ): any {
     return host.explanationManager.captureExplanationSnapshot({
       preserveVisualState: shouldPreserveVisualState,
       index: host.currentQuestionIndex(),
@@ -220,14 +242,18 @@ export class QqcOrchQuestionLoadService {
     });
   }
 
-  private applyLoadingState(host: Host, shouldPreserveVisualState: boolean): void {
+  private applyLoadingState(
+    host: Host,
+    shouldPreserveVisualState: boolean
+  ): void {
     if (shouldPreserveVisualState) {
       host.isLoading.set(false);
     } else {
       host.isLoading.set(true);
       host.quizStateService.setLoading(true);
       host.quizStateService.setAnswerSelected(false);
-      if (!host.quizStateService.isLoading()) host.quizStateService.startLoading();
+      if (!host.quizStateService.isLoading())
+        host.quizStateService.startLoading();
     }
   }
 
@@ -238,12 +264,15 @@ export class QqcOrchQuestionLoadService {
     lockedIndex: number
   ): void {
     if (!shouldKeepExplanationVisible) {
-      const clearResult = host.questionLoader.performPostResetExplanationClear();
+      const clearResult =
+        host.questionLoader.performPostResetExplanationClear();
       host.renderReady.set(false);
       host.displayMode.set(clearResult.displayState.mode);
       host.isAnswered.set(clearResult.displayState.answered);
       host.forceQuestionDisplay.set(clearResult.forceQuestionDisplay);
-      host.readyForExplanationDisplay.set(clearResult.readyForExplanationDisplay);
+      host.readyForExplanationDisplay.set(
+        clearResult.readyForExplanationDisplay
+      );
       host.isExplanationReady.set(clearResult.isExplanationReady);
       host.isExplanationLocked.set(clearResult.isExplanationLocked);
       host.feedbackText.set(clearResult.feedbackText);
@@ -317,7 +346,8 @@ export class QqcOrchQuestionLoadService {
           questionsArray: host.questionsArray(),
           loadQuestion: () => host.loadQuestion(),
           isAnyOptionSelected: (idx: number) => host.isAnyOptionSelected(idx),
-          updateExplanationText: (idx: number) => host.updateExplanationText(idx),
+          updateExplanationText: (idx: number) =>
+            host.updateExplanationText(idx),
           shouldDisplayExplanation: host.shouldDisplayExplanation(),
           questionForm: host.questionForm
         });
@@ -328,10 +358,11 @@ export class QqcOrchQuestionLoadService {
 
         if (host.shouldDisplayExplanation()) {
           host.showExplanationChange.emit(true);
-          const transition = host.explanationDisplay.computeExplanationModeTransition(
-            host.shouldDisplayExplanation(),
-            host.displayMode()
-          );
+          const transition =
+            host.explanationDisplay.computeExplanationModeTransition(
+              host.shouldDisplayExplanation(),
+              host.displayMode()
+            );
           if (transition) {
             host.applyDisplayState(transition.displayState);
             host.updateDisplayMode(transition.displayMode);
@@ -363,7 +394,8 @@ export class QqcOrchQuestionLoadService {
         questionLoader: host.questionLoader,
         prepareExplanationForQuestion: (p: any) =>
           host.initializer.prepareExplanationForQuestion(p),
-        getExplanationText: (idx: number) => host.explanationManager.getExplanationText(idx)
+        getExplanationText: (idx: number) =>
+          host.explanationManager.getExplanationText(idx)
       });
       if (result) {
         host.questionsArray.set(result.questionsArray);

@@ -51,7 +51,9 @@ export class BestScoreService {
     const raw = readLocalJson<unknown>(SK_QUIZ_BEST_SCORES, {});
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
     const out: BestScores = {};
-    for (const [quizId, value] of Object.entries(raw as Record<string, unknown>)) {
+    for (const [quizId, value] of Object.entries(
+      raw as Record<string, unknown>
+    )) {
       if (typeof value === 'number' && Number.isFinite(value))
         out[quizId] = this.clampPercent(value);
     }
@@ -66,7 +68,11 @@ export class BestScoreService {
     for (const entry of legacy) {
       const quizId = (entry as { quizId?: unknown })?.quizId;
       const score = (entry as { score?: unknown })?.score;
-      if (typeof quizId === 'string' && typeof score === 'number' && Number.isFinite(score)) {
+      if (
+        typeof quizId === 'string' &&
+        typeof score === 'number' &&
+        Number.isFinite(score)
+      ) {
         const pct = this.clampPercent(score);
         best[quizId] = best[quizId] == null ? pct : Math.max(best[quizId], pct);
       }

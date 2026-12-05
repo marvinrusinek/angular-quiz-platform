@@ -15,8 +15,15 @@ import {
   QuestionType,
   QuizQuestion
 } from '@shared/models';
-import { SK_INTERVIEW_HISTORY, SK_INTERVIEW_HISTORY_V1 } from '@shared/constants/session-keys';
-import { readLocalJson, removeLocalKey, writeLocalJson } from '@shared/utils/local-storage';
+import {
+  SK_INTERVIEW_HISTORY,
+  SK_INTERVIEW_HISTORY_V1
+} from '@shared/constants/session-keys';
+import {
+  readLocalJson,
+  removeLocalKey,
+  writeLocalJson
+} from '@shared/utils/local-storage';
 import type { SanitizedAttemptInput } from '@features/interview/services/interview-result-history.adapter';
 
 import { InterviewAnalyticsService } from './interview-analytics.service';
@@ -25,8 +32,10 @@ import { InterviewAnalyticsService } from './interview-analytics.service';
 // dead band between is "holding steady". Kept factual — never exaggerated.
 const TREND_THRESHOLD = 5;
 
-const isFiniteNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
-const clampPct = (v: number): number => Math.max(0, Math.min(100, Math.round(v)));
+const isFiniteNum = (v: unknown): v is number =>
+  typeof v === 'number' && Number.isFinite(v);
+const clampPct = (v: number): number =>
+  Math.max(0, Math.min(100, Math.round(v)));
 
 /** The live questions + answers needed to snapshot a per-question review at
  *  submission. Passed straight from the session; never stored raw. */
@@ -49,13 +58,17 @@ export interface InterviewReviewSource {
 export class InterviewHistoryService {
   private readonly analytics = inject(InterviewAnalyticsService);
 
-  private readonly _history = signal<InterviewAttemptHistoryEntry[]>(this.load());
+  private readonly _history = signal<InterviewAttemptHistoryEntry[]>(
+    this.load()
+  );
 
   /** Retained attempts, chronological (oldest → latest). */
   readonly history = this._history.asReadonly();
 
   /** Everything the Performance Trends UI needs, derived from `history`. */
-  readonly trends = computed<InterviewTrends>(() => summarizeTrends(this._history()));
+  readonly trends = computed<InterviewTrends>(() =>
+    summarizeTrends(this._history())
+  );
 
   // Dedup anchor: the exact result object last recorded. A finalized interview
   // produces one result object; recording it a second time (e.g. a stray
@@ -155,7 +168,10 @@ export class InterviewHistoryService {
   }
 
   // ── internals ───────────────────────────────────────────────────
-  private toEntry(result: InterviewResult, attemptId?: string): InterviewAttemptHistoryEntry {
+  private toEntry(
+    result: InterviewResult,
+    attemptId?: string
+  ): InterviewAttemptHistoryEntry {
     // Reuse Topic Performance analytics rather than re-deriving topic tallies.
     const topicPerformance: InterviewTopicHistoryEntry[] = this.analytics
       .analyze(result)
@@ -200,24 +216,35 @@ export class InterviewHistoryService {
   // retained entry always holds the highest number, so this keeps increasing even
   // as older attempts age out of the window.
   private nextAttemptNumber(): number {
-    const maxSoFar = this._history().reduce((m, e) => Math.max(m, e.attemptNumber ?? 0), 0);
+    const maxSoFar = this._history().reduce(
+      (m, e) => Math.max(m, e.attemptNumber ?? 0),
+      0
+    );
     return maxSoFar + 1;
   }
 
   private load(): InterviewAttemptHistoryEntry[] {
     // readLocalJson already returns null on missing/invalid JSON; validation
     // then rejects unsupported versions / malformed entries and de-dupes by id.
-    let validated = validateHistoryStore(readLocalJson<unknown>(SK_INTERVIEW_HISTORY, null));
+    let validated = validateHistoryStore(
+      readLocalJson<unknown>(SK_INTERVIEW_HISTORY, null)
+    );
 
     // No v2 store yet → try migrating v1. Only when v2 is genuinely absent, so
     // a later run can never resurrect v1 data over newer records.
-    if (validated.length === 0 && readLocalJson<unknown>(SK_INTERVIEW_HISTORY, null) === null) {
+    if (
+      validated.length === 0 &&
+      readLocalJson<unknown>(SK_INTERVIEW_HISTORY, null) === null
+    ) {
       validated = this.migrateV1();
     }
     // One-time migration: legacy records predate attemptNumber. Assign numbers by
     // chronological position and persist, so numbering is stable from here on.
     if (validated.some((e) => e.attemptNumber == null)) {
-      const migrated = validated.map((e, i) => ({ ...e, attemptNumber: i + 1 }));
+      const migrated = validated.map((e, i) => ({
+        ...e,
+        attemptNumber: i + 1
+      }));
       if (migrated.length > 0) this.save(migrated);
       return migrated;
     }
@@ -279,7 +306,9 @@ export function filterAttempts(
  * (already collapsed to null upstream) — and drops individual bad entries rather
  * than discarding the whole history. Never throws.
  */
-export function validateHistoryStore(raw: unknown): InterviewAttemptHistoryEntry[] {
+export function validateHistoryStore(
+  raw: unknown
+): InterviewAttemptHistoryEntry[] {
   if (!raw || typeof raw !== 'object') return [];
   const store = raw as Partial<InterviewAttemptHistoryStore>;
   if (store.version !== INTERVIEW_HISTORY_VERSION) return [];
@@ -292,13 +321,17 @@ export function validateHistoryStore(raw: unknown): InterviewAttemptHistoryEntry
   // De-duplicate by id (keep the first occurrence) — the id is the attempt's
   // dedup anchor and duplicates would corrupt numbering / trend counts.
   const seen = new Set<string>();
-  const deduped = clean.filter((e) => (seen.has(e.id) ? false : (seen.add(e.id), true)));
+  const deduped = clean.filter((e) =>
+    seen.has(e.id) ? false : (seen.add(e.id), true)
+  );
 
   // Defensive: enforce chronological (oldest → latest) order. This is a no-op for
   // our own writes (always appended in order) but protects trend/direction logic
   // from a manually-edited or out-of-order store. Array.prototype.sort is stable,
   // so equal timestamps keep their original relative order. Then apply retention.
-  const ordered = deduped.sort((a, b) => a.completedAt.localeCompare(b.completedAt));
+  const ordered = deduped.sort((a, b) =>
+    a.completedAt.localeCompare(b.completedAt)
+  );
   return ordered.slice(-INTERVIEW_HISTORY_MAX);
 }
 
@@ -308,15 +341,21 @@ export function validateHistoryStore(raw: unknown): InterviewAttemptHistoryEntry
  * than storing nonsense: score must not exceed totalQuestions, completedAt must
  * be a parseable date, and a negative duration is treated as "not recorded".
  */
-export function validateAttemptEntry(raw: unknown): InterviewAttemptHistoryEntry | null {
+export function validateAttemptEntry(
+  raw: unknown
+): InterviewAttemptHistoryEntry | null {
   if (!raw || typeof raw !== 'object') return null;
   const e = raw as Record<string, unknown>;
 
   if (typeof e['id'] !== 'string' || e['id'].length === 0) return null;
-  if (typeof e['completedAt'] !== 'string' || Number.isNaN(Date.parse(e['completedAt'])))
+  if (
+    typeof e['completedAt'] !== 'string' ||
+    Number.isNaN(Date.parse(e['completedAt']))
+  )
     return null;
   if (!isFiniteNum(e['score']) || e['score'] < 0) return null;
-  if (!isFiniteNum(e['totalQuestions']) || e['totalQuestions'] <= 0) return null;
+  if (!isFiniteNum(e['totalQuestions']) || e['totalQuestions'] <= 0)
+    return null;
   if (!isFiniteNum(e['percentage'])) return null;
 
   const totalQuestions = Math.round(e['totalQuestions']);
@@ -350,13 +389,17 @@ export function validateAttemptEntry(raw: unknown): InterviewAttemptHistoryEntry
     : [];
 
   const optionalCount = (key: string): number | undefined =>
-    isFiniteNum(e[key]) && (e[key] as number) >= 0 ? Math.round(e[key] as number) : undefined;
+    isFiniteNum(e[key]) && (e[key] as number) >= 0
+      ? Math.round(e[key] as number)
+      : undefined;
 
   return {
     id: e['id'],
     // Server-stable dedup key. Absent on migrated v1 records.
     sessionId:
-      typeof e['sessionId'] === 'string' && e['sessionId'].length > 0 ? e['sessionId'] : undefined,
+      typeof e['sessionId'] === 'string' && e['sessionId'].length > 0
+        ? e['sessionId']
+        : undefined,
     attemptNumber,
     completedAt: e['completedAt'],
     score,
@@ -365,10 +408,13 @@ export function validateAttemptEntry(raw: unknown): InterviewAttemptHistoryEntry
     completionReason: reason,
     durationSeconds,
     configuredDifficulty:
-      typeof e['configuredDifficulty'] === 'string' ? e['configuredDifficulty'] : undefined,
+      typeof e['configuredDifficulty'] === 'string'
+        ? e['configuredDifficulty']
+        : undefined,
     configKind: e['configKind'] === 'preset' ? 'preset' : undefined,
     presetId: typeof e['presetId'] === 'string' ? e['presetId'] : undefined,
-    presetName: typeof e['presetName'] === 'string' ? e['presetName'] : undefined,
+    presetName:
+      typeof e['presetName'] === 'string' ? e['presetName'] : undefined,
     selectedTopicIds,
     topicPerformance,
 
@@ -379,7 +425,9 @@ export function validateAttemptEntry(raw: unknown): InterviewAttemptHistoryEntry
     incorrect: optionalCount('incorrect'),
     timeUsedSeconds: optionalCount('timeUsedSeconds'),
     submittedByExpiry:
-      typeof e['submittedByExpiry'] === 'boolean' ? e['submittedByExpiry'] : undefined,
+      typeof e['submittedByExpiry'] === 'boolean'
+        ? e['submittedByExpiry']
+        : undefined,
     focusChanges: optionalCount('focusChanges')
   };
 }
@@ -392,12 +440,18 @@ export function validateAttemptEntry(raw: unknown): InterviewAttemptHistoryEntry
  * recoverable summary rather than dragging unsafe nested data along, and a
  * record too broken to validate is discarded entirely.
  */
-export function migrateV1Attempts(raw: unknown): InterviewAttemptHistoryEntry[] {
+export function migrateV1Attempts(
+  raw: unknown
+): InterviewAttemptHistoryEntry[] {
   if (!raw || typeof raw !== 'object') return [];
   const store = raw as { version?: unknown; attempts?: unknown };
 
   // Accept v1 explicitly, and also a version-less store (very old writes).
-  if (store.version !== INTERVIEW_HISTORY_VERSION_V1 && store.version !== undefined) return [];
+  if (
+    store.version !== INTERVIEW_HISTORY_VERSION_V1 &&
+    store.version !== undefined
+  )
+    return [];
   if (!Array.isArray(store.attempts)) return [];
 
   const clean = store.attempts
@@ -407,7 +461,9 @@ export function migrateV1Attempts(raw: unknown): InterviewAttemptHistoryEntry[] 
     .filter((e): e is InterviewAttemptHistoryEntry => e !== null);
 
   const seen = new Set<string>();
-  const deduped = clean.filter((e) => (seen.has(e.id) ? false : (seen.add(e.id), true)));
+  const deduped = clean.filter((e) =>
+    seen.has(e.id) ? false : (seen.add(e.id), true)
+  );
 
   return (
     deduped
@@ -428,8 +484,13 @@ export function migrateV1Attempts(raw: unknown): InterviewAttemptHistoryEntry[] 
 function validateTopicEntry(raw: unknown): InterviewTopicHistoryEntry | null {
   if (!raw || typeof raw !== 'object') return null;
   const t = raw as Record<string, unknown>;
-  if (typeof t['topicId'] !== 'string' || t['topicId'].length === 0) return null;
-  if (!isFiniteNum(t['correct']) || !isFiniteNum(t['total']) || !isFiniteNum(t['percentage'])) {
+  if (typeof t['topicId'] !== 'string' || t['topicId'].length === 0)
+    return null;
+  if (
+    !isFiniteNum(t['correct']) ||
+    !isFiniteNum(t['total']) ||
+    !isFiniteNum(t['percentage'])
+  ) {
     return null;
   }
   const total = Math.round(t['total']);
@@ -438,14 +499,19 @@ function validateTopicEntry(raw: unknown): InterviewTopicHistoryEntry | null {
   if (total <= 0 || correct < 0 || correct > total) return null;
   return {
     topicId: t['topicId'],
-    topicName: typeof t['topicName'] === 'string' ? t['topicName'] : t['topicId'],
+    topicName:
+      typeof t['topicName'] === 'string' ? t['topicName'] : t['topicId'],
     correct,
     total,
     percentage: clampPct(t['percentage']),
     incorrect:
-      isFiniteNum(t['incorrect']) && t['incorrect'] >= 0 ? Math.round(t['incorrect']) : undefined,
+      isFiniteNum(t['incorrect']) && t['incorrect'] >= 0
+        ? Math.round(t['incorrect'])
+        : undefined,
     unanswered:
-      isFiniteNum(t['unanswered']) && t['unanswered'] >= 0 ? Math.round(t['unanswered']) : undefined
+      isFiniteNum(t['unanswered']) && t['unanswered'] >= 0
+        ? Math.round(t['unanswered'])
+        : undefined
   };
 }
 

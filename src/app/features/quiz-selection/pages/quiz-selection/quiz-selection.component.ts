@@ -129,7 +129,9 @@ export class QuizSelectionComponent implements OnInit {
   private readonly sessionEngagement = inject(SessionEngagementService);
   private readonly interviewHistory = inject(InterviewHistoryService);
   private readonly metadataApi = inject(TopicQuizMetadataService);
-  private readonly warmupCoordinator = inject(InterviewWarmupCoordinatorService);
+  private readonly warmupCoordinator = inject(
+    InterviewWarmupCoordinatorService
+  );
   private readonly router = inject(Router);
   private readonly liveAnnouncer = inject(LiveAnnouncer);
   private readonly weakAreas = inject(WeakAreasService);
@@ -166,7 +168,9 @@ export class QuizSelectionComponent implements OnInit {
   private readonly achievementSummary = computed(() =>
     this.achievementService.summary()
   );
-  readonly achievementsEarned = computed(() => this.achievementSummary().earned);
+  readonly achievementsEarned = computed(
+    () => this.achievementSummary().earned
+  );
   readonly achievementsTotal = computed(() => this.achievementSummary().total);
   // Earned achievement ids — drives the completion banner off ACTUAL achievement
   // state (not merely "all quizzes accessed"). Refreshed after each evaluate().
@@ -186,12 +190,15 @@ export class QuizSelectionComponent implements OnInit {
   // wins over started). Never derived from a client-bank Quiz object's
   // .status field — that mutable mirror no longer exists once this screen
   // stops loading the full bank.
-  private readonly statusByQuizId = computed<ReadonlyMap<string, QuizStatus>>(() => {
-    const map = new Map<string, QuizStatus>();
-    for (const id of this.startedQuizIds()) map.set(id, QuizStatus.STARTED);
-    for (const id of this.completedQuizIds()) map.set(id, QuizStatus.COMPLETED);
-    return map;
-  });
+  private readonly statusByQuizId = computed<ReadonlyMap<string, QuizStatus>>(
+    () => {
+      const map = new Map<string, QuizStatus>();
+      for (const id of this.startedQuizIds()) map.set(id, QuizStatus.STARTED);
+      for (const id of this.completedQuizIds())
+        map.set(id, QuizStatus.COMPLETED);
+      return map;
+    }
+  );
 
   // S6o: the catalog itself, built entirely from TopicQuizMetadataService
   // (API-backed, no answer-bearing questions/options) plus the sessionStorage
@@ -215,7 +222,9 @@ export class QuizSelectionComponent implements OnInit {
         milestone: milestones.get(quizId) ?? quizId,
         summary: summaries.get(quizId) ?? '',
         image: images.get(quizId) ?? '',
-        difficulty: (difficulties.get(quizId) ?? undefined) as QuizDifficulty | undefined,
+        difficulty: (difficulties.get(quizId) ?? undefined) as
+          | QuizDifficulty
+          | undefined,
         facts: [...(facts.get(quizId) ?? [])],
         questionCount: counts.get(quizId) ?? undefined,
         status: statuses.get(quizId)
@@ -393,11 +402,14 @@ export class QuizSelectionComponent implements OnInit {
 
   // True while the visible list is the close-match fallback.
   readonly showingCloseMatches = computed(
-    () => this.searchMatchMode() === 'close' && this.displayedQuizzes().length > 0
+    () =>
+      this.searchMatchMode() === 'close' && this.displayedQuizzes().length > 0
   );
 
   // True while the difficulty filter is narrowing the list (anything but 'all').
-  readonly isDifficultyFiltered = computed(() => this.difficultyFilter() !== 'all');
+  readonly isDifficultyFiltered = computed(
+    () => this.difficultyFilter() !== 'all'
+  );
 
   // The ONE empty-state message. It names whatever is actually narrowing the
   // list, so it reads correctly whether zero results came from the search, the
@@ -449,7 +461,10 @@ export class QuizSelectionComponent implements OnInit {
   readonly quizStats = computed(() => {
     const list = this.quizzes() ?? [];
     const quizCount = list.length;
-    const questionCount = list.reduce((sum, quiz) => sum + (quiz.questionCount ?? 0), 0);
+    const questionCount = list.reduce(
+      (sum, quiz) => sum + (quiz.questionCount ?? 0),
+      0
+    );
 
     const counts = new Map<string, number>();
     for (const quiz of list) {
@@ -497,13 +512,13 @@ export class QuizSelectionComponent implements OnInit {
    * the same signal value the directive is given, not the DOM, so it's
    * always the settled target, never a mid-animation value).
    */
-  readonly quizCountAccessibleLabelSig = computed(() =>
-    $localize`${this.quizStats().quizCount} Topics`
+  readonly quizCountAccessibleLabelSig = computed(
+    () => $localize`${this.quizStats().quizCount} Topics`
   );
 
   /** Same rationale as `quizCountAccessibleLabelSig`, for "Questions". */
-  readonly questionCountAccessibleLabelSig = computed(() =>
-    $localize`${this.quizStats().questionCount} Questions`
+  readonly questionCountAccessibleLabelSig = computed(
+    () => $localize`${this.quizStats().questionCount} Questions`
   );
 
   /**
@@ -538,7 +553,10 @@ export class QuizSelectionComponent implements OnInit {
       byQuiz.set(progress.quizId, progress);
     }
 
-    const map = new Map<string, { state: QuizCardProgressState; bestScore: number | null }>();
+    const map = new Map<
+      string,
+      { state: QuizCardProgressState; bestScore: number | null }
+    >();
     for (const quiz of list) {
       const progress = byQuiz.get(quiz.quizId);
       let state: QuizCardProgressState;
@@ -575,7 +593,11 @@ export class QuizSelectionComponent implements OnInit {
       if (entry.state === 'completed') completed.add(quizId);
       else if (entry.state === 'in-progress') inProgress.add(quizId);
     }
-    return this.learningPathService.recommend(this.quizzes(), completed, inProgress);
+    return this.learningPathService.recommend(
+      this.quizzes(),
+      completed,
+      inProgress
+    );
   });
 
   // "Recommended for Review": only once EVERY topic quiz is complete, the
@@ -601,7 +623,10 @@ export class QuizSelectionComponent implements OnInit {
   // then reads the fresh best scores for the per-difficulty averages.
   readonly difficultyRecommendation = computed(() => {
     this.quizCardProgress();
-    return this.difficultyService.recommend(this.quizzes(), this.bestScoreService.getBestScores());
+    return this.difficultyService.recommend(
+      this.quizzes(),
+      this.bestScoreService.getBestScores()
+    );
   });
 
   // "Your Progress" snapshot for the dashboard card: the SAME summary the
@@ -643,7 +668,9 @@ export class QuizSelectionComponent implements OnInit {
   readonly hasAccessedQuizzes = computed(() => this.accessedCount() > 0);
 
   readonly allQuizzesAccessed = computed(
-    () => this.totalQuizCountSig() > 0 && this.accessedCount() >= this.totalQuizCountSig()
+    () =>
+      this.totalQuizCountSig() > 0 &&
+      this.accessedCount() >= this.totalQuizCountSig()
   );
 
   // Completion message — shown only once every topic quiz is accessed, and it
@@ -707,7 +734,8 @@ export class QuizSelectionComponent implements OnInit {
       // (statusByQuizId), never a client-bank Quiz object's .status field.
       const existingStatus = this.statusByQuizId().get(quizId);
       const isCompleted =
-        existingStatus === QuizStatus.COMPLETED || this.completedQuizIds().has(quizId);
+        existingStatus === QuizStatus.COMPLETED ||
+        this.completedQuizIds().has(quizId);
       this.quizService.quizCompleted = isCompleted;
 
       // If quiz is completed, go to results instead of intro
@@ -762,7 +790,9 @@ export class QuizSelectionComponent implements OnInit {
   // (e.g. highlighting a level) without changing the recommendation contract.
   browseQuizzes(_difficulty: string): void {
     if (typeof document === 'undefined') return;
-    const target = document.querySelector('.qd-browse') ?? document.querySelector('.quiz-grid');
+    const target =
+      document.querySelector('.qd-browse') ??
+      document.querySelector('.quiz-grid');
     target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
@@ -804,7 +834,10 @@ export class QuizSelectionComponent implements OnInit {
     }
 
     this.weakAreasBusy.set(true);
-    this.liveAnnouncer.announce($localize`Preparing your practice session`, 'polite');
+    this.liveAnnouncer.announce(
+      $localize`Preparing your practice session`,
+      'polite'
+    );
     try {
       // Navigate only after the session exists, so the guard always passes.
       if (await this.practiceSession.start()) {
@@ -849,29 +882,37 @@ export class QuizSelectionComponent implements OnInit {
   // absent, and a field's own trailing period is dropped so punctuation is never doubled. There is no period
   // after the last field: it would be spoken ("dot") before the role, "button".
   tileAriaLabel(quiz: Quiz): string {
-    const fields: string[] = [quiz?.milestone || 'Milestone not found', quiz?.summary || 'Summary not found'];
+    const fields: string[] = [
+      quiz?.milestone || 'Milestone not found',
+      quiz?.summary || 'Summary not found'
+    ];
     const count = this.questionCountLabel(quiz);
     if (count) fields.push(count);
     const difficulty = quiz?.difficulty;
-    if (difficulty) fields.push(difficulty.charAt(0).toUpperCase() + difficulty.slice(1));
+    if (difficulty)
+      fields.push(difficulty.charAt(0).toUpperCase() + difficulty.slice(1));
     if (this.showSelectionProgress()) {
       const progress = this.quizCardProgress().get(quiz.quizId);
       const state = progress?.state ?? 'not-started';
       if (state === 'completed') {
         fields.push($localize`Completed`);
-        if (progress?.bestScore != null) fields.push($localize`Best ${progress.bestScore}%`);
+        if (progress?.bestScore != null)
+          fields.push($localize`Best ${progress.bestScore}%`);
       } else if (state === 'in-progress') {
         fields.push($localize`In Progress`);
       } else {
         fields.push($localize`Not Started`);
       }
     }
-    return (
-      fields
-        .map((field) => String(field).replace(/\s+/g, ' ').trim().replace(/[.\s]+$/, ''))
-        .filter(Boolean)
-        .join('. ')
-    );
+    return fields
+      .map((field) =>
+        String(field)
+          .replace(/\s+/g, ' ')
+          .trim()
+          .replace(/[.\s]+$/, '')
+      )
+      .filter(Boolean)
+      .join('. ');
   }
 
   // "12 questions" pill on a topic card, from the catalog metadata. '' (so no
@@ -947,7 +988,9 @@ export class QuizSelectionComponent implements OnInit {
 
   tileImageUrl(quiz: Quiz): string {
     this.metadataApi.imageByQuiz(); // track the signal so tiles restyle on load
-    const image = this.safeImageUrl(this.metadataApi.imageFor(quiz?.quizId) || quiz?.image);
+    const image = this.safeImageUrl(
+      this.metadataApi.imageFor(quiz?.quizId) || quiz?.image
+    );
     return image ?? 'assets/images/quiz-placeholder.svg';
   }
 
@@ -966,7 +1009,10 @@ export class QuizSelectionComponent implements OnInit {
   }
 
   getTooltip(quiz: Quiz): string {
-    if (quiz.status === QuizStatus.COMPLETED || this.completedQuizIds().has(quiz.quizId)) {
+    if (
+      quiz.status === QuizStatus.COMPLETED ||
+      this.completedQuizIds().has(quiz.quizId)
+    ) {
       return 'Completed';
     }
     switch (quiz.status) {
@@ -990,7 +1036,9 @@ export class QuizSelectionComponent implements OnInit {
 
   getLinkRouterLink(quiz: Quiz): string[] {
     const quizId = quiz.quizId;
-    const isCompleted = quiz.status === QuizStatus.COMPLETED || this.completedQuizIds().has(quizId);
+    const isCompleted =
+      quiz.status === QuizStatus.COMPLETED ||
+      this.completedQuizIds().has(quizId);
     return isCompleted ? ['/results/', quizId] : ['/intro/', quizId];
   }
 
@@ -1042,7 +1090,8 @@ export class QuizSelectionComponent implements OnInit {
     const alphaFactor = alphaDir === 'az' ? 1 : -1;
 
     return [...quizzes].sort((a, b) => {
-      const rankDiff = (this.difficultyRank(a) - this.difficultyRank(b)) * difficultyFactor;
+      const rankDiff =
+        (this.difficultyRank(a) - this.difficultyRank(b)) * difficultyFactor;
       if (rankDiff !== 0) return rankDiff;
       return this.titleOf(a).localeCompare(this.titleOf(b)) * alphaFactor; // within group
     });
@@ -1072,9 +1121,9 @@ export class QuizSelectionComponent implements OnInit {
   // by refreshAchievementsEffect above, not directly from init.
   private refreshAchievementsSummary(): void {
     try {
-      const catalog: AchievementCatalogEntry[] = [...this.metadataApi.difficultyByQuiz()].map(
-        ([quizId, difficulty]) => ({ quizId, difficulty })
-      );
+      const catalog: AchievementCatalogEntry[] = [
+        ...this.metadataApi.difficultyByQuiz()
+      ].map(([quizId, difficulty]) => ({ quizId, difficulty }));
       // Silent: persists anything newly qualified; the badge updates itself
       // from AchievementService (see achievementsEarned above).
       this.achievementService.evaluate(catalog);
@@ -1126,7 +1175,9 @@ export class QuizSelectionComponent implements OnInit {
     }
 
     if (completedIds.length > 0) {
-      this.quizService.setCompletedQuizId(completedIds[completedIds.length - 1]);
+      this.quizService.setCompletedQuizId(
+        completedIds[completedIds.length - 1]
+      );
       this.quizService.quizCompleted = true;
     }
 

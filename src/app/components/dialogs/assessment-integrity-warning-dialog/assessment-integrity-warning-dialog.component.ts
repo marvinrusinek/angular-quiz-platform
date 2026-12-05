@@ -55,5 +55,7 @@ import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AssessmentIntegrityWarningDialogComponent {
-  readonly dialogRef = inject(MatDialogRef<AssessmentIntegrityWarningDialogComponent>);
+  readonly dialogRef = inject(
+    MatDialogRef<AssessmentIntegrityWarningDialogComponent>
+  );
 }

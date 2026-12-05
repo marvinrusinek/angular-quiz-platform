@@ -27,8 +27,14 @@ describe('isInteractiveKeyTarget', () => {
 
   it.each([
     ['an icon inside a button', '<button><i id="t">x</i></button>'],
-    ['an image inside a link', '<a href="/x"><img id="t" alt="" src="x.png"></a>'],
-    ['text inside contenteditable', '<div contenteditable="true"><span id="t">x</span></div>'],
+    [
+      'an image inside a link',
+      '<a href="/x"><img id="t" alt="" src="x.png"></a>'
+    ],
+    [
+      'text inside contenteditable',
+      '<div contenteditable="true"><span id="t">x</span></div>'
+    ],
     ['inside an ARIA button', '<div role="button"><span id="t">x</span></div>']
   ])('treats %s (a descendant) as interactive', (_name, html) => {
     expect(isInteractiveKeyTarget(make(html).querySelector('#t'))).toBe(true);
@@ -38,8 +44,14 @@ describe('isInteractiveKeyTarget', () => {
     ['the body', () => document.body],
     ['a plain div', () => make('<div id="t">text</div>').querySelector('#t')],
     ['a heading', () => make('<h3 id="t">Question</h3>').querySelector('#t')],
-    ['a focusable but non-interactive region', () => make('<div id="t" tabindex="-1">x</div>').querySelector('#t')],
-    ['an anchor without href', () => make('<a id="t">x</a>').querySelector('#t')],
+    [
+      'a focusable but non-interactive region',
+      () => make('<div id="t" tabindex="-1">x</div>').querySelector('#t')
+    ],
+    [
+      'an anchor without href',
+      () => make('<a id="t">x</a>').querySelector('#t')
+    ],
     ['the window / document / null', () => window as unknown as EventTarget]
   ])('does not treat %s as interactive', (_name, get) => {
     expect(isInteractiveKeyTarget(get())).toBe(false);

@@ -66,9 +66,15 @@ describe('QqcSubscriptionWiringService — subscription lifecycle', () => {
         { provide: QuizNavigationService, useValue: nav },
         {
           provide: ResetStateService,
-          useValue: { resetFeedback$: new Subject<void>(), resetState$: new Subject<void>() }
+          useValue: {
+            resetFeedback$: new Subject<void>(),
+            resetState$: new Subject<void>()
+          }
         },
-        { provide: SharedVisibilityService, useValue: { pageVisibility$: new Subject<boolean>() } }
+        {
+          provide: SharedVisibilityService,
+          useValue: { pageVisibility$: new Subject<boolean>() }
+        }
       ]
     });
     service = TestBed.inject(QqcSubscriptionWiringService);
@@ -98,7 +104,10 @@ describe('QqcSubscriptionWiringService — subscription lifecycle', () => {
     // Alive: every stream is delivered.
     nav.navigationSuccess$.next();
     nav.navigatingBack$.next(true);
-    nav.navigationToQuestion$.next({ question: { questionText: 'q' }, options: [{}] });
+    nav.navigationToQuestion$.next({
+      question: { questionText: 'q' },
+      options: [{}]
+    });
     nav.explanationReset$.next();
     nav.renderReset$.next();
     nav.resetUIForNewQuestion$.next();
@@ -115,7 +124,10 @@ describe('QqcSubscriptionWiringService — subscription lifecycle', () => {
     destroyRef.destroy();
     nav.navigationSuccess$.next();
     nav.navigatingBack$.next(true);
-    nav.navigationToQuestion$.next({ question: { questionText: 'q' }, options: [{}] });
+    nav.navigationToQuestion$.next({
+      question: { questionText: 'q' },
+      options: [{}]
+    });
     nav.explanationReset$.next();
     nav.renderReset$.next();
     nav.resetUIForNewQuestion$.next();
@@ -131,7 +143,10 @@ describe('QqcSubscriptionWiringService — subscription lifecycle', () => {
 
   it('the questionPayload subscription stops writing state after destroy', () => {
     let payloads = 0;
-    service.createQuestionPayloadSubscription({ destroyRef: ref(), onPayload: () => payloads++ });
+    service.createQuestionPayloadSubscription({
+      destroyRef: ref(),
+      onPayload: () => payloads++
+    });
 
     quiz.questionPayload$.next({ question: {}, options: [] });
     expect(payloads).toBe(1);
@@ -143,7 +158,9 @@ describe('QqcSubscriptionWiringService — subscription lifecycle', () => {
 
   it('the currentQuestionIndex subscription stops writing state after destroy', () => {
     let indices: number[] = [];
-    service.createCurrentQuestionIndexSubscription(ref(), (i) => indices.push(i));
+    service.createCurrentQuestionIndexSubscription(ref(), (i) =>
+      indices.push(i)
+    );
 
     quiz.currentQuestionIndex$.next(1);
     expect(indices).toEqual([1]);

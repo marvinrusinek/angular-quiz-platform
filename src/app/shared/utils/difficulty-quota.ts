@@ -30,8 +30,14 @@ export const DIFFICULTY_ORDER: readonly QuizDifficulty[] = [
 ] as const;
 
 /** True when every share is a nonnegative number and the three total exactly 100. */
-export function isValidDistribution(distribution: DifficultyDistribution): boolean {
-  const values = [distribution.beginner, distribution.intermediate, distribution.advanced];
+export function isValidDistribution(
+  distribution: DifficultyDistribution
+): boolean {
+  const values = [
+    distribution.beginner,
+    distribution.intermediate,
+    distribution.advanced
+  ];
   if (values.some((v) => !Number.isFinite(v) || v < 0)) return false;
   // Percentages are authored as whole numbers, so an exact comparison is safe
   // and avoids masking a genuinely malformed preset behind an epsilon.
@@ -83,10 +89,16 @@ export function calculateDifficultyQuota(
     share: (questionCount * distribution[difficulty]) / 100
   }));
 
-  const quota = { beginner: 0, intermediate: 0, advanced: 0 } as DifficultyQuota;
-  for (const { difficulty, share } of exact) quota[difficulty] = Math.floor(share);
+  const quota = {
+    beginner: 0,
+    intermediate: 0,
+    advanced: 0
+  } as DifficultyQuota;
+  for (const { difficulty, share } of exact)
+    quota[difficulty] = Math.floor(share);
 
-  let leftover = questionCount - DIFFICULTY_ORDER.reduce((sum, d) => sum + quota[d], 0);
+  let leftover =
+    questionCount - DIFFICULTY_ORDER.reduce((sum, d) => sum + quota[d], 0);
   if (leftover <= 0) return quota;
 
   // Highest remainder first; ties broken by the HIGHER difficulty (descending

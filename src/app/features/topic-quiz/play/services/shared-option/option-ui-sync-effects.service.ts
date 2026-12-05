@@ -69,7 +69,9 @@ export class OptionUiSyncEffectsService {
         const idx = host.currentQuestionIndex ?? qs.currentQuestionIndex ?? 0;
         const correctQ = qs.shuffledQuestions[idx];
         if (correctQ?.options?.length > 0 && v.length > 0) {
-          const correctTexts = new Set(correctQ.options.map((o: Option) => norm(o?.text)));
+          const correctTexts = new Set(
+            correctQ.options.map((o: Option) => norm(o?.text))
+          );
           const actualTexts = new Set(v.map((o: Option) => norm(o?.text)));
           const match =
             correctTexts.size === actualTexts.size &&
@@ -127,7 +129,9 @@ export class OptionUiSyncEffectsService {
     const v = host.optionBindingsInput();
     if (v !== undefined) {
       const hasProtectedReveal = untracked(() =>
-        host.optionBindings().some((b) => b?._autoRevealedCorrect || b?._timerExpiredStamped)
+        host
+          .optionBindings()
+          .some((b) => b?._autoRevealedCorrect || b?._timerExpiredStamped)
       );
       if (hasProtectedReveal) return;
       host.optionBindings.set(v);
@@ -152,7 +156,11 @@ export class OptionUiSyncEffectsService {
   private applySelfHealBindings(host: Host): void {
     const opts = host.optionsToDisplay;
     const bindings = host.optionBindings();
-    if (Array.isArray(opts) && opts.length > 0 && (!bindings || bindings.length === 0)) {
+    if (
+      Array.isArray(opts) &&
+      opts.length > 0 &&
+      (!bindings || bindings.length === 0)
+    ) {
       // Reset the early-return guard in generateOptionBindings
       host.optionBindingsInitialized.set(false);
       // Defer one microtask so we don't recurse inside the current effect
@@ -160,7 +168,10 @@ export class OptionUiSyncEffectsService {
         try {
           host.generateOptionBindings();
         } catch (err: unknown) {
-          console.error('SharedOptionComponent self-heal generateOptionBindings failed', err);
+          console.error(
+            'SharedOptionComponent self-heal generateOptionBindings failed',
+            err
+          );
         }
       });
     }

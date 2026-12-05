@@ -81,7 +81,9 @@ export class QuizStartSpinnerService {
   readonly visible = this._visible.asReadonly();
   // The overlay label. Defaults to the quiz-start wording; Interview Mode passes
   // "Preparing Interview…" so the same single overlay is reused (never duplicated).
-  private readonly _label = signal<string>(QuizStartSpinnerService.DEFAULT_LABEL);
+  private readonly _label = signal<string>(
+    QuizStartSpinnerService.DEFAULT_LABEL
+  );
   readonly label = this._label.asReadonly();
 
   private timer: ReturnType<typeof setTimeout> | null = null;
@@ -92,7 +94,9 @@ export class QuizStartSpinnerService {
    * Show the overlay for a NEW start attempt, superseding any previous one.
    * Returns a handle scoped to exactly this attempt.
    */
-  showForStart(label: string = QuizStartSpinnerService.DEFAULT_LABEL): QuizStartSpinnerHandle {
+  showForStart(
+    label: string = QuizStartSpinnerService.DEFAULT_LABEL
+  ): QuizStartSpinnerHandle {
     this._label.set(label);
     this._visible.set(true);
 

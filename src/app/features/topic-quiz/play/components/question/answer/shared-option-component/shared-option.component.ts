@@ -14,9 +14,17 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
-import { MatCheckboxModule, MatCheckboxChange } from '@angular/material/checkbox';
+import {
+  MatCheckboxModule,
+  MatCheckboxChange
+} from '@angular/material/checkbox';
 import { MatRadioModule, MatRadioChange } from '@angular/material/radio';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators
+} from '@angular/forms';
 import { Observable } from 'rxjs';
 
 import {
@@ -42,7 +50,10 @@ import { OptionUiSyncContext } from '@features/topic-quiz/play/options/engine/op
 import { OptionUiSyncEffectsService } from '@features/topic-quiz/play/services/shared-option/option-ui-sync-effects.service';
 import { QuestionResolutionService } from '@features/topic-quiz/play/options/engine/question-resolution.service';
 import { pinAllOfTheAboveLast } from '@shared/utils/all-of-the-above';
-import { declaredIsMultiAnswer, selectionForSubmission } from '@shared/utils/question-type-authority';
+import {
+  declaredIsMultiAnswer,
+  selectionForSubmission
+} from '@shared/utils/question-type-authority';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { SharedOptionBindingService } from '@features/topic-quiz/play/options/engine/shared-option-binding.service';
@@ -81,7 +92,10 @@ import { SharedOptionConfigDirective } from '../../../../../../../directives/sha
     OptionItemComponent
   ],
   templateUrl: './shared-option.component.html',
-  styleUrls: ['../../quiz-question/quiz-question.component.scss', './shared-option.component.scss'],
+  styleUrls: [
+    '../../quiz-question/quiz-question.component.scss',
+    './shared-option.component.scss'
+  ],
   animations: [correctAnswerAnim],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -98,17 +112,23 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
   private readonly initService = inject(SharedOptionInitService);
   private readonly optionFeedbackDisplay = inject(OptionFeedbackDisplayService);
   private readonly optionFeedbackEffects = inject(OptionFeedbackEffectsService);
-  private readonly optionInteractionEffects = inject(OptionInteractionEffectsService);
+  private readonly optionInteractionEffects = inject(
+    OptionInteractionEffectsService
+  );
   private readonly optionLockService = inject(OptionLockService);
   public readonly optionSelectionUiService = inject(OptionSelectionUiService);
   public readonly optionService = inject(OptionService);
-  private readonly optionUiContextBuilder = inject(OptionUiContextBuilderService);
+  private readonly optionUiContextBuilder = inject(
+    OptionUiContextBuilderService
+  );
   private readonly optionUiSyncEffects = inject(OptionUiSyncEffectsService);
   private readonly orchestrator = inject(SharedOptionOrchestratorService);
   private readonly questionResolution = inject(QuestionResolutionService);
   public readonly quizService = inject(QuizService);
   private readonly selectedOptionService = inject(SelectedOptionService);
-  private readonly sharedOptionStateAdapterService = inject(SharedOptionStateAdapterService);
+  private readonly sharedOptionStateAdapterService = inject(
+    SharedOptionStateAdapterService
+  );
   private readonly timerService = inject(TimerService);
   public readonly cdRef = inject(ChangeDetectorRef);
   public readonly destroyRef = inject(DestroyRef);
@@ -190,8 +210,11 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
   // Simple, bulletproof feedback tracker: set synchronously at the end of runOptionContentClick.
   // Bypasses complex service pipeline; cleared on question change.
   // Must be public for template access.
-  public _feedbackDisplay: { idx: number; optionId?: number | null; config: FeedbackProps } | null =
-    null;
+  public _feedbackDisplay: {
+    idx: number;
+    optionId?: number | null;
+    config: FeedbackProps;
+  } | null = null;
   selectedOptions: Set<number | string> = new Set();
   clickedOptionIds: Set<number | string> = new Set();
   selectedOptionHistory: (number | string)[] = [];
@@ -216,7 +239,9 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
 
   readonly renderReady = signal(false);
 
-  private readonly answerAnnouncementCoordinator = inject(AnswerAnnouncementCoordinatorService);
+  private readonly answerAnnouncementCoordinator = inject(
+    AnswerAnnouncementCoordinatorService
+  );
 
   /**
    * The single, persistent, visually-hidden announcer's text — see the
@@ -231,7 +256,8 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
    * (confirmed live — it was always undefined). The shared root service
    * sidesteps the tree entirely.
    */
-  readonly announcedFeedback = this.answerAnnouncementCoordinator.announcedFeedback;
+  readonly announcedFeedback =
+    this.answerAnnouncementCoordinator.announcedFeedback;
 
   /**
    * Delegates this click's outcome to AnswerAnnouncementCoordinatorService,
@@ -239,7 +265,10 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
    * alone; feedback + "select N more"; or feedback + explanation).
    */
   onFeedbackAnnounced(payload: { text: string; isCorrect: boolean }): void {
-    this.answerAnnouncementCoordinator.announceOutcome(payload.text, payload.isCorrect);
+    this.answerAnnouncementCoordinator.announceOutcome(
+      payload.text,
+      payload.isCorrect
+    );
   }
 
   /**
@@ -260,7 +289,9 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
   // Include disableRenderTrigger to force re-render when disabled state changes
   trackByOptionId = (b: OptionBindings, idx: number) => {
     const idPart =
-      b.option?.optionId != null && b.option.optionId !== -1 ? b.option.optionId : `idx-${idx}`;
+      b.option?.optionId != null && b.option.optionId !== -1
+        ? b.option.optionId
+        : `idx-${idx}`;
     const questionPart = this.getActiveQuestionIndex();
     return `q${questionPart}_${idPart}_${idx}`;
   };
@@ -279,8 +310,11 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
   // BULLETPROOF feedback tracker: set synchronously in handleOptionClick,
   // NEVER cleared by generateOptionBindings/rebuild cycles.
   // Only cleared on question change.
-  public _lastClickFeedback: { index: number; config: FeedbackProps; questionIdx: number } | null =
-    null;
+  public _lastClickFeedback: {
+    index: number;
+    config: FeedbackProps;
+    questionIdx: number;
+  } | null = null;
 
   // DURABLE multi-answer selection tracker. Survives binding regeneration.
   // Maps question index → Set of selected display indices.
@@ -392,9 +426,12 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
         // `highlight` still counts for everything else, because a
         // previously-clicked option keeps it after the bindings are rebuilt.
         const revealed =
-          (b as any)?._autoRevealedCorrect === true || (opt as any)?._autoRevealedCorrect === true;
+          (b as any)?._autoRevealedCorrect === true ||
+          (opt as any)?._autoRevealedCorrect === true;
         const userSelected =
-          b.isSelected === true || opt.selected === true || (!revealed && opt.highlight === true);
+          b.isSelected === true ||
+          opt.selected === true ||
+          (!revealed && opt.highlight === true);
 
         if (userSelected) texts.push(opt.text);
       }
@@ -421,7 +458,9 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
       // would truncate a genuine multi-answer selection set the moment the
       // declared type were slow or absent, which is the same "absence is not a
       // claim" error this migration exists to remove.
-      const declared = declaredIsMultiAnswer(this.getQuestionAtDisplayIndex?.(qIdx) ?? null);
+      const declared = declaredIsMultiAnswer(
+        this.getQuestionAtDisplayIndex?.(qIdx) ?? null
+      );
 
       // Prefer an EXPLICIT selection over a highlight-only leftover on a single-answer question (after picking a second option the
       // first still carries highlight, though only one is selected); the shared rule then keeps only the newest pick, and for
@@ -431,7 +470,8 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
         for (const b of this.optionBindings() ?? []) {
           const opt = b?.option;
           if (!opt?.text) continue;
-          if (b.isSelected === true || opt.selected === true) explicit.push(opt.text);
+          if (b.isSelected === true || opt.selected === true)
+            explicit.push(opt.text);
         }
       }
       const published = selectionForSubmission(
@@ -567,7 +607,11 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
     return this.computeDisabledState(binding.option, index);
   }
 
-  public onOptionInteraction(binding: OptionBindings, index: number, event: MouseEvent): void {
+  public onOptionInteraction(
+    binding: OptionBindings,
+    index: number,
+    event: MouseEvent
+  ): void {
     this.orchestrator.runOnOptionInteraction(this, binding, index, event);
   }
 
@@ -585,7 +629,13 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
     event: MatCheckboxChange | MatRadioChange,
     existingCtx?: OptionUiSyncContext
   ): void {
-    this.clickService.updateOptionAndUI(this, optionBinding, index, event, existingCtx);
+    this.clickService.updateOptionAndUI(
+      this,
+      optionBinding,
+      index,
+      event,
+      existingCtx
+    );
   }
 
   public resolveInteractionType(): 'single' | 'multiple' {
@@ -617,7 +667,10 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
     this.orchestrator.runDeferHighlightUpdate(this, callback);
   }
 
-  public async handleOptionClick(option: SelectedOption | undefined, index: number): Promise<void> {
+  public async handleOptionClick(
+    option: SelectedOption | undefined,
+    index: number
+  ): Promise<void> {
     if (!option) return;
 
     // Redirect to the unified UI flow which handles synchronization and services
@@ -630,11 +683,23 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
     });
   }
 
-  displayFeedbackForOption(option: SelectedOption, index: number, optionId: number): void {
-    this.orchestrator.runDisplayFeedbackForOption(this, option, index, optionId);
+  displayFeedbackForOption(
+    option: SelectedOption,
+    index: number,
+    optionId: number
+  ): void {
+    this.orchestrator.runDisplayFeedbackForOption(
+      this,
+      option,
+      index,
+      optionId
+    );
   }
 
-  generateFeedbackConfig(option: SelectedOption, selectedIndex: number): FeedbackProps {
+  generateFeedbackConfig(
+    option: SelectedOption,
+    selectedIndex: number
+  ): FeedbackProps {
     return this.feedbackManager.generateFeedbackConfig(
       option,
       selectedIndex,
@@ -650,7 +715,11 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
     this.orchestrator.runResetUIForNewQuestion(this);
   }
 
-  getOptionBindings(option: Option, idx: number, isSelected: boolean = false): OptionBindings {
+  getOptionBindings(
+    option: Option,
+    idx: number,
+    isSelected: boolean = false
+  ): OptionBindings {
     return this.bindingService.getOptionBindings(this, option, idx, isSelected);
   }
 
@@ -663,7 +732,11 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
   }
 
   getFeedbackBindings(option: Option, idx: number): FeedbackProps {
-    return this.feedbackManager.getFeedbackBindings(option, idx, this.buildFeedbackContext());
+    return this.feedbackManager.getFeedbackBindings(
+      option,
+      idx,
+      this.buildFeedbackContext()
+    );
   }
 
   initializeOptionBindings(): void {
@@ -727,7 +800,11 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
   }
 
   isLocked(b: OptionBindings, i: number): boolean {
-    return this.optionLockService.isLocked(b, i, this.resolveCurrentQuestionIndex());
+    return this.optionLockService.isLocked(
+      b,
+      i,
+      this.resolveCurrentQuestionIndex()
+    );
   }
 
   // Single place to decide disabled
@@ -751,7 +828,10 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
     return this.optionFeedbackDisplay.shouldShowFeedbackAfter(this, b, i);
   }
 
-  public getInlineFeedbackConfig(b: OptionBindings, i: number): FeedbackProps | null {
+  public getInlineFeedbackConfig(
+    b: OptionBindings,
+    i: number
+  ): FeedbackProps | null {
     return this.optionFeedbackDisplay.getInlineFeedbackConfig(this, b, i);
   }
 
@@ -783,11 +863,17 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
     this.clickService.onOptionUI(this, ev);
   }
 
-  public findBindingByOptionId(optionId: number): { b: OptionBindings; i: number } | null {
+  public findBindingByOptionId(
+    optionId: number
+  ): { b: OptionBindings; i: number } | null {
     return this.orchestrator.runFindBindingByOptionId(this, optionId);
   }
 
-  runOptionContentClick(binding: OptionBindings, index: number, event: any): void {
+  runOptionContentClick(
+    binding: OptionBindings,
+    index: number,
+    event: any
+  ): void {
     this.clickService.runOptionContentClick(this, binding, index, event);
   }
 

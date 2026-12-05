@@ -1,6 +1,10 @@
 import { Component, NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import {
+  ActivatedRoute,
+  convertToParamMap,
+  provideRouter
+} from '@angular/router';
 import { BehaviorSubject, map, Subject } from 'rxjs';
 
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
@@ -30,11 +34,16 @@ interface Setup {
   params$: BehaviorSubject<Record<string, string>>;
 }
 
-function mount(opts: { questionIndex?: string; total?: number; serviceBadge?: string } = {}): Setup {
+function mount(
+  opts: { questionIndex?: string; total?: number; serviceBadge?: string } = {}
+): Setup {
   const serviceBadge$ = new Subject<string>();
   const total$ = new BehaviorSubject<number>(opts.total ?? 0);
   const updateBadgeText = jest.fn();
-  const params: Record<string, string> = opts.questionIndex === undefined ? {} : { questionIndex: opts.questionIndex };
+  const params: Record<string, string> =
+    opts.questionIndex === undefined
+      ? {}
+      : { questionIndex: opts.questionIndex };
   const params$ = new BehaviorSubject<Record<string, string>>(params);
 
   TestBed.resetTestingModule();
@@ -44,7 +53,11 @@ function mount(opts: { questionIndex?: string; total?: number; serviceBadge?: st
       provideRouter([]),
       {
         provide: QuizService,
-        useValue: { badgeText: serviceBadge$.asObservable(), totalQuestions$: total$.asObservable(), updateBadgeText }
+        useValue: {
+          badgeText: serviceBadge$.asObservable(),
+          totalQuestions$: total$.asObservable(),
+          updateBadgeText
+        }
       },
       {
         provide: ActivatedRoute,
@@ -66,13 +79,27 @@ function mount(opts: { questionIndex?: string; total?: number; serviceBadge?: st
   fixture.detectChanges();
   if (opts.serviceBadge !== undefined) serviceBadge$.next(opts.serviceBadge);
   fixture.detectChanges();
-  return { fixture, component: fixture.componentInstance, serviceBadge$, total$, updateBadgeText, params$ };
+  return {
+    fixture,
+    component: fixture.componentInstance,
+    serviceBadge$,
+    total$,
+    updateBadgeText,
+    params$
+  };
 }
 
-const badge = (fixture: ComponentFixture<ScoreboardComponent>): HTMLElement | null =>
+const badge = (
+  fixture: ComponentFixture<ScoreboardComponent>
+): HTMLElement | null =>
   fixture.nativeElement.querySelector('.scoreboard__badge');
-const text = (fixture: ComponentFixture<ScoreboardComponent>, cls: string): string =>
-  fixture.nativeElement.querySelector(`.scoreboard__badge .${cls}`)?.textContent?.trim() ?? '';
+const text = (
+  fixture: ComponentFixture<ScoreboardComponent>,
+  cls: string
+): string =>
+  fixture.nativeElement
+    .querySelector(`.scoreboard__badge .${cls}`)
+    ?.textContent?.trim() ?? '';
 
 describe('ScoreboardComponent — question badge', () => {
   it('an EMPTY badge stays hidden and badgeParts is null', () => {
@@ -104,7 +131,11 @@ describe('ScoreboardComponent — question badge', () => {
       expect(v.childNodes[0].nodeType).toBe(Node.TEXT_NODE);
     }
     expect(el.children).toHaveLength(2);
-    expect(el.querySelector('[aria-label],[aria-labelledby],[aria-hidden],[tabindex],[role]')).toBeNull();
+    expect(
+      el.querySelector(
+        '[aria-label],[aria-labelledby],[aria-hidden],[tabindex],[role]'
+      )
+    ).toBeNull();
     expect(el.getAttribute('aria-label')).toBeNull();
     expect(el.getAttribute('tabindex')).toBeNull();
     expect(text(fixture, 'badge-full')).toBe('Question 3 of 10');
@@ -122,7 +153,10 @@ describe('ScoreboardComponent — question badge', () => {
   });
 
   it('follows navigation: the badge updates when the route moves to question 4', () => {
-    const { fixture, component, params$ } = mount({ questionIndex: '1', total: 6 });
+    const { fixture, component, params$ } = mount({
+      questionIndex: '1',
+      total: 6
+    });
     params$.next({ questionIndex: '4' });
     fixture.detectChanges();
     expect(component.badgeParts()).toEqual({ current: '4', total: '6' });
@@ -131,20 +165,31 @@ describe('ScoreboardComponent — question badge', () => {
   });
 
   it('a STALE service value never wins over the route (resume / tab-visibility fallback)', () => {
-    const { fixture, component } = mount({ questionIndex: '3', total: 6, serviceBadge: 'Question 1 of 6' });
+    const { fixture, component } = mount({
+      questionIndex: '3',
+      total: 6,
+      serviceBadge: 'Question 1 of 6'
+    });
     expect(component.badgeText()).toBe('Question 3 of 6');
     expect(component.badgeParts()).toEqual({ current: '3', total: '6' });
     expect(text(fixture, 'badge-full')).toBe('Question 3 of 6');
   });
 
   it('an agreeing service value is used as is', () => {
-    const { component } = mount({ questionIndex: '2', total: 6, serviceBadge: 'Question 2 of 6' });
+    const { component } = mount({
+      questionIndex: '2',
+      total: 6,
+      serviceBadge: 'Question 2 of 6'
+    });
     expect(component.badgeText()).toBe('Question 2 of 6');
     expect(component.badgeParts()).toEqual({ current: '2', total: '6' });
   });
 
   it('with no route value the service text is still shown (route-derived text is empty until the total is known)', () => {
-    const { fixture, component } = mount({ total: 0, serviceBadge: 'Question 5 of 10' });
+    const { fixture, component } = mount({
+      total: 0,
+      serviceBadge: 'Question 5 of 10'
+    });
     expect(component.badgeParts()).toEqual({ current: '5', total: '10' });
     expect(badge(fixture)).not.toBeNull();
   });

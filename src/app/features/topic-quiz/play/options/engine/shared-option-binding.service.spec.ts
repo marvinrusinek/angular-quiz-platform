@@ -34,7 +34,8 @@ describe('SharedOptionBindingService', () => {
   // option deep-clones; a JSON clone is sufficient for plain option data.
   beforeAll(() => {
     if (typeof (globalThis as any).structuredClone !== 'function') {
-      (globalThis as any).structuredClone = (v: any) => JSON.parse(JSON.stringify(v));
+      (globalThis as any).structuredClone = (v: any) =>
+        JSON.parse(JSON.stringify(v));
     }
   });
 
@@ -79,12 +80,18 @@ describe('SharedOptionBindingService', () => {
             setCorrectMessage: jest.fn(() => '')
           }
         },
-        { provide: OptionBindingFactoryService, useValue: { createBindings: jest.fn(() => []) } },
+        {
+          provide: OptionBindingFactoryService,
+          useValue: { createBindings: jest.fn(() => []) }
+        },
         { provide: OptionService, useValue: { keyOf: jest.fn() } },
         {
           provide: QuestionResolutionService,
           useValue: {
-            resolveQuestionState: jest.fn(() => ({ dot: '', fullyResolvedCorrect: false }))
+            resolveQuestionState: jest.fn(() => ({
+              dot: '',
+              fullyResolvedCorrect: false
+            }))
           }
         },
         {
@@ -137,7 +144,9 @@ describe('SharedOptionBindingService', () => {
         optionsToDisplay: lying,
         resolveInteractionType: () => 'single'
       });
-      expect(service.getOptionBindings(comp, correctOpt, 0).appHighlightInputType).toBe('radio');
+      expect(
+        service.getOptionBindings(comp, correctOpt, 0).appHighlightInputType
+      ).toBe('radio');
     });
 
     // Selection is tracked; correctness is not asserted. A binding is built
@@ -285,7 +294,10 @@ describe('SharedOptionBindingService', () => {
   // ── force-disable toggles ───────────────────────────────────────
   describe('force-disable toggles', () => {
     it('forceDisableAllOptions deactivates every binding + option', () => {
-      const bindings: any[] = [{ option: { active: true } }, { option: { active: true } }];
+      const bindings: any[] = [
+        { option: { active: true } },
+        { option: { active: true } }
+      ];
       const optionsToDisplay: any[] = [{ active: true }, { active: true }];
       const forceDisableAll = { set: jest.fn() };
       const comp = compWithBindings(bindings, {
@@ -323,7 +335,9 @@ describe('SharedOptionBindingService', () => {
 
     beforeEach(() => {
       store = {};
-      jest.spyOn(Storage.prototype, 'getItem').mockImplementation((k) => store[k] ?? null);
+      jest
+        .spyOn(Storage.prototype, 'getItem')
+        .mockImplementation((k) => store[k] ?? null);
       jest.spyOn(Storage.prototype, 'setItem').mockImplementation((k, v) => {
         store[k] = String(v);
       });
@@ -360,13 +374,18 @@ describe('SharedOptionBindingService', () => {
 
       it('resolves a position by normalized text', () => {
         const comp = makeComp({
-          optionBindings: () => [{ option: { text: 'A' } }, { option: { text: 'B' } }]
+          optionBindings: () => [
+            { option: { text: 'A' } },
+            { option: { text: 'B' } }
+          ]
         });
         expect(resolve(comp, { text: 'B' }, 'b')).toBe(1);
       });
 
       it('falls back to displayIndex when the entry has no text', () => {
-        const comp = makeComp({ optionBindings: () => [{ option: { text: 'A' } }] });
+        const comp = makeComp({
+          optionBindings: () => [{ option: { text: 'A' } }]
+        });
         expect(resolve(comp, { displayIndex: 0 }, '')).toBe(0);
       });
     });
@@ -428,7 +447,9 @@ describe('SharedOptionBindingService', () => {
     it('does NOT stamp (and does not rebuild) when hasUserClicked short-circuits with existing bindings', () => {
       const comp = makeGenComp({
         hasUserClicked: () => true,
-        optionBindings: signal<OptionBindings[]>([{ option: { text: 'stale' } } as OptionBindings]),
+        optionBindings: signal<OptionBindings[]>([
+          { option: { text: 'stale' } } as OptionBindings
+        ]),
         getActiveQuestionIndex: () => 2
       });
       service.generateOptionBindings(comp);

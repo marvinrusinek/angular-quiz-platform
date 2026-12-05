@@ -53,10 +53,15 @@ const IDX = 0;
 
 /** The `<aqp-quiz-content>…</aqp-quiz-content>` block of the real consumer template. */
 function consumerRegion(): string {
-  const source = readFileSync(join(__dirname, '..', 'quiz.component.html'), 'utf8');
+  const source = readFileSync(
+    join(__dirname, '..', 'quiz.component.html'),
+    'utf8'
+  );
   const match = source.match(/<aqp-quiz-content[\s\S]*?<\/aqp-quiz-content>/);
   if (!match) {
-    throw new Error('quiz.component.html no longer contains a <aqp-quiz-content> block');
+    throw new Error(
+      'quiz.component.html no longer contains a <aqp-quiz-content> block'
+    );
   }
   return match[0];
 }
@@ -68,7 +73,9 @@ interface QuestionUnderTest {
   codeSnippet?: { code: string; language: string; filename?: string };
 }
 
-function makeQuestion(over: Partial<QuestionUnderTest> = {}): QuestionUnderTest {
+function makeQuestion(
+  over: Partial<QuestionUnderTest> = {}
+): QuestionUnderTest {
   return {
     questionText: 'What does the <code>ngOnInit</code> hook do?',
     type: QuestionType.SingleAnswer,
@@ -86,7 +93,11 @@ function makeHost(template: string) {
   @Component({
     selector: 'test-quiz-host',
     standalone: true,
-    imports: [QuizContentComponent, CodeSnippetComponent, IntroExposedTextDirective],
+    imports: [
+      QuizContentComponent,
+      CodeSnippetComponent,
+      IntroExposedTextDirective
+    ],
     template: `
       @let qa = data();
       @let questionIndex = idx();
@@ -94,7 +105,9 @@ function makeHost(template: string) {
     `
   })
   class HostComponent {
-    readonly data = signal<{ question: QuestionUnderTest }>({ question: makeQuestion() });
+    readonly data = signal<{ question: QuestionUnderTest }>({
+      question: makeQuestion()
+    });
     readonly idx = signal(IDX);
     readonly questionToDisplay$ = of('');
     // The plain-text explanation of a LIVE timer expiry ('' otherwise): while set, the heading is hidden from AT and one exposed text
@@ -127,7 +140,11 @@ function fakes(question: QuestionUnderTest) {
       { provide: ActivatedRoute, useValue: {} },
       {
         provide: CqcOrchestratorService,
-        useValue: { runOnInit: jest.fn(), runQuestionIndexSet: jest.fn(), runOnDestroy: jest.fn() }
+        useValue: {
+          runOnInit: jest.fn(),
+          runQuestionIndexSet: jest.fn(),
+          runOnDestroy: jest.fn()
+        }
       },
       {
         provide: QuizContentDisplayService,
@@ -146,7 +163,10 @@ function fakes(question: QuestionUnderTest) {
         useValue: { isMultiAnswer: () => null, correctCount: () => null }
       },
       { provide: QuizDataService, useValue: {} },
-      { provide: QuizNavigationService, useValue: { isNavigatingToPreviousSig: signal(false) } },
+      {
+        provide: QuizNavigationService,
+        useValue: { isNavigatingToPreviousSig: signal(false) }
+      },
       {
         provide: QuizQuestionManagerService,
         useValue: { getNumberOfCorrectAnswersText: () => '' }
@@ -169,14 +189,23 @@ function fakes(question: QuestionUnderTest) {
       },
       {
         provide: SelectedOptionService,
-        useValue: { selectedOptionSig: signal(null), selectedOptionsMap: new Map() }
+        useValue: {
+          selectedOptionSig: signal(null),
+          selectedOptionsMap: new Map()
+        }
       },
       {
         provide: TimerService,
         useValue: { expiredForQuestionIndexSig, expiredOnArrivalSig }
       },
-      { provide: AnswerAnnouncementCoordinatorService, useValue: { announceTimeoutExplanation } },
-      { provide: FeedbackPolicyService, useValue: { feedbackMode: signal('immediate') } }
+      {
+        provide: AnswerAnnouncementCoordinatorService,
+        useValue: { announceTimeoutExplanation }
+      },
+      {
+        provide: FeedbackPolicyService,
+        useValue: { feedbackMode: signal('immediate') }
+      }
     ]
   };
 }
@@ -189,10 +218,15 @@ describe('QuizContentComponent — the question is projected content', () => {
   let sanitizerWarning: jest.SpyInstance;
 
   beforeEach(() => {
-    sanitizerWarning = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    sanitizerWarning = jest
+      .spyOn(console, 'warn')
+      .mockImplementation(() => undefined);
   });
 
-  function render(template: string, question: QuestionUnderTest = makeQuestion()) {
+  function render(
+    template: string,
+    question: QuestionUnderTest = makeQuestion()
+  ) {
     const f = fakes(question);
     TestBed.configureTestingModule({ providers: f.providers });
     const Host = makeHost(template);
@@ -208,7 +242,8 @@ describe('QuizContentComponent — the question is projected content', () => {
 
   const el = (): HTMLElement => fixture.nativeElement;
   const receiver = (): HTMLElement => el().querySelector('aqp-quiz-content')!;
-  const box = (): HTMLElement => receiver().querySelector(':scope > .question-box')!;
+  const box = (): HTMLElement =>
+    receiver().querySelector(':scope > .question-box')!;
   const heading = (): HTMLElement => box().querySelector(':scope > h3')!;
 
   afterEach(() => {
@@ -243,7 +278,9 @@ describe('QuizContentComponent — the question is projected content', () => {
     it('the slot is what admits the box: without the marker, the same markup is not rendered at all', () => {
       // Same real markup, marker attribute removed. The receiver's only slot is
       // `select="[quiz-projected-content]"`, so unmatched content is dropped.
-      ({ fixture } = render(consumerRegion().replace(/\s+quiz-projected-content\b/, '')));
+      ({ fixture } = render(
+        consumerRegion().replace(/\s+quiz-projected-content\b/, '')
+      ));
 
       expect(receiver()).not.toBeNull();
       expect(receiver().querySelector('.question-box')).toBeNull();
@@ -253,8 +290,9 @@ describe('QuizContentComponent — the question is projected content', () => {
     it('the receiver finds the projected heading (contentChild #qText) and fills it', () => {
       ({ fixture } = render(consumerRegion()));
 
-      const receiverInstance = fixture.debugElement.query(By.directive(QuizContentComponent))
-        .componentInstance as QuizContentComponent;
+      const receiverInstance = fixture.debugElement.query(
+        By.directive(QuizContentComponent)
+      ).componentInstance as QuizContentComponent;
 
       expect(receiverInstance.qText()?.nativeElement).toBe(heading());
       expect(heading().textContent).toContain('What does the');
@@ -262,7 +300,11 @@ describe('QuizContentComponent — the question is projected content', () => {
 
     it("a question with a code snippet renders <aqp-code-snippet> as the <h3>'s sibling inside the SAME .question-box", () => {
       const question = makeQuestion({
-        codeSnippet: { code: 'export class A {}', language: 'typescript', filename: 'a.ts' }
+        codeSnippet: {
+          code: 'export class A {}',
+          language: 'typescript',
+          filename: 'a.ts'
+        }
       });
       ({ fixture } = render(consumerRegion(), question));
 
@@ -296,7 +338,11 @@ describe('QuizContentComponent — the question is projected content', () => {
       const optionRow = document.createElement('div');
       optionRow.className = 'option-row';
       document.body.appendChild(optionRow);
-      const { fixture: f, expiredForQuestionIndexSig, explanationTextService } = render(consumerRegion());
+      const {
+        fixture: f,
+        expiredForQuestionIndexSig,
+        explanationTextService
+      } = render(consumerRegion());
       fixture = f;
       explanationTextService.timeoutFetByIndex.set(IDX, 'Time is up.');
       expiredForQuestionIndexSig.set(IDX);
@@ -317,7 +363,9 @@ describe('QuizContentComponent — the question is projected content', () => {
 
       expect(box().hasAttribute('aria-live')).toBe(false);
       expect(box().hasAttribute('aria-atomic')).toBe(false);
-      expect(box().querySelector('aqp-code-snippet')!.closest('[aria-live]')).toBeNull();
+      expect(
+        box().querySelector('aqp-code-snippet')!.closest('[aria-live]')
+      ).toBeNull();
     });
   });
 
@@ -355,9 +403,12 @@ describe('QuizContentComponent — the question is projected content', () => {
       if (root.querySelector('iframe')) found.push('<iframe>');
       root.querySelectorAll('*').forEach((node) => {
         for (const attr of Array.from(node.attributes)) {
-          if (/^on/i.test(attr.name)) found.push(`${node.tagName.toLowerCase()}[${attr.name}]`);
+          if (/^on/i.test(attr.name))
+            found.push(`${node.tagName.toLowerCase()}[${attr.name}]`);
           if (/^\s*javascript:/i.test(attr.value))
-            found.push(`${node.tagName.toLowerCase()}[${attr.name}=javascript:]`);
+            found.push(
+              `${node.tagName.toLowerCase()}[${attr.name}=javascript:]`
+            );
         }
       });
       return found;
@@ -371,10 +422,15 @@ describe('QuizContentComponent — the question is projected content', () => {
     });
 
     it('a hostile question is neutralized: no script, iframe, event-handler attribute or javascript: URL reaches the DOM', () => {
-      ({ fixture } = render(consumerRegion(), makeQuestion({ questionText: HOSTILE })));
+      ({ fixture } = render(
+        consumerRegion(),
+        makeQuestion({ questionText: HOSTILE })
+      ));
 
       expect(unsafeThingsIn(heading())).toEqual([]);
-      expect((window as unknown as { __pwned?: number }).__pwned).toBeUndefined();
+      expect(
+        (window as unknown as { __pwned?: number }).__pwned
+      ).toBeUndefined();
       // Angular's own sanitizer reported stripping — it is what did the work.
       expect(sanitizerWarning).toHaveBeenCalledWith(
         expect.stringContaining('sanitizing HTML stripped some content')
@@ -382,7 +438,10 @@ describe('QuizContentComponent — the question is projected content', () => {
     });
 
     it('a hostile question keeps its harmless part', () => {
-      ({ fixture } = render(consumerRegion(), makeQuestion({ questionText: HOSTILE })));
+      ({ fixture } = render(
+        consumerRegion(),
+        makeQuestion({ questionText: HOSTILE })
+      ));
 
       expect(heading().querySelector('code')?.textContent).toBe('text');
       expect(heading().textContent).toContain('Safe');
@@ -429,14 +488,19 @@ describe('QuizContentComponent — the question is projected content', () => {
       withOptions();
       const r = render(consumerRegion());
       fixture = r.fixture;
-      r.explanationTextService.timeoutFetByIndex.set(IDX, 'Time is up: <strong>useful</strong>.');
+      r.explanationTextService.timeoutFetByIndex.set(
+        IDX,
+        'Time is up: <strong>useful</strong>.'
+      );
       r.expiredForQuestionIndexSig.set(IDX);
       fixture.detectChanges();
       fixture.detectChanges();
       fixture.detectChanges();
 
       expect(r.announceTimeoutExplanation).toHaveBeenCalledTimes(1);
-      expect(r.announceTimeoutExplanation.mock.calls[0][0]).toContain('Time is up');
+      expect(r.announceTimeoutExplanation.mock.calls[0][0]).toContain(
+        'Time is up'
+      );
     });
 
     it('stays silent for an ordinary question (no expiry)', () => {

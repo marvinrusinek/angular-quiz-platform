@@ -37,7 +37,10 @@ export class QuizVisibilityRestoreService {
    * Handle a visibility change. Returns true if a re-render is needed
    * (caller should call cdRef.markForCheck()).
    */
-  handleVisibilityChange(isHidden: boolean, params: VisibilityRestoreParams): boolean {
+  handleVisibilityChange(
+    isHidden: boolean,
+    params: VisibilityRestoreParams
+  ): boolean {
     if (isHidden) {
       const currentDisplayState = this.quizStateService.displayStateSig();
       if (currentDisplayState) {
@@ -49,11 +52,15 @@ export class QuizVisibilityRestoreService {
     if (!this._savedDisplayState) return false;
 
     this.quizStateService.lockDisplayStateForVisibilityRestore(500);
-    this.quizStateService.setDisplayState(this._savedDisplayState, { force: true });
+    this.quizStateService.setDisplayState(this._savedDisplayState, {
+      force: true
+    });
 
     const showingExplanation = this._savedDisplayState.mode === 'explanation';
     this.explanationTextService.setShouldDisplayExplanation(showingExplanation);
-    this.explanationTextService.setIsExplanationTextDisplayed(showingExplanation);
+    this.explanationTextService.setIsExplanationTextDisplayed(
+      showingExplanation
+    );
 
     if (params.currentQuestion) {
       const currentPayload = params.combinedQuestionData();

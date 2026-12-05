@@ -1,5 +1,8 @@
 import { findInterviewPreset } from '@shared/models';
-import type { InterviewCompletionReason, InterviewTopicHistoryEntry } from '@shared/models';
+import type {
+  InterviewCompletionReason,
+  InterviewTopicHistoryEntry
+} from '@shared/models';
 import type { InterviewResultViewModel } from '@shared/models/interview/interview-view-models';
 
 /**
@@ -83,7 +86,9 @@ function describeConfig(result: InterviewResultViewModel): {
  * re-resolved from the local quiz bank, so a renamed or removed topic still
  * displays as it did when the interview was taken.
  */
-function toTopicPerformance(result: InterviewResultViewModel): InterviewTopicHistoryEntry[] {
+function toTopicPerformance(
+  result: InterviewResultViewModel
+): InterviewTopicHistoryEntry[] {
   return result.byTopic.map((bucket) => ({
     topicId: bucket.topicId,
     topicName: bucket.title,

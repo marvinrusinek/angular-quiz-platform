@@ -52,8 +52,11 @@ export const FORBIDDEN_REFERENCE_FIELDS: readonly string[] = [
  * Parse an untrusted stored value. Returns null for anything malformed — the
  * caller then removes the key rather than attempting a repair.
  */
-export function parseSessionReference(raw: unknown): PersistedInterviewSessionReference | null {
-  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return null;
+export function parseSessionReference(
+  raw: unknown
+): PersistedInterviewSessionReference | null {
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw))
+    return null;
 
   const candidate = raw as Record<string, unknown>;
   if (candidate['version'] !== INTERVIEW_SESSION_REFERENCE_VERSION) return null;
@@ -68,9 +71,15 @@ export function parseSessionReference(raw: unknown): PersistedInterviewSessionRe
   const sessionToken = candidate['sessionToken'];
   const currentIndex = candidate['currentIndex'];
 
-  if (typeof sessionId !== 'string' || sessionId.trim().length === 0) return null;
-  if (typeof sessionToken !== 'string' || sessionToken.trim().length === 0) return null;
-  if (typeof currentIndex !== 'number' || !Number.isInteger(currentIndex) || currentIndex < 0) {
+  if (typeof sessionId !== 'string' || sessionId.trim().length === 0)
+    return null;
+  if (typeof sessionToken !== 'string' || sessionToken.trim().length === 0)
+    return null;
+  if (
+    typeof currentIndex !== 'number' ||
+    !Number.isInteger(currentIndex) ||
+    currentIndex < 0
+  ) {
     return null;
   }
 

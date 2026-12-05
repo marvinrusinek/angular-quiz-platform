@@ -2,7 +2,12 @@ import { inject, Service } from '@angular/core';
 import { Observable, firstValueFrom } from 'rxjs';
 import { filter, map, take, timeout } from 'rxjs/operators';
 
-import { Option, OptionBindings, QuestionType, QuizQuestion } from '@shared/models';
+import {
+  Option,
+  OptionBindings,
+  QuestionType,
+  QuizQuestion
+} from '@shared/models';
 
 import { ExplanationTextService } from '@features/topic-quiz/play/services/explanation/explanation-text.service';
 import { NextButtonStateService } from '@features/topic-quiz/play/state/next-button-state.service';
@@ -86,16 +91,27 @@ export class QqcTimerEffectService {
 
     const resolvedQuestion =
       context.question ??
-      (context.currentQuestionIndex === i0 ? context.currentQuestion : undefined);
+      (context.currentQuestionIndex === i0
+        ? context.currentQuestion
+        : undefined);
 
     const baseOptions = (() => {
-      if (Array.isArray(resolvedQuestion?.options) && resolvedQuestion!.options.length) {
+      if (
+        Array.isArray(resolvedQuestion?.options) &&
+        resolvedQuestion!.options.length
+      ) {
         return resolvedQuestion!.options;
       }
-      if (Array.isArray(context.fallbackOptions) && context.fallbackOptions.length) {
+      if (
+        Array.isArray(context.fallbackOptions) &&
+        context.fallbackOptions.length
+      ) {
         return context.fallbackOptions;
       }
-      if (Array.isArray(context.optionsToDisplay) && context.optionsToDisplay.length) {
+      if (
+        Array.isArray(context.optionsToDisplay) &&
+        context.optionsToDisplay.length
+      ) {
         return context.optionsToDisplay;
       }
       return [] as Option[];
@@ -132,7 +148,9 @@ export class QqcTimerEffectService {
     for (const [idx, opt] of (context.optionsToDisplay ?? []).entries()) {
       harvestOptionKeys(opt, idx);
     }
-    for (const [idx, binding] of (context.sharedOptionBindings ?? []).entries()) {
+    for (const [idx, binding] of (
+      context.sharedOptionBindings ?? []
+    ).entries()) {
       harvestOptionKeys(binding?.option, idx);
     }
 
@@ -245,7 +263,8 @@ export class QqcTimerEffectService {
       this.selectionMessageService.releaseBaseline(activeIndex);
       this.selectionMessageService.setOptionsSnapshot(canonicalOpts);
 
-      const total = params.totalQuestions ?? this.quizService?.totalQuestions() ?? 0;
+      const total =
+        params.totalQuestions ?? this.quizService?.totalQuestions() ?? 0;
       const isLastQuestion = total > 0 && i0 === total - 1;
       this.selectionMessageService.forceNextButtonMessage(i0, {
         isLastQuestion
@@ -255,7 +274,9 @@ export class QqcTimerEffectService {
     // Show explanation regardless of correctness
     let explanationToDisplay = '';
     try {
-      this.explanationTextService.setShouldDisplayExplanation(true, { force: true });
+      this.explanationTextService.setShouldDisplayExplanation(true, {
+        force: true
+      });
 
       const cached =
         params.formattedByIndex.get(i0) ??
@@ -278,7 +299,9 @@ export class QqcTimerEffectService {
       // show; this decides only WHERE its words come from. `/check` returns the
       // explanation on `expired`, so by the time this runs the verdict either
       // has it or nothing is authorized yet.
-      const authorized = (authorizedExplanation(this.quizService, i0, this.verdicts) ?? '').trim();
+      const authorized = (
+        authorizedExplanation(this.quizService, i0, this.verdicts) ?? ''
+      ).trim();
       const hasFet = cached && cached.toLowerCase().includes('correct because');
       const immediateTxt = (hasFet ? cached.trim() : '') || authorized;
 
@@ -292,7 +315,10 @@ export class QqcTimerEffectService {
 
       // Emit FET to the service
       if (hasFet) {
-        this.explanationTextService.setExplanationText(immediateTxt, { index: i0, force: true });
+        this.explanationTextService.setExplanationText(immediateTxt, {
+          index: i0,
+          force: true
+        });
       }
 
       // If no cached FET, resolve asynchronously
@@ -326,15 +352,19 @@ export class QqcTimerEffectService {
         // One shot, per question, dropped when it fires. Recomposing after the
         // verdict is idempotent when the first attempt already succeeded.
         const quizId = (this.quizService as any)?.quizId as string | undefined;
-        const questionText = (this.quizService as any)?.getQuestionsInDisplayOrder?.()?.[i0]
-          ?.questionText as string | undefined;
+        const questionText = (
+          this.quizService as any
+        )?.getQuestionsInDisplayOrder?.()?.[i0]?.questionText as
+          | string
+          | undefined;
 
         if (quizId && questionText) {
           this.verdicts.terminalVerdicts$
             .pipe(
               filter(
                 (arrival) =>
-                  arrival.quizId === quizId && norm(arrival.questionText) === norm(questionText)
+                  arrival.quizId === quizId &&
+                  norm(arrival.questionText) === norm(questionText)
               ),
               take(1)
             )
@@ -412,7 +442,9 @@ export class QqcTimerEffectService {
 
     if (params.reason !== 'timeout') {
       try {
-        this.selectionMessageService.releaseBaseline(params.currentQuestionIndex);
+        this.selectionMessageService.releaseBaseline(
+          params.currentQuestionIndex
+        );
       } catch {}
     }
 
@@ -432,14 +464,19 @@ export class QqcTimerEffectService {
     const idx = this.quizService.getCurrentQuestionIndex();
 
     // Canonical (truth for `correct`)
-    const canonical = (this.quizService.questions?.[idx]?.options ?? []).map((o: Option) => ({
-      ...o
-    }));
+    const canonical = (this.quizService.questions?.[idx]?.options ?? []).map(
+      (o: Option) => ({
+        ...o
+      })
+    );
     // UI (truth for `selected`, possibly a different array)
     const ui = (params.optionsToDisplay ?? []).map((o: Option) => ({ ...o }));
 
     // Overlay UI.selected → canonical by identity
-    const snapshot = this.selectedOptionService.overlaySelectedByIdentity(canonical, ui);
+    const snapshot = this.selectedOptionService.overlaySelectedByIdentity(
+      canonical,
+      ui
+    );
 
     // Defer one macrotask so any async CD/pipes settle
     setTimeout(() => {
@@ -450,7 +487,10 @@ export class QqcTimerEffectService {
 
       if (totalCorrect > 0 && selectedCorrect === totalCorrect) {
         // Lazy audio layer; dropped if the player has already left this question.
-        this.sound.play('correct', () => this.quizService.getCurrentQuestionIndex() === idx);
+        this.sound.play(
+          'correct',
+          () => this.quizService.getCurrentQuestionIndex() === idx
+        );
 
         this.timerService.attemptStopTimerForQuestion({
           questionIndex: idx,
@@ -515,12 +555,14 @@ export class QqcTimerEffectService {
         (!text || text === 'No explanation available for this question.') &&
         this.explanationTextService.formattedExplanation$
       ) {
-        const src$ = this.explanationTextService.formattedExplanation$ as Observable<
-          string | null | undefined
-        >;
+        const src$ = this.explanationTextService
+          .formattedExplanation$ as Observable<string | null | undefined>;
 
         const formatted$: Observable<string> = src$.pipe(
-          filter((s: unknown): s is string => typeof s === 'string' && s.trim().length > 0),
+          filter(
+            (s: unknown): s is string =>
+              typeof s === 'string' && s.trim().length > 0
+          ),
           map((s) => s.trim()),
           timeout(timeoutMs),
           take(1)
@@ -581,14 +623,19 @@ export class QqcTimerEffectService {
     if (cachedFet && cachedFet.toLowerCase().includes('correct because')) {
       formattedNow = cachedFet.trim();
     } else {
-      formattedNow = (await params.updateExplanationText(i0))?.toString().trim() ?? '';
+      formattedNow =
+        (await params.updateExplanationText(i0))?.toString().trim() ?? '';
     }
 
     // Guard: skip empty or placeholder text, wait one frame before giving up
-    if (!formattedNow || formattedNow === 'No explanation available for this question.') {
+    if (
+      !formattedNow ||
+      formattedNow === 'No explanation available for this question.'
+    ) {
       await new Promise(requestAnimationFrame);
 
-      const retry = (await params.updateExplanationText(i0))?.toString().trim() ?? '';
+      const retry =
+        (await params.updateExplanationText(i0))?.toString().trim() ?? '';
       if (!retry || retry === 'No explanation available for this question.') {
         return { formattedText: '', needsAsyncRepair: false };
       }
@@ -598,7 +645,10 @@ export class QqcTimerEffectService {
     }
 
     // Use valid formatted FET
-    if (formattedNow && formattedNow !== 'No explanation available for this question.') {
+    if (
+      formattedNow &&
+      formattedNow !== 'No explanation available for this question.'
+    ) {
       ets.emitFormatted(i0, formattedNow, { bypassGuard: true });
       return { formattedText: formattedNow, needsAsyncRepair: false };
     }
@@ -606,7 +656,9 @@ export class QqcTimerEffectService {
     // Fallback: raw explanation
     const rawBest =
       ((params.questions[i0]?.explanation ?? '') as string).toString().trim() ||
-      ((ets.formattedExplanations[i0]?.explanation ?? '') as string).toString().trim() ||
+      ((ets.formattedExplanations[i0]?.explanation ?? '') as string)
+        .toString()
+        .trim() ||
       'Explanation not available.';
     ets.setExplanationText(rawBest, { force: true });
 
@@ -647,10 +699,13 @@ export class QqcTimerEffectService {
       });
 
       const out = (clean ?? '').toString().trim();
-      if (!out || out === 'No explanation available for this question.') return null;
+      if (!out || out === 'No explanation available for this question.')
+        return null;
 
       const active =
-        params.normalizeIndex?.(params.fixedQuestionIndex ?? params.currentQuestionIndex ?? 0) ??
+        params.normalizeIndex?.(
+          params.fixedQuestionIndex ?? params.currentQuestionIndex ?? 0
+        ) ??
         params.currentQuestionIndex ??
         0;
       if (active !== i0) return null;
@@ -715,15 +770,25 @@ export class QqcTimerEffectService {
   } {
     this.timerService.stopTimer(undefined, { force: true });
 
-    this.explanationTextService.setShouldDisplayExplanation(true, { force: true });
-    this.quizStateService.setDisplayState({ mode: 'explanation', answered: true });
+    this.explanationTextService.setShouldDisplayExplanation(true, {
+      force: true
+    });
+    this.quizStateService.setDisplayState({
+      mode: 'explanation',
+      answered: true
+    });
     this.quizStateService.setAnswered(true);
     this.quizStateService.setAnswerSelected(true);
 
-    const qType = params.questions?.[params.i0]?.type ?? params.currentQuestionType;
+    const qType =
+      params.questions?.[params.i0]?.type ?? params.currentQuestionType;
     if (qType === QuestionType.MultipleAnswer) {
       try {
-        this.selectedOptionService.evaluateNextButtonStateForQuestion(params.i0, true, true);
+        this.selectedOptionService.evaluateNextButtonStateForQuestion(
+          params.i0,
+          true,
+          true
+        );
       } catch {}
     } else {
       try {
@@ -759,16 +824,18 @@ export class QqcTimerEffectService {
     needsAsyncRepair: boolean;
   }> {
     try {
-      const { formattedText, needsAsyncRepair } = await this.processTimerExpiry({
-        index: params.i0,
-        normalizeIndex: params.normalizeIndex,
-        questions: params.questions,
-        currentQuestionIndex: params.currentQuestionIndex,
-        currentQuestion: params.currentQuestion,
-        formattedByIndex: params.formattedByIndex,
-        fixedQuestionIndex: params.fixedQuestionIndex,
-        updateExplanationText: params.updateExplanationText
-      });
+      const { formattedText, needsAsyncRepair } = await this.processTimerExpiry(
+        {
+          index: params.i0,
+          normalizeIndex: params.normalizeIndex,
+          questions: params.questions,
+          currentQuestionIndex: params.currentQuestionIndex,
+          currentQuestion: params.currentQuestion,
+          formattedByIndex: params.formattedByIndex,
+          fixedQuestionIndex: params.fixedQuestionIndex,
+          updateExplanationText: params.updateExplanationText
+        }
+      );
 
       return { formattedText, needsAsyncRepair };
     } catch {

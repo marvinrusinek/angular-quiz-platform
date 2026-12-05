@@ -23,7 +23,8 @@ const USER_MESSAGE: Record<InterviewApiErrorCode, string> = {
   SESSION_EXPIRED: 'Time is up — this assessment has ended.',
   CONFLICT: 'This assessment has already been submitted.',
   BAD_REQUEST: 'That request could not be completed.',
-  BACKEND_UNAVAILABLE: 'Cannot reach the interview service. Check your connection and try again.',
+  BACKEND_UNAVAILABLE:
+    'Cannot reach the interview service. Check your connection and try again.',
   UNKNOWN: 'Something went wrong. Please try again.'
 };
 
@@ -47,7 +48,11 @@ export class InterviewApiError extends Error {
 
 function readBackendCode(error: HttpErrorResponse): string {
   const body = error.error as ApiErrorBodyDto | string | null;
-  if (body && typeof body === 'object' && typeof body.error?.code === 'string') {
+  if (
+    body &&
+    typeof body === 'object' &&
+    typeof body.error?.code === 'string'
+  ) {
     return body.error.code;
   }
   return '';
@@ -68,7 +73,8 @@ export function toInterviewApiError(error: unknown): InterviewApiError {
     return new InterviewApiError('UNKNOWN', 0);
   }
 
-  if (error.status === 0) return new InterviewApiError('BACKEND_UNAVAILABLE', 0);
+  if (error.status === 0)
+    return new InterviewApiError('BACKEND_UNAVAILABLE', 0);
 
   const backendCode = readBackendCode(error);
 
@@ -89,7 +95,8 @@ export function toInterviewApiError(error: unknown): InterviewApiError {
       // reference rather than a distinct state.
       return new InterviewApiError('UNAUTHORIZED', 404);
     default:
-      if (error.status >= 500) return new InterviewApiError('BACKEND_UNAVAILABLE', error.status);
+      if (error.status >= 500)
+        return new InterviewApiError('BACKEND_UNAVAILABLE', error.status);
       return new InterviewApiError('UNKNOWN', error.status);
   }
 }

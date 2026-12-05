@@ -10,7 +10,9 @@ import { Quiz } from '@shared/models';
  * Shared by the Interview Builder (which topics to offer) and the Readiness
  * score (the coverage denominator), so the two can never drift apart.
  */
-export function isEligibleInterviewTopic(quiz: Quiz | null | undefined): boolean {
+export function isEligibleInterviewTopic(
+  quiz: Quiz | null | undefined
+): boolean {
   return (
     !!quiz &&
     typeof quiz.quizId === 'string' &&
@@ -20,7 +22,9 @@ export function isEligibleInterviewTopic(quiz: Quiz | null | undefined): boolean
 }
 
 /** Eligible Interview Mode topic ids (Mixed pool), deduplicated, in order. */
-export function eligibleInterviewTopicIds(quizzes: readonly Quiz[] | null | undefined): string[] {
+export function eligibleInterviewTopicIds(
+  quizzes: readonly Quiz[] | null | undefined
+): string[] {
   if (!Array.isArray(quizzes)) return [];
   const seen = new Set<string>();
   const ids: string[] = [];

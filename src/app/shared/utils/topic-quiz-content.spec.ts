@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting
+} from '@angular/common/http/testing';
 
 import {
   questionFromApiView,
@@ -31,12 +34,18 @@ import * as quizDataCache from '@shared/quiz-data-cache';
 
 const BASE = 'https://api.test/api';
 
-const view = (over: Partial<TopicQuizQuestionView> = {}): TopicQuizQuestionView => ({
+const view = (
+  over: Partial<TopicQuizQuestionView> = {}
+): TopicQuizQuestionView => ({
   questionText: 'API QUESTION',
   type: 'multiple',
   difficulty: 'advanced',
   correctCount: 2,
-  options: [{ text: 'API OPTION ONE' }, { text: 'API OPTION TWO' }, { text: 'API OPTION THREE' }],
+  options: [
+    { text: 'API OPTION ONE' },
+    { text: 'API OPTION TWO' },
+    { text: 'API OPTION THREE' }
+  ],
   ...over
 });
 
@@ -84,8 +93,16 @@ describe('the mapped question carries content and nothing else', () => {
       return out;
     };
 
-    const keys = new Set(keysDeep(questionsFromApiViews([view(), view({ type: 'single' })])));
-    for (const banned of ['correct', 'isCorrect', 'explanation', 'answer', 'selectedOptions']) {
+    const keys = new Set(
+      keysDeep(questionsFromApiViews([view(), view({ type: 'single' })]))
+    );
+    for (const banned of [
+      'correct',
+      'isCorrect',
+      'explanation',
+      'answer',
+      'selectedOptions'
+    ]) {
       expect(keys.has(banned)).toBe(false);
     }
     // Not vacuous — the content keys really are there.
@@ -102,7 +119,11 @@ describe('code snippet is carried through, and only when present', () => {
   });
 
   it('is carried through, as a NEW object (not the same reference)', () => {
-    const snippet = { language: 'typescript' as const, code: 'const x = 1;', filename: 'x.ts' };
+    const snippet = {
+      language: 'typescript' as const,
+      code: 'const x = 1;',
+      filename: 'x.ts'
+    };
     const q = questionFromApiView(view({ codeSnippet: snippet }), 0);
     expect(q.codeSnippet).toEqual(snippet);
     expect(q.codeSnippet).not.toBe(snippet);
@@ -119,15 +140,15 @@ describe('C. the declared API type wins', () => {
   it('a MULTIPLE question with one correct option stays multiple', () => {
     // The count never decides the type — that inference is what the
     // type-authority work removed.
-    expect(questionFromApiView(view({ type: 'multiple', correctCount: 1 }), 0).type).toBe(
-      QuestionType.MultipleAnswer
-    );
+    expect(
+      questionFromApiView(view({ type: 'multiple', correctCount: 1 }), 0).type
+    ).toBe(QuestionType.MultipleAnswer);
   });
 
   it('a SINGLE question with three correct options stays single', () => {
-    expect(questionFromApiView(view({ type: 'single', correctCount: 3 }), 0).type).toBe(
-      QuestionType.SingleAnswer
-    );
+    expect(
+      questionFromApiView(view({ type: 'single', correctCount: 3 }), 0).type
+    ).toBe(QuestionType.SingleAnswer);
   });
 });
 
@@ -144,19 +165,28 @@ describe('order and option identity', () => {
   it('assigns option ids on the legacy positional scheme', () => {
     // (qIdx + 1) * 100 + (oIdx + 1) — kept so anything still keyed on an option
     // id survives the cutover. Local render ids only; the server is text-keyed.
-    expect(questionFromApiView(view(), 0).options.map((o) => o.optionId)).toEqual([101, 102, 103]);
-    expect(questionFromApiView(view(), 2).options.map((o) => o.optionId)).toEqual([301, 302, 303]);
+    expect(
+      questionFromApiView(view(), 0).options.map((o) => o.optionId)
+    ).toEqual([101, 102, 103]);
+    expect(
+      questionFromApiView(view(), 2).options.map((o) => o.optionId)
+    ).toEqual([301, 302, 303]);
   });
 
   it('gives every option a displayOrder matching its position', () => {
-    expect(questionFromApiView(view(), 0).options.map((o) => o.displayOrder)).toEqual([0, 1, 2]);
+    expect(
+      questionFromApiView(view(), 0).options.map((o) => o.displayOrder)
+    ).toEqual([0, 1, 2]);
   });
 });
 
 describe('E. a quiz renders with no local bank present at all', () => {
   it('produces usable questions from views alone', () => {
     const spy = jest.spyOn(quizDataCache, 'getQuizData');
-    const qs = questionsFromApiViews([view(), view({ type: 'trueFalse', questionText: 'T/F?' })]);
+    const qs = questionsFromApiViews([
+      view(),
+      view({ type: 'trueFalse', questionText: 'T/F?' })
+    ]);
 
     expect(qs).toHaveLength(2);
     expect(qs[0]!.options.length).toBeGreaterThan(0);
@@ -235,18 +265,28 @@ describe('the questions request is shared, not duplicated', () => {
   it('keeps quizzes separate', () => {
     service.loadQuestions('rxjs').subscribe();
     service.loadQuestions('signals').subscribe();
-    http.expectOne(`${BASE}/quizzes/rxjs/questions`).flush({ quizId: 'rxjs', questions: [] });
-    http.expectOne(`${BASE}/quizzes/signals/questions`).flush({ quizId: 'signals', questions: [] });
+    http
+      .expectOne(`${BASE}/quizzes/rxjs/questions`)
+      .flush({ quizId: 'rxjs', questions: [] });
+    http
+      .expectOne(`${BASE}/quizzes/signals/questions`)
+      .flush({ quizId: 'signals', questions: [] });
   });
 
   it('does NOT cache a failure — the next attempt re-requests', () => {
     // A cached rejection would make one flaky response permanent for the session.
-    service.loadQuestions('rxjs').subscribe({ next: () => undefined, error: () => undefined });
+    service
+      .loadQuestions('rxjs')
+      .subscribe({ next: () => undefined, error: () => undefined });
     http
       .expectOne(`${BASE}/quizzes/rxjs/questions`)
       .flush('boom', { status: 500, statusText: 'Server Error' });
 
-    service.loadQuestions('rxjs').subscribe({ next: () => undefined, error: () => undefined });
-    http.expectOne(`${BASE}/quizzes/rxjs/questions`).flush({ quizId: 'rxjs', questions: [] });
+    service
+      .loadQuestions('rxjs')
+      .subscribe({ next: () => undefined, error: () => undefined });
+    http
+      .expectOne(`${BASE}/quizzes/rxjs/questions`)
+      .flush({ quizId: 'rxjs', questions: [] });
   });
 });

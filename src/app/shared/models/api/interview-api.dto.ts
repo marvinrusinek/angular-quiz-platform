@@ -160,7 +160,9 @@ export interface InterviewResultDto {
   readonly timeUsedSeconds: number;
   readonly timeRemainingSeconds: number;
   readonly config: InterviewSessionConfigDto;
-  readonly performance: { readonly byTopic: readonly InterviewPerformanceBucketDto[] };
+  readonly performance: {
+    readonly byTopic: readonly InterviewPerformanceBucketDto[];
+  };
   readonly review: readonly InterviewReviewQuestionDto[];
 }
 

@@ -23,7 +23,9 @@ const trendsSig = signal<{ best: number | null }>({ best: 95 });
 const setRecipientName = jest.fn();
 const ensureQualificationStarted = jest.fn();
 
-function progress(over: Partial<InterviewCertificateProgress> = {}): InterviewCertificateProgress {
+function progress(
+  over: Partial<InterviewCertificateProgress> = {}
+): InterviewCertificateProgress {
   return {
     angularExplorerEarned: false,
     qualifyingInterviewsCompleted: 0,
@@ -61,7 +63,9 @@ const claimStub = {
   refresh
 } as unknown as CertificateClaimService;
 
-function issued(over: Partial<InterviewCertificateRecord> = {}): InterviewCertificateRecord {
+function issued(
+  over: Partial<InterviewCertificateRecord> = {}
+): InterviewCertificateRecord {
   return {
     version: 1,
     unlocked: true,
@@ -71,7 +75,9 @@ function issued(over: Partial<InterviewCertificateRecord> = {}): InterviewCertif
   };
 }
 
-function verified(over: Partial<VerifiedCertificate> = {}): VerifiedCertificate {
+function verified(
+  over: Partial<VerifiedCertificate> = {}
+): VerifiedCertificate {
   return {
     certificateId: 'AQ-2026-000200-K',
     recipientName: 'Ada Lovelace',
@@ -88,7 +94,10 @@ function render(): ComponentFixture<InterviewCertificateComponent> {
       provideRouter([]),
       { provide: InterviewCertificateService, useValue: serviceStub },
       { provide: CertificateClaimService, useValue: claimStub },
-      { provide: InterviewReadinessService, useValue: { readiness: readinessSig } },
+      {
+        provide: InterviewReadinessService,
+        useValue: { readiness: readinessSig }
+      },
       { provide: InterviewHistoryService, useValue: { trends: trendsSig } }
     ]
   });
@@ -112,7 +121,9 @@ describe('InterviewCertificateComponent', () => {
   it('shows a friendly locked state (not eligible, no certificate)', () => {
     const el = render().nativeElement as HTMLElement;
     expect(el.querySelector('.ic-locked')).not.toBeNull();
-    expect(el.querySelector('.ic-locked__title')?.textContent).toContain('not yet unlocked');
+    expect(el.querySelector('.ic-locked__title')?.textContent).toContain(
+      'not yet unlocked'
+    );
     expect(el.querySelector('.ic-cert')).toBeNull();
   });
 
@@ -120,7 +131,9 @@ describe('InterviewCertificateComponent', () => {
     progressSig.set(progress({ isEligible: true }));
     const el = render().nativeElement as HTMLElement;
     expect(el.querySelector('.ic-cert')).toBeNull();
-    const cta = el.querySelector('.ic-locked .ic-btn--primary') as HTMLAnchorElement;
+    const cta = el.querySelector(
+      '.ic-locked .ic-btn--primary'
+    ) as HTMLAnchorElement;
     expect(cta?.getAttribute('href')).toContain('/interview/certificate/claim');
   });
 
@@ -129,9 +142,15 @@ describe('InterviewCertificateComponent', () => {
     claimStatusSig.set('verified');
     const el = render().nativeElement as HTMLElement;
     expect(el.querySelector('.ic-locked')).toBeNull();
-    expect(el.querySelector('.ic-cert__title')?.textContent).toContain('Angular Interview Master');
-    expect(el.querySelector('.ic-cert__id')?.textContent).toContain('AQ-2026-000200-K');
-    expect(el.querySelector('.ic-cert__name')?.textContent).toContain('Ada Lovelace');
+    expect(el.querySelector('.ic-cert__title')?.textContent).toContain(
+      'Angular Interview Master'
+    );
+    expect(el.querySelector('.ic-cert__id')?.textContent).toContain(
+      'AQ-2026-000200-K'
+    );
+    expect(el.querySelector('.ic-cert__name')?.textContent).toContain(
+      'Ada Lovelace'
+    );
     expect(el.querySelector('.ic-legacy-badge')).toBeNull();
     // A verified certificate's name is not locally editable.
     expect(el.querySelector('.ic-name-btn')).toBeNull();
@@ -162,9 +181,9 @@ describe('InterviewCertificateComponent', () => {
 
     trendsSig.set({ best: null }); // e.g. a fresh Incognito window, no local history
     band(null); // and no readiness computed either
-    const withoutHistory = (render().nativeElement as HTMLElement).querySelector(
-      '.ic-cert__facts'
-    )?.innerHTML;
+    const withoutHistory = (
+      render().nativeElement as HTMLElement
+    ).querySelector('.ic-cert__facts')?.innerHTML;
 
     expect(withHistory).toBe(withoutHistory);
   });
@@ -173,7 +192,9 @@ describe('InterviewCertificateComponent', () => {
     recordSig.set(issued());
     const el = render().nativeElement as HTMLElement;
     expect(el.querySelector('.ic-locked')).toBeNull();
-    expect(el.querySelector('.ic-cert__id')?.textContent).toContain('AQ-2026-000128');
+    expect(el.querySelector('.ic-cert__id')?.textContent).toContain(
+      'AQ-2026-000128'
+    );
     expect(el.querySelector('.ic-legacy-badge')).not.toBeNull();
     expect(el.querySelector('.ic-name-btn')).not.toBeNull();
     const facts = el.querySelector('.ic-cert__facts');
@@ -189,19 +210,25 @@ describe('InterviewCertificateComponent', () => {
     verifiedCertSig.set(verified());
     claimStatusSig.set('verified');
     const el = render().nativeElement as HTMLElement;
-    expect(el.querySelector('.ic-cert__id')?.textContent).toContain('AQ-2026-000200-K');
+    expect(el.querySelector('.ic-cert__id')?.textContent).toContain(
+      'AQ-2026-000200-K'
+    );
     expect(el.querySelector('.ic-legacy-badge')).toBeNull();
   });
 
   it('shows a placeholder name until one is entered, then the entered name (legacy)', () => {
     recordSig.set(issued());
     let el = render().nativeElement as HTMLElement;
-    expect(el.querySelector('.ic-cert__name')?.textContent).toContain('Angular Developer');
+    expect(el.querySelector('.ic-cert__name')?.textContent).toContain(
+      'Angular Developer'
+    );
     expect(el.querySelector('.ic-cert__name--placeholder')).not.toBeNull();
 
     recordSig.set(issued({ recipientName: 'Ada Lovelace' }));
     el = render().nativeElement as HTMLElement;
-    expect(el.querySelector('.ic-cert__name')?.textContent).toContain('Ada Lovelace');
+    expect(el.querySelector('.ic-cert__name')?.textContent).toContain(
+      'Ada Lovelace'
+    );
     expect(el.querySelector('.ic-cert__name--placeholder')).toBeNull();
   });
 
@@ -211,7 +238,9 @@ describe('InterviewCertificateComponent', () => {
     const comp = fixture.componentInstance;
     comp.startEditName();
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).querySelector('.ic-name-input')).not.toBeNull();
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('.ic-name-input')
+    ).not.toBeNull();
     comp.onNameInput('Grace Hopper');
     comp.saveName();
     expect(setRecipientName).toHaveBeenCalledWith('Grace Hopper');
@@ -231,7 +260,8 @@ describe('InterviewCertificateComponent', () => {
     band(null);
     trendsSig.set({ best: null });
     const facts =
-      (render().nativeElement as HTMLElement).querySelector('.ic-cert__facts')?.textContent ?? '';
+      (render().nativeElement as HTMLElement).querySelector('.ic-cert__facts')
+        ?.textContent ?? '';
     expect(facts).toContain('Interview Ready'); // required-tier fallback
     expect(facts).toContain('Best Interview Score'); // still shown — this IS the legacy, same-browser case
     expect(facts).toContain('—'); // score placeholder
@@ -241,17 +271,25 @@ describe('InterviewCertificateComponent', () => {
     render();
     expect(ensureQualificationStarted).toHaveBeenCalled();
     expect(refresh).toHaveBeenCalled();
-    expect((serviceStub as unknown as { unlock?: unknown }).unlock).toBeUndefined();
+    expect(
+      (serviceStub as unknown as { unlock?: unknown }).unlock
+    ).toBeUndefined();
   });
 
   it('warns when the certificate could not be saved, and stays silent otherwise', () => {
     recordSig.set(issued());
     persistFailedSig.set(false);
-    expect((render().nativeElement as HTMLElement).querySelector('.ic-warning')).toBeNull();
+    expect(
+      (render().nativeElement as HTMLElement).querySelector('.ic-warning')
+    ).toBeNull();
 
     persistFailedSig.set(true);
-    const warning = (render().nativeElement as HTMLElement).querySelector('.ic-warning');
-    expect(warning?.textContent).toContain('could not be saved to this browser');
+    const warning = (render().nativeElement as HTMLElement).querySelector(
+      '.ic-warning'
+    );
+    expect(warning?.textContent).toContain(
+      'could not be saved to this browser'
+    );
     persistFailedSig.set(false);
   });
 });

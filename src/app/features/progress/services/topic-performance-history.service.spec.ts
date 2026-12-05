@@ -2,11 +2,16 @@ import { TestBed } from '@angular/core/testing';
 
 import { TopicPerformanceHistoryService } from './topic-performance-history.service';
 import { SK_TOPIC_PERFORMANCE_HISTORY } from '@shared/constants/session-keys';
-import { calculateWeakTopics, TopicAttemptLike } from '@shared/utils/weak-areas';
+import {
+  calculateWeakTopics,
+  TopicAttemptLike
+} from '@shared/utils/weak-areas';
 
 function service(): TopicPerformanceHistoryService {
   TestBed.resetTestingModule();
-  TestBed.configureTestingModule({ providers: [TopicPerformanceHistoryService] });
+  TestBed.configureTestingModule({
+    providers: [TopicPerformanceHistoryService]
+  });
   return TestBed.inject(TopicPerformanceHistoryService);
 }
 
@@ -31,7 +36,10 @@ describe('TopicPerformanceHistoryService — recording', () => {
       correct: 2,
       total: 10
     });
-    expect(svc.asAttempts()[0].topicPerformance[0]).toMatchObject({ correct: 2, total: 10 });
+    expect(svc.asAttempts()[0].topicPerformance[0]).toMatchObject({
+      correct: 2,
+      total: 10
+    });
   });
 
   it('DEDUPES by attemptId — remount, refresh and revisit record nothing new', () => {
@@ -64,8 +72,12 @@ describe('TopicPerformanceHistoryService — recording', () => {
 
   it('never destroys valid older entries when appending', () => {
     const svc = service();
-    svc.record('att-1', 'topic-quiz', [{ topicId: 'rxjs', correct: 1, total: 5 }]);
-    svc.record('att-2', 'weak-areas-practice', [{ topicId: 'signals', correct: 2, total: 5 }]);
+    svc.record('att-1', 'topic-quiz', [
+      { topicId: 'rxjs', correct: 1, total: 5 }
+    ]);
+    svc.record('att-2', 'weak-areas-practice', [
+      { topicId: 'signals', correct: 2, total: 5 }
+    ]);
     expect(svc.records().map((r) => r.attemptId)).toEqual(['att-1', 'att-2']);
   });
 
@@ -73,7 +85,9 @@ describe('TopicPerformanceHistoryService — recording', () => {
     const svc = service();
     svc.record('', 'topic-quiz', [{ topicId: 'rxjs', correct: 1, total: 5 }]); // no id
     svc.record('att-1', 'topic-quiz', []); // no topics
-    svc.record('att-2', 'topic-quiz', [{ topicId: 'rxjs', correct: 0, total: 0 }]); // empty sample
+    svc.record('att-2', 'topic-quiz', [
+      { topicId: 'rxjs', correct: 0, total: 0 }
+    ]); // empty sample
     svc.record('att-3', 'topic-quiz', [{ topicId: '', correct: 1, total: 5 }]); // no topic id
     expect(svc.records()).toEqual([]);
     expect(stored()).toBeNull(); // nothing was written at all
@@ -81,7 +95,9 @@ describe('TopicPerformanceHistoryService — recording', () => {
 
   it('clamps a nonsensical correct > total rather than discarding the record', () => {
     const svc = service();
-    svc.record('att-1', 'topic-quiz', [{ topicId: 'rxjs', correct: 99, total: 10 }]);
+    svc.record('att-1', 'topic-quiz', [
+      { topicId: 'rxjs', correct: 99, total: 10 }
+    ]);
     expect(svc.records()[0]).toMatchObject({ correct: 10, total: 10 });
   });
 });
@@ -173,7 +189,9 @@ describe('TopicPerformanceHistoryService — read-only records() accessor', () =
 
   it('cannot be corrupted by a caller mutating the returned array or its records', () => {
     const svc = service();
-    svc.record('a1', 'topic-quiz', [{ topicId: 'rxjs', topicName: 'RxJS', correct: 1, total: 4 }]);
+    svc.record('a1', 'topic-quiz', [
+      { topicId: 'rxjs', topicName: 'RxJS', correct: 1, total: 4 }
+    ]);
 
     const rows = svc.records() as unknown as Record<string, unknown>[];
     attempt(() =>
@@ -209,12 +227,17 @@ describe('TopicPerformanceHistoryService — read-only records() accessor', () =
     });
 
     // The decisive check: the NEXT write persists a clean store.
-    svc.record('a2', 'topic-quiz', [{ topicId: 'rxjs', topicName: 'RxJS', correct: 2, total: 4 }]);
+    svc.record('a2', 'topic-quiz', [
+      { topicId: 'rxjs', topicName: 'RxJS', correct: 2, total: 4 }
+    ]);
     const persisted = stored() as {
       records: { attemptId: string; correct: number; source: string }[];
     };
     expect(persisted.records.map((r) => r.attemptId)).toEqual(['a1', 'a2']);
-    expect(persisted.records[0]).toMatchObject({ correct: 1, source: 'topic-quiz' });
+    expect(persisted.records[0]).toMatchObject({
+      correct: 1,
+      source: 'topic-quiz'
+    });
   });
 
   it('protects records that were LOADED from storage, not just freshly recorded ones', () => {
@@ -249,7 +272,9 @@ describe('TopicPerformanceHistoryService — read-only records() accessor', () =
 
   it('leaves asAttempts() working — it derives fresh objects, never the frozen records', () => {
     const svc = service();
-    svc.record('a1', 'topic-quiz', [{ topicId: 'rxjs', topicName: 'RxJS', correct: 3, total: 4 }]);
+    svc.record('a1', 'topic-quiz', [
+      { topicId: 'rxjs', topicName: 'RxJS', correct: 3, total: 4 }
+    ]);
     const attempts = svc.asAttempts();
     expect(attempts[0]!.topicPerformance[0]).toMatchObject({
       topicId: 'rxjs',
@@ -309,7 +334,9 @@ describe('TopicPerformanceHistoryService — read-only records() accessor', () =
   it('retains the 200-record cap and still appends after freezing', () => {
     const svc = service();
     for (let i = 0; i < 205; i++) {
-      svc.record(`a-${i}`, 'topic-quiz', [{ topicId: 'rxjs', correct: 1, total: 2 }]);
+      svc.record(`a-${i}`, 'topic-quiz', [
+        { topicId: 'rxjs', correct: 1, total: 2 }
+      ]);
     }
     expect(svc.records()).toHaveLength(200);
     expect(svc.records()[0]!.attemptId).toBe('a-5');
@@ -423,16 +450,29 @@ describe('Weak areas — merging sources without double-counting', () => {
   ): TopicAttemptLike => ({
     completedAt,
     topicPerformance: [
-      { topicId: 'rxjs', topicName: 'RxJS', correct, total, percentage: (correct / total) * 100 }
+      {
+        topicId: 'rxjs',
+        topicName: 'RxJS',
+        correct,
+        total,
+        percentage: (correct / total) * 100
+      }
     ]
   });
 
   it('merges interview + topic-quiz + practice through ONE accuracy formula', () => {
     const svc = service();
-    svc.record('quiz-1', 'topic-quiz', [{ topicId: 'rxjs', correct: 1, total: 5 }]);
-    svc.record('practice-1', 'weak-areas-practice', [{ topicId: 'rxjs', correct: 2, total: 5 }]);
+    svc.record('quiz-1', 'topic-quiz', [
+      { topicId: 'rxjs', correct: 1, total: 5 }
+    ]);
+    svc.record('practice-1', 'weak-areas-practice', [
+      { topicId: 'rxjs', correct: 2, total: 5 }
+    ]);
 
-    const merged = [interviewAttempt('2026-07-01T10:00:00.000Z', 1, 10), ...svc.asAttempts()];
+    const merged = [
+      interviewAttempt('2026-07-01T10:00:00.000Z', 1, 10),
+      ...svc.asAttempts()
+    ];
     const weak = calculateWeakTopics(merged);
 
     // Raw sums across ALL three sources: (1+1+2)/(10+5+5) = 4/20 = 20%.
@@ -443,10 +483,14 @@ describe('Weak areas — merging sources without double-counting', () => {
 
   it('a re-recorded attempt does NOT inflate the merged aggregate', () => {
     const svc = service();
-    svc.record('quiz-1', 'topic-quiz', [{ topicId: 'rxjs', correct: 1, total: 5 }]);
+    svc.record('quiz-1', 'topic-quiz', [
+      { topicId: 'rxjs', correct: 1, total: 5 }
+    ]);
     const before = calculateWeakTopics(svc.asAttempts())[0];
 
-    svc.record('quiz-1', 'topic-quiz', [{ topicId: 'rxjs', correct: 1, total: 5 }]); // duplicate
+    svc.record('quiz-1', 'topic-quiz', [
+      { topicId: 'rxjs', correct: 1, total: 5 }
+    ]); // duplicate
     const after = calculateWeakTopics(svc.asAttempts())[0];
 
     expect(after).toEqual(before);
@@ -456,12 +500,19 @@ describe('Weak areas — merging sources without double-counting', () => {
   it('practice results feed back in, so improvement can clear a weak topic', () => {
     const svc = service();
     // Start weak: 1/10 = 10%.
-    const weakBefore = calculateWeakTopics([interviewAttempt('2026-07-01T10:00:00.000Z', 1, 10)]);
+    const weakBefore = calculateWeakTopics([
+      interviewAttempt('2026-07-01T10:00:00.000Z', 1, 10)
+    ]);
     expect(weakBefore.map((t) => t.topicId)).toEqual(['rxjs']);
 
     // A strong practice run lifts the raw aggregate above the threshold.
-    svc.record('practice-1', 'weak-areas-practice', [{ topicId: 'rxjs', correct: 40, total: 40 }]);
-    const merged = [interviewAttempt('2026-07-01T10:00:00.000Z', 1, 10), ...svc.asAttempts()];
+    svc.record('practice-1', 'weak-areas-practice', [
+      { topicId: 'rxjs', correct: 40, total: 40 }
+    ]);
+    const merged = [
+      interviewAttempt('2026-07-01T10:00:00.000Z', 1, 10),
+      ...svc.asAttempts()
+    ];
     // (1+40)/(10+40) = 82% → no longer weak.
     expect(calculateWeakTopics(merged)).toEqual([]);
   });

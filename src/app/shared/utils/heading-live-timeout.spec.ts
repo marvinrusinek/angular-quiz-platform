@@ -35,7 +35,9 @@ function deps(expiredIdx: number, expiredOnArrivalIdx: number) {
       isMultiAnswerComplete: () => false
     },
     explanationTextService: {
-      formattedExplanations: { [IDX]: { explanation: 'Custom attribute directives shine for…' } },
+      formattedExplanations: {
+        [IDX]: { explanation: 'Custom attribute directives shine for…' }
+      },
       fetByIndex: new Map<number, string>(),
       timeoutFetByIndex: new Map<number, string>(),
       fetBypassForQuestion: new Map<number, boolean>([[IDX, true]])

@@ -2,7 +2,11 @@ import { computed, inject, Service } from '@angular/core';
 
 import { InterviewHistoryService } from '@features/interview/services/interview-history.service';
 import { TopicPerformanceHistoryService } from './topic-performance-history.service';
-import { calculateWeakTopics, TopicAttemptLike, WeakTopic } from '@shared/utils/weak-areas';
+import {
+  calculateWeakTopics,
+  TopicAttemptLike,
+  WeakTopic
+} from '@shared/utils/weak-areas';
 
 /**
  * THE single source of "which topics are weakest" — consumed by BOTH the Your
@@ -34,7 +38,9 @@ export class WeakAreasService {
   ]);
 
   /** Up to three weakest topics, weakest first. Empty when none qualify. */
-  readonly weakTopics = computed<WeakTopic[]>(() => calculateWeakTopics(this.mergedAttempts()));
+  readonly weakTopics = computed<WeakTopic[]>(() =>
+    calculateWeakTopics(this.mergedAttempts())
+  );
 
   /** True when at least one topic currently qualifies as weak. */
   readonly hasWeakTopics = computed(() => this.weakTopics().length > 0);
@@ -54,5 +60,7 @@ export class WeakAreasService {
   });
 
   /** The stable topic ids the practice generator should draw from. */
-  readonly weakTopicIds = computed<string[]>(() => this.weakTopics().map((t) => t.topicId));
+  readonly weakTopicIds = computed<string[]>(() =>
+    this.weakTopics().map((t) => t.topicId)
+  );
 }

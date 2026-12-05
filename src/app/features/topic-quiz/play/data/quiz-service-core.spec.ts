@@ -12,7 +12,8 @@
 // jsdom lacks structuredClone in some versions; QuizService field initializers
 // call it at import time, so polyfill before importing the service.
 if (typeof (globalThis as any).structuredClone !== 'function') {
-  (globalThis as any).structuredClone = (v: any) => JSON.parse(JSON.stringify(v));
+  (globalThis as any).structuredClone = (v: any) =>
+    JSON.parse(JSON.stringify(v));
 }
 
 import { provideHttpClient } from '@angular/common/http';
@@ -23,7 +24,10 @@ import { of } from 'rxjs';
 
 import { Option, Quiz, QuizStatus } from '@shared/models';
 
-import { SK_COMPLETED_REVIEW, SK_USER_ANSWERS } from '@shared/constants/session-keys';
+import {
+  SK_COMPLETED_REVIEW,
+  SK_USER_ANSWERS
+} from '@shared/constants/session-keys';
 
 import { QuizService } from './quiz.service';
 
@@ -33,7 +37,9 @@ describe('QuizService core state + query methods', () => {
   const quiz = (id: string, n: number): Quiz =>
     ({
       quizId: id,
-      questions: Array.from({ length: n }, (_, i) => ({ questionText: `Q${i + 1}` }))
+      questions: Array.from({ length: n }, (_, i) => ({
+        questionText: `Q${i + 1}`
+      }))
     }) as Quiz;
 
   beforeEach(() => {
@@ -44,7 +50,10 @@ describe('QuizService core state + query methods', () => {
         provideHttpClientTesting(),
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+          useValue: {
+            snapshot: { paramMap: { get: () => null } },
+            params: of({})
+          }
         }
       ]
     });
@@ -195,13 +204,19 @@ describe('QuizService core state + query methods', () => {
   describe('updateUserAnswer', () => {
     it('writes the answer ids to userAnswers + localStorage and re-checks correctness', () => {
       service.userAnswers = [];
-      const checkSpy = jest.spyOn(service, 'checkIfAnsweredCorrectly').mockResolvedValue(true);
-      jest.spyOn(service.answerEvaluation, 'resolveAnswerOptions').mockReturnValue([]);
+      const checkSpy = jest
+        .spyOn(service, 'checkIfAnsweredCorrectly')
+        .mockResolvedValue(true);
+      jest
+        .spyOn(service.answerEvaluation, 'resolveAnswerOptions')
+        .mockReturnValue([]);
 
       service.updateUserAnswer(2, [9]);
 
       expect(service.userAnswers[2]).toEqual([9]);
-      expect(JSON.parse(localStorage.getItem(SK_USER_ANSWERS) ?? '[]')[2]).toEqual([9]);
+      expect(
+        JSON.parse(localStorage.getItem(SK_USER_ANSWERS) ?? '[]')[2]
+      ).toEqual([9]);
       expect(checkSpy).toHaveBeenCalledWith(2, false);
     });
   });
@@ -209,7 +224,10 @@ describe('QuizService core state + query methods', () => {
   // ── the earned review record follows the saved result ───────────────
   describe('completed-review record', () => {
     it('clearFinalResult removes the saved result AND the scoped review record', () => {
-      sessionStorage.setItem('finalResult', JSON.stringify({ quizId: 'angular', completedAt: 1, analysis: [] }));
+      sessionStorage.setItem(
+        'finalResult',
+        JSON.stringify({ quizId: 'angular', completedAt: 1, analysis: [] })
+      );
       sessionStorage.setItem(SK_COMPLETED_REVIEW, '{"v":1}');
 
       service.clearFinalResult();

@@ -52,13 +52,18 @@ export class QuizShuffleService {
     const { shuffleQuestions = true, shuffleOptions = true } = opts;
 
     const qIdx = questions.map((_, i) => i);
-    const questionOrder = shuffleQuestions ? ArrayUtils.shuffleArray(qIdx) : qIdx;
+    const questionOrder = shuffleQuestions
+      ? ArrayUtils.shuffleArray(qIdx)
+      : qIdx;
 
     const optionOrder = new Map<number, number[]>();
     for (const origIdx of questionOrder) {
       const len = questions[origIdx]?.options?.length ?? 0;
       const base = Array.from({ length: len }, (_, i) => i);
-      optionOrder.set(origIdx, shuffleOptions ? ArrayUtils.shuffleArray(base) : base);
+      optionOrder.set(
+        origIdx,
+        shuffleOptions ? ArrayUtils.shuffleArray(base) : base
+      );
     }
 
     this.shuffleByQuizId.set(quizId, { questionOrder, optionOrder });
@@ -66,7 +71,10 @@ export class QuizShuffleService {
   }
 
   public hasShuffleState(quizId: string): boolean {
-    return this.shuffleByQuizId.has(quizId) || !!localStorage.getItem(`shuffleState:${quizId}`);
+    return (
+      this.shuffleByQuizId.has(quizId) ||
+      !!localStorage.getItem(`shuffleState:${quizId}`)
+    );
   }
 
   public getShuffleState(quizId: string): ShuffleState | undefined {
@@ -130,11 +138,17 @@ export class QuizShuffleService {
     if (!src) return null;
 
     // Ensure numeric, stable optionId before reordering
-    const normalizedOpts = this.cloneAndNormalizeOptions(src.options ?? [], origIdx);
+    const normalizedOpts = this.cloneAndNormalizeOptions(
+      src.options ?? [],
+      origIdx
+    );
     const order = state.optionOrder.get(origIdx);
     const safeOptions = this.reorderOptions(normalizedOpts, order);
 
-    const alignedAnswers = this.alignAnswersWithOptions(src.answer, safeOptions);
+    const alignedAnswers = this.alignAnswersWithOptions(
+      src.answer,
+      safeOptions
+    );
 
     return {
       ...src,
@@ -143,7 +157,10 @@ export class QuizShuffleService {
     };
   }
 
-  public buildShuffledQuestions(quizId: string, questions: QuizQuestion[]): QuizQuestion[] {
+  public buildShuffledQuestions(
+    quizId: string,
+    questions: QuizQuestion[]
+  ): QuizQuestion[] {
     if (!Array.isArray(questions) || questions.length === 0) return [];
 
     const state = this.shuffleByQuizId.get(quizId);
@@ -153,7 +170,8 @@ export class QuizShuffleService {
           question.options ?? [],
           index // use loop index as question index
         );
-        const hasAnswerKey = Array.isArray(question.answer) && question.answer.length > 0;
+        const hasAnswerKey =
+          Array.isArray(question.answer) && question.answer.length > 0;
         return {
           ...question,
           options: normalizedOptions.map((option) => ({ ...option })),
@@ -180,8 +198,13 @@ export class QuizShuffleService {
           state.optionOrder.get(originalIndex)
         );
 
-        const alignedAnswers = this.alignAnswersWithOptions(source.answer, orderedOptions);
-        const correctIds = new Set(alignedAnswers.map((a) => Number(a.optionId)));
+        const alignedAnswers = this.alignAnswersWithOptions(
+          source.answer,
+          orderedOptions
+        );
+        const correctIds = new Set(
+          alignedAnswers.map((a) => Number(a.optionId))
+        );
         const correctTexts = new Set(alignedAnswers.map((a) => norm(a.text)));
 
         // NO ANSWER KEY, NO CLAIM — the same rule `normalizeQuestion` applies.
@@ -189,18 +212,22 @@ export class QuizShuffleService {
         // questions there is none, so every option would be stamped
         // `correct: false` and `answer` would become `[]` — asserting that no
         // option is correct rather than that nobody has said.
-        const hasAnswerKey = Array.isArray(source.answer) && source.answer.length > 0;
+        const hasAnswerKey =
+          Array.isArray(source.answer) && source.answer.length > 0;
 
         return {
           ...source,
           options: orderedOptions.map((option) => {
-            if (!hasAnswerKey && option.correct === undefined) return { ...option };
+            if (!hasAnswerKey && option.correct === undefined)
+              return { ...option };
             return {
               ...option,
               correct:
                 isOptionCorrect(option) ||
-                (option.optionId !== undefined && correctIds.has(Number(option.optionId))) ||
-                (option.text !== undefined && correctTexts.has(norm(option.text)))
+                (option.optionId !== undefined &&
+                  correctIds.has(Number(option.optionId))) ||
+                (option.text !== undefined &&
+                  correctTexts.has(norm(option.text)))
             };
           }),
           answer: hasAnswerKey ? alignedAnswers : undefined
@@ -210,22 +237,34 @@ export class QuizShuffleService {
 
     if (displaySet.length === 0) {
       return questions.map((question, index) => {
-        const normalizedOptions = this.cloneAndNormalizeOptions(question.options ?? [], index);
-        const alignedAnswers = this.alignAnswersWithOptions(question.answer, normalizedOptions);
-        const correctIds = new Set(alignedAnswers.map((a) => Number(a.optionId)));
+        const normalizedOptions = this.cloneAndNormalizeOptions(
+          question.options ?? [],
+          index
+        );
+        const alignedAnswers = this.alignAnswersWithOptions(
+          question.answer,
+          normalizedOptions
+        );
+        const correctIds = new Set(
+          alignedAnswers.map((a) => Number(a.optionId))
+        );
         const correctTexts = new Set(alignedAnswers.map((a) => norm(a.text)));
-        const hasAnswerKey = Array.isArray(question.answer) && question.answer.length > 0;
+        const hasAnswerKey =
+          Array.isArray(question.answer) && question.answer.length > 0;
 
         return {
           ...question,
           options: normalizedOptions.map((option) => {
-            if (!hasAnswerKey && option.correct === undefined) return { ...option };
+            if (!hasAnswerKey && option.correct === undefined)
+              return { ...option };
             return {
               ...option,
               correct:
                 isOptionCorrect(option) ||
-                (option.optionId !== undefined && correctIds.has(Number(option.optionId))) ||
-                (option.text !== undefined && correctTexts.has(norm(option.text)))
+                (option.optionId !== undefined &&
+                  correctIds.has(Number(option.optionId))) ||
+                (option.text !== undefined &&
+                  correctTexts.has(norm(option.text)))
             };
           }),
           answer: hasAnswerKey ? alignedAnswers : undefined
@@ -269,7 +308,9 @@ export class QuizShuffleService {
       // assign a fresh id (by original position) when one is missing.
       const existing = this.toNum((o as any).optionId);
       const uniqueId =
-        existing != null && existing > 0 ? existing : (questionIndex + 1) * 100 + (i + 1);
+        existing != null && existing > 0
+          ? existing
+          : (questionIndex + 1) * 100 + (i + 1);
 
       return {
         ...o,
@@ -293,7 +334,10 @@ export class QuizShuffleService {
         questionOrder: state.questionOrder,
         optionOrder: Array.from(state.optionOrder.entries())
       };
-      localStorage.setItem(`shuffleState:${quizId}`, JSON.stringify(serializedState));
+      localStorage.setItem(
+        `shuffleState:${quizId}`,
+        JSON.stringify(serializedState)
+      );
     } catch (err) {
       swallow('quiz-shuffle.service#2', err);
     }
@@ -305,7 +349,12 @@ export class QuizShuffleService {
       if (!raw) return false;
 
       const parsed = JSON.parse(raw);
-      if (!parsed || !parsed.questionOrder || !Array.isArray(parsed.optionOrder)) return false;
+      if (
+        !parsed ||
+        !parsed.questionOrder ||
+        !Array.isArray(parsed.optionOrder)
+      )
+        return false;
 
       const state: ShuffleState = {
         questionOrder: parsed.questionOrder,
@@ -329,7 +378,9 @@ export class QuizShuffleService {
 
         // value must remain a number per your model
         const numericValue =
-          typeof option.value === 'number' ? option.value : (this.toNum(option.value) ?? id);
+          typeof option.value === 'number'
+            ? option.value
+            : (this.toNum(option.value) ?? id);
 
         return {
           ...option,
@@ -376,19 +427,25 @@ export class QuizShuffleService {
 
     const byId = this.toNum(answer.optionId);
     if (byId != null) {
-      const matchById = options.find((option) => this.toNum(option.optionId) === byId);
+      const matchById = options.find(
+        (option) => this.toNum(option.optionId) === byId
+      );
       if (matchById) return matchById;
     }
 
     const byValue = this.toNum(answer.value);
     if (byValue != null) {
-      const matchByValue = options.find((option) => this.toNum(option.value) === byValue);
+      const matchByValue = options.find(
+        (option) => this.toNum(option.value) === byValue
+      );
       if (matchByValue) return matchByValue;
     }
 
     const normAnsText = this.normalize(answer.text);
     if (normAnsText) {
-      const matchByText = options.find((option) => this.normalize(option.text) === normAnsText);
+      const matchByText = options.find(
+        (option) => this.normalize(option.text) === normAnsText
+      );
       if (matchByText) return matchByText;
     }
 
@@ -401,7 +458,10 @@ export class QuizShuffleService {
     return Number.isFinite(n) ? n : null;
   }
 
-  private cloneAndNormalizeOptions(options: Option[] = [], questionIndex: number): Option[] {
+  private cloneAndNormalizeOptions(
+    options: Option[] = [],
+    questionIndex: number
+  ): Option[] {
     const withIds = this.assignOptionIds(options, questionIndex);
     return withIds.map((option, index) => ({
       ...option,
@@ -411,7 +471,9 @@ export class QuizShuffleService {
       // claim nobody has made — API options carry no `correct` by design, and
       // the verdict is the only thing entitled to answer it. Normalizing a
       // present flag is still fine; manufacturing an absent one is not.
-      ...(option.correct === undefined ? {} : { correct: isOptionCorrect(option) }),
+      ...(option.correct === undefined
+        ? {}
+        : { correct: isOptionCorrect(option) }),
       selected: option.selected === true,
       highlight: option.highlight ?? false,
       showIcon: option.showIcon ?? false

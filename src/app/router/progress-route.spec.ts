@@ -18,7 +18,9 @@ describe('Your Progress route', () => {
   });
 
   it('loads ProgressPageComponent through its own dynamic import', async () => {
-    const loaded = (await (route.loadComponent as () => Promise<{ name: string }>)()) as { name: string };
+    const loaded = (await (
+      route.loadComponent as () => Promise<{ name: string }>
+    )()) as { name: string };
     expect(loaded.name).toBe('ProgressPageComponent');
   });
 
@@ -29,8 +31,14 @@ describe('Your Progress route', () => {
   });
 
   it('leaves the other routes as they were (the two existing lazy routes stay lazy; Interview History stays eager)', () => {
-    expect(typeof routes.find((r) => r.path === 'interview/readiness')!.loadComponent).toBe('function');
-    expect(typeof routes.find((r) => r.path === 'interview/trends')!.loadComponent).toBe('function');
-    expect(typeof routes.find((r) => r.path === 'interview/history')!.loadComponent).toBe('function');
+    expect(
+      typeof routes.find((r) => r.path === 'interview/readiness')!.loadComponent
+    ).toBe('function');
+    expect(
+      typeof routes.find((r) => r.path === 'interview/trends')!.loadComponent
+    ).toBe('function');
+    expect(
+      typeof routes.find((r) => r.path === 'interview/history')!.loadComponent
+    ).toBe('function');
   });
 });

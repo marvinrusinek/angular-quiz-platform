@@ -26,7 +26,8 @@
 // jsdom doesn't expose structuredClone in some versions; polyfill before
 // the QuizService module is loaded (its field initializer calls it).
 if (typeof (globalThis as any).structuredClone !== 'function') {
-  (globalThis as any).structuredClone = (v: any) => JSON.parse(JSON.stringify(v));
+  (globalThis as any).structuredClone = (v: any) =>
+    JSON.parse(JSON.stringify(v));
 }
 
 import { provideHttpClient } from '@angular/common/http';
@@ -83,7 +84,10 @@ describe('QuizService pristine helpers', () => {
         provideHttpClientTesting(),
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+          useValue: {
+            snapshot: { paramMap: { get: () => null } },
+            params: of({})
+          }
         }
       ]
     });
@@ -100,14 +104,18 @@ describe('QuizService pristine helpers', () => {
 
   it('looks up question by simple-normed questionText', () => {
     // Same text, different case + leading whitespace — should still match
-    const set = service.getPristineCorrectTextsForQuestion('  WHICH FRUITS ARE RED?  ');
+    const set = service.getPristineCorrectTextsForQuestion(
+      '  WHICH FRUITS ARE RED?  '
+    );
     expect(set.size).toBe(2);
   });
 
   it('preserves HTML in questionText for lookup (does NOT strip tags)', () => {
     // Must pass the original questionText INCLUDING the <code> tags;
     // simple norm only trims + lowercases.
-    const set = service.getPristineCorrectTextsForQuestion('what is <code>2+2</code>?');
+    const set = service.getPristineCorrectTextsForQuestion(
+      'what is <code>2+2</code>?'
+    );
     expect(set.size).toBe(1);
   });
 
@@ -122,7 +130,9 @@ describe('QuizService pristine helpers', () => {
   // ── option-text shape in returned Set ───────────────────────
 
   it('returns option texts using simple norm (lowercase + trim only)', () => {
-    const set = service.getPristineCorrectTextsForQuestion('Which fruits are red?');
+    const set = service.getPristineCorrectTextsForQuestion(
+      'Which fruits are red?'
+    );
     expect(set.has('apple')).toBe(true);
     expect(set.has('strawberry')).toBe(true);
     // Original casing was 'Apple' / 'Strawberry'; simple norm lowercases.
@@ -135,7 +145,9 @@ describe('QuizService pristine helpers', () => {
     // against HTML-aware-normalized live texts WILL see mismatches.
     // (The fixture's options are plain text, so we assert through the
     // documented behavior of norm(): no HTML processing.)
-    const set = service.getPristineCorrectTextsForQuestion('What is <code>2+2</code>?');
+    const set = service.getPristineCorrectTextsForQuestion(
+      'What is <code>2+2</code>?'
+    );
     expect(set.size).toBe(1);
     expect(set.has('4')).toBe(true);
   });
@@ -143,23 +155,34 @@ describe('QuizService pristine helpers', () => {
   // ── count helper ────────────────────────────────────────────
 
   it('getPristineCorrectCountForQuestion returns 1 for single-answer question', () => {
-    expect(service.getPristineCorrectCountForQuestion('What is <code>2+2</code>?')).toBe(1);
+    expect(
+      service.getPristineCorrectCountForQuestion('What is <code>2+2</code>?')
+    ).toBe(1);
   });
 
   it('getPristineCorrectCountForQuestion returns >1 for multi-answer question', () => {
-    expect(service.getPristineCorrectCountForQuestion('Which fruits are red?')).toBe(2);
+    expect(
+      service.getPristineCorrectCountForQuestion('Which fruits are red?')
+    ).toBe(2);
   });
 
   it('getPristineCorrectCountForQuestion returns 0 for unknown question', () => {
-    expect(service.getPristineCorrectCountForQuestion('Nonexistent question?')).toBe(0);
+    expect(
+      service.getPristineCorrectCountForQuestion('Nonexistent question?')
+    ).toBe(0);
   });
 
   // ── option-objects helper ───────────────────────────────────
 
   it('getPristineCorrectOptionsForQuestion returns full Option[] of correct options', () => {
-    const opts = service.getPristineCorrectOptionsForQuestion('Which fruits are red?');
+    const opts = service.getPristineCorrectOptionsForQuestion(
+      'Which fruits are red?'
+    );
     expect(opts.length).toBe(2);
-    expect(opts.map((o: any) => o.text).sort()).toEqual(['Apple', 'Strawberry']);
+    expect(opts.map((o: any) => o.text).sort()).toEqual([
+      'Apple',
+      'Strawberry'
+    ]);
     // Returned options are the original objects (NOT clones, NOT normed).
     expect((opts[0] as any).correct).toBe(true);
   });
@@ -177,14 +200,22 @@ describe('QuizService pristine helpers', () => {
   // ── memoization contract ────────────────────────────────────
 
   it('memoizes the correct-texts Set per questionText (same reference on repeat lookup)', () => {
-    const first = service.getPristineCorrectTextsForQuestion('Which fruits are red?');
-    const second = service.getPristineCorrectTextsForQuestion('Which fruits are red?');
+    const first = service.getPristineCorrectTextsForQuestion(
+      'Which fruits are red?'
+    );
+    const second = service.getPristineCorrectTextsForQuestion(
+      'Which fruits are red?'
+    );
     expect(second).toBe(first);
   });
 
   it('memoizes the correct-options Option[] per questionText (same reference on repeat lookup)', () => {
-    const first = service.getPristineCorrectOptionsForQuestion('Which fruits are red?');
-    const second = service.getPristineCorrectOptionsForQuestion('Which fruits are red?');
+    const first = service.getPristineCorrectOptionsForQuestion(
+      'Which fruits are red?'
+    );
+    const second = service.getPristineCorrectOptionsForQuestion(
+      'Which fruits are red?'
+    );
     expect(second).toBe(first);
   });
 });

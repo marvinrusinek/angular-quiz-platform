@@ -1,8 +1,23 @@
-import { InterviewResult, InterviewTopicScore, TopicPerformance } from '@shared/models';
+import {
+  InterviewResult,
+  InterviewTopicScore,
+  TopicPerformance
+} from '@shared/models';
 import { InterviewAnalyticsService } from './interview-analytics.service';
 
-function topic(quizId: string, title: string, correct: number, total: number): InterviewTopicScore {
-  return { quizId, title, correct, total, percentage: Math.round((correct / total) * 100) };
+function topic(
+  quizId: string,
+  title: string,
+  correct: number,
+  total: number
+): InterviewTopicScore {
+  return {
+    quizId,
+    title,
+    correct,
+    total,
+    percentage: Math.round((correct / total) * 100)
+  };
 }
 
 function result(perTopic: InterviewTopicScore[]): InterviewResult {
@@ -30,7 +45,8 @@ describe('InterviewAnalyticsService', () => {
     service = new InterviewAnalyticsService();
   });
 
-  const names = (list: readonly { topicName: string }[]) => list.map((t) => t.topicName);
+  const names = (list: readonly { topicName: string }[]) =>
+    list.map((t) => t.topicName);
 
   // The prompt's worked example.
   const EXAMPLE = [
@@ -84,19 +100,28 @@ describe('InterviewAnalyticsService', () => {
   });
 
   it('handles a topic with a single question', () => {
-    const a = service.analyze(result([topic('a', 'A', 1, 1), topic('b', 'B', 0, 1)]));
+    const a = service.analyze(
+      result([topic('a', 'A', 1, 1), topic('b', 'B', 0, 1)])
+    );
     expect(a.topics.find((t) => t.topicId === 'a')).toMatchObject({
       percentage: 100,
       band: 'strong'
     });
-    expect(a.topics.find((t) => t.topicId === 'b')).toMatchObject({ percentage: 0, band: 'weak' });
+    expect(a.topics.find((t) => t.topicId === 'b')).toMatchObject({
+      percentage: 0,
+      band: 'weak'
+    });
     expect(names(a.strongestTopics)).toEqual(['A']);
     expect(names(a.weakestTopics)).toEqual(['B']);
   });
 
   it('shows no strongest/weakest when every topic scores 100%', () => {
     const a = service.analyze(
-      result([topic('a', 'A', 2, 2), topic('b', 'B', 3, 3), topic('c', 'C', 1, 1)])
+      result([
+        topic('a', 'A', 2, 2),
+        topic('b', 'B', 3, 3),
+        topic('c', 'C', 1, 1)
+      ])
     );
     expect(a.topics.every((t) => t.band === 'strong')).toBe(true);
     expect(a.strongestTopics).toHaveLength(0);
@@ -104,7 +129,9 @@ describe('InterviewAnalyticsService', () => {
   });
 
   it('shows no strongest/weakest when every topic scores 0%', () => {
-    const a = service.analyze(result([topic('a', 'A', 0, 2), topic('b', 'B', 0, 3)]));
+    const a = service.analyze(
+      result([topic('a', 'A', 0, 2), topic('b', 'B', 0, 3)])
+    );
     expect(a.topics.every((t) => t.band === 'weak')).toBe(true);
     expect(a.strongestTopics).toHaveLength(0);
     expect(a.weakestTopics).toHaveLength(0);

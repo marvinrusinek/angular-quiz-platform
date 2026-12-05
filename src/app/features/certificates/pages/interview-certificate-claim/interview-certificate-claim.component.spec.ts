@@ -19,7 +19,10 @@ function render(): ComponentFixture<InterviewCertificateClaimComponent> {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     imports: [InterviewCertificateClaimComponent],
-    providers: [provideRouter([]), { provide: CertificateClaimService, useValue: claimStub }]
+    providers: [
+      provideRouter([]),
+      { provide: CertificateClaimService, useValue: claimStub }
+    ]
   });
   const fixture = TestBed.createComponent(InterviewCertificateClaimComponent);
   fixture.detectChanges();
@@ -48,7 +51,9 @@ describe('InterviewCertificateClaimComponent', () => {
     await fixture.componentInstance.submit();
     fixture.detectChanges();
     expect(submitClaim).toHaveBeenCalledWith('Ada Lovelace', 'ada@example.com');
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Check your email');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      'Check your email'
+    );
   });
 
   it('recovery mode submits through the SAME submitClaim call — no separate recovery request', async () => {
@@ -63,13 +68,17 @@ describe('InterviewCertificateClaimComponent', () => {
 
   it('a submission failure shows the error and does NOT show "check your email"', async () => {
     submitClaim.mockRejectedValue(new Error('fail'));
-    submitErrorSig.set('Please check the name and email address and try again.');
+    submitErrorSig.set(
+      'Please check the name and email address and try again.'
+    );
     const fixture = render();
     fixture.componentInstance.onNameInput('Ada Lovelace');
     fixture.componentInstance.onEmailInput('ada@example.com');
     await fixture.componentInstance.submit();
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Check your email');
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain(
+      'Check your email'
+    );
     expect((fixture.nativeElement as HTMLElement).textContent).toContain(
       'check the name and email address'
     );

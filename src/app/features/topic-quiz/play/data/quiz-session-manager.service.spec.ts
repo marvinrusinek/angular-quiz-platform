@@ -4,7 +4,10 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 
-import { QuizSessionManagerService, QuizSessionState } from './quiz-session-manager.service';
+import {
+  QuizSessionManagerService,
+  QuizSessionState
+} from './quiz-session-manager.service';
 import { QuizDataLoaderService } from './quiz-data-loader.service';
 import { QuizQuestion } from '@shared/models';
 
@@ -25,7 +28,8 @@ import { QuizQuestion } from '@shared/models';
  */
 
 if (typeof (globalThis as any).structuredClone !== 'function') {
-  (globalThis as any).structuredClone = (v: unknown) => JSON.parse(JSON.stringify(v));
+  (globalThis as any).structuredClone = (v: unknown) =>
+    JSON.parse(JSON.stringify(v));
 }
 
 let service: QuizSessionManagerService;
@@ -36,7 +40,9 @@ const CANONICAL_QUESTIONS: QuizQuestion[] = [
   { questionText: 'Q2', options: [{ text: 'C' }, { text: 'D' }] as any }
 ];
 
-function makeState(overrides: Partial<QuizSessionState> = {}): QuizSessionState {
+function makeState(
+  overrides: Partial<QuizSessionState> = {}
+): QuizSessionState {
   const setCurrentQuestionIndex = jest.fn();
   return {
     quizId: 'dependency-injection',
@@ -57,7 +63,10 @@ beforeEach(() => {
       provideHttpClientTesting(),
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
       }
     ]
   });
@@ -103,7 +112,9 @@ describe('resetQuestions — content sourced from the canonical API cache, not q
     });
     service.resetQuestions(state);
 
-    expect(state.questions.map((q) => q.questionText)).not.toContain('FROM PRISTINE BANK');
+    expect(state.questions.map((q) => q.questionText)).not.toContain(
+      'FROM PRISTINE BANK'
+    );
     expect(state.questions[0].questionText).toBe('Q1');
   });
 

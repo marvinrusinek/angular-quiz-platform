@@ -33,7 +33,7 @@ mat-card {
   margin: 20px auto;
   border-radius: 20px;
   padding: 20px 24px; // Reduced top padding to move header up
-  
+
   // Glassmorphism - Consistent with QuizComponent
   background: rgba(255, 255, 255, 0.75) !important;
   backdrop-filter: blur(16px);
@@ -41,7 +41,7 @@ mat-card {
   border: 1px solid rgba(255, 255, 255, 0.6);
   border-radius: 16px;
   box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
-  
+
   animation: slideUp 0.5s ease-out;
 }
 
@@ -73,12 +73,12 @@ mat-card {
     position: relative;
     z-index: 100;
     justify-self: start; // Grid alignment
-    
-      .hamburger-btn {
+
+    .hamburger-btn {
       display: flex;
       flex-direction: column;
       justify-content: space-around;
-      width: 48px;  
+      width: 48px;
       height: 50px;
       padding: 8px;
       // Subtler background to blend in
@@ -90,13 +90,13 @@ mat-card {
       border-radius: 12px;
       cursor: pointer;
       transition: all 0.3s ease;
-      
+
       &:hover {
         background: rgba(255, 255, 255, 0.4);
         transform: scale(1.05);
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
       }
-      
+
       .hamburger-line {
         display: block;
         width: 100%;
@@ -105,7 +105,7 @@ mat-card {
         border-radius: 4px;
         transition: all 0.3s ease;
       }
-      
+
       // Animated X when open
       &.open {
         .hamburger-line:nth-child(1) {
@@ -119,7 +119,7 @@ mat-card {
         }
       }
     }
-    
+
     // Dropdown navigation
     .nav-dropdown {
       position: absolute;
@@ -137,7 +137,7 @@ mat-card {
       overflow: hidden;
       animation: dropdownSlide 0.2s ease-out;
       z-index: 1000;
-      
+
       .nav-item {
         display: flex;
         align-items: center;
@@ -155,15 +155,15 @@ mat-card {
         cursor: pointer;
         transition: all 0.2s ease;
         border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-        
+
         &:last-child {
           border-bottom: none;
         }
-        
+
         .nav-icon {
           font-size: 20px;
         }
-        
+
         &:hover {
           background: rgba(vars.$dodger-blue, 0.08);
           color: vars.$dodger-blue;
@@ -175,17 +175,17 @@ mat-card {
           color: vars.$dodger-blue;
           font-weight: 700;
           border-left: 5px solid vars.$dodger-blue;
-          padding-left: 15px; 
+          padding-left: 15px;
         }
       }
 
       .nav-divider {
         height: 1px;
-        background: rgba(0,0,0,0.1);
+        background: rgba(0, 0, 0, 0.1);
         margin: 4px 0;
       }
     }
-    
+
     @keyframes dropdownSlide {
       from {
         opacity: 0;
@@ -203,21 +203,25 @@ mat-card {
   // ============================================================
   .results-title {
     font-family: 'Roboto', arial, sans-serif;
-    font-size: 80px !important; // Reduced from 140px 
+    font-size: 80px !important; // Reduced from 140px
     font-style: italic;
     font-weight: 900;
-    
+
     // Grid alignment
     justify-self: center;
     width: 100%;
     text-align: center;
-    
+
     // Gradient text effect
-    background: linear-gradient(135deg, vars.$green-angular-leaf, vars.$dodger-blue);
+    background: linear-gradient(
+      135deg,
+      vars.$green-angular-leaf,
+      vars.$dodger-blue
+    );
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
-    
+
     text-shadow: none;
     animation: titlePulse 2s ease-in-out infinite alternate;
 
@@ -298,13 +302,13 @@ mat-card {
     font-style: italic;
     text-align: center;
     margin-bottom: 24px;
-    
+
     // Gradient text
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
-    
+
     animation: congratsReveal 0.8s ease-out 0.3s both;
   }
 
@@ -358,13 +362,13 @@ mat-card {
 
       &[open] {
         background: rgba(255, 255, 255, 0.8);
-        padding-bottom: 20px;  // Added padding when open
-        
+        padding-bottom: 20px; // Added padding when open
+
         summary {
           border-bottom: 1px solid rgba(0, 0, 0, 0.08);
           margin-bottom: 20px;
         }
-        
+
         // Content padding
         > *:not(summary) {
           padding: 0 20px;
@@ -384,10 +388,10 @@ mat-card {
         align-items: center;
         justify-content: center;
         gap: 8px;
-        
+
         // Custom marker
         list-style: none;
-        
+
         &::-webkit-details-marker {
           display: none;
         }
@@ -443,7 +447,8 @@ mat-card {
   }
 
   @keyframes pulse {
-    0%, 100% {
+    0%,
+    100% {
       opacity: 0.6;
     }
     50% {

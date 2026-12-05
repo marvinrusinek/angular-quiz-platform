@@ -8,9 +8,15 @@ import { provideRouter, Router } from '@angular/router';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting
+} from '@angular/common/http/testing';
 
-import { API_BASE_URL, INTERVIEW_API_BASE_URL } from '@shared/tokens/api-base-url.token';
+import {
+  API_BASE_URL,
+  INTERVIEW_API_BASE_URL
+} from '@shared/tokens/api-base-url.token';
 
 import { QuizSelectionComponent } from './quiz-selection.component';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
@@ -110,16 +116,26 @@ describe('QuizSelectionComponent — bank-absence catalog (S6o)', () => {
         },
         {
           provide: ProgressService,
-          useValue: { getProgressSummary: jest.fn(() => ({})), getQuizProgress: jest.fn(() => []) }
+          useValue: {
+            getProgressSummary: jest.fn(() => ({})),
+            getQuizProgress: jest.fn(() => [])
+          }
         },
         { provide: BestScoreService, useValue: { getBestScores: () => ({}) } },
         {
           provide: LearningPathService,
           useValue: {
-            recommend: jest.fn(() => ({ recommendation: null, allComplete: false, totalCount: 0 }))
+            recommend: jest.fn(() => ({
+              recommendation: null,
+              allComplete: false,
+              totalCount: 0
+            }))
           }
         },
-        { provide: DifficultyRecommendationService, useValue: { recommend: jest.fn(() => null) } },
+        {
+          provide: DifficultyRecommendationService,
+          useValue: { recommend: jest.fn(() => null) }
+        },
         {
           provide: SessionEngagementService,
           useValue: { engaged: () => false, markEngaged: jest.fn() }
@@ -150,7 +166,9 @@ describe('QuizSelectionComponent — bank-absence catalog (S6o)', () => {
     const list = comp.quizzes();
     expect(list.length).toBe(3);
     const byId = new Map(list.map((q) => [q.quizId, q]));
-    expect(byId.get('dependency-injection')?.milestone).toBe('Dependency Injection');
+    expect(byId.get('dependency-injection')?.milestone).toBe(
+      'Dependency Injection'
+    );
     expect(byId.get('dependency-injection')?.summary).toBe('Learn DI.');
     expect(byId.get('dependency-injection')?.difficulty).toBe('intermediate');
   });
@@ -168,7 +186,9 @@ describe('QuizSelectionComponent — bank-absence catalog (S6o)', () => {
     comp.ngOnInit();
 
     comp.searchTerm.set('dep');
-    expect(comp.displayedQuizzes().map((q) => q.quizId)).toEqual(['dependency-injection']);
+    expect(comp.displayedQuizzes().map((q) => q.quizId)).toEqual([
+      'dependency-injection'
+    ]);
 
     comp.searchTerm.set('');
     expect(comp.displayedQuizzes().length).toBe(3);
@@ -199,8 +219,14 @@ describe('QuizSelectionComponent — bank-absence catalog (S6o)', () => {
 
   it('reads completed/started status from sessionStorage alone, never a bank Quiz.status', () => {
     const comp = setup();
-    sessionStorage.setItem('completedQuizIds', JSON.stringify(['create-first-app']));
-    sessionStorage.setItem('startedQuizIds', JSON.stringify(['dependency-injection']));
+    sessionStorage.setItem(
+      'completedQuizIds',
+      JSON.stringify(['create-first-app'])
+    );
+    sessionStorage.setItem(
+      'startedQuizIds',
+      JSON.stringify(['dependency-injection'])
+    );
     comp.ngOnInit();
 
     const byId = new Map(comp.quizzes().map((q) => [q.quizId, q]));
@@ -219,18 +245,26 @@ describe('QuizSelectionComponent — bank-absence catalog (S6o)', () => {
     await comp.onSelect('performance', 0);
 
     expect(router.navigate).toHaveBeenCalledWith(['intro/', 'performance']);
-    const started = JSON.parse(sessionStorage.getItem('startedQuizIds') ?? '[]');
+    const started = JSON.parse(
+      sessionStorage.getItem('startedQuizIds') ?? '[]'
+    );
     expect(started).toContain('performance');
   });
 
   it('onSelect routes a completed quiz to Results instead of Introduction', async () => {
     const comp = setup();
-    sessionStorage.setItem('completedQuizIds', JSON.stringify(['create-first-app']));
+    sessionStorage.setItem(
+      'completedQuizIds',
+      JSON.stringify(['create-first-app'])
+    );
     comp.ngOnInit();
 
     await comp.onSelect('create-first-app', 0);
 
-    expect(router.navigate).toHaveBeenCalledWith(['results/', 'create-first-app']);
+    expect(router.navigate).toHaveBeenCalledWith([
+      'results/',
+      'create-first-app'
+    ]);
   });
 });
 
@@ -261,8 +295,12 @@ describe('QuizSelectionComponent — Your Progress visibility gate', () => {
   const makeMetadataApi = (): any => ({
     load: jest.fn(() => of([{ quizId: 'create-first-app' }])),
     difficultyByQuiz: signal(new Map([['create-first-app', 'beginner']])),
-    milestoneByQuiz: signal(new Map([['create-first-app', 'Create Your First App']])),
-    summaryByQuiz: signal(new Map([['create-first-app', 'Get started with Angular.']])),
+    milestoneByQuiz: signal(
+      new Map([['create-first-app', 'Create Your First App']])
+    ),
+    summaryByQuiz: signal(
+      new Map([['create-first-app', 'Get started with Angular.']])
+    ),
     imageByQuiz: signal(new Map()),
     factsByQuiz: signal(new Map()),
     questionCountByQuiz: signal(new Map([['create-first-app', 5]])),
@@ -273,7 +311,9 @@ describe('QuizSelectionComponent — Your Progress visibility gate', () => {
   /** `engaged`/`achievementsEarned` are the ONLY two OR clauses stubbed per test; the
    *  rest of the gate — hasAccessedQuizzes() (sessionStorage) and the new Interview
    *  clause (the REAL, unstubbed InterviewHistoryService) — is driven by real storage. */
-  function configureTestBed(opts: { engaged?: boolean; earnedAchievements?: number } = {}): void {
+  function configureTestBed(
+    opts: { engaged?: boolean; earnedAchievements?: number } = {}
+  ): void {
     router = { navigate: jest.fn().mockResolvedValue(true) };
     // Reset first so setup() may be called more than once per test — needed
     // for the "reinitialization" case, which deliberately builds a second,
@@ -308,19 +348,32 @@ describe('QuizSelectionComponent — Your Progress visibility gate', () => {
         },
         {
           provide: ProgressService,
-          useValue: { getProgressSummary: jest.fn(() => ({})), getQuizProgress: jest.fn(() => []) }
+          useValue: {
+            getProgressSummary: jest.fn(() => ({})),
+            getQuizProgress: jest.fn(() => [])
+          }
         },
         { provide: BestScoreService, useValue: { getBestScores: () => ({}) } },
         {
           provide: LearningPathService,
           useValue: {
-            recommend: jest.fn(() => ({ recommendation: null, allComplete: false, totalCount: 0 }))
+            recommend: jest.fn(() => ({
+              recommendation: null,
+              allComplete: false,
+              totalCount: 0
+            }))
           }
         },
-        { provide: DifficultyRecommendationService, useValue: { recommend: jest.fn(() => null) } },
+        {
+          provide: DifficultyRecommendationService,
+          useValue: { recommend: jest.fn(() => null) }
+        },
         {
           provide: SessionEngagementService,
-          useValue: { engaged: () => opts.engaged ?? false, markEngaged: jest.fn() }
+          useValue: {
+            engaged: () => opts.engaged ?? false,
+            markEngaged: jest.fn()
+          }
         },
         { provide: TopicQuizMetadataService, useValue: makeMetadataApi() },
         {
@@ -387,7 +440,9 @@ describe('QuizSelectionComponent — Your Progress visibility gate', () => {
       jest
         .spyOn(wa, 'mergedAttempts')
         .mockReturnValue(new Array(o.attempts ?? 0).fill({}) as never);
-      jest.spyOn(wa, 'hasInsufficientData').mockReturnValue(o.insufficient ?? false);
+      jest
+        .spyOn(wa, 'hasInsufficientData')
+        .mockReturnValue(o.insufficient ?? false);
       const start = jest
         .spyOn(TestBed.inject(PracticeSessionService), 'start')
         .mockImplementation(o.start ?? (() => Promise.resolve(true)));
@@ -422,20 +477,30 @@ describe('QuizSelectionComponent — Your Progress visibility gate', () => {
     });
 
     it('classifies the four availability states from existing signals', () => {
-      expect(wire({ weak: true, attempts: 2 }).comp.weakAreasState()).toBe('ready');
+      expect(wire({ weak: true, attempts: 2 }).comp.weakAreasState()).toBe(
+        'ready'
+      );
       expect(wire({ attempts: 0 }).comp.weakAreasState()).toBe('no-history');
-      expect(wire({ attempts: 2, insufficient: true }).comp.weakAreasState()).toBe(
-        'insufficient'
-      );
-      expect(wire({ attempts: 2, insufficient: false }).comp.weakAreasState()).toBe(
-        'no-weak'
-      );
+      expect(
+        wire({ attempts: 2, insufficient: true }).comp.weakAreasState()
+      ).toBe('insufficient');
+      expect(
+        wire({ attempts: 2, insufficient: false }).comp.weakAreasState()
+      ).toBe('no-weak');
     });
 
     it.each([
       ['no-history', { attempts: 0 }, /no quiz history/i],
-      ['insufficient', { attempts: 2, insufficient: true }, /at least 3 questions/i],
-      ['no-weak', { attempts: 2, insufficient: false }, /No weak areas right now/i]
+      [
+        'insufficient',
+        { attempts: 2, insufficient: true },
+        /at least 3 questions/i
+      ],
+      [
+        'no-weak',
+        { attempts: 2, insufficient: false },
+        /No weak areas right now/i
+      ]
     ] as [string, Wire, RegExp][])(
       'stays on the dashboard with a clear message: %s',
       async (_name, o, text) => {
@@ -444,7 +509,10 @@ describe('QuizSelectionComponent — Your Progress visibility gate', () => {
         expect(start).not.toHaveBeenCalled();
         expect(router.navigate).not.toHaveBeenCalled();
         expect(comp.weakAreasMessage()).toMatch(text);
-        expect(announce).toHaveBeenCalledWith(comp.weakAreasMessage(), 'polite');
+        expect(announce).toHaveBeenCalledWith(
+          comp.weakAreasMessage(),
+          'polite'
+        );
       }
     );
 
@@ -457,7 +525,9 @@ describe('QuizSelectionComponent — Your Progress visibility gate', () => {
       await comp.onPracticeWeakAreas();
       expect(router.navigate).not.toHaveBeenCalled();
       neverToProgress();
-      expect(comp.weakAreasMessage()).toMatch(/could not load your practice questions/i);
+      expect(comp.weakAreasMessage()).toMatch(
+        /could not load your practice questions/i
+      );
       expect(announce).toHaveBeenCalledWith(comp.weakAreasMessage(), 'polite');
       expect(comp.weakAreasBusy()).toBe(false);
     });
@@ -470,7 +540,9 @@ describe('QuizSelectionComponent — Your Progress visibility gate', () => {
       });
       await expect(comp.onPracticeWeakAreas()).resolves.toBeUndefined();
       expect(router.navigate).not.toHaveBeenCalled();
-      expect(comp.weakAreasMessage()).toMatch(/could not load your practice questions/i);
+      expect(comp.weakAreasMessage()).toMatch(
+        /could not load your practice questions/i
+      );
       expect(comp.weakAreasBusy()).toBe(false);
     });
 
@@ -486,7 +558,10 @@ describe('QuizSelectionComponent — Your Progress visibility gate', () => {
       await comp.onPracticeWeakAreas(); // ignored
       await comp.onPracticeWeakAreas(); // ignored
       expect(start).toHaveBeenCalledTimes(1);
-      expect(announce).toHaveBeenCalledWith('Preparing your practice session', 'polite');
+      expect(announce).toHaveBeenCalledWith(
+        'Preparing your practice session',
+        'polite'
+      );
       release(true);
       await first;
       expect(comp.weakAreasBusy()).toBe(false);
@@ -547,7 +622,10 @@ describe('QuizSelectionComponent — Your Progress visibility gate', () => {
   });
 
   it('remains VISIBLE on accessed Topic Quiz sessionStorage alone (existing behavior, untouched)', () => {
-    sessionStorage.setItem('startedQuizIds', JSON.stringify(['create-first-app']));
+    sessionStorage.setItem(
+      'startedQuizIds',
+      JSON.stringify(['create-first-app'])
+    );
     const comp = setup();
     expect(comp.showSelectionProgress()).toBe(true);
   });
@@ -614,8 +692,12 @@ describe('QuizSelectionComponent — Your Progress entry point', () => {
   const makeMetadataApi = (): any => ({
     load: jest.fn(() => of([{ quizId: 'create-first-app' }])),
     difficultyByQuiz: signal(new Map([['create-first-app', 'beginner']])),
-    milestoneByQuiz: signal(new Map([['create-first-app', 'Create Your First App']])),
-    summaryByQuiz: signal(new Map([['create-first-app', 'Get started with Angular.']])),
+    milestoneByQuiz: signal(
+      new Map([['create-first-app', 'Create Your First App']])
+    ),
+    summaryByQuiz: signal(
+      new Map([['create-first-app', 'Get started with Angular.']])
+    ),
     imageByQuiz: signal(new Map<string, string>()),
     factsByQuiz: signal(new Map<string, readonly string[]>()),
     questionCountByQuiz: signal(new Map([['create-first-app', 5]])),
@@ -660,16 +742,26 @@ describe('QuizSelectionComponent — Your Progress entry point', () => {
         },
         {
           provide: ProgressService,
-          useValue: { getProgressSummary: jest.fn(() => ({})), getQuizProgress: jest.fn(() => []) }
+          useValue: {
+            getProgressSummary: jest.fn(() => ({})),
+            getQuizProgress: jest.fn(() => [])
+          }
         },
         { provide: BestScoreService, useValue: { getBestScores: () => ({}) } },
         {
           provide: LearningPathService,
           useValue: {
-            recommend: jest.fn(() => ({ recommendation: null, allComplete: false, totalCount: 0 }))
+            recommend: jest.fn(() => ({
+              recommendation: null,
+              allComplete: false,
+              totalCount: 0
+            }))
           }
         },
-        { provide: DifficultyRecommendationService, useValue: { recommend: jest.fn(() => null) } },
+        {
+          provide: DifficultyRecommendationService,
+          useValue: { recommend: jest.fn(() => null) }
+        },
         {
           provide: SessionEngagementService,
           useValue: { engaged: () => opts.engaged ?? false, markEngaged }
@@ -683,7 +775,9 @@ describe('QuizSelectionComponent — Your Progress entry point', () => {
       ]
     });
     opts.seed?.();
-    navigateByUrl = jest.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    navigateByUrl = jest
+      .spyOn(TestBed.inject(Router), 'navigateByUrl')
+      .mockResolvedValue(true);
 
     const fixture = TestBed.createComponent(QuizSelectionComponent);
     fixture.detectChanges();
@@ -709,8 +803,10 @@ describe('QuizSelectionComponent — Your Progress entry point', () => {
       })
     );
   };
-  const q = (f: ComponentFixture<QuizSelectionComponent>, sel: string): HTMLElement | null =>
-    f.nativeElement.querySelector(sel);
+  const q = (
+    f: ComponentFixture<QuizSelectionComponent>,
+    sel: string
+  ): HTMLElement | null => f.nativeElement.querySelector(sel);
 
   afterEach(() => {
     sessionStorage.clear();
@@ -730,7 +826,9 @@ describe('QuizSelectionComponent — Your Progress entry point', () => {
     it('a user with no progress has no /progress link on this screen', () => {
       const f = render();
       expect(q(f, 'aqp-dashboard-progress')).toBeNull();
-      expect(f.nativeElement.querySelectorAll('a[href="/progress"]')).toHaveLength(0);
+      expect(
+        f.nativeElement.querySelectorAll('a[href="/progress"]')
+      ).toHaveLength(0);
     });
   });
 
@@ -740,10 +838,10 @@ describe('QuizSelectionComponent — Your Progress entry point', () => {
       const buttons = f.nativeElement.querySelectorAll('button.dp__link');
       expect(buttons).toHaveLength(1);
       expect(buttons[0].type).toBe('button');
-      expect((buttons[0].textContent ?? '').replace(/\s+/g, ' '))
-        .toContain('View Progress');
-      expect(q(f, 'aqp-dashboard-progress')?.contains(buttons[0]))
-        .toBe(true);
+      expect((buttons[0].textContent ?? '').replace(/\s+/g, ' ')).toContain(
+        'View Progress'
+      );
+      expect(q(f, 'aqp-dashboard-progress')?.contains(buttons[0])).toBe(true);
     });
 
     it('navigates to /progress with NO side effects: no engagement, no storage, no history change', () => {
@@ -770,7 +868,11 @@ describe('QuizSelectionComponent — Your Progress entry point', () => {
   });
 
   describe('no "You accessed N quizzes" message', () => {
-    const quizzesAccessed = (f: ComponentFixture<QuizSelectionComponent>, n: number, of: number) => {
+    const quizzesAccessed = (
+      f: ComponentFixture<QuizSelectionComponent>,
+      n: number,
+      of: number
+    ) => {
       f.componentInstance.totalQuizCountSig.set(of);
       f.componentInstance.accessedCount.set(n);
       f.detectChanges();
@@ -778,10 +880,17 @@ describe('QuizSelectionComponent — Your Progress entry point', () => {
 
     it('is never rendered, however many quizzes were accessed', () => {
       const f = render({ engaged: true });
-      for (const [n, of] of [[0, 20], [1, 20], [5, 20], [19, 20]]) {
+      for (const [n, of] of [
+        [0, 20],
+        [1, 20],
+        [5, 20],
+        [19, 20]
+      ]) {
         quizzesAccessed(f, n, of);
         expect(q(f, '.accessed-banner')).toBeNull();
-        expect(f.nativeElement.textContent).not.toMatch(/You accessed|Keep going/);
+        expect(f.nativeElement.textContent).not.toMatch(
+          /You accessed|Keep going/
+        );
       }
     });
 
@@ -794,7 +903,11 @@ describe('QuizSelectionComponent — Your Progress entry point', () => {
 
     it('the accessed count still drives the progress gate', () => {
       const f = render({
-        seed: () => sessionStorage.setItem('startedQuizIds', JSON.stringify(['create-first-app']))
+        seed: () =>
+          sessionStorage.setItem(
+            'startedQuizIds',
+            JSON.stringify(['create-first-app'])
+          )
       });
       expect(f.componentInstance.accessedCount()).toBe(1);
       expect(f.componentInstance.hasAccessedQuizzes()).toBe(true);
@@ -807,7 +920,9 @@ describe('QuizSelectionComponent — Your Progress entry point', () => {
       quizzesAccessed(f, 20, 20);
       const banner = q(f, '.accessed-banner');
       expect(banner).not.toBeNull();
-      expect(banner!.textContent).toBe(f.componentInstance.completionParts().headline);
+      expect(banner!.textContent).toBe(
+        f.componentInstance.completionParts().headline
+      );
       expect(banner!.textContent).not.toMatch(/You accessed|Keep going/);
     });
   });
@@ -899,10 +1014,18 @@ describe('QuizSelectionComponent — Your Progress entry point', () => {
 describe('QuizSelectionComponent — tile keyboard accessibility', () => {
   let router: { navigate: jest.Mock };
 
-  const difficultyMap = new Map<string, string | null>([['create-first-app', 'beginner']]);
-  const milestoneMap = new Map<string, string>([['create-first-app', 'Create Your First App']]);
-  const summaryMap = new Map<string, string>([['create-first-app', 'Get started with Angular.']]);
-  const questionCountMap = new Map<string, number | null>([['create-first-app', 5]]);
+  const difficultyMap = new Map<string, string | null>([
+    ['create-first-app', 'beginner']
+  ]);
+  const milestoneMap = new Map<string, string>([
+    ['create-first-app', 'Create Your First App']
+  ]);
+  const summaryMap = new Map<string, string>([
+    ['create-first-app', 'Get started with Angular.']
+  ]);
+  const questionCountMap = new Map<string, number | null>([
+    ['create-first-app', 5]
+  ]);
   const imageMap = new Map<string, string>();
   const factsMap = new Map<string, readonly string[]>();
 
@@ -954,16 +1077,26 @@ describe('QuizSelectionComponent — tile keyboard accessibility', () => {
         },
         {
           provide: ProgressService,
-          useValue: { getProgressSummary: jest.fn(() => ({})), getQuizProgress: jest.fn(() => []) }
+          useValue: {
+            getProgressSummary: jest.fn(() => ({})),
+            getQuizProgress: jest.fn(() => [])
+          }
         },
         { provide: BestScoreService, useValue: { getBestScores: () => ({}) } },
         {
           provide: LearningPathService,
           useValue: {
-            recommend: jest.fn(() => ({ recommendation: null, allComplete: false, totalCount: 0 }))
+            recommend: jest.fn(() => ({
+              recommendation: null,
+              allComplete: false,
+              totalCount: 0
+            }))
           }
         },
-        { provide: DifficultyRecommendationService, useValue: { recommend: jest.fn(() => null) } },
+        {
+          provide: DifficultyRecommendationService,
+          useValue: { recommend: jest.fn(() => null) }
+        },
         {
           provide: SessionEngagementService,
           useValue: { engaged: () => false, markEngaged: jest.fn() }
@@ -981,7 +1114,9 @@ describe('QuizSelectionComponent — tile keyboard accessibility', () => {
     // navigate() itself is spied rather than replaced, so onSelect()'s real
     // call still resolves.
     router = {
-      navigate: jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true) as any
+      navigate: jest
+        .spyOn(TestBed.inject(Router), 'navigate')
+        .mockResolvedValue(true) as any
     };
 
     const fixture = TestBed.createComponent(QuizSelectionComponent);
@@ -1004,32 +1139,62 @@ describe('QuizSelectionComponent — tile keyboard accessibility', () => {
   // that opens the repository through window.open; Narrator behaviour is verified by hand.
   it('puts the shared theme toggle before the GitHub button in the header actions, with both controls intact', () => {
     const { fixture } = render();
-    const actions = fixture.nativeElement.querySelector('.qd-header__actions') as HTMLElement;
-    expect(Array.from(actions.children).map((c) => c.tagName.toLowerCase())).toEqual(['aqp-theme-toggle', 'button']);
-    const toggle = actions.querySelector('aqp-theme-toggle button') as HTMLButtonElement;
-    expect(toggle.getAttribute('aria-label')).toMatch(/^Switch to (dark|light) mode$/);
+    const actions = fixture.nativeElement.querySelector(
+      '.qd-header__actions'
+    ) as HTMLElement;
+    expect(
+      Array.from(actions.children).map((c) => c.tagName.toLowerCase())
+    ).toEqual(['aqp-theme-toggle', 'button']);
+    const toggle = actions.querySelector(
+      'aqp-theme-toggle button'
+    ) as HTMLButtonElement;
+    expect(toggle.getAttribute('aria-label')).toMatch(
+      /^Switch to (dark|light) mode$/
+    );
     const star = actions.querySelector('button.qd-star') as HTMLButtonElement;
     expect(star.getAttribute('type')).toBe('button');
-    expect(star.getAttribute('aria-labelledby')).toBe('qd-star-label qd-star-new-tab');
-    expect(star.hasAttribute('href') || star.hasAttribute('target') || star.hasAttribute('rel')).toBe(false);
-    expect(star.querySelector('.qd-star__icon')?.getAttribute('aria-hidden')).toBe('true');
-    expect(star.querySelector('#qd-star-label')?.textContent?.trim()).toBe('Star on GitHub');
-    expect(star.querySelector('#qd-star-new-tab')?.hasAttribute('hidden')).toBe(true);
-    expect(toggle.compareDocumentPosition(star) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(star.getAttribute('aria-labelledby')).toBe(
+      'qd-star-label qd-star-new-tab'
+    );
+    expect(
+      star.hasAttribute('href') ||
+        star.hasAttribute('target') ||
+        star.hasAttribute('rel')
+    ).toBe(false);
+    expect(
+      star.querySelector('.qd-star__icon')?.getAttribute('aria-hidden')
+    ).toBe('true');
+    expect(star.querySelector('#qd-star-label')?.textContent?.trim()).toBe(
+      'Star on GitHub'
+    );
+    expect(star.querySelector('#qd-star-new-tab')?.hasAttribute('hidden')).toBe(
+      true
+    );
+    expect(
+      toggle.compareDocumentPosition(star) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
   });
 
   it('activating the GitHub button opens the repository in a new tab without opener or referrer, then thanks the user', () => {
     jest.useFakeTimers();
     const open = jest.spyOn(window, 'open').mockImplementation(() => null);
     const { fixture, comp } = render();
-    const star = fixture.nativeElement.querySelector('.qd-header__actions button.qd-star') as HTMLButtonElement;
+    const star = fixture.nativeElement.querySelector(
+      '.qd-header__actions button.qd-star'
+    ) as HTMLButtonElement;
     expect(comp.starThanks()).toBe(false);
     star.click();
     fixture.detectChanges();
     expect(open).toHaveBeenCalledTimes(1);
-    expect(open).toHaveBeenCalledWith('https://github.com/marvinrusinek/angular-quiz-platform', '_blank', 'noopener,noreferrer');
+    expect(open).toHaveBeenCalledWith(
+      'https://github.com/marvinrusinek/angular-quiz-platform',
+      '_blank',
+      'noopener,noreferrer'
+    );
     expect(comp.starThanks()).toBe(true);
-    expect(fixture.nativeElement.querySelector('.qd-star-thanks')?.textContent).toContain('Thanks for supporting');
+    expect(
+      fixture.nativeElement.querySelector('.qd-star-thanks')?.textContent
+    ).toContain('Thanks for supporting');
     jest.advanceTimersByTime(8000);
     expect(comp.starThanks()).toBe(false);
     open.mockRestore();
@@ -1038,13 +1203,19 @@ describe('QuizSelectionComponent — tile keyboard accessibility', () => {
 
   it("the button's accessible name is ONE punctuated aria-label built from the tile's own content", () => {
     const { fixture } = render();
-    const tile: HTMLElement = fixture.nativeElement.querySelector('.quiz-tile:not(.interview-tile)');
-    const activateBtn = tile.querySelector('.quiz-tile__activate') as HTMLElement;
+    const tile: HTMLElement = fixture.nativeElement.querySelector(
+      '.quiz-tile:not(.interview-tile)'
+    );
+    const activateBtn = tile.querySelector(
+      '.quiz-tile__activate'
+    ) as HTMLElement;
     const label = activateBtn.getAttribute('aria-label') ?? '';
 
     // A single aria-label: no competing aria-labelledby.
     expect(activateBtn.hasAttribute('aria-labelledby')).toBe(false);
-    expect(label.startsWith('Create Your First App. Get started with Angular.')).toBe(true);
+    expect(
+      label.startsWith('Create Your First App. Get started with Angular.')
+    ).toBe(true);
     expect(label.endsWith('.')).toBe(false); // a final period is spoken ("dot") before "button"
     expect(label).not.toMatch(/\.\./); // never a doubled period
 
@@ -1070,13 +1241,35 @@ describe('QuizSelectionComponent — tile keyboard accessibility', () => {
     const { comp } = render();
     const withProgress = comp.showSelectionProgress();
     const notStarted = withProgress ? '. Not Started' : '';
-    const full = { quizId: 'zz', milestone: 'RxJS', summary: 'Streams and operators.', questionCount: 10, difficulty: 'advanced' } as any;
-    const bare = { quizId: 'zz', milestone: 'RxJS', summary: 'Streams and operators' } as any;
-    const one = { quizId: 'zz', milestone: 'RxJS', summary: 'Streams.', questionCount: 1, difficulty: 'beginner' } as any;
+    const full = {
+      quizId: 'zz',
+      milestone: 'RxJS',
+      summary: 'Streams and operators.',
+      questionCount: 10,
+      difficulty: 'advanced'
+    } as any;
+    const bare = {
+      quizId: 'zz',
+      milestone: 'RxJS',
+      summary: 'Streams and operators'
+    } as any;
+    const one = {
+      quizId: 'zz',
+      milestone: 'RxJS',
+      summary: 'Streams.',
+      questionCount: 1,
+      difficulty: 'beginner'
+    } as any;
 
-    expect(comp.tileAriaLabel(full)).toBe('RxJS. Streams and operators. 10 questions. Advanced' + notStarted);
-    expect(comp.tileAriaLabel(bare)).toBe('RxJS. Streams and operators' + notStarted);
-    expect(comp.tileAriaLabel(one)).toBe('RxJS. Streams. 1 question. Beginner' + notStarted); // singular
+    expect(comp.tileAriaLabel(full)).toBe(
+      'RxJS. Streams and operators. 10 questions. Advanced' + notStarted
+    );
+    expect(comp.tileAriaLabel(bare)).toBe(
+      'RxJS. Streams and operators' + notStarted
+    );
+    expect(comp.tileAriaLabel(one)).toBe(
+      'RxJS. Streams. 1 question. Beginner' + notStarted
+    ); // singular
     expect(comp.tileAriaLabel(full)).not.toMatch(/\.\./);
   });
 
@@ -1255,16 +1448,26 @@ describe('QuizSelectionComponent — tile image loading (NgOptimizedImage conver
         },
         {
           provide: ProgressService,
-          useValue: { getProgressSummary: jest.fn(() => ({})), getQuizProgress: jest.fn(() => []) }
+          useValue: {
+            getProgressSummary: jest.fn(() => ({})),
+            getQuizProgress: jest.fn(() => [])
+          }
         },
         { provide: BestScoreService, useValue: { getBestScores: () => ({}) } },
         {
           provide: LearningPathService,
           useValue: {
-            recommend: jest.fn(() => ({ recommendation: null, allComplete: false, totalCount: 0 }))
+            recommend: jest.fn(() => ({
+              recommendation: null,
+              allComplete: false,
+              totalCount: 0
+            }))
           }
         },
-        { provide: DifficultyRecommendationService, useValue: { recommend: jest.fn(() => null) } },
+        {
+          provide: DifficultyRecommendationService,
+          useValue: { recommend: jest.fn(() => null) }
+        },
         {
           provide: SessionEngagementService,
           useValue: { engaged: () => false, markEngaged: jest.fn() }
@@ -1278,7 +1481,9 @@ describe('QuizSelectionComponent — tile image loading (NgOptimizedImage conver
     });
 
     router = {
-      navigate: jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true) as any
+      navigate: jest
+        .spyOn(TestBed.inject(Router), 'navigate')
+        .mockResolvedValue(true) as any
     };
 
     const fixture = TestBed.createComponent(QuizSelectionComponent);
@@ -1286,9 +1491,13 @@ describe('QuizSelectionComponent — tile image loading (NgOptimizedImage conver
     return { fixture, comp: fixture.componentInstance };
   }
 
-  function tileImages(fixture: ComponentFixture<QuizSelectionComponent>): HTMLImageElement[] {
+  function tileImages(
+    fixture: ComponentFixture<QuizSelectionComponent>
+  ): HTMLImageElement[] {
     return Array.from(
-      fixture.nativeElement.querySelectorAll('.quiz-tile:not(.interview-tile) .quiz-tile__image')
+      fixture.nativeElement.querySelectorAll(
+        '.quiz-tile:not(.interview-tile) .quiz-tile__image'
+      )
     );
   }
 
@@ -1350,16 +1559,25 @@ describe('QuizSelectionComponent — tile image loading (NgOptimizedImage conver
   it('tileImageUrl() passes a safe local/https path through unchanged', () => {
     const { comp } = render();
     const quiz: any = { quizId: 'dependency-injection' };
-    expect(comp.tileImageUrl(quiz)).toBe('assets/images/dependency-injection.webp');
+    expect(comp.tileImageUrl(quiz)).toBe(
+      'assets/images/dependency-injection.webp'
+    );
   });
 
   it('tileImageUrl() fails closed to the local placeholder for an unsafe/injection-shaped value', () => {
     const { comp } = render();
     const unsafe: any = { quizId: 'unsafe', image: 'javascript:alert(1)' };
-    expect(comp.tileImageUrl(unsafe)).toBe('assets/images/quiz-placeholder.svg');
+    expect(comp.tileImageUrl(unsafe)).toBe(
+      'assets/images/quiz-placeholder.svg'
+    );
 
-    const injection: any = { quizId: 'injection', image: 'assets/x.png"); background:red; --x:("' };
-    expect(comp.tileImageUrl(injection)).toBe('assets/images/quiz-placeholder.svg');
+    const injection: any = {
+      quizId: 'injection',
+      image: 'assets/x.png"); background:red; --x:("'
+    };
+    expect(comp.tileImageUrl(injection)).toBe(
+      'assets/images/quiz-placeholder.svg'
+    );
   });
 
   it('search still renders the CORRECT image for whichever quiz remains displayed', () => {
@@ -1369,7 +1587,9 @@ describe('QuizSelectionComponent — tile image loading (NgOptimizedImage conver
 
     const imgs = tileImages(fixture);
     expect(imgs.length).toBe(1);
-    expect(imgs[0].getAttribute('ngSrc') ?? imgs[0].src).toContain('dependency-injection.webp');
+    expect(imgs[0].getAttribute('ngSrc') ?? imgs[0].src).toContain(
+      'dependency-injection.webp'
+    );
   });
 
   it("sort still renders each tile's image matched to ITS OWN quiz, not a stale/shifted index", () => {
@@ -1484,16 +1704,26 @@ describe('QuizSelectionComponent — early Spring warm-up', () => {
         },
         {
           provide: ProgressService,
-          useValue: { getProgressSummary: jest.fn(() => ({})), getQuizProgress: jest.fn(() => []) }
+          useValue: {
+            getProgressSummary: jest.fn(() => ({})),
+            getQuizProgress: jest.fn(() => [])
+          }
         },
         { provide: BestScoreService, useValue: { getBestScores: () => ({}) } },
         {
           provide: LearningPathService,
           useValue: {
-            recommend: jest.fn(() => ({ recommendation: null, allComplete: false, totalCount: 0 }))
+            recommend: jest.fn(() => ({
+              recommendation: null,
+              allComplete: false,
+              totalCount: 0
+            }))
           }
         },
-        { provide: DifficultyRecommendationService, useValue: { recommend: jest.fn(() => null) } },
+        {
+          provide: DifficultyRecommendationService,
+          useValue: { recommend: jest.fn(() => null) }
+        },
         {
           provide: SessionEngagementService,
           useValue: { engaged: () => false, markEngaged: jest.fn() }
@@ -1514,7 +1744,9 @@ describe('QuizSelectionComponent — early Spring warm-up', () => {
     const { fixture, http } = render();
     fixture.detectChanges(); // ngOnInit
 
-    const healthReqs = http.match((req) => req.url === 'http://spring.test/api/health');
+    const healthReqs = http.match(
+      (req) => req.url === 'http://spring.test/api/health'
+    );
     expect(healthReqs).toHaveLength(1);
     expect(healthReqs[0].request.method).toBe('GET');
     healthReqs[0].flush({ status: 'UP' });
@@ -1529,8 +1761,12 @@ describe('QuizSelectionComponent — early Spring warm-up', () => {
     fixture.detectChanges();
 
     // Both requests exist simultaneously, before either is flushed.
-    const healthReq = http.expectOne((req) => req.url === 'http://spring.test/api/health');
-    const metadataReq = http.expectOne((req) => req.url === 'http://node.test/api/quizzes');
+    const healthReq = http.expectOne(
+      (req) => req.url === 'http://spring.test/api/health'
+    );
+    const metadataReq = http.expectOne(
+      (req) => req.url === 'http://node.test/api/quizzes'
+    );
 
     // Resolve Node's FIRST, while Spring's warm-up is left deliberately
     // unresolved — the page must already be fully rendered regardless.
@@ -1548,7 +1784,9 @@ describe('QuizSelectionComponent — early Spring warm-up', () => {
     const { fixture, http } = render();
     fixture.detectChanges();
 
-    const healthReq = http.expectOne((req) => req.url === 'http://spring.test/api/health');
+    const healthReq = http.expectOne(
+      (req) => req.url === 'http://spring.test/api/health'
+    );
     expect(() =>
       healthReq.error(new ProgressEvent('error'), {
         status: 503,
@@ -1569,7 +1807,9 @@ describe('QuizSelectionComponent — early Spring warm-up', () => {
     const { fixture, http } = render();
     fixture.detectChanges();
 
-    const healthReq = http.expectOne((req) => req.url === 'http://spring.test/api/health');
+    const healthReq = http.expectOne(
+      (req) => req.url === 'http://spring.test/api/health'
+    );
     expect(() => fixture.destroy()).not.toThrow();
     expect(healthReq.cancelled).toBe(false);
 
@@ -1585,10 +1825,16 @@ describe('QuizSelectionComponent — early Spring warm-up', () => {
     const { fixture, http } = render();
     fixture.detectChanges();
 
-    expect(http.match((req) => req.url === 'http://node.test/api/health')).toHaveLength(0);
-    expect(http.match((req) => req.url === 'http://spring.test/api/quizzes')).toHaveLength(0);
+    expect(
+      http.match((req) => req.url === 'http://node.test/api/health')
+    ).toHaveLength(0);
+    expect(
+      http.match((req) => req.url === 'http://spring.test/api/quizzes')
+    ).toHaveLength(0);
 
-    http.expectOne((req) => req.url === 'http://spring.test/api/health').flush({ status: 'UP' });
+    http
+      .expectOne((req) => req.url === 'http://spring.test/api/health')
+      .flush({ status: 'UP' });
     http
       .match((req) => req.url === 'http://node.test/api/quizzes')
       .forEach((r) => r.flush({ quizzes: [] }));
@@ -1608,7 +1854,9 @@ describe('QuizSelectionComponent — early Spring warm-up', () => {
  * reversed, so "within each difficulty" is genuinely exercised.
  */
 describe('QuizSelectionComponent — sort controls (Difficulty / A–Z toggle buttons)', () => {
-  const CATALOG: ReadonlyArray<readonly [id: string, title: string, difficulty: string]> = [
+  const CATALOG: ReadonlyArray<
+    readonly [id: string, title: string, difficulty: string]
+  > = [
     ['components', 'Angular Components', 'beginner'],
     ['bindings', 'Angular Bindings', 'beginner'],
     ['signals', 'Angular Signals', 'intermediate'],
@@ -1619,8 +1867,22 @@ describe('QuizSelectionComponent — sort controls (Difficulty / A–Z toggle bu
 
   // Difficulty direction first, alphabetical direction second. Worked out by
   // hand: rank groups Beginner < Intermediate < Advanced, then title A–Z / Z–A.
-  const ASC_AZ = ['bindings', 'components', 'directives', 'signals', 'architecture', 'performance'];
-  const ASC_ZA = ['components', 'bindings', 'signals', 'directives', 'performance', 'architecture'];
+  const ASC_AZ = [
+    'bindings',
+    'components',
+    'directives',
+    'signals',
+    'architecture',
+    'performance'
+  ];
+  const ASC_ZA = [
+    'components',
+    'bindings',
+    'signals',
+    'directives',
+    'performance',
+    'architecture'
+  ];
   const DESC_AZ = [
     'architecture',
     'performance',
@@ -1638,7 +1900,8 @@ describe('QuizSelectionComponent — sort controls (Difficulty / A–Z toggle bu
     'bindings'
   ];
 
-  const titleOf = (id: string): string => CATALOG.find(([qid]) => qid === id)![1];
+  const titleOf = (id: string): string =>
+    CATALOG.find(([qid]) => qid === id)![1];
   const AZ = 'A–Z';
   const ZA = 'Z–A';
 
@@ -1652,12 +1915,20 @@ describe('QuizSelectionComponent — sort controls (Difficulty / A–Z toggle bu
 
     const metadataApi: any = {
       load: jest.fn(() => of(CATALOG.map(([quizId]) => ({ quizId })))),
-      difficultyByQuiz: signal(new Map<string, string | null>(CATALOG.map(([id, , d]) => [id, d]))),
-      milestoneByQuiz: signal(new Map<string, string>(CATALOG.map(([id, t]) => [id, t]))),
-      summaryByQuiz: signal(new Map<string, string>(CATALOG.map(([id]) => [id, `About ${id}.`]))),
+      difficultyByQuiz: signal(
+        new Map<string, string | null>(CATALOG.map(([id, , d]) => [id, d]))
+      ),
+      milestoneByQuiz: signal(
+        new Map<string, string>(CATALOG.map(([id, t]) => [id, t]))
+      ),
+      summaryByQuiz: signal(
+        new Map<string, string>(CATALOG.map(([id]) => [id, `About ${id}.`]))
+      ),
       imageByQuiz: signal(new Map<string, string>()),
       factsByQuiz: signal(new Map<string, readonly string[]>()),
-      questionCountByQuiz: signal(new Map<string, number | null>(CATALOG.map(([id]) => [id, 5]))),
+      questionCountByQuiz: signal(
+        new Map<string, number | null>(CATALOG.map(([id]) => [id, 5]))
+      ),
       imageFor: () => '',
       factsFor: () => []
     };
@@ -1691,16 +1962,26 @@ describe('QuizSelectionComponent — sort controls (Difficulty / A–Z toggle bu
         },
         {
           provide: ProgressService,
-          useValue: { getProgressSummary: jest.fn(() => ({})), getQuizProgress: jest.fn(() => []) }
+          useValue: {
+            getProgressSummary: jest.fn(() => ({})),
+            getQuizProgress: jest.fn(() => [])
+          }
         },
         { provide: BestScoreService, useValue: { getBestScores: () => ({}) } },
         {
           provide: LearningPathService,
           useValue: {
-            recommend: jest.fn(() => ({ recommendation: null, allComplete: false, totalCount: 0 }))
+            recommend: jest.fn(() => ({
+              recommendation: null,
+              allComplete: false,
+              totalCount: 0
+            }))
           }
         },
-        { provide: DifficultyRecommendationService, useValue: { recommend: jest.fn(() => null) } },
+        {
+          provide: DifficultyRecommendationService,
+          useValue: { recommend: jest.fn(() => null) }
+        },
         {
           provide: SessionEngagementService,
           useValue: { engaged: () => false, markEngaged: jest.fn() }
@@ -1723,10 +2004,12 @@ describe('QuizSelectionComponent — sort controls (Difficulty / A–Z toggle bu
   const el = ({ fixture }: Ctx): HTMLElement => fixture.nativeElement;
   const difficultyBtn = (c: Ctx): HTMLButtonElement =>
     el(c).querySelector('.toolbar .sort-btn--difficulty')!;
-  const alphaBtn = (c: Ctx): HTMLButtonElement => el(c).querySelector('.toolbar .sort-btn--alpha')!;
+  const alphaBtn = (c: Ctx): HTMLButtonElement =>
+    el(c).querySelector('.toolbar .sort-btn--alpha')!;
   const btnText = (b: HTMLButtonElement): string =>
     b.querySelector('.sort-btn__text')!.textContent!.trim();
-  const arrow = (c: Ctx): string => difficultyBtn(c).querySelector('mat-icon')!.textContent!.trim();
+  const arrow = (c: Ctx): string =>
+    difficultyBtn(c).querySelector('mat-icon')!.textContent!.trim();
   /** The tile order the USER sees, as quiz ids (via the rendered titles). */
   const renderedIds = (c: Ctx): string[] =>
     Array.from(el(c).querySelectorAll('.quiz-title')).map((t) => {
@@ -1790,7 +2073,9 @@ describe('QuizSelectionComponent — sort controls (Difficulty / A–Z toggle bu
       expect(firstGroup).toEqual(['beginner', 'beginner']);
       const alphabeticalStrings = [...CATALOG.map(([, , d]) => d)].sort();
       expect(alphabeticalStrings[0]).toBe('advanced'); // what a string sort would have led with
-      expect(c.comp.displayedQuizzes()[0].difficulty).not.toBe(alphabeticalStrings[0]);
+      expect(c.comp.displayedQuizzes()[0].difficulty).not.toBe(
+        alphabeticalStrings[0]
+      );
     });
   });
 
@@ -1821,13 +2106,19 @@ describe('QuizSelectionComponent — sort controls (Difficulty / A–Z toggle bu
 
     it('A–Z ↔ Z–A still works — reverses order WITHIN each difficulty and leaves the groups where they are', () => {
       const c = render();
-      expect([btnText(alphaBtn(c)), alphaBtn(c).getAttribute('aria-label')]).toEqual([
+      expect([
+        btnText(alphaBtn(c)),
+        alphaBtn(c).getAttribute('aria-label')
+      ]).toEqual([
         AZ,
         'Sort alphabetically A to Z within each difficulty. Select to sort Z to A.'
       ]);
 
       click(c, alphaBtn(c));
-      expect([btnText(alphaBtn(c)), alphaBtn(c).getAttribute('aria-label')]).toEqual([
+      expect([
+        btnText(alphaBtn(c)),
+        alphaBtn(c).getAttribute('aria-label')
+      ]).toEqual([
         ZA,
         'Sort alphabetically Z to A within each difficulty. Select to sort A to Z.'
       ]);
@@ -1861,8 +2152,14 @@ describe('QuizSelectionComponent — sort controls (Difficulty / A–Z toggle bu
       ): void => {
         click(c, btn);
         expect(renderedIds(c)).toEqual(expected);
-        expect([c.comp.sortDifficulty(), c.comp.sortAlpha()]).toEqual([difficulty, alpha]);
-        expect([arrow(c), btnText(alphaBtn(c))]).toEqual([arrowIcon, alphaText]);
+        expect([c.comp.sortDifficulty(), c.comp.sortAlpha()]).toEqual([
+          difficulty,
+          alpha
+        ]);
+        expect([arrow(c), btnText(alphaBtn(c))]).toEqual([
+          arrowIcon,
+          alphaText
+        ]);
       };
 
       expect(renderedIds(c)).toEqual(ASC_AZ);
@@ -1891,13 +2188,21 @@ describe('QuizSelectionComponent — sort controls (Difficulty / A–Z toggle bu
       c.comp.searchTerm.set('angular'); // word-start match: everything except "Performance Tuning"
       c.fixture.detectChanges();
 
-      expect(renderedIds(c)).toEqual(ASC_AZ.filter((id) => id !== 'performance'));
+      expect(renderedIds(c)).toEqual(
+        ASC_AZ.filter((id) => id !== 'performance')
+      );
       click(c, difficultyBtn(c));
-      expect(renderedIds(c)).toEqual(DESC_AZ.filter((id) => id !== 'performance'));
+      expect(renderedIds(c)).toEqual(
+        DESC_AZ.filter((id) => id !== 'performance')
+      );
       click(c, alphaBtn(c));
-      expect(renderedIds(c)).toEqual(DESC_ZA.filter((id) => id !== 'performance'));
+      expect(renderedIds(c)).toEqual(
+        DESC_ZA.filter((id) => id !== 'performance')
+      );
       click(c, difficultyBtn(c));
-      expect(renderedIds(c)).toEqual(ASC_ZA.filter((id) => id !== 'performance'));
+      expect(renderedIds(c)).toEqual(
+        ASC_ZA.filter((id) => id !== 'performance')
+      );
     });
 
     it('sorting never changes the search term, and the search never changes the sort state', () => {
@@ -1911,7 +2216,10 @@ describe('QuizSelectionComponent — sort controls (Difficulty / A–Z toggle bu
 
       c.comp.searchTerm.set('');
       c.fixture.detectChanges();
-      expect([c.comp.sortDifficulty(), c.comp.sortAlpha()]).toEqual(['desc', 'za']);
+      expect([c.comp.sortDifficulty(), c.comp.sortAlpha()]).toEqual([
+        'desc',
+        'za'
+      ]);
     });
 
     it('a search with no matches shows nothing; clearing it restores the list in the CURRENT sort order', () => {
@@ -1961,8 +2269,12 @@ describe('QuizSelectionComponent — sort controls (Difficulty / A–Z toggle bu
 
       expect(renderedIds(c)).toEqual(DESC_ZA);
       expect([arrow(c), btnText(alphaBtn(c))]).toEqual(['arrow_downward', ZA]);
-      expect(difficultyBtn(c).getAttribute('aria-label')).toBe('Sort by difficulty descending');
-      expect(alphaBtn(c).getAttribute('aria-label')).toBe('Sort alphabetically Z to A within each difficulty. Select to sort A to Z.');
+      expect(difficultyBtn(c).getAttribute('aria-label')).toBe(
+        'Sort by difficulty descending'
+      );
+      expect(alphaBtn(c).getAttribute('aria-label')).toBe(
+        'Sort alphabetically Z to A within each difficulty. Select to sort A to Z.'
+      );
     });
 
     it('ignores a corrupt saved value and falls back to the defaults', () => {
@@ -1999,8 +2311,22 @@ describe('QuizSelectionComponent — difficulty filter', () => {
   ];
 
   // Worked out by hand. Sort orders when ALL difficulties are shown …
-  const ASC_AZ = ['bindings', 'components', 'directives', 'signals', 'architecture', 'performance'];
-  const ASC_ZA = ['components', 'bindings', 'signals', 'directives', 'performance', 'architecture'];
+  const ASC_AZ = [
+    'bindings',
+    'components',
+    'directives',
+    'signals',
+    'architecture',
+    'performance'
+  ];
+  const ASC_ZA = [
+    'components',
+    'bindings',
+    'signals',
+    'directives',
+    'performance',
+    'architecture'
+  ];
   const DESC_AZ = [
     'architecture',
     'performance',
@@ -2018,10 +2344,22 @@ describe('QuizSelectionComponent — difficulty filter', () => {
     'bindings'
   ];
   // … and the members of each single difficulty, A–Z then Z–A.
-  const ONLY: Record<'beginner' | 'intermediate' | 'advanced', { az: string[]; za: string[] }> = {
-    beginner: { az: ['bindings', 'components'], za: ['components', 'bindings'] },
-    intermediate: { az: ['directives', 'signals'], za: ['signals', 'directives'] },
-    advanced: { az: ['architecture', 'performance'], za: ['performance', 'architecture'] }
+  const ONLY: Record<
+    'beginner' | 'intermediate' | 'advanced',
+    { az: string[]; za: string[] }
+  > = {
+    beginner: {
+      az: ['bindings', 'components'],
+      za: ['components', 'bindings']
+    },
+    intermediate: {
+      az: ['directives', 'signals'],
+      za: ['signals', 'directives']
+    },
+    advanced: {
+      az: ['architecture', 'performance'],
+      za: ['performance', 'architecture']
+    }
   };
   const LABEL: Record<string, string> = {
     all: 'All Difficulties',
@@ -2061,12 +2399,20 @@ describe('QuizSelectionComponent — difficulty filter', () => {
 
     const metadataApi: any = {
       load: jest.fn(() => of(catalog.map(([quizId]) => ({ quizId })))),
-      difficultyByQuiz: signal(new Map<string, string | null>(catalog.map(([id, , d]) => [id, d]))),
-      milestoneByQuiz: signal(new Map<string, string>(catalog.map(([id, t]) => [id, t]))),
-      summaryByQuiz: signal(new Map<string, string>(catalog.map(([id]) => [id, `About ${id}.`]))),
+      difficultyByQuiz: signal(
+        new Map<string, string | null>(catalog.map(([id, , d]) => [id, d]))
+      ),
+      milestoneByQuiz: signal(
+        new Map<string, string>(catalog.map(([id, t]) => [id, t]))
+      ),
+      summaryByQuiz: signal(
+        new Map<string, string>(catalog.map(([id]) => [id, `About ${id}.`]))
+      ),
       imageByQuiz: signal(new Map<string, string>()),
       factsByQuiz: signal(new Map<string, readonly string[]>()),
-      questionCountByQuiz: signal(new Map<string, number | null>(catalog.map(([id]) => [id, 5]))),
+      questionCountByQuiz: signal(
+        new Map<string, number | null>(catalog.map(([id]) => [id, 5]))
+      ),
       imageFor: () => '',
       factsFor: () => []
     };
@@ -2100,16 +2446,26 @@ describe('QuizSelectionComponent — difficulty filter', () => {
         },
         {
           provide: ProgressService,
-          useValue: { getProgressSummary: jest.fn(() => ({})), getQuizProgress: jest.fn(() => []) }
+          useValue: {
+            getProgressSummary: jest.fn(() => ({})),
+            getQuizProgress: jest.fn(() => [])
+          }
         },
         { provide: BestScoreService, useValue: { getBestScores: () => ({}) } },
         {
           provide: LearningPathService,
           useValue: {
-            recommend: jest.fn(() => ({ recommendation: null, allComplete: false, totalCount: 0 }))
+            recommend: jest.fn(() => ({
+              recommendation: null,
+              allComplete: false,
+              totalCount: 0
+            }))
           }
         },
-        { provide: DifficultyRecommendationService, useValue: { recommend: jest.fn(() => null) } },
+        {
+          provide: DifficultyRecommendationService,
+          useValue: { recommend: jest.fn(() => null) }
+        },
         {
           provide: SessionEngagementService,
           useValue: { engaged: () => false, markEngaged: jest.fn() }
@@ -2140,11 +2496,14 @@ describe('QuizSelectionComponent — difficulty filter', () => {
       .trim();
   const difficultyBtn = (c: Ctx): HTMLButtonElement =>
     el(c).querySelector('.toolbar .sort-btn--difficulty')!;
-  const alphaBtn = (c: Ctx): HTMLButtonElement => el(c).querySelector('.toolbar .sort-btn--alpha')!;
+  const alphaBtn = (c: Ctx): HTMLButtonElement =>
+    el(c).querySelector('.toolbar .sort-btn--alpha')!;
   const searchInput = (c: Ctx): HTMLInputElement =>
     el(c).querySelector('.toolbar aqp-quiz-search input')!;
   const titles = (c: Ctx): string[] =>
-    Array.from(el(c).querySelectorAll('.quiz-title')).map((t) => t.textContent!.trim());
+    Array.from(el(c).querySelectorAll('.quiz-title')).map((t) =>
+      t.textContent!.trim()
+    );
   const renderedIds = (c: Ctx): string[] =>
     titles(c).map((title) => c.catalog.find(([, ttl]) => ttl === title)![0]);
   const noResults = (c: Ctx): HTMLElement[] =>
@@ -2156,7 +2515,9 @@ describe('QuizSelectionComponent — difficulty filter', () => {
   const announcement = (c: Ctx): string | null => {
     const calls = c.liveAnnouncer._calls;
     const last = calls[calls.length - 1];
-    return last && last.type === 'announce' ? (last.message ?? '').replace(/\s+/g, ' ').trim() || null : null;
+    return last && last.type === 'announce'
+      ? (last.message ?? '').replace(/\s+/g, ' ').trim() || null
+      : null;
   };
 
   async function settle(c: Ctx): Promise<void> {
@@ -2199,11 +2560,12 @@ describe('QuizSelectionComponent — difficulty filter', () => {
       const c = await render();
 
       const group = el(c).querySelector('.toolbar .toolbar-controls')!;
-      expect(Array.from(group.children).map((e) => e.tagName.toLowerCase())).toEqual([
-        'aqp-quiz-difficulty-filter',
-        'aqp-quiz-sort'
-      ]);
-      expect(el(c).querySelectorAll('.toolbar aqp-quiz-sort button')).toHaveLength(2); // the sort control is unchanged
+      expect(
+        Array.from(group.children).map((e) => e.tagName.toLowerCase())
+      ).toEqual(['aqp-quiz-difficulty-filter', 'aqp-quiz-sort']);
+      expect(
+        el(c).querySelectorAll('.toolbar aqp-quiz-sort button')
+      ).toHaveLength(2); // the sort control is unchanged
     });
   });
 
@@ -2219,7 +2581,9 @@ describe('QuizSelectionComponent — difficulty filter', () => {
       expect(c.comp.difficultyFilter()).toBe(difficulty);
       expect(selectShows(c)).toBe(LABEL[difficulty]);
       expect(renderedIds(c)).toEqual(expectedIds);
-      expect(c.comp.displayedQuizzes().every((q) => q.difficulty === difficulty)).toBe(true);
+      expect(
+        c.comp.displayedQuizzes().every((q) => q.difficulty === difficulty)
+      ).toBe(true);
     });
 
     it('returning to "All Difficulties" restores every quiz, in the current two-dimensional order', async () => {
@@ -2326,9 +2690,17 @@ describe('QuizSelectionComponent — difficulty filter', () => {
       };
       expect(sortKeys).toEqual({ d: 'desc', a: 'za' });
 
-      for (const d of ['beginner', 'advanced', 'intermediate', 'all'] as const) {
+      for (const d of [
+        'beginner',
+        'advanced',
+        'intermediate',
+        'all'
+      ] as const) {
         await chooseDifficulty(c, d);
-        expect([c.comp.sortDifficulty(), c.comp.sortAlpha()]).toEqual(['desc', 'za']);
+        expect([c.comp.sortDifficulty(), c.comp.sortAlpha()]).toEqual([
+          'desc',
+          'za'
+        ]);
         expect([
           localStorage.getItem('quizSortDifficulty'),
           localStorage.getItem('quizSortAlpha')
@@ -2398,7 +2770,9 @@ describe('QuizSelectionComponent — difficulty filter', () => {
       const c = await render();
       await search(c, 'angular');
 
-      expect(renderedIds(c)).toEqual(ASC_AZ.filter((id) => id !== 'performance'));
+      expect(renderedIds(c)).toEqual(
+        ASC_AZ.filter((id) => id !== 'performance')
+      );
     });
   });
 
@@ -2416,11 +2790,13 @@ describe('QuizSelectionComponent — difficulty filter', () => {
       // .no-results is no longer its own live region (no role/aria-live) —
       // it's purely the visible text. The ONE announcer says the same
       // message, consolidating what used to be two competing regions.
-      expect([noResults(c)[0].getAttribute('role'), noResults(c)[0].getAttribute('aria-live')]).toEqual([
-        null,
-        null
-      ]);
-      expect(announcement(c)).toBe('No quizzes match your search and difficulty filter.');
+      expect([
+        noResults(c)[0].getAttribute('role'),
+        noResults(c)[0].getAttribute('aria-live')
+      ]).toEqual([null, null]);
+      expect(announcement(c)).toBe(
+        'No quizzes match your search and difficulty filter.'
+      );
     });
 
     it('search alone: the existing visible message, unchanged, and the announcer carries it too', async () => {
@@ -2428,7 +2804,9 @@ describe('QuizSelectionComponent — difficulty filter', () => {
       await search(c, 'zzz-no-such-topic');
 
       expect(noResults(c)).toHaveLength(1);
-      expect(noResults(c)[0].textContent!.trim()).toBe('No quizzes match your search.');
+      expect(noResults(c)[0].textContent!.trim()).toBe(
+        'No quizzes match your search.'
+      );
       expect(announcement(c)).toBe('No quizzes match your search.');
     });
 
@@ -2438,7 +2816,9 @@ describe('QuizSelectionComponent — difficulty filter', () => {
 
       expect(renderedIds(c)).toEqual([]);
       expect(noResults(c)).toHaveLength(1);
-      expect(noResults(c)[0].textContent!.trim()).toBe('No quizzes match the selected difficulty.');
+      expect(noResults(c)[0].textContent!.trim()).toBe(
+        'No quizzes match the selected difficulty.'
+      );
       expect(announcement(c)).toBe('No quizzes match the selected difficulty.');
     });
 
@@ -2447,7 +2827,10 @@ describe('QuizSelectionComponent — difficulty filter', () => {
       await chooseDifficulty(c, 'beginner');
       await search(c, 'perf');
       const message = noResults(c)[0];
-      expect([message.getAttribute('role'), message.getAttribute('aria-live')]).toEqual([null, null]);
+      expect([
+        message.getAttribute('role'),
+        message.getAttribute('aria-live')
+      ]).toEqual([null, null]);
 
       await chooseDifficulty(c, 'all'); // "perf" now matches Performance Tuning
       expect(noResults(c)).toHaveLength(0);
@@ -2510,7 +2893,8 @@ describe('QuizSelectionComponent — difficulty filter', () => {
       const c = await render();
       await search(c, 'sig');
       expect(announcement(c)).toBe('1 quiz found');
-      const announceCallsAfterSearch = c.liveAnnouncer.announce.mock.calls.length;
+      const announceCallsAfterSearch =
+        c.liveAnnouncer.announce.mock.calls.length;
 
       // Trigger a change-detection pass with nothing relevant different
       // (same search term, same results) — effect()s only re-run when a
@@ -2518,7 +2902,9 @@ describe('QuizSelectionComponent — difficulty filter', () => {
       // another announce() call.
       c.fixture.detectChanges();
 
-      expect(c.liveAnnouncer.announce.mock.calls.length).toBe(announceCallsAfterSearch);
+      expect(c.liveAnnouncer.announce.mock.calls.length).toBe(
+        announceCallsAfterSearch
+      );
       expect(announcement(c)).toBe('1 quiz found');
     });
 
@@ -2536,7 +2922,9 @@ describe('QuizSelectionComponent — difficulty filter', () => {
       await search(c, 'sig');
       expect(announcement(c)).toBe('1 quiz found');
 
-      const clearBtn = el(c).querySelector('.toolbar aqp-quiz-search .clear-btn') as HTMLButtonElement;
+      const clearBtn = el(c).querySelector(
+        '.toolbar aqp-quiz-search .clear-btn'
+      ) as HTMLButtonElement;
       expect(clearBtn).not.toBeNull();
       await press(c, clearBtn);
       expect(announcement(c)).toBeNull();
@@ -2566,7 +2954,9 @@ describe('QuizSelectionComponent — difficulty filter', () => {
       // clear-then-set pattern is specifically designed to make even a
       // repeated, unchanged message reliably re-announced by ATs that
       // might not notice an unchanged live-region text node.
-      expect(c.liveAnnouncer.announce.mock.calls.length).toBeGreaterThan(callsAfterFirst);
+      expect(c.liveAnnouncer.announce.mock.calls.length).toBeGreaterThan(
+        callsAfterFirst
+      );
     });
 
     it('preserves input focus when selecting a difficulty too', async () => {
@@ -2598,12 +2988,20 @@ describe('QuizSelectionComponent — difficulty filter', () => {
 
       const metadataApi: any = {
         load: jest.fn(() => of(CATALOG.map(([quizId]) => ({ quizId })))),
-        difficultyByQuiz: signal(new Map<string, string | null>(CATALOG.map(([id, , d]) => [id, d]))),
-        milestoneByQuiz: signal(new Map<string, string>(CATALOG.map(([id, t]) => [id, t]))),
-        summaryByQuiz: signal(new Map<string, string>(CATALOG.map(([id]) => [id, `About ${id}.`]))),
+        difficultyByQuiz: signal(
+          new Map<string, string | null>(CATALOG.map(([id, , d]) => [id, d]))
+        ),
+        milestoneByQuiz: signal(
+          new Map<string, string>(CATALOG.map(([id, t]) => [id, t]))
+        ),
+        summaryByQuiz: signal(
+          new Map<string, string>(CATALOG.map(([id]) => [id, `About ${id}.`]))
+        ),
         imageByQuiz: signal(new Map<string, string>()),
         factsByQuiz: signal(new Map<string, readonly string[]>()),
-        questionCountByQuiz: signal(new Map<string, number | null>(CATALOG.map(([id]) => [id, 5]))),
+        questionCountByQuiz: signal(
+          new Map<string, number | null>(CATALOG.map(([id]) => [id, 5]))
+        ),
         imageFor: () => '',
         factsFor: () => []
       };
@@ -2619,21 +3017,56 @@ describe('QuizSelectionComponent — difficulty filter', () => {
               setQuizStatus: jest.fn(),
               setCompletedQuizId: jest.fn(),
               setCheckedShuffle: jest.fn(),
-              returnQuizSelectionParams: () => ({ startedQuizId: '', continueQuizId: '', quizCompleted: false }),
+              returnQuizSelectionParams: () => ({
+                startedQuizId: '',
+                continueQuizId: '',
+                quizCompleted: false
+              }),
               quizCompleted: false
             }
           },
           {
             provide: AchievementService,
-            useValue: { evaluate: jest.fn(() => []), summary: () => ({ earned: 0, total: 6 }), earnedIds: () => new Set() }
+            useValue: {
+              evaluate: jest.fn(() => []),
+              summary: () => ({ earned: 0, total: 6 }),
+              earnedIds: () => new Set()
+            }
           },
-          { provide: ProgressService, useValue: { getProgressSummary: jest.fn(() => ({})), getQuizProgress: jest.fn(() => []) } },
-          { provide: BestScoreService, useValue: { getBestScores: () => ({}) } },
-          { provide: LearningPathService, useValue: { recommend: jest.fn(() => ({ recommendation: null, allComplete: false, totalCount: 0 })) } },
-          { provide: DifficultyRecommendationService, useValue: { recommend: jest.fn(() => null) } },
-          { provide: SessionEngagementService, useValue: { engaged: () => false, markEngaged: jest.fn() } },
+          {
+            provide: ProgressService,
+            useValue: {
+              getProgressSummary: jest.fn(() => ({})),
+              getQuizProgress: jest.fn(() => [])
+            }
+          },
+          {
+            provide: BestScoreService,
+            useValue: { getBestScores: () => ({}) }
+          },
+          {
+            provide: LearningPathService,
+            useValue: {
+              recommend: jest.fn(() => ({
+                recommendation: null,
+                allComplete: false,
+                totalCount: 0
+              }))
+            }
+          },
+          {
+            provide: DifficultyRecommendationService,
+            useValue: { recommend: jest.fn(() => null) }
+          },
+          {
+            provide: SessionEngagementService,
+            useValue: { engaged: () => false, markEngaged: jest.fn() }
+          },
           { provide: TopicQuizMetadataService, useValue: metadataApi },
-          { provide: InterviewWarmupCoordinatorService, useValue: { warmUp: jest.fn(() => of(undefined)) } },
+          {
+            provide: InterviewWarmupCoordinatorService,
+            useValue: { warmUp: jest.fn(() => of(undefined)) }
+          },
           { provide: LiveAnnouncer, useValue: createLiveAnnouncerMock() }
         ]
       });
@@ -2644,8 +3077,12 @@ describe('QuizSelectionComponent — difficulty filter', () => {
       fixture.detectChanges();
 
       const root = fixture.nativeElement as HTMLElement;
-      const input = root.querySelector('.toolbar aqp-quiz-search input') as HTMLInputElement;
-      const liveAnnouncer = TestBed.inject(LiveAnnouncer) as unknown as LiveAnnouncerMock;
+      const input = root.querySelector(
+        '.toolbar aqp-quiz-search input'
+      ) as HTMLInputElement;
+      const liveAnnouncer = TestBed.inject(
+        LiveAnnouncer
+      ) as unknown as LiveAnnouncerMock;
 
       expect(input.value).toBe('sig');
       const last = liveAnnouncer._calls[liveAnnouncer._calls.length - 1];
@@ -2685,28 +3122,65 @@ describe('QuizSelectionComponent — difficulty filter', () => {
               setQuizStatus: jest.fn(),
               setCompletedQuizId: jest.fn(),
               setCheckedShuffle: jest.fn(),
-              returnQuizSelectionParams: () => ({ startedQuizId: '', continueQuizId: '', quizCompleted: false }),
+              returnQuizSelectionParams: () => ({
+                startedQuizId: '',
+                continueQuizId: '',
+                quizCompleted: false
+              }),
               quizCompleted: false
             }
           },
           {
             provide: AchievementService,
-            useValue: { evaluate: jest.fn(() => []), summary: () => ({ earned: 0, total: 6 }), earnedIds: () => new Set() }
+            useValue: {
+              evaluate: jest.fn(() => []),
+              summary: () => ({ earned: 0, total: 6 }),
+              earnedIds: () => new Set()
+            }
           },
-          { provide: ProgressService, useValue: { getProgressSummary: jest.fn(() => ({})), getQuizProgress: jest.fn(() => []) } },
-          { provide: BestScoreService, useValue: { getBestScores: () => ({}) } },
-          { provide: LearningPathService, useValue: { recommend: jest.fn(() => ({ recommendation: null, allComplete: false, totalCount: 0 })) } },
-          { provide: DifficultyRecommendationService, useValue: { recommend: jest.fn(() => null) } },
-          { provide: SessionEngagementService, useValue: { engaged: () => false, markEngaged: jest.fn() } },
+          {
+            provide: ProgressService,
+            useValue: {
+              getProgressSummary: jest.fn(() => ({})),
+              getQuizProgress: jest.fn(() => [])
+            }
+          },
+          {
+            provide: BestScoreService,
+            useValue: { getBestScores: () => ({}) }
+          },
+          {
+            provide: LearningPathService,
+            useValue: {
+              recommend: jest.fn(() => ({
+                recommendation: null,
+                allComplete: false,
+                totalCount: 0
+              }))
+            }
+          },
+          {
+            provide: DifficultyRecommendationService,
+            useValue: { recommend: jest.fn(() => null) }
+          },
+          {
+            provide: SessionEngagementService,
+            useValue: { engaged: () => false, markEngaged: jest.fn() }
+          },
           { provide: TopicQuizMetadataService, useValue: metadataApi },
-          { provide: InterviewWarmupCoordinatorService, useValue: { warmUp: jest.fn(() => of(undefined)) } },
+          {
+            provide: InterviewWarmupCoordinatorService,
+            useValue: { warmUp: jest.fn(() => of(undefined)) }
+          },
           { provide: LiveAnnouncer, useValue: createLiveAnnouncerMock() }
         ]
       });
 
       const fixture = TestBed.createComponent(QuizSelectionComponent);
       fixture.detectChanges();
-      const liveAnnouncer = TestBed.inject(LiveAnnouncer) as unknown as LiveAnnouncerMock;
+      const liveAnnouncer = TestBed.inject(
+        LiveAnnouncer
+      ) as unknown as LiveAnnouncerMock;
 
       // Catalog is still empty at this point — restored search term, but
       // no matching quizzes exist yet, so the announcement is correctly
@@ -2716,9 +3190,15 @@ describe('QuizSelectionComponent — difficulty filter', () => {
       expect(lastBefore?.type).not.toBe('announce');
 
       // The catalog "arrives" now.
-      metadataApi.difficultyByQuiz.set(new Map(CATALOG.map(([id, , d]) => [id, d])));
-      metadataApi.milestoneByQuiz.set(new Map(CATALOG.map(([id, t]) => [id, t])));
-      metadataApi.questionCountByQuiz.set(new Map(CATALOG.map(([id]) => [id, 5])));
+      metadataApi.difficultyByQuiz.set(
+        new Map(CATALOG.map(([id, , d]) => [id, d]))
+      );
+      metadataApi.milestoneByQuiz.set(
+        new Map(CATALOG.map(([id, t]) => [id, t]))
+      );
+      metadataApi.questionCountByQuiz.set(
+        new Map(CATALOG.map(([id]) => [id, 5]))
+      );
       fixture.detectChanges();
       await fixture.whenStable();
       fixture.detectChanges();
@@ -2748,9 +3228,14 @@ describe('QuizSelectionComponent — difficulty filter', () => {
       const c = await render();
       await chooseDifficulty(c, 'advanced');
 
-      const keys = [...Object.keys(localStorage), ...Object.keys(sessionStorage)];
+      const keys = [
+        ...Object.keys(localStorage),
+        ...Object.keys(sessionStorage)
+      ];
       expect(keys.filter((k) => /filter/i.test(k))).toEqual([]);
-      expect(Object.values({ ...localStorage, ...sessionStorage })).not.toContain('advanced');
+      expect(
+        Object.values({ ...localStorage, ...sessionStorage })
+      ).not.toContain('advanced');
 
       TestBed.resetTestingModule(); // a fresh visit
       const fresh = await render();
@@ -2766,7 +3251,9 @@ describe('QuizSelectionComponent — difficulty filter', () => {
 
       expect(selectHost(c).tagName).toBe('SELECT');
       expect(selectHost(c).hasAttribute('role')).toBe(false);
-      expect(selectHost(c).getAttribute('aria-label')).toBe('Filter quizzes by difficulty');
+      expect(selectHost(c).getAttribute('aria-label')).toBe(
+        'Filter quizzes by difficulty'
+      );
       expect(selectShows(c)).toBe('All Difficulties');
 
       await chooseDifficulty(c, 'advanced');
@@ -2788,11 +3275,18 @@ describe('QuizSelectionComponent — difficulty filter', () => {
 
     it('sits in the normal tab order alongside the search box and the two sort buttons', async () => {
       const c = await render();
-      const focusable = [searchInput(c), selectHost(c), difficultyBtn(c), alphaBtn(c)];
+      const focusable = [
+        searchInput(c),
+        selectHost(c),
+        difficultyBtn(c),
+        alphaBtn(c)
+      ];
 
       expect(focusable.every((e) => e.tabIndex >= 0)).toBe(true);
       const order = Array.from(
-        el(c).querySelectorAll('.toolbar input, .toolbar select, .toolbar .sort-btn')
+        el(c).querySelectorAll(
+          '.toolbar input, .toolbar select, .toolbar .sort-btn'
+        )
       );
       expect(order.slice(0, 4)).toEqual(focusable);
     });
@@ -2884,16 +3378,26 @@ describe('QuizSelectionComponent — catalog stats accessible phrase (grouped ca
         },
         {
           provide: ProgressService,
-          useValue: { getProgressSummary: jest.fn(() => ({})), getQuizProgress: jest.fn(() => []) }
+          useValue: {
+            getProgressSummary: jest.fn(() => ({})),
+            getQuizProgress: jest.fn(() => [])
+          }
         },
         { provide: BestScoreService, useValue: { getBestScores: () => ({}) } },
         {
           provide: LearningPathService,
           useValue: {
-            recommend: jest.fn(() => ({ recommendation: null, allComplete: false, totalCount: 0 }))
+            recommend: jest.fn(() => ({
+              recommendation: null,
+              allComplete: false,
+              totalCount: 0
+            }))
           }
         },
-        { provide: DifficultyRecommendationService, useValue: { recommend: jest.fn(() => null) } },
+        {
+          provide: DifficultyRecommendationService,
+          useValue: { recommend: jest.fn(() => null) }
+        },
         {
           provide: SessionEngagementService,
           useValue: { engaged: () => false, markEngaged: jest.fn() }
@@ -2911,9 +3415,16 @@ describe('QuizSelectionComponent — catalog stats accessible phrase (grouped ca
     return { fixture, comp: fixture.componentInstance, metadataApi };
   }
 
-  function statEl(fixture: ComponentFixture<QuizSelectionComponent>, labelText: string): HTMLElement {
-    const stats = Array.from(fixture.nativeElement.querySelectorAll('.quiz-stats .stat')) as HTMLElement[];
-    const match = stats.find((s) => s.querySelector('.stat-label')?.textContent?.trim() === labelText);
+  function statEl(
+    fixture: ComponentFixture<QuizSelectionComponent>,
+    labelText: string
+  ): HTMLElement {
+    const stats = Array.from(
+      fixture.nativeElement.querySelectorAll('.quiz-stats .stat')
+    ) as HTMLElement[];
+    const match = stats.find(
+      (s) => s.querySelector('.stat-label')?.textContent?.trim() === labelText
+    );
     if (!match) throw new Error(`No .stat found with label "${labelText}"`);
     return match;
   }
@@ -2943,7 +3454,9 @@ describe('QuizSelectionComponent — catalog stats accessible phrase (grouped ca
 
   it('does not keep a second, off-screen accessible copy of any statistic', () => {
     const { fixture } = render();
-    const strip = fixture.nativeElement.querySelector('.quiz-stats') as HTMLElement;
+    const strip = fixture.nativeElement.querySelector(
+      '.quiz-stats'
+    ) as HTMLElement;
     expect(strip.querySelectorAll('.visually-hidden')).toHaveLength(0);
     // one exposed item per statistic (quizzes, questions, three difficulty levels), no more
     expect(strip.querySelectorAll('.intro-exposed-text')).toHaveLength(5);
@@ -2953,7 +3466,9 @@ describe('QuizSelectionComponent — catalog stats accessible phrase (grouped ca
     const { fixture } = render();
     const quizzesStat = statEl(fixture, 'Topics');
 
-    const visible = quizzesStat.querySelector(':scope > [data-intro-visible]') as HTMLElement;
+    const visible = quizzesStat.querySelector(
+      ':scope > [data-intro-visible]'
+    ) as HTMLElement;
     expect(visible).not.toBeNull();
     expect(visible.getAttribute('aria-hidden')).toBe('true');
     const num = visible.querySelector('.stat-num') as HTMLElement;
@@ -2971,24 +3486,35 @@ describe('QuizSelectionComponent — catalog stats accessible phrase (grouped ca
 
   it('keeps the dividers decorative and does not combine the strip into one group', () => {
     const { fixture } = render();
-    const strip = fixture.nativeElement.querySelector('.quiz-stats') as HTMLElement;
-    const dividers = Array.from(strip.querySelectorAll('.stat-divider')) as HTMLElement[];
+    const strip = fixture.nativeElement.querySelector(
+      '.quiz-stats'
+    ) as HTMLElement;
+    const dividers = Array.from(
+      strip.querySelectorAll('.stat-divider')
+    ) as HTMLElement[];
     expect(dividers.length).toBeGreaterThan(0);
-    expect(dividers.every((d) => d.getAttribute('aria-hidden') === 'true')).toBe(true);
+    expect(
+      dividers.every((d) => d.getAttribute('aria-hidden') === 'true')
+    ).toBe(true);
     // Every statistic is its own group; the strip itself is not one.
     const stats = Array.from(strip.querySelectorAll('.stat')) as HTMLElement[];
     expect(stats).toHaveLength(5);
     expect(stats.every((s) => s.getAttribute('role') === 'group')).toBe(true);
     expect(strip.getAttribute('role')).not.toBe('group');
     // Not a live region: the exposed text is refitted as the page settles, which a live region would announce.
-    expect([strip.getAttribute('role'), strip.getAttribute('aria-live')]).toEqual([null, null]);
+    expect([
+      strip.getAttribute('role'),
+      strip.getAttribute('aria-live')
+    ]).toEqual([null, null]);
     // No stat group is nested in another.
     expect(strip.querySelectorAll('.stat .stat')).toHaveLength(0);
   });
 
   it('adds no new Tab stop anywhere in the stats row', () => {
     const { fixture } = render();
-    const focusable = fixture.nativeElement.querySelectorAll('.quiz-stats [tabindex]');
+    const focusable = fixture.nativeElement.querySelectorAll(
+      '.quiz-stats [tabindex]'
+    );
     expect(focusable.length).toBe(0);
     const groupRoles = Array.from(
       fixture.nativeElement.querySelectorAll('.quiz-stats [role="group"]')
@@ -3015,7 +3541,9 @@ describe('QuizSelectionComponent — catalog stats accessible phrase (grouped ca
     fixture.detectChanges();
 
     expect(exposedText(statEl(fixture, 'Topics')).textContent).toBe('4 Topics');
-    expect(exposedText(statEl(fixture, 'Questions')).textContent).toBe('33 Questions');
+    expect(exposedText(statEl(fixture, 'Questions')).textContent).toBe(
+      '33 Questions'
+    );
     const advancedStats = Array.from(
       fixture.nativeElement.querySelectorAll('.quiz-stats .stat.level-advanced')
     ) as HTMLElement[];
@@ -3030,25 +3558,31 @@ describe('QuizSelectionComponent — catalog stats accessible phrase (grouped ca
     expect(num?.getAttribute('aqpCountUp')).toBeNull(); // Angular input, not a static attr
     // aqpCountUp is still bound on the same element; the number and label keep their order, now inside the hidden
     // visible wrapper, followed by the one exposed text item.
-    const childFirstClass = Array.from(quizzesStat.children).map((c) => c.className.split(' ')[0]);
-    expect(childFirstClass).toEqual(['stat-visible', 'intro-exposed-text']);
-    const visibleChildren = Array.from(quizzesStat.querySelector('.stat-visible')!.children).map(
+    const childFirstClass = Array.from(quizzesStat.children).map(
       (c) => c.className.split(' ')[0]
     );
+    expect(childFirstClass).toEqual(['stat-visible', 'intro-exposed-text']);
+    const visibleChildren = Array.from(
+      quizzesStat.querySelector('.stat-visible')!.children
+    ).map((c) => c.className.split(' ')[0]);
     expect(visibleChildren).toEqual(['stat-num', 'stat-label']);
   });
 
   it('renders the Advanced count directly in the same number element, while the other counters keep aqpCountUp', () => {
     const { fixture } = render();
-    const advanced = fixture.nativeElement.querySelector('.quiz-stats .stat.level-advanced') as HTMLElement;
-    const visibleChildren = Array.from(advanced.querySelector('.stat-visible')!.children).map(
-      (c) => c.className.split(' ')[0]
-    );
+    const advanced = fixture.nativeElement.querySelector(
+      '.quiz-stats .stat.level-advanced'
+    ) as HTMLElement;
+    const visibleChildren = Array.from(
+      advanced.querySelector('.stat-visible')!.children
+    ).map((c) => c.className.split(' ')[0]);
     expect(visibleChildren).toEqual(['stat-num', 'stat-label']); // same element, class and order as the others
     const num = advanced.querySelector('.stat-num') as HTMLElement;
     // the final count straight away (no counting animation), the same value the exposed phrase carries
     expect(num.textContent).toMatch(/^\d+$/);
-    expect(exposedText(advanced).textContent).toBe(`${num.textContent} Advanced`);
+    expect(exposedText(advanced).textContent).toBe(
+      `${num.textContent} Advanced`
+    );
     expect(num.classList.contains('count-up-pop')).toBe(false);
     // the other statistics are still driven by the counter (their number element is the animated node)
     for (const label of ['Topics', 'Questions', 'Beginner', 'Intermediate']) {
@@ -3065,23 +3599,39 @@ describe('QuizSelectionComponent — catalog stats accessible phrase (grouped ca
     fixture.detectChanges();
     expect(exposedText(quizzesStat).textContent).toBe('3 Topics');
     // the animated node is inside the hidden wrapper; the exposed node is outside it
-    expect(quizzesStat.querySelector('[data-intro-visible]')!.contains(num)).toBe(true);
-    expect(quizzesStat.querySelector('[data-intro-visible]')!.contains(exposedText(quizzesStat))).toBe(false);
+    expect(
+      quizzesStat.querySelector('[data-intro-visible]')!.contains(num)
+    ).toBe(true);
+    expect(
+      quizzesStat
+        .querySelector('[data-intro-visible]')!
+        .contains(exposedText(quizzesStat))
+    ).toBe(false);
   });
 
   it('reads the hero subtitle and the version note together as ONE passage', () => {
     const { fixture } = render();
-    const group = fixture.nativeElement.querySelector('.qd-hero__intro') as HTMLElement;
+    const group = fixture.nativeElement.querySelector(
+      '.qd-hero__intro'
+    ) as HTMLElement;
     expect(group).not.toBeNull();
     expect(group.getAttribute('role')).toBe('group');
     expect(group.hasAttribute('tabindex')).toBe(false);
 
-    const visible = group.querySelector(':scope > [data-intro-visible]') as HTMLElement;
+    const visible = group.querySelector(
+      ':scope > [data-intro-visible]'
+    ) as HTMLElement;
     expect(visible.getAttribute('aria-hidden')).toBe('true');
     // both visible paragraphs live inside the hidden wrapper, unchanged
     expect(visible.querySelector('p.qd-hero__sub')).not.toBeNull();
-    expect(visible.querySelector('p.version-note')!.textContent!.trim()).toBe('Questions updated for Angular 22');
-    expect(visible.querySelector('p.qd-hero__sub')!.hasAttribute('data-intro-width-ref')).toBe(true);
+    expect(visible.querySelector('p.version-note')!.textContent!.trim()).toBe(
+      'Questions updated for Angular 22'
+    );
+    expect(
+      visible
+        .querySelector('p.qd-hero__sub')!
+        .hasAttribute('data-intro-width-ref')
+    ).toBe(true);
 
     const exposed = group.querySelectorAll(':scope > .intro-exposed-text');
     expect(exposed).toHaveLength(1);
@@ -3103,7 +3653,11 @@ describe('QuizSelectionComponent — search (token matching)', () => {
     ['forms', 'Angular Forms', 'intermediate'],
     ['change-detection', 'Change Detection', 'advanced'],
     ['create-first-app', 'Create Your First App', 'beginner'],
-    ['dependency-injection-advanced', 'Dependency Injection Advanced', 'advanced'],
+    [
+      'dependency-injection-advanced',
+      'Dependency Injection Advanced',
+      'advanced'
+    ],
     ['getting-started', 'Getting Started with Angular Forms', 'beginner'],
     ['platforms', 'Cross Platforms Guide', 'beginner']
   ];
@@ -3116,7 +3670,9 @@ describe('QuizSelectionComponent — search (token matching)', () => {
       load: jest.fn(() => of(catalog.map(([quizId]) => ({ quizId })))),
       difficultyByQuiz: signal(new Map(catalog.map(([id, , d]) => [id, d]))),
       milestoneByQuiz: signal(new Map(catalog.map(([id, t]) => [id, t]))),
-      summaryByQuiz: signal(new Map(catalog.map(([id]) => [id, `About ${id}.`]))),
+      summaryByQuiz: signal(
+        new Map(catalog.map(([id]) => [id, `About ${id}.`]))
+      ),
       imageByQuiz: signal(new Map<string, string>()),
       factsByQuiz: signal(new Map<string, readonly string[]>()),
       questionCountByQuiz: signal(new Map(catalog.map(([id]) => [id, 5]))),
@@ -3134,25 +3690,57 @@ describe('QuizSelectionComponent — search (token matching)', () => {
             setQuizStatus: jest.fn(),
             setCompletedQuizId: jest.fn(),
             setCheckedShuffle: jest.fn(),
-            returnQuizSelectionParams: () => ({ startedQuizId: '', continueQuizId: '', quizCompleted: false }),
+            returnQuizSelectionParams: () => ({
+              startedQuizId: '',
+              continueQuizId: '',
+              quizCompleted: false
+            }),
             quizCompleted: false
           }
         },
         {
           provide: AchievementService,
-          useValue: { evaluate: jest.fn(() => []), summary: () => ({ earned: 0, total: 6 }), earnedIds: () => new Set() }
+          useValue: {
+            evaluate: jest.fn(() => []),
+            summary: () => ({ earned: 0, total: 6 }),
+            earnedIds: () => new Set()
+          }
         },
-        { provide: ProgressService, useValue: { getProgressSummary: jest.fn(() => ({})), getQuizProgress: jest.fn(() => []) } },
+        {
+          provide: ProgressService,
+          useValue: {
+            getProgressSummary: jest.fn(() => ({})),
+            getQuizProgress: jest.fn(() => [])
+          }
+        },
         { provide: BestScoreService, useValue: { getBestScores: () => ({}) } },
         {
           provide: LearningPathService,
-          useValue: { recommend: jest.fn(() => ({ recommendation: null, allComplete: false, totalCount: 0 })) }
+          useValue: {
+            recommend: jest.fn(() => ({
+              recommendation: null,
+              allComplete: false,
+              totalCount: 0
+            }))
+          }
         },
-        { provide: DifficultyRecommendationService, useValue: { recommend: jest.fn(() => null) } },
-        { provide: SessionEngagementService, useValue: { engaged: () => false, markEngaged: jest.fn() } },
+        {
+          provide: DifficultyRecommendationService,
+          useValue: { recommend: jest.fn(() => null) }
+        },
+        {
+          provide: SessionEngagementService,
+          useValue: { engaged: () => false, markEngaged: jest.fn() }
+        },
         { provide: TopicQuizMetadataService, useValue: metadata },
-        { provide: InterviewWarmupCoordinatorService, useValue: { warmUp: jest.fn(() => of(undefined)) } },
-        { provide: Router, useValue: { navigate: jest.fn().mockResolvedValue(true) } }
+        {
+          provide: InterviewWarmupCoordinatorService,
+          useValue: { warmUp: jest.fn(() => of(undefined)) }
+        },
+        {
+          provide: Router,
+          useValue: { navigate: jest.fn().mockResolvedValue(true) }
+        }
       ]
     });
     const comp = TestBed.inject(QuizSelectionComponent);
@@ -3162,7 +3750,10 @@ describe('QuizSelectionComponent — search (token matching)', () => {
 
   const found = (comp: QuizSelectionComponent, term: string): string[] => {
     comp.searchTerm.set(term);
-    return comp.displayedQuizzes().map((q) => q.quizId).sort();
+    return comp
+      .displayedQuizzes()
+      .map((q) => q.quizId)
+      .sort();
   };
   const ANGULAR_FORMS = ['forms', 'getting-started'];
 
@@ -3179,9 +3770,12 @@ describe('QuizSelectionComponent — search (token matching)', () => {
     ['inj', ['dependency-injection-advanced']],
     ['adv', ['dependency-injection-advanced']],
     ['change', ['change-detection']]
-  ])('single-word prefix "%s" still matches the start of ANY title word', (term, expected) => {
-    expect(found(setup(), term)).toEqual(expected);
-  });
+  ])(
+    'single-word prefix "%s" still matches the start of ANY title word',
+    (term, expected) => {
+      expect(found(setup(), term)).toEqual(expected);
+    }
+  );
 
   it.each([
     ['angular f', ANGULAR_FORMS],
@@ -3206,7 +3800,9 @@ describe('QuizSelectionComponent — search (token matching)', () => {
     const comp = setup();
     expect(found(comp, 'ANGULAR F')).toEqual(ANGULAR_FORMS);
     expect(found(comp, 'Angular Forms')).toEqual(ANGULAR_FORMS);
-    expect(found(comp, 'DEPENDENCY inj')).toEqual(['dependency-injection-advanced']);
+    expect(found(comp, 'DEPENDENCY inj')).toEqual([
+      'dependency-injection-advanced'
+    ]);
   });
 
   it('ignores leading, trailing and repeated whitespace', () => {
@@ -3284,17 +3880,29 @@ describe('QuizSelectionComponent — search (token matching)', () => {
     comp.difficultyFilter.set('intermediate');
     expect(comp.displayedQuizzes().map((q) => q.quizId)).toEqual(['forms']);
     comp.difficultyFilter.set('beginner');
-    expect(comp.displayedQuizzes().map((q) => q.quizId)).toEqual(['getting-started']);
+    expect(comp.displayedQuizzes().map((q) => q.quizId)).toEqual([
+      'getting-started'
+    ]);
     comp.difficultyFilter.set('advanced');
     expect(comp.displayedQuizzes()).toEqual([]);
 
     comp.searchTerm.set('angular f');
     comp.difficultyFilter.set('all');
-    expect(comp.displayedQuizzes().map((q) => q.quizId).sort()).toEqual(ANGULAR_FORMS);
+    expect(
+      comp
+        .displayedQuizzes()
+        .map((q) => q.quizId)
+        .sort()
+    ).toEqual(ANGULAR_FORMS);
 
     comp.searchTerm.set('');
     comp.difficultyFilter.set('advanced');
-    expect(comp.displayedQuizzes().map((q) => q.quizId).sort()).toEqual(['change-detection', 'dependency-injection-advanced']);
+    expect(
+      comp
+        .displayedQuizzes()
+        .map((q) => q.quizId)
+        .sort()
+    ).toEqual(['change-detection', 'dependency-injection-advanced']);
   });
 
   describe('typo fallback (close matches)', () => {
@@ -3408,7 +4016,9 @@ describe('QuizSelectionComponent — search (token matching)', () => {
     expect(comp.displayedQuizzes()).toEqual([]);
     expect(comp.noResultsMessage()).toBe('No quizzes match your search.');
     comp.difficultyFilter.set('advanced');
-    expect(comp.noResultsMessage()).toBe('No quizzes match your search and difficulty filter.');
+    expect(comp.noResultsMessage()).toBe(
+      'No quizzes match your search and difficulty filter.'
+    );
   });
 });
 
@@ -3435,7 +4045,9 @@ describe('QuizSelectionComponent — no resume promise (recommendation + tile st
       load: jest.fn(() => of(catalog.map(([quizId]) => ({ quizId })))),
       difficultyByQuiz: signal(new Map(catalog.map(([id, , d]) => [id, d]))),
       milestoneByQuiz: signal(new Map(catalog.map(([id, t]) => [id, t]))),
-      summaryByQuiz: signal(new Map(catalog.map(([id]) => [id, 'About ' + id]))),
+      summaryByQuiz: signal(
+        new Map(catalog.map(([id]) => [id, 'About ' + id]))
+      ),
       imageByQuiz: signal(new Map<string, string>()),
       factsByQuiz: signal(new Map<string, readonly string[]>()),
       questionCountByQuiz: signal(new Map(catalog.map(([id]) => [id, 5]))),
@@ -3471,13 +4083,25 @@ describe('QuizSelectionComponent — no resume promise (recommendation + tile st
         },
         {
           provide: ProgressService,
-          useValue: { getProgressSummary: jest.fn(() => ({})), getQuizProgress: jest.fn(() => []) }
+          useValue: {
+            getProgressSummary: jest.fn(() => ({})),
+            getQuizProgress: jest.fn(() => [])
+          }
         },
         { provide: BestScoreService, useValue: { getBestScores: () => ({}) } },
-        { provide: DifficultyRecommendationService, useValue: { recommend: jest.fn(() => null) } },
-        { provide: SessionEngagementService, useValue: { engaged: () => true, markEngaged: jest.fn() } },
+        {
+          provide: DifficultyRecommendationService,
+          useValue: { recommend: jest.fn(() => null) }
+        },
+        {
+          provide: SessionEngagementService,
+          useValue: { engaged: () => true, markEngaged: jest.fn() }
+        },
         { provide: TopicQuizMetadataService, useValue: metadata },
-        { provide: InterviewWarmupCoordinatorService, useValue: { warmUp: jest.fn(() => of(undefined)) } },
+        {
+          provide: InterviewWarmupCoordinatorService,
+          useValue: { warmUp: jest.fn(() => of(undefined)) }
+        },
         { provide: Router, useValue: router }
         // LearningPathService is deliberately REAL: it is the unit under test.
       ]
@@ -3487,7 +4111,8 @@ describe('QuizSelectionComponent — no resume promise (recommendation + tile st
     return comp;
   }
 
-  const rec = (comp: QuizSelectionComponent) => comp.learningPath().recommendation;
+  const rec = (comp: QuizSelectionComponent) =>
+    comp.learningPath().recommendation;
   const stateOf = (comp: QuizSelectionComponent, id: string) =>
     comp.quizCardProgress().get(id)?.state;
   const noResumeWording = (comp: QuizSelectionComponent): void => {
@@ -3514,13 +4139,15 @@ describe('QuizSelectionComponent — no resume promise (recommendation + tile st
 
     // Access tracking is intact: counter + sessionStorage keep the quiz id.
     expect(comp.accessedCount()).toBe(1);
-    expect(JSON.parse(sessionStorage.getItem('startedQuizIds') ?? '[]')).toEqual([
-      'directives'
-    ]);
+    expect(
+      JSON.parse(sessionStorage.getItem('startedQuizIds') ?? '[]')
+    ).toEqual(['directives']);
 
     // ...but it is NOT presented as a resumable attempt.
     expect(stateOf(comp, 'directives')).toBe('not-started');
-    expect(comp.quizCardProgress().get('directives')?.state).not.toBe('in-progress');
+    expect(comp.quizCardProgress().get('directives')?.state).not.toBe(
+      'in-progress'
+    );
     noResumeWording(comp);
     for (const [, entry] of comp.quizCardProgress()) {
       expect(entry.state).not.toBe('in-progress');
@@ -3532,7 +4159,10 @@ describe('QuizSelectionComponent — no resume promise (recommendation + tile st
     await comp.onSelect('directives', 0);
     // What an abandoned, half-answered run leaves behind.
     localStorage.setItem('savedQuestionIndex', '3');
-    localStorage.setItem('selectedOptionsMap', JSON.stringify({ 0: [1], 1: [2] }));
+    localStorage.setItem(
+      'selectedOptionsMap',
+      JSON.stringify({ 0: [1], 1: [2] })
+    );
     sessionStorage.setItem('userAnswers', JSON.stringify([1, 2]));
 
     expect(stateOf(comp, 'directives')).toBe('not-started');
@@ -3544,7 +4174,10 @@ describe('QuizSelectionComponent — no resume promise (recommendation + tile st
 
   it('completed quiz: unchanged — completed state, follow-up recommendation, Results', async () => {
     const comp = setup();
-    sessionStorage.setItem('completedQuizIds', JSON.stringify(['create-first-app']));
+    sessionStorage.setItem(
+      'completedQuizIds',
+      JSON.stringify(['create-first-app'])
+    );
     comp.ngOnInit(); // re-read sessionStorage
 
     expect(stateOf(comp, 'create-first-app')).toBe('completed');
@@ -3552,7 +4185,10 @@ describe('QuizSelectionComponent — no resume promise (recommendation + tile st
     noResumeWording(comp);
 
     await comp.onSelect('create-first-app', 0);
-    expect(router.navigate).toHaveBeenLastCalledWith(['results/', 'create-first-app']);
+    expect(router.navigate).toHaveBeenLastCalledWith([
+      'results/',
+      'create-first-app'
+    ]);
   });
 
   it('accessed-quizzes counter still counts every opened quiz (and completed ones)', async () => {
@@ -3572,7 +4208,10 @@ describe('QuizSelectionComponent — no resume promise (recommendation + tile st
 
   it('the opened quiz is still recommended only on its merits, never as "Continue"', async () => {
     const comp = setup();
-    sessionStorage.setItem('completedQuizIds', JSON.stringify(['create-first-app', 'templates']));
+    sessionStorage.setItem(
+      'completedQuizIds',
+      JSON.stringify(['create-first-app', 'templates'])
+    );
     comp.ngOnInit();
     await comp.onSelect('directives', 0); // opened, not completed
     expect(rec(comp)?.quizId).toBe('directives'); // next in the topic order
@@ -3613,7 +4252,10 @@ describe('QuizSelectionComponent — Recommended for Review', () => {
   function setup(opts: { completed?: string[]; records?: unknown[] } = {}) {
     sessionStorage.clear();
     localStorage.clear();
-    sessionStorage.setItem('completedQuizIds', JSON.stringify(opts.completed ?? IDS));
+    sessionStorage.setItem(
+      'completedQuizIds',
+      JSON.stringify(opts.completed ?? IDS)
+    );
     if (opts.records) {
       localStorage.setItem(
         'topicPerformanceHistory:v1',
@@ -3625,7 +4267,9 @@ describe('QuizSelectionComponent — Recommended for Review', () => {
       load: jest.fn(() => of(catalog.map(([quizId]) => ({ quizId })))),
       difficultyByQuiz: signal(new Map(catalog.map(([id, , d]) => [id, d]))),
       milestoneByQuiz: signal(new Map(catalog.map(([id, tt]) => [id, tt]))),
-      summaryByQuiz: signal(new Map(catalog.map(([id]) => [id, 'About ' + id]))),
+      summaryByQuiz: signal(
+        new Map(catalog.map(([id]) => [id, 'About ' + id]))
+      ),
       imageByQuiz: signal(new Map<string, string>()),
       factsByQuiz: signal(new Map<string, readonly string[]>()),
       questionCountByQuiz: signal(new Map(catalog.map(([id]) => [id, 5]))),
@@ -3653,17 +4297,33 @@ describe('QuizSelectionComponent — Recommended for Review', () => {
         },
         {
           provide: AchievementService,
-          useValue: { evaluate: jest.fn(() => []), summary: () => ({ earned: 0, total: 6 }), earnedIds: () => new Set() }
+          useValue: {
+            evaluate: jest.fn(() => []),
+            summary: () => ({ earned: 0, total: 6 }),
+            earnedIds: () => new Set()
+          }
         },
         {
           provide: ProgressService,
-          useValue: { getProgressSummary: jest.fn(() => ({})), getQuizProgress: jest.fn(() => []) }
+          useValue: {
+            getProgressSummary: jest.fn(() => ({})),
+            getQuizProgress: jest.fn(() => [])
+          }
         },
         { provide: BestScoreService, useValue: { getBestScores: () => ({}) } },
-        { provide: DifficultyRecommendationService, useValue: { recommend: jest.fn(() => null) } },
-        { provide: SessionEngagementService, useValue: { engaged: () => true, markEngaged: jest.fn() } },
+        {
+          provide: DifficultyRecommendationService,
+          useValue: { recommend: jest.fn(() => null) }
+        },
+        {
+          provide: SessionEngagementService,
+          useValue: { engaged: () => true, markEngaged: jest.fn() }
+        },
         { provide: TopicQuizMetadataService, useValue: metadata },
-        { provide: InterviewWarmupCoordinatorService, useValue: { warmUp: jest.fn(() => of(undefined)) } },
+        {
+          provide: InterviewWarmupCoordinatorService,
+          useValue: { warmUp: jest.fn(() => of(undefined)) }
+        },
         { provide: Router, useValue: router }
         // LearningPathService and TopicPerformanceHistoryService are REAL.
       ]
@@ -3679,7 +4339,11 @@ describe('QuizSelectionComponent — Recommended for Review', () => {
 
   it('recommends the lowest latest score when every quiz is complete', () => {
     const comp = setup({
-      records: [rec('forms', 9, 10, D1), rec('pipes', 4, 10, D1), rec('http', 7, 10, D1)]
+      records: [
+        rec('forms', 9, 10, D1),
+        rec('pipes', 4, 10, D1),
+        rec('http', 7, 10, D1)
+      ]
     });
     expect(comp.learningPath().allComplete).toBe(true);
     expect(comp.reviewRecommendation()).toEqual({
@@ -3711,8 +4375,9 @@ describe('QuizSelectionComponent — Recommended for Review', () => {
   it('is absent when there is no valid history (no best-score fallback)', () => {
     expect(setup().reviewRecommendation()).toBeNull();
     expect(
-      setup({ records: [rec('pipes', 0, 0, D1), rec('forms', 3, 10, 'nope')] })
-        .reviewRecommendation()
+      setup({
+        records: [rec('pipes', 0, 0, D1), rec('forms', 3, 10, 'nope')]
+      }).reviewRecommendation()
     ).toBeNull();
   });
 
@@ -3745,7 +4410,11 @@ describe('QuizSelectionComponent — Recommended for Review', () => {
 
   it('a retake updates the recommendation reactively', () => {
     const comp = setup({
-      records: [rec('forms', 6, 10, D1), rec('pipes', 4, 10, D1), rec('http', 8, 10, D1)]
+      records: [
+        rec('forms', 6, 10, D1),
+        rec('pipes', 4, 10, D1),
+        rec('http', 8, 10, D1)
+      ]
     });
     expect(comp.reviewRecommendation()?.quizId).toBe('pipes');
     // Pipes retaken and improved; the history signal drives the computed.
@@ -3759,13 +4428,23 @@ describe('QuizSelectionComponent — Recommended for Review', () => {
   });
 
   it('breaks ties deterministically', () => {
-    const records = [rec('forms', 5, 10, D2), rec('pipes', 5, 10, D1), rec('http', 9, 10, D1)];
+    const records = [
+      rec('forms', 5, 10, D2),
+      rec('pipes', 5, 10, D1),
+      rec('http', 9, 10, D1)
+    ];
     expect(setup({ records }).reviewRecommendation()?.quizId).toBe('pipes');
-    expect(setup({ records: [...records].reverse() }).reviewRecommendation()?.quizId).toBe('pipes');
+    expect(
+      setup({ records: [...records].reverse() }).reviewRecommendation()?.quizId
+    ).toBe('pipes');
   });
 
   it('survives a reload: the same result is rebuilt from stored history', () => {
-    const records = [rec('forms', 3, 10, D1), rec('pipes', 8, 10, D1), rec('http', 9, 10, D1)];
+    const records = [
+      rec('forms', 3, 10, D1),
+      rec('pipes', 8, 10, D1),
+      rec('http', 9, 10, D1)
+    ];
     const first = setup({ records }).reviewRecommendation();
     const reloaded = setup({ records }).reviewRecommendation();
     expect(reloaded).toEqual(first);
@@ -3813,9 +4492,13 @@ describe('QuizSelectionComponent — renders without the old slide-in animation'
     localStorage.clear();
     const metadata: any = {
       load: jest.fn(() => of(catalog.map(([quizId]) => ({ quizId })))),
-      difficultyByQuiz: signal(new Map(catalog.map(([id]) => [id, 'beginner']))),
+      difficultyByQuiz: signal(
+        new Map(catalog.map(([id]) => [id, 'beginner']))
+      ),
       milestoneByQuiz: signal(new Map(catalog.map(([id, tt]) => [id, tt]))),
-      summaryByQuiz: signal(new Map(catalog.map(([id]) => [id, 'About ' + id]))),
+      summaryByQuiz: signal(
+        new Map(catalog.map(([id]) => [id, 'About ' + id]))
+      ),
       imageByQuiz: signal(new Map<string, string>()),
       factsByQuiz: signal(new Map<string, readonly string[]>()),
       questionCountByQuiz: signal(new Map(catalog.map(([id]) => [id, 5]))),
@@ -3833,24 +4516,49 @@ describe('QuizSelectionComponent — renders without the old slide-in animation'
             setQuizStatus: jest.fn(),
             setCompletedQuizId: jest.fn(),
             setCheckedShuffle: jest.fn(),
-            returnQuizSelectionParams: () => ({ startedQuizId: '', continueQuizId: '', quizCompleted: false }),
+            returnQuizSelectionParams: () => ({
+              startedQuizId: '',
+              continueQuizId: '',
+              quizCompleted: false
+            }),
             quizCompleted: false
           }
         },
         {
           provide: AchievementService,
-          useValue: { evaluate: jest.fn(() => []), summary: () => ({ earned: 0, total: 6 }), earnedIds: () => new Set() }
+          useValue: {
+            evaluate: jest.fn(() => []),
+            summary: () => ({ earned: 0, total: 6 }),
+            earnedIds: () => new Set()
+          }
         },
-        { provide: ProgressService, useValue: { getProgressSummary: jest.fn(() => ({})), getQuizProgress: jest.fn(() => []) } },
+        {
+          provide: ProgressService,
+          useValue: {
+            getProgressSummary: jest.fn(() => ({})),
+            getQuizProgress: jest.fn(() => [])
+          }
+        },
         { provide: BestScoreService, useValue: { getBestScores: () => ({}) } },
-        { provide: DifficultyRecommendationService, useValue: { recommend: jest.fn(() => null) } },
-        { provide: SessionEngagementService, useValue: { engaged: () => false, markEngaged: jest.fn() } },
+        {
+          provide: DifficultyRecommendationService,
+          useValue: { recommend: jest.fn(() => null) }
+        },
+        {
+          provide: SessionEngagementService,
+          useValue: { engaged: () => false, markEngaged: jest.fn() }
+        },
         { provide: TopicQuizMetadataService, useValue: metadata },
-        { provide: InterviewWarmupCoordinatorService, useValue: { warmUp: jest.fn(() => of(undefined)) } }
+        {
+          provide: InterviewWarmupCoordinatorService,
+          useValue: { warmUp: jest.fn(() => of(undefined)) }
+        }
         // NOTE: no provideAnimations / provideNoopAnimations on purpose.
       ]
     });
-    navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    navigate = jest
+      .spyOn(TestBed.inject(Router), 'navigate')
+      .mockResolvedValue(true);
     const f = TestBed.createComponent(QuizSelectionComponent);
     f.detectChanges();
     return f;
@@ -3858,7 +4566,9 @@ describe('QuizSelectionComponent — renders without the old slide-in animation'
 
   it('renders every topic tile immediately, with no animation machinery', () => {
     const f = render();
-    const tiles = f.nativeElement.querySelectorAll('.quiz-tile:not(.interview-tile)');
+    const tiles = f.nativeElement.querySelectorAll(
+      '.quiz-tile:not(.interview-tile)'
+    );
     expect(tiles).toHaveLength(2);
     expect(f.componentInstance).not.toHaveProperty('animationStateSig');
     expect(f.componentInstance).not.toHaveProperty('animationDoneHandler');
@@ -3877,8 +4587,10 @@ describe('QuizSelectionComponent — renders without the old slide-in animation'
   });
 
   describe('Interview Mode card', () => {
-    const card = (f: any): HTMLElement => f.nativeElement.querySelector('.interview-tile');
-    const control = (f: any): HTMLButtonElement => card(f).querySelector('.quiz-tile__activate')!;
+    const card = (f: any): HTMLElement =>
+      f.nativeElement.querySelector('.interview-tile');
+    const control = (f: any): HTMLButtonElement =>
+      card(f).querySelector('.quiz-tile__activate')!;
     const nameOf = (b: HTMLElement): string =>
       (b.getAttribute('aria-labelledby') ?? '')
         .split(' ')
@@ -3897,8 +4609,15 @@ describe('QuizSelectionComponent — renders without the old slide-in animation'
       expect(control(f).getAttribute('type')).toBe('button');
       expect(card(f).hasAttribute('role')).toBe(false);
       // The referenced text is hidden from the tree (so it is not read twice) but still names the button.
-      for (const id of ['interview-card-eyebrow', 'interview-card-title', 'interview-card-sub', 'interview-card-cta']) {
-        expect(document.getElementById(id)!.getAttribute('aria-hidden')).toBe('true');
+      for (const id of [
+        'interview-card-eyebrow',
+        'interview-card-title',
+        'interview-card-sub',
+        'interview-card-cta'
+      ]) {
+        expect(document.getElementById(id)!.getAttribute('aria-hidden')).toBe(
+          'true'
+        );
       }
       expect(control(f).hasAttribute('aria-hidden')).toBe(false);
       expect(card(f).hasAttribute('aria-hidden')).toBe(false);
@@ -3930,6 +4649,8 @@ describe('QuizSelectionComponent — renders without the old slide-in animation'
     const f = render();
     f.componentInstance.searchTerm.set('pipes');
     f.detectChanges();
-    expect(f.nativeElement.querySelectorAll('.quiz-tile:not(.interview-tile)')).toHaveLength(1);
+    expect(
+      f.nativeElement.querySelectorAll('.quiz-tile:not(.interview-tile)')
+    ).toHaveLength(1);
   });
 });

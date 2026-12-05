@@ -28,9 +28,14 @@ export class SummaryIconsComponent {
     // Focus ORIGIN: CDK FocusMonitor (already in the app via Angular Material) tags a link with cdk-keyboard-focused only when focus
     // arrives from a keyboard event (Tab / Shift+Tab). Focus set programmatically (e.g. by assistive technology while it reads)
     // is tagged cdk-program-focused and gets no extra app outline, so it does not compete with the screen reader's own highlight.
-    const links = (): HTMLAnchorElement[] => Array.from(this.host.nativeElement.querySelectorAll('a'));
-    afterNextRender(() => links().forEach((a) => this.focusMonitor.monitor(a, false)));
-    inject(DestroyRef).onDestroy(() => links().forEach((a) => this.focusMonitor.stopMonitoring(a)));
+    const links = (): HTMLAnchorElement[] =>
+      Array.from(this.host.nativeElement.querySelectorAll('a'));
+    afterNextRender(() =>
+      links().forEach((a) => this.focusMonitor.monitor(a, false))
+    );
+    inject(DestroyRef).onDestroy(() =>
+      links().forEach((a) => this.focusMonitor.stopMonitoring(a))
+    );
   }
 
   // ── inputs ──────────────────────────────────────────────────────
@@ -82,7 +87,8 @@ export class SummaryIconsComponent {
     milestone: string;
     shareUrl: string;
   } {
-    const percentageSource = this.quizMetadata()?.percentage ?? this.quizPercentage();
+    const percentageSource =
+      this.quizMetadata()?.percentage ?? this.quizPercentage();
 
     return {
       percentage: Number.isFinite(percentageSource) ? percentageSource : 0,

@@ -10,7 +10,9 @@ import { InterviewCertificateCalloutComponent } from './interview-certificate-ca
 const unlockedSig = signal(false);
 const progressSig = signal<InterviewCertificateProgress>(progress());
 
-function progress(over: Partial<InterviewCertificateProgress> = {}): InterviewCertificateProgress {
+function progress(
+  over: Partial<InterviewCertificateProgress> = {}
+): InterviewCertificateProgress {
   const angularExplorerEarned = over.angularExplorerEarned ?? false;
   const qualifyingInterviewsCompleted = over.qualifyingInterviewsCompleted ?? 0;
   const requiredInterviews = 5;
@@ -19,8 +21,13 @@ function progress(over: Partial<InterviewCertificateProgress> = {}): InterviewCe
     angularExplorerEarned,
     qualifyingInterviewsCompleted,
     requiredInterviews,
-    interviewsRemaining: Math.max(requiredInterviews - qualifyingInterviewsCompleted, 0),
-    isEligible: angularExplorerEarned && qualifyingInterviewsCompleted >= requiredInterviews,
+    interviewsRemaining: Math.max(
+      requiredInterviews - qualifyingInterviewsCompleted,
+      0
+    ),
+    isEligible:
+      angularExplorerEarned &&
+      qualifyingInterviewsCompleted >= requiredInterviews,
     isUnlocked: over.isUnlocked ?? false,
     ...over
   };
@@ -33,7 +40,9 @@ const stub = {
   ensureQualificationStarted
 } as unknown as InterviewCertificateService;
 const claimStatusSig = signal<'none' | 'pending' | 'verified'>('none');
-const claimStub = { status: claimStatusSig } as unknown as CertificateClaimService;
+const claimStub = {
+  status: claimStatusSig
+} as unknown as CertificateClaimService;
 
 function render(): ComponentFixture<InterviewCertificateCalloutComponent> {
   TestBed.resetTestingModule();
@@ -67,11 +76,21 @@ describe('InterviewCertificateCalloutComponent (Interview Builder)', () => {
   });
 
   it('37. reflects Angular Explorer status', () => {
-    progressSig.set(progress({ angularExplorerEarned: false, qualifyingInterviewsCompleted: 3 }));
+    progressSig.set(
+      progress({
+        angularExplorerEarned: false,
+        qualifyingInterviewsCompleted: 3
+      })
+    );
     expect((render().nativeElement as HTMLElement).textContent).not.toContain(
       'Angular Explorer unlocked'
     );
-    progressSig.set(progress({ angularExplorerEarned: true, qualifyingInterviewsCompleted: 3 }));
+    progressSig.set(
+      progress({
+        angularExplorerEarned: true,
+        qualifyingInterviewsCompleted: 3
+      })
+    );
     expect((render().nativeElement as HTMLElement).textContent).toContain(
       'Angular Explorer unlocked'
     );
@@ -85,16 +104,24 @@ describe('InterviewCertificateCalloutComponent (Interview Builder)', () => {
   });
 
   it('39. displays the correct next action', () => {
-    progressSig.set(progress({ angularExplorerEarned: true, qualifyingInterviewsCompleted: 3 }));
+    progressSig.set(
+      progress({
+        angularExplorerEarned: true,
+        qualifyingInterviewsCompleted: 3
+      })
+    );
     expect(
-      (render().nativeElement as HTMLElement).querySelector('.icc__action')?.textContent
+      (render().nativeElement as HTMLElement).querySelector('.icc__action')
+        ?.textContent
     ).toContain('Complete 2 more interviews');
   });
 
   it('40. shows Certificate Earned + View Certificate when unlocked', () => {
     unlockedSig.set(true);
     const el = render().nativeElement as HTMLElement;
-    expect(el.querySelector('.icc__earned')?.textContent).toContain('Certificate Earned');
+    expect(el.querySelector('.icc__earned')?.textContent).toContain(
+      'Certificate Earned'
+    );
     const cta = el.querySelector('.icc__cta') as HTMLButtonElement;
     expect(cta?.textContent).toContain('View Certificate');
     expect(cta?.tagName).toBe('BUTTON');
@@ -109,17 +136,26 @@ describe('InterviewCertificateCalloutComponent (Interview Builder)', () => {
     expect(el.textContent).not.toContain('Build an Interview');
     // Read-only: the component exposes no unlock/mutation API.
     expect(
-      (render().componentInstance as unknown as Record<string, unknown>)['unlock']
+      (render().componentInstance as unknown as Record<string, unknown>)[
+        'unlock'
+      ]
     ).toBeUndefined();
   });
 
   it('43/45/46. accessible: decorative marks aria-hidden + sr summary present', () => {
-    progressSig.set(progress({ angularExplorerEarned: true, qualifyingInterviewsCompleted: 3 }));
+    progressSig.set(
+      progress({
+        angularExplorerEarned: true,
+        qualifyingInterviewsCompleted: 3
+      })
+    );
     const el = render().nativeElement as HTMLElement;
     for (const m of Array.from(el.querySelectorAll('[aria-hidden="true"]'))) {
       expect(m.getAttribute('aria-hidden')).toBe('true');
     }
-    expect(el.querySelector('.icc__sr')?.textContent).toContain('Certificate progress:');
+    expect(el.querySelector('.icc__sr')?.textContent).toContain(
+      'Certificate progress:'
+    );
   });
 
   it('does not announce an automatic "unlocked" summary when already earned, and names the link by its visible text', () => {
@@ -139,12 +175,18 @@ describe('InterviewCertificateCalloutComponent (Interview Builder)', () => {
     const el = render().nativeElement as HTMLElement;
     const group = el.querySelector('.icc__earned-group') as HTMLElement;
     expect(group.getAttribute('role')).toBe('group');
-    expect([...group.querySelectorAll('.intro-exposed-text')].map((n) => n.textContent)).toEqual([
-      'Certificate Earned'
-    ]);
-    expect(group.querySelector('[data-intro-visible]')?.getAttribute('aria-hidden')).toBe('true');
+    expect(
+      [...group.querySelectorAll('.intro-exposed-text')].map(
+        (n) => n.textContent
+      )
+    ).toEqual(['Certificate Earned']);
+    expect(
+      group.querySelector('[data-intro-visible]')?.getAttribute('aria-hidden')
+    ).toBe('true');
     // The visible phrase and icon are still there for sighted users.
     expect(group.querySelector('.icc__badge')).not.toBeNull();
-    expect(group.querySelector('.icc__earned')?.textContent).toContain('Certificate Earned');
+    expect(group.querySelector('.icc__earned')?.textContent).toContain(
+      'Certificate Earned'
+    );
   });
 });

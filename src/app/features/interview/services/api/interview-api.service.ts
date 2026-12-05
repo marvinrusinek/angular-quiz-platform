@@ -88,7 +88,9 @@ export class InterviewApiService {
    * request beyond whatever Topic Quiz's own pages already trigger.
    */
   getQuizMetadata(): Observable<readonly QuizMetadataDto[]> {
-    return this.topicQuizMetadata.load().pipe(map((entries) => entries.map(toQuizMetadataDto)));
+    return this.topicQuizMetadata
+      .load()
+      .pipe(map((entries) => entries.map(toQuizMetadataDto)));
   }
 
   /**
@@ -110,7 +112,11 @@ export class InterviewApiService {
       ? new HttpHeaders({ 'Idempotency-Key': idempotencyKey })
       : undefined;
     return this.http
-      .post<ActiveInterviewSessionDto>(`${this.baseUrl}/interview-sessions`, request, { headers })
+      .post<ActiveInterviewSessionDto>(
+        `${this.baseUrl}/interview-sessions`,
+        request,
+        { headers }
+      )
       .pipe(
         map((dto) => {
           if (!dto.sessionToken) {
@@ -118,7 +124,10 @@ export class InterviewApiService {
             // storing a half-reference the user can never resume.
             throw toInterviewApiError(null);
           }
-          return { session: toSessionViewModel(dto), sessionToken: dto.sessionToken };
+          return {
+            session: toSessionViewModel(dto),
+            sessionToken: dto.sessionToken
+          };
         }),
         catchError((err: unknown) => throwError(() => toInterviewApiError(err)))
       );
@@ -147,10 +156,15 @@ export class InterviewApiService {
     );
   }
 
-  resumeSession(sessionId: string, token: string): Observable<InterviewSessionViewModel> {
+  resumeSession(
+    sessionId: string,
+    token: string
+  ): Observable<InterviewSessionViewModel> {
     if (!this.configured) return this.notConfigured();
     return this.http
-      .get<ActiveInterviewSessionDto>(this.sessionUrl(sessionId), { headers: this.auth(token) })
+      .get<ActiveInterviewSessionDto>(this.sessionUrl(sessionId), {
+        headers: this.auth(token)
+      })
       .pipe(
         map(toSessionViewModel),
         catchError((err: unknown) => throwError(() => toInterviewApiError(err)))
@@ -164,7 +178,9 @@ export class InterviewApiService {
     selectedOptionIds: readonly number[]
   ): Observable<SaveInterviewAnswerResponse> {
     if (!this.configured) return this.notConfigured();
-    const body: SaveInterviewAnswerRequest = { selectedOptionIds: [...selectedOptionIds] };
+    const body: SaveInterviewAnswerRequest = {
+      selectedOptionIds: [...selectedOptionIds]
+    };
 
     return this.http
       .put<SaveInterviewAnswerResponse>(
@@ -172,7 +188,9 @@ export class InterviewApiService {
         body,
         { headers: this.auth(token) }
       )
-      .pipe(catchError((err: unknown) => throwError(() => toInterviewApiError(err))));
+      .pipe(
+        catchError((err: unknown) => throwError(() => toInterviewApiError(err)))
+      );
   }
 
   /** Set or clear the Mark-for-Review flag for ONE question. Never an answer. */
@@ -191,11 +209,16 @@ export class InterviewApiService {
         body,
         { headers: this.auth(token) }
       )
-      .pipe(catchError((err: unknown) => throwError(() => toInterviewApiError(err))));
+      .pipe(
+        catchError((err: unknown) => throwError(() => toInterviewApiError(err)))
+      );
   }
 
   /** The submit request carries NO body fields — the server owns every value. */
-  submitSession(sessionId: string, token: string): Observable<InterviewResultViewModel> {
+  submitSession(
+    sessionId: string,
+    token: string
+  ): Observable<InterviewResultViewModel> {
     if (!this.configured) return this.notConfigured();
     return this.http
       .post<InterviewResultDto>(
@@ -209,7 +232,10 @@ export class InterviewApiService {
       );
   }
 
-  getResult(sessionId: string, token: string): Observable<InterviewResultViewModel> {
+  getResult(
+    sessionId: string,
+    token: string
+  ): Observable<InterviewResultViewModel> {
     if (!this.configured) return this.notConfigured();
     return this.http
       .get<InterviewResultDto>(`${this.sessionUrl(sessionId)}/result`, {

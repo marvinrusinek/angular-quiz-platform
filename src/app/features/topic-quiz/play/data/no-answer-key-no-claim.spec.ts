@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting
+} from '@angular/common/http/testing';
 
 import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
 import { QuestionType } from '@shared/models';
@@ -81,7 +84,10 @@ const apiViews = () =>
  * The assertion every stage must satisfy. Reports WHICH question and option
  * broke it, because a sweep that only says "false" is hard to act on.
  */
-function assertNoClaims(questions: readonly QuizQuestion[], stage: string): void {
+function assertNoClaims(
+  questions: readonly QuizQuestion[],
+  stage: string
+): void {
   for (const question of questions) {
     expect(`${stage}: ${question.questionText} answer`).toBe(
       `${stage}: ${question.questionText} answer`
@@ -108,11 +114,18 @@ function assertNoClaims(questions: readonly QuizQuestion[], stage: string): void
 }
 
 /** The declared type must be exactly what the API said, at every stage. */
-function assertDeclaredTypes(questions: readonly QuizQuestion[], stage: string): void {
+function assertDeclaredTypes(
+  questions: readonly QuizQuestion[],
+  stage: string
+): void {
   const multi = questions.find((q) => q.questionText === MULTI_TEXT);
   const single = questions.find((q) => q.questionText === SINGLE_TEXT);
-  expect(`${stage}:${multi?.type}`).toBe(`${stage}:${QuestionType.MultipleAnswer}`);
-  expect(`${stage}:${single?.type}`).toBe(`${stage}:${QuestionType.SingleAnswer}`);
+  expect(`${stage}:${multi?.type}`).toBe(
+    `${stage}:${QuestionType.MultipleAnswer}`
+  );
+  expect(`${stage}:${single?.type}`).toBe(
+    `${stage}:${QuestionType.SingleAnswer}`
+  );
 }
 
 describe('no answer key, no claim — across every live transformation', () => {
@@ -124,7 +137,9 @@ describe('no answer key, no claim — across every live transformation', () => {
 
   beforeAll(() => {
     store = {};
-    jest.spyOn(Storage.prototype, 'getItem').mockImplementation((k) => store[k] ?? null);
+    jest
+      .spyOn(Storage.prototype, 'getItem')
+      .mockImplementation((k) => store[k] ?? null);
     jest.spyOn(Storage.prototype, 'setItem').mockImplementation((k, v) => {
       store[k] = v;
     });
@@ -210,7 +225,9 @@ describe('no answer key, no claim — across every live transformation', () => {
 
     // And the registry — the authority — still agrees with the objects.
     for (const question of cloned) {
-      expect(registry.questionTypeOf(question.questionText)).toBe(question.type);
+      expect(registry.questionTypeOf(question.questionText)).toBe(
+        question.type
+      );
     }
   });
 
@@ -255,7 +272,9 @@ describe('no answer key, no claim — across every live transformation', () => {
 
     const multi = shuffled.find((q) => q.questionText === MULTI_TEXT);
     expect(registry.correctCountOf(MULTI_TEXT)).toBe(3);
-    expect((multi?.options ?? []).filter((o) => (o as any).correct === true).length).toBe(0);
+    expect(
+      (multi?.options ?? []).filter((o) => (o as any).correct === true).length
+    ).toBe(0);
     assertNoClaims(shuffled, 'correctCount must not become flags');
   });
 });

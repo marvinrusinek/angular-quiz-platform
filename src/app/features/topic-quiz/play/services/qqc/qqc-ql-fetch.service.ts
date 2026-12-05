@@ -25,7 +25,9 @@ export class QqcQlFetchService {
    * Loads quiz data (questions) and marks quiz as loaded.
    * Returns the loaded questions array, or null on failure.
    */
-  async loadQuizData(quizId: string | null | undefined): Promise<QuizQuestion[] | null> {
+  async loadQuizData(
+    quizId: string | null | undefined
+  ): Promise<QuizQuestion[] | null> {
     try {
       const quizIdExists = await this.quizService.ensureQuizIdExists();
       if (!quizIdExists) return null; // quiz ID is missing
@@ -89,7 +91,9 @@ export class QqcQlFetchService {
    * Fetches questions if not already available.
    * Returns the questions array or throws on failure.
    */
-  async fetchQuestionsIfNeeded(questionsArray: QuizQuestion[] | null): Promise<QuizQuestion[]> {
+  async fetchQuestionsIfNeeded(
+    questionsArray: QuizQuestion[] | null
+  ): Promise<QuizQuestion[]> {
     // When shuffle is active, always prefer shuffledQuestions as the
     // authoritative source — the passed-in questionsArray may be
     // unshuffled, causing Q&A mismatches for Q2+.
@@ -137,12 +141,19 @@ export class QqcQlFetchService {
   /**
    * Checks whether a question can be rendered instantly (has text + options).
    */
-  canRenderQuestionInstantly(questionsArray: QuizQuestion[], index: number): boolean {
+  canRenderQuestionInstantly(
+    questionsArray: QuizQuestion[],
+    index: number
+  ): boolean {
     if (!Array.isArray(questionsArray) || questionsArray.length === 0) {
       return false;
     }
 
-    if (!Number.isInteger(index) || index < 0 || index >= questionsArray.length) {
+    if (
+      !Number.isInteger(index) ||
+      index < 0 ||
+      index >= questionsArray.length
+    ) {
       return false;
     }
 
@@ -150,7 +161,8 @@ export class QqcQlFetchService {
     if (!candidate) return false;
 
     const hasQuestionText =
-      typeof candidate.questionText === 'string' && candidate.questionText.trim().length > 0;
+      typeof candidate.questionText === 'string' &&
+      candidate.questionText.trim().length > 0;
     const options = Array.isArray(candidate.options) ? candidate.options : [];
 
     return hasQuestionText && options.length > 0;
@@ -206,7 +218,11 @@ export class QqcQlFetchService {
    */
   async fetchAndProcessQuizQuestions(params: {
     quizId: string;
-    prepareQuestion: (quizId: string, question: QuizQuestion, index: number) => Promise<void>;
+    prepareQuestion: (
+      quizId: string,
+      question: QuizQuestion,
+      index: number
+    ) => Promise<void>;
   }): Promise<QuizQuestion[]> {
     const { quizId, prepareQuestion } = params;
 
@@ -221,7 +237,9 @@ export class QqcQlFetchService {
 
       // Run all question preparations in parallel
       await Promise.all(
-        questions.map((question, index) => prepareQuestion(quizId, question, index))
+        questions.map((question, index) =>
+          prepareQuestion(quizId, question, index)
+        )
       );
 
       return questions;
@@ -289,7 +307,10 @@ export class QqcQlFetchService {
     optionsToDisplay: Option[];
     questions: QuizQuestion[];
   }> {
-    const result = await this.ensureQuestionsLoaded(params.questionsArray, params.quizId);
+    const result = await this.ensureQuestionsLoaded(
+      params.questionsArray,
+      params.quizId
+    );
     if (!result.loaded) {
       // No questions available
       return {
@@ -302,7 +323,10 @@ export class QqcQlFetchService {
 
     const questions = result.questions || params.questionsArray;
 
-    if (params.currentQuestionIndex < 0 || params.currentQuestionIndex >= questions.length) {
+    if (
+      params.currentQuestionIndex < 0 ||
+      params.currentQuestionIndex >= questions.length
+    ) {
       // Invalid question index
       return {
         success: false,
@@ -323,10 +347,11 @@ export class QqcQlFetchService {
           params.currentQuestionIndex
         );
 
-        questionData.options = this.quizService.quizOptions.assignOptionActiveStates(
-          questionData.options,
-          false
-        );
+        questionData.options =
+          this.quizService.quizOptions.assignOptionActiveStates(
+            questionData.options,
+            false
+          );
 
         return {
           success: true,
@@ -345,7 +370,12 @@ export class QqcQlFetchService {
       }
     } catch {
       // Error fetching question data
-      return { success: false, currentQuestion: null, optionsToDisplay: [], questions };
+      return {
+        success: false,
+        currentQuestion: null,
+        optionsToDisplay: [],
+        questions
+      };
     }
   }
 
@@ -353,7 +383,10 @@ export class QqcQlFetchService {
    * Waits for question data to be available, clamping to last index if needed.
    * Returns the question and its options.
    */
-  async waitForQuestionData(params: { currentQuestionIndex: number; quizId: string }): Promise<{
+  async waitForQuestionData(params: {
+    currentQuestionIndex: number;
+    quizId: string;
+  }): Promise<{
     currentQuestion: QuizQuestion | null;
     optionsToDisplay: Option[];
     currentQuestionIndex: number;
@@ -363,7 +396,9 @@ export class QqcQlFetchService {
     if (!Number.isInteger(idx) || idx < 0) idx = 0;
 
     try {
-      let question = await firstValueFrom(this.quizService.getQuestionByIndex(idx));
+      let question = await firstValueFrom(
+        this.quizService.getQuestionByIndex(idx)
+      );
 
       if (!question) {
         const total: number = await firstValueFrom(
@@ -373,7 +408,9 @@ export class QqcQlFetchService {
         const lastIndex = Math.max(0, total - 1);
         idx = lastIndex;
 
-        question = await firstValueFrom(this.quizService.getQuestionByIndex(idx));
+        question = await firstValueFrom(
+          this.quizService.getQuestionByIndex(idx)
+        );
 
         if (!question) {
           // Still no question after clamping — aborting
@@ -412,7 +449,9 @@ export class QqcQlFetchService {
   /**
    * Performs the full quiz data loading and route handler setup.
    */
-  async performQuizDataAndRoutingInit(params: { quizId: string | null | undefined }): Promise<{
+  async performQuizDataAndRoutingInit(params: {
+    quizId: string | null | undefined;
+  }): Promise<{
     questions: QuizQuestion[];
     quiz: any;
   } | null> {

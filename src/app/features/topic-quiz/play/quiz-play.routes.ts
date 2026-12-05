@@ -25,8 +25,12 @@ import { QUIZ_PLAY_PREFETCH_TAG } from '@core/routing/quiz-play-prefetch';
 export const QUIZ_PLAY_ROUTES: Routes = [
   {
     path: '',
-    providers: [{ provide: ANSWER_COMPONENT, useValue: AnswerComponent }, DynamicComponentService],
-    loadComponent: () => import('./pages/quiz/quiz.component').then((m) => m.QuizComponent),
+    providers: [
+      { provide: ANSWER_COMPONENT, useValue: AnswerComponent },
+      DynamicComponentService
+    ],
+    loadComponent: () =>
+      import('./pages/quiz/quiz.component').then((m) => m.QuizComponent),
     canActivate: [QuizGuard],
     resolve: { quizData: QuizResolverService },
     runGuardsAndResolvers: 'always',

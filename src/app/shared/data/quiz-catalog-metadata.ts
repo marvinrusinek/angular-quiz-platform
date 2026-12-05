@@ -100,7 +100,8 @@ export const QUIZ_CATALOG_METADATA: readonly QuizCatalogMetadataEntry[] = [
   {
     quizId: 'component-tree',
     milestone: 'Component Trees',
-    summary: 'An Angular application can be thought of as a tree of reusable components.',
+    summary:
+      'An Angular application can be thought of as a tree of reusable components.',
     image: 'assets/images/component-tree.webp',
     difficulty: 'intermediate',
     facts: [
@@ -253,7 +254,8 @@ export const QUIZ_CATALOG_METADATA: readonly QuizCatalogMetadataEntry[] = [
   {
     quizId: 'component-architecture',
     milestone: 'Component Architecture',
-    summary: 'Design scalable Angular apps with clean component structure and state patterns.',
+    summary:
+      'Design scalable Angular apps with clean component structure and state patterns.',
     image: 'assets/images/component-architecture.svg',
     difficulty: 'advanced',
     facts: [
@@ -266,7 +268,8 @@ export const QUIZ_CATALOG_METADATA: readonly QuizCatalogMetadataEntry[] = [
   {
     quizId: 'dependency-injection-advanced',
     milestone: 'Advanced DI',
-    summary: "Master Angular's DI system: injectors, providers, and smart scoping choices.",
+    summary:
+      "Master Angular's DI system: injectors, providers, and smart scoping choices.",
     image: 'assets/images/dependency-injection-advanced.svg',
     difficulty: 'advanced',
     facts: [
@@ -279,7 +282,8 @@ export const QUIZ_CATALOG_METADATA: readonly QuizCatalogMetadataEntry[] = [
   {
     quizId: 'directives',
     milestone: 'Directives',
-    summary: 'Use Angular directives and control flow to build clean, dynamic templates.',
+    summary:
+      'Use Angular directives and control flow to build clean, dynamic templates.',
     image: 'assets/images/directives.svg',
     difficulty: 'beginner',
     facts: [
@@ -292,7 +296,8 @@ export const QUIZ_CATALOG_METADATA: readonly QuizCatalogMetadataEntry[] = [
   {
     quizId: 'pipes',
     milestone: 'Pipes',
-    summary: "Transform and format template data with Angular's built-in and custom pipes.",
+    summary:
+      "Transform and format template data with Angular's built-in and custom pipes.",
     image: 'assets/images/pipes.svg',
     difficulty: 'beginner',
     facts: [
@@ -305,7 +310,8 @@ export const QUIZ_CATALOG_METADATA: readonly QuizCatalogMetadataEntry[] = [
   {
     quizId: 'design-patterns',
     milestone: 'Design Patterns',
-    summary: 'Apply proven design patterns to build scalable, maintainable Angular architecture.',
+    summary:
+      'Apply proven design patterns to build scalable, maintainable Angular architecture.',
     image: 'assets/images/design-patterns.svg',
     difficulty: 'advanced',
     facts: [

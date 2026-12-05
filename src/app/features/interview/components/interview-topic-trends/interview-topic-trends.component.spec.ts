@@ -9,7 +9,11 @@ import {
 import { calculateTopicTrends } from '@features/interview/services/interview-topic-trends.service';
 import { InterviewTopicTrendsComponent } from './interview-topic-trends.component';
 
-function tp(topicId: string, correct: number, total: number): InterviewTopicHistoryEntry {
+function tp(
+  topicId: string,
+  correct: number,
+  total: number
+): InterviewTopicHistoryEntry {
   return {
     topicId,
     topicName: topicId,
@@ -18,7 +22,10 @@ function tp(topicId: string, correct: number, total: number): InterviewTopicHist
     percentage: Math.round((correct / total) * 100)
   };
 }
-function att(i: number, topics: InterviewTopicHistoryEntry[]): InterviewAttemptHistoryEntry {
+function att(
+  i: number,
+  topics: InterviewTopicHistoryEntry[]
+): InterviewAttemptHistoryEntry {
   return {
     id: `a${i}`,
     attemptNumber: i + 1,
@@ -63,7 +70,9 @@ describe('InterviewTopicTrendsComponent', () => {
   it('41/42/43/44. shows name, latest %, SEPARATE strength + direction, counts, change', () => {
     const el = render(MULTI);
     const signals = el.querySelector('.tt-card');
-    expect(signals?.querySelector('.tt-card__name')?.textContent).toContain('Signals');
+    expect(signals?.querySelector('.tt-card__name')?.textContent).toContain(
+      'Signals'
+    );
     const badges = Array.from(signals!.querySelectorAll('.tt-badge')).map((b) =>
       b.textContent?.trim()
     );
@@ -75,8 +84,12 @@ describe('InterviewTopicTrendsComponent', () => {
 
   it('45. the sparkline chart is hidden from AT to avoid a duplicate readout', () => {
     const el = render(MULTI);
-    expect(el.querySelector('.tt-spark')?.getAttribute('aria-hidden')).toBe('true');
-    expect(el.querySelector('.tt-spark')?.getAttribute('aria-label')).toBeNull();
+    expect(el.querySelector('.tt-spark')?.getAttribute('aria-hidden')).toBe(
+      'true'
+    );
+    expect(
+      el.querySelector('.tt-spark')?.getAttribute('aria-label')
+    ).toBeNull();
   });
 
   /**
@@ -100,7 +113,9 @@ describe('InterviewTopicTrendsComponent', () => {
       expect(badges.hasAttribute('aria-label')).toBe(false);
       const items = badges.querySelectorAll(':scope > .intro-exposed-text');
       expect(items).toHaveLength(1);
-      expect(items[0]!.textContent!.trim()).toBe('Strength, Needs Review. Direction, Improving.');
+      expect(items[0]!.textContent!.trim()).toBe(
+        'Strength, Needs Review. Direction, Improving.'
+      );
       // The two visible badges are still two real spans, hidden from AT as one unit.
       const visible = badges.querySelector(':scope > [data-intro-visible]')!;
       expect(visible.getAttribute('aria-hidden')).toBe('true');
@@ -115,20 +130,28 @@ describe('InterviewTopicTrendsComponent', () => {
       expect(rows.length).toBe(4);
       rows.forEach((row) => expect(row.getAttribute('role')).toBe('group'));
       const phrase = (i: number) =>
-        rows[i].querySelector(':scope > .intro-exposed-text')?.textContent?.trim();
+        rows[i]
+          .querySelector(':scope > .intro-exposed-text')
+          ?.textContent?.trim();
       expect(phrase(0)).toBe('Latest, 60 percent');
       expect(phrase(1)).toBe('Previous, 50 percent'); // Signals: 50% -> 60%
       expect(phrase(2)).toBe('Change, up 10 points');
       expect(phrase(3)).toBe('Overall, 55 percent');
-      rows.forEach((row) => expect(row.querySelectorAll(':scope > .intro-exposed-text')).toHaveLength(1));
+      rows.forEach((row) =>
+        expect(
+          row.querySelectorAll(':scope > .intro-exposed-text')
+        ).toHaveLength(1)
+      );
     });
 
     it('says "no previous attempt" rather than a number when there is none', () => {
       const el = render(SINGLE);
       const rows = el.querySelectorAll('.tt-card__metrics > div');
-      expect(rows[1].querySelector(':scope > .intro-exposed-text')?.textContent?.trim()).toBe(
-        'Previous, no previous attempt'
-      );
+      expect(
+        rows[1]
+          .querySelector(':scope > .intro-exposed-text')
+          ?.textContent?.trim()
+      ).toBe('Previous, no previous attempt');
     });
 
     it('hides the visible metric label and value as one unit, so nothing is spoken twice', () => {
@@ -143,10 +166,16 @@ describe('InterviewTopicTrendsComponent', () => {
 
     it('is not announced as a list: the metrics dl, the card list and its items carry role="none"', () => {
       const el = render(MULTI);
-      expect(el.querySelector('.tt-card__metrics')!.getAttribute('role')).toBe('none');
+      expect(el.querySelector('.tt-card__metrics')!.getAttribute('role')).toBe(
+        'none'
+      );
       expect(el.querySelector('ul.tt-list')!.getAttribute('role')).toBe('none');
-      el.querySelectorAll('ul.tt-list > li').forEach((li) => expect(li.getAttribute('role')).toBe('none'));
-      expect(el.querySelector('.tt-card [aria-posinset], .tt-card [aria-setsize]')).toBeNull();
+      el.querySelectorAll('ul.tt-list > li').forEach((li) =>
+        expect(li.getAttribute('role')).toBe('none')
+      );
+      expect(
+        el.querySelector('.tt-card [aria-posinset], .tt-card [aria-setsize]')
+      ).toBeNull();
     });
 
     it('keeps each topic heading as a real level-3 heading, before its badges and metrics', () => {
@@ -156,8 +185,14 @@ describe('InterviewTopicTrendsComponent', () => {
       expect(heading.hasAttribute('aria-hidden')).toBe(false);
       const badges = card.querySelector('.tt-card__badges')!;
       const metrics = card.querySelector('.tt-card__metrics')!;
-      expect(heading.compareDocumentPosition(badges) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-      expect(badges.compareDocumentPosition(metrics) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(
+        heading.compareDocumentPosition(badges) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+      expect(
+        badges.compareDocumentPosition(metrics) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
     });
 
     it('does not change the visible metric text', () => {
@@ -168,7 +203,9 @@ describe('InterviewTopicTrendsComponent', () => {
 
     it('introduces no new tabindex or live regions on the card', () => {
       const el = render(MULTI);
-      el.querySelectorAll('.tt-card [role="group"], .tt-card .intro-exposed-text').forEach((node) => {
+      el.querySelectorAll(
+        '.tt-card [role="group"], .tt-card .intro-exposed-text'
+      ).forEach((node) => {
         expect(node.getAttribute('tabindex')).toBeNull();
         expect(node.getAttribute('aria-live')).toBeNull();
       });
@@ -205,16 +242,27 @@ describe('InterviewTopicTrendsComponent', () => {
       expect(rows.length).toBe(4);
       rows.forEach((row) => {
         expect(row.getAttribute('role')).toBe('group');
-        expect(row.querySelectorAll(':scope > .intro-exposed-text')).toHaveLength(1);
+        expect(
+          row.querySelectorAll(':scope > .intro-exposed-text')
+        ).toHaveLength(1);
       });
-      const phrases = Array.from(rows).map((r) => r.querySelector(':scope > .intro-exposed-text')!.textContent!.trim());
-      expect(phrases).toEqual(['Topics Tracked, 2', 'Improving, 1', 'Holding Steady, 1', 'Needs Attention, 1']);
+      const phrases = Array.from(rows).map((r) =>
+        r.querySelector(':scope > .intro-exposed-text')!.textContent!.trim()
+      );
+      expect(phrases).toEqual([
+        'Topics Tracked, 2',
+        'Improving, 1',
+        'Holding Steady, 1',
+        'Needs Attention, 1'
+      ]);
     });
 
     it('has no "graphic" (role="img") and no list role on the summary', () => {
       const el = render(MULTI);
       expect(el.querySelector('.tt-summary [role="img"]')).toBeNull();
-      expect(el.querySelector('.tt-summary')!.getAttribute('role')).toBe('none');
+      expect(el.querySelector('.tt-summary')!.getAttribute('role')).toBe(
+        'none'
+      );
     });
 
     it('hides the visible label and value as one unit; both keep their visible text', () => {
@@ -229,12 +277,16 @@ describe('InterviewTopicTrendsComponent', () => {
 
     it('does not introduce a hidden overlay span', () => {
       const el = render(MULTI);
-      expect(el.querySelector('.tt-summary .visually-hidden-overlay')).toBeNull();
+      expect(
+        el.querySelector('.tt-summary .visually-hidden-overlay')
+      ).toBeNull();
     });
 
     it('introduces no new tabindex or live regions on the grouped stats', () => {
       const el = render(MULTI);
-      el.querySelectorAll('.tt-summary [role="group"], .tt-summary .intro-exposed-text').forEach((node) => {
+      el.querySelectorAll(
+        '.tt-summary [role="group"], .tt-summary .intro-exposed-text'
+      ).forEach((node) => {
         expect(node.getAttribute('tabindex')).toBeNull();
         expect(node.getAttribute('aria-live')).toBeNull();
       });
@@ -293,9 +345,9 @@ describe('InterviewTopicTrendsComponent', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     const rows = el.querySelectorAll('.tt-history__table tbody tr');
     expect(rows.length).toBe(2);
-    expect(el.querySelector('.tt-history__link')?.getAttribute('href')).toContain(
-      '/interview/history/a'
-    );
+    expect(
+      el.querySelector('.tt-history__link')?.getAttribute('href')
+    ).toContain('/interview/history/a');
   });
 
   it('48. filter buttons expose aria-pressed and filter the list', () => {
@@ -306,20 +358,26 @@ describe('InterviewTopicTrendsComponent', () => {
     filters[1].click();
     fixture.detectChanges();
     expect(el.querySelectorAll('.tt-card')).toHaveLength(1);
-    expect(el.querySelector('.tt-card__name')?.textContent).toContain('Signals');
+    expect(el.querySelector('.tt-card__name')?.textContent).toContain(
+      'Signals'
+    );
   });
 
   it('49. renders the limited-data (all insufficient) state', () => {
     const el = render(SINGLE);
-    expect(el.querySelector('.topic-trends__note')?.textContent).toContain('repeated topics');
-    expect(el.querySelector('.tt-badge--dir-insufficient')?.textContent).toContain(
-      'More data needed'
+    expect(el.querySelector('.topic-trends__note')?.textContent).toContain(
+      'repeated topics'
     );
+    expect(
+      el.querySelector('.tt-badge--dir-insufficient')?.textContent
+    ).toContain('More data needed');
   });
 
   it('renders the no-topic-data state when history has no topic performance', () => {
     const el = render(calculateTopicTrends([att(0, [])]));
-    expect(el.querySelector('.topic-trends__empty')?.textContent).toContain('not available');
+    expect(el.querySelector('.topic-trends__empty')?.textContent).toContain(
+      'not available'
+    );
   });
 
   it('50. does not force a fixed width (responsive: sparkline scales, table scrolls in-box)', () => {
@@ -332,7 +390,10 @@ describe('InterviewTopicTrendsComponent', () => {
 
 describe('InterviewTopicTrendsComponent — asPage', () => {
   function mount(asPage: boolean): HTMLElement {
-    TestBed.configureTestingModule({ imports: [InterviewTopicTrendsComponent], providers: [provideRouter([])] });
+    TestBed.configureTestingModule({
+      imports: [InterviewTopicTrendsComponent],
+      providers: [provideRouter([])]
+    });
     const f = TestBed.createComponent(InterviewTopicTrendsComponent);
     f.componentRef.setInput('trends', MULTI);
     f.componentRef.setInput('asPage', asPage);
@@ -344,7 +405,9 @@ describe('InterviewTopicTrendsComponent — asPage', () => {
     const el = mount(true);
     expect(el.querySelector('h1#topic-trends-heading')).not.toBeNull();
     expect(el.querySelector('h2#topic-trends-heading')).toBeNull();
-    expect(el.querySelector('section')!.hasAttribute('aria-labelledby')).toBe(false);
+    expect(el.querySelector('section')!.hasAttribute('aria-labelledby')).toBe(
+      false
+    );
     // no skipped level: the topic names sit one level below the page h1
     expect(el.querySelector('.tt-card__name')!.tagName).toBe('H2');
   });
@@ -353,6 +416,8 @@ describe('InterviewTopicTrendsComponent — asPage', () => {
     const el = mount(false);
     expect(el.querySelector('.tt-card__name')!.tagName).toBe('H3');
     expect(el.querySelector('h2#topic-trends-heading')).not.toBeNull();
-    expect(el.querySelector('section')!.getAttribute('aria-labelledby')).toBe('topic-trends-heading');
+    expect(el.querySelector('section')!.getAttribute('aria-labelledby')).toBe(
+      'topic-trends-heading'
+    );
   });
 });

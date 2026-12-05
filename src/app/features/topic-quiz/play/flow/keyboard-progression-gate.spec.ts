@@ -69,7 +69,10 @@ function mount(): void {
   });
 
   service = TestBed.inject(QuizSetupService);
-  TestBed.inject(QuizStateService).setDisplayState({ mode: 'question', answered: true });
+  TestBed.inject(QuizStateService).setDisplayState({
+    mode: 'question',
+    answered: true
+  });
   TestBed.inject(SelectedOptionService); // constructs; nothing further needed
   host = {
     activatedRoute: { snapshot: { paramMap: { get: () => null } } },
@@ -99,9 +102,14 @@ describe('ArrowRight/Enter via a REAL KeyboardEvent through runOnGlobalKey', () 
 
   it('DOES advance once the shared gate allows it (nextButtonEnabled() true, question answered)', async () => {
     host.nextButtonEnabled.mockReturnValue(true);
-    TestBed.inject(QuizStateService).setDisplayState({ mode: 'question', answered: true });
+    TestBed.inject(QuizStateService).setDisplayState({
+      mode: 'question',
+      answered: true
+    });
     const verdicts = TestBed.inject(QuestionVerdictService);
-    jest.spyOn(TestBed.inject(SelectedOptionService), 'isQuestionAnswered').mockReturnValue(true);
+    jest
+      .spyOn(TestBed.inject(SelectedOptionService), 'isQuestionAnswered')
+      .mockReturnValue(true);
     void verdicts;
 
     await service.runOnGlobalKey(host as never, keydown('ArrowRight'));
@@ -111,7 +119,9 @@ describe('ArrowRight/Enter via a REAL KeyboardEvent through runOnGlobalKey', () 
   it('a KeyboardEvent from a text input is ignored entirely (no advance attempt either way)', async () => {
     const input = document.createElement('input');
     host.nextButtonEnabled.mockReturnValue(true);
-    jest.spyOn(TestBed.inject(SelectedOptionService), 'isQuestionAnswered').mockReturnValue(true);
+    jest
+      .spyOn(TestBed.inject(SelectedOptionService), 'isQuestionAnswered')
+      .mockReturnValue(true);
 
     const event = keydown('ArrowRight');
     Object.defineProperty(event, 'target', { value: input });

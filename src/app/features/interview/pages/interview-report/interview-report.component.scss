@@ -10,7 +10,9 @@
   padding: 24px 20px 48px;
   color: var(--text-primary);
 
-  &__header { margin-bottom: 12px; }
+  &__header {
+    margin-bottom: 12px;
+  }
 
   &__title {
     margin: 0 0 6px;
@@ -18,7 +20,9 @@
     font-weight: 800;
     line-height: 1.2;
 
-    &:focus { outline: none; }   // programmatic focus target only, not a tab stop
+    &:focus {
+      outline: none;
+    } // programmatic focus target only, not a tab stop
   }
 
   &__subtitle {
@@ -27,7 +31,9 @@
     color: var(--text-secondary, var(--text-primary));
   }
 
-  &__kind { font-weight: 700; }
+  &__kind {
+    font-weight: 700;
+  }
 
   &__actions {
     display: flex;
@@ -44,7 +50,9 @@
     font-weight: 600;
   }
 
-  &__section { margin: 0 0 26px; }
+  &__section {
+    margin: 0 0 26px;
+  }
 
   &__heading {
     margin: 0 0 10px;
@@ -54,7 +62,9 @@
     font-weight: 800;
   }
 
-  &__empty { margin: 8px 0; }
+  &__empty {
+    margin: 8px 0;
+  }
 }
 
 .rp-btn {
@@ -73,7 +83,10 @@
   text-decoration: none;
   cursor: pointer;
 
-  &:focus-visible { outline: 3px solid #007aff; outline-offset: 2px; }
+  &:focus-visible {
+    outline: 3px solid #007aff;
+    outline-offset: 2px;
+  }
 
   &--primary {
     background: var(--text-primary);
@@ -104,7 +117,11 @@
     color: var(--text-secondary, var(--text-primary));
   }
 
-  dd { margin: 0; font-size: 18px; font-weight: 800; }
+  dd {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+  }
 }
 
 // Same columns and look as the table it replaced (see the template): a grid shared by the header and each row.
@@ -140,10 +157,16 @@
     position: relative;
     font-variant-numeric: tabular-nums;
 
-    > .intro-exposed-text { text-align: left; }
+    > .intro-exposed-text {
+      text-align: left;
+    }
   }
 
-  &__cell--name { font-weight: 700; font-variant-numeric: normal; overflow-wrap: anywhere; }
+  &__cell--name {
+    font-weight: 700;
+    font-variant-numeric: normal;
+    overflow-wrap: anywhere;
+  }
 }
 
 // Visually hidden, still announced.
@@ -167,14 +190,20 @@
 :host ::ng-deep .interview-review {
   .rv-intro,
   .rv-summary,
-  .rv-filters-toolbar { display: none; }
+  .rv-filters-toolbar {
+    display: none;
+  }
 }
 
 // ── Print sheet ─────────────────────────────────────────────────────────────
 @media print {
-  @page { margin: 14mm; }
+  @page {
+    margin: 14mm;
+  }
 
-  .rp-noprint { display: none !important; }
+  .rp-noprint {
+    display: none !important;
+  }
 
   .rp {
     max-width: none;
@@ -185,17 +214,25 @@
   }
 
   .rp__subtitle,
-  .rp-summary dt { color: #444; }
+  .rp-summary dt {
+    color: #444;
+  }
 
   .rp__heading,
   .rp-summary > div,
   .rp-topics__head,
   .rp-topics__row,
-  .rp__expiry { border-color: #999; }
+  .rp__expiry {
+    border-color: #999;
+  }
 
-  .rp__heading { break-after: avoid; }
+  .rp__heading {
+    break-after: avoid;
+  }
   .rp-summary > div,
-  .rp-topics__row { break-inside: avoid; }
+  .rp-topics__row {
+    break-inside: avoid;
+  }
 
   // Force the LIGHT palette for the reused components even if the app is in dark
   // mode. Doubling the class beats the theme's `[data-theme='dark'] .x` rules.
@@ -212,7 +249,9 @@
     color: #111;
 
     .rv-unanswered,
-    .rv-explanation { background: #f3f3f3; }
+    .rv-explanation {
+      background: #f3f3f3;
+    }
 
     // Keep a question together when it fits on a page; long ones still flow.
     .rv-item {
@@ -237,7 +276,8 @@
     --cs-punctuation: #222;
 
     // Paper has no horizontal scroll: wrap long lines instead of clipping them.
-    pre, code {
+    pre,
+    code {
       white-space: pre-wrap;
       overflow: visible;
       word-break: break-word;
@@ -248,8 +288,12 @@
 }
 
 @media (max-width: 480px) {
-  .rp { padding: 16px 14px 36px; }
-  .rp__title { font-size: 24px; }
+  .rp {
+    padding: 16px 14px 36px;
+  }
+  .rp__title {
+    font-size: 24px;
+  }
 }
 
 // Narrator groups (report statistics and subtitle): the exposed text is laid out inside its group, over the visible

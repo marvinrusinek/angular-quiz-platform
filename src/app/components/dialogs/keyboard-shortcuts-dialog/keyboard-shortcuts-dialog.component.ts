@@ -36,9 +36,12 @@ export interface KeyboardShortcutsDialogData {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class KeyboardShortcutsDialogComponent {
-  private readonly data = inject<KeyboardShortcutsDialogData | null>(MAT_DIALOG_DATA, {
-    optional: true
-  });
+  private readonly data = inject<KeyboardShortcutsDialogData | null>(
+    MAT_DIALOG_DATA,
+    {
+      optional: true
+    }
+  );
 
   readonly mode: KeyboardShortcutsMode = this.data?.mode ?? 'quiz';
   readonly isInterview = this.mode === 'interview';

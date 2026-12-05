@@ -120,9 +120,15 @@ export class QuizDotStatusService {
 
   getScoringKey(quizId: string, index: number): number {
     const effectiveQuizId =
-      quizId || this.quizService.quizId || localStorage.getItem('lastQuizId') || '';
+      quizId ||
+      this.quizService.quizId ||
+      localStorage.getItem('lastQuizId') ||
+      '';
     if (this.quizService.isShuffleEnabled() && effectiveQuizId) {
-      const originalIndex = this.quizShuffleService.toOriginalIndex(effectiveQuizId, index);
+      const originalIndex = this.quizShuffleService.toOriginalIndex(
+        effectiveQuizId,
+        index
+      );
       if (typeof originalIndex === 'number' && originalIndex >= 0) {
         return originalIndex;
       }
@@ -139,7 +145,10 @@ export class QuizDotStatusService {
   // QUESTION LOOKUP
   // ═══════════════════════════════════════════════════════════════
 
-  getQuestionForIndex(index: number, questionsArray: QuizQuestion[]): QuizQuestion | null {
+  getQuestionForIndex(
+    index: number,
+    questionsArray: QuizQuestion[]
+  ): QuizQuestion | null {
     return (
       this.quizService.questions?.[index] ||
       questionsArray?.[index] ||
@@ -169,14 +178,20 @@ export class QuizDotStatusService {
 
     const selectionText = normalize(selection.text);
     const optionText = normalize(option.text);
-    if (selectionText !== '' && optionText !== '' && selectionText === optionText) {
+    if (
+      selectionText !== '' &&
+      optionText !== '' &&
+      selectionText === optionText
+    ) {
       return true;
     }
 
     const selectionDisplayIndex = Number(
       (selection as any)?.displayIndex ?? (selection as any)?.index ?? -1
     );
-    return Number.isInteger(optionIndex) && selectionDisplayIndex === optionIndex;
+    return (
+      Number.isInteger(optionIndex) && selectionDisplayIndex === optionIndex
+    );
   }
 
   // ═══════════════════════════════════════════════════════════════
@@ -215,7 +230,10 @@ export class QuizDotStatusService {
         const id = Number(option?.optionId);
         const text = norm(option?.text);
 
-        return (!Number.isNaN(id) && correctIds.has(id)) || (!!text && correctTexts.has(text));
+        return (
+          (!Number.isNaN(id) && correctIds.has(id)) ||
+          (!!text && correctTexts.has(text))
+        );
       });
 
     if (resolvedFromAnswers.length > 0) return resolvedFromAnswers;
@@ -240,7 +258,8 @@ export class QuizDotStatusService {
     fallbackOptions: Option[] = []
   ): boolean {
     return this.getResolvedCorrectOptionEntries(question, fallbackOptions).some(
-      ({ option, index }) => this.selectionMatchesOption(selection, option, index)
+      ({ option, index }) =>
+        this.selectionMatchesOption(selection, option, index)
     );
   }
 
@@ -274,12 +293,16 @@ export class QuizDotStatusService {
 
     if (selections.length === 0) return false;
 
-    const correctOptionEntries = this.getResolvedCorrectOptionEntries(question, fallbackOptions);
+    const correctOptionEntries = this.getResolvedCorrectOptionEntries(
+      question,
+      fallbackOptions
+    );
 
     if (correctOptionEntries.length <= 1) return false;
 
     const hasIncorrectSelection = selections.some(
-      (selection) => !this.matchesAnyCorrectOption(selection, question, fallbackOptions)
+      (selection) =>
+        !this.matchesAnyCorrectOption(selection, question, fallbackOptions)
     );
 
     if (hasIncorrectSelection) return false;
@@ -320,12 +343,17 @@ export class QuizDotStatusService {
     );
 
     if (
-      (!question || !Array.isArray(question.options) || question.options.length === 0) &&
+      (!question ||
+        !Array.isArray(question.options) ||
+        question.options.length === 0) &&
       fallbackOptions.length === 0
     )
       return null;
 
-    const correctOptionEntries = this.getResolvedCorrectOptionEntries(question, fallbackOptions);
+    const correctOptionEntries = this.getResolvedCorrectOptionEntries(
+      question,
+      fallbackOptions
+    );
     const correctOptions = correctOptionEntries.map(({ option }) => option);
     // DECLARED TYPE WINS. `correctOptions.length > 1` used to be an equal arm
     // of the OR, so the local answer key could promote a declared single-answer
@@ -356,7 +384,10 @@ export class QuizDotStatusService {
         )
     );
 
-    if (matchedCorrectSelections.length === 0 && incorrectSelections.length === 0) {
+    if (
+      matchedCorrectSelections.length === 0 &&
+      incorrectSelections.length === 0
+    ) {
       return null;
     }
 
@@ -382,8 +413,13 @@ export class QuizDotStatusService {
     currentQuestion: QuizQuestion | null;
     questionsArray: QuizQuestion[];
   }): SelectedOption[] {
-    const { index, currentQuestionIndex, optionsToDisplay, currentQuestion, questionsArray } =
-      params;
+    const {
+      index,
+      currentQuestionIndex,
+      optionsToDisplay,
+      currentQuestion,
+      questionsArray
+    } = params;
     const question =
       this.quizService.questions?.[index] ||
       questionsArray?.[index] ||
@@ -405,14 +441,18 @@ export class QuizDotStatusService {
 
     // Source 1: the currently-displayed options for the active question
     if (index === currentQuestionIndex && currentQuestionOptions.length > 0) {
-      const displayedSelections = this.collectDisplayedSelections(currentQuestionOptions, index);
+      const displayedSelections = this.collectDisplayedSelections(
+        currentQuestionOptions,
+        index
+      );
       if (displayedSelections.length > 0) {
         return this.pickRelevantSelections(displayedSelections, index, sets);
       }
     }
 
     // Source 2: SelectedOptionService map
-    const serviceSelection = this.selectedOptionService?.selectedOptionsMap?.get(index);
+    const serviceSelection =
+      this.selectedOptionService?.selectedOptionsMap?.get(index);
     if (Array.isArray(serviceSelection) && serviceSelection.length > 0) {
       return this.pickRelevantSelections(serviceSelection, index, sets);
     }
@@ -420,7 +460,11 @@ export class QuizDotStatusService {
     // Source 3: QuizService map
     const quizSelection = this.quizService?.selectedOptionsMap?.get(index);
     if (Array.isArray(quizSelection) && quizSelection.length > 0) {
-      return this.pickRelevantSelections(quizSelection as SelectedOption[], index, sets);
+      return this.pickRelevantSelections(
+        quizSelection as SelectedOption[],
+        index,
+        sets
+      );
     }
 
     // Source 4: reconstruct from stored userAnswers (revisited questions only)
@@ -453,7 +497,11 @@ export class QuizDotStatusService {
     const optionIdSet = new Set(
       referenceOptions.map((opt: Option, optIndex: number) => {
         const rawId = opt?.optionId;
-        if (rawId !== undefined && rawId !== null && String(rawId).trim() !== '') {
+        if (
+          rawId !== undefined &&
+          rawId !== null &&
+          String(rawId).trim() !== ''
+        ) {
           return String(rawId).trim();
         }
         return String(optIndex);
@@ -471,11 +519,17 @@ export class QuizDotStatusService {
   private pickRelevantSelections(
     selections: SelectedOption[],
     index: number,
-    sets: { optionIdSet: Set<string>; optionTextSet: Set<string>; optionIndexSet: Set<number> }
+    sets: {
+      optionIdSet: Set<string>;
+      optionTextSet: Set<string>;
+      optionIndexSet: Set<number>;
+    }
   ): SelectedOption[] {
     if (!Array.isArray(selections) || selections.length === 0) return [];
 
-    const activeSelections = selections.filter((s) => this.isSelectionActive(s));
+    const activeSelections = selections.filter((s) =>
+      this.isSelectionActive(s)
+    );
     if (activeSelections.length === 0) return [];
 
     const exactQuestionSelections = activeSelections.filter(
@@ -483,19 +537,21 @@ export class QuizDotStatusService {
     );
     if (exactQuestionSelections.length > 0) return exactQuestionSelections;
 
-    const matchedSelections = activeSelections.filter((selection: SelectedOption) => {
-      const selectionId = String(selection?.optionId ?? '').trim();
-      const selectionText = norm(selection?.text);
-      const selectionDisplayIndex = Number(
-        (selection as any)?.displayIndex ?? (selection as any)?.index ?? -1
-      );
+    const matchedSelections = activeSelections.filter(
+      (selection: SelectedOption) => {
+        const selectionId = String(selection?.optionId ?? '').trim();
+        const selectionText = norm(selection?.text);
+        const selectionDisplayIndex = Number(
+          (selection as any)?.displayIndex ?? (selection as any)?.index ?? -1
+        );
 
-      return (
-        (selectionId !== '' && sets.optionIdSet.has(selectionId)) ||
-        (selectionText !== '' && sets.optionTextSet.has(selectionText)) ||
-        sets.optionIndexSet.has(selectionDisplayIndex)
-      );
-    });
+        return (
+          (selectionId !== '' && sets.optionIdSet.has(selectionId)) ||
+          (selectionText !== '' && sets.optionTextSet.has(selectionText)) ||
+          sets.optionIndexSet.has(selectionDisplayIndex)
+        );
+      }
+    );
 
     return matchedSelections.length > 0 ? matchedSelections : activeSelections;
   }
@@ -514,7 +570,9 @@ export class QuizDotStatusService {
             optionId: option?.optionId ?? optionIndex,
             questionIndex: index,
             displayIndex: Number(
-              (option as any)?.displayIndex ?? (option as any)?.index ?? optionIndex
+              (option as any)?.displayIndex ??
+                (option as any)?.index ??
+                optionIndex
             ),
             selected: true
           }) as SelectedOption
@@ -525,7 +583,9 @@ export class QuizDotStatusService {
     index: number,
     question: QuizQuestion | undefined
   ): SelectedOption[] {
-    const storedAnswerIds = Array.isArray(this.quizService?.userAnswers?.[index])
+    const storedAnswerIds = Array.isArray(
+      this.quizService?.userAnswers?.[index]
+    )
       ? (this.quizService.userAnswers[index] as number[])
       : [];
     if (
@@ -551,7 +611,11 @@ export class QuizDotStatusService {
           } as SelectedOption;
         }
 
-        if (Number.isInteger(answerId) && answerId >= 0 && answerId < question!.options.length) {
+        if (
+          Number.isInteger(answerId) &&
+          answerId >= 0 &&
+          answerId < question!.options.length
+        ) {
           return {
             ...question!.options[answerId],
             optionId: question!.options[answerId]?.optionId ?? answerId,
@@ -571,7 +635,8 @@ export class QuizDotStatusService {
   // ═══════════════════════════════════════════════════════════════
 
   hasLiveSessionStateForQuestion(quizId: string, index: number): boolean {
-    const selectedViaService = this.selectedOptionService?.selectedOptionsMap?.get(index);
+    const selectedViaService =
+      this.selectedOptionService?.selectedOptionsMap?.get(index);
     if (Array.isArray(selectedViaService) && selectedViaService.length > 0) {
       return true;
     }
@@ -600,8 +665,10 @@ export class QuizDotStatusService {
       (this.selectedOptionService?.selectedOptionsMap?.size ?? 0) > 0 ||
       this.selectedOptionService?.hasRefreshBackup ||
       (this.selectedOptionService?.clickConfirmedDotStatus?.size ?? 0) > 0;
-    const hasSelectionsInQuizService = (this.quizService?.selectedOptionsMap?.size ?? 0) > 0;
-    const hasScoredQuestions = (this.quizService?.questionCorrectness?.size ?? 0) > 0;
+    const hasSelectionsInQuizService =
+      (this.quizService?.selectedOptionsMap?.size ?? 0) > 0;
+    const hasScoredQuestions =
+      (this.quizService?.questionCorrectness?.size ?? 0) > 0;
     const hasStoredUserAnswers =
       Array.isArray(this.quizService?.userAnswers) &&
       this.quizService.userAnswers.some(
@@ -709,8 +776,17 @@ export class QuizDotStatusService {
     );
     if (r3) return r3;
 
-    if (index === currentQuestionIndex && !questionHasLiveSessionState && selections.length === 0) {
-      return this.resolveCurrentNoSelection(index, quizId, previousCached, dotStatusCache);
+    if (
+      index === currentQuestionIndex &&
+      !questionHasLiveSessionState &&
+      selections.length === 0
+    ) {
+      return this.resolveCurrentNoSelection(
+        index,
+        quizId,
+        previousCached,
+        dotStatusCache
+      );
     }
 
     return this.resolveScoredDotStatus({
@@ -760,7 +836,10 @@ export class QuizDotStatusService {
       previousCached: dotStatusCache.get(index),
       hasCachedStatus: dotStatusCache.has(index),
       selections: this.getSelectionsForQuestion(selectionParams),
-      questionHasLiveSessionState: this.hasLiveSessionStateForQuestion(quizId, index)
+      questionHasLiveSessionState: this.hasLiveSessionStateForQuestion(
+        quizId,
+        index
+      )
     };
   }
 
@@ -794,7 +873,8 @@ export class QuizDotStatusService {
     activeDotClickStatus: Map<number, DotResolved>,
     dotStatusCache: Map<number, DotStatus>
   ): DotStatus | null {
-    const confirmedForIndex = this.selectedOptionService.clickConfirmedDotStatus.get(index);
+    const confirmedForIndex =
+      this.selectedOptionService.clickConfirmedDotStatus.get(index);
     if (
       (confirmedForIndex === 'correct' || confirmedForIndex === 'wrong') &&
       !pendingDotStatusOverrides.has(index) &&
@@ -847,7 +927,8 @@ export class QuizDotStatusService {
   ): DotStatus | null {
     if (index !== currentQuestionIndex) {
       const earlyScoringKey = this.getScoringKey(quizId, index);
-      const earlyScored = this.quizService.questionCorrectness.get(earlyScoringKey);
+      const earlyScored =
+        this.quizService.questionCorrectness.get(earlyScoringKey);
       if (earlyScored === true) {
         dotStatusCache.set(index, 'correct');
         return 'correct';
@@ -878,7 +959,11 @@ export class QuizDotStatusService {
       return localStatus;
     }
 
-    const restored = this.restoreDotFromConfirmedOrSession(index, quizId, dotStatusCache);
+    const restored = this.restoreDotFromConfirmedOrSession(
+      index,
+      quizId,
+      dotStatusCache
+    );
     if (restored) return restored;
 
     dotStatusCache.set(index, 'pending');
@@ -894,7 +979,8 @@ export class QuizDotStatusService {
     quizId: string,
     dotStatusCache: Map<number, DotStatus>
   ): DotResolved | null {
-    const confirmedStatus = this.selectedOptionService.clickConfirmedDotStatus.get(index);
+    const confirmedStatus =
+      this.selectedOptionService.clickConfirmedDotStatus.get(index);
     if (confirmedStatus === 'correct' || confirmedStatus === 'wrong') {
       dotStatusCache.set(index, confirmedStatus);
       this.persistence.setPersistedDotStatus(quizId, index, confirmedStatus);
@@ -947,10 +1033,8 @@ export class QuizDotStatusService {
       activeDotClickStatus
     } = p;
 
-    const { scoringKey, hasScoredState, hasAuthoritativeCorrectState } = this.getScoredStateFlags(
-      quizId,
-      index
-    );
+    const { scoringKey, hasScoredState, hasAuthoritativeCorrectState } =
+      this.getScoredStateFlags(quizId, index);
 
     const evalParams = {
       index,
@@ -961,9 +1045,12 @@ export class QuizDotStatusService {
       questionsArray
     };
     const evaluatedStatus =
-      selections.length > 0 ? this.evaluateSelectionCorrectness(evalParams) : null;
+      selections.length > 0
+        ? this.evaluateSelectionCorrectness(evalParams)
+        : null;
     const hasOptimisticCorrectSelection =
-      selections.length > 0 && this.hasOptimisticCorrectSelection({ ...evalParams, selections });
+      selections.length > 0 &&
+      this.hasOptimisticCorrectSelection({ ...evalParams, selections });
 
     const localStatus = this.persistence.getPersistedDotStatus(quizId, index);
     const isLiveMultiAnswerQuestion = this.computeIsLiveMultiAnswer(p);
@@ -1000,9 +1087,9 @@ export class QuizDotStatusService {
     hasAuthoritativeCorrectState: boolean;
   } {
     const scoringKey = this.getScoringKey(quizId, index);
-    const persistedScoredValues = [this.quizService.questionCorrectness.get(scoringKey)].filter(
-      (value): value is boolean => value === true || value === false
-    );
+    const persistedScoredValues = [
+      this.quizService.questionCorrectness.get(scoringKey)
+    ].filter((value): value is boolean => value === true || value === false);
     return {
       scoringKey,
       hasScoredState: persistedScoredValues.length > 0,
@@ -1058,7 +1145,8 @@ export class QuizDotStatusService {
 
   /** When the last click for this index was confirmed correct, persist+cache+return 'correct'. Extracted verbatim. */
   private tryClickConfirmedCorrect(c: ScoredDotCtx): DotResolved | null {
-    const clickConfirmed = this.selectedOptionService.clickConfirmedDotStatus.get(c.index);
+    const clickConfirmed =
+      this.selectedOptionService.clickConfirmedDotStatus.get(c.index);
     if (clickConfirmed === 'correct') {
       return this.persistAndCache(c, 'correct');
     }
@@ -1068,7 +1156,11 @@ export class QuizDotStatusService {
   /** Live-multi active/pending and current-question pending overrides. Extracted verbatim. */
   private resolveOverrideDotStatus(c: ScoredDotCtx): DotStatus | null {
     if (c.isLiveMultiAnswerQuestion && c.activeClickStatus) {
-      this.persistence.setPersistedDotStatus(c.quizId, c.index, c.activeClickStatus);
+      this.persistence.setPersistedDotStatus(
+        c.quizId,
+        c.index,
+        c.activeClickStatus
+      );
       c.pendingDotStatusOverrides.set(c.index, c.activeClickStatus);
       c.dotStatusCache.set(c.index, c.activeClickStatus);
       return c.activeClickStatus;
@@ -1094,7 +1186,9 @@ export class QuizDotStatusService {
       !c.hasAuthoritativeCorrectState
     ) {
       // Don't return 'wrong' if the most recent click was correct.
-      return this.tryClickConfirmedCorrect(c) ?? this.cacheAndReturn(c, 'wrong');
+      return (
+        this.tryClickConfirmedCorrect(c) ?? this.cacheAndReturn(c, 'wrong')
+      );
     }
 
     if (
@@ -1130,7 +1224,8 @@ export class QuizDotStatusService {
   private resolveCurrentEvalFalse(c: ScoredDotCtx): DotResolved {
     const confirmed = this.tryClickConfirmedCorrect(c);
     if (confirmed) return confirmed;
-    const lastClickedCorrect = this.selectedOptionService.lastClickedCorrectByQuestion.get(c.index);
+    const lastClickedCorrect =
+      this.selectedOptionService.lastClickedCorrectByQuestion.get(c.index);
     if (lastClickedCorrect === true) {
       return this.persistAndCache(c, 'correct');
     }
@@ -1175,7 +1270,8 @@ export class QuizDotStatusService {
     if (c.evaluatedStatus === true || c.evaluatedStatus === false) {
       return this.persistAndCache(c, c.evaluatedStatus ? 'correct' : 'wrong');
     }
-    const finalConfirmed = this.selectedOptionService.clickConfirmedDotStatus.get(c.index);
+    const finalConfirmed =
+      this.selectedOptionService.clickConfirmedDotStatus.get(c.index);
     if (finalConfirmed === 'correct' || finalConfirmed === 'wrong') {
       return this.cacheAndReturn(c, finalConfirmed);
     }
@@ -1199,7 +1295,9 @@ export class QuizDotStatusService {
     if (c.localStatus === 'correct' || c.localStatus === 'wrong') {
       return this.cacheAndReturn(c, c.localStatus);
     }
-    const confirmed2 = this.selectedOptionService.clickConfirmedDotStatus.get(c.index);
+    const confirmed2 = this.selectedOptionService.clickConfirmedDotStatus.get(
+      c.index
+    );
     if (confirmed2 === 'correct' || confirmed2 === 'wrong') {
       return this.cacheAndReturn(c, confirmed2);
     }
@@ -1233,7 +1331,8 @@ export class QuizDotStatusService {
     } = params;
 
     if (index === currentQuestionIndex) {
-      const lastClickedCorrect = this.selectedOptionService.lastClickedCorrectByQuestion.get(index);
+      const lastClickedCorrect =
+        this.selectedOptionService.lastClickedCorrectByQuestion.get(index);
       if (lastClickedCorrect !== undefined) {
         return `${lastClickedCorrect ? 'correct' : 'wrong'} current`;
       }
@@ -1246,7 +1345,8 @@ export class QuizDotStatusService {
 
       if (!this.quizStateService.hasUserInteracted(index)) {
         // On refresh, interaction state is lost — check clickConfirmedDotStatus (from sessionStorage)
-        const confirmedStatus = this.selectedOptionService.clickConfirmedDotStatus.get(index);
+        const confirmedStatus =
+          this.selectedOptionService.clickConfirmedDotStatus.get(index);
         if (confirmedStatus === 'correct' || confirmedStatus === 'wrong') {
           return `${confirmedStatus} current`;
         }
@@ -1260,7 +1360,10 @@ export class QuizDotStatusService {
         return `${cachedStatus} current`;
       }
 
-      const persistedStatus = this.persistence.getPersistedDotStatus(quizId, index);
+      const persistedStatus = this.persistence.getPersistedDotStatus(
+        quizId,
+        index
+      );
       if (persistedStatus === 'correct' || persistedStatus === 'wrong') {
         return `${persistedStatus} current`;
       }
@@ -1276,7 +1379,8 @@ export class QuizDotStatusService {
     const scoringKey = this.getScoringKey(quizId, index);
     const scoredCorrect = this.quizService.questionCorrectness.get(scoringKey);
     const persisted = this.persistence.getPersistedDotStatus(quizId, index);
-    const confirmed = this.selectedOptionService.clickConfirmedDotStatus.get(index);
+    const confirmed =
+      this.selectedOptionService.clickConfirmedDotStatus.get(index);
     const ssStored = (() => {
       try {
         return sessionStorage.getItem(SK_DOT_CONFIRMED + index);

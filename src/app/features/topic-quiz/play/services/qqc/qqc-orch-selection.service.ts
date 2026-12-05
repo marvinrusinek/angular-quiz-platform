@@ -49,7 +49,10 @@ export class QqcOrchSelectionService {
     host.optionSelection.setAnsweredAndDisplayState(host._lastAllCorrect);
   }
 
-  async runIsAnyOptionSelected(host: Host, questionIndex: number): Promise<boolean> {
+  async runIsAnyOptionSelected(
+    host: Host,
+    questionIndex: number
+  ): Promise<boolean> {
     const rs = host.optionSelection.resetStateForNewQuestion();
     host.showFeedbackForOption = rs.showFeedbackForOption;
     host.showFeedback.set(rs.showFeedback);
@@ -65,7 +68,10 @@ export class QqcOrchSelectionService {
   }
 
   async runOnSubmitMultiple(host: Host): Promise<void> {
-    const idx = host.currentQuestionIndex() ?? host.quizService.getCurrentQuestionIndex() ?? 0;
+    const idx =
+      host.currentQuestionIndex() ??
+      host.quizService.getCurrentQuestionIndex() ??
+      0;
     const computed = host.explanationFlow.computeSubmitMultipleExplanation({
       currentQuestionIndex: idx
     });
@@ -92,18 +98,20 @@ export class QqcOrchSelectionService {
     questionIndex?: number
   ): Promise<void> {
     const lockedIndex = questionIndex ?? host.currentQuestionIndex();
-    const { sel, shouldUpdateGlobalState } = host.optionSelection.performPostClickTasks({
-      opt,
-      idx,
-      questionIndex: lockedIndex,
-      quizId: host.quizId()!,
-      lastAllCorrect: host._lastAllCorrect,
-      currentQuestionIndex: host.currentQuestionIndex()
-    });
+    const { sel, shouldUpdateGlobalState } =
+      host.optionSelection.performPostClickTasks({
+        opt,
+        idx,
+        questionIndex: lockedIndex,
+        quizId: host.quizId()!,
+        lastAllCorrect: host._lastAllCorrect,
+        currentQuestionIndex: host.currentQuestionIndex()
+      });
     await host.finalizeSelection(opt, idx, wasPreviouslySelected);
     host.optionSelected.emit(sel);
     host.events.emit({ type: 'optionSelected', payload: sel });
-    if (shouldUpdateGlobalState) host.nextButtonStateService.setNextButtonState(true);
+    if (shouldUpdateGlobalState)
+      host.nextButtonStateService.setNextButtonState(true);
     host.cdRef.markForCheck();
   }
 
@@ -113,8 +121,16 @@ export class QqcOrchSelectionService {
     option: SelectedOption
   ): Promise<void> {
     const prevSelected = !!option.selected;
-    host.optionSelection.updateOptionSelection(event, option, host.currentQuestionIndex());
-    await host.handleOptionSelection(option, event.index, host.currentQuestion()!);
+    host.optionSelection.updateOptionSelection(
+      event,
+      option,
+      host.currentQuestionIndex()
+    );
+    await host.handleOptionSelection(
+      option,
+      event.index,
+      host.currentQuestion()!
+    );
     host.applyFeedbackIfNeeded(option);
     const nowSelected = !!option.selected;
     const transition = host.feedbackManager.computeSelectionTransition({
@@ -134,7 +150,10 @@ export class QqcOrchSelectionService {
     });
   }
 
-  async runApplyFeedbackIfNeeded(host: Host, option: SelectedOption): Promise<void> {
+  async runApplyFeedbackIfNeeded(
+    host: Host,
+    option: SelectedOption
+  ): Promise<void> {
     if (!host.optionsToDisplay()?.length) host.populateOptionsToDisplay();
     const result = host.feedbackManager.applyFeedbackIfNeeded({
       option,
@@ -150,7 +169,10 @@ export class QqcOrchSelectionService {
     host.cdRef.markForCheck();
   }
 
-  async runApplyOptionFeedback(host: Host, selectedOption: Option): Promise<void> {
+  async runApplyOptionFeedback(
+    host: Host,
+    selectedOption: Option
+  ): Promise<void> {
     if (!host.optionsToDisplay()?.length) host.populateOptionsToDisplay();
     const result = host.feedbackManager.applyOptionFeedback(
       selectedOption,
@@ -179,7 +201,8 @@ export class QqcOrchSelectionService {
       currentQuestionIndex: host.currentQuestionIndex(),
       quizId: host.quizId()!,
       lastAllCorrect: host._lastAllCorrect,
-      fetchAndProcessCurrentQuestion: () => host.fetchAndProcessCurrentQuestion(),
+      fetchAndProcessCurrentQuestion: () =>
+        host.fetchAndProcessCurrentQuestion(),
       selectOption: (q: QuizQuestion, opt: SelectedOption, idx: number) =>
         host.selectOption(q, opt, idx),
       processCurrentQuestion: (q: QuizQuestion) =>
@@ -188,10 +211,14 @@ export class QqcOrchSelectionService {
           currentQuestionIndex: host.currentQuestionIndex(),
           quizId: host.quizId()!,
           lastAllCorrect: host._lastAllCorrect,
-          getExplanationText: (idx: number) => host.explanationManager.getExplanationText(idx)
+          getExplanationText: (idx: number) =>
+            host.explanationManager.getExplanationText(idx)
         }),
-      handleOptionSelection: (opt: SelectedOption, idx: number, q: QuizQuestion) =>
-        host.handleOptionSelection(opt, idx, q)
+      handleOptionSelection: (
+        opt: SelectedOption,
+        idx: number,
+        q: QuizQuestion
+      ) => host.handleOptionSelection(opt, idx, q)
     });
     if (!result) return;
     host.updateExplanationDisplay(result.shouldDisplay);
@@ -204,7 +231,9 @@ export class QqcOrchSelectionService {
     });
   }
 
-  async runFetchAndProcessCurrentQuestion(host: Host): Promise<QuizQuestion | null> {
+  async runFetchAndProcessCurrentQuestion(
+    host: Host
+  ): Promise<QuizQuestion | null> {
     const result = await host.optionSelection.fetchAndProcessCurrentQuestion({
       currentQuestionIndex: host.currentQuestionIndex(),
       isAnyOptionSelectedFn: (idx: number) => host.isAnyOptionSelected(idx),
@@ -237,7 +266,8 @@ export class QqcOrchSelectionService {
       isMultipleAnswer: host.isMultipleAnswer,
       optionsToDisplay: host.optionsToDisplay(),
       selectedOptionsCount: host.selectedOptions.length,
-      getExplanationText: (idx: number) => host.explanationManager.getExplanationText(idx)
+      getExplanationText: (idx: number) =>
+        host.explanationManager.getExplanationText(idx)
     });
     if (!result) return;
     host.showFeedbackForOption = result.showFeedbackForOption;
@@ -246,7 +276,10 @@ export class QqcOrchSelectionService {
     host.isAnswered.set(result.isAnswered);
     host.isAnswerSelectedChange.emit(host.isAnswered());
     host.optionSelected.emit(result.selectedOption);
-    host.events.emit({ type: 'optionSelected', payload: result.selectedOption });
+    host.events.emit({
+      type: 'optionSelected',
+      payload: result.selectedOption
+    });
     host.selectionChanged.emit({
       question: currentQuestion,
       selectedOptions: host.selectedOptions
@@ -254,7 +287,9 @@ export class QqcOrchSelectionService {
   }
 
   runUnselectOption(host: Host): void {
-    const result = host.optionSelection.unselectOption(host.currentQuestionIndex());
+    const result = host.optionSelection.unselectOption(
+      host.currentQuestionIndex()
+    );
     host.selectedOptions = result.selectedOptions;
     host.optionChecked = result.optionChecked;
     host.showFeedbackForOption = result.showFeedbackForOption;

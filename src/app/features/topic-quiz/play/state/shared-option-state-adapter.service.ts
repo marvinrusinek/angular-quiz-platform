@@ -1,6 +1,11 @@
 import { Service, WritableSignal } from '@angular/core';
 
-import { FeedbackProps, Option, OptionBindings, QuizQuestion } from '@shared/models';
+import {
+  FeedbackProps,
+  Option,
+  OptionBindings,
+  QuizQuestion
+} from '@shared/models';
 
 import { OptionInteractionState } from '@features/topic-quiz/play/options/engine/option-interaction.service';
 
@@ -120,28 +125,37 @@ export class SharedOptionStateAdapterService {
       optionsToDisplay: host.optionsToDisplay,
       currentQuestionIndex: host.currentQuestionIndex,
 
-      selectedOptionHistory: ui?.selectedOptionHistory ?? host.selectedOptionHistory,
-      disabledOptionsPerQuestion: ui?.disabledOptionsPerQuestion ?? host.disabledOptionsPerQuestion,
-      correctClicksPerQuestion: ui?.correctClicksPerQuestion ?? host.correctClicksPerQuestion,
+      selectedOptionHistory:
+        ui?.selectedOptionHistory ?? host.selectedOptionHistory,
+      disabledOptionsPerQuestion:
+        ui?.disabledOptionsPerQuestion ?? host.disabledOptionsPerQuestion,
+      correctClicksPerQuestion:
+        ui?.correctClicksPerQuestion ?? host.correctClicksPerQuestion,
 
       feedbackConfigs: ui?.feedbackConfigs ?? host.feedbackConfigs,
-      showFeedbackForOption: ui?.showFeedbackForOption ?? host.showFeedbackForOption,
+      showFeedbackForOption:
+        ui?.showFeedbackForOption ?? host.showFeedbackForOption,
 
-      lastFeedbackOptionId: ui?.lastFeedbackOptionId ?? host.lastFeedbackOptionId,
-      lastFeedbackQuestionIndex: ui?.lastFeedbackQuestionIndex ?? host.lastFeedbackQuestionIndex,
+      lastFeedbackOptionId:
+        ui?.lastFeedbackOptionId ?? host.lastFeedbackOptionId,
+      lastFeedbackQuestionIndex:
+        ui?.lastFeedbackQuestionIndex ?? host.lastFeedbackQuestionIndex,
 
       lastClickedOptionId: ui?.lastClickedOptionId ?? host.lastClickedOptionId,
       lastClickTimestamp: ui?.lastClickTimestamp ?? host.lastClickTimestamp,
 
       hasUserClicked: ui?.hasUserClicked ?? host.hasUserClicked(),
-      freezeOptionBindings: ui?.freezeOptionBindings ?? host.freezeOptionBindings(),
+      freezeOptionBindings:
+        ui?.freezeOptionBindings ?? host.freezeOptionBindings(),
       showFeedback: ui?.showFeedback ?? host.showFeedback(),
-      disableRenderTrigger: ui?.disableRenderTrigger ?? host.disableRenderTrigger,
+      disableRenderTrigger:
+        ui?.disableRenderTrigger ?? host.disableRenderTrigger,
 
       type: host.type,
       currentQuestion: host.currentQuestion(),
 
-      selectedOptionMap: ui?.selectedOptionMap ?? host.selectedOptionMap ?? new Map(),
+      selectedOptionMap:
+        ui?.selectedOptionMap ?? host.selectedOptionMap ?? new Map(),
       showExplanationChange: host.showExplanationChange,
       explanationToDisplayChange: host.explanationToDisplayChange
     };

@@ -15,10 +15,23 @@ import { SummaryReportComponent } from './summary-report.component';
  */
 describe('SummaryReportComponent — High Scores rows', () => {
   const scores = [
-    { quizId: 'dependency-injection', score: 100, attemptDateTime: new Date(2026, 10, 17, 17, 42, 9), totalQuestions: 7 },
-    { quizId: 'typescript', score: 57, attemptDateTime: new Date(2026, 11, 25, 23, 59, 7), totalQuestions: 7 }
+    {
+      quizId: 'dependency-injection',
+      score: 100,
+      attemptDateTime: new Date(2026, 10, 17, 17, 42, 9),
+      totalQuestions: 7
+    },
+    {
+      quizId: 'typescript',
+      score: 57,
+      attemptDateTime: new Date(2026, 11, 25, 23, 59, 7),
+      totalQuestions: 7
+    }
   ];
-  const labels: Record<string, string> = { 'dependency-injection': 'Dependency Injection', typescript: 'TypeScript' };
+  const labels: Record<string, string> = {
+    'dependency-injection': 'Dependency Injection',
+    typescript: 'TypeScript'
+  };
   let fixture: ComponentFixture<SummaryReportComponent>;
   let el: HTMLElement;
 
@@ -27,7 +40,13 @@ describe('SummaryReportComponent — High Scores rows', () => {
       imports: [SummaryReportComponent],
       providers: [
         { provide: LOCALE_ID, useValue: 'en-US' },
-        { provide: TopicQuizMetadataService, useValue: { load: () => of(null), milestoneFor: (id: string) => labels[id] ?? id } },
+        {
+          provide: TopicQuizMetadataService,
+          useValue: {
+            load: () => of(null),
+            milestoneFor: (id: string) => labels[id] ?? id
+          }
+        },
         {
           provide: QuizService,
           useValue: {
@@ -60,23 +79,39 @@ describe('SummaryReportComponent — High Scores rows', () => {
     el = fixture.nativeElement as HTMLElement;
   });
 
-  const rows = (): HTMLElement[] => Array.from(el.querySelectorAll<HTMLElement>('li.score-row'));
+  const rows = (): HTMLElement[] =>
+    Array.from(el.querySelectorAll<HTMLElement>('li.score-row'));
   const exposed = (r: HTMLElement): HTMLElement[] =>
-    Array.from(r.querySelectorAll<HTMLElement>('.intro-exposed-text')).filter((e) => !e.closest('[aria-hidden="true"]'));
+    Array.from(r.querySelectorAll<HTMLElement>('.intro-exposed-text')).filter(
+      (e) => !e.closest('[aria-hidden="true"]')
+    );
   const when = (d: Date): string => formatDate(d, 'medium', 'en-US');
 
   it('is a list of complete score records, in the same order, not a table', () => {
     expect(el.querySelectorAll('table, tr, td, th')).toHaveLength(0);
     const list = el.querySelector('ul[role="list"]')!;
-    expect(Array.from(list.children).every((c) => c.tagName === 'LI' && c.getAttribute('role') === 'listitem')).toBe(true);
-    expect(rows().map((r) => r.querySelector('[data-intro-visible]')?.textContent?.trim())).toEqual(['Dependency Injection', 'TypeScript']);
+    expect(
+      Array.from(list.children).every(
+        (c) => c.tagName === 'LI' && c.getAttribute('role') === 'listitem'
+      )
+    ).toBe(true);
+    expect(
+      rows().map((r) =>
+        r.querySelector('[data-intro-visible]')?.textContent?.trim()
+      )
+    ).toEqual(['Dependency Injection', 'TypeScript']);
   });
 
   it('keeps the three visible columns and their titles, with the titles visual only', () => {
     const head = el.querySelector('.hs-head')!;
     expect(head.getAttribute('aria-hidden')).toBe('true');
-    expect(Array.from(head.querySelectorAll('.hs-th')).map((h) => h.textContent?.trim())).toEqual(['Milestone', 'Score (%)', 'Date/Time']);
-    for (const r of rows()) expect(r.querySelectorAll('.hs-td')).toHaveLength(3);
+    expect(
+      Array.from(head.querySelectorAll('.hs-th')).map((h) =>
+        h.textContent?.trim()
+      )
+    ).toEqual(['Milestone', 'Score (%)', 'Date/Time']);
+    for (const r of rows())
+      expect(r.querySelectorAll('.hs-td')).toHaveLength(3);
   });
 
   it('each record exposes exactly ONE text item: "[Quiz]. [Score]%. [Date and time]."', () => {
@@ -88,21 +123,35 @@ describe('SummaryReportComponent — High Scores rows', () => {
 
   it('the spoken date is the visible date: same pipe, same format', () => {
     for (const r of rows()) {
-      const visibleDate = (r.querySelectorAll('.hs-td')[2] as HTMLElement).textContent!.trim();
+      const visibleDate = (
+        r.querySelectorAll('.hs-td')[2] as HTMLElement
+      ).textContent!.trim();
       expect(exposed(r)[0].textContent).toContain(`${visibleDate}.`);
     }
   });
 
   it('every visible value is hidden from assistive technology, so no value is a second stop', () => {
     for (const r of rows()) {
-      for (const c of Array.from(r.querySelectorAll('.hs-td'))) expect(c.getAttribute('aria-hidden')).toBe('true');
-      const exposedText = Array.from(r.querySelectorAll('*')).filter((n) => !n.closest('[aria-hidden="true"]') && n.childNodes.length && Array.from(n.childNodes).some((c) => c.nodeType === 3 && c.textContent!.trim()));
+      for (const c of Array.from(r.querySelectorAll('.hs-td')))
+        expect(c.getAttribute('aria-hidden')).toBe('true');
+      const exposedText = Array.from(r.querySelectorAll('*')).filter(
+        (n) =>
+          !n.closest('[aria-hidden="true"]') &&
+          n.childNodes.length &&
+          Array.from(n.childNodes).some(
+            (c) => c.nodeType === 3 && c.textContent!.trim()
+          )
+      );
       expect(exposedText).toHaveLength(1);
     }
   });
 
   it('adds no role="img"/"group"/"table", no label, no Tab stop', () => {
-    expect(el.querySelectorAll('[role="img"], [role="group"], [role="table"], [role="row"], [role="cell"], [aria-label], [tabindex], a[href], button, input')).toHaveLength(0);
+    expect(
+      el.querySelectorAll(
+        '[role="img"], [role="group"], [role="table"], [role="row"], [role="cell"], [aria-label], [tabindex], a[href], button, input'
+      )
+    ).toHaveLength(0);
   });
 
   it('the exposed text is a direct child of the record, so it is fitted to the whole row (the group is the <li>)', () => {

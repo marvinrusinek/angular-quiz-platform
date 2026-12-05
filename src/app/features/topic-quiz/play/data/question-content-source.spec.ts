@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting
+} from '@angular/common/http/testing';
 import { ActivatedRoute } from '@angular/router';
 import { signal } from '@angular/core';
 import { firstValueFrom, of } from 'rxjs';
@@ -64,7 +67,11 @@ const API_BODY = {
       type: 'multiple',
       difficulty: 'advanced',
       correctCount: 2,
-      options: [{ text: 'API OPTION A' }, { text: 'API OPTION B' }, { text: 'API OPTION C' }]
+      options: [
+        { text: 'API OPTION A' },
+        { text: 'API OPTION B' },
+        { text: 'API OPTION C' }
+      ]
     },
     {
       questionText: 'API QUESTION TWO',
@@ -79,7 +86,8 @@ const API_BODY = {
 // Same polyfill the sibling loader specs use — jsdom has no structuredClone,
 // and QuizDataLoaderService clones the cache in a field initializer.
 if (typeof (globalThis as any).structuredClone !== 'function') {
-  (globalThis as any).structuredClone = (value: unknown) => JSON.parse(JSON.stringify(value));
+  (globalThis as any).structuredClone = (value: unknown) =>
+    JSON.parse(JSON.stringify(value));
 }
 
 let loader: QuizDataLoaderService;
@@ -91,7 +99,9 @@ beforeEach(() => {
   sessionStorage.clear();
 
   // The bank is present and WRONG throughout.
-  bankSpy = jest.spyOn(quizDataCache, 'getQuizData').mockReturnValue(LOCAL_BANK as never);
+  bankSpy = jest
+    .spyOn(quizDataCache, 'getQuizData')
+    .mockReturnValue(LOCAL_BANK as never);
 
   TestBed.configureTestingModule({
     providers: [
@@ -100,7 +110,10 @@ beforeEach(() => {
       { provide: API_BASE_URL, useValue: BASE },
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
       }
     ]
   });
@@ -125,7 +138,10 @@ async function load(body: object = API_BODY): Promise<QuizQuestion[]> {
 describe('A/B. content comes from the API, not the bank', () => {
   it('renders the API question text, not the local one', async () => {
     const questions = await load();
-    expect(questions.map((q) => q.questionText)).toEqual(['API QUESTION ONE', 'API QUESTION TWO']);
+    expect(questions.map((q) => q.questionText)).toEqual([
+      'API QUESTION ONE',
+      'API QUESTION TWO'
+    ]);
     expect(JSON.stringify(questions)).not.toContain('LOCAL');
   });
 
@@ -231,7 +247,10 @@ describe('QuizDataService.getQuestionsForQuiz sources from the API', () => {
     http.expectOne(`${BASE}/quizzes/${QUIZ}/questions`).flush(API_BODY);
 
     const questions = await promise;
-    expect(questions.map((q) => q.questionText)).toEqual(['API QUESTION ONE', 'API QUESTION TWO']);
+    expect(questions.map((q) => q.questionText)).toEqual([
+      'API QUESTION ONE',
+      'API QUESTION TWO'
+    ]);
     expect(JSON.stringify(questions)).not.toContain('LOCAL');
   });
 

@@ -48,7 +48,8 @@ const BANK = [
       },
       {
         // HTML-like option text, exactly as the real bank contains.
-        questionText: 'How else can Array&lt;number&gt; be written in <code>TypeScript</code>?',
+        questionText:
+          'How else can Array&lt;number&gt; be written in <code>TypeScript</code>?',
         explanation: 'Generic array syntax.',
         options: [
           { text: '<router-outlet>', correct: true },
@@ -70,7 +71,10 @@ const BANK = [
       {
         questionText: 'What does computed() return?',
         explanation: 'A read-only signal.',
-        options: [{ text: 'A read-only signal', correct: true }, { text: 'A promise' }]
+        options: [
+          { text: 'A read-only signal', correct: true },
+          { text: 'A promise' }
+        ]
       }
     ]
   }
@@ -78,8 +82,11 @@ const BANK = [
 
 let service: QuestionVerdictService;
 
-const check = (quizId: string, questionText: string, selected: readonly string[]) =>
-  firstValueFrom(service.checkAnswer(quizId, questionText, selected));
+const check = (
+  quizId: string,
+  questionText: string,
+  selected: readonly string[]
+) => firstValueFrom(service.checkAnswer(quizId, questionText, selected));
 
 beforeEach(() => {
   // Fresh copy per test — jsdom here has no structuredClone.
@@ -109,13 +116,15 @@ describe('single-answer questions', () => {
 
     expect(result.status).toBe('resolved');
     expect((result as { correct: boolean }).correct).toBe(false);
-    expect((result as { correctOptionTexts: readonly string[] }).correctOptionTexts).toEqual([
-      'A multicast observable'
-    ]);
+    expect(
+      (result as { correctOptionTexts: readonly string[] }).correctOptionTexts
+    ).toEqual(['A multicast observable']);
   });
 
   it('rejects two selections on a single-answer question', async () => {
-    await expect(check('rxjs', Q, ['A pipe', 'A directive'])).rejects.toThrow(QuestionVerdictError);
+    await expect(check('rxjs', Q, ['A pipe', 'A directive'])).rejects.toThrow(
+      QuestionVerdictError
+    );
   });
 
   it('an empty selection is incomplete, not an error', async () => {
@@ -190,21 +199,24 @@ describe('multiple-answer questions use the SUPERSET rule', () => {
 
     expect(result.status).toBe('resolved');
     expect((result as { correct: boolean }).correct).toBe(true);
-    expect((result as { correctOptionTexts: readonly string[] }).correctOptionTexts).toEqual([
-      'map',
-      'filter'
-    ]);
+    expect(
+      (result as { correctOptionTexts: readonly string[] }).correctOptionTexts
+    ).toEqual(['map', 'filter']);
   });
 
   it('missing one correct plus one incorrect → incomplete', async () => {
     const result = await check('rxjs', Q, ['filter', 'Subject']);
     expect(result.status).toBe('incomplete');
-    expect((result as { remainingCorrectCount: number }).remainingCorrectCount).toBe(1);
+    expect(
+      (result as { remainingCorrectCount: number }).remainingCorrectCount
+    ).toBe(1);
   });
 
   it('remainingCorrectCount counts only MISSING CORRECT options', async () => {
     const both = await check('rxjs', Q, ['Observable', 'Subject']);
-    expect((both as { remainingCorrectCount: number }).remainingCorrectCount).toBe(2);
+    expect(
+      (both as { remainingCorrectCount: number }).remainingCorrectCount
+    ).toBe(2);
   });
 
   it('NEVER leaks unselected correctness before resolution', async () => {
@@ -238,11 +250,12 @@ describe('expiry reveal', () => {
     );
 
     expect(result.status).toBe('expired');
-    expect(service.verdictFor('rxjs', 'Select every operator').phase).toBe('expired');
-    expect(service.verdictFor('rxjs', 'Select every operator').correctOptionTexts).toEqual([
-      'map',
-      'filter'
-    ]);
+    expect(service.verdictFor('rxjs', 'Select every operator').phase).toBe(
+      'expired'
+    );
+    expect(
+      service.verdictFor('rxjs', 'Select every operator').correctOptionTexts
+    ).toEqual(['map', 'filter']);
   });
 });
 
@@ -251,29 +264,48 @@ describe('invalid input fails safely and identically', () => {
     ['unknown quiz', 'nope', 'Which answer is correct?', ['A pipe']],
     ['unknown question', 'rxjs', 'No such question', ['A pipe']],
     ['unknown option', 'rxjs', 'Which answer is correct?', ['No such option']],
-    ['option from another question', 'rxjs', 'Which answer is correct?', ['map']],
-    ['question from another quiz', 'rxjs', 'What does computed() return?', ['A promise']],
+    [
+      'option from another question',
+      'rxjs',
+      'Which answer is correct?',
+      ['map']
+    ],
+    [
+      'question from another quiz',
+      'rxjs',
+      'What does computed() return?',
+      ['A promise']
+    ],
     ['duplicate selection', 'rxjs', 'Select every operator', ['map', 'map']],
-    ['too many selections', 'rxjs', 'Is a Subject also an Observable?', ['True', 'False', 'x']],
+    [
+      'too many selections',
+      'rxjs',
+      'Is a Subject also an Observable?',
+      ['True', 'False', 'x']
+    ],
     ['blank question text', 'rxjs', '   ', ['A pipe']],
     ['blank option text', 'rxjs', 'Which answer is correct?', ['  ']]
   ])('rejects %s', async (_label, quizId, questionText, selected) => {
-    await expect(check(quizId, questionText, selected as string[])).rejects.toThrow(
-      QuestionVerdictError
-    );
+    await expect(
+      check(quizId, questionText, selected as string[])
+    ).rejects.toThrow(QuestionVerdictError);
   });
 
   it('rejects malformed input without throwing something unexpected', async () => {
     for (const bad of [null, undefined, 'not an array', 42, [null], [42]]) {
-      await expect(check('rxjs', 'Which answer is correct?', bad as never)).rejects.toThrow(
-        QuestionVerdictError
-      );
+      await expect(
+        check('rxjs', 'Which answer is correct?', bad as never)
+      ).rejects.toThrow(QuestionVerdictError);
     }
   });
 
   it('gives the SAME message for every rejection — no oracle', async () => {
     const messages = new Set<string>();
-    for (const selected of [['No such option'], ['map'], ['A pipe', 'A pipe']]) {
+    for (const selected of [
+      ['No such option'],
+      ['map'],
+      ['A pipe', 'A pipe']
+    ]) {
       try {
         await check('rxjs', 'Which answer is correct?', selected);
       } catch (err) {
@@ -287,7 +319,9 @@ describe('invalid input fails safely and identically', () => {
     await check('rxjs', 'Select every operator', ['map']);
     const before = service.verdictFor('rxjs', 'Select every operator');
 
-    await expect(check('rxjs', 'Select every operator', ['bogus'])).rejects.toThrow();
+    await expect(
+      check('rxjs', 'Select every operator', ['bogus'])
+    ).rejects.toThrow();
 
     const after = service.verdictFor('rxjs', 'Select every operator');
     expect(after.phase).toBe('error');
@@ -300,14 +334,15 @@ describe('invalid input fails safely and identically', () => {
 
 describe('text fidelity', () => {
   it('handles HTML-like option text exactly', async () => {
-    const Q = 'How else can Array&lt;number&gt; be written in <code>TypeScript</code>?';
+    const Q =
+      'How else can Array&lt;number&gt; be written in <code>TypeScript</code>?';
     const result = await check('rxjs', Q, ['<router-outlet>']);
 
     expect(result.status).toBe('resolved');
     expect((result as { correct: boolean }).correct).toBe(true);
-    expect((result as { correctOptionTexts: readonly string[] }).correctOptionTexts).toEqual([
-      '<router-outlet>'
-    ]);
+    expect(
+      (result as { correctOptionTexts: readonly string[] }).correctOptionTexts
+    ).toEqual(['<router-outlet>']);
   });
 
   it('matches a question whose text contains tags and entities', async () => {
@@ -321,14 +356,16 @@ describe('text fidelity', () => {
   });
 
   it('preserves non-ASCII text and returns the EXACT stored strings', async () => {
-    const result = await check('rxjs', '  Does   café — naïve — résumé  survive?  ', [
-      'Yes — précisément'
-    ]);
+    const result = await check(
+      'rxjs',
+      '  Does   café — naïve — résumé  survive?  ',
+      ['Yes — précisément']
+    );
 
     expect(result.status).toBe('resolved');
-    expect((result as { correctOptionTexts: readonly string[] }).correctOptionTexts).toEqual([
-      'Yes — précisément'
-    ]);
+    expect(
+      (result as { correctOptionTexts: readonly string[] }).correctOptionTexts
+    ).toEqual(['Yes — précisément']);
   });
 
   it('normalizes case and whitespace for MATCHING but not for OUTPUT', async () => {
@@ -338,9 +375,9 @@ describe('text fidelity', () => {
 
     expect(result.status).toBe('resolved');
     // Returns the stored casing, never the caller's.
-    expect((result as { correctOptionTexts: readonly string[] }).correctOptionTexts).toEqual([
-      'A multicast observable'
-    ]);
+    expect(
+      (result as { correctOptionTexts: readonly string[] }).correctOptionTexts
+    ).toEqual(['A multicast observable']);
   });
 });
 
@@ -388,13 +425,19 @@ describe('state tracking', () => {
     await check('rxjs', Q, ['map', 'filter']);
 
     expect(service.verdictFor('rxjs', Q).phase).toBe('resolved');
-    expect(service.verdictFor('rxjs', 'Which answer is correct?').phase).toBe('idle');
-    expect(service.verdictFor('signals', 'What does computed() return?').phase).toBe('idle');
+    expect(service.verdictFor('rxjs', 'Which answer is correct?').phase).toBe(
+      'idle'
+    );
+    expect(
+      service.verdictFor('signals', 'What does computed() return?').phase
+    ).toBe('idle');
   });
 
   it('treats case/whitespace variants as the SAME question', async () => {
     await check('rxjs', Q, ['map', 'filter']);
-    expect(service.verdictFor('rxjs', '  select   EVERY operator  ').phase).toBe('resolved');
+    expect(
+      service.verdictFor('rxjs', '  select   EVERY operator  ').phase
+    ).toBe('resolved');
   });
 
   it('clearQuestion and clearAll reset state', async () => {
@@ -413,7 +456,9 @@ describe('containment guarantees', () => {
     const results = [
       await check('rxjs', 'Select every operator', ['map']),
       await check('rxjs', 'Select every operator', ['map', 'filter']),
-      await firstValueFrom(service.revealExpiredQuestion('rxjs', 'Which answer is correct?'))
+      await firstValueFrom(
+        service.revealExpiredQuestion('rxjs', 'Which answer is correct?')
+      )
     ];
 
     const keysDeep = (value: unknown, out: string[] = []): string[] => {
@@ -461,7 +506,9 @@ describe('containment guarantees', () => {
     sessionStorage.clear();
 
     await check('rxjs', 'Select every operator', ['map', 'filter']);
-    await firstValueFrom(service.revealExpiredQuestion('rxjs', 'Which answer is correct?'));
+    await firstValueFrom(
+      service.revealExpiredQuestion('rxjs', 'Which answer is correct?')
+    );
 
     for (const [key] of localSet.mock.calls as [string, string][]) {
       expect(key.startsWith('earnedVerdicts:')).toBe(true);
@@ -488,13 +535,20 @@ describe('containment guarantees', () => {
   });
 
   it('mutating a returned result does not corrupt stored state', async () => {
-    const result = await check('rxjs', 'Select every operator', ['map', 'filter']);
-    (result as unknown as { correctOptionTexts: string[] }).correctOptionTexts.push('TAMPERED');
-
-    const fresh = await check('rxjs', 'Select every operator', ['map', 'filter']);
-    expect((fresh as { correctOptionTexts: readonly string[] }).correctOptionTexts).toEqual([
+    const result = await check('rxjs', 'Select every operator', [
       'map',
       'filter'
     ]);
+    (
+      result as unknown as { correctOptionTexts: string[] }
+    ).correctOptionTexts.push('TAMPERED');
+
+    const fresh = await check('rxjs', 'Select every operator', [
+      'map',
+      'filter'
+    ]);
+    expect(
+      (fresh as { correctOptionTexts: readonly string[] }).correctOptionTexts
+    ).toEqual(['map', 'filter']);
   });
 });

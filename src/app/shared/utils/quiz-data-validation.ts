@@ -39,15 +39,24 @@ export interface QuizDataValidationResult {
   problems: string[];
 }
 
-const DIFFICULTIES: readonly string[] = ['beginner', 'intermediate', 'advanced'];
+const DIFFICULTIES: readonly string[] = [
+  'beginner',
+  'intermediate',
+  'advanced'
+];
 
 /** Report-only: markup that Angular's sanitizer will strip at render time. */
 const ACTIVE_CONTENT =
   /<\s*script\b|<\s*iframe\b|<\s*object\b|<\s*embed\b|\son\w+\s*=|javascript\s*:/i;
 
-const isNonEmptyString = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0;
+const isNonEmptyString = (v: unknown): v is string =>
+  typeof v === 'string' && v.trim().length > 0;
 
-function validateOptions(raws: readonly unknown[], label: string, problems: string[]): Option[] {
+function validateOptions(
+  raws: readonly unknown[],
+  label: string,
+  problems: string[]
+): Option[] {
   const out: Option[] = [];
 
   for (const [i, raw] of raws.entries()) {
@@ -117,10 +126,14 @@ function validateQuestions(
       problems.push(`${label}: no option is marked correct`);
     }
     if (ACTIVE_CONTENT.test(q['questionText'] as string)) {
-      problems.push(`${label}: "questionText" contains active content (sanitized at render)`);
+      problems.push(
+        `${label}: "questionText" contains active content (sanitized at render)`
+      );
     }
     if (ACTIVE_CONTENT.test(q['explanation'] as string)) {
-      problems.push(`${label}: "explanation" contains active content (sanitized at render)`);
+      problems.push(
+        `${label}: "explanation" contains active content (sanitized at render)`
+      );
     }
 
     // Identity-preserving on the happy path; only clone when options were dropped.
@@ -183,13 +196,20 @@ export function validateQuizData(raw: unknown): QuizDataValidationResult {
 
     // Report-only: an unknown difficulty affects filtering, never correctness.
     const difficulty = q['difficulty'];
-    if (difficulty !== undefined && !DIFFICULTIES.includes(difficulty as string)) {
-      problems.push(`quiz "${quizId}": unknown difficulty "${String(difficulty)}"`);
+    if (
+      difficulty !== undefined &&
+      !DIFFICULTIES.includes(difficulty as string)
+    ) {
+      problems.push(
+        `quiz "${quizId}": unknown difficulty "${String(difficulty)}"`
+      );
     }
 
     const rawQuestions = q['questions'];
     if (rawQuestions !== undefined && !Array.isArray(rawQuestions)) {
-      problems.push(`quiz "${quizId}": "questions" is not an array — dropping quiz`);
+      problems.push(
+        `quiz "${quizId}": "questions" is not an array — dropping quiz`
+      );
       continue;
     }
 

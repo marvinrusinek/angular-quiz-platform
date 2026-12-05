@@ -14,7 +14,8 @@ export class OptionSelectionPolicyService {
     const { selectedBinding } = params;
     // RESOLVE: optionBindings may be a signal (-clean) or plain array (-main)
     const _raw = (params as any).optionBindings;
-    const optionBindings: any[] = typeof _raw === 'function' ? (_raw() ?? []) : (_raw ?? []);
+    const optionBindings: any[] =
+      typeof _raw === 'function' ? (_raw() ?? []) : (_raw ?? []);
 
     for (const binding of optionBindings) {
       const isTarget = binding === selectedBinding;

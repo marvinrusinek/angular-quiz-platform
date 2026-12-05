@@ -5,7 +5,9 @@ import type { InterviewResultViewModel } from '@shared/models/interview/intervie
  * The adapter is the ONE place a backend result becomes durable local data, so
  * it is where "no answer key on disk" is enforced and tested.
  */
-function result(over: Partial<InterviewResultViewModel> = {}): InterviewResultViewModel {
+function result(
+  over: Partial<InterviewResultViewModel> = {}
+): InterviewResultViewModel {
   return {
     sessionId: 'is_1',
     submittedAtMs: Date.parse('2026-08-01T12:00:00.000Z'),
@@ -89,9 +91,10 @@ describe('field mapping', () => {
   });
 
   it('maps submittedByExpiry onto the completion reason', () => {
-    expect(toSanitizedAttempt(result({ submittedByExpiry: true }), 0).completionReason).toBe(
-      'time-expired'
-    );
+    expect(
+      toSanitizedAttempt(result({ submittedByExpiry: true }), 0)
+        .completionReason
+    ).toBe('time-expired');
   });
 
   it('maps per-topic buckets using the FROZEN backend titles', () => {

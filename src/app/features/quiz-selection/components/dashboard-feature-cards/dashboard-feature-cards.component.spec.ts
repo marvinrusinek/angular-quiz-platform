@@ -21,7 +21,9 @@ describe('DashboardFeatureCardsComponent', () => {
   const cards = (): HTMLElement[] =>
     Array.from(root().querySelectorAll<HTMLElement>('.dfc__card'));
   const titles = (): string[] =>
-    Array.from(root().querySelectorAll('.dfc__title')).map((e) => e.textContent?.trim() ?? '');
+    Array.from(root().querySelectorAll('.dfc__title')).map(
+      (e) => e.textContent?.trim() ?? ''
+    );
 
   it('renders the four cards in order', () => {
     expect(cards()).toHaveLength(4);
@@ -48,23 +50,34 @@ describe('DashboardFeatureCardsComponent', () => {
       expect(item.className).toBe('dfc__item');
       expect(item.attributes).toHaveLength(1); // only its class: no role, aria-*, tabindex or position attributes
       expect(item.children).toHaveLength(1);
-      expect(item.firstElementChild!.classList.contains('dfc__card')).toBe(true);
+      expect(item.firstElementChild!.classList.contains('dfc__card')).toBe(
+        true
+      );
     });
     expect(root().querySelector('[aria-posinset], [aria-setsize]')).toBeNull();
   });
 
   it('makes all four cards native type=button buttons: no anchors, no role=button on anything', () => {
-    expect(cards().map((c) => c.tagName)).toEqual(['BUTTON', 'BUTTON', 'BUTTON', 'BUTTON']);
+    expect(cards().map((c) => c.tagName)).toEqual([
+      'BUTTON',
+      'BUTTON',
+      'BUTTON',
+      'BUTTON'
+    ]);
     cards().forEach((c) => expect(c.getAttribute('type')).toBe('button'));
     expect(root().querySelector('a')).toBeNull();
     // no role=button anywhere, and no role on the structure or the cards (the Material icons carry their own aria-hidden role=img)
     expect(root().querySelector('[role="button"]')).toBeNull();
-    expect(root().querySelector('.dfc[role], .dfc__item[role], .dfc__card[role]')).toBeNull();
+    expect(
+      root().querySelector('.dfc[role], .dfc__item[role], .dfc__card[role]')
+    ).toBeNull();
     expect(root().querySelector('[href], [routerLink]')).toBeNull();
   });
 
   it('opens Interview Mode and Certificate through the Router, once per click, at their routes', () => {
-    const navigate = jest.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const navigate = jest
+      .spyOn(TestBed.inject(Router), 'navigateByUrl')
+      .mockResolvedValue(true);
     const [, interview, , cert] = cards();
     interview.click();
     expect(navigate).toHaveBeenCalledTimes(1);
@@ -75,7 +88,9 @@ describe('DashboardFeatureCardsComponent', () => {
   });
 
   it('does not navigate from the two cards that hand off to the parent (browse and Weak Areas)', () => {
-    const navigate = jest.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const navigate = jest
+      .spyOn(TestBed.inject(Router), 'navigateByUrl')
+      .mockResolvedValue(true);
     cards()[0].click();
     cards()[2].click();
     expect(navigate).not.toHaveBeenCalled();
@@ -89,10 +104,14 @@ describe('DashboardFeatureCardsComponent', () => {
     expect(interview.getAttribute('href')).toBeNull();
     expect(interview.hasAttribute('aria-label')).toBe(false);
     expect(interview.getAttribute('aria-hidden')).toBeNull();
-    expect(interview.getAttribute('aria-labelledby')).toBe('dfc-interview-title dfc-interview-desc');
+    expect(interview.getAttribute('aria-labelledby')).toBe(
+      'dfc-interview-title dfc-interview-desc'
+    );
 
     const ids = ['dfc-interview-title', 'dfc-interview-desc'];
-    ids.forEach((id) => expect(root().querySelectorAll('#' + id)).toHaveLength(1));
+    ids.forEach((id) =>
+      expect(root().querySelectorAll('#' + id)).toHaveLength(1)
+    );
     const title = root().querySelector('#dfc-interview-title') as HTMLElement;
     const desc = root().querySelector('#dfc-interview-desc') as HTMLElement;
     expect(title.getAttribute('aria-hidden')).toBeNull(); // the title stays exposed
@@ -101,9 +120,15 @@ describe('DashboardFeatureCardsComponent', () => {
     expect(desc.classList.contains('dfc__desc')).toBe(true);
 
     const name = ids
-      .map((id) => (root().querySelector('#' + id) as HTMLElement).textContent!.replace(/\s+/g, ' ').trim())
+      .map((id) =>
+        (root().querySelector('#' + id) as HTMLElement)
+          .textContent!.replace(/\s+/g, ' ')
+          .trim()
+      )
       .join(' ');
-    expect(name).toBe('Interview Mode Mixed Angular questions like a real interview');
+    expect(name).toBe(
+      'Interview Mode Mixed Angular questions like a real interview'
+    );
   });
 
   it('leaves the other three cards named from their own content (no aria-labelledby, no ids)', () => {
@@ -133,10 +158,14 @@ describe('DashboardFeatureCardsComponent', () => {
   });
 
   it('keeps Weak Areas clickable and changes its wording by readiness', () => {
-    expect(cards()[2].textContent).toContain('Find the topics you need to improve');
+    expect(cards()[2].textContent).toContain(
+      'Find the topics you need to improve'
+    );
     fixture.componentRef.setInput('weakAreasReady', true);
     fixture.detectChanges();
-    expect(cards()[2].textContent).toContain('Focus on topics you need to improve');
+    expect(cards()[2].textContent).toContain(
+      'Focus on topics you need to improve'
+    );
     expect(cards()[2].hasAttribute('disabled')).toBe(false);
   });
 
@@ -155,8 +184,12 @@ describe('DashboardFeatureCardsComponent', () => {
     cards().forEach((c) => {
       expect(c.hasAttribute('aria-label')).toBe(false);
       expect(c.querySelector('.dfc__title')?.textContent?.trim()).toBeTruthy();
-      expect(c.querySelector('.dfc__arrow')?.getAttribute('aria-hidden')).toBe('true');
-      expect(c.querySelector('.dfc__icon')?.getAttribute('aria-hidden')).toBe('true');
+      expect(c.querySelector('.dfc__arrow')?.getAttribute('aria-hidden')).toBe(
+        'true'
+      );
+      expect(c.querySelector('.dfc__icon')?.getAttribute('aria-hidden')).toBe(
+        'true'
+      );
     });
   });
 });

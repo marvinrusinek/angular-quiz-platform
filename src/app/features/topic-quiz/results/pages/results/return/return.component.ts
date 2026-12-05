@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  OnInit,
+  signal
+} from '@angular/core';
 
 import { Router, RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
@@ -14,7 +20,11 @@ import {
   SK_SELECTED_OPTIONS_MAP,
   SK_STARTED_QUIZ_IDS
 } from '@shared/constants/session-keys';
-import { readSessionJson, removeSessionKey, writeSessionJson } from '@shared/utils/session-storage';
+import {
+  readSessionJson,
+  removeSessionKey,
+  writeSessionJson
+} from '@shared/utils/session-storage';
 
 import { ExplanationTextService } from '@features/topic-quiz/play/services/explanation/explanation-text.service';
 import { QuizDotStatusService } from '@features/topic-quiz/play/flow/quiz-dot-status.service';
@@ -81,7 +91,10 @@ export class ReturnComponent implements OnInit {
     // Mark as completed (checkmark) whenever the quiz was actually finished,
     // regardless of score. The 100% distinction is surfaced separately via the
     // Perfect Score achievement, not the tile checkmark.
-    const snapshot = readSessionJson<{ total?: number; correct?: number }>('finalResult', {});
+    const snapshot = readSessionJson<{ total?: number; correct?: number }>(
+      'finalResult',
+      {}
+    );
     const isCompleted = (snapshot.total ?? 0) > 0;
     if (id) {
       const key = isCompleted ? SK_COMPLETED_QUIZ_IDS : SK_STARTED_QUIZ_IDS;
@@ -244,7 +257,10 @@ export class ReturnComponent implements OnInit {
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
 
-      if (key && (key.startsWith('quiz_dot_status_') || key.startsWith('quiz_progress_')))
+      if (
+        key &&
+        (key.startsWith('quiz_dot_status_') || key.startsWith('quiz_progress_'))
+      )
         lsKeysToRemove.push(key);
     }
 

@@ -1,5 +1,10 @@
 import { inject, Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivate, Router, UrlTree } from '@angular/router';
+import {
+  ActivatedRouteSnapshot,
+  CanActivate,
+  Router,
+  UrlTree
+} from '@angular/router';
 
 import { BackendInterviewResultService } from '@features/interview/services/backend-interview-result.service';
 

@@ -6,7 +6,11 @@ import {
   SK_INTERVIEW_SESSION_REF,
   type PersistedInterviewSessionReference
 } from '@shared/models/interview/interview-session-reference.model';
-import { readSessionJson, removeSessionKey, writeSessionJson } from '@shared/utils/session-storage';
+import {
+  readSessionJson,
+  removeSessionKey,
+  writeSessionJson
+} from '@shared/utils/session-storage';
 
 /**
  * Owns the minimal Interview session reference in sessionStorage.
@@ -60,7 +64,9 @@ export class InterviewSessionReferenceStorage {
     }
     if (present === null) return null;
 
-    const parsed = parseSessionReference(readSessionJson<unknown>(SK_INTERVIEW_SESSION_REF, null));
+    const parsed = parseSessionReference(
+      readSessionJson<unknown>(SK_INTERVIEW_SESSION_REF, null)
+    );
 
     // Anything unparseable is removed rather than repaired — a half-valid
     // reference would send the user into a resume that cannot succeed.

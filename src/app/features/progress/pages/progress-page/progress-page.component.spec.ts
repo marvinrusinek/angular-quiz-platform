@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting
+} from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 
 import { ProgressPageComponent } from './progress-page.component';
@@ -12,7 +15,10 @@ import { TopicPerformanceHistoryService } from '@features/progress/services/topi
 
 const API = 'http://test/api';
 
-function interviewResult(pct: number, over: Partial<InterviewResult> = {}): InterviewResult {
+function interviewResult(
+  pct: number,
+  over: Partial<InterviewResult> = {}
+): InterviewResult {
   return {
     total: 10,
     answered: 10,
@@ -25,7 +31,13 @@ function interviewResult(pct: number, over: Partial<InterviewResult> = {}): Inte
     difficulty: 'mixed',
     topicIds: ['router'],
     perTopic: [
-      { quizId: 'router', title: 'Angular Router', correct: pct / 10, total: 10, percentage: pct }
+      {
+        quizId: 'router',
+        title: 'Angular Router',
+        correct: pct / 10,
+        total: 10,
+        percentage: pct
+      }
     ],
     submittedByExpiry: false,
     focusChanges: 0,
@@ -62,8 +74,10 @@ describe('ProgressPageComponent', () => {
     fixture.detectChanges();
   }
 
-  const q = (sel: string): HTMLElement | null => el.querySelector<HTMLElement>(sel);
-  const qa = (sel: string): HTMLElement[] => Array.from(el.querySelectorAll<HTMLElement>(sel));
+  const q = (sel: string): HTMLElement | null =>
+    el.querySelector<HTMLElement>(sel);
+  const qa = (sel: string): HTMLElement[] =>
+    Array.from(el.querySelectorAll<HTMLElement>(sel));
   /** The VISIBLE text: the exposed Narrator text nodes (a transparent copy of it) are left out. */
   const text = (n: Element | null): string => {
     if (!n) return '';
@@ -77,15 +91,19 @@ describe('ProgressPageComponent', () => {
   const seedBestScore = (): void =>
     localStorage.setItem('quizBestScores', JSON.stringify({ typescript: 80 }));
   const seedTopicQuiz = (): void =>
-    TestBed.inject(TopicPerformanceHistoryService).record('quiz:rxjs:1', 'topic-quiz', [
-      { topicId: 'rxjs', topicName: 'RxJS', correct: 9, total: 10 }
-    ]);
+    TestBed.inject(TopicPerformanceHistoryService).record(
+      'quiz:rxjs:1',
+      'topic-quiz',
+      [{ topicId: 'rxjs', topicName: 'RxJS', correct: 9, total: 10 }]
+    );
   const seedInterview = (over: Partial<InterviewResult> = {}): void =>
     TestBed.inject(InterviewHistoryService).record(interviewResult(70, over));
   const seedPractice = (): void =>
-    TestBed.inject(TopicPerformanceHistoryService).record('practice:p1', 'weak-areas-practice', [
-      { topicId: 'signals', topicName: 'Signals', correct: 2, total: 4 }
-    ]);
+    TestBed.inject(TopicPerformanceHistoryService).record(
+      'practice:p1',
+      'weak-areas-practice',
+      [{ topicId: 'signals', topicName: 'Signals', correct: 2, total: 4 }]
+    );
 
   beforeEach(() => {
     localStorage.clear();
@@ -117,7 +135,9 @@ describe('ProgressPageComponent', () => {
 
     it('offers "Choose a Quiz" and "Start an Interview" as real links', () => {
       expect(link('Choose a Quiz')!.getAttribute('href')).toBe('/quiz');
-      expect(link('Start an Interview')!.getAttribute('href')).toBe('/interview');
+      expect(link('Start an Interview')!.getAttribute('href')).toBe(
+        '/interview'
+      );
       expect(link('Choose a Quiz')!.classList).toContain('pp-btn--primary');
     });
 
@@ -133,7 +153,8 @@ describe('ProgressPageComponent', () => {
 
     it('writes no storage of its own, marks no engagement, creates no session', () => {
       // ThemeService legitimately persists the theme (the toggle is on the page).
-      const keys = (s: Storage): string[] => Object.keys(s).filter((k) => k !== 'quiz-app-theme');
+      const keys = (s: Storage): string[] =>
+        Object.keys(s).filter((k) => k !== 'quiz-app-theme');
       expect(keys(localStorage)).toEqual([]);
       expect(keys(sessionStorage)).toEqual([]);
       expect(TestBed.inject(SessionEngagementService).engaged()).toBe(false);
@@ -178,13 +199,20 @@ describe('ProgressPageComponent', () => {
     });
 
     it('links on to the existing Interview History', () => {
-      expect(q('aqp-performance-insights a[href="/interview/history"]')).not.toBeNull();
+      expect(
+        q('aqp-performance-insights a[href="/interview/history"]')
+      ).not.toBeNull();
     });
   });
 
   describe('Preset Interview history only', () => {
     beforeEach(() =>
-      create(() => seedInterview({ presetId: 'junior', presetName: 'Junior Angular Developer' }))
+      create(() =>
+        seedInterview({
+          presetId: 'junior',
+          presetName: 'Junior Angular Developer'
+        })
+      )
     );
 
     it('behaves exactly like a custom Interview: dashboard with Interview performance', () => {
@@ -219,13 +247,21 @@ describe('ProgressPageComponent', () => {
     );
 
     it('keeps the three sources separate, each with its own figures', () => {
-      expect(text(q('[data-source="topic-quiz"]'))).toContain('9 / 10 questions');
-      expect(text(q('[data-source="interview"]'))).toContain('7 / 10 questions');
-      expect(text(q('[data-source="weak-areas-practice"]'))).toContain('2 / 4 questions');
+      expect(text(q('[data-source="topic-quiz"]'))).toContain(
+        '9 / 10 questions'
+      );
+      expect(text(q('[data-source="interview"]'))).toContain(
+        '7 / 10 questions'
+      );
+      expect(text(q('[data-source="weak-areas-practice"]'))).toContain(
+        '2 / 4 questions'
+      );
     });
 
     it('offers Practice Weak Areas when weak topics exist (existing behavior, unchanged)', () => {
-      const practice = q('.progress-summary__practice') as HTMLButtonElement | null;
+      const practice = q(
+        '.progress-summary__practice'
+      ) as HTMLButtonElement | null;
       expect(practice).not.toBeNull();
       expect(practice!.tagName).toBe('BUTTON'); // an action, not a navigation
       expect(text(practice)).toBe('Practice Weak Areas');
@@ -243,7 +279,8 @@ describe('ProgressPageComponent', () => {
       const summary = q('aqp-progress-summary')!;
       const insights = q('aqp-performance-insights')!;
       expect(
-        summary.compareDocumentPosition(insights) & Node.DOCUMENT_POSITION_FOLLOWING
+        summary.compareDocumentPosition(insights) &
+          Node.DOCUMENT_POSITION_FOLLOWING
       ).toBeTruthy();
       // The summary's own content is all still there, unchanged.
       const t = text(summary);
@@ -256,7 +293,9 @@ describe('ProgressPageComponent', () => {
     it('is expanded — its content is visible without any disclosure control', () => {
       create(seedTopicQuiz);
       expect(q('[aria-expanded]')).toBeNull();
-      expect(text(q('aqp-performance-insights'))).toContain('Performance Overview');
+      expect(text(q('aqp-performance-insights'))).toContain(
+        'Performance Overview'
+      );
     });
 
     it('follows newly recorded history live, without being recreated', () => {
@@ -337,8 +376,14 @@ describe('ProgressPageComponent', () => {
 
     it('is NOT satisfied by session-only Topic Quiz access markers', () => {
       create(() => {
-        sessionStorage.setItem('startedQuizIds', JSON.stringify(['typescript']));
-        sessionStorage.setItem('completedQuizIds', JSON.stringify(['typescript']));
+        sessionStorage.setItem(
+          'startedQuizIds',
+          JSON.stringify(['typescript'])
+        );
+        sessionStorage.setItem(
+          'completedQuizIds',
+          JSON.stringify(['typescript'])
+        );
       });
       expect(component.hasProgress()).toBe(false);
     });
@@ -362,7 +407,12 @@ describe('ProgressPageComponent', () => {
             difficulty: 'beginner',
             questionCount: 10
           },
-          { quizId: 'templates', milestone: 'Templates', difficulty: 'beginner', questionCount: 10 }
+          {
+            quizId: 'templates',
+            milestone: 'Templates',
+            difficulty: 'beginner',
+            questionCount: 10
+          }
         ]
       });
       TestBed.tick();
@@ -402,7 +452,9 @@ describe('ProgressPageComponent', () => {
         seedTopicQuiz();
         seedInterview();
       });
-      const levels = qa('h1, h2, h3, h4, h5, h6').map((h) => Number(h.tagName[1]));
+      const levels = qa('h1, h2, h3, h4, h5, h6').map((h) =>
+        Number(h.tagName[1])
+      );
       expect(levels[0]).toBe(1);
       levels.forEach((level, i) => {
         if (i > 0) expect(level).toBeLessThanOrEqual(levels[i - 1] + 1);
@@ -415,7 +467,9 @@ describe('ProgressPageComponent', () => {
     it('every navigation is a real link', () => {
       create(seedInterview);
       const nav = [link('Choose a Quiz'), link('Start an Interview')];
-      expect(nav.every((a) => a?.tagName === 'A' && !!a.getAttribute('href'))).toBe(true);
+      expect(
+        nav.every((a) => a?.tagName === 'A' && !!a.getAttribute('href'))
+      ).toBe(true);
     });
 
     it('moves focus to the page heading on entry, without making it a tab stop', () => {

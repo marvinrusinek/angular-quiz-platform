@@ -27,7 +27,9 @@ export class QqcOrchExplanationService {
         if (liveQText && allQs.length) {
           const atFallback = norm(allQs[fallback]?.questionText);
           if (liveQText !== atFallback) {
-            const fixed = allQs.findIndex((q: any) => norm(q?.questionText) === liveQText);
+            const fixed = allQs.findIndex(
+              (q: any) => norm(q?.questionText) === liveQText
+            );
             if (fixed >= 0) return fixed;
           }
         }
@@ -49,11 +51,12 @@ export class QqcOrchExplanationService {
     }
 
     try {
-      const { shouldExpire, expiredIndex } = await host.navigationHandler.handleFastPathExpiry({
-        currentQuestionIndex: resolveIdx(),
-        displayExplanation: host.displayExplanation(),
-        normalizeIndex: (idx: number) => host.normalizeIndex(idx)
-      });
+      const { shouldExpire, expiredIndex } =
+        await host.navigationHandler.handleFastPathExpiry({
+          currentQuestionIndex: resolveIdx(),
+          displayExplanation: host.displayExplanation(),
+          normalizeIndex: (idx: number) => host.normalizeIndex(idx)
+        });
       if (shouldExpire) {
         host.timerService.stopTimer?.(undefined, { force: true });
         host.onTimerExpiredFor(expiredIndex);
@@ -68,25 +71,29 @@ export class QqcOrchExplanationService {
       host._suppressDisplayStateUntil = performance.now() + 300;
 
       const idxForRestore = resolveIdx();
-      const restoreResult = await host.navigationHandler.performFullVisibilityRestore({
-        quizId: host.quizId()!,
-        currentQuestionIndex: idxForRestore,
-        optionsToDisplay: host.optionsToDisplay(),
-        currentQuestion: host.currentQuestion(),
-        generateFeedbackText: (q: QuizQuestion) => host.generateFeedbackText(q),
-        applyOptionFeedback: (opt: Option) => host.applyOptionFeedback(opt),
-        restoreFeedbackState: () => {
-          host.optionsToDisplay.set(
-            host.feedbackManager.restoreFeedbackState(
-              host.currentQuestion(),
-              host.optionsToDisplay(),
-              host.correctMessage()
-            )
-          );
-        }
-      });
+      const restoreResult =
+        await host.navigationHandler.performFullVisibilityRestore({
+          quizId: host.quizId()!,
+          currentQuestionIndex: idxForRestore,
+          optionsToDisplay: host.optionsToDisplay(),
+          currentQuestion: host.currentQuestion(),
+          generateFeedbackText: (q: QuizQuestion) =>
+            host.generateFeedbackText(q),
+          applyOptionFeedback: (opt: Option) => host.applyOptionFeedback(opt),
+          restoreFeedbackState: () => {
+            host.optionsToDisplay.set(
+              host.feedbackManager.restoreFeedbackState(
+                host.currentQuestion(),
+                host.optionsToDisplay(),
+                host.correctMessage()
+              )
+            );
+          }
+        });
 
-      host.displayMode.set(restoreResult.displayMode as 'question' | 'explanation');
+      host.displayMode.set(
+        restoreResult.displayMode as 'question' | 'explanation'
+      );
       host.optionsToDisplay.set(restoreResult.optionsToDisplay);
       host.feedbackText.set(restoreResult.feedbackText);
       host.displayExplanation.set(restoreResult.shouldShowExplanation);
@@ -100,41 +107,53 @@ export class QqcOrchExplanationService {
         (host.explanationTextService as any)._visibilityLocked = false;
         host._visibilityRestoreInProgress = false;
         setTimeout(
-          () => host.navigationHandler.refreshExplanationStatePostRestore(idxForRestore),
+          () =>
+            host.navigationHandler.refreshExplanationStatePostRestore(
+              idxForRestore
+            ),
           400
         );
       }, 350);
     } catch {}
   }
 
-  async runUpdateExplanationDisplay(host: Host, shouldDisplay: boolean): Promise<void> {
+  async runUpdateExplanationDisplay(
+    host: Host,
+    shouldDisplay: boolean
+  ): Promise<void> {
     if (host._isDestroyed) return;
     host.showExplanationChange.emit(shouldDisplay);
     host.displayExplanation.set(shouldDisplay);
     if (shouldDisplay) {
       setTimeout(async () => {
-        const result = await host.explanationDisplay.performUpdateExplanationDisplay({
-          shouldDisplay: true,
-          currentQuestionIndex: host.currentQuestionIndex()
-        });
+        const result =
+          await host.explanationDisplay.performUpdateExplanationDisplay({
+            shouldDisplay: true,
+            currentQuestionIndex: host.currentQuestionIndex()
+          });
         host.explanationToDisplay.set(result.explanationToDisplay);
         host.explanationToDisplayChange.emit(result.explanationToDisplay);
         host.cdRef.markForCheck();
       }, 50);
     } else {
-      const result = await host.explanationDisplay.performUpdateExplanationDisplay({
-        shouldDisplay: false,
-        currentQuestionIndex: host.currentQuestionIndex()
-      });
+      const result =
+        await host.explanationDisplay.performUpdateExplanationDisplay({
+          shouldDisplay: false,
+          currentQuestionIndex: host.currentQuestionIndex()
+        });
       if (result.explanationToDisplay !== undefined) {
         host.explanationToDisplay.set(result.explanationToDisplay);
         host.explanationToDisplayChange.emit(result.explanationToDisplay);
       }
-      if (result.shouldResetQuestionState) host.resetQuestionStateBeforeNavigation();
+      if (result.shouldResetQuestionState)
+        host.resetQuestionStateBeforeNavigation();
     }
   }
 
-  async runFetchAndSetExplanationText(host: Host, questionIndex: number): Promise<void> {
+  async runFetchAndSetExplanationText(
+    host: Host,
+    questionIndex: number
+  ): Promise<void> {
     if (host._isDestroyed) return;
     host.resetExplanation();
 
@@ -158,25 +177,38 @@ export class QqcOrchExplanationService {
       shouldDisplayExplanation: host.shouldDisplayExplanation(),
       ensureQuestionsLoaded: ensureLoaded,
       ensureQuestionIsFullyLoaded: (idx: number) =>
-        host.questionLoader.ensureQuestionIsFullyLoaded(idx, host.questionsArray(), host.quizId()),
-      prepareExplanationText: (idx: number) => host.prepareAndSetExplanationText(idx),
+        host.questionLoader.ensureQuestionIsFullyLoaded(
+          idx,
+          host.questionsArray(),
+          host.quizId()
+        ),
+      prepareExplanationText: (idx: number) =>
+        host.prepareAndSetExplanationText(idx),
       isAnyOptionSelected: (idx: number) => host.isAnyOptionSelected(idx)
     });
 
     if (result.success && !host._isDestroyed) {
       host.currentQuestionIndex.set(questionIndex);
       host.explanationToDisplay.set(result.explanationToDisplay);
-      host.explanationTextService.updateFormattedExplanation(host.explanationToDisplay() ?? '');
+      host.explanationTextService.updateFormattedExplanation(
+        host.explanationToDisplay() ?? ''
+      );
       host.explanationToDisplayChange.emit(host.explanationToDisplay() ?? '');
     } else if (result.explanationToDisplay) {
-      host.explanationToDisplay.set(host.explanationFlow.getExplanationErrorText());
+      host.explanationToDisplay.set(
+        host.explanationFlow.getExplanationErrorText()
+      );
       if (host.isAnswered() && host.shouldDisplayExplanation()) {
         host.emitExplanationChange(host.explanationToDisplay() ?? '', true);
       }
     }
   }
 
-  runUpdateExplanationUI(host: Host, questionIndex: number, explanationText: string): void {
+  runUpdateExplanationUI(
+    host: Host,
+    questionIndex: number,
+    explanationText: string
+  ): void {
     const validated = host.explanationFlow.performUpdateExplanationUI({
       questionsArray: host.questionsArray(),
       questionIndex
@@ -228,7 +260,8 @@ export class QqcOrchExplanationService {
         sub.unsubscribe();
       }
       host.displaySubscriptions = [];
-      const cleanup = host.navigationHandler.computeDisplaySubscriptionCleanup();
+      const cleanup =
+        host.navigationHandler.computeDisplaySubscriptionCleanup();
       host.explanationToDisplay.set(cleanup.explanationToDisplay);
       host.emitExplanationChange('', cleanup.showExplanation);
     }
@@ -258,7 +291,8 @@ export class QqcOrchExplanationService {
   runResetExplanation(host: Host, force = false): void {
     const result = host.explanationFlow.performResetExplanation({
       force,
-      questionIndex: host.fixedQuestionIndex() ?? host.currentQuestionIndex() ?? 0
+      questionIndex:
+        host.fixedQuestionIndex() ?? host.currentQuestionIndex() ?? 0
     });
     host.displayExplanation.set(result.displayExplanation);
     host.explanationToDisplay.set(result.explanationToDisplay);
@@ -268,8 +302,13 @@ export class QqcOrchExplanationService {
     }
   }
 
-  async runPrepareAndSetExplanationText(host: Host, questionIndex: number): Promise<string> {
-    host.explanationToDisplay.set(await host.explanationFlow.prepareExplanationText(questionIndex));
+  async runPrepareAndSetExplanationText(
+    host: Host,
+    questionIndex: number
+  ): Promise<string> {
+    host.explanationToDisplay.set(
+      await host.explanationFlow.prepareExplanationText(questionIndex)
+    );
     return host.explanationToDisplay() ?? '';
   }
 

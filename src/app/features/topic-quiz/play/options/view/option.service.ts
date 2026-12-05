@@ -10,7 +10,8 @@ export class OptionService {
    * Stable per-row key: prefer numeric optionId; fallback to stableKey + index
    */
   keyOf(o: Option, i: number): string {
-    const idPart = o && o.optionId != null && o.optionId !== -1 ? String(o.optionId) : 'opt';
+    const idPart =
+      o && o.optionId != null && o.optionId !== -1 ? String(o.optionId) : 'opt';
     return `${idPart}-${i}`;
   }
 
@@ -42,7 +43,11 @@ export class OptionService {
    * `undefined` is also the default, so a caller that cannot establish
    * correctness gets the neutral render rather than a fabricated verdict.
    */
-  getOptionIcon(binding: OptionBindings, _i: number, correctness?: boolean | undefined): string {
+  getOptionIcon(
+    binding: OptionBindings,
+    _i: number,
+    correctness?: boolean | undefined
+  ): string {
     if (binding.option.showIcon === false) return '';
 
     if (correctness === true) return 'check';
@@ -92,7 +97,8 @@ export class OptionService {
       'selected-option': isSelected,
       // Correct MAY be revealed on an option the user never picked — that is
       // the point of the terminal/timeout reveal.
-      'correct-option': (isHighlighted && verdictCorrect) || showCorrectOnTimeout,
+      'correct-option':
+        (isHighlighted && verdictCorrect) || showCorrectOnTimeout,
       // Incorrect may NOT. Red means "you chose this and it was wrong", so it
       // requires the user's own selection, not merely a highlight.
       //

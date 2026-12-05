@@ -58,10 +58,13 @@ const QUESTIONS: QuizQuestion[] = [
   }
 ] as unknown as QuizQuestion[];
 
-const BANK = [{ quizId: QUIZ, milestone: 'RxJS', questions: QUESTIONS }] as unknown as Quiz[];
+const BANK = [
+  { quizId: QUIZ, milestone: 'RxJS', questions: QUESTIONS }
+] as unknown as Quiz[];
 
 if (typeof (globalThis as any).structuredClone !== 'function') {
-  (globalThis as any).structuredClone = (value: unknown) => JSON.parse(JSON.stringify(value));
+  (globalThis as any).structuredClone = (value: unknown) =>
+    JSON.parse(JSON.stringify(value));
 }
 
 const canon = (t: string) => t.trim().toLowerCase();
@@ -109,7 +112,9 @@ function selectAndRecord(texts: string[]): void {
     0,
     texts.map((text, i) => ({ optionId: i + 1, text })) as never
   );
-  verdicts.checkAnswer(QUIZ, MULTI, texts).subscribe({ error: () => undefined });
+  verdicts
+    .checkAnswer(QUIZ, MULTI, texts)
+    .subscribe({ error: () => undefined });
 }
 
 /** The real producer Results calls at completion. */
@@ -125,7 +130,10 @@ beforeEach(() => {
       { provide: TOPIC_QUIZ_VERDICT_ADAPTER, useValue: stubAdapter() },
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
       }
     ]
   });

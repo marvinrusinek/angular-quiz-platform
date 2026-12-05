@@ -36,7 +36,8 @@ let declared: boolean | null;
 function makeComp(mode: 'one-correct' | 'many-correct' | 'no-correct') {
   const opts = ['map', 'Subject', 'filter'].map((text, i) => {
     if (mode === 'no-correct') return { optionId: i + 1, text };
-    if (mode === 'one-correct') return { optionId: i + 1, text, correct: text === 'map' };
+    if (mode === 'one-correct')
+      return { optionId: i + 1, text, correct: text === 'map' };
     return { optionId: i + 1, text, correct: text !== 'Subject' };
   });
 
@@ -44,7 +45,10 @@ function makeComp(mode: 'one-correct' | 'many-correct' | 'no-correct') {
     _correctIndicesByQuestion: new Map<number, number[]>(),
     optionBindings: () => opts.map((o, i) => ({ option: { ...o }, index: i })),
     currentQuestion: () => ({ questionText: QUESTION, options: opts }),
-    getQuestionAtDisplayIndex: () => ({ questionText: QUESTION, options: opts }),
+    getQuestionAtDisplayIndex: () => ({
+      questionText: QUESTION,
+      options: opts
+    }),
     isMultiMode: false,
     type: 'single'
   };
@@ -59,7 +63,10 @@ beforeEach(() => {
       provideHttpClientTesting(),
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
       },
       { provide: API_BASE_URL, useValue: 'https://api.test/api' },
       {
@@ -71,7 +78,9 @@ beforeEach(() => {
         useValue: {
           quizId: 'rxjs',
           questions: [{ questionText: QUESTION, options: [] }],
-          getQuestionsInDisplayOrder: () => [{ questionText: QUESTION, options: [] }],
+          getQuestionsInDisplayOrder: () => [
+            { questionText: QUESTION, options: [] }
+          ],
           isShuffleEnabled: () => false,
           shuffledQuestions: [],
           quizInitialState: [],
@@ -85,7 +94,8 @@ beforeEach(() => {
   service = TestBed.inject(SharedOptionClickService);
 });
 
-const resolve = (c: any) => (service as any).resolveEffectiveCorrectIndices(c, 0);
+const resolve = (c: any) =>
+  (service as any).resolveEffectiveCorrectIndices(c, 0);
 
 describe('the declared type decides the click path', () => {
   it('routes MULTI even when the bank shows only ONE correct option', () => {
@@ -150,7 +160,10 @@ describe('identity is the question, not its position', () => {
         provideHttpClientTesting(),
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+          useValue: {
+            snapshot: { paramMap: { get: () => null } },
+            params: of({})
+          }
         },
         { provide: API_BASE_URL, useValue: 'https://api.test/api' },
         {

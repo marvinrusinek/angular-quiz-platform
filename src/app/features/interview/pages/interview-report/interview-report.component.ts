@@ -56,9 +56,11 @@ export class InterviewReportComponent {
   private readonly documentTitle = inject(Title);
   private readonly destroyRef = inject(DestroyRef);
 
-  private readonly heading = viewChild<ElementRef<HTMLElement>>('reportHeading');
+  private readonly heading =
+    viewChild<ElementRef<HTMLElement>>('reportHeading');
 
-  private readonly routeSessionId = this.route.snapshot.paramMap.get('sessionId') ?? '';
+  private readonly routeSessionId =
+    this.route.snapshot.paramMap.get('sessionId') ?? '';
 
   /**
    * The finalized result for THIS route only. The guard has already loaded it; matching
@@ -102,7 +104,9 @@ export class InterviewReportComponent {
 
   /** Kind, difficulty (when there is one) and date, comma-separated: no spoken "·" and no <time>. */
   readonly subtitleSpoken = computed(() =>
-    [this.assessmentLabel(), this.difficulty(), this.completedOn()].filter(Boolean).join(', ')
+    [this.assessmentLabel(), this.difficulty(), this.completedOn()]
+      .filter(Boolean)
+      .join(', ')
   );
 
   /** "Correct: 1": one Performance by Topic statistic, label and value together. */
@@ -130,8 +134,12 @@ export class InterviewReportComponent {
     return `${minutes}, ${seconds}`;
   }
 
-  readonly totalDuration = computed(() => formatDuration(this.result()?.durationSeconds ?? 0));
-  readonly timeUsed = computed(() => formatDuration(this.result()?.timeUsedSeconds ?? 0));
+  readonly totalDuration = computed(() =>
+    formatDuration(this.result()?.durationSeconds ?? 0)
+  );
+  readonly timeUsed = computed(() =>
+    formatDuration(this.result()?.timeUsedSeconds ?? 0)
+  );
 
   /** Title in effect before printing; null when no print title is applied. */
   private originalTitle: string | null = null;
@@ -150,7 +158,10 @@ export class InterviewReportComponent {
       if (!e.matches) this.restoreTitle();
     };
     try {
-      mql = typeof window.matchMedia === 'function' ? window.matchMedia('print') : undefined;
+      mql =
+        typeof window.matchMedia === 'function'
+          ? window.matchMedia('print')
+          : undefined;
       mql?.addEventListener('change', onMediaChange);
     } catch (err: unknown) {
       swallow('interview-report#matchMedia', err);
@@ -165,7 +176,9 @@ export class InterviewReportComponent {
 
     // Route entry: start at the top (a Back/Forward return keeps the browser's own position) and focus the page heading.
     scrollToTopOnEntry();
-    afterNextRender(() => this.heading()?.nativeElement.focus({ preventScroll: true }));
+    afterNextRender(() =>
+      this.heading()?.nativeElement.focus({ preventScroll: true })
+    );
   }
 
   /** Opens the browser's native print dialog (Save as PDF is chosen there). */
@@ -178,7 +191,9 @@ export class InterviewReportComponent {
     const r = this.result();
     if (!r || this.originalTitle !== null) return; // nothing to print, or already applied
     this.originalTitle = this.documentTitle.getTitle();
-    this.documentTitle.setTitle(interviewReportTitle(r.config, r.submittedAtMs));
+    this.documentTitle.setTitle(
+      interviewReportTitle(r.config, r.submittedAtMs)
+    );
   }
 
   private restoreTitle(): void {

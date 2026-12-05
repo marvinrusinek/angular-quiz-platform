@@ -1,5 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting
+} from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
 
 import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
@@ -78,7 +81,9 @@ describe('Weak Areas Practice — untimed receipts', () => {
       settleReceipts('FRESH-RECEIPT-AFTER-THE-WAIT');
 
       const check = http.expectOne(`${BASE}/quizzes/${QUIZ}/check`);
-      expect(check.request.headers.get('X-Question-Receipt')).toBe('FRESH-RECEIPT-AFTER-THE-WAIT');
+      expect(check.request.headers.get('X-Question-Receipt')).toBe(
+        'FRESH-RECEIPT-AFTER-THE-WAIT'
+      );
 
       // A server holding a fresh receipt grades the answer instead of expiring it.
       check.flush({
@@ -90,7 +95,9 @@ describe('Weak Areas Practice — untimed receipts', () => {
 
       expect(status).toBe('resolved');
       expect(verdicts.isResolved(QUIZ, QUESTION)).toBe(true);
-      expect(verdicts.verdictFor(QUIZ, QUESTION).explanation).toBe('Because it flattens.');
+      expect(verdicts.verdictFor(QUIZ, QUESTION).explanation).toBe(
+        'Because it flattens.'
+      );
     } finally {
       jest.useRealTimers();
     }
@@ -107,7 +114,9 @@ describe('Weak Areas Practice — untimed receipts', () => {
 
     // Second pick on the SAME question — a cached receipt would be reused here,
     // and would be the one that eventually ages out.
-    verdicts.check(QUIZ, QUESTION, ['a', 'b']).subscribe({ error: () => undefined });
+    verdicts
+      .check(QUIZ, QUESTION, ['a', 'b'])
+      .subscribe({ error: () => undefined });
     settleReceipts('RECEIPT-2');
     const second = http.expectOne(`${BASE}/quizzes/${QUIZ}/check`);
     expect(second.request.headers.get('X-Question-Receipt')).toBe('RECEIPT-2');
@@ -135,7 +144,9 @@ describe('Weak Areas Practice — untimed receipts', () => {
       })
       .subscribe();
 
-    http.expectOne(`${BASE}/quizzes/signals/attempts`).flush({ attemptReceipt: 'TOPIC-ATTEMPT' });
+    http
+      .expectOne(`${BASE}/quizzes/signals/attempts`)
+      .flush({ attemptReceipt: 'TOPIC-ATTEMPT' });
     http.expectOne(`${BASE}/quizzes/signals/questions/start`).flush({
       questionReceipt: 'TOPIC-RECEIPT',
       startedAt: 0,

@@ -21,7 +21,9 @@ describe('achievementCompletionMessage', () => {
   });
 
   it('once Interview Master is earned (but Explorer not) nudges toward Angular Explorer', () => {
-    const msg = achievementCompletionMessage(set(...FOUR_OF_SIX, 'interview-master'));
+    const msg = achievementCompletionMessage(
+      set(...FOUR_OF_SIX, 'interview-master')
+    );
     expect(msg).toContain('Interview Master earned');
     expect(msg).toContain('Angular Explorer');
     expect(msg).not.toMatch(/Every achievement unlocked/);
@@ -31,7 +33,9 @@ describe('achievementCompletionMessage', () => {
     const msg = achievementCompletionMessage(
       set(...FOUR_OF_SIX, 'interview-master', 'angular-explorer')
     );
-    expect(msg).toBe('Every achievement unlocked! You are an Angular Explorer.');
+    expect(msg).toBe(
+      'Every achievement unlocked! You are an Angular Explorer.'
+    );
   });
 
   it('never uses the retired "Angular master" wording in any state', () => {

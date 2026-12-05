@@ -53,7 +53,9 @@ describe('InterviewReadinessComponent', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  beforeEach(() => TestBed.configureTestingModule({ imports: [InterviewReadinessComponent] }));
+  beforeEach(() =>
+    TestBed.configureTestingModule({ imports: [InterviewReadinessComponent] })
+  );
 
   it('renders nothing when readiness is null', () => {
     expect(render(null).querySelector('.readiness')).toBeNull();
@@ -62,13 +64,15 @@ describe('InterviewReadinessComponent', () => {
   it('27. displays the score and band', () => {
     const el = render(ready());
     expect(el.querySelector('.readiness__score')?.textContent).toContain('84');
-    expect(el.querySelector('.readiness__band')?.textContent).toContain('Strong');
+    expect(el.querySelector('.readiness__band')?.textContent).toContain(
+      'Strong'
+    );
   });
 
   it('28. displays all four factor values', () => {
-    const nums = Array.from(render(ready()).querySelectorAll('.readiness__factor-num')).map((n) =>
-      n.textContent?.trim()
-    );
+    const nums = Array.from(
+      render(ready()).querySelectorAll('.readiness__factor-num')
+    ).map((n) => n.textContent?.trim());
     expect(nums).toEqual(['86', '78', '70', '82']);
   });
 
@@ -108,13 +112,17 @@ describe('InterviewReadinessComponent', () => {
 
   it('hides the visible score, band and explanation from AT, and leaves them unchanged', () => {
     const el = render(ready());
-    const visible = el.querySelector('.readiness__summary > [data-intro-visible]')!;
+    const visible = el.querySelector(
+      '.readiness__summary > [data-intro-visible]'
+    )!;
     expect(visible.getAttribute('aria-hidden')).toBe('true');
     expect(visible.querySelector('.readiness__score-row')).not.toBeNull();
-    expect(visible.querySelector('.readiness__explanation')!.textContent).toContain(
-      'Your recent interview scores are strong.'
+    expect(
+      visible.querySelector('.readiness__explanation')!.textContent
+    ).toContain('Your recent interview scores are strong.');
+    expect(visible.querySelector('.readiness__score')!.textContent).toContain(
+      '84'
     );
-    expect(visible.querySelector('.readiness__score')!.textContent).toContain('84');
   });
 
   it('exposes one combined "label, value" phrase per factor row, with no duplicate label speech', () => {
@@ -123,12 +131,22 @@ describe('InterviewReadinessComponent', () => {
     expect(rows.length).toBe(4);
     rows.forEach((row) => {
       expect(row.getAttribute('role')).toBe('group');
-      expect(row.querySelector('.readiness__factor-label')?.getAttribute('aria-hidden')).toBe('true');
-      expect(row.querySelector('.readiness__factor-value')?.getAttribute('aria-hidden')).toBe('true');
-      expect(row.querySelector('.readiness__bar')?.getAttribute('role')).toBeNull();
+      expect(
+        row
+          .querySelector('.readiness__factor-label')
+          ?.getAttribute('aria-hidden')
+      ).toBe('true');
+      expect(
+        row
+          .querySelector('.readiness__factor-value')
+          ?.getAttribute('aria-hidden')
+      ).toBe('true');
+      expect(
+        row.querySelector('.readiness__bar')?.getAttribute('role')
+      ).toBeNull();
     });
-    const phrases = Array.from(rows).map(
-      (row) => row.querySelector('.readiness__factor-hidden')!.textContent!.trim()
+    const phrases = Array.from(rows).map((row) =>
+      row.querySelector('.readiness__factor-hidden')!.textContent!.trim()
     );
     expect(phrases).toEqual([
       'Recent Performance: 86 out of 100',
@@ -139,22 +157,34 @@ describe('InterviewReadinessComponent', () => {
   });
 
   it('combines the label and practiced-count note into one phrase when coverage is unavailable', () => {
-    const el = render(ready({ coverageAvailable: false, practicedTopicCount: 4 }));
+    const el = render(
+      ready({ coverageAvailable: false, practicedTopicCount: 4 })
+    );
     const rows = el.querySelectorAll('.readiness__factor');
     const coverageRow = rows[2]; // Topic Coverage is the third factor
-    expect(coverageRow.querySelector('.readiness__factor-hidden')!.textContent!.trim()).toBe(
-      'Topic Coverage, 4 topics practiced'
-    );
+    expect(
+      coverageRow
+        .querySelector('.readiness__factor-hidden')!
+        .textContent!.trim()
+    ).toBe('Topic Coverage, 4 topics practiced');
   });
 
   it('combines the limited-data sentences into one phrase for the insufficient-history state', () => {
     const el = render(insufficient());
     const summary = el.querySelector('.readiness__summary')!;
     expect(summary.getAttribute('role')).toBe('group');
-    const phrase = summary.querySelector(':scope > .intro-exposed-text')!.textContent!;
-    expect(phrase).toContain('Complete at least one more interview to calculate your readiness score');
+    const phrase = summary.querySelector(
+      ':scope > .intro-exposed-text'
+    )!.textContent!;
+    expect(phrase).toContain(
+      'Complete at least one more interview to calculate your readiness score'
+    );
     expect(phrase).toContain('Your first result has been recorded');
-    expect(summary.querySelector(':scope > [data-intro-visible]')!.getAttribute('aria-hidden')).toBe('true');
+    expect(
+      summary
+        .querySelector(':scope > [data-intro-visible]')!
+        .getAttribute('aria-hidden')
+    ).toBe('true');
     expect(el.querySelector('.readiness__limited')).not.toBeNull();
     expect(el.querySelector('[role="img"]')).toBeNull();
   });
@@ -184,13 +214,20 @@ describe('InterviewReadinessComponent', () => {
 
       it(`hides the visible heading text from AT and leaves it as it was — ${label}`, () => {
         const el = render(ready(), compact);
-        const visible = el.querySelector('#readiness-heading > [data-intro-visible]')!;
+        const visible = el.querySelector(
+          '#readiness-heading > [data-intro-visible]'
+        )!;
         expect(visible.getAttribute('aria-hidden')).toBe('true');
         expect(visible.textContent!.trim()).toBe('Interview Readiness');
         // only the exposed item is reachable inside the heading
         // (element and text nodes only: the template outlet leaves a comment node)
-        const reachable = Array.from(el.querySelector('#readiness-heading')!.childNodes)
-          .filter((n) => n.nodeType === Node.ELEMENT_NODE || n.nodeType === Node.TEXT_NODE)
+        const reachable = Array.from(
+          el.querySelector('#readiness-heading')!.childNodes
+        )
+          .filter(
+            (n) =>
+              n.nodeType === Node.ELEMENT_NODE || n.nodeType === Node.TEXT_NODE
+          )
           .filter((n) => !(n as Element).getAttribute?.('aria-hidden'))
           .map((n) => (n.textContent ?? '').trim())
           .filter(Boolean);
@@ -200,14 +237,18 @@ describe('InterviewReadinessComponent', () => {
       it(`still names the region by this heading — ${label}`, () => {
         const el = render(ready(), compact);
         const region = el.querySelector('section.readiness')!;
-        expect(region.getAttribute('aria-labelledby')).toBe('readiness-heading');
+        expect(region.getAttribute('aria-labelledby')).toBe(
+          'readiness-heading'
+        );
         expect(el.querySelector('#readiness-heading')).not.toBeNull();
       });
     });
 
     it('is the same heading when there is limited data', () => {
       const el = render(insufficient());
-      const items = el.querySelectorAll('#readiness-heading > .intro-exposed-text');
+      const items = el.querySelectorAll(
+        '#readiness-heading > .intro-exposed-text'
+      );
       expect(items).toHaveLength(1);
       expect(items[0]!.textContent).toBe('Interview Readiness');
     });
@@ -231,8 +272,14 @@ describe('InterviewReadinessComponent', () => {
     const heading = el.querySelector('#readiness-heading')!;
     expect(heading.tagName).toBe('H2');
     expect(heading.hasAttribute('aria-label')).toBe(false);
-    expect(heading.querySelector(':scope > .intro-exposed-text')!.textContent).toBe('Interview Readiness');
-    expect(heading.querySelector(':scope > [data-intro-visible]')!.textContent!.trim()).toBe('Interview Readiness');
+    expect(
+      heading.querySelector(':scope > .intro-exposed-text')!.textContent
+    ).toBe('Interview Readiness');
+    expect(
+      heading
+        .querySelector(':scope > [data-intro-visible]')!
+        .textContent!.trim()
+    ).toBe('Interview Readiness');
   });
 
   it('names the section via the heading it contains (unchanged; a region/heading double-announcement theory was tried and ruled out by retest)', () => {
@@ -246,7 +293,9 @@ describe('InterviewReadinessComponent', () => {
 
   it('introduces no new tabindex or live regions on the grouped objects', () => {
     const el = render(ready());
-    el.querySelectorAll('[role="img"], [role="group"], .readiness__factor-hidden').forEach((node) => {
+    el.querySelectorAll(
+      '[role="img"], [role="group"], .readiness__factor-hidden'
+    ).forEach((node) => {
       expect(node.getAttribute('tabindex')).toBeNull();
       expect(node.getAttribute('aria-live')).toBeNull();
     });
@@ -254,18 +303,22 @@ describe('InterviewReadinessComponent', () => {
 
   it('shows "Based on N completed interviews" for 2–4 attempts', () => {
     expect(
-      render(ready({ totalAttempts: 3 })).querySelector('.readiness__basedon')?.textContent
+      render(ready({ totalAttempts: 3 })).querySelector('.readiness__basedon')
+        ?.textContent
     ).toContain('Based on 3 completed interviews');
   });
 
   it('shows the 5-most-recent note for 5+ attempts', () => {
     expect(
-      render(ready({ totalAttempts: 7 })).querySelector('.readiness__basedon')?.textContent
+      render(ready({ totalAttempts: 7 })).querySelector('.readiness__basedon')
+        ?.textContent
     ).toContain('5 most recent');
   });
 
   it('surfaces a practiced-topic note when coverage is unavailable', () => {
-    const el = render(ready({ coverageAvailable: false, practicedTopicCount: 4 }));
+    const el = render(
+      ready({ coverageAvailable: false, practicedTopicCount: 4 })
+    );
     expect(el.querySelector('.readiness__factor-note')?.textContent).toContain(
       '4 topics practiced'
     );
@@ -283,7 +336,9 @@ describe('InterviewReadinessComponent', () => {
     // Band text label is always present; the class is only a styling hook.
     const el = render(ready({ band: 'interview-ready' }));
     expect(el.querySelector('.readiness--interview-ready')).not.toBeNull();
-    expect(el.querySelector('.readiness__band')?.textContent).toContain('Interview Ready');
+    expect(el.querySelector('.readiness__band')?.textContent).toContain(
+      'Interview Ready'
+    );
   });
 });
 
@@ -301,7 +356,9 @@ describe('InterviewReadinessComponent — asPage', () => {
     const el = mount(true);
     expect(el.querySelector('h1#readiness-heading')).not.toBeNull();
     expect(el.querySelector('h2#readiness-heading')).toBeNull();
-    expect(el.querySelector('section')!.hasAttribute('aria-labelledby')).toBe(false);
+    expect(el.querySelector('section')!.hasAttribute('aria-labelledby')).toBe(
+      false
+    );
     expect(el.querySelector('.readiness__recs-heading')!.tagName).toBe('H2');
   });
 
@@ -310,6 +367,8 @@ describe('InterviewReadinessComponent — asPage', () => {
     expect(el.querySelector('.readiness__recs-heading')!.tagName).toBe('H3');
     expect(el.querySelector('h2#readiness-heading')).not.toBeNull();
     expect(el.querySelector('h1')).toBeNull();
-    expect(el.querySelector('section')!.getAttribute('aria-labelledby')).toBe('readiness-heading');
+    expect(el.querySelector('section')!.getAttribute('aria-labelledby')).toBe(
+      'readiness-heading'
+    );
   });
 });

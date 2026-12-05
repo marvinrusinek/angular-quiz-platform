@@ -85,7 +85,10 @@ import { focusWithRing } from '@shared/utils/focus-ring';
 import { norm } from '@shared/utils/text-norm';
 import { swallow } from '@shared/utils/error-logging';
 import { verdictStateForDisplayIndex } from '@features/topic-quiz/play/services/verdict/authorized-correctness';
-import { buildVerdictNotice, type VerdictNotice } from '@shared/utils/verdict-notice';
+import {
+  buildVerdictNotice,
+  type VerdictNotice
+} from '@shared/utils/verdict-notice';
 import {
   blocksIntermediateProgression,
   questionBlocksResults
@@ -140,7 +143,9 @@ export class QuizComponent implements OnInit, AfterViewInit {
   private readonly quizRouteService = inject(QuizRouteService);
   public readonly quizService = inject(QuizService);
   private readonly topicQuizTypeRegistry = inject(TopicQuizTypeRegistry);
-  private readonly quizQuestionManagerService = inject(QuizQuestionManagerService);
+  private readonly quizQuestionManagerService = inject(
+    QuizQuestionManagerService
+  );
   private readonly verdicts = inject(QuestionVerdictService);
   private readonly quizSetupService = inject(QuizSetupService);
   public readonly quizStateService = inject(QuizStateService);
@@ -152,7 +157,9 @@ export class QuizComponent implements OnInit, AfterViewInit {
   public readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
-  private readonly answerAnnouncementCoordinator = inject(AnswerAnnouncementCoordinatorService);
+  private readonly answerAnnouncementCoordinator = inject(
+    AnswerAnnouncementCoordinatorService
+  );
   private readonly documentTitle = inject(Title);
 
   /**
@@ -178,8 +185,10 @@ export class QuizComponent implements OnInit, AfterViewInit {
   // speech fix this field's removal would otherwise be part of.
   readonly sharedOptionComponent = viewChild(SharedOptionComponent);
   readonly nextButtonTooltip = viewChild<MatTooltip>('nextButton');
-  private readonly nextButtonEl = viewChild<ElementRef<HTMLButtonElement>>('nextBtnEl');
-  private readonly showResultsButtonEl = viewChild<ElementRef<HTMLButtonElement>>('showResultsBtn');
+  private readonly nextButtonEl =
+    viewChild<ElementRef<HTMLButtonElement>>('nextBtnEl');
+  private readonly showResultsButtonEl =
+    viewChild<ElementRef<HTMLButtonElement>>('showResultsBtn');
 
   /**
    * Focus follows a CORRECT answer to the button that moves on: Next, or Show Results on the final question. A hand-off only: nothing
@@ -203,9 +212,12 @@ export class QuizComponent implements OnInit, AfterViewInit {
    */
   advanceCue(): boolean {
     const state = this.currentVerdictState();
-    if (!(state?.phase === 'resolved' && state.isResolvedCorrect === true)) return false;
+    if (!(state?.phase === 'resolved' && state.isResolvedCorrect === true))
+      return false;
     if (this.currentQuestionTimerExpired()) return false;
-    return this.shouldShowNextButton() ? this.nextButtonEnabled() : this.shouldShowResultsButton && this.resultsButtonEnabled;
+    return this.shouldShowNextButton()
+      ? this.nextButtonEnabled()
+      : this.shouldShowResultsButton && this.resultsButtonEnabled;
   }
 
   private focusedForResolutionIndex: number | null = null;
@@ -214,10 +226,12 @@ export class QuizComponent implements OnInit, AfterViewInit {
     const idx = this.currentQuestionIndex();
     const state = this.currentVerdictState();
     const announced = this.answerAnnouncementCoordinator.announcementSeq();
-    const resolvedCorrect = state?.phase === 'resolved' && state.isResolvedCorrect === true;
+    const resolvedCorrect =
+      state?.phase === 'resolved' && state.isResolvedCorrect === true;
     if (!resolvedCorrect) {
       this.seqWhenResolved = null;
-      if (this.focusedForResolutionIndex === idx) this.focusedForResolutionIndex = null;
+      if (this.focusedForResolutionIndex === idx)
+        this.focusedForResolutionIndex = null;
       return;
     }
     if (this.seqWhenResolved === null) this.seqWhenResolved = announced;
@@ -236,12 +250,16 @@ export class QuizComponent implements OnInit, AfterViewInit {
     if (!answeredNow && !restoredByReload) return;
     if (answeredNow && announced <= this.seqWhenResolved) return; // the outcome has not been announced yet
     const isLast = !this.shouldShowNextButton();
-    const enabled = isLast ? this.shouldShowResultsButton && this.resultsButtonEnabled : this.nextButtonEnabled();
+    const enabled = isLast
+      ? this.shouldShowResultsButton && this.resultsButtonEnabled
+      : this.nextButtonEnabled();
     if (!enabled) return;
     this.focusedForResolutionIndex = idx;
     afterNextRender(
       () => {
-        const button = (isLast ? this.showResultsButtonEl() : this.nextButtonEl())?.nativeElement;
+        const button = (
+          isLast ? this.showResultsButtonEl() : this.nextButtonEl()
+        )?.nativeElement;
         if (!button || button.disabled) return;
         // A visible ring even though this focus is programmatic (a mouse click on an option makes :focus-visible not match); kept for
         // as long as the button really holds focus, including across a window blur (see focusWithRing).
@@ -349,7 +367,11 @@ export class QuizComponent implements OnInit, AfterViewInit {
    */
   readonly finalQuestionCanSubmit = computed<boolean>(() => {
     const state = this.currentVerdictState();
-    return !questionBlocksResults(state?.phase, (state?.selectedOptionTexts.length ?? 0) > 0, state?.isResolvedCorrect ?? null);
+    return !questionBlocksResults(
+      state?.phase,
+      (state?.selectedOptionTexts.length ?? 0) > 0,
+      state?.isResolvedCorrect ?? null
+    );
   });
 
   /**
@@ -359,7 +381,8 @@ export class QuizComponent implements OnInit, AfterViewInit {
    */
   private currentQuestionTimerExpired(): boolean {
     return (
-      this.timerService.expiredForQuestionIndexSig() === this.quizService.getCurrentQuestionIndex()
+      this.timerService.expiredForQuestionIndexSig() ===
+      this.quizService.getCurrentQuestionIndex()
     );
   }
 
@@ -380,7 +403,9 @@ export class QuizComponent implements OnInit, AfterViewInit {
    */
   readonly timeoutExplanationSpoken = computed<string>(() => {
     const explanation = this.answerAnnouncementCoordinator.timeoutExplanation();
-    return explanation && explanation.index === this.currentQuestionIndex() && this.isLiveTimerExpiryForCurrentQuestion()
+    return explanation &&
+      explanation.index === this.currentQuestionIndex() &&
+      this.isLiveTimerExpiryForCurrentQuestion()
       ? explanation.text
       : '';
   });
@@ -404,7 +429,10 @@ export class QuizComponent implements OnInit, AfterViewInit {
   readonly verdictNotice = computed<VerdictNotice | null>(() => {
     const current = this.currentVerdictState();
     const quizId = this.quizId() || this.quizService.quizId || undefined;
-    return buildVerdictNotice(current?.phase, this.verdicts.hasFailedVerdicts(quizId));
+    return buildVerdictNotice(
+      current?.phase,
+      this.verdicts.hasFailedVerdicts(quizId)
+    );
   });
 
   /** Resend the failed check for the current question. No-op unless it actually failed. */
@@ -436,7 +464,9 @@ export class QuizComponent implements OnInit, AfterViewInit {
    * regardless of what the click-time signal already set.
    */
   readonly nextButtonEnabled = computed(
-    () => this.nextButtonStateService.isButtonEnabled() && !this.currentVerdictBlocksProgression()
+    () =>
+      this.nextButtonStateService.isButtonEnabled() &&
+      !this.currentVerdictBlocksProgression()
   );
   animationStateSig = signal<AnimationState>('none');
 
@@ -481,7 +511,8 @@ export class QuizComponent implements OnInit, AfterViewInit {
     if (!payload?.question) return payload;
 
     const shuffled = this.quizService.shuffledQuestions;
-    const isShuffleActive = this.quizService.isShuffleEnabled() && shuffled?.length > 0;
+    const isShuffleActive =
+      this.quizService.isShuffleEnabled() && shuffled?.length > 0;
     if (isShuffleActive) {
       const idx = this.currentQuestionIndex() ?? 0;
       const correctQ = shuffled[idx];
@@ -509,7 +540,11 @@ export class QuizComponent implements OnInit, AfterViewInit {
   // drop it because we're synthesising from raw URL question data.
   readonly questionToDisplayTextView = computed(() => {
     const view = this.combinedQuestionDataView();
-    const baseText = (view?.question?.questionText ?? this.questionToDisplaySig() ?? '').trim();
+    const baseText = (
+      view?.question?.questionText ??
+      this.questionToDisplaySig() ??
+      ''
+    ).trim();
     if (!baseText) return '';
 
     // THE COUNT IS DECLARED, NOT COUNTED.
@@ -535,17 +570,22 @@ export class QuizComponent implements OnInit, AfterViewInit {
     // Both helpers already exist and are the single sources of truth for their
     // half: the manager owns the wording and pluralisation, `withCorrectCountBanner`
     // owns the markup that downstream code detects by class.
-    const banner = this.quizQuestionManagerService.getNumberOfCorrectAnswersText(
-      declaredCount,
-      view?.options?.length
-    );
+    const banner =
+      this.quizQuestionManagerService.getNumberOfCorrectAnswersText(
+        declaredCount,
+        view?.options?.length
+      );
     return withCorrectCountBanner(baseText, banner);
   });
 
   // ── Template getters ──────────────────────────────────────────
-  readonly showPaging = computed(() => this.isQuizDataLoaded() && this.totalQuestions() > 0);
+  readonly showPaging = computed(
+    () => this.isQuizDataLoaded() && this.totalQuestions() > 0
+  );
 
-  readonly shouldShowPrevButton = computed(() => this.getEffectiveQuestionIndex() > 0);
+  readonly shouldShowPrevButton = computed(
+    () => this.getEffectiveQuestionIndex() > 0
+  );
 
   readonly shouldShowRestartButton = computed(() => {
     const idx = this.getEffectiveQuestionIndex();
@@ -620,7 +660,11 @@ export class QuizComponent implements OnInit, AfterViewInit {
       this.quizHeader();
       const ready = !!qa?.options?.length;
       if (!ready) return;
-      if (idx === this.lastFocusedQuestionIndex || idx === this.pendingFocusIndex) return;
+      if (
+        idx === this.lastFocusedQuestionIndex ||
+        idx === this.pendingFocusIndex
+      )
+        return;
       const isInitialArrival = this.lastFocusedQuestionIndex === null;
       this.pendingFocusIndex = idx;
 
@@ -711,7 +755,10 @@ export class QuizComponent implements OnInit, AfterViewInit {
   }
 
   scrollToBottom(): void {
-    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+    window.scrollTo({
+      top: document.documentElement.scrollHeight,
+      behavior: 'smooth'
+    });
   }
 
   async initializeQuizId(): Promise<string | null> {
@@ -731,7 +778,10 @@ export class QuizComponent implements OnInit, AfterViewInit {
   }
 
   initializeQuestionIndex(): void {
-    const idx = this.quizRouteService.getRouteQuestionIndex(this.activatedRoute, this.router);
+    const idx = this.quizRouteService.getRouteQuestionIndex(
+      this.activatedRoute,
+      this.router
+    );
     this.currentQuestionIndex.set(idx);
     this.quizService.setCurrentQuestionIndex(idx);
     try {
@@ -748,11 +798,15 @@ export class QuizComponent implements OnInit, AfterViewInit {
     const total = this.totalCount;
     if (idx === current) return idx;
     if (idx === current + 1) return current;
-    if (total > 0 && idx >= total && idx - 1 >= 0 && idx - 1 < total) return idx - 1;
+    if (total > 0 && idx >= total && idx - 1 >= 0 && idx - 1 < total)
+      return idx - 1;
     return idx;
   }
 
-  public onOptionSelected(option: SelectedOption, isUserAction: boolean = true): Promise<void> {
+  public onOptionSelected(
+    option: SelectedOption,
+    isUserAction: boolean = true
+  ): Promise<void> {
     return this.quizSetupService.onOptionSelected(this, option, isUserAction);
   }
 
@@ -818,7 +872,8 @@ export class QuizComponent implements OnInit, AfterViewInit {
     // and never re-show the button.
     const urlIdx = this.getUrlQuestionIndex();
     const isLast =
-      effectiveTotal > 0 && (idx === effectiveTotal - 1 || urlIdx === effectiveTotal - 1);
+      effectiveTotal > 0 &&
+      (idx === effectiveTotal - 1 || urlIdx === effectiveTotal - 1);
     if (!isLast) return false;
 
     // Checked BEFORE the question guard: coming back from Results, this must
@@ -865,7 +920,10 @@ export class QuizComponent implements OnInit, AfterViewInit {
 
   private markResultsReached(quizId: string): void {
     try {
-      sessionStorage.setItem(SK_RESULTS_REACHED_ATTEMPT, this.resultsReachedToken(quizId));
+      sessionStorage.setItem(
+        SK_RESULTS_REACHED_ATTEMPT,
+        this.resultsReachedToken(quizId)
+      );
     } catch (err: unknown) {
       swallow('quiz.component#markResultsReached', err);
     }
@@ -878,7 +936,10 @@ export class QuizComponent implements OnInit, AfterViewInit {
     const currentMsg = this.selectionMessage();
     this.quizService.questionsSig();
     const signalIdx = this.currentQuestionIndex();
-    const total = Math.max(this.totalQuestions(), this.quizService.questions?.length || 0);
+    const total = Math.max(
+      this.totalQuestions(),
+      this.quizService.questions?.length || 0
+    );
     if (total <= 0) return;
 
     const urlIdx = this.getUrlQuestionIndex();
@@ -897,12 +958,15 @@ export class QuizComponent implements OnInit, AfterViewInit {
       // so an override pushed at `idx` is ignored while that index is still the
       // stale 0 from the missed NavigationEnd. Repair it first — this is the
       // same pair of writes the route handler performs, just not skipped.
-      if (this.currentQuestionIndex() !== idx) this.currentQuestionIndex.set(idx);
+      if (this.currentQuestionIndex() !== idx)
+        this.currentQuestionIndex.set(idx);
       if (this.quizService.getCurrentQuestionIndex() !== idx) {
         this.quizService.setCurrentQuestionIndex(idx);
       }
 
-      this.selectionMessageService.forceNextButtonMessage(idx, { isLastQuestion: true });
+      this.selectionMessageService.forceNextButtonMessage(idx, {
+        isLastQuestion: true
+      });
       this.cdRef.markForCheck();
     });
   }
@@ -938,11 +1002,18 @@ export class QuizComponent implements OnInit, AfterViewInit {
         }
         break;
       case 'explanationToDisplayChange':
-        this.quizSetupService.onExplanationChanged(this, event.payload, event.index);
+        this.quizSetupService.onExplanationChanged(
+          this,
+          event.payload,
+          event.index
+        );
         break;
       case 'showExplanationChange':
         if (event.payload) {
-          this.quizStateService.setDisplayState({ mode: 'explanation', answered: true });
+          this.quizStateService.setDisplayState({
+            mode: 'explanation',
+            answered: true
+          });
         }
         break;
     }
@@ -964,10 +1035,16 @@ export class QuizComponent implements OnInit, AfterViewInit {
    * this method already checked, so a call here always means the shared
    * progression gate just agreed to let the user leave.
    */
-  private unlockNextQuestion(throughOneBased = this.currentQuestionIndex() + 2): void {
+  private unlockNextQuestion(
+    throughOneBased = this.currentQuestionIndex() + 2
+  ): void {
     const quizId = this.quizId() || this.quizService.quizId || undefined;
     if (!quizId) return;
-    const total = Math.max(this.totalQuestions(), this.quizService.questions?.length ?? 0, 1);
+    const total = Math.max(
+      this.totalQuestions(),
+      this.quizService.questions?.length ?? 0,
+      1
+    );
     // The route is 1-based and currentQuestionIndex() is 0-based: by default the question UNLOCKED is the one right after the
     // current route position (Next); a dot click passes the exact question it names.
     this.progressionService.unlockThrough(quizId, throughOneBased, total);
@@ -1004,11 +1081,15 @@ export class QuizComponent implements OnInit, AfterViewInit {
     // review waits for it. A refusal or failure just means the review stays unavailable; it never blocks or changes Results.
     const finalizeQuizId = this.quizId() || this.quizService.quizId || '';
     if (finalizeQuizId) {
-      this.topicQuizAttempts.finalizeAttempt(finalizeQuizId).subscribe({ error: () => undefined });
+      this.topicQuizAttempts
+        .finalizeAttempt(finalizeQuizId)
+        .subscribe({ error: () => undefined });
     }
 
     // Record elapsed time and stop timer (no navigation from service)
-    this.quizNavigationService.recordElapsedAndGoToResults(this.currentQuestionIndex());
+    this.quizNavigationService.recordElapsedAndGoToResults(
+      this.currentQuestionIndex()
+    );
 
     // Navigate to results from the component
     const quizId =
@@ -1027,21 +1108,22 @@ export class QuizComponent implements OnInit, AfterViewInit {
     // Guard against accidental clicks mid-quiz — restart wipes every
     // answer + reschedules the timer. A themed confirm dialog matches
     // the app (incl. dark mode) instead of the native confirm() box.
-    const ref = this.dialog.open<ConfirmDialogComponent, ConfirmDialogData, boolean>(
+    const ref = this.dialog.open<
       ConfirmDialogComponent,
-      {
-        width: '360px',
-        panelClass: 'themed-confirm-dialog',
-        autoFocus: 'dialog',
-        data: {
-          title: 'Restart the quiz?',
-          message: 'Your progress will be lost.',
-          confirmText: 'Restart',
-          cancelText: 'Cancel',
-          confirmColor: 'warn'
-        }
+      ConfirmDialogData,
+      boolean
+    >(ConfirmDialogComponent, {
+      width: '360px',
+      panelClass: 'themed-confirm-dialog',
+      autoFocus: 'dialog',
+      data: {
+        title: 'Restart the quiz?',
+        message: 'Your progress will be lost.',
+        confirmText: 'Restart',
+        cancelText: 'Cancel',
+        confirmColor: 'warn'
       }
-    );
+    });
 
     ref.afterClosed().subscribe((confirmed) => {
       if (!confirmed) return;
@@ -1064,7 +1146,9 @@ export class QuizComponent implements OnInit, AfterViewInit {
       this.cdRef.markForCheck();
       return;
     }
-    this.progressSig.set(Math.round((this.answeredQuestionIndices.size / total) * 100));
+    this.progressSig.set(
+      Math.round((this.answeredQuestionIndices.size / total) * 100)
+    );
     try {
       sessionStorage.setItem('quizProgress', String(this.progressSig()));
       sessionStorage.setItem('quizProgressQuizId', this.quizId());
@@ -1087,7 +1171,8 @@ export class QuizComponent implements OnInit, AfterViewInit {
    */
   public markQuestionAnswered(index: number): void {
     const liveIdx = this.quizService?.currentQuestionIndex;
-    const effectiveIdx = Number.isFinite(liveIdx) && liveIdx >= 0 ? liveIdx : index;
+    const effectiveIdx =
+      Number.isFinite(liveIdx) && liveIdx >= 0 ? liveIdx : index;
     if (effectiveIdx >= 0) this.answeredQuestionIndices.add(effectiveIdx);
 
     // Always merge the live selectedOptionsMap so any question that has
@@ -1110,14 +1195,21 @@ export class QuizComponent implements OnInit, AfterViewInit {
   }
 
   getSelectionsForQuestion(index: number): SelectedOption[] {
-    return this.dotStatusService.getSelectionsForQuestion({ index, ...this._dotParams });
+    return this.dotStatusService.getSelectionsForQuestion({
+      index,
+      ...this._dotParams
+    });
   }
 
   getQuestionStatus(
     index: number,
     options?: { forceRecompute?: boolean }
   ): 'correct' | 'wrong' | 'pending' {
-    return this.dotStatusService.getQuestionStatusSimple({ index, ...this._dotParams, options });
+    return this.dotStatusService.getQuestionStatusSimple({
+      index,
+      ...this._dotParams,
+      options
+    });
   }
 
   updateDotStatus(index: number): void {
@@ -1125,9 +1217,13 @@ export class QuizComponent implements OnInit, AfterViewInit {
     let status = this.getQuestionStatus(index, { forceRecompute: true });
 
     // Override with confirmed click status when it's more authoritative
-    const confirmed = this.selectedOptionService.clickConfirmedDotStatus.get(index);
+    const confirmed =
+      this.selectedOptionService.clickConfirmedDotStatus.get(index);
     if (confirmed === 'correct' || confirmed === 'wrong') {
-      if (status === 'pending' || (status === 'wrong' && confirmed === 'correct')) {
+      if (
+        status === 'pending' ||
+        (status === 'wrong' && confirmed === 'correct')
+      ) {
         status = confirmed;
       }
     }
@@ -1137,7 +1233,10 @@ export class QuizComponent implements OnInit, AfterViewInit {
   }
 
   getDotClass(index: number): string {
-    return this.dotStatusService.getDotClassSimple({ index, ...this._dotParams });
+    return this.dotStatusService.getDotClassSimple({
+      index,
+      ...this._dotParams
+    });
   }
 
   // True only when this question's countdown ran out with no answer
@@ -1159,7 +1258,9 @@ export class QuizComponent implements OnInit, AfterViewInit {
     // Route through the navigation service (same path as Next/Prev) so the
     // destination question is fetched and EMITTED — a raw router.navigate only
     // changes the URL and leaves the displayed question unchanged.
-    void this.quizNavigationService.navigateToQuestion(index).then(() => this.scrollToTop());
+    void this.quizNavigationService
+      .navigateToQuestion(index)
+      .then(() => this.scrollToTop());
   }
 
   /**
@@ -1169,8 +1270,13 @@ export class QuizComponent implements OnInit, AfterViewInit {
    * the failure stays recoverable there, and Results stays unavailable until it is retried.
    */
   isDotClickable(index: number): boolean {
-    const total = Math.max(this.totalQuestions(), this.quizService.questions?.length ?? 0);
-    return Number.isInteger(index) && index >= 0 && (total <= 0 || index < total);
+    const total = Math.max(
+      this.totalQuestions(),
+      this.quizService.questions?.length ?? 0
+    );
+    return (
+      Number.isInteger(index) && index >= 0 && (total <= 0 || index < total)
+    );
   }
 
   // Read the URL question index — used as a fallback when
@@ -1190,7 +1296,10 @@ export class QuizComponent implements OnInit, AfterViewInit {
     const urlIdx = this.getUrlQuestionIndex();
     if (urlIdx < 0) return signalIdx;
 
-    const total = Math.max(this.totalQuestions(), this.quizService.questions?.length || 0);
+    const total = Math.max(
+      this.totalQuestions(),
+      this.quizService.questions?.length || 0
+    );
     if (total > 0 && urlIdx >= total) return signalIdx;
 
     return urlIdx;

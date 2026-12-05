@@ -84,14 +84,18 @@ export class ProgressPageComponent implements OnInit {
         milestone: milestones.get(quizId) ?? quizId,
         summary: '',
         image: '',
-        difficulty: (difficulties.get(quizId) ?? undefined) as QuizDifficulty | undefined,
+        difficulty: (difficulties.get(quizId) ?? undefined) as
+          | QuizDifficulty
+          | undefined,
         questionCount: counts.get(quizId) ?? undefined
       })
     );
   });
 
   /** Completion summary (overall, difficulty, stats, strongest). Same service Quiz Selection used. */
-  readonly summary = computed(() => this.progressService.getProgressSummary(this.catalog()));
+  readonly summary = computed(() =>
+    this.progressService.getProgressSummary(this.catalog())
+  );
 
   /**
    * Whether the user has any progress at all — DURABLE sources only:
@@ -114,7 +118,9 @@ export class ProgressPageComponent implements OnInit {
     // users start at the top of the new page instead of on <body> (the outlet
     // is re-created on every navigation). preventScroll — ngOnInit already
     // scrolled to the top, and focus must not fight it.
-    afterNextRender(() => this.heading()?.nativeElement.focus({ preventScroll: true }));
+    afterNextRender(() =>
+      this.heading()?.nativeElement.focus({ preventScroll: true })
+    );
   }
 
   ngOnInit(): void {

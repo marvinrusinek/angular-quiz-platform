@@ -71,7 +71,9 @@ export class InterviewCertificateVerifyComponent implements OnInit {
     } catch (err: unknown) {
       this.view.set('error');
       this.errorMessage.set(
-        err instanceof CertificateClaimApiError ? err.userMessage : 'This link is not valid.'
+        err instanceof CertificateClaimApiError
+          ? err.userMessage
+          : 'This link is not valid.'
       );
     }
   }

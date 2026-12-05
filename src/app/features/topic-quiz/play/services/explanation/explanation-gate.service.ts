@@ -26,7 +26,10 @@ export class ExplanationGateService {
   // Legacy/secondary gates by index — closed by external nav reset paths.
   public readonly _gatesByIndex = new Map<number, BehaviorSubject<boolean>>();
   // Per-index ReplaySubject text streams (preferred over _byIndex).
-  private readonly _textMap = new Map<number, { text$: ReplaySubject<string> }>();
+  private readonly _textMap = new Map<
+    number,
+    { text$: ReplaySubject<string> }
+  >();
 
   // Coalesced gate write — only emits when the value actually changes.
   setGate(index: number, show: boolean): void {

@@ -65,9 +65,7 @@ describe('RecommendedNextQuizComponent', () => {
 
     it('offers "Review Quiz" with a name that includes the quiz', () => {
       expect(button().textContent?.trim()).toBe('Review Quiz');
-      expect(button().getAttribute('aria-label')).toBe(
-        'Review quiz: Pipes'
-      );
+      expect(button().getAttribute('aria-label')).toBe('Review quiz: Pipes');
       expect(button().type).toBe('button');
     });
 
@@ -102,15 +100,17 @@ describe('RecommendedNextQuizComponent', () => {
       const spoken = summary.querySelector('.intro-exposed-text')!;
       expect(spoken.textContent).toBe(
         'RxJS. Advanced. Latest score: 20%. ' +
-        'Recommended based on your available quiz history.'
+          'Recommended based on your available quiz history.'
       );
       expect(spoken.childNodes).toHaveLength(1);
       expect(spoken.firstChild?.nodeType).toBe(Node.TEXT_NODE);
       expect(visible.getAttribute('aria-hidden')).toBe('true');
       expect(visible.contains(spoken)).toBe(false);
       expect(summary.contains(button())).toBe(false);
-      expect(spoken.compareDocumentPosition(button()) &
-        Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(
+        spoken.compareDocumentPosition(button()) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
     });
 
     it('updates the complete summary when the latest score changes', () => {
@@ -128,7 +128,7 @@ describe('RecommendedNextQuizComponent', () => {
       render(COMPLETE, { ...REVIEW, difficulty: '' });
       expect(root().querySelector('.intro-exposed-text')?.textContent).toBe(
         'Pipes. Latest score: 40%. ' +
-        'Recommended based on your available quiz history.'
+          'Recommended based on your available quiz history.'
       );
     });
   });

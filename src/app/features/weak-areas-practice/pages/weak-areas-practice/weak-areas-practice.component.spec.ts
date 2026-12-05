@@ -8,7 +8,10 @@ import { WeakAreasPracticeComponent } from './weak-areas-practice.component';
 import { PracticeSessionService } from '@features/weak-areas-practice/services/practice-session.service';
 import { PracticeVerdictService } from '@features/weak-areas-practice/services/practice-verdict.service';
 import { QuestionType, QuizQuestion } from '@shared/models';
-import { canAdvanceFromQuestion, isQuestionResolved } from '@shared/utils/practice-scoring';
+import {
+  canAdvanceFromQuestion,
+  isQuestionResolved
+} from '@shared/utils/practice-scoring';
 import { setQuizDataCache } from '@shared/quiz-data-cache';
 
 const SINGLE: QuizQuestion = {
@@ -47,7 +50,9 @@ function makeSessionStub(questions: QuizQuestion[]) {
   const verdictFails = signal(false);
 
   const currentQuestion = computed(() => questions[currentIndex()] ?? null);
-  const currentSelection = computed<number[]>(() => answersByIndex()[currentIndex()] ?? []);
+  const currentSelection = computed<number[]>(
+    () => answersByIndex()[currentIndex()] ?? []
+  );
 
   /**
    * Stands in for the AUTHORIZED verdict the real session reads from
@@ -69,9 +74,15 @@ function makeSessionStub(questions: QuizQuestion[]) {
   };
 
   const canAdvance = computed(() =>
-    canAdvanceFromQuestion(currentQuestion(), currentSelection(), authorizedResolved)
+    canAdvanceFromQuestion(
+      currentQuestion(),
+      currentSelection(),
+      authorizedResolved
+    )
   );
-  const isLastQuestion = computed(() => currentIndex() === questions.length - 1);
+  const isLastQuestion = computed(
+    () => currentIndex() === questions.length - 1
+  );
 
   return {
     total: computed(() => questions.length),
@@ -89,9 +100,15 @@ function makeSessionStub(questions: QuizQuestion[]) {
     canSubmit: computed(() => isLastQuestion() && canAdvance()),
     isCurrentAnswered: computed(() => currentSelection().length > 0),
     // Declared-type driven, exactly as the real session computes it.
-    isCurrentMultiAnswer: computed(() => currentQuestion()?.type === QuestionType.MultipleAnswer),
+    isCurrentMultiAnswer: computed(
+      () => currentQuestion()?.type === QuestionType.MultipleAnswer
+    ),
     isCurrentResolved: computed(() =>
-      isQuestionResolved(currentQuestion(), currentSelection(), authorizedResolved)
+      isQuestionResolved(
+        currentQuestion(),
+        currentSelection(),
+        authorizedResolved
+      )
     ),
     currentSelection,
     submitted,
@@ -111,7 +128,10 @@ function makeSessionStub(questions: QuizQuestion[]) {
 
 type SessionStub = ReturnType<typeof makeSessionStub>;
 
-async function mount(questions: QuizQuestion[], navigationTrigger?: 'popstate'): Promise<{
+async function mount(
+  questions: QuizQuestion[],
+  navigationTrigger?: 'popstate'
+): Promise<{
   fixture: ComponentFixture<WeakAreasPracticeComponent>;
   session: SessionStub;
 }> {
@@ -139,7 +159,11 @@ async function mount(questions: QuizQuestion[], navigationTrigger?: 'popstate'):
       for (const option of q?.options ?? []) {
         if (option.optionId != null && selected.includes(option.optionId)) {
           selectedVerdicts.set(
-            (option.text ?? '').normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase(),
+            (option.text ?? '')
+              .normalize('NFC')
+              .trim()
+              .replace(/\s+/g, ' ')
+              .toLowerCase(),
             (option as { correct?: boolean }).correct === true
           );
         }
@@ -169,22 +193,33 @@ async function mount(questions: QuizQuestion[], navigationTrigger?: 'popstate'):
     ]
   });
   // A Back/Forward arrival, set BEFORE the component is created (the entry scroll reads the navigation trigger in its constructor).
-  if (navigationTrigger) jest.spyOn(TestBed.inject(Router), 'currentNavigation').mockReturnValue({ trigger: navigationTrigger } as never);
+  if (navigationTrigger)
+    jest
+      .spyOn(TestBed.inject(Router), 'currentNavigation')
+      .mockReturnValue({ trigger: navigationTrigger } as never);
   const fixture = TestBed.createComponent(WeakAreasPracticeComponent);
   fixture.detectChanges();
   TestBed.inject(ApplicationRef).tick();
   return { fixture, session };
 }
 
-function nextButton(fixture: ComponentFixture<WeakAreasPracticeComponent>): HTMLButtonElement {
+function nextButton(
+  fixture: ComponentFixture<WeakAreasPracticeComponent>
+): HTMLButtonElement {
   const buttons = [
     ...fixture.nativeElement.querySelectorAll('.wap__nav button')
   ] as HTMLButtonElement[];
   return buttons[buttons.length - 1];
 }
 
-function explanationText(fixture: ComponentFixture<WeakAreasPracticeComponent>): string {
-  return fixture.nativeElement.querySelector('.wap__explanation')?.textContent?.trim() ?? '';
+function explanationText(
+  fixture: ComponentFixture<WeakAreasPracticeComponent>
+): string {
+  return (
+    fixture.nativeElement
+      .querySelector('.wap__explanation')
+      ?.textContent?.trim() ?? ''
+  );
 }
 
 function pressArrowRight(): void {
@@ -315,27 +350,43 @@ describe('WeakAreasPracticeComponent — FET reveal', () => {
   });
 
   it('a lowercase-opening explanation is shown with a capital first letter and the rest unchanged', async () => {
-    const lower = { ...SINGLE, explanation: 'the async pipe subscribes for you; RxJS and `code` stay as written.' };
+    const lower = {
+      ...SINGLE,
+      explanation:
+        'the async pipe subscribes for you; RxJS and `code` stay as written.'
+    };
     const { fixture, session } = await mount([lower]);
     session.select(0, [2]);
     fixture.detectChanges();
-    expect(explanationText(fixture)).toBe('The async pipe subscribes for you; RxJS and `code` stay as written.');
+    expect(explanationText(fixture)).toBe(
+      'The async pipe subscribes for you; RxJS and `code` stay as written.'
+    );
   });
 
   it('an already-capitalized explanation is shown unchanged', async () => {
-    const upper = { ...SINGLE, explanation: 'Dependency injection supplies the instance.' };
+    const upper = {
+      ...SINGLE,
+      explanation: 'Dependency injection supplies the instance.'
+    };
     const { fixture, session } = await mount([upper]);
     session.select(0, [2]);
     fixture.detectChanges();
-    expect(explanationText(fixture)).toBe('Dependency injection supplies the instance.');
+    expect(explanationText(fixture)).toBe(
+      'Dependency injection supplies the instance.'
+    );
   });
 
   it('an explanation that opens with a code identifier is not capitalized', async () => {
-    const code = { ...SINGLE, explanation: 'computed() creates a read-only signal.' };
+    const code = {
+      ...SINGLE,
+      explanation: 'computed() creates a read-only signal.'
+    };
     const { fixture, session } = await mount([code]);
     session.select(0, [2]);
     fixture.detectChanges();
-    expect(explanationText(fixture)).toBe('computed() creates a read-only signal.');
+    expect(explanationText(fixture)).toBe(
+      'computed() creates a read-only signal.'
+    );
   });
 
   it('MULTI: a PARTIAL selection does NOT reveal the FET', async () => {
@@ -370,8 +421,12 @@ describe('WeakAreasPracticeComponent — options stay changeable until resolved'
     setQuizDataCache([], []);
   });
 
-  function inputs(fixture: ComponentFixture<WeakAreasPracticeComponent>): HTMLInputElement[] {
-    return [...fixture.nativeElement.querySelectorAll('.io-input')] as HTMLInputElement[];
+  function inputs(
+    fixture: ComponentFixture<WeakAreasPracticeComponent>
+  ): HTMLInputElement[] {
+    return [
+      ...fixture.nativeElement.querySelectorAll('.io-input')
+    ] as HTMLInputElement[];
   }
 
   it('leaves options enabled after a WRONG single answer', async () => {
@@ -421,7 +476,9 @@ describe('WeakAreasPracticeComponent — options stay changeable until resolved'
     fixture.detectChanges();
     expect(nextButton(fixture).disabled).toBe(true);
     expect(explanationText(fixture)).toBe('');
-    expect(fixture.nativeElement.textContent).toContain('Your answer — incorrect');
+    expect(fixture.nativeElement.textContent).toContain(
+      'Your answer — incorrect'
+    );
 
     // Click 3: the SECOND correct option (C) completes the correct set
     session.select(0, [1, 2, 3]);
@@ -485,14 +542,22 @@ describe('WeakAreasPracticeComponent — the Topic is ONE Narrator stop', () => 
 
   it('label and name are ONE group with ONE exposed phrase ("Topic: <name>"); the visible copy is hidden from assistive technology', async () => {
     const { fixture } = await mount([SINGLE, MULTI]);
-    const topic = fixture.nativeElement.querySelector('.wap__topic') as HTMLElement;
+    const topic = fixture.nativeElement.querySelector(
+      '.wap__topic'
+    ) as HTMLElement;
     expect(topic.getAttribute('role')).toBe('group');
 
     const visible = topic.querySelector('[data-intro-visible]') as HTMLElement;
     expect(visible.getAttribute('aria-hidden')).toBe('true');
-    const name = (topic.querySelector('.wap__topic-name') as HTMLElement).textContent!.trim();
+    const name = (
+      topic.querySelector('.wap__topic-name') as HTMLElement
+    ).textContent!.trim();
     expect(name.length).toBeGreaterThan(0);
-    expect((topic.querySelector('.wap__topic-label') as HTMLElement).textContent!.trim()).toBe('Topic:');
+    expect(
+      (
+        topic.querySelector('.wap__topic-label') as HTMLElement
+      ).textContent!.trim()
+    ).toBe('Topic:');
     // the visible text is exactly what it was: "Topic:" then the name (their spacing is the label's CSS margin, not a space character)
     expect(visible.textContent!.replace(/\s+/g, '')).toBe('Topic:' + name);
 
@@ -504,7 +569,9 @@ describe('WeakAreasPracticeComponent — the Topic is ONE Narrator stop', () => 
 
   it('adds no Tab stop and no extra ARIA: no tabindex, aria-label, nested roles or live region on the group', async () => {
     const { fixture } = await mount([SINGLE, MULTI]);
-    const topic = fixture.nativeElement.querySelector('.wap__topic') as HTMLElement;
+    const topic = fixture.nativeElement.querySelector(
+      '.wap__topic'
+    ) as HTMLElement;
     for (const el of [topic, ...Array.from(topic.querySelectorAll('*'))]) {
       expect(el.hasAttribute('tabindex')).toBe(false);
       expect(el.hasAttribute('aria-live')).toBe(false);
@@ -516,9 +583,15 @@ describe('WeakAreasPracticeComponent — the Topic is ONE Narrator stop', () => 
 
   it('is rendered once per question and keeps the visible layout classes', async () => {
     const { fixture } = await mount([SINGLE, MULTI]);
-    expect(fixture.nativeElement.querySelectorAll('.wap__topic')).toHaveLength(1);
-    expect(fixture.nativeElement.querySelector('.wap__topic .wap__topic-label')).not.toBeNull();
-    expect(fixture.nativeElement.querySelector('.wap__topic .wap__topic-name')).not.toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('.wap__topic')).toHaveLength(
+      1
+    );
+    expect(
+      fixture.nativeElement.querySelector('.wap__topic .wap__topic-label')
+    ).not.toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('.wap__topic .wap__topic-name')
+    ).not.toBeNull();
   });
 });
 
@@ -529,14 +602,18 @@ describe('WeakAreasPracticeComponent — opens at the top, then focuses the head
   });
 
   it('scrolls to the top after the first render', async () => {
-    const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const scrollTo = jest
+      .spyOn(window, 'scrollTo')
+      .mockImplementation(() => undefined);
     await mount([SINGLE, MULTI]);
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0 });
     scrollTo.mockRestore();
   });
 
   it('a Back/Forward (popstate) return keeps the browser own scroll position', async () => {
-    const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const scrollTo = jest
+      .spyOn(window, 'scrollTo')
+      .mockImplementation(() => undefined);
     await mount([SINGLE, MULTI], 'popstate');
     expect(scrollTo).not.toHaveBeenCalled();
     scrollTo.mockRestore();
@@ -547,20 +624,31 @@ describe('WeakAreasPracticeComponent — opens at the top, then focuses the head
     const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => {
       order.push('scrollTo');
     });
-    const focus = jest.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function (this: HTMLElement, options?: FocusOptions) {
-      order.push('focus:' + this.tagName + ':' + (options?.preventScroll === true ? 'preventScroll' : 'scrolls'));
-    });
+    const focus = jest
+      .spyOn(HTMLElement.prototype, 'focus')
+      .mockImplementation(function (this: HTMLElement, options?: FocusOptions) {
+        order.push(
+          'focus:' +
+            this.tagName +
+            ':' +
+            (options?.preventScroll === true ? 'preventScroll' : 'scrolls')
+        );
+      });
     await mount([SINGLE, MULTI]);
     expect(order).toContain('focus:H1:preventScroll');
     expect(order.some((o) => o.endsWith(':scrolls'))).toBe(false);
     expect(order.indexOf('scrollTo')).toBeGreaterThan(-1);
-    expect(order.indexOf('scrollTo')).toBeLessThan(order.indexOf('focus:H1:preventScroll'));
+    expect(order.indexOf('scrollTo')).toBeLessThan(
+      order.indexOf('focus:H1:preventScroll')
+    );
     scrollTo.mockRestore();
     focus.mockRestore();
   });
 
   it('still focuses on a Back/Forward return (focus is unaffected; only the scroll is left to the browser)', async () => {
-    const focus = jest.spyOn(HTMLElement.prototype, 'focus').mockImplementation(() => undefined);
+    const focus = jest
+      .spyOn(HTMLElement.prototype, 'focus')
+      .mockImplementation(() => undefined);
     await mount([SINGLE, MULTI], 'popstate');
     expect(focus).toHaveBeenCalledWith({ preventScroll: true });
     focus.mockRestore();
@@ -582,7 +670,11 @@ describe('WeakAreasPracticeComponent — the question is announced ONCE, with no
     expect(box.hasAttribute('aria-label')).toBe(false);
     expect(box.hasAttribute('role')).toBe(false);
     // no landmark anywhere inside the page body of the practice component
-    expect(root.querySelector('section, [role="region"], [role="main"], [role="complementary"], [role="navigation"]')).toBeNull();
+    expect(
+      root.querySelector(
+        'section, [role="region"], [role="main"], [role="complementary"], [role="navigation"]'
+      )
+    ).toBeNull();
   });
 
   it('the question text is read from ONE heading (h2#wap-question) and from nowhere else', async () => {
@@ -592,24 +684,38 @@ describe('WeakAreasPracticeComponent — the question is announced ONCE, with no
     expect(heading).not.toBeNull();
     expect(heading.textContent!.trim()).toBe('Single?');
     // nothing else names itself with the question text (that was the landmark's name)
-    const named = Array.from(root.querySelectorAll('[aria-labelledby]')).filter((e) => e.getAttribute('aria-labelledby') === 'wap-question');
+    const named = Array.from(root.querySelectorAll('[aria-labelledby]')).filter(
+      (e) => e.getAttribute('aria-labelledby') === 'wap-question'
+    );
     expect(named).toHaveLength(0);
-    const holders = Array.from(root.querySelectorAll('.wap__question-box *')).filter(
-      (e) => e.children.length === 0 && (e.textContent ?? '').trim() === 'Single?'
+    const holders = Array.from(
+      root.querySelectorAll('.wap__question-box *')
+    ).filter(
+      (e) =>
+        e.children.length === 0 && (e.textContent ?? '').trim() === 'Single?'
     );
     expect(holders).toEqual([heading]);
   });
 
   it('keeps the Topic group, the heading and the named answer group inside the container, in reading order', async () => {
     const { fixture } = await mount([SINGLE, MULTI]);
-    const box = fixture.nativeElement.querySelector('.wap__question-box') as HTMLElement;
+    const box = fixture.nativeElement.querySelector(
+      '.wap__question-box'
+    ) as HTMLElement;
     const topic = box.querySelector('.wap__topic') as HTMLElement;
     const heading = box.querySelector('h2#wap-question') as HTMLElement;
-    const answers = box.querySelector('[role="group"][aria-label="Answer options"]') as HTMLElement;
+    const answers = box.querySelector(
+      '[role="group"][aria-label="Answer options"]'
+    ) as HTMLElement;
     expect(topic.getAttribute('role')).toBe('group');
     expect(answers).not.toBeNull();
-    expect(topic.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(heading.compareDocumentPosition(answers) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      topic.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(
+      heading.compareDocumentPosition(answers) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
   });
 });
 
@@ -622,7 +728,11 @@ describe('WeakAreasPracticeComponent — the question code is presented like Int
   const WITH_CODE: QuizQuestion = {
     ...SINGLE,
     questionText: 'What does this log?',
-    codeSnippet: { code: 'const answer = 42;\nconsole.log(answer);', language: 'typescript', filename: 'answer.ts' }
+    codeSnippet: {
+      code: 'const answer = 42;\nconsole.log(answer);',
+      language: 'typescript',
+      filename: 'answer.ts'
+    }
   } as QuizQuestion;
 
   it('shows the code between the question heading and the options, with its filename and language', async () => {
@@ -634,8 +744,14 @@ describe('WeakAreasPracticeComponent — the question code is presented like Int
     expect(snippet).not.toBeNull();
     expect(snippet.textContent).toContain('console.log(answer);');
     expect(snippet.textContent).toContain('answer.ts');
-    expect(heading.compareDocumentPosition(snippet) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(snippet.compareDocumentPosition(options) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      heading.compareDocumentPosition(snippet) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(
+      snippet.compareDocumentPosition(options) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
   });
 
   it('shows nothing extra for a question without code', async () => {
@@ -652,7 +768,10 @@ describe('WeakAreasPracticeComponent — focus follows a successful resolution t
   const navFocusCount = (): number =>
     focusSpy.mock.instances.filter((i) => {
       const el = i as HTMLElement;
-      return el.classList?.contains('wap__btn') && !el.classList.contains('wap__btn--ghost');
+      return (
+        el.classList?.contains('wap__btn') &&
+        !el.classList.contains('wap__btn--ghost')
+      );
     }).length;
 
   beforeEach(() => {
@@ -673,17 +792,24 @@ describe('WeakAreasPracticeComponent — focus follows a successful resolution t
     document.body.appendChild(host);
     return m;
   }
-  const settle = (fixture: ComponentFixture<WeakAreasPracticeComponent>): void => {
+  const settle = (
+    fixture: ComponentFixture<WeakAreasPracticeComponent>
+  ): void => {
     for (let i = 0; i < 2; i++) {
       fixture.detectChanges();
       TestBed.inject(ApplicationRef).tick();
     }
   };
-  const pick = (m: Awaited<ReturnType<typeof mountAttached>>, ids: number[]): void => {
+  const pick = (
+    m: Awaited<ReturnType<typeof mountAttached>>,
+    ids: number[]
+  ): void => {
     m.session.select(m.session.currentIndex(), ids);
     settle(m.fixture);
   };
-  const advance = (m: Awaited<ReturnType<typeof mountAttached>>): HTMLButtonElement => nextButton(m.fixture);
+  const advance = (
+    m: Awaited<ReturnType<typeof mountAttached>>
+  ): HTMLButtonElement => nextButton(m.fixture);
 
   it('SINGLE-answer: focus moves to Next once the correct answer is confirmed (and Next is enabled by then)', async () => {
     const m = await mountAttached([SINGLE, MULTI]);
@@ -757,7 +883,9 @@ describe('WeakAreasPracticeComponent — focus follows a successful resolution t
     expect(navFocusCount()).toBe(1);
 
     // the user moves on to something else (the explanation / Back to Quizzes) ...
-    const back = host!.querySelector('.wap__actions button') as HTMLButtonElement;
+    const back = host!.querySelector(
+      '.wap__actions button'
+    ) as HTMLButtonElement;
     back.focus();
     expect(document.activeElement).toBe(back);
 
@@ -787,7 +915,10 @@ describe('WeakAreasPracticeComponent — focus follows a successful resolution t
   });
 
   it('uses the Angular render lifecycle, not a timer', () => {
-    const src = readFileSync(join(__dirname, 'weak-areas-practice.component.ts'), 'utf8');
+    const src = readFileSync(
+      join(__dirname, 'weak-areas-practice.component.ts'),
+      'utf8'
+    );
     expect(src).not.toMatch(/setTimeout|setInterval|requestAnimationFrame/);
     expect(src).toContain('afterNextRender(');
   });

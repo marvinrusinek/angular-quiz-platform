@@ -89,9 +89,13 @@ export class InterviewSessionComponent implements OnInit, OnDestroy {
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject(ElementRef<HTMLElement>);
 
-  private readonly shortcutsBtn = viewChild<ElementRef<HTMLButtonElement>>('shortcutsBtn');
-  private readonly assessmentHeading = viewChild<ElementRef<HTMLElement>>('assessmentHeading');
-  private readonly submitConfirm = viewChild(InterviewSubmitConfirmationComponent);
+  private readonly shortcutsBtn =
+    viewChild<ElementRef<HTMLButtonElement>>('shortcutsBtn');
+  private readonly assessmentHeading =
+    viewChild<ElementRef<HTMLElement>>('assessmentHeading');
+  private readonly submitConfirm = viewChild(
+    InterviewSubmitConfirmationComponent
+  );
 
   // ── session state ─────────────────────────────────────────────────
   readonly questions = this.session.questions;
@@ -137,20 +141,28 @@ export class InterviewSessionComponent implements OnInit, OnDestroy {
    * scrolls to the top.
    */
   private focusAssessmentHeadingAfterRender(): void {
-    afterNextRender(() => this.assessmentHeading()?.nativeElement.focus({ preventScroll: true }), {
-      injector: this.injector
-    });
+    afterNextRender(
+      () =>
+        this.assessmentHeading()?.nativeElement.focus({ preventScroll: true }),
+      {
+        injector: this.injector
+      }
+    );
   }
   /** Which message the retry card shows: service unreachable vs. status unconfirmed. */
   readonly errorReason = this.session.errorReason;
   readonly retrying = signal(false);
 
-  readonly questionText = computed(() => this.currentQuestion()?.questionText ?? '');
+  readonly questionText = computed(
+    () => this.currentQuestion()?.questionText ?? ''
+  );
   readonly currentOptions = computed<readonly InterviewOptionViewModel[]>(
     () => this.currentQuestion()?.options ?? []
   );
   /** Explicit server type — the ONLY multi-select signal. */
-  readonly questionType = computed(() => this.currentQuestion()?.type ?? 'single');
+  readonly questionType = computed(
+    () => this.currentQuestion()?.type ?? 'single'
+  );
 
   /** Option highlighting follows the OPTIMISTIC selection so clicks feel instant. */
   readonly selectedIds = computed<readonly number[]>(() => {
@@ -166,7 +178,8 @@ export class InterviewSessionComponent implements OnInit, OnDestroy {
     const confirmed = this.session.confirmedAnswers();
     const marked = new Set<number>();
     this.questions().forEach((question, index) => {
-      if ((confirmed.get(question.questionId)?.length ?? 0) > 0) marked.add(index);
+      if ((confirmed.get(question.questionId)?.length ?? 0) > 0)
+        marked.add(index);
     });
     return marked;
   });
@@ -211,11 +224,15 @@ export class InterviewSessionComponent implements OnInit, OnDestroy {
    * and submit. Leaving a question with an unaccepted answer would strand it.
    */
   readonly navigationBlocked = computed(
-    () => this.isSavingCurrent() || this.hasFailedCurrent() || this.isFinalizing()
+    () =>
+      this.isSavingCurrent() || this.hasFailedCurrent() || this.isFinalizing()
   );
 
   readonly inputsLocked = computed(
-    () => this.isFinalizing() || this.status() === 'submitted' || this.status() === 'expired'
+    () =>
+      this.isFinalizing() ||
+      this.status() === 'submitted' ||
+      this.status() === 'expired'
   );
 
   // ── integrity + timer ─────────────────────────────────────────────
@@ -244,7 +261,9 @@ export class InterviewSessionComponent implements OnInit, OnDestroy {
     // Open at the top (a Back/Forward return keeps the browser's own position), like every other routed page.
     scrollToTopOnEntry();
     // Expiry → submit ONCE. Wired before the timer starts so it can never be missed.
-    this.timer.expired$.pipe(takeUntilDestroyed()).subscribe(() => void this.handleExpiry());
+    this.timer.expired$
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => void this.handleExpiry());
 
     this.integrity.warningOnReturn$
       .pipe(takeUntilDestroyed())
@@ -310,7 +329,10 @@ export class InterviewSessionComponent implements OnInit, OnDestroy {
           const verdict = await this.results.confirmFinished();
           if (this.destroyed) return;
           if (verdict.kind === 'results') {
-            await this.router.navigate(['/interview/results', verdict.sessionId]);
+            await this.router.navigate([
+              '/interview/results',
+              verdict.sessionId
+            ]);
           } else if (verdict.kind === 'builder') {
             await this.router.navigate(['/interview']);
           }
@@ -387,12 +409,19 @@ export class InterviewSessionComponent implements OnInit, OnDestroy {
   onGlobalKey(event: KeyboardEvent): void {
     if (event.defaultPrevented) return;
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-    if (this.dialog.openDialogs.length > 0 || this.submitDialogData() !== null) return;
+    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey)
+      return;
+    if (this.dialog.openDialogs.length > 0 || this.submitDialogData() !== null)
+      return;
 
     const target = event.target as HTMLElement | null;
     const tag = target?.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable)
+    if (
+      tag === 'INPUT' ||
+      tag === 'TEXTAREA' ||
+      tag === 'SELECT' ||
+      target?.isContentEditable
+    )
       return;
 
     // Same gate as every other navigation path.
@@ -463,12 +492,17 @@ export class InterviewSessionComponent implements OnInit, OnDestroy {
       // CONFIRMED the submission, right before leaving for the results page, and nothing restarts it afterwards.
       await this.session.submit();
       this.timer.stop();
-      await this.router.navigate(['/interview/results', this.session.sessionId()]);
+      await this.router.navigate([
+        '/interview/results',
+        this.session.sessionId()
+      ]);
     } catch {
       // Backend unavailable → stay locked, keep the reference, offer a retry.
       this.submitStarted = false;
       this._finalizing.set(false);
-      this.submitError.set($localize`Could not submit your assessment. Please try again.`);
+      this.submitError.set(
+        $localize`Could not submit your assessment. Please try again.`
+      );
     }
   }
 
@@ -520,16 +554,25 @@ export class InterviewSessionComponent implements OnInit, OnDestroy {
 
   /** The button's exit is intentional, so the service does not count it; Esc / F11 / the browser leaving still are (see the service). */
   exitFullscreen(): void {
-    this.integrity.exitFullscreen().catch((err) => swallow('interview-session#exitFullscreen', err));
+    this.integrity
+      .exitFullscreen()
+      .catch((err) => swallow('interview-session#exitFullscreen', err));
   }
 
   // ── Narrator text (see the template): the timer is a named image; Question X of Y and Focus changes are exposed-text groups ──
   /** The timer's accessible name: "Time Remaining: 14 minutes and 10 seconds" (visible text stays MM:SS). */
-  readonly timerAccessibleLabel = computed(() => $localize`Time Remaining: ${spokenTimeRemaining(this.timeRemaining())}`);
+  readonly timerAccessibleLabel = computed(
+    () =>
+      $localize`Time Remaining: ${spokenTimeRemaining(this.timeRemaining())}`
+  );
   /** "Question 2 of 10". */
-  readonly progressSpoken = computed(() => $localize`Question ${this.currentIndex() + 1} of ${this.total()}`);
+  readonly progressSpoken = computed(
+    () => $localize`Question ${this.currentIndex() + 1} of ${this.total()}`
+  );
   /** "Focus changes recorded: 3". */
-  readonly focusSpoken = computed(() => $localize`Focus changes recorded: ${this.focusChanges()}`);
+  readonly focusSpoken = computed(
+    () => $localize`Focus changes recorded: ${this.focusChanges()}`
+  );
 
   readonly fullscreenTooltip = computed(() =>
     this.isFullscreen()

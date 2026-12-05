@@ -1,7 +1,12 @@
 import { ChangeDetectorRef, NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
+import {
+  ActivatedRoute,
+  convertToParamMap,
+  provideRouter,
+  Router
+} from '@angular/router';
 import { of } from 'rxjs';
 
 import { ResultsComponent } from './results.component';
@@ -44,7 +49,9 @@ describe('Results hamburger menu — focus management', () => {
     host.querySelector<HTMLButtonElement>('.hamburger-btn')!;
   const menu = (): HTMLElement | null => host.querySelector('nav.nav-dropdown');
   const items = (): HTMLButtonElement[] =>
-    Array.from(host.querySelectorAll<HTMLButtonElement>('nav.nav-dropdown .nav-item'));
+    Array.from(
+      host.querySelectorAll<HTMLButtonElement>('nav.nav-dropdown .nav-item')
+    );
   const item = (text: string): HTMLButtonElement =>
     items().find((b) => (b.textContent ?? '').includes(text))!;
   /** Render, including the afterNextRender() that restores focus. */
@@ -85,7 +92,10 @@ describe('Results hamburger menu — focus management', () => {
           })
         },
         { provide: ProgressService, useValue: lenient({}) },
-        { provide: BestScoreService, useValue: { getBestScores: () => ({}), recordBestScore: jest.fn() } },
+        {
+          provide: BestScoreService,
+          useValue: { getBestScores: () => ({}), recordBestScore: jest.fn() }
+        },
         {
           provide: TopicQuizMetadataService,
           useValue: lenient({
@@ -97,12 +107,27 @@ describe('Results hamburger menu — focus management', () => {
         },
         { provide: QuizDotStatusService, useValue: lenient({}) },
         { provide: QuizStateService, useValue: lenient({}) },
-        { provide: SelectedOptionService, useValue: lenient({ recoverAnswersForResults: jest.fn() }) },
-        { provide: TimerService, useValue: lenient({ elapsedTimes: [], completionTime: 0 }) },
-        { provide: ScoreAnalysisService, useValue: lenient({ buildAnalysis: jest.fn(() => []) }) },
-        { provide: TopicPerformanceHistoryService, useValue: { record: jest.fn() } },
+        {
+          provide: SelectedOptionService,
+          useValue: lenient({ recoverAnswersForResults: jest.fn() })
+        },
+        {
+          provide: TimerService,
+          useValue: lenient({ elapsedTimes: [], completionTime: 0 })
+        },
+        {
+          provide: ScoreAnalysisService,
+          useValue: lenient({ buildAnalysis: jest.fn(() => []) })
+        },
+        {
+          provide: TopicPerformanceHistoryService,
+          useValue: { record: jest.fn() }
+        },
         { provide: ThemeService, useValue: lenient({}) },
-        { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ quizId: 'q' })) } }
+        {
+          provide: ActivatedRoute,
+          useValue: { paramMap: of(convertToParamMap({ quizId: 'q' })) }
+        }
       ]
     });
     // Render the REAL template; child components are irrelevant to the menu.
@@ -162,11 +187,19 @@ describe('Results hamburger menu — focus management', () => {
       item('Quiz Review').click();
       settle();
       expect(results.activeSection()).toBe('summary');
-      expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+      expect(window.scrollTo).toHaveBeenCalledWith({
+        top: 0,
+        behavior: 'smooth'
+      });
     });
 
     it('works for every item', () => {
-      for (const label of ['Score Analysis', 'Summary Report', 'High Scores', 'Resources']) {
+      for (const label of [
+        'Score Analysis',
+        'Summary Report',
+        'High Scores',
+        'Resources'
+      ]) {
         open();
         item(label).focus();
         item(label).click();
@@ -179,7 +212,9 @@ describe('Results hamburger menu — focus management', () => {
 
   describe('Escape', () => {
     const escape = (): void => {
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      document.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+      );
       settle();
     };
 
@@ -237,13 +272,17 @@ describe('Results hamburger menu — focus management', () => {
 
     it('keeps the decorative image hidden and still navigates on click', () => {
       expect(logo().querySelector('img')!.getAttribute('alt')).toBe('');
-      const select = jest.spyOn(results, 'selectQuiz').mockImplementation(() => undefined);
+      const select = jest
+        .spyOn(results, 'selectQuiz')
+        .mockImplementation(() => undefined);
       logo().click();
       expect(select).toHaveBeenCalledTimes(1);
     });
 
     it('leaves the hamburger name unchanged', () => {
-      expect(toggle().getAttribute('aria-label')).toBe('Toggle navigation menu');
+      expect(toggle().getAttribute('aria-label')).toBe(
+        'Toggle navigation menu'
+      );
     });
   });
 

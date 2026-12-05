@@ -25,7 +25,8 @@ export class PracticeSessionGuard implements CanActivate {
 
   canActivate(): boolean | UrlTree {
     if (this.session.hasSession()) return true;
-    if (this.session.hasResult()) return this.router.createUrlTree(['/practice/results']);
+    if (this.session.hasResult())
+      return this.router.createUrlTree(['/practice/results']);
     return this.router.createUrlTree(['/quiz']);
   }
 }

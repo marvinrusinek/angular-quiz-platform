@@ -127,7 +127,8 @@ export class OptionFeedbackEffectsService {
     this.verdicts.states();
 
     untracked(() => {
-      const qIdx = h.currentQuestionIndex ?? h.quizService?.currentQuestionIndex ?? 0;
+      const qIdx =
+        h.currentQuestionIndex ?? h.quizService?.currentQuestionIndex ?? 0;
       if (!h.timerService?.hasRecordedCorrectCompletion?.(qIdx)) return;
 
       h.timerService.allowAuthoritativeStop?.();
@@ -158,16 +159,19 @@ export class OptionFeedbackEffectsService {
     // Order matters. The correct SET is only consulted after completion, and
     // completion is terminal, so the authorized texts exist by the time they
     // are read — nothing here can reveal them earlier.
-    const qIdx = h.currentQuestionIndex ?? h.quizService.currentQuestionIndex ?? 0;
+    const qIdx =
+      h.currentQuestionIndex ?? h.quizService.currentQuestionIndex ?? 0;
     const qText =
-      (h.quizService as any)?.getQuestionsInDisplayOrder?.()?.[qIdx]?.questionText ??
+      (h.quizService as any)?.getQuestionsInDisplayOrder?.()?.[qIdx]
+        ?.questionText ??
       (h.quizService as any)?.questions?.[qIdx]?.questionText;
 
     if (h.quizService.isDeclaredMultiAnswer?.(qText) !== true) return;
     if (!h.quizService.isMultiAnswerComplete?.(qIdx)) return;
 
     const pristineCorrectTexts: Set<string> =
-      h.quizService.getAuthorizedCorrectTextsForQuestion?.(qText) ?? new Set<string>();
+      h.quizService.getAuthorizedCorrectTextsForQuestion?.(qText) ??
+      new Set<string>();
     // No authorized set means the reveal has not been released. Disabling on
     // an empty set would grey out every option, so unknown does nothing.
     if (pristineCorrectTexts.size === 0) return;
@@ -175,7 +179,8 @@ export class OptionFeedbackEffectsService {
     // If auto-reveal already stamped _autoRevealedCorrect on the
     // bindings, do not overwrite — auto-reveal's highlight + disable
     // state is authoritative for exhausted-incorrect scenarios.
-    if (h.optionBindings().some((b: OptionBindings) => b?._autoRevealedCorrect)) return;
+    if (h.optionBindings().some((b: OptionBindings) => b?._autoRevealedCorrect))
+      return;
 
     // Rebuild every binding with fresh refs so OnPush option-items pick
     // up the new disabled state via their signal inputs.
@@ -234,7 +239,8 @@ export class OptionFeedbackEffectsService {
     const elapsed = h.timerService.elapsedTimeSig();
     const expiredForIdx = h.timerService.expiredForQuestionIndexSig();
     const duration = h.timerService.timePerQuestion;
-    const qIdx = h.currentQuestionIndex ?? h.quizService.currentQuestionIndex ?? 0;
+    const qIdx =
+      h.currentQuestionIndex ?? h.quizService.currentQuestionIndex ?? 0;
 
     // The authorized set may still be in flight when this first fires — this
     // dependency is what lets the effect re-run once it lands.
@@ -259,8 +265,9 @@ export class OptionFeedbackEffectsService {
       h.quizService.questions?.[qIdx] ??
       h.currentQuestion();
     const correctTexts: Set<string> =
-      h.quizService.getAuthorizedCorrectTextsForQuestion?.(question?.questionText) ??
-      new Set<string>();
+      h.quizService.getAuthorizedCorrectTextsForQuestion?.(
+        question?.questionText
+      ) ?? new Set<string>();
 
     // Not authorized yet — wait for the next verdicts.states() change rather
     // than paint from data that no longer exists.

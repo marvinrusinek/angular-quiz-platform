@@ -7,7 +7,11 @@ import {
   ViewEncapsulation
 } from '@angular/core';
 import { TitleCasePipe } from '@angular/common';
-import { Toolbar, ToolbarWidget, ToolbarWidgetGroup } from '@angular/aria/toolbar';
+import {
+  Toolbar,
+  ToolbarWidget,
+  ToolbarWidgetGroup
+} from '@angular/aria/toolbar';
 import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
 import { CodeSnippetComponent } from '../../../../components/code-snippet/code-snippet.component';
 
@@ -34,7 +38,9 @@ import {
 export type { ReviewStatus, ReviewFilterId };
 
 /** Server question type → the chip label shown beside the topic. */
-function questionTypeLabel(type: InterviewReviewQuestionViewModel['type']): string {
+function questionTypeLabel(
+  type: InterviewReviewQuestionViewModel['type']
+): string {
   if (type === 'multiple') return $localize`Multiple answer`;
   if (type === 'trueFalse') return $localize`True or false`;
   return $localize`Single answer`;
@@ -77,7 +83,14 @@ interface ReviewItem {
 @Component({
   selector: 'aqp-interview-review',
   standalone: true,
-  imports: [TitleCasePipe, Toolbar, ToolbarWidget, ToolbarWidgetGroup, CodeSnippetComponent, IntroExposedTextDirective],
+  imports: [
+    TitleCasePipe,
+    Toolbar,
+    ToolbarWidget,
+    ToolbarWidgetGroup,
+    CodeSnippetComponent,
+    IntroExposedTextDirective
+  ],
   templateUrl: './interview-review.component.html',
   styleUrls: ['./interview-review.component.scss'],
   encapsulation: ViewEncapsulation.None,
@@ -89,7 +102,8 @@ export class InterviewReviewComponent {
    * explanations are exactly what the server recorded at finalization, so an
    * edit to the quiz bank cannot alter a completed attempt.
    */
-  readonly questions = input.required<readonly InterviewReviewQuestionViewModel[]>();
+  readonly questions =
+    input.required<readonly InterviewReviewQuestionViewModel[]>();
   // The submitted result — the source of truth for the summary + header meta.
   readonly result = input<InterviewResultViewModel | null>(null);
   // Optional header meta (from the just-recorded history entry), shown when set.
@@ -120,10 +134,20 @@ export class InterviewReviewComponent {
    * "Question 1. What is the purpose of Angular Signals? Topic: Angular Signals. Single answer." The number, the question,
    * the topic and the answer type as one text node (never "Question hashtag 1").
    */
-  headSpoken(item: { number: number; questionText: string; topicName: string; typeLabel: string }): string {
-    const sentence = (text: string): string => (/[.?!:]$/.test(text) ? text : text + '.');
-    const parts = [$localize`Question ${item.number}.`, sentence(this.plain(item.questionText))];
-    if (item.topicName) parts.push($localize`Topic:` + ' ' + sentence(item.topicName));
+  headSpoken(item: {
+    number: number;
+    questionText: string;
+    topicName: string;
+    typeLabel: string;
+  }): string {
+    const sentence = (text: string): string =>
+      /[.?!:]$/.test(text) ? text : text + '.';
+    const parts = [
+      $localize`Question ${item.number}.`,
+      sentence(this.plain(item.questionText))
+    ];
+    if (item.topicName)
+      parts.push($localize`Topic:` + ' ' + sentence(item.topicName));
     if (item.typeLabel) parts.push(sentence(item.typeLabel));
     return parts.filter((p) => p.trim() !== '.').join(' ');
   }
@@ -143,7 +167,8 @@ export class InterviewReviewComponent {
   // topicId → FROZEN backend title. Never re-resolved from the local quiz bank,
   // so a renamed or removed topic still reads as it did at completion time.
   private readonly topicNames = computed<Map<string, string>>(
-    () => new Map((this.result()?.byTopic ?? []).map((t) => [t.topicId, t.title]))
+    () =>
+      new Map((this.result()?.byTopic ?? []).map((t) => [t.topicId, t.title]))
   );
 
   readonly items = computed<ReviewItem[]>(() => {
@@ -165,7 +190,10 @@ export class InterviewReviewComponent {
           : 'incorrect';
 
       const options: ReviewOptionView[] = q.options.map((o) => {
-        const state = getReviewOptionState(correctIds.has(o.optionId), selectedIds.has(o.optionId));
+        const state = getReviewOptionState(
+          correctIds.has(o.optionId),
+          selectedIds.has(o.optionId)
+        );
         return {
           text: o.text,
           state,
@@ -176,16 +204,24 @@ export class InterviewReviewComponent {
               : state === 'correct-selected' || state === 'correct-missed'
                 ? 'rv-correct'
                 : '',
-          mark: state === 'incorrect-selected' ? '✕' : state === 'neutral' ? '' : '✓'
+          mark:
+            state === 'incorrect-selected'
+              ? '✕'
+              : state === 'neutral'
+                ? ''
+                : '✓'
         };
       });
 
-      const correctLabels = q.options.filter((o) => correctIds.has(o.optionId)).map((o) => o.text);
+      const correctLabels = q.options
+        .filter((o) => correctIds.has(o.optionId))
+        .map((o) => o.text);
       // A concise "Correct answers: …" line helps most for multi-answer questions
       // and for questions the user skipped; single-answer answered questions read
       // clearly from the option labels alone.
       const showSummary =
-        (correctLabels.length > 1 || status === 'unanswered') && correctLabels.length > 0;
+        (correctLabels.length > 1 || status === 'unanswered') &&
+        correctLabels.length > 0;
 
       return {
         number: i + 1,
@@ -218,13 +254,19 @@ export class InterviewReviewComponent {
   });
 
   readonly completionReason = computed(() =>
-    this.result()?.submittedByExpiry ? $localize`Time expired` : $localize`Submitted`
+    this.result()?.submittedByExpiry
+      ? $localize`Time expired`
+      : $localize`Submitted`
   );
 
-  private readonly anyFlagged = computed(() => this.items().some((i) => i.flagged));
+  private readonly anyFlagged = computed(() =>
+    this.items().some((i) => i.flagged)
+  );
 
   readonly visibleFilters = computed<ReviewFilterDef[]>(() =>
-    REVIEW_FILTERS.filter((f) => !f.requiresFlagging || this.flaggingEnabled() || this.anyFlagged())
+    REVIEW_FILTERS.filter(
+      (f) => !f.requiresFlagging || this.flaggingEnabled() || this.anyFlagged()
+    )
   );
 
   readonly counts = computed<Record<ReviewFilterId, number>>(() => {
@@ -237,7 +279,8 @@ export class InterviewReviewComponent {
   });
 
   readonly activeFilter = computed<ReviewFilterDef>(
-    () => REVIEW_FILTERS.find((f) => f.id === this.filter()) ?? REVIEW_FILTERS[0]
+    () =>
+      REVIEW_FILTERS.find((f) => f.id === this.filter()) ?? REVIEW_FILTERS[0]
   );
 
   readonly filtered = computed<ReviewItem[]>(() => {
@@ -271,7 +314,11 @@ export class InterviewReviewComponent {
     try {
       const d = new Date(iso);
       if (Number.isNaN(d.getTime())) return iso;
-      return d.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+      return d.toLocaleDateString(undefined, {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
     } catch {
       return iso;
     }

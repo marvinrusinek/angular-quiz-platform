@@ -44,7 +44,11 @@ interface Over {
 
 function makeDeps(over: Over, ets: any) {
   const qText = over.qText ?? QUESTION_A;
-  const question = { questionText: qText, type: over.type ?? QuestionType.SingleAnswer, options: (over.options ?? DEFAULT_OPTIONS).map((text) => ({ text })) };
+  const question = {
+    questionText: qText,
+    type: over.type ?? QuestionType.SingleAnswer,
+    options: (over.options ?? DEFAULT_OPTIONS).map((text) => ({ text }))
+  };
   const selected = over.selected ?? [];
   const state = { hasInteracted: true, interactedThisVisit: false };
   return {
@@ -65,7 +69,9 @@ function makeDeps(over: Over, ets: any) {
         expiredOnArrivalSig: () => -1
       },
       selectedOptionService: {
-        selectedOptionsMap: new Map([[0, selected.map((text) => ({ text, selected: true }))]])
+        selectedOptionsMap: new Map([
+          [0, selected.map((text) => ({ text, selected: true }))]
+        ])
       },
       quizStateService: {
         hasUserInteracted: () => state.hasInteracted,
@@ -76,7 +82,9 @@ function makeDeps(over: Over, ets: any) {
         directEntryIndexSig: () => (over.directEntry ? 0 : null)
       },
       quizQuestionManagerService: { getNumberOfCorrectAnswersText: () => '' },
-      feedbackPolicyService: { feedbackMode: () => (over.deferred ? 'deferred' : 'immediate') },
+      feedbackPolicyService: {
+        feedbackMode: () => (over.deferred ? 'deferred' : 'immediate')
+      },
       questionVerdictService: over.phase
         ? {
             verdictFor: () => ({
@@ -136,7 +144,8 @@ describe('revisiting a correctly answered question', () => {
 
   it('multiple answer: fully correct → Next → Previous shows the composed explanation', () => {
     const ets = newStores();
-    const composed = 'Options 1 and 3 are correct because both keep the view in sync.';
+    const composed =
+      'Options 1 and 3 are correct because both keep the view in sync.';
     const multi: Over = {
       type: QuestionType.MultipleAnswer,
       selected: [RIGHT, OTHER_RIGHT],
@@ -163,7 +172,9 @@ describe('revisiting a correctly answered question', () => {
     expect(shouldShowFet({ ...inputs, optionsReady: true })).toBe(true);
     expect(inputs.interactedThisVisit).toBe(false); // still not interacted on this visit
     expect(inputs.isNavigatingToPrevious).toBe(true); // still a revisit
-    expect(deps.selectedOptionService.selectedOptionsMap.get(0)).toHaveLength(1); // selections untouched
+    expect(deps.selectedOptionService.selectedOptionsMap.get(0)).toHaveLength(
+      1
+    ); // selections untouched
   });
 
   it('another question never receives this question’s explanation', () => {
@@ -173,7 +184,11 @@ describe('revisiting a correctly answered question', () => {
     ets.formattedExplanations = {};
 
     // question B is also correctly answered, revisited, with no composed text of its own: it shows ITS raw explanation
-    const b: Over = { ...correctSingle, qText: QUESTION_B, raw: 'structural directives change the DOM' };
+    const b: Over = {
+      ...correctSingle,
+      qText: QUESTION_B,
+      raw: 'structural directives change the DOM'
+    };
     const shown = heading({ ...b, revisit: true }, ets);
     expect(shown).not.toBe(COMPOSED_A);
     expect(shown).toBe('structural directives change the DOM.');
@@ -199,7 +214,11 @@ describe('the remembered composed text is isolated between attempts', () => {
     expect(heading({ ...correctSingle, revisit: true }, ets)).toBe(COMPOSED_A);
 
     // attempt 2, reshuffled (same quiz, same question text, different order): the old text must NOT be reused
-    const reshuffled: Over = { ...correctSingle, options: ['delta', 'gamma', 'beta', 'alpha'], revisit: true };
+    const reshuffled: Over = {
+      ...correctSingle,
+      options: ['delta', 'gamma', 'beta', 'alpha'],
+      revisit: true
+    };
     const shown = heading(reshuffled, ets);
     expect(shown).not.toBe(COMPOSED_A);
     expect(shown).toBe('it keeps the view in sync.'); // only the verdict's own explanation, never stale numbering
@@ -213,7 +232,9 @@ describe('the remembered composed text is isolated between attempts', () => {
     const { deps } = makeDeps({ ...correctSingle, revisit: true }, ets);
     deps.quizService.quizId = 'another-quiz';
     const inputs = buildHeadingInputs(deps)!;
-    expect(deriveHeadingHtml({ ...inputs, optionsReady: true })).toBe('it keeps the view in sync.');
+    expect(deriveHeadingHtml({ ...inputs, optionsReady: true })).toBe(
+      'it keeps the view in sync.'
+    );
   });
 });
 
@@ -235,7 +256,8 @@ describe('revisiting a question whose verdict is EXPIRED (timeout → Next → P
 
   it('partially answered multiple answer: its composed explanation returns', () => {
     const ets = newStores();
-    const composed = 'Options 1 and 3 are correct because both keep the view in sync.';
+    const composed =
+      'Options 1 and 3 are correct because both keep the view in sync.';
     const partialExpired: Over = {
       ...expiredBase,
       type: QuestionType.MultipleAnswer,
@@ -259,7 +281,10 @@ describe('revisiting a question whose verdict is EXPIRED (timeout → Next → P
 
   it('a revisit never reads the index-keyed timeout store (the index may be another question after a restart)', () => {
     const ets = newStores();
-    ets.timeoutFetByIndex.set(0, 'Option 3 is correct because of another attempt.');
+    ets.timeoutFetByIndex.set(
+      0,
+      'Option 3 is correct because of another attempt.'
+    );
     // nothing remembered for this question: only the verdict's own explanation, never the other attempt's text
     expect(heading(expiredBase, ets)).toBe('it keeps the view in sync.');
   });
@@ -269,13 +294,17 @@ describe('revisiting a question whose verdict is EXPIRED (timeout → Next → P
     ets.formattedExplanations[0] = { explanation: COMPOSED_A };
     heading({ ...expiredBase, revisit: false }, ets); // remembered
     // arrival at the revisited question re-creates the placeholder in the primary stores
-    ets.formattedExplanations = { 0: { explanation: 'No explanation available' } };
+    ets.formattedExplanations = {
+      0: { explanation: 'No explanation available' }
+    };
     ets.fetByIndex.set(0, 'No explanation available.');
     expect(heading(expiredBase, ets)).toBe(COMPOSED_A);
 
     // and a placeholder is never remembered itself
     const fresh = newStores();
-    fresh.formattedExplanations[0] = { explanation: 'No explanation available' };
+    fresh.formattedExplanations[0] = {
+      explanation: 'No explanation available'
+    };
     heading({ ...expiredBase, revisit: false }, fresh);
     expect(fresh.answeredFetByQuestion.size).toBe(0);
   });
@@ -285,14 +314,20 @@ describe('revisiting a question whose verdict is EXPIRED (timeout → Next → P
     ets.formattedExplanations[0] = { explanation: COMPOSED_A };
     heading({ ...expiredBase, revisit: false }, ets);
     ets.formattedExplanations = {};
-    expect(heading({ ...expiredBase, options: ['delta', 'gamma', 'beta', 'alpha'] }, ets)).toBe(
-      'it keeps the view in sync.'
-    );
+    expect(
+      heading(
+        { ...expiredBase, options: ['delta', 'gamma', 'beta', 'alpha'] },
+        ets
+      )
+    ).toBe('it keeps the view in sync.');
   });
 
   it('Interview Mode (deferred feedback) still shows the question text', () => {
     const ets = newStores();
-    ets.answeredFetByQuestion.set(`change-detection::${QUESTION_A}::${ORDER_1}`, COMPOSED_A);
+    ets.answeredFetByQuestion.set(
+      `change-detection::${QUESTION_A}::${ORDER_1}`,
+      COMPOSED_A
+    );
     expect(heading({ ...expiredBase, deferred: true }, ets)).toBe(QUESTION_A);
   });
 });
@@ -308,20 +343,28 @@ describe('DIRECT URL ENTRY shows the question text; in-app revisits keep the acc
     const ets = newStores();
     answeredCorrectly(ets);
     ets.formattedExplanations[0] = { explanation: COMPOSED_A }; // even a primary-store cache hit
-    expect(heading({ ...correctSingle, directEntry: true }, ets)).toBe(QUESTION_A);
+    expect(heading({ ...correctSingle, directEntry: true }, ets)).toBe(
+      QUESTION_A
+    );
   });
 
   it('the SAME question reached by an in-app revisit (Next → Previous) restores its explanation', () => {
     const ets = newStores();
     answeredCorrectly(ets);
-    expect(heading({ ...correctSingle, revisit: true, directEntry: false }, ets)).toBe(COMPOSED_A);
+    expect(
+      heading({ ...correctSingle, revisit: true, directEntry: false }, ets)
+    ).toBe(COMPOSED_A);
   });
 
   it('once the user leaves the direct-entry question and comes back, the explanation is restored', () => {
     const ets = newStores();
     answeredCorrectly(ets);
-    expect(heading({ ...correctSingle, directEntry: true }, ets)).toBe(QUESTION_A); // arrival by URL
-    expect(heading({ ...correctSingle, revisit: true, directEntry: false }, ets)).toBe(COMPOSED_A); // after an in-app trip
+    expect(heading({ ...correctSingle, directEntry: true }, ets)).toBe(
+      QUESTION_A
+    ); // arrival by URL
+    expect(
+      heading({ ...correctSingle, revisit: true, directEntry: false }, ets)
+    ).toBe(COMPOSED_A); // after an in-app trip
   });
 
   it('a previously EXPIRED (server-confirmed) question entered by direct URL shows its question text', () => {
@@ -331,7 +374,9 @@ describe('DIRECT URL ENTRY shows the question text; in-app revisits keep the acc
     heading({ ...expired }, ets); // the live reveal remembers the composed text
     ets.formattedExplanations = {};
     expect(heading({ ...expired, directEntry: true }, ets)).toBe(QUESTION_A);
-    expect(heading({ ...expired, revisit: true, directEntry: false }, ets)).toBe(COMPOSED_A); // in-app revisit
+    expect(
+      heading({ ...expired, revisit: true, directEntry: false }, ets)
+    ).toBe(COMPOSED_A); // in-app revisit
   });
 
   it('a fully correct MULTIPLE-answer question entered by direct URL shows its question text', () => {
@@ -347,15 +392,32 @@ describe('DIRECT URL ENTRY shows the question text; in-app revisits keep the acc
       ],
       raw: RAW_A
     };
-    ets.formattedExplanations[0] = { explanation: 'Options 1 and 3 are correct because both keep the view in sync.' };
+    ets.formattedExplanations[0] = {
+      explanation:
+        'Options 1 and 3 are correct because both keep the view in sync.'
+    };
     expect(heading({ ...multi, directEntry: true }, ets)).toBe(QUESTION_A);
-    expect(heading({ ...multi, revisit: true }, ets)).toContain('Options 1 and 3 are correct');
+    expect(heading({ ...multi, revisit: true }, ets)).toContain(
+      'Options 1 and 3 are correct'
+    );
   });
 
   it('wrong, partial and unanswered questions entered by direct URL show their question text', () => {
     const ets = newStores();
-    const wrong: Over = { selected: [WRONG], phase: 'resolved', resolvedCorrect: false, verdicts: [[WRONG.toLowerCase(), false]], raw: RAW_A };
-    const partial: Over = { type: QuestionType.MultipleAnswer, selected: [RIGHT], phase: 'incomplete', remaining: 1, verdicts: [[RIGHT.toLowerCase(), true]] };
+    const wrong: Over = {
+      selected: [WRONG],
+      phase: 'resolved',
+      resolvedCorrect: false,
+      verdicts: [[WRONG.toLowerCase(), false]],
+      raw: RAW_A
+    };
+    const partial: Over = {
+      type: QuestionType.MultipleAnswer,
+      selected: [RIGHT],
+      phase: 'incomplete',
+      remaining: 1,
+      verdicts: [[RIGHT.toLowerCase(), true]]
+    };
     expect(heading({ ...wrong, directEntry: true }, ets)).toBe(QUESTION_A);
     expect(heading({ ...partial, directEntry: true }, ets)).toBe(QUESTION_A);
     expect(heading({ directEntry: true }, ets)).toBe(QUESTION_A);
@@ -364,32 +426,49 @@ describe('DIRECT URL ENTRY shows the question text; in-app revisits keep the acc
   it('a genuine answer completion during the current visit still reveals the explanation', () => {
     const ets = newStores();
     ets.formattedExplanations[0] = { explanation: COMPOSED_A };
-    const { deps, state } = makeDeps({ ...correctSingle, directEntry: true }, ets);
+    const { deps, state } = makeDeps(
+      { ...correctSingle, directEntry: true },
+      ets
+    );
     state.interactedThisVisit = true; // the user answered on this visit
-    expect(deriveHeadingHtml({ ...buildHeadingInputs(deps)!, optionsReady: true })).toBe(COMPOSED_A);
+    expect(
+      deriveHeadingHtml({ ...buildHeadingInputs(deps)!, optionsReady: true })
+    ).toBe(COMPOSED_A);
   });
 
   it('a LIVE timeout during the current visit still reveals the explanation', () => {
     const ets = newStores();
     ets.formattedExplanations[0] = { explanation: COMPOSED_A };
-    expect(heading({ phase: 'expired', raw: RAW_A, timedOut: true, directEntry: true }, ets)).toBe(COMPOSED_A);
+    expect(
+      heading(
+        { phase: 'expired', raw: RAW_A, timedOut: true, directEntry: true },
+        ets
+      )
+    ).toBe(COMPOSED_A);
   });
 
   it('Interview Mode (deferred feedback) is unchanged: always the question text', () => {
     const ets = newStores();
     answeredCorrectly(ets);
-    expect(heading({ ...correctSingle, directEntry: true, deferred: true }, ets)).toBe(QUESTION_A);
+    expect(
+      heading({ ...correctSingle, directEntry: true, deferred: true }, ets)
+    ).toBe(QUESTION_A);
   });
 
   it('showing the question text on direct entry marks nothing: selections and flags are untouched', () => {
     const ets = newStores();
     answeredCorrectly(ets);
-    const { deps, state } = makeDeps({ ...correctSingle, directEntry: true }, ets);
+    const { deps, state } = makeDeps(
+      { ...correctSingle, directEntry: true },
+      ets
+    );
     const inputs = buildHeadingInputs(deps)!;
     expect(shouldShowFet({ ...inputs, optionsReady: true })).toBe(false);
     expect(inputs.interactedThisVisit).toBe(false);
     expect(state.hasInteracted).toBe(true); // the durable evidence of the earlier answer is kept
-    expect(deps.selectedOptionService.selectedOptionsMap.get(0)).toHaveLength(1);
+    expect(deps.selectedOptionService.selectedOptionsMap.get(0)).toHaveLength(
+      1
+    );
   });
 });
 
@@ -409,20 +488,31 @@ describe('multiple answer: tab away → return → ONE correct pick while more r
   const live = (over: Over, ets: any) => {
     const { deps, state } = makeDeps(over, ets);
     state.interactedThisVisit = true; // the user is answering on this visit
-    return deriveHeadingHtml({ ...buildHeadingInputs(deps)!, optionsReady: true });
+    return deriveHeadingHtml({
+      ...buildHeadingInputs(deps)!,
+      optionsReady: true
+    });
   };
 
   it('one correct pick with two correct answers remaining keeps the question text, even with cached explanations', () => {
     const ets = newStores();
     ets.formattedExplanations[0] = { explanation: COMPOSED_A }; // a cache hit must not authorize the reveal
-    ets.answeredFetByQuestion.set(`change-detection::${QUESTION_A}::${ORDER_1}`, COMPOSED_A);
+    ets.answeredFetByQuestion.set(
+      `change-detection::${QUESTION_A}::${ORDER_1}`,
+      COMPOSED_A
+    );
     expect(live(partial(2, [RIGHT]), ets)).toBe(QUESTION_A);
   });
 
   it('a resolved-INCORRECT response is not completion either', () => {
     const ets = newStores();
     ets.formattedExplanations[0] = { explanation: COMPOSED_A };
-    expect(live({ ...partial(1, [RIGHT]), phase: 'resolved', resolvedCorrect: false }, ets)).toBe(QUESTION_A);
+    expect(
+      live(
+        { ...partial(1, [RIGHT]), phase: 'resolved', resolvedCorrect: false },
+        ets
+      )
+    ).toBe(QUESTION_A);
   });
 
   it('completing the remaining correct answers then reveals the explanation', () => {
@@ -436,7 +526,12 @@ describe('multiple answer: tab away → return → ONE correct pick while more r
   it('an authoritative expiry reveals it (the accepted timeout behavior)', () => {
     const ets = newStores();
     ets.formattedExplanations[0] = { explanation: COMPOSED_A };
-    expect(live({ phase: 'expired', type: QuestionType.MultipleAnswer, raw: RAW_A }, ets)).toBe(COMPOSED_A);
+    expect(
+      live(
+        { phase: 'expired', type: QuestionType.MultipleAnswer, raw: RAW_A },
+        ets
+      )
+    ).toBe(COMPOSED_A);
   });
 });
 
@@ -462,7 +557,13 @@ describe('after a full page load (typed URL → Previous) the composed text is r
     const f = formatter();
     const ets = { ...fullLoad(), formatExplanation: f.formatExplanation };
     const text = heading(
-      { ...correctSingle, correctTexts: ['gamma'], options: ['alpha', 'beta', 'gamma', 'delta'], revisit: true, raw: 'It keeps the view in sync' },
+      {
+        ...correctSingle,
+        correctTexts: ['gamma'],
+        options: ['alpha', 'beta', 'gamma', 'delta'],
+        revisit: true,
+        raw: 'It keeps the view in sync'
+      },
       ets
     );
     expect(text).toBe('Option 3 is correct because it keeps the view in sync.');
@@ -472,9 +573,18 @@ describe('after a full page load (typed URL → Previous) the composed text is r
   it('never reuses numbering from a different order: the same question shuffled gets its own numbers', () => {
     const f = formatter();
     const ets = { ...fullLoad(), formatExplanation: f.formatExplanation };
-    const base: Over = { ...correctSingle, correctTexts: ['gamma'], revisit: true, raw: 'It keeps the view in sync' };
-    expect(heading({ ...base, options: ['alpha', 'beta', 'gamma', 'delta'] }, ets)).toContain('Option 3 is correct');
-    expect(heading({ ...base, options: ['gamma', 'delta', 'alpha', 'beta'] }, ets)).toContain('Option 1 is correct');
+    const base: Over = {
+      ...correctSingle,
+      correctTexts: ['gamma'],
+      revisit: true,
+      raw: 'It keeps the view in sync'
+    };
+    expect(
+      heading({ ...base, options: ['alpha', 'beta', 'gamma', 'delta'] }, ets)
+    ).toContain('Option 3 is correct');
+    expect(
+      heading({ ...base, options: ['gamma', 'delta', 'alpha', 'beta'] }, ets)
+    ).toContain('Option 1 is correct');
     expect(f.calls.map((c) => c.options[0])).toEqual(['alpha', 'gamma']);
   });
 
@@ -487,20 +597,34 @@ describe('after a full page load (typed URL → Previous) the composed text is r
         selected: ['alpha', 'gamma', 'delta'],
         phase: 'resolved',
         resolvedCorrect: true,
-        verdicts: [['alpha', true], ['gamma', true], ['delta', true]],
+        verdicts: [
+          ['alpha', true],
+          ['gamma', true],
+          ['delta', true]
+        ],
         correctTexts: ['alpha', 'gamma', 'delta'],
         raw: 'DI hands a class its dependencies',
         revisit: true
       },
       ets
     );
-    expect(text).toBe('Options 1, 3, and 4 are correct because dI hands a class its dependencies.');
+    expect(text).toBe(
+      'Options 1, 3, and 4 are correct because dI hands a class its dependencies.'
+    );
   });
 
   it('an expired (server-confirmed) question is rebuilt the same way', () => {
     const f = formatter();
     const ets = { ...fullLoad(), formatExplanation: f.formatExplanation };
-    const text = heading({ phase: 'expired', correctTexts: ['beta'], raw: 'It is beta', revisit: true }, ets);
+    const text = heading(
+      {
+        phase: 'expired',
+        correctTexts: ['beta'],
+        raw: 'It is beta',
+        revisit: true
+      },
+      ets
+    );
     expect(text).toBe('Option 2 is correct because it is beta.');
   });
 
@@ -508,21 +632,45 @@ describe('after a full page load (typed URL → Previous) the composed text is r
     const f = formatter();
     const ets = { ...fullLoad(), formatExplanation: f.formatExplanation };
     ets.formattedExplanations[0] = { explanation: COMPOSED_A };
-    expect(heading({ ...correctSingle, correctTexts: ['alpha'], revisit: true }, ets)).toBe(COMPOSED_A);
+    expect(
+      heading({ ...correctSingle, correctTexts: ['alpha'], revisit: true }, ets)
+    ).toBe(COMPOSED_A);
     expect(f.calls).toHaveLength(0);
   });
 
   it('falls back to the raw explanation when no displayed option matches the authorized correct texts', () => {
     const f = formatter();
     const ets = { ...fullLoad(), formatExplanation: f.formatExplanation };
-    expect(heading({ ...correctSingle, correctTexts: ['not shown'], revisit: true }, ets)).toBe('it keeps the view in sync.');
+    expect(
+      heading(
+        { ...correctSingle, correctTexts: ['not shown'], revisit: true },
+        ets
+      )
+    ).toBe('it keeps the view in sync.');
   });
 
   it('wrong, partial and unanswered questions still show the question text (nothing is rebuilt for them)', () => {
     const f = formatter();
     const ets = { ...fullLoad(), formatExplanation: f.formatExplanation };
-    const wrong: Over = { selected: [WRONG], phase: 'resolved', resolvedCorrect: false, verdicts: [[WRONG.toLowerCase(), false]], raw: RAW_A, correctTexts: ['alpha'], revisit: true };
-    const partial: Over = { type: QuestionType.MultipleAnswer, selected: ['alpha'], phase: 'incomplete', remaining: 1, verdicts: [['alpha', true]], correctTexts: ['alpha', 'gamma'], raw: RAW_A, revisit: true };
+    const wrong: Over = {
+      selected: [WRONG],
+      phase: 'resolved',
+      resolvedCorrect: false,
+      verdicts: [[WRONG.toLowerCase(), false]],
+      raw: RAW_A,
+      correctTexts: ['alpha'],
+      revisit: true
+    };
+    const partial: Over = {
+      type: QuestionType.MultipleAnswer,
+      selected: ['alpha'],
+      phase: 'incomplete',
+      remaining: 1,
+      verdicts: [['alpha', true]],
+      correctTexts: ['alpha', 'gamma'],
+      raw: RAW_A,
+      revisit: true
+    };
     expect(heading(wrong, ets)).toBe(QUESTION_A);
     expect(heading(partial, ets)).toBe(QUESTION_A);
     expect(heading({ revisit: true }, ets)).toBe(QUESTION_A);
@@ -532,14 +680,22 @@ describe('after a full page load (typed URL → Previous) the composed text is r
   it('direct entry still shows the question text first, even though the explanation could be rebuilt', () => {
     const f = formatter();
     const ets = { ...fullLoad(), formatExplanation: f.formatExplanation };
-    expect(heading({ ...correctSingle, correctTexts: ['alpha'], directEntry: true }, ets)).toBe(QUESTION_A);
+    expect(
+      heading(
+        { ...correctSingle, correctTexts: ['alpha'], directEntry: true },
+        ets
+      )
+    ).toBe(QUESTION_A);
   });
 });
 
 describe('revisits that must still show the question text', () => {
   const remembered = () => {
     const ets = newStores();
-    ets.answeredFetByQuestion.set(`change-detection::${QUESTION_A}::${ORDER_1}`, COMPOSED_A);
+    ets.answeredFetByQuestion.set(
+      `change-detection::${QUESTION_A}::${ORDER_1}`,
+      COMPOSED_A
+    );
     return ets;
   };
 
@@ -572,11 +728,20 @@ describe('revisits that must still show the question text', () => {
   });
 
   it('an idle verdict (the local timer is not an authorization)', () => {
-    expect(heading({ phase: 'idle', raw: RAW_A, revisit: true }, remembered())).toBe(QUESTION_A);
+    expect(
+      heading({ phase: 'idle', raw: RAW_A, revisit: true }, remembered())
+    ).toBe(QUESTION_A);
   });
 
   it('Interview Mode (deferred feedback) always shows the question text', () => {
-    expect(heading({ ...correctSingle, revisit: true, deferred: true }, remembered())).toBe(QUESTION_A);
-    expect(heading({ ...correctSingle, revisit: false, deferred: true }, remembered())).toBe(QUESTION_A);
+    expect(
+      heading({ ...correctSingle, revisit: true, deferred: true }, remembered())
+    ).toBe(QUESTION_A);
+    expect(
+      heading(
+        { ...correctSingle, revisit: false, deferred: true },
+        remembered()
+      )
+    ).toBe(QUESTION_A);
   });
 });

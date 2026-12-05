@@ -18,7 +18,8 @@ describe('ScoreVisualComponent — achievement badge group', () => {
     TestBed.tick();
   };
   const badge = (): HTMLElement => root.querySelector('.achievement-badge')!;
-  const exposed = (): HTMLElement => badge().querySelector('.intro-exposed-text')!;
+  const exposed = (): HTMLElement =>
+    badge().querySelector('.intro-exposed-text')!;
 
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [ScoreVisualComponent] });
@@ -36,8 +37,12 @@ describe('ScoreVisualComponent — achievement badge group', () => {
   it('hides the icon and the text from AT as one unit; the exposed text is outside it', () => {
     const visible = badge().querySelector('[data-intro-visible]')!;
     expect(visible.getAttribute('aria-hidden')).toBe('true');
-    expect(visible.querySelector('.badge-icon')?.textContent?.trim()).toBe('💪');
-    expect(visible.querySelector('.badge-text')?.textContent?.trim()).toBe('Keep Practicing!');
+    expect(visible.querySelector('.badge-icon')?.textContent?.trim()).toBe(
+      '💪'
+    );
+    expect(visible.querySelector('.badge-text')?.textContent?.trim()).toBe(
+      'Keep Practicing!'
+    );
     expect(exposed().closest('[aria-hidden="true"]')).toBeNull();
   });
 
@@ -50,22 +55,31 @@ describe('ScoreVisualComponent — achievement badge group', () => {
 
   it('adds no Tab stop and nothing interactive', () => {
     expect(badge().hasAttribute('tabindex')).toBe(false);
-    expect(badge().querySelectorAll('[tabindex], a, button, input')).toHaveLength(0);
+    expect(
+      badge().querySelectorAll('[tabindex], a, button, input')
+    ).toHaveLength(0);
   });
 
   it.each([
     ['excellent', '🏆', 'Excellent Performance!', 'excellent'],
     ['good', '🥈', 'Good Job!', 'good'],
     ['poor', '💪', 'Keep Practicing!', 'needs-work']
-  ] as const)('%s: visible icon/text, exposed text and style class agree', (level, icon, text, cls) => {
-    setLevel(level);
-    expect(badge().classList.contains(cls)).toBe(true);
-    expect(badge().querySelector('.badge-icon')?.textContent?.trim()).toBe(icon);
-    expect(badge().querySelector('.badge-text')?.textContent?.trim()).toBe(text);
-    expect(exposed().textContent).toBe(text);
-    expect(exposed().textContent).toBe(fixture.componentInstance.badgeText());
-    expect(exposed().childNodes).toHaveLength(1);
-  });
+  ] as const)(
+    '%s: visible icon/text, exposed text and style class agree',
+    (level, icon, text, cls) => {
+      setLevel(level);
+      expect(badge().classList.contains(cls)).toBe(true);
+      expect(badge().querySelector('.badge-icon')?.textContent?.trim()).toBe(
+        icon
+      );
+      expect(badge().querySelector('.badge-text')?.textContent?.trim()).toBe(
+        text
+      );
+      expect(exposed().textContent).toBe(text);
+      expect(exposed().textContent).toBe(fixture.componentInstance.badgeText());
+      expect(exposed().childNodes).toHaveLength(1);
+    }
+  );
 
   it('is a single badge (no duplicate level elements)', () => {
     for (const l of ['excellent', 'good', 'poor'] as const) {

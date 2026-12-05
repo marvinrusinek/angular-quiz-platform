@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 
-import { SK_INTERVIEW_HISTORY, SK_TOPIC_PERFORMANCE_HISTORY } from '@shared/constants/session-keys';
+import {
+  SK_INTERVIEW_HISTORY,
+  SK_TOPIC_PERFORMANCE_HISTORY
+} from '@shared/constants/session-keys';
 import {
   INTERVIEW_HISTORY_MAX,
   TOPIC_PERFORMANCE_HISTORY_MAX,
@@ -47,11 +50,15 @@ function stack(): Stack {
   };
 }
 
-const persistedTopic = (): { version: number; records: Record<string, unknown>[] } =>
-  JSON.parse(localStorage.getItem(SK_TOPIC_PERFORMANCE_HISTORY) ?? 'null');
+const persistedTopic = (): {
+  version: number;
+  records: Record<string, unknown>[];
+} => JSON.parse(localStorage.getItem(SK_TOPIC_PERFORMANCE_HISTORY) ?? 'null');
 
 /** A sanitized interview attempt, exactly as the result adapter produces it. */
-function sanitized(over: Partial<SanitizedAttemptInput> = {}): SanitizedAttemptInput {
+function sanitized(
+  over: Partial<SanitizedAttemptInput> = {}
+): SanitizedAttemptInput {
   return {
     sessionId: 'is_1',
     completedAt: '2026-08-01T12:00:00.000Z',
@@ -167,7 +174,9 @@ describe('BASELINE — topic performance history', () => {
     expect(TOPIC_PERFORMANCE_HISTORY_MAX).toBe(200);
 
     for (let i = 0; i <= TOPIC_PERFORMANCE_HISTORY_MAX; i++) {
-      topic.record(`a-${i}`, 'topic-quiz', [{ topicId: 'rxjs', correct: 1, total: 2 }]);
+      topic.record(`a-${i}`, 'topic-quiz', [
+        { topicId: 'rxjs', correct: 1, total: 2 }
+      ]);
     }
 
     // 201 recorded (a-0..a-200); a-0 dropped.
@@ -190,7 +199,10 @@ describe('BASELINE — topic performance history', () => {
     }));
     localStorage.setItem(
       SK_TOPIC_PERFORMANCE_HISTORY,
-      JSON.stringify({ version: TOPIC_PERFORMANCE_HISTORY_VERSION, records: rows })
+      JSON.stringify({
+        version: TOPIC_PERFORMANCE_HISTORY_VERSION,
+        records: rows
+      })
     );
 
     const { topic } = stack();
@@ -220,7 +232,9 @@ describe('BASELINE — topic performance history', () => {
 
   it('never writes to the Interview History key', () => {
     const { topic } = stack();
-    topic.record('a1', 'topic-quiz', [{ topicId: 'rxjs', correct: 1, total: 2 }]);
+    topic.record('a1', 'topic-quiz', [
+      { topicId: 'rxjs', correct: 1, total: 2 }
+    ]);
     expect(localStorage.getItem(SK_INTERVIEW_HISTORY)).toBeNull();
   });
 });
@@ -307,7 +321,9 @@ describe('BASELINE — Interview history', () => {
     const reloaded = stack().interview;
     reloaded.recordAttempt(sanitized({ sessionId: 'is_21' })); // the same session again
     expect(reloaded.history()).toHaveLength(20);
-    expect(reloaded.history().filter((e) => e.sessionId === 'is_21')).toHaveLength(1);
+    expect(
+      reloaded.history().filter((e) => e.sessionId === 'is_21')
+    ).toHaveLength(1);
   });
 
   it('never writes to the Topic Performance key', () => {
@@ -329,9 +345,27 @@ describe('BASELINE — WeakAreasService (Needs Review authority)', () => {
         sessionId: 'is_1',
         completedAt: '2026-08-01T12:00:00.000Z',
         topicPerformance: [
-          { topicId: 'rxjs', topicName: 'RxJS', correct: 1, total: 10, percentage: 10 },
-          { topicId: 'signals', topicName: 'Signals', correct: 2, total: 2, percentage: 100 },
-          { topicId: 'forms', topicName: 'Forms', correct: 9, total: 10, percentage: 90 }
+          {
+            topicId: 'rxjs',
+            topicName: 'RxJS',
+            correct: 1,
+            total: 10,
+            percentage: 10
+          },
+          {
+            topicId: 'signals',
+            topicName: 'Signals',
+            correct: 2,
+            total: 2,
+            percentage: 100
+          },
+          {
+            topicId: 'forms',
+            topicName: 'Forms',
+            correct: 9,
+            total: 10,
+            percentage: 90
+          }
         ]
       })
     );
@@ -361,9 +395,19 @@ describe('BASELINE — WeakAreasService (Needs Review authority)', () => {
 
     const weak = s.weak.weakTopics();
     expect(weak.map((t) => t.topicId)).toEqual(['rxjs', 'signals']);
-    expect(weak[0]).toMatchObject({ topicId: 'rxjs', correct: 3, total: 15, incorrect: 12 });
+    expect(weak[0]).toMatchObject({
+      topicId: 'rxjs',
+      correct: 3,
+      total: 15,
+      incorrect: 12
+    });
     expect(weak[0]!.percentage).toBeCloseTo(20, 5);
-    expect(weak[1]).toMatchObject({ topicId: 'signals', correct: 3, total: 4, incorrect: 1 });
+    expect(weak[1]).toMatchObject({
+      topicId: 'signals',
+      correct: 3,
+      total: 4,
+      incorrect: 1
+    });
     expect(weak[1]!.percentage).toBeCloseTo(75, 5);
 
     // The service adds NOTHING to the pure calculation.
@@ -383,7 +427,13 @@ describe('BASELINE — WeakAreasService (Needs Review authority)', () => {
     s.interview.recordAttempt(
       sanitized({
         topicPerformance: [
-          { topicId: 'http', topicName: 'HTTP', correct: 0, total: 2, percentage: 0 }
+          {
+            topicId: 'http',
+            topicName: 'HTTP',
+            correct: 0,
+            total: 2,
+            percentage: 0
+          }
         ]
       })
     );
@@ -400,17 +450,23 @@ describe('BASELINE — WeakAreasService (Needs Review authority)', () => {
     expect(s.weak.hasInsufficientData()).toBe(true); // no history at all
     expect(s.weak.weakTopics()).toEqual([]);
 
-    s.topic.record('quiz:rxjs:1', 'topic-quiz', [{ topicId: 'rxjs', correct: 2, total: 2 }]);
+    s.topic.record('quiz:rxjs:1', 'topic-quiz', [
+      { topicId: 'rxjs', correct: 2, total: 2 }
+    ]);
     expect(s.weak.hasInsufficientData()).toBe(true); // 2 answered < 3
 
-    s.topic.record('quiz:rxjs:2', 'topic-quiz', [{ topicId: 'rxjs', correct: 2, total: 2 }]);
+    s.topic.record('quiz:rxjs:2', 'topic-quiz', [
+      { topicId: 'rxjs', correct: 2, total: 2 }
+    ]);
     expect(s.weak.hasInsufficientData()).toBe(false); // 4 answered, and 100% is fine
     expect(s.weak.hasWeakTopics()).toBe(false);
   });
 
   it('reacts to new records without being re-created', () => {
     const s = stack();
-    s.topic.record('quiz:rxjs:1', 'topic-quiz', [{ topicId: 'rxjs', correct: 0, total: 5 }]);
+    s.topic.record('quiz:rxjs:1', 'topic-quiz', [
+      { topicId: 'rxjs', correct: 0, total: 5 }
+    ]);
     expect(s.weak.weakTopicIds()).toEqual(['rxjs']);
 
     s.topic.record('practice:p1', 'weak-areas-practice', [

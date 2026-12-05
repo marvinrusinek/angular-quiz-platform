@@ -1,5 +1,9 @@
 import {
-  ChangeDetectionStrategy, Component, computed, inject, LOCALE_ID
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  LOCALE_ID
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatMenuModule } from '@angular/material/menu';
@@ -25,27 +29,36 @@ export class TimerComponent {
   private readonly timerService = inject(TimerService);
   private readonly locale = inject(LOCALE_ID);
   private readonly minuteFormatter = new Intl.NumberFormat(this.locale, {
-    style: 'unit', unit: 'minute', unitDisplay: 'long'
+    style: 'unit',
+    unit: 'minute',
+    unitDisplay: 'long'
   });
   private readonly secondFormatter = new Intl.NumberFormat(this.locale, {
-    style: 'unit', unit: 'second', unitDisplay: 'long'
+    style: 'unit',
+    unit: 'second',
+    unitDisplay: 'long'
   });
   private readonly durationFormatter = new Intl.ListFormat(this.locale, {
-    style: 'long', type: 'conjunction'
+    style: 'long',
+    type: 'conjunction'
   });
 
   // ── remaining variables ─────────────────────────────────────────
   readonly timerType = TimerType;
   readonly timePerQuestion = 30;
 
-  private readonly elapsedSig = toSignal(this.timerService.elapsedTime$, { initialValue: 0 });
+  private readonly elapsedSig = toSignal(this.timerService.elapsedTime$, {
+    initialValue: 0
+  });
 
   private readonly timerTypeSig = toSignal(this.timerService.timerType$, {
     initialValue: this.timerService.isCountdown() ? 'countdown' : 'stopwatch'
   });
 
   readonly currentTimerType = computed<TimerType>(() =>
-    this.timerTypeSig() === 'countdown' ? TimerType.Countdown : TimerType.Stopwatch
+    this.timerTypeSig() === 'countdown'
+      ? TimerType.Countdown
+      : TimerType.Stopwatch
   );
 
   readonly displayTime = computed<number>(() => {
@@ -78,11 +91,14 @@ export class TimerComponent {
    *  the display red. Only applies in countdown mode — stopwatch never
    *  decrements so the "low time" concept doesn't apply. */
   readonly isLowTime = computed<boolean>(
-    () => this.currentTimerType() === TimerType.Countdown && this.displayTime() <= 5
+    () =>
+      this.currentTimerType() === TimerType.Countdown && this.displayTime() <= 5
   );
 
   setTimerType(type: TimerType): void {
     if (this.currentTimerType() === type) return;
-    this.timerService.setTimerType(type === TimerType.Countdown ? 'countdown' : 'stopwatch');
+    this.timerService.setTimerType(
+      type === TimerType.Countdown ? 'countdown' : 'stopwatch'
+    );
   }
 }

@@ -24,7 +24,12 @@ const session: ActiveInterviewSessionDto = {
   expiresAt: '2026-08-02T10:15:00.000Z',
   durationSeconds: 900,
   remainingSeconds: 880,
-  config: { mode: 'preset', presetId: 'junior', topicIds: ['rxjs', 'signals'], questionCount: 3 },
+  config: {
+    mode: 'preset',
+    presetId: 'junior',
+    topicIds: ['rxjs', 'signals'],
+    questionCount: 3
+  },
   questions: [
     {
       questionId: 'rxjs:q:2',
@@ -128,8 +133,15 @@ describe('question mapping', () => {
   });
 
   it('carries codeSnippet through, as a NEW object', () => {
-    const snippet = { language: 'typescript' as const, code: 'const x = 1;', filename: 'x.ts' };
-    const vm = toQuestionViewModel({ ...session.questions[0]!, codeSnippet: snippet });
+    const snippet = {
+      language: 'typescript' as const,
+      code: 'const x = 1;',
+      filename: 'x.ts'
+    };
+    const vm = toQuestionViewModel({
+      ...session.questions[0]!,
+      codeSnippet: snippet
+    });
     expect(vm.codeSnippet).toEqual(snippet);
     expect(vm.codeSnippet).not.toBe(snippet);
   });
@@ -195,23 +207,28 @@ describe('review mapping', () => {
   });
 
   it('carries the flagged note through untouched', () => {
-    expect(toReviewQuestionViewModel(question({ flagged: true })).flagged).toBe(true);
-    expect(toReviewQuestionViewModel(question({ flagged: false })).flagged).toBe(false);
+    expect(toReviewQuestionViewModel(question({ flagged: true })).flagged).toBe(
+      true
+    );
+    expect(
+      toReviewQuestionViewModel(question({ flagged: false })).flagged
+    ).toBe(false);
   });
 
   it('carries the code snippet through, or leaves it absent', () => {
     expect(toReviewQuestionViewModel(question()).codeSnippet).toBeUndefined();
 
     const snippet = { language: 'typescript' as const, code: 'const x = 1;' };
-    expect(toReviewQuestionViewModel(question({ codeSnippet: snippet })).codeSnippet).toEqual(
-      snippet
-    );
+    expect(
+      toReviewQuestionViewModel(question({ codeSnippet: snippet })).codeSnippet
+    ).toEqual(snippet);
   });
 
   it('derives isCorrect by EXACT SET equality, order-independent', () => {
-    expect(toReviewQuestionViewModel(question({ selectedOptionIds: [103, 101] })).isCorrect).toBe(
-      true
-    );
+    expect(
+      toReviewQuestionViewModel(question({ selectedOptionIds: [103, 101] }))
+        .isCorrect
+    ).toBe(true);
   });
 
   it.each([
@@ -220,17 +237,22 @@ describe('review mapping', () => {
     ['unanswered', [], false],
     ['exact', [101, 103], true]
   ])('%s', (_label, selected, expected) => {
-    expect(toReviewQuestionViewModel(question({ selectedOptionIds: selected })).isCorrect).toBe(
-      expected
-    );
+    expect(
+      toReviewQuestionViewModel(question({ selectedOptionIds: selected }))
+        .isCorrect
+    ).toBe(expected);
   });
 
   it('tracks answered separately from correct', () => {
-    const wrong = toReviewQuestionViewModel(question({ selectedOptionIds: [102] }));
+    const wrong = toReviewQuestionViewModel(
+      question({ selectedOptionIds: [102] })
+    );
     expect(wrong.isAnswered).toBe(true);
     expect(wrong.isCorrect).toBe(false);
 
-    const skipped = toReviewQuestionViewModel(question({ selectedOptionIds: [] }));
+    const skipped = toReviewQuestionViewModel(
+      question({ selectedOptionIds: [] })
+    );
     expect(skipped.isAnswered).toBe(false);
   });
 
@@ -256,7 +278,12 @@ describe('result mapping', () => {
     durationSeconds: 900,
     timeUsedSeconds: 900,
     timeRemainingSeconds: 0,
-    config: { mode: 'preset', presetId: 'junior', topicIds: ['rxjs'], questionCount: 3 },
+    config: {
+      mode: 'preset',
+      presetId: 'junior',
+      topicIds: ['rxjs'],
+      questionCount: 3
+    },
     performance: {
       byTopic: [
         {

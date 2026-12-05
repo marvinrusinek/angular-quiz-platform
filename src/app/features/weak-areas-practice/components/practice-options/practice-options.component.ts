@@ -12,7 +12,11 @@ import { pinAllOfTheAboveLast } from '@shared/utils/all-of-the-above';
 
 /** Matches the server's canonicalization closely enough to compare texts. */
 function canonicalText(text: string | null | undefined): string {
-  return (text ?? '').normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
+  return (text ?? '')
+    .normalize('NFC')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
 }
 
 /**
@@ -84,16 +88,20 @@ export class PracticeOptionsComponent {
   readonly knownIncorrectTexts = input<readonly string[]>([]);
 
   private readonly correctTextSet = computed(
-    () => new Set((this.revealedCorrectTexts() ?? []).map((t) => canonicalText(t)))
+    () =>
+      new Set((this.revealedCorrectTexts() ?? []).map((t) => canonicalText(t)))
   );
 
   private readonly incorrectTextSet = computed(
-    () => new Set((this.knownIncorrectTexts() ?? []).map((t) => canonicalText(t)))
+    () =>
+      new Set((this.knownIncorrectTexts() ?? []).map((t) => canonicalText(t)))
   );
 
   readonly isMultiSelect = computed(() => this.multiSelect());
 
-  private readonly selectedSet = computed(() => new Set(this.selectedIds() ?? []));
+  private readonly selectedSet = computed(
+    () => new Set(this.selectedIds() ?? [])
+  );
 
   isSelected(option: Option): boolean {
     return option.optionId != null && this.selectedSet().has(option.optionId);
@@ -106,7 +114,9 @@ export class PracticeOptionsComponent {
    * claim the client is not entitled to make.
    */
   isCorrectOption(option: Option): boolean {
-    return this.resolved() && this.correctTextSet().has(canonicalText(option?.text));
+    return (
+      this.resolved() && this.correctTextSet().has(canonicalText(option?.text))
+    );
   }
 
   /**
@@ -119,13 +129,17 @@ export class PracticeOptionsComponent {
    * in-flight behaviour the topic quiz already ships.
    */
   isIncorrectChoice(option: Option): boolean {
-    return this.isSelected(option) && this.incorrectTextSet().has(canonicalText(option?.text));
+    return (
+      this.isSelected(option) &&
+      this.incorrectTextSet().has(canonicalText(option?.text))
+    );
   }
 
   /** Status text per option, so correctness is never conveyed by colour alone. */
   statusLabel(option: Option): string {
     if (this.isCorrectOption(option)) return $localize`Correct answer`;
-    if (this.isIncorrectChoice(option)) return $localize`Your answer — incorrect`;
+    if (this.isIncorrectChoice(option))
+      return $localize`Your answer — incorrect`;
     return '';
   }
 

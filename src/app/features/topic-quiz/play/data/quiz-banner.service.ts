@@ -1,7 +1,12 @@
 import { Service, signal } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
-import { auditTime, distinctUntilChanged, filter, shareReplay } from 'rxjs/operators';
+import {
+  auditTime,
+  distinctUntilChanged,
+  filter,
+  shareReplay
+} from 'rxjs/operators';
 
 import { SK_SAVED_QUESTION_INDEX } from '@shared/constants/session-keys';
 import { swallow } from '@shared/utils/error-logging';
@@ -53,7 +58,10 @@ export class QuizBannerService {
     try {
       localStorage.setItem('correctAnswersText', text);
     } catch (err: unknown) {
-      swallow('quiz-banner.service.ts', err); /* localStorage may be full / unavailable */
+      swallow(
+        'quiz-banner.service.ts',
+        err
+      ); /* localStorage may be full / unavailable */
     }
   }
 
@@ -84,6 +92,9 @@ export class QuizBannerService {
     if (this.badgeTextSig() === newBadgeText) return;
 
     this.badgeTextSig.set(newBadgeText);
-    localStorage.setItem(SK_SAVED_QUESTION_INDEX, JSON.stringify(questionIndex - 1));
+    localStorage.setItem(
+      SK_SAVED_QUESTION_INDEX,
+      JSON.stringify(questionIndex - 1)
+    );
   }
 }

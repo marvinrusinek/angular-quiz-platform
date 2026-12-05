@@ -47,7 +47,11 @@ export class OptionFeedbackStateService {
       return;
     }
 
-    const feedbackMap = this.buildFeedbackMap(questionIndex, selections, isMultiAnswer);
+    const feedbackMap = this.buildFeedbackMap(
+      questionIndex,
+      selections,
+      isMultiAnswer
+    );
     this.feedbackByQuestion.set(questionIndex, feedbackMap);
   }
 
@@ -59,7 +63,9 @@ export class OptionFeedbackStateService {
     const feedbackMap: Record<string, boolean> = {};
 
     const targetSelections =
-      isMultiAnswer && selections.length > 0 ? [selections[selections.length - 1]] : selections;
+      isMultiAnswer && selections.length > 0
+        ? [selections[selections.length - 1]]
+        : selections;
 
     for (const selection of targetSelections ?? []) {
       if (!selection) continue;
@@ -88,7 +94,11 @@ export class OptionFeedbackStateService {
 
     let feedback = this.feedbackByQuestion.get(questionIndex);
     if (!feedback || Object.keys(feedback).length === 0) {
-      feedback = this.buildFeedbackMap(questionIndex, selections, isMultiAnswer);
+      feedback = this.buildFeedbackMap(
+        questionIndex,
+        selections,
+        isMultiAnswer
+      );
       this.feedbackByQuestion.set(questionIndex, feedback);
     }
   }
@@ -106,12 +116,16 @@ export class OptionFeedbackStateService {
   ): Array<string | number> {
     const keys = new Set<string | number>();
 
-    const normalizedSelectionId = this.idResolver.normalizeOptionId(selection.optionId);
+    const normalizedSelectionId = this.idResolver.normalizeOptionId(
+      selection.optionId
+    );
     if (normalizedSelectionId && String(normalizedSelectionId) !== '-1') {
       keys.add(normalizedSelectionId);
     }
 
-    const numericSelectionId = this.idResolver.extractNumericId(selection.optionId);
+    const numericSelectionId = this.idResolver.extractNumericId(
+      selection.optionId
+    );
     if (numericSelectionId !== null && String(numericSelectionId) !== '-1') {
       keys.add(numericSelectionId);
     }
@@ -126,17 +140,28 @@ export class OptionFeedbackStateService {
 
     const options = this.idResolver.getKnownOptions(questionIndex);
     if (options.length > 0) {
-      const resolvedIndex = this.idResolver.resolveOptionIndexFromSelection(options, selection);
+      const resolvedIndex = this.idResolver.resolveOptionIndexFromSelection(
+        options,
+        selection
+      );
 
-      if (resolvedIndex !== null && resolvedIndex >= 0 && resolvedIndex < options.length) {
+      if (
+        resolvedIndex !== null &&
+        resolvedIndex >= 0 &&
+        resolvedIndex < options.length
+      ) {
         const option: any = options[resolvedIndex];
 
-        const normalizedOptionId = this.idResolver.normalizeOptionId(option?.optionId);
+        const normalizedOptionId = this.idResolver.normalizeOptionId(
+          option?.optionId
+        );
         if (normalizedOptionId && String(normalizedOptionId) !== '-1') {
           keys.add(normalizedOptionId);
         }
 
-        const numericOptionId = this.idResolver.extractNumericId(option?.optionId);
+        const numericOptionId = this.idResolver.extractNumericId(
+          option?.optionId
+        );
         if (numericOptionId !== null && String(numericOptionId) !== '-1') {
           keys.add(numericOptionId);
         }

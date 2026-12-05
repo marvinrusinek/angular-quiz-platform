@@ -33,7 +33,8 @@ import type { OptionBindings, SelectedOption } from '@shared/models';
  */
 
 if (typeof (globalThis as any).structuredClone !== 'function') {
-  (globalThis as any).structuredClone = (v: unknown) => JSON.parse(JSON.stringify(v));
+  (globalThis as any).structuredClone = (v: unknown) =>
+    JSON.parse(JSON.stringify(v));
 }
 
 const QUESTION = 'Which operator maps values?';
@@ -55,7 +56,10 @@ beforeEach(() => {
       provideHttpClientTesting(),
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
       },
       { provide: API_BASE_URL, useValue: 'https://api.test/api' },
       AnswerBindingsService,
@@ -71,7 +75,10 @@ beforeEach(() => {
           shuffledQuestions: []
         }
       },
-      { provide: QuestionVerdictService, useValue: { verdictFor: () => verdictState } }
+      {
+        provide: QuestionVerdictService,
+        useValue: { verdictFor: () => verdictState }
+      }
     ]
   });
   service = TestBed.inject(AnswerBindingsService);
@@ -81,7 +88,11 @@ beforeEach(() => {
 function bindings(withCorrectFlags = true): OptionBindings[] {
   const mk = (id: number, text: string, correct?: boolean) =>
     ({
-      option: { optionId: id, text, ...(correct === undefined ? {} : { correct }) },
+      option: {
+        optionId: id,
+        text,
+        ...(correct === undefined ? {} : { correct })
+      },
       index: id - 1,
       isSelected: false,
       isCorrect: null,
@@ -109,7 +120,11 @@ describe('a wrong single-answer pick reveals nothing about the rest', () => {
       selectedVerdicts: new Map([['Subject', false]])
     });
 
-    const result = service.updateVisualBindings(bindings(), clicked(2), 'single');
+    const result = service.updateVisualBindings(
+      bindings(),
+      clicked(2),
+      'single'
+    );
 
     // 'map' must not stand out from 'Observable' in any way.
     expect(result[0].disabled).toBe(false); // map (the answer)
@@ -124,7 +139,11 @@ describe('a wrong single-answer pick reveals nothing about the rest', () => {
       selectedVerdicts: new Map([['Subject', false]])
     });
 
-    const result = service.updateVisualBindings(bindings(), clicked(2), 'single');
+    const result = service.updateVisualBindings(
+      bindings(),
+      clicked(2),
+      'single'
+    );
     const enabledUnselected = result.filter((b, i) => i !== 1 && !b.disabled);
 
     // THE LEAK: previously exactly one unselected option stayed enabled.
@@ -138,7 +157,11 @@ describe('a wrong single-answer pick reveals nothing about the rest', () => {
       selectedVerdicts: new Map([['Subject', false]])
     });
 
-    const result = service.updateVisualBindings(bindings(false), clicked(2), 'single');
+    const result = service.updateVisualBindings(
+      bindings(false),
+      clicked(2),
+      'single'
+    );
 
     expect(disabledOf(result)).toEqual([false, false, false]);
   });
@@ -167,7 +190,11 @@ describe('a wrong single-answer pick reveals nothing about the rest', () => {
       isResolvedCorrect: false,
       selectedVerdicts: new Map([['Subject', false]])
     });
-    const afterWrong = service.updateVisualBindings(bindings(), clicked(2), 'single');
+    const afterWrong = service.updateVisualBindings(
+      bindings(),
+      clicked(2),
+      'single'
+    );
 
     // Now they pick the real answer; nothing blocked them from doing so.
     expect(afterWrong[0].disabled).toBe(false);
@@ -177,7 +204,11 @@ describe('a wrong single-answer pick reveals nothing about the rest', () => {
       correctOptionTexts: ['map'],
       selectedVerdicts: new Map([['map', true]])
     });
-    const afterRight = service.updateVisualBindings(afterWrong, clicked(1), 'single');
+    const afterRight = service.updateVisualBindings(
+      afterWrong,
+      clicked(1),
+      'single'
+    );
 
     expect(afterRight[0].isSelected).toBe(true);
   });
@@ -188,7 +219,11 @@ describe('an unresolved question locks nothing', () => {
     'leaves options selectable while %s — absence is not a wrong answer',
     (phase) => {
       verdictState = state({ phase });
-      const result = service.updateVisualBindings(bindings(), clicked(2), 'single');
+      const result = service.updateVisualBindings(
+        bindings(),
+        clicked(2),
+        'single'
+      );
 
       expect(disabledOf(result)).toEqual([false, false, false]);
     }
@@ -204,7 +239,11 @@ describe('a correct answer still locks the rest', () => {
       selectedVerdicts: new Map([['map', true]])
     });
 
-    const result = service.updateVisualBindings(bindings(), clicked(1), 'single');
+    const result = service.updateVisualBindings(
+      bindings(),
+      clicked(1),
+      'single'
+    );
 
     expect(result[0].isSelected).toBe(true); // the pick stays live
     expect(result[1].disabled).toBe(true);
@@ -219,7 +258,11 @@ describe('a correct answer still locks the rest', () => {
       selectedVerdicts: new Map([['map', true]])
     });
 
-    const result = service.updateVisualBindings(bindings(), clicked(1), 'single');
+    const result = service.updateVisualBindings(
+      bindings(),
+      clicked(1),
+      'single'
+    );
     const unselected = result.filter((_, i) => i !== 0);
 
     expect(unselected.every((b) => b.disabled === true)).toBe(true);
@@ -252,6 +295,8 @@ describe('option order does not matter', () => {
     const answer = result.find((b) => b.option.text === 'map')!;
 
     expect(answer.isSelected).toBe(true);
-    expect(result.filter((b) => b.option.text !== 'map').every((b) => b.disabled)).toBe(true);
+    expect(
+      result.filter((b) => b.option.text !== 'map').every((b) => b.disabled)
+    ).toBe(true);
   });
 });

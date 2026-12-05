@@ -55,10 +55,14 @@ export class DifficultyRecommendationComponent implements OnInit {
 
   // Reuses the shared helper rather than restating the requirement, so this
   // surface tracks real progress and stays in step with Results + Builder.
-  readonly certNextAction = computed(() => certificateNextAction(this.certProgress()));
+  readonly certNextAction = computed(() =>
+    certificateNextAction(this.certProgress())
+  );
 
   // Kept for template clarity; routing decisions stay in the parent.
-  protected readonly hasAction = computed(() => !!this.recommendation()?.action);
+  protected readonly hasAction = computed(
+    () => !!this.recommendation()?.action
+  );
 
   ngOnInit(): void {
     // The certificate-journey card is a certificate-eligibility surface: start

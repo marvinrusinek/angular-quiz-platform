@@ -36,7 +36,11 @@ const FORBIDDEN_KEYS = [
 ];
 
 /** Distinctive VALUES from the answer key, to catch renamed fields. */
-const FORBIDDEN_VALUES = ['switchMap cancels', 'Which operator flattens', 'A reactive primitive'];
+const FORBIDDEN_VALUES = [
+  'switchMap cancels',
+  'Which operator flattens',
+  'A reactive primitive'
+];
 
 function result(): InterviewResultViewModel {
   return {
@@ -51,7 +55,12 @@ function result(): InterviewResultViewModel {
     percentage: 50,
     durationSeconds: 900,
     timeUsedSeconds: 400,
-    config: { mode: 'custom', difficulty: 'beginner', topicIds: ['rxjs'], questionCount: 2 },
+    config: {
+      mode: 'custom',
+      difficulty: 'beginner',
+      topicIds: ['rxjs'],
+      questionCount: 2
+    },
     byTopic: [
       {
         topicId: 'rxjs',
@@ -175,9 +184,13 @@ describe('after a completed interview', () => {
     const keys = parsedEntries(sessionStorage).map((e) => e.key);
     // assessmentIntegrity is written lazily by its own service; it is allowed
     // but not required here.
-    expect(keys.filter((k) => k !== 'assessmentIntegrity')).toEqual(['interviewSessionRef:v2']);
+    expect(keys.filter((k) => k !== 'assessmentIntegrity')).toEqual([
+      'interviewSessionRef:v2'
+    ]);
 
-    const reference = JSON.parse(sessionStorage.getItem('interviewSessionRef:v2')!);
+    const reference = JSON.parse(
+      sessionStorage.getItem('interviewSessionRef:v2')!
+    );
     expect(Object.keys(reference).sort()).toEqual([
       'currentIndex',
       'sessionId',
@@ -187,7 +200,9 @@ describe('after a completed interview', () => {
   });
 
   it('localStorage holds the sanitized history and no answer key', () => {
-    const history = JSON.parse(localStorage.getItem('interviewAttemptHistory:v2')!);
+    const history = JSON.parse(
+      localStorage.getItem('interviewAttemptHistory:v2')!
+    );
     expect(history.version).toBe(2);
     expect(history.attempts).toHaveLength(1);
   });
@@ -195,7 +210,9 @@ describe('after a completed interview', () => {
   it('NO forbidden key name appears anywhere in either store (recursively)', () => {
     for (const store of [localStorage, sessionStorage]) {
       for (const { key, value } of parsedEntries(store)) {
-        const found = [...collectKeys(value)].filter((k) => FORBIDDEN_KEYS.includes(k));
+        const found = [...collectKeys(value)].filter((k) =>
+          FORBIDDEN_KEYS.includes(k)
+        );
         expect({ key, found }).toEqual({ key, found: [] });
       }
     }
@@ -230,7 +247,13 @@ describe('after a completed interview', () => {
     const history = localStorage.getItem('interviewAttemptHistory:v2') ?? '';
     expect(history).not.toContain(TOKEN);
     expect(history).not.toContain('sessionToken');
-    for (const banned of ['review', 'questions', 'options', 'correctOptionIds', 'explanation']) {
+    for (const banned of [
+      'review',
+      'questions',
+      'options',
+      'correctOptionIds',
+      'explanation'
+    ]) {
       expect(history).not.toContain(banned);
     }
   });
@@ -310,7 +333,9 @@ describe('review reachability follows the session token', () => {
     });
 
     api.getResult.mockClear();
-    const outcome = await TestBed.inject(BackendInterviewResultService).load('is_1');
+    const outcome = await TestBed.inject(BackendInterviewResultService).load(
+      'is_1'
+    );
 
     expect(outcome.kind).toBe('none');
     // Nothing to authenticate with, so the backend is never even asked.
@@ -320,7 +345,9 @@ describe('review reachability follows the session token', () => {
   it('never puts a raw token in a URL', () => {
     // The results route carries the non-secret id only.
     const router = TestBed.inject(Router);
-    const url = router.serializeUrl(router.createUrlTree(['/interview/results', 'is_1']));
+    const url = router.serializeUrl(
+      router.createUrlTree(['/interview/results', 'is_1'])
+    );
     expect(url).toBe('/interview/results/is_1');
     expect(url).not.toContain(TOKEN);
   });

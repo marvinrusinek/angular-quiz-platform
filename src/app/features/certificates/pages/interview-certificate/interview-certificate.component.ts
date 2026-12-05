@@ -66,11 +66,15 @@ export class InterviewCertificateComponent implements OnInit {
   readonly requiredInterviews = REQUIRED_CERTIFICATE_INTERVIEWS;
 
   readonly verifiedCertificate = this.claimService.certificate;
-  readonly isVerified = computed(() => this.claimService.status() === 'verified');
+  readonly isVerified = computed(
+    () => this.claimService.status() === 'verified'
+  );
 
   /** The legacy, locally-issued record — never shown once a verified certificate exists. */
   readonly legacyRecord = this.certService.record;
-  readonly hasLegacy = computed(() => this.certService.unlocked() && !this.isVerified());
+  readonly hasLegacy = computed(
+    () => this.certService.unlocked() && !this.isVerified()
+  );
 
   readonly unlocked = computed(() => this.isVerified() || this.hasLegacy());
   readonly isEligible = computed(() => this.certService.progress().isEligible);
@@ -85,7 +89,9 @@ export class InterviewCertificateComponent implements OnInit {
   // issued) — a legacy-only fallback, since a verified certificate never
   // reads this at all.
   readonly tierLabel = computed(() =>
-    readinessBandLabel(this.readinessService.readiness()?.band ?? CERTIFICATE_REQUIRED_BAND)
+    readinessBandLabel(
+      this.readinessService.readiness()?.band ?? CERTIFICATE_REQUIRED_BAND
+    )
   );
 
   // LEGACY CERTIFICATES ONLY — never read for a verified one (see the
@@ -97,10 +103,16 @@ export class InterviewCertificateComponent implements OnInit {
   readonly score = computed(() => this.historyService.trends().best);
 
   readonly recipientName = computed(
-    () => this.verifiedCertificate()?.recipientName ?? this.legacyRecord()?.recipientName ?? ''
+    () =>
+      this.verifiedCertificate()?.recipientName ??
+      this.legacyRecord()?.recipientName ??
+      ''
   );
   readonly certificateId = computed(
-    () => this.verifiedCertificate()?.certificateId ?? this.legacyRecord()?.certificateId ?? ''
+    () =>
+      this.verifiedCertificate()?.certificateId ??
+      this.legacyRecord()?.certificateId ??
+      ''
   );
 
   ngOnInit(): void {
@@ -118,12 +130,17 @@ export class InterviewCertificateComponent implements OnInit {
   }
 
   readonly issuedDate = computed(() => {
-    const iso = this.verifiedCertificate()?.issuedAt ?? this.legacyRecord()?.unlockedAt;
+    const iso =
+      this.verifiedCertificate()?.issuedAt ?? this.legacyRecord()?.unlockedAt;
     if (!iso) return '';
     try {
       const d = new Date(iso);
       if (Number.isNaN(d.getTime())) return iso;
-      return d.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+      return d.toLocaleDateString(undefined, {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
     } catch {
       return iso;
     }

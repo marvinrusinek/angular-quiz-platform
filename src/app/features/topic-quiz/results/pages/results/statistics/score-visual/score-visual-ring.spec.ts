@@ -17,7 +17,8 @@ describe('ScoreVisualComponent — score ring group', () => {
     TestBed.tick();
   };
   const ring = (): HTMLElement => root.querySelector('.circular-score')!;
-  const exposed = (): HTMLElement => ring().querySelector('.intro-exposed-text')!;
+  const exposed = (): HTMLElement =>
+    ring().querySelector('.intro-exposed-text')!;
 
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [ScoreVisualComponent] });
@@ -36,10 +37,14 @@ describe('ScoreVisualComponent — score ring group', () => {
     const visible = ring().querySelector('[data-intro-visible]')!;
     expect(visible.getAttribute('aria-hidden')).toBe('true');
     expect(visible.querySelector('svg.score-ring')).not.toBeNull();
-    expect(visible.querySelector('.percentage')?.textContent?.trim()).toBe('29%');
+    expect(visible.querySelector('.percentage')?.textContent?.trim()).toBe(
+      '29%'
+    );
     expect(visible.querySelector('.label')?.textContent?.trim()).toBe('Score');
     expect(exposed().closest('[aria-hidden="true"]')).toBeNull();
-    expect(ring().querySelectorAll('[tabindex], a, button, input')).toHaveLength(0);
+    expect(
+      ring().querySelectorAll('[tabindex], a, button, input')
+    ).toHaveLength(0);
     expect(ring().hasAttribute('tabindex')).toBe(false);
   });
 
@@ -53,7 +58,9 @@ describe('ScoreVisualComponent — score ring group', () => {
   it.each([0, 1, 29, 50, 99, 100])('follows the real percentage (%s%)', (p) => {
     setPct(p);
     expect(exposed().textContent).toBe(`${p}% Score`);
-    expect(ring().querySelector('.percentage')?.textContent?.trim()).toBe(`${p}%`);
+    expect(ring().querySelector('.percentage')?.textContent?.trim()).toBe(
+      `${p}%`
+    );
     expect(exposed().childNodes).toHaveLength(1);
   });
 

@@ -21,7 +21,8 @@ function stub<T extends object>(overrides: T = {} as T): any {
   return new Proxy(overrides as any, {
     get: (target, prop) => {
       if (prop === 'then') return undefined;
-      if (!(prop in target)) target[prop] = typeof prop === 'string' ? jestFn() : undefined;
+      if (!(prop in target))
+        target[prop] = typeof prop === 'string' ? jestFn() : undefined;
       return target[prop];
     }
   });
@@ -40,7 +41,10 @@ function jestFn(): any {
 describe('QuizNavigationService dot-jump redirect', () => {
   const questions = [
     { questionText: 'Q1 text', options: [{ text: 'a1' }] },
-    { questionText: 'Q2 text', options: [{ text: 'maintainability' }, { text: 'All of the above.' }] },
+    {
+      questionText: 'Q2 text',
+      options: [{ text: 'maintainability' }, { text: 'All of the above.' }]
+    },
     { questionText: 'Q3 text', options: [{ text: 'a3' }] },
     { questionText: 'Q4 text', options: [{ text: 'a4' }] },
     { questionText: 'Q5 text', options: [{ text: 'a5' }] }
@@ -68,15 +72,31 @@ describe('QuizNavigationService dot-jump redirect', () => {
       getQuestionByIndex: jest.fn((i: number) => of(questions[i]))
     });
     timer = stub();
-    loader = stub({ waitForDomStable: jest.fn().mockResolvedValue(undefined), quietZoneUntilSig: { set: jest.fn() }, questionToDisplaySig: { set: jest.fn() } });
+    loader = stub({
+      waitForDomStable: jest.fn().mockResolvedValue(undefined),
+      quietZoneUntilSig: { set: jest.fn() },
+      questionToDisplaySig: { set: jest.fn() }
+    });
     verdicts = stub();
 
     TestBed.configureTestingModule({
       providers: [
         QuizNavigationService,
         { provide: Router, useValue: router },
-        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => null } } } },
-        { provide: ExplanationTextService, useValue: stub({ _byIndex: null, _gate: null, formattedExplanationSig: { set: jest.fn() }, shouldDisplayExplanationSubject: null, isExplanationTextDisplayedSubject: null }) },
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: { get: () => null } } }
+        },
+        {
+          provide: ExplanationTextService,
+          useValue: stub({
+            _byIndex: null,
+            _gate: null,
+            formattedExplanationSig: { set: jest.fn() },
+            shouldDisplayExplanationSubject: null,
+            isExplanationTextDisplayedSubject: null
+          })
+        },
         { provide: NextButtonStateService, useValue: stub() },
         { provide: OptionLockStateService, useValue: stub() },
         { provide: QqcQuestionLoaderService, useValue: loader },
@@ -86,7 +106,14 @@ describe('QuizNavigationService dot-jump redirect', () => {
         { provide: TopicQuizTypeRegistry, useValue: stub() },
         { provide: QuizService, useValue: quizService },
         { provide: QuizStateService, useValue: stub() },
-        { provide: SelectedOptionService, useValue: stub({ getSelectionHistoryTextsForQuestion: () => [], uiSelectedTextsForQuestion: () => null, getSelectedOptionsForQuestion: () => [] }) },
+        {
+          provide: SelectedOptionService,
+          useValue: stub({
+            getSelectionHistoryTextsForQuestion: () => [],
+            uiSelectedTextsForQuestion: () => null,
+            getSelectedOptionsForQuestion: () => []
+          })
+        },
         { provide: TimerService, useValue: timer }
       ]
     });
@@ -98,14 +125,20 @@ describe('QuizNavigationService dot-jump redirect', () => {
 
     await service.navigateToQuestion(4);
 
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/quiz/question/dependency-injection/5');
+    expect(router.navigateByUrl).toHaveBeenCalledWith(
+      '/quiz/question/dependency-injection/5'
+    );
     expect(quizService.getQuestionByIndex).toHaveBeenCalledTimes(1);
     expect(quizService.getQuestionByIndex).toHaveBeenCalledWith(1);
     expect(quizService.setCurrentQuestionIndex).toHaveBeenCalled();
-    for (const call of quizService.setCurrentQuestionIndex.mock.calls) expect(call[0]).toBe(1);
+    for (const call of quizService.setCurrentQuestionIndex.mock.calls)
+      expect(call[0]).toBe(1);
     expect(timer.resetTimerFlagsFor).toHaveBeenCalledWith(1);
     expect(loader.emitQuestionTextSafely).toHaveBeenCalledWith('Q2 text', 1);
-    expect(loader.emitQuestionTextSafely).not.toHaveBeenCalledWith('Q5 text', expect.anything());
+    expect(loader.emitQuestionTextSafely).not.toHaveBeenCalledWith(
+      'Q5 text',
+      expect.anything()
+    );
   });
 
   it('a rejected jump creates no verdict record for the locked target (nothing that could later block Results)', async () => {
@@ -116,7 +149,8 @@ describe('QuizNavigationService dot-jump redirect', () => {
     // Navigation never dispatches or records an answer check; no verdict is created or failed for any question here.
     expect(verdicts.checkAnswer).not.toHaveBeenCalled();
     for (const [name, fn] of Object.entries(verdicts as Record<string, any>)) {
-      if (/check|start|apply|submit|retry/i.test(name) && fn?.mock) expect(fn).not.toHaveBeenCalled();
+      if (/check|start|apply|submit|retry/i.test(name) && fn?.mock)
+        expect(fn).not.toHaveBeenCalled();
     }
   });
 
@@ -126,7 +160,8 @@ describe('QuizNavigationService dot-jump redirect', () => {
     await service.navigateToQuestion(2);
 
     expect(quizService.getQuestionByIndex).toHaveBeenCalledWith(2);
-    for (const call of quizService.setCurrentQuestionIndex.mock.calls) expect(call[0]).toBe(2);
+    for (const call of quizService.setCurrentQuestionIndex.mock.calls)
+      expect(call[0]).toBe(2);
     expect(loader.emitQuestionTextSafely).toHaveBeenCalledWith('Q3 text', 2);
   });
 

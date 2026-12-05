@@ -17,12 +17,16 @@ export const FET_WRITE_RETRY_CASCADE_MS: readonly number[] = [50, 200, 500];
 /** Extended FET retry cascade for slower init paths (initial route hydration,
  *  shuffled-mode rebuild). Adds a 1-second tail for the late-arriving signal
  *  pipeline writes. */
-export const FET_WRITE_RETRY_LONG_CASCADE_MS: readonly number[] = [50, 200, 500, 1000];
+export const FET_WRITE_RETRY_LONG_CASCADE_MS: readonly number[] = [
+  50, 200, 500, 1000
+];
 
 /** Cascade for re-stamping the H3 heading on tab-visibility restore.
  *  Longer-tailed because the QQC visibility-restore flow runs async
  *  (350ms + 400ms setTimeouts) and may clear/replace qText after first replay. */
-export const VISIBILITY_RESTORE_REPLAY_CASCADE_MS: readonly number[] = [100, 500, 900, 1200, 2000];
+export const VISIBILITY_RESTORE_REPLAY_CASCADE_MS: readonly number[] = [
+  100, 500, 900, 1200, 2000
+];
 
 /** Generic 5-second timeout for `Promise.race` patterns where a stuck
  *  async operation should surface as a rejection rather than hang. */

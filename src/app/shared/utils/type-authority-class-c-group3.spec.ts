@@ -29,7 +29,8 @@ import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
 
 // jsdom has no structuredClone; QuizService clones the bank at construction.
 if (typeof (globalThis as any).structuredClone !== 'function') {
-  (globalThis as any).structuredClone = (v: unknown) => JSON.parse(JSON.stringify(v));
+  (globalThis as any).structuredClone = (v: unknown) =>
+    JSON.parse(JSON.stringify(v));
 }
 
 const q = (
@@ -100,7 +101,9 @@ describe('interaction mode follows the DECLARED type', () => {
 
   it('survives a malformed question without throwing', async () => {
     expect(await interaction(null as unknown as QuizQuestion)).toBe(false);
-    expect(await interaction({ questionText: 'x' } as unknown as QuizQuestion)).toBe(false);
+    expect(
+      await interaction({ questionText: 'x' } as unknown as QuizQuestion)
+    ).toBe(false);
   });
 
   it('the sync form agrees with the observable form', async () => {
@@ -140,7 +143,10 @@ describe('the BANNER path is deliberately still count-based', () => {
   });
 });
 
-const interactionOf = (mgr: QuizQuestionManagerService, question: QuizQuestion): Promise<boolean> =>
+const interactionOf = (
+  mgr: QuizQuestionManagerService,
+  question: QuizQuestion
+): Promise<boolean> =>
   firstValueFrom(mgr.isMultipleAnswerInteraction(question));
 
 describe('cold-load chain: BOTH primary and fallback are declared-first', () => {
@@ -178,7 +184,11 @@ describe('cold-load chain: BOTH primary and fallback are declared-first', () => 
       containerInitialized: true
     };
 
-    await service.runLoadDynamicComponent(host, question, question.options as Option[]);
+    await service.runLoadDynamicComponent(
+      host,
+      question,
+      question.options as Option[]
+    );
     return loadedAsMulti;
   };
 
@@ -191,7 +201,10 @@ describe('cold-load chain: BOTH primary and fallback are declared-first', () => 
         { provide: API_BASE_URL, useValue: 'https://api.test/api' },
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+          useValue: {
+            snapshot: { paramMap: { get: () => null } },
+            params: of({})
+          }
         }
       ]
     });
@@ -218,8 +231,12 @@ describe('cold-load chain: BOTH primary and fallback are declared-first', () => 
   });
 
   it('FALLBACK path is declared-first too when the primary throws', async () => {
-    expect(await coldLoad(q(QuestionType.SingleAnswer, 3), 'throws')).toBe(false);
-    expect(await coldLoad(q(QuestionType.MultipleAnswer, 1), 'throws')).toBe(true);
+    expect(await coldLoad(q(QuestionType.SingleAnswer, 3), 'throws')).toBe(
+      false
+    );
+    expect(await coldLoad(q(QuestionType.MultipleAnswer, 1), 'throws')).toBe(
+      true
+    );
   });
 
   it('uses the question PASSED IN, so shuffle position is irrelevant', async () => {

@@ -204,8 +204,8 @@ aqp-build-your-interview {
 
 .topic-category {
   break-inside: avoid;
-  -webkit-column-break-inside: avoid;   // Safari
-  page-break-inside: avoid;             // older engines
+  -webkit-column-break-inside: avoid; // Safari
+  page-break-inside: avoid; // older engines
   // The multi-column algorithm needs a block that establishes its own context
   // to reliably honour break-inside.
   display: inline-block;
@@ -485,7 +485,6 @@ aqp-build-your-interview {
   text-align-last: justify !important;
   text-justify: inter-character;
 }
-
 
 // Quick Setup is the original fieldset box; its legend (the border notch) holds the native h2.
 .quick-setup .quick-setup__heading {

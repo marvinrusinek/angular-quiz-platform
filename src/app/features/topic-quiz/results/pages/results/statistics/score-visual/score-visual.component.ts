@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input
+} from '@angular/core';
 
 import { IntroExposedTextDirective } from '../../../../../../../directives/intro-exposed-text.directive';
 
@@ -48,10 +53,18 @@ export class ScoreVisualComponent {
   readonly circleAria = computed(() => $localize`${this.percentage()}% Score`);
   // The breakdown rows. The VISIBLE rows and the text Narrator reads both come
   // from these signals (the visible rows add their ✔ ✖ ⏱ symbol).
-  readonly correctText = computed(() => $localize`${this.correctCount()} Correct`);
-  readonly incorrectText = computed(() => $localize`${this.incorrectCount()} Incorrect`);
-  readonly timedOutText = computed(() => $localize`${this.timedOutCount()} Timed Out`);
-  readonly unansweredText = computed(() => $localize`${this.unansweredCount()} Unanswered`);
+  readonly correctText = computed(
+    () => $localize`${this.correctCount()} Correct`
+  );
+  readonly incorrectText = computed(
+    () => $localize`${this.incorrectCount()} Incorrect`
+  );
+  readonly timedOutText = computed(
+    () => $localize`${this.timedOutCount()} Timed Out`
+  );
+  readonly unansweredText = computed(
+    () => $localize`${this.unansweredCount()} Unanswered`
+  );
   /** One line per visible row; the group exposes it as ONE text item. */
   readonly breakdownExposedText = computed(() =>
     [

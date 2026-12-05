@@ -1,7 +1,13 @@
 import { inject, Service, WritableSignal } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
 
-import { Option, Quiz, QuizQuestion, QuizStatus, SelectedOption } from '@shared/models';
+import {
+  Option,
+  Quiz,
+  QuizQuestion,
+  QuizStatus,
+  SelectedOption
+} from '@shared/models';
 
 import {
   SK_DOT_CONFIRMED,
@@ -117,7 +123,11 @@ export class QuizSessionManagerService {
     if (!quizId) return null;
 
     // Guard: Skip if questions already applied for this quiz
-    if (state.shuffledQuestions && state.shuffledQuestions.length > 0 && state.quizId === quizId)
+    if (
+      state.shuffledQuestions &&
+      state.shuffledQuestions.length > 0 &&
+      state.quizId === quizId
+    )
       return null;
 
     // Set quizId first to enable guard for subsequent calls
@@ -135,7 +145,9 @@ export class QuizSessionManagerService {
     if (!Array.isArray(questions) || questions.length === 0) return null;
 
     const sanitizedQuestions = questions
-      .map((question) => this.questionResolver.cloneQuestionForSession(question))
+      .map((question) =>
+        this.questionResolver.cloneQuestionForSession(question)
+      )
       .filter((question): question is QuizQuestion => !!question);
 
     if (sanitizedQuestions.length === 0) return null;
@@ -155,8 +167,14 @@ export class QuizSessionManagerService {
 
   private persistShuffledQuestions(state: QuizSessionState): void {
     try {
-      localStorage.setItem(SK_SHUFFLED_QUESTIONS, JSON.stringify(state.shuffledQuestions));
-      localStorage.setItem(SK_SHUFFLED_QUESTIONS_QUIZ_ID, String(state.quizId ?? ''));
+      localStorage.setItem(
+        SK_SHUFFLED_QUESTIONS,
+        JSON.stringify(state.shuffledQuestions)
+      );
+      localStorage.setItem(
+        SK_SHUFFLED_QUESTIONS_QUIZ_ID,
+        String(state.quizId ?? '')
+      );
     } catch (err: unknown) {
       console.error(
         'QuizSessionManagerService.applySessionQuestions shuffled questions persist failed:',
@@ -177,12 +195,15 @@ export class QuizSessionManagerService {
       Math.max(state.currentQuestionIndex ?? 0, 0),
       sanitizedQuestions.length - 1
     );
-    state.currentQuestionIndex = Number.isFinite(boundedIndex) ? boundedIndex : 0;
+    state.currentQuestionIndex = Number.isFinite(boundedIndex)
+      ? boundedIndex
+      : 0;
 
     state.currentQuestionIndexSig.set(state.currentQuestionIndex);
     state.currentQuestionIndexSubject.next(state.currentQuestionIndex);
 
-    const currentQuestion = sanitizedQuestions[state.currentQuestionIndex] ?? null;
+    const currentQuestion =
+      sanitizedQuestions[state.currentQuestionIndex] ?? null;
     state.currentQuestionSig.set(currentQuestion);
 
     const normalizedOptions = Array.isArray(currentQuestion?.options)
@@ -192,7 +213,11 @@ export class QuizSessionManagerService {
     if (currentQuestion) currentQuestion.options = normalizedOptions;
 
     if (currentQuestion && normalizedOptions.length > 0) {
-      state.emitQuestionAndOptions(currentQuestion, normalizedOptions, state.currentQuestionIndex);
+      state.emitQuestionAndOptions(
+        currentQuestion,
+        normalizedOptions,
+        state.currentQuestionIndex
+      );
     } else {
       state.nextQuestionSig.set(currentQuestion);
       state.nextOptionsSig.set(normalizedOptions);
@@ -206,7 +231,8 @@ export class QuizSessionManagerService {
     quizId: string,
     sanitizedQuestions: QuizQuestion[]
   ): void {
-    const correctAnswersMap = this.optionsService.calculateCorrectAnswers(sanitizedQuestions);
+    const correctAnswersMap =
+      this.optionsService.calculateCorrectAnswers(sanitizedQuestions);
     state.correctAnswers = correctAnswersMap;
 
     if (!Array.isArray(state.quizData)) state.quizData = [];
@@ -226,7 +252,9 @@ export class QuizSessionManagerService {
       questions: sanitizedQuestions
     };
 
-    const quizIndex = state.quizData.findIndex((quiz) => quiz.quizId === quizId);
+    const quizIndex = state.quizData.findIndex(
+      (quiz) => quiz.quizId === quizId
+    );
     if (quizIndex >= 0) {
       state.quizData[quizIndex] = updatedQuiz;
     } else {
@@ -276,7 +304,10 @@ export class QuizSessionManagerService {
   /**
    * Full session state reset: clears indices, subjects, scoring, and persistence.
    */
-  resetQuizSessionState(state: QuizSessionState, quizResetSource: Subject<void>): void {
+  resetQuizSessionState(
+    state: QuizSessionState,
+    quizResetSource: Subject<void>
+  ): void {
     state.resetScore();
     state.currentQuestionIndex = 0;
     state.currentQuestionIndexSig.set(0);
@@ -360,13 +391,20 @@ export class QuizSessionManagerService {
    * the bundled answer-key bank this migration exists to stop depending on.
    */
   resetQuestions(state: QuizSessionState): void {
-    const canonicalQuestions = this.dataLoader.getCanonicalQuestions(state.quizId);
+    const canonicalQuestions = this.dataLoader.getCanonicalQuestions(
+      state.quizId
+    );
     if (canonicalQuestions.length > 0) {
       const baseQuiz: Quiz =
         (state.activeQuiz?.quizId === state.quizId ? state.activeQuiz : null) ??
-        (state.selectedQuiz?.quizId === state.quizId ? state.selectedQuiz : null) ??
+        (state.selectedQuiz?.quizId === state.quizId
+          ? state.selectedQuiz
+          : null) ??
         ({ quizId: state.quizId } as Quiz);
-      const restartedQuiz: Quiz = structuredClone({ ...baseQuiz, questions: canonicalQuestions });
+      const restartedQuiz: Quiz = structuredClone({
+        ...baseQuiz,
+        questions: canonicalQuestions
+      });
       state.quizData = [restartedQuiz];
       state.questions = restartedQuiz.questions ?? [];
     } else {

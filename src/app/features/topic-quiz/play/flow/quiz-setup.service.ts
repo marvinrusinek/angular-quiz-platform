@@ -78,7 +78,9 @@ export class QuizSetupService {
   // ─── Route (delegated) ───────────────────────────────────────
 
   subscribeToRouteEvents(host: Host): void {
-    this.routeService.subscribeToRouteEvents(host, (h: Host) => this.dataService.loadQuestions(h));
+    this.routeService.subscribeToRouteEvents(host, (h: Host) =>
+      this.dataService.loadQuestions(h)
+    );
   }
 
   fetchTotalQuestions(host: Host): void {
@@ -119,7 +121,10 @@ export class QuizSetupService {
     return this.routeService.updateContentBasedOnIndex(host, index);
   }
 
-  async loadQuestionByRouteIndex(host: Host, routeIndex: number): Promise<void> {
+  async loadQuestionByRouteIndex(
+    host: Host,
+    routeIndex: number
+  ): Promise<void> {
     return this.routeService.loadQuestionByRouteIndex(host, routeIndex);
   }
 
@@ -178,8 +183,11 @@ export class QuizSetupService {
         // overrides it — visible to the user as a "Q1 then Q3" flash, or
         // worse, as Q1 stuck if the override never lands.
         const currentIdx = host.currentQuestionIndex();
-        const seedIdx = Number.isFinite(currentIdx) && currentIdx >= 0 ? currentIdx : 0;
-        const trimmed = (this.quizService.questions?.[seedIdx]?.questionText ?? '').trim();
+        const seedIdx =
+          Number.isFinite(currentIdx) && currentIdx >= 0 ? currentIdx : 0;
+        const trimmed = (
+          this.quizService.questions?.[seedIdx]?.questionText ?? ''
+        ).trim();
         if (trimmed) host.questionToDisplaySig.set(trimmed);
         this.quizContentLoaderService.seedFirstQuestionText();
         host.cdRef.markForCheck();
@@ -198,12 +206,21 @@ export class QuizSetupService {
     this.dataService.createQuestionData(host);
   }
 
-  async handleNavigationToQuestion(host: Host, questionIndex: number): Promise<void> {
+  async handleNavigationToQuestion(
+    host: Host,
+    questionIndex: number
+  ): Promise<void> {
     return this.dataService.handleNavigationToQuestion(host, questionIndex);
   }
 
-  async updateQuestionStateAndExplanation(host: Host, questionIndex: number): Promise<void> {
-    return this.dataService.updateQuestionStateAndExplanation(host, questionIndex);
+  async updateQuestionStateAndExplanation(
+    host: Host,
+    questionIndex: number
+  ): Promise<void> {
+    return this.dataService.updateQuestionStateAndExplanation(
+      host,
+      questionIndex
+    );
   }
 
   selectedAnswer(host: Host, optionIndex: number): void {
@@ -217,47 +234,62 @@ export class QuizSetupService {
     const qqc = host.quizQuestionComponent?.();
     if (qqc) qqc.renderReady.set(false);
 
-    this.sharedVisibilityService.pageVisibility$.subscribe((isHidden: boolean) => {
-      const needsRender = this.quizVisibilityRestoreService.handleVisibilityChange(isHidden, {
-        currentQuestion: host.currentQuestion(),
-        optionsToDisplay: host.optionsToDisplaySig(),
-        explanationToDisplay: host.explanationToDisplay(),
-        combinedQuestionData: host.combinedQuestionData,
-        optionsToDisplaySig: host.optionsToDisplaySig
-      });
-      if (needsRender) {
-        host.cdRef.markForCheck();
-      }
+    this.sharedVisibilityService.pageVisibility$.subscribe(
+      (isHidden: boolean) => {
+        const needsRender =
+          this.quizVisibilityRestoreService.handleVisibilityChange(isHidden, {
+            currentQuestion: host.currentQuestion(),
+            optionsToDisplay: host.optionsToDisplaySig(),
+            explanationToDisplay: host.explanationToDisplay(),
+            combinedQuestionData: host.combinedQuestionData,
+            optionsToDisplaySig: host.optionsToDisplaySig
+          });
+        if (needsRender) {
+          host.cdRef.markForCheck();
+        }
 
-      // When tab becomes visible, restore selection message for current question
-      if (!isHidden) {
-        const idx = host.currentQuestionIndex();
-        const isAnswered = this.selectedOptionService.isQuestionAnswered(idx);
-        // A question that already timed out is not "fresh" — forcing the
-        // baseline here overwrote the correct "Please select an option..."
-        // nav-derived message with a first-visit framing on tab return.
-        const alreadyTimedOut = this.dotStatusService.timedOutFetForced.has(idx);
-        if (!isAnswered && !alreadyTimedOut) this.selectionMessageService.forceBaseline(idx);
-        const question = this.quizService.questions?.[idx] ?? host.questionsArray()?.[idx] ?? null;
-        if (question) {
-          // Heading is rendered by the single-source headingHtml computed; the
-          // setTimeout cascade that stamped question text into <h3> is no longer
-          // needed (the computed renders the question from state).
+        // When tab becomes visible, restore selection message for current question
+        if (!isHidden) {
+          const idx = host.currentQuestionIndex();
+          const isAnswered = this.selectedOptionService.isQuestionAnswered(idx);
+          // A question that already timed out is not "fresh" — forcing the
+          // baseline here overwrote the correct "Please select an option..."
+          // nav-derived message with a first-visit framing on tab return.
+          const alreadyTimedOut =
+            this.dotStatusService.timedOutFetForced.has(idx);
+          if (!isAnswered && !alreadyTimedOut)
+            this.selectionMessageService.forceBaseline(idx);
+          const question =
+            this.quizService.questions?.[idx] ??
+            host.questionsArray()?.[idx] ??
+            null;
+          if (question) {
+            // Heading is rendered by the single-source headingHtml computed; the
+            // setTimeout cascade that stamped question text into <h3> is no longer
+            // needed (the computed renders the question from state).
+          }
         }
       }
-    });
+    );
 
     host.subscriptions.add(
-      this.quizService.quizReset$.subscribe(() => this.dataService.refreshQuestionOnReset(host))
+      this.quizService.quizReset$.subscribe(() =>
+        this.dataService.refreshQuestionOnReset(host)
+      )
     );
 
     host.subscriptions.add(
       this.quizService.questions$.subscribe((questions: QuizQuestion[]) => {
         const serviceQuizId = this.quizService.getCurrentQuizId();
-        if (questions?.length && (!host.quizId() || serviceQuizId === host.quizId())) {
+        if (
+          questions?.length &&
+          (!host.quizId() || serviceQuizId === host.quizId())
+        ) {
           const shuffled = this.quizService.shuffledQuestions;
           const effectiveQuestions =
-            this.quizService.isShuffleEnabled() && shuffled?.length > 0 ? shuffled : questions;
+            this.quizService.isShuffleEnabled() && shuffled?.length > 0
+              ? shuffled
+              : questions;
           host.questions.set(effectiveQuestions);
           host.questionsArray.set([...effectiveQuestions]);
           host.totalQuestions.set(effectiveQuestions.length);
@@ -266,12 +298,16 @@ export class QuizSetupService {
       })
     );
 
-    this.selectedOptionService.selectedOption$.subscribe((selections: any[]) => {
-      const qIndex = selections?.[0]?.questionIndex ?? host.currentQuestionIndex();
-      if (selections && selections.length > 0) host.markQuestionAnswered(qIndex);
-      host.updateDotStatus(qIndex);
-      host.cdRef.markForCheck();
-    });
+    this.selectedOptionService.selectedOption$.subscribe(
+      (selections: any[]) => {
+        const qIndex =
+          selections?.[0]?.questionIndex ?? host.currentQuestionIndex();
+        if (selections && selections.length > 0)
+          host.markQuestionAnswered(qIndex);
+        host.updateDotStatus(qIndex);
+        host.cdRef.markForCheck();
+      }
+    );
 
     this.quizService.currentQuestion$.subscribe({
       next: (newQuestion: QuizQuestion | null) => {
@@ -286,11 +322,19 @@ export class QuizSetupService {
   }
 
   // ── onOptionSelected ──────────────────────────────────────────
-  async onOptionSelected(host: Host, option: any, isUserAction: boolean = true): Promise<void> {
+  async onOptionSelected(
+    host: Host,
+    option: any,
+    isUserAction: boolean = true
+  ): Promise<void> {
     if (!isUserAction) return;
     const id = option?.optionId ?? option?.id ?? option?.displayOrder ?? -1;
     const now = Date.now();
-    if (id !== -1 && id === (host._lastOptionId ?? -1) && now - (host._lastClickTime ?? 0) < 200)
+    if (
+      id !== -1 &&
+      id === (host._lastOptionId ?? -1) &&
+      now - (host._lastClickTime ?? 0) < 200
+    )
       return;
     host._lastClickTime = now;
     host._lastOptionId = id;
@@ -299,13 +343,16 @@ export class QuizSetupService {
     const idx = host.normalizeQuestionIndex(option?.questionIndex);
 
     const _isShuf =
-      this.quizService?.isShuffleEnabled?.() && this.quizService?.shuffledQuestions?.length > 0;
+      this.quizService?.isShuffleEnabled?.() &&
+      this.quizService?.shuffledQuestions?.length > 0;
     const authQ = _isShuf
       ? (this.quizService?.getQuestionsInDisplayOrder?.()?.[idx] ??
         this.quizService?.shuffledQuestions?.[idx] ??
         host.currentQuestion())
       : (this.quizService.questions?.[idx] ?? host.currentQuestion());
-    const correctCount = (authQ?.options ?? []).filter((o: any) => isOptionCorrect(o)).length;
+    const correctCount = (authQ?.options ?? []).filter((o: any) =>
+      isOptionCorrect(o)
+    ).length;
     // Declared type wins; the count is the REMOVE IN /questions CONTENT
     // CUTOVER fallback for questions the API has not typed yet.
     const isMultiAnswer = resolveIsMultiAnswer(
@@ -318,9 +365,13 @@ export class QuizSetupService {
       try {
         const clickedText = norm(option?.text);
         if (clickedText) {
-          const pq = this.quizService?.getPristineQuestionByText(authQ?.questionText);
+          const pq = this.quizService?.getPristineQuestionByText(
+            authQ?.questionText
+          );
           if (pq) {
-            const mo = (pq.options ?? []).find((o: any) => norm(o?.text) === clickedText);
+            const mo = (pq.options ?? []).find(
+              (o: any) => norm(o?.text) === clickedText
+            );
             if (mo) clickedIsCorrectForFET = isOptionCorrect(mo);
           }
         }
@@ -359,8 +410,10 @@ export class QuizSetupService {
     host.markQuestionAnswered(progressIdx);
     host.updateDotStatus(idx);
 
-    const confirmed = this.selectedOptionService.clickConfirmedDotStatus.get(idx);
-    const dotStatus = confirmed || this.dotStatusService.dotStatusCache.get(idx);
+    const confirmed =
+      this.selectedOptionService.clickConfirmedDotStatus.get(idx);
+    const dotStatus =
+      confirmed || this.dotStatusService.dotStatusCache.get(idx);
     if (dotStatus === 'correct' || dotStatus === 'wrong') {
       this.quizPersistence.setPersistedDotStatus(host.quizId(), idx, dotStatus);
     }
@@ -377,26 +430,42 @@ export class QuizSetupService {
       host.updateDotStatus(idx);
       const delayedDotStatus = this.dotStatusService.dotStatusCache.get(idx);
       if (delayedDotStatus === 'correct' || delayedDotStatus === 'wrong') {
-        this.quizPersistence.setPersistedDotStatus(host.quizId(), idx, delayedDotStatus);
+        this.quizPersistence.setPersistedDotStatus(
+          host.quizId(),
+          idx,
+          delayedDotStatus
+        );
       }
       host.cdRef.markForCheck();
     }, 150);
   }
 
   // ── advanceQuestion / restartQuiz ─────────────────────────────
-  async advanceQuestion(host: Host, direction: 'next' | 'previous'): Promise<void> {
+  async advanceQuestion(
+    host: Host,
+    direction: 'next' | 'previous'
+  ): Promise<void> {
     const leavingIdx = host.currentQuestionIndex();
     this.quizContentLoaderService.snapshotLeavingQuestion({
       leavingIdx,
       leavingDotClass: host.getDotClass(leavingIdx),
       quizId: host.quizId(),
-      getScoringKey: (idx: number) => this.dotStatusService.getScoringKey(host.quizId(), idx)
+      getScoringKey: (idx: number) =>
+        this.dotStatusService.getScoringKey(host.quizId(), idx)
     });
     const leavingDotClass = host.getDotClass(leavingIdx);
     if (leavingDotClass.includes('correct'))
-      this.quizPersistence.setPersistedDotStatus(host.quizId(), leavingIdx, 'correct');
+      this.quizPersistence.setPersistedDotStatus(
+        host.quizId(),
+        leavingIdx,
+        'correct'
+      );
     else if (leavingDotClass.includes('wrong'))
-      this.quizPersistence.setPersistedDotStatus(host.quizId(), leavingIdx, 'wrong');
+      this.quizPersistence.setPersistedDotStatus(
+        host.quizId(),
+        leavingIdx,
+        'wrong'
+      );
     host.animationStateSig.set('animationStarted');
     this.selectedOptionService.setAnswered(false);
     this.quizStateService.resetInteraction();
@@ -406,10 +475,13 @@ export class QuizSetupService {
       // When advancing forward onto an already-answered question (revisit via
       // Next), preserve its dot status so it stays correct/wrong and its timer
       // stays frozen — deleting it here was re-arming the countdown.
-      const destAlreadyAnswered = this.selectedOptionService.clickConfirmedDotStatus.has(destIndex);
+      const destAlreadyAnswered =
+        this.selectedOptionService.clickConfirmedDotStatus.has(destIndex);
       if (destIndex < host.totalQuestions() && !destAlreadyAnswered) {
         this.dotStatusService.clearForIndex(destIndex);
-        this.selectedOptionService.lastClickedCorrectByQuestion.delete(destIndex);
+        this.selectedOptionService.lastClickedCorrectByQuestion.delete(
+          destIndex
+        );
         this.selectedOptionService.clickConfirmedDotStatus.delete(destIndex);
         this.quizPersistence.clearPersistedDotStatus(host.quizId(), destIndex);
         removeSessionKey(SK_DOT_CONFIRMED + destIndex);
@@ -469,12 +541,16 @@ export class QuizSetupService {
       .navigate(['/quiz/question', host.quizId(), 1])
       .then(() => {
         host.currentQuestionIndex.set(0);
-        this.quizResetService.applyPostRestartState(host.totalQuestions(), () => {
-          host.sharedOptionComponent?.()?.generateOptionBindings();
-          host.cdRef.markForCheck();
-        });
+        this.quizResetService.applyPostRestartState(
+          host.totalQuestions(),
+          () => {
+            host.sharedOptionComponent?.()?.generateOptionBindings();
+            host.cdRef.markForCheck();
+          }
+        );
 
-        const question = this.quizService.questions?.[0] ?? host.questionsArray()?.[0] ?? null;
+        const question =
+          this.quizService.questions?.[0] ?? host.questionsArray()?.[0] ?? null;
         if (question) {
           // Heading is rendered by the single-source headingHtml computed; the
           // setTimeout cascade that stamped question text into <h3> is no longer
@@ -485,19 +561,24 @@ export class QuizSetupService {
   }
 
   subscribeToTimerExpiry(host: Host): void {
-    this.timerService.expired$.pipe(takeUntilDestroyed(host.destroyRef)).subscribe(() => {
-      const idx = host.currentQuestionIndex();
-      // Use the authoritative committed-selection map, not
-      // getSelectionsForQuestion(): for the current question that helper
-      // reports every option as "active" (raw options carry no
-      // selected:false flag), so it never reads as unanswered.
-      const answered =
-        (this.selectedOptionService.getSelectedOptionsForQuestion?.(idx) ?? []).length > 0;
-      if (!answered) {
-        this.dotStatusService.timerExpiredUnanswered.add(idx);
-        host.cdRef.markForCheck();
-      }
-    });
+    this.timerService.expired$
+      .pipe(takeUntilDestroyed(host.destroyRef))
+      .subscribe(() => {
+        const idx = host.currentQuestionIndex();
+        // Use the authoritative committed-selection map, not
+        // getSelectionsForQuestion(): for the current question that helper
+        // reports every option as "active" (raw options carry no
+        // selected:false flag), so it never reads as unanswered.
+        const answered =
+          (
+            this.selectedOptionService.getSelectedOptionsForQuestion?.(idx) ??
+            []
+          ).length > 0;
+        if (!answered) {
+          this.dotStatusService.timerExpiredUnanswered.add(idx);
+          host.cdRef.markForCheck();
+        }
+      });
   }
 
   setupQuiz(host: Host): void {
@@ -511,18 +592,23 @@ export class QuizSetupService {
   }
 
   showExplanationForQuestion(host: Host, qIdx: number): void {
-    const { explanationHtml } = this.quizContentLoaderService.prepareExplanationForQuestion({
-      qIdx,
-      questionsArray: host.questionsArray(),
-      quiz: host.quiz(),
-      currentQuestionIndex: host.currentQuestionIndex(),
-      currentQuestion: host.currentQuestion()
-    });
+    const { explanationHtml } =
+      this.quizContentLoaderService.prepareExplanationForQuestion({
+        qIdx,
+        questionsArray: host.questionsArray(),
+        quiz: host.quiz(),
+        currentQuestionIndex: host.currentQuestionIndex(),
+        currentQuestion: host.currentQuestion()
+      });
     host.explanationToDisplay.set(explanationHtml);
     host.cdRef.markForCheck();
   }
 
-  onExplanationChanged(host: Host, explanation: string | any, index?: number): void {
+  onExplanationChanged(
+    host: Host,
+    explanation: string | any,
+    index?: number
+  ): void {
     const resolved = this.quizContentLoaderService.resolveExplanationChange(
       explanation,
       index,
@@ -530,7 +616,8 @@ export class QuizSetupService {
     );
     if (!resolved) return;
 
-    const qIdx = resolved.index ?? this.quizService.getCurrentQuestionIndex?.() ?? 0;
+    const qIdx =
+      resolved.index ?? this.quizService.getCurrentQuestionIndex?.() ?? 0;
 
     const rawQ = this.resolveDisplayQuestion(qIdx);
     const { correctCount, correctTexts } = this.resolveCorrectInfo(rawQ);
@@ -543,19 +630,25 @@ export class QuizSetupService {
     }
 
     // Multi-answer: only show the FET once all correct are selected (or scored).
-    if (isMultiAnswer && !this.isMultiAnswerReadyForExplanation(qIdx, correctTexts)) {
+    if (
+      isMultiAnswer &&
+      !this.isMultiAnswerReadyForExplanation(qIdx, correctTexts)
+    ) {
       return;
     }
 
     host.explanationToDisplay.set(resolved.text);
-    this.explanationTextService.setExplanationText(resolved.text, { index: resolved.index });
+    this.explanationTextService.setExplanationText(resolved.text, {
+      index: resolved.index
+    });
     this.explanationTextService.setShouldDisplayExplanation(true);
   }
 
   // Resolve the display-order question (shuffle-aware) for an index.
   private resolveDisplayQuestion(qIdx: number): any {
     const _isShufEC =
-      this.quizService?.isShuffleEnabled?.() && this.quizService?.shuffledQuestions?.length > 0;
+      this.quizService?.isShuffleEnabled?.() &&
+      this.quizService?.shuffledQuestions?.length > 0;
     return _isShufEC
       ? (this.quizService?.getQuestionsInDisplayOrder?.()?.[qIdx] ??
           this.quizService?.shuffledQuestions?.[qIdx] ??
@@ -565,15 +658,22 @@ export class QuizSetupService {
 
   // Resolve correct count + texts from pristine quizInitialState, falling back
   // to the raw question's options.
-  private resolveCorrectInfo(rawQ: any): { correctCount: number; correctTexts: string[] } {
+  private resolveCorrectInfo(rawQ: any): {
+    correctCount: number;
+    correctTexts: string[];
+  } {
     let correctCount = 0;
     let correctTexts: string[] = [];
     try {
-      const pq = this.quizService?.getPristineQuestionByText(rawQ?.questionText);
+      const pq = this.quizService?.getPristineQuestionByText(
+        rawQ?.questionText
+      );
       if (pq) {
         const pOpts = (pq.options ?? []).filter((o: any) => isOptionCorrect(o));
         correctCount = pOpts.length;
-        correctTexts = pOpts.map((o: any) => norm(o?.text)).filter((t: string) => !!t);
+        correctTexts = pOpts
+          .map((o: any) => norm(o?.text))
+          .filter((t: string) => !!t);
       }
     } catch (err: unknown) {
       swallow('quiz-setup.service.ts', err); /* ignore */
@@ -595,7 +695,8 @@ export class QuizSetupService {
     try {
       const scoringSvc = this.quizService?.scoringService;
       const isShuf =
-        this.quizService?.isShuffleEnabled?.() && this.quizService?.shuffledQuestions?.length > 0;
+        this.quizService?.isShuffleEnabled?.() &&
+        this.quizService?.shuffledQuestions?.length > 0;
       if (isShuf && scoringSvc?.questionCorrectness) {
         let effectiveQuizId = this.quizService?.quizId || '';
         if (!effectiveQuizId) {
@@ -606,16 +707,21 @@ export class QuizSetupService {
           }
         }
         if (effectiveQuizId) {
-          const origIdx = scoringSvc.quizShuffleService?.toOriginalIndex?.(effectiveQuizId, qIdx);
+          const origIdx = scoringSvc.quizShuffleService?.toOriginalIndex?.(
+            effectiveQuizId,
+            qIdx
+          );
           if (typeof origIdx === 'number' && origIdx >= 0) {
-            scoredCorrect = scoringSvc.questionCorrectness.get(origIdx) === true;
+            scoredCorrect =
+              scoringSvc.questionCorrectness.get(origIdx) === true;
           }
         }
       } else {
         scoredCorrect = scoringSvc?.questionCorrectness?.get(qIdx) === true;
       }
       if (!scoredCorrect) {
-        scoredCorrect = this.explanationTextService.fetBypassForQuestion?.get(qIdx) === true;
+        scoredCorrect =
+          this.explanationTextService.fetBypassForQuestion?.get(qIdx) === true;
       }
     } catch (err: unknown) {
       swallow('quiz-setup.service.ts', err); /* ignore */
@@ -625,8 +731,12 @@ export class QuizSetupService {
 
   // Multi-answer FET gate: ready once all pristine-correct texts are selected,
   // or the question is otherwise scored correct.
-  private isMultiAnswerReadyForExplanation(qIdx: number, correctTexts: string[]): boolean {
-    const selections = this.selectedOptionService.getSelectedOptionsForQuestion(qIdx) ?? [];
+  private isMultiAnswerReadyForExplanation(
+    qIdx: number,
+    correctTexts: string[]
+  ): boolean {
+    const selections =
+      this.selectedOptionService.getSelectedOptionsForQuestion(qIdx) ?? [];
     const selTexts = new Set(
       selections
         .filter((s: any) => s?.selected !== false)
@@ -634,7 +744,8 @@ export class QuizSetupService {
         .filter((t: string) => !!t)
     );
     const allCorrectSelected =
-      correctTexts.length > 0 && correctTexts.every((t: string) => selTexts.has(t));
+      correctTexts.length > 0 &&
+      correctTexts.every((t: string) => selTexts.has(t));
     if (allCorrectSelected) return true;
     return this.resolveScoredCorrect(qIdx);
   }
@@ -646,7 +757,10 @@ export class QuizSetupService {
       .pipe(
         filter(
           (p): p is QuestionPayload =>
-            !!p && !!p.question && Array.isArray(p.options) && p.options.length > 0
+            !!p &&
+            !!p.question &&
+            Array.isArray(p.options) &&
+            p.options.length > 0
         )
       )
       .subscribe((payload) => {
@@ -672,7 +786,9 @@ export class QuizSetupService {
         }
 
         host.combinedQuestionData.set(payload);
-        host.questionToDisplaySig.set(payload.question.questionText?.trim() ?? '');
+        host.questionToDisplaySig.set(
+          payload.question.questionText?.trim() ?? ''
+        );
         host.cdRef.markForCheck();
       });
   }
@@ -732,11 +848,12 @@ export class QuizSetupService {
       this.performFreshStartReset(host);
     }
 
-    const cleared = this.quizResetService.clearStaleProgressAndDotStateForFreshStart(
-      host.currentQuestionIndex(),
-      host.quizId(),
-      host.totalQuestions()
-    );
+    const cleared =
+      this.quizResetService.clearStaleProgressAndDotStateForFreshStart(
+        host.currentQuestionIndex(),
+        host.quizId(),
+        host.totalQuestions()
+      );
     if (cleared) host.progressSig.set(0);
     return freshFromResults;
   }
@@ -745,7 +862,8 @@ export class QuizSetupService {
   private readFreshFromResults(): boolean {
     let freshFromResults = false;
     try {
-      freshFromResults = sessionStorage.getItem('freshStartFromResults') === 'true';
+      freshFromResults =
+        sessionStorage.getItem('freshStartFromResults') === 'true';
       sessionStorage.removeItem('freshStartFromResults');
     } catch (err: unknown) {
       swallow('quiz-setup.service.ts', err);
@@ -765,9 +883,14 @@ export class QuizSetupService {
 
   // Full reset of service + persisted + session state on a fresh start from results.
   private performFreshStartReset(host: Host): void {
-    this.quizResetService.performRestartServiceResets(host.quizId(), host.totalQuestions() || 20);
+    this.quizResetService.performRestartServiceResets(
+      host.quizId(),
+      host.totalQuestions() || 20
+    );
     this.dotStatusService.clearAllMaps();
-    this.quizPersistence.clearClickConfirmedDotStatus(host.totalQuestions() || 20);
+    this.quizPersistence.clearClickConfirmedDotStatus(
+      host.totalQuestions() || 20
+    );
     this.quizPersistence.clearAllPersistedDotStatus(host.quizId());
     this.selectedOptionService.lastClickedCorrectByQuestion.clear();
     this.selectedOptionService.clearRefreshBackup();
@@ -792,14 +915,17 @@ export class QuizSetupService {
 
   // Seed answeredQuestionIndices / progress from confirmed dot status.
   private restoreAnsweredFromDotStatus(host: Host): void {
-    for (const [idx, status] of this.selectedOptionService.clickConfirmedDotStatus) {
+    for (const [idx, status] of this.selectedOptionService
+      .clickConfirmedDotStatus) {
       if (status === 'correct' || status === 'wrong') {
         host.answeredQuestionIndices.add(idx);
       }
     }
     if (host.answeredQuestionIndices.size > 0) {
       host.progressSig.set(
-        Math.round((host.answeredQuestionIndices.size / host.totalQuestions()) * 100)
+        Math.round(
+          (host.answeredQuestionIndices.size / host.totalQuestions()) * 100
+        )
       );
     }
   }
@@ -815,7 +941,9 @@ export class QuizSetupService {
           if (!isNaN(parsed) && parsed > 0) {
             host.progressSig.set(parsed);
           }
-          const savedIndices = sessionStorage.getItem('answeredQuestionIndices');
+          const savedIndices = sessionStorage.getItem(
+            'answeredQuestionIndices'
+          );
           if (savedIndices) {
             const indices: number[] = JSON.parse(savedIndices);
             for (const idx of indices) {
@@ -848,10 +976,12 @@ export class QuizSetupService {
 
   // On refresh of an already-answered question, re-enable answered/Next state.
   private applyAnsweredOnRefresh(host: Host): void {
-    const confirmedStatus = this.selectedOptionService.clickConfirmedDotStatus.get(
-      host.currentQuestionIndex()
-    );
-    const isAnsweredOnRefresh = confirmedStatus === 'correct' || confirmedStatus === 'wrong';
+    const confirmedStatus =
+      this.selectedOptionService.clickConfirmedDotStatus.get(
+        host.currentQuestionIndex()
+      );
+    const isAnsweredOnRefresh =
+      confirmedStatus === 'correct' || confirmedStatus === 'wrong';
     if (isAnsweredOnRefresh) {
       setTimeout(() => {
         this.selectedOptionService.setAnswered(true, true);
@@ -915,7 +1045,9 @@ export class QuizSetupService {
 
   async runAfterViewInit(host: Host): Promise<void> {
     setTimeout(() => host.checkScrollIndicator(), 500);
-    void host.quizQuestionLoaderService.loadQuestionContents(host.currentQuestionIndex());
+    void host.quizQuestionLoaderService.loadQuestionContents(
+      host.currentQuestionIndex()
+    );
 
     if (host.quizQuestionLoaderService.pendingOptions?.length) {
       const opts = host.quizQuestionLoaderService.pendingOptions;
@@ -937,7 +1069,12 @@ export class QuizSetupService {
     // option's native input rather than re-implementing the selection
     // logic, so the keyboard path is identical to a mouse click and
     // can't drift from the (fragile) click pipeline.
-    if (/^[1-9]$/.test(event.key) && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    if (
+      /^[1-9]$/.test(event.key) &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey
+    ) {
       this.selectOptionByKeyboard(Number(event.key) - 1, event);
       return;
     }
@@ -950,7 +1087,8 @@ export class QuizSetupService {
         // Enter belongs to a focused control (a button or link is activated, a field is edited): the page-level shortcut only
         // applies when focus is on non-interactive content. Next and Show Results are buttons themselves, so they are
         // activated natively exactly once.
-        if (event.key === 'Enter' && isInteractiveKeyTarget(event.target)) return;
+        if (event.key === 'Enter' && isInteractiveKeyTarget(event.target))
+          return;
         if (host.shouldShowNextButton()) {
           // Advance only when the CURRENT question is genuinely answered — OR
           // its timer has expired (auto-advance is allowed even if unanswered).
@@ -961,7 +1099,8 @@ export class QuizSetupService {
           const answered =
             this.quizStateService.isQuestionAnswered(currentIdx) ||
             this.selectedOptionService.isQuestionAnswered(currentIdx);
-          const timerExpired = this.timerService.expiredForQuestionIndexSig() === currentIdx;
+          const timerExpired =
+            this.timerService.expiredForQuestionIndexSig() === currentIdx;
           if ((!answered && !timerExpired) || !host.nextButtonEnabled()) return;
           event.preventDefault();
           await host.advanceToNextQuestion();
@@ -991,11 +1130,19 @@ export class QuizSetupService {
 
   // Selects the option at displayIndex by clicking its native input,
   // mirroring a real mouse click through the existing pipeline.
-  private selectOptionByKeyboard(displayIndex: number, event: KeyboardEvent): void {
+  private selectOptionByKeyboard(
+    displayIndex: number,
+    event: KeyboardEvent
+  ): void {
     // Never hijack number keys while a dialog (e.g. restart confirm) is open.
-    if (document.querySelector('.cdk-overlay-container .mat-mdc-dialog-container')) return;
+    if (
+      document.querySelector('.cdk-overlay-container .mat-mdc-dialog-container')
+    )
+      return;
 
-    const rows = document.querySelectorAll<HTMLElement>('.options-group .option-row');
+    const rows = document.querySelectorAll<HTMLElement>(
+      '.options-group .option-row'
+    );
     const row = rows[displayIndex];
     if (!row) return;
 

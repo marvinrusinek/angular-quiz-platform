@@ -1,7 +1,8 @@
 {
   "trailingComma": "none",
   "singleQuote": true,
-  "printWidth": 100,
+  "printWidth": 80,
+  "embeddedLanguageFormatting": "off",
   "tabWidth": 2,
   "htmlWhitespaceSensitivity": "ignore",
   "singleAttributePerLine": true

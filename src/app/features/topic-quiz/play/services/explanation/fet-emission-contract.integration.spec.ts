@@ -24,7 +24,8 @@
 // jsdom doesn't expose structuredClone in some versions; polyfill before
 // the QuizService module is loaded (its field initializer calls it).
 if (typeof (globalThis as any).structuredClone !== 'function') {
-  (globalThis as any).structuredClone = (v: any) => JSON.parse(JSON.stringify(v));
+  (globalThis as any).structuredClone = (v: any) =>
+    JSON.parse(JSON.stringify(v));
 }
 
 import { provideHttpClient } from '@angular/common/http';
@@ -47,7 +48,10 @@ describe('FET emission contract', () => {
         provideHttpClientTesting(),
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+          useValue: {
+            snapshot: { paramMap: { get: () => null } },
+            params: of({})
+          }
         }
       ]
     });
@@ -108,11 +112,15 @@ describe('FET emission contract', () => {
   // ── boundary / robustness ─────────────────────────────────────────
 
   it('emitFormatted does not throw on negative indices with bypassGuard', () => {
-    expect(() => service.emitFormatted(-1, 'fallback', { bypassGuard: true })).not.toThrow();
+    expect(() =>
+      service.emitFormatted(-1, 'fallback', { bypassGuard: true })
+    ).not.toThrow();
   });
 
   it('emitFormatted does not throw on extreme indices', () => {
-    expect(() => service.emitFormatted(9999, 'extreme', { bypassGuard: true })).not.toThrow();
+    expect(() =>
+      service.emitFormatted(9999, 'extreme', { bypassGuard: true })
+    ).not.toThrow();
   });
 
   // ── tripwires for known bug surfaces (see E6_FET_STATE_MACHINE_DESIGN.md) ──
@@ -197,7 +205,9 @@ describe('FET emission contract', () => {
     // Disrupt the primary unlock: make rAF a no-op so the inner setTimeout
     // that clears the lock is never scheduled. Only the watchdog (a direct
     // setTimeout) remains to recover the gate.
-    const rafSpy = jest.spyOn(window, 'requestAnimationFrame').mockImplementation(() => 0 as any);
+    const rafSpy = jest
+      .spyOn(window, 'requestAnimationFrame')
+      .mockImplementation(() => 0 as any);
 
     try {
       service.purgeAndDefer(3);

@@ -12,7 +12,9 @@ import { AchievementId } from '@shared/models';
  * Pure + presentation-free so the wording is easy to test and can't drift from a
  * hard-coded "all quizzes accessed" condition.
  */
-export function achievementCompletionMessage(earned: ReadonlySet<AchievementId>): string {
+export function achievementCompletionMessage(
+  earned: ReadonlySet<AchievementId>
+): string {
   if (earned.has('angular-explorer')) {
     return 'Every achievement unlocked! You are an Angular Explorer.';
   }

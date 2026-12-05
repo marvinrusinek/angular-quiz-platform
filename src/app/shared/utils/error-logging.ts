@@ -32,13 +32,16 @@ export class GlobalErrorHandler implements ErrorHandler {
 export function installGlobalErrorLogging(): void {
   if (typeof window === 'undefined') return;
   try {
-    window.addEventListener('unhandledrejection', (e: PromiseRejectionEvent) => {
-      try {
-        console.error('[unhandledrejection]', e?.reason);
-      } catch {
-        /* never throw */
+    window.addEventListener(
+      'unhandledrejection',
+      (e: PromiseRejectionEvent) => {
+        try {
+          console.error('[unhandledrejection]', e?.reason);
+        } catch {
+          /* never throw */
+        }
       }
-    });
+    );
     window.addEventListener('error', (e: ErrorEvent) => {
       try {
         console.error('[window.error]', e?.error ?? e?.message);

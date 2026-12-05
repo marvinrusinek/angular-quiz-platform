@@ -80,7 +80,8 @@ export class InterviewReadinessComponent {
     // never wrapped in $localize here, since $localize's leading-colon
     // metadata-block parsing mis-parses a literal ':' right after an
     // interpolation).
-    const outOf100 = (label: string, value: number) => `${label}: ${value} out of 100`;
+    const outOf100 = (label: string, value: number) =>
+      `${label}: ${value} out of 100`;
     const coverageNote = $localize`${r.practicedTopicCount} topics practiced`;
     return [
       {
@@ -88,7 +89,10 @@ export class InterviewReadinessComponent {
         label: FACTOR_LABEL['recent-performance'],
         value: r.recentPerformance,
         showBar: true,
-        accessibleLabel: outOf100(FACTOR_LABEL['recent-performance'], r.recentPerformance)
+        accessibleLabel: outOf100(
+          FACTOR_LABEL['recent-performance'],
+          r.recentPerformance
+        )
       },
       {
         key: 'consistency',
@@ -112,7 +116,10 @@ export class InterviewReadinessComponent {
         label: FACTOR_LABEL['topic-strength'],
         value: r.topicStrength,
         showBar: true,
-        accessibleLabel: outOf100(FACTOR_LABEL['topic-strength'], r.topicStrength)
+        accessibleLabel: outOf100(
+          FACTOR_LABEL['topic-strength'],
+          r.topicStrength
+        )
       }
     ];
   });

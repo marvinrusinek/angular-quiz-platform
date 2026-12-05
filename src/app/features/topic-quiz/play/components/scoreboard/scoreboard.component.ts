@@ -68,7 +68,9 @@ export class ScoreboardComponent implements OnInit {
   // 0-based route index stream, seeded with snapshot
   readonly routeIndex$: Observable<number> = merge(
     of(this.seedIndex),
-    this.activatedRoute.paramMap.pipe(map((pm) => this.coerceIndex(pm.get('questionIndex')))),
+    this.activatedRoute.paramMap.pipe(
+      map((pm) => this.coerceIndex(pm.get('questionIndex')))
+    ),
     this.router.events.pipe(
       filter((e): e is NavigationEnd => e instanceof NavigationEnd),
       map(() => this.readIndexFromSnapshot())
@@ -84,10 +86,15 @@ export class ScoreboardComponent implements OnInit {
     // scoreboard for the app's lifetime. Safe here because all consumers
     // (toSignal + two takeUntilDestroyed subscribes) are created at construction
     // and live until destroy, so the count never dips to zero and back.
-  ).pipe(distinctUntilChanged(), shareReplay({ bufferSize: 1, refCount: true }));
+  ).pipe(
+    distinctUntilChanged(),
+    shareReplay({ bufferSize: 1, refCount: true })
+  );
 
   // 1-based for display
-  readonly displayIndex$: Observable<number> = this.routeIndex$.pipe(map((i) => i + 1));
+  readonly displayIndex$: Observable<number> = this.routeIndex$.pipe(
+    map((i) => i + 1)
+  );
 
   // Service badge stream. Seed with '' so combineLatest emits.
   private readonly serviceBadgeText$: Observable<string> = (
@@ -105,7 +112,9 @@ export class ScoreboardComponent implements OnInit {
       startWith(-1)
     )
   ]).pipe(
-    map(([n, total]) => (Number.isFinite(total) && total > 0 ? `Question ${n} of ${total}` : '')),
+    map(([n, total]) =>
+      Number.isFinite(total) && total > 0 ? `Question ${n} of ${total}` : ''
+    ),
     distinctUntilChanged(),
     shareReplay({ bufferSize: 1, refCount: true })
   );
@@ -145,12 +154,16 @@ export class ScoreboardComponent implements OnInit {
   // (one text node for assistive tech). `$localize` keeps the sentences translatable.
   readonly badgeFullText = computed(() => {
     const badge = this.badgeParts();
-    return badge ? $localize`Question ${badge.current}:current: of ${badge.total}:total:` : '';
+    return badge
+      ? $localize`Question ${badge.current}:current: of ${badge.total}:total:`
+      : '';
   });
 
   readonly badgeShortText = computed(() => {
     const badge = this.badgeParts();
-    return badge ? $localize`Q ${badge.current}:current: of ${badge.total}:total:` : '';
+    return badge
+      ? $localize`Q ${badge.current}:current: of ${badge.total}:total:`
+      : '';
   });
 
   ngOnInit(): void {
@@ -170,10 +183,14 @@ export class ScoreboardComponent implements OnInit {
       )
       .subscribe((totalQuestions: number | null) => {
         if (totalQuestions !== null) {
-          const validQuestionNumber = this.questionNumber >= 1 ? this.questionNumber : 1;
+          const validQuestionNumber =
+            this.questionNumber >= 1 ? this.questionNumber : 1;
 
           if (validQuestionNumber <= totalQuestions) {
-            this.quizService.updateBadgeText(validQuestionNumber, totalQuestions);
+            this.quizService.updateBadgeText(
+              validQuestionNumber,
+              totalQuestions
+            );
           }
         }
       });
@@ -181,7 +198,10 @@ export class ScoreboardComponent implements OnInit {
 
   private processRouteParams(params: Params): Observable<number> {
     if (params['questionIndex'] !== undefined) {
-      const rawIndex = params['questionIndex'] != null ? String(params['questionIndex']) : null;
+      const rawIndex =
+        params['questionIndex'] != null
+          ? String(params['questionIndex'])
+          : null;
       const normalizedIndex = this.coerceIndex(rawIndex);
       const updatedQuestionNumber = normalizedIndex + 1;
 
@@ -205,7 +225,9 @@ export class ScoreboardComponent implements OnInit {
     ])
       .pipe(
         takeUntilDestroyed(this.destroyRef),
-        filter(([displayIndex]) => Number.isFinite(displayIndex) && displayIndex > 0),
+        filter(
+          ([displayIndex]) => Number.isFinite(displayIndex) && displayIndex > 0
+        ),
         distinctUntilChanged(
           ([prevIndex, prevTotal], [currIndex, currTotal]) =>
             prevIndex === currIndex && prevTotal === currTotal
@@ -216,7 +238,10 @@ export class ScoreboardComponent implements OnInit {
       });
   }
 
-  private getParamDeep(snap: ActivatedRouteSnapshot, key: string): string | null {
+  private getParamDeep(
+    snap: ActivatedRouteSnapshot,
+    key: string
+  ): string | null {
     let cur: ActivatedRouteSnapshot | null = snap;
     while (cur) {
       const v = cur.paramMap.get(key);
@@ -227,7 +252,10 @@ export class ScoreboardComponent implements OnInit {
   }
 
   private readIndexFromSnapshot(): number {
-    const raw = this.getParamDeep(this.router.routerState.snapshot.root, 'questionIndex');
+    const raw = this.getParamDeep(
+      this.router.routerState.snapshot.root,
+      'questionIndex'
+    );
     return this.coerceIndex(raw);
   }
 }

@@ -31,17 +31,24 @@ export class LocalTopicQuizVerdictAdapter implements TopicQuizVerdictAdapter {
       return of(evaluateLocally(quizId, questionText, selectedOptionTexts));
     } catch (err: unknown) {
       return throwError(() =>
-        err instanceof QuestionVerdictError ? err : new QuestionVerdictError('Invalid submission')
+        err instanceof QuestionVerdictError
+          ? err
+          : new QuestionVerdictError('Invalid submission')
       );
     }
   }
 
-  revealExpired(quizId: string, questionText: string): Observable<QuestionExpiredResult> {
+  revealExpired(
+    quizId: string,
+    questionText: string
+  ): Observable<QuestionExpiredResult> {
     try {
       return of(revealExpiredLocally(quizId, questionText));
     } catch (err: unknown) {
       return throwError(() =>
-        err instanceof QuestionVerdictError ? err : new QuestionVerdictError('Invalid submission')
+        err instanceof QuestionVerdictError
+          ? err
+          : new QuestionVerdictError('Invalid submission')
       );
     }
   }

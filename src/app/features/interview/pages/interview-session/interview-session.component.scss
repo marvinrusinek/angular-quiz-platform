@@ -11,8 +11,12 @@
   flex-direction: column;
   justify-content: center;
 }
-:fullscreen .interview-session { @include fs-center; }
-:-webkit-full-screen .interview-session { @include fs-center; }
+:fullscreen .interview-session {
+  @include fs-center;
+}
+:-webkit-full-screen .interview-session {
+  @include fs-center;
+}
 
 // Align the header, integrity toolbar, and footer content to the SAME left/right
 // edges as the question TEXT box (the blue-bordered .interview-question inside
@@ -21,10 +25,10 @@
 // max-width + centering, plus a 23px inset, lines these rows up with the question
 // text on the left and right. (Mobile resets this — see the media query below.)
 @mixin align-to-question-text {
-  width: 100%;          // hold the 680 cap in fullscreen's flex column — without
-  max-width: 680px;     // an explicit width, auto side-margins disable stretch and
-  margin-left: auto;    // a narrow row (header/footer) shrinks to its content width
-  margin-right: auto;   // and mis-centers instead of tracking the question box.
+  width: 100%; // hold the 680 cap in fullscreen's flex column — without
+  max-width: 680px; // an explicit width, auto side-margins disable stretch and
+  margin-left: auto; // a narrow row (header/footer) shrinks to its content width
+  margin-right: auto; // and mis-centers instead of tracking the question box.
   padding-left: 23px;
   padding-right: 23px;
   box-sizing: border-box;
@@ -42,7 +46,7 @@
   color: var(--is-text);
 
   &__bar {
-    @include align-to-question-text;   // title → blue-box left, meta → blue-box right
+    @include align-to-question-text; // title → blue-box left, meta → blue-box right
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -81,7 +85,10 @@
     background: var(--theme-toggle-bg);
     color: var(--theme-toggle-color);
     cursor: pointer;
-    transition: background 0.3s ease, color 0.3s ease, transform 0.2s ease;
+    transition:
+      background 0.3s ease,
+      color 0.3s ease,
+      transform 0.2s ease;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 
     &:hover {
@@ -105,7 +112,7 @@
   // 3 columns so the Submit button is CENTERED and the "N / N answered"
   // indicator is right-justified (works whether or not the button is present).
   &__footer {
-    @include align-to-question-text;   // "N / N answered" → blue-box right edge
+    @include align-to-question-text; // "N / N answered" → blue-box right edge
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
@@ -114,7 +121,7 @@
   }
 
   .show-results-btn {
-    grid-column: 2;        // center column
+    grid-column: 2; // center column
     justify-self: center;
     padding: 10px 22px;
     border: none;
@@ -125,7 +132,9 @@
     font-weight: 700;
     cursor: pointer;
 
-    &:hover { filter: brightness(0.95); }
+    &:hover {
+      filter: brightness(0.95);
+    }
 
     &:focus-visible {
       outline: 2px solid vars.$vivid-blue;
@@ -134,7 +143,7 @@
   }
 
   &__progress {
-    grid-column: 3;        // right column, right-justified
+    grid-column: 3; // right column, right-justified
     justify-self: end;
     color: var(--is-muted);
     font-size: 14px;
@@ -146,7 +155,7 @@
 // Mark for Review: below the pagination, left-aligned on the same row as the right-aligned "N / N answered".
 .interview-session__footer {
   .ai-mark-review-btn {
-    grid-column: 1;        // left column of the footer, on the answered count's row
+    grid-column: 1; // left column of the footer, on the answered count's row
     justify-self: start;
     display: inline-flex;
     align-items: center;
@@ -160,11 +169,23 @@
     font-weight: 600;
     cursor: pointer;
 
-    mat-icon { font-size: 18px; width: 18px; height: 18px; }
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
 
-    &:hover { background: var(--bg-option, rgba(0, 0, 0, 0.04)); }
-    &:focus-visible { outline: 2px solid vars.$vivid-blue; outline-offset: 2px; }
-    &:disabled { opacity: 0.4; cursor: not-allowed; }
+    &:hover {
+      background: var(--bg-option, rgba(0, 0, 0, 0.04));
+    }
+    &:focus-visible {
+      outline: 2px solid vars.$vivid-blue;
+      outline-offset: 2px;
+    }
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
 
     // Pressed (marked): a neutral amber note, not the green/red of correctness.
     &.active {
@@ -209,7 +230,8 @@
   }
 
   &__value {
-    font-family: 'SFMono-Regular', 'Consolas', 'Roboto Mono', ui-monospace, monospace;
+    font-family:
+      'SFMono-Regular', 'Consolas', 'Roboto Mono', ui-monospace, monospace;
     font-size: 20px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -227,11 +249,11 @@
 // the question + options always render inside a clearly visible box, in light
 // and dark. (The topic quiz's glassmorphism card read white-on-white here.)
 .interview-session .interview-question-box {
-  width: 100%;              // hold the 680 cap in fullscreen's flex column too
+  width: 100%; // hold the 680 cap in fullscreen's flex column too
   max-width: 680px;
   margin: 12px auto;
   padding: 22px;
-  box-sizing: border-box;   // padding stays inside the width (no overflow)
+  box-sizing: border-box; // padding stays inside the width (no overflow)
   background: var(--is-surface);
   border: 1px solid var(--is-border);
   border-radius: 14px;
@@ -242,7 +264,7 @@
   // buttons, keyboard navigation, or focus outlines.
   user-select: none;
   -webkit-user-select: none;
-  -webkit-touch-callout: none;   // suppress the iOS long-press copy callout
+  -webkit-touch-callout: none; // suppress the iOS long-press copy callout
 }
 
 // Optional fullscreen button + centered "Question X of Y" + calm focus-change
@@ -257,7 +279,7 @@
 }
 
 .interview-integrity {
-  @include align-to-question-text;   // button → blue-box left, edges track the text
+  @include align-to-question-text; // button → blue-box left, edges track the text
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
@@ -305,9 +327,19 @@
     font-weight: 600;
     cursor: pointer;
 
-    mat-icon { width: 18px; height: 18px; font-size: 18px; line-height: 18px; }
-    &:hover { background: var(--bg-option, rgba(0, 0, 0, 0.04)); }
-    &:focus-visible { outline: 2px solid vars.$vivid-blue; outline-offset: 2px; }
+    mat-icon {
+      width: 18px;
+      height: 18px;
+      font-size: 18px;
+      line-height: 18px;
+    }
+    &:hover {
+      background: var(--bg-option, rgba(0, 0, 0, 0.04));
+    }
+    &:focus-visible {
+      outline: 2px solid vars.$vivid-blue;
+      outline-offset: 2px;
+    }
   }
 
   // Green "full screen is on" dot (the status text for assistive technology is .ai-sr-only).
@@ -315,7 +347,7 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #2e9e4f;              // green = active
+    background: #2e9e4f; // green = active
     box-shadow: 0 0 0 2px rgba(46, 158, 79, 0.22);
     flex: none;
   }
@@ -408,7 +440,7 @@ aqp-interview-paginator {
 
   .interview-session .interview-question-box {
     max-width: 100%;
-    margin: 12px 0;   // fill the width instead of centering at a fixed max
+    margin: 12px 0; // fill the width instead of centering at a fixed max
     padding: 14px;
   }
 

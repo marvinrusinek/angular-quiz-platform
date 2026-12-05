@@ -47,7 +47,8 @@ jest.mock('./sound.service', () => {
 
 /** Let the dynamic import and every promise continuation settle. */
 const settle = async (): Promise<void> => {
-  for (let i = 0; i < 6; i++) await new Promise((resolve) => setTimeout(resolve, 0));
+  for (let i = 0; i < 6; i++)
+    await new Promise((resolve) => setTimeout(resolve, 0));
 };
 
 function player(): SoundPlayerService {
@@ -56,7 +57,14 @@ function player(): SoundPlayerService {
 }
 
 beforeEach(() => {
-  Object.assign(mockState, { loads: 0, constructed: 0, resets: 0, failLoads: 0, throwOnPlay: false, calls: [] });
+  Object.assign(mockState, {
+    loads: 0,
+    constructed: 0,
+    resets: 0,
+    failLoads: 0,
+    throwOnPlay: false,
+    calls: []
+  });
 });
 
 describe('SoundPlayerService — lazy initialization', () => {
@@ -119,7 +127,11 @@ describe('SoundPlayerService — concurrent requests', () => {
     await settle();
     expect(mockState.loads).toBe(1);
     expect(mockState.constructed).toBe(1);
-    expect(mockState.calls).toEqual([['play', 'correct'], ['verdict', 'quiz::q1::a', true], ['verdict', 'quiz::q1::b', false]]);
+    expect(mockState.calls).toEqual([
+      ['play', 'correct'],
+      ['verdict', 'quiz::q1::a', true],
+      ['verdict', 'quiz::q1::b', false]
+    ]);
   });
 });
 
@@ -176,7 +188,7 @@ describe('SoundPlayerService — failed loading and bounded retry', () => {
 });
 
 describe('SoundPlayerService — reset and stale pending sounds', () => {
-  it('a reset clears the audio layer\'s dedupe once it exists', async () => {
+  it("a reset clears the audio layer's dedupe once it exists", async () => {
     const p = player();
     p.preload();
     await settle();

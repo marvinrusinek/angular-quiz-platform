@@ -73,7 +73,10 @@ function deps(
       timeoutFetByIndex: new Map(),
       fetBypassForQuestion: new Map()
     },
-    timerService: { expiredForQuestionIndexSig: () => -1, expiredOnArrivalSig: () => -1 },
+    timerService: {
+      expiredForQuestionIndexSig: () => -1,
+      expiredOnArrivalSig: () => -1
+    },
     selectedOptionService: {
       selectedOptionsMap: new Map(),
       uiSelectedTextsForQuestion: () => new Set()
@@ -88,11 +91,14 @@ function deps(
   } as never;
 }
 
-const bannerOf = (d: never): string => buildHeadingInputs(d)?.questionHtml ?? '';
+const bannerOf = (d: never): string =>
+  buildHeadingInputs(d)?.questionHtml ?? '';
 
 describe('the banner uses the DECLARED count, not the local flags', () => {
   it('A. local flags say 3, the API says 1 — the banner says 1', () => {
-    expect(bannerOf(deps({ declaredCount: 1 }))).toContain('(1 answer is correct)');
+    expect(bannerOf(deps({ declaredCount: 1 }))).toContain(
+      '(1 answer is correct)'
+    );
     expect(bannerOf(deps({ declaredCount: 1 }))).not.toContain('3 answers');
   });
 
@@ -103,7 +109,9 @@ describe('the banner uses the DECLARED count, not the local flags', () => {
   });
 
   it('the declared count is used even when it happens to agree', () => {
-    expect(bannerOf(deps({ declaredCount: 3 }))).toContain('(3 answers are correct)');
+    expect(bannerOf(deps({ declaredCount: 3 }))).toContain(
+      '(3 answers are correct)'
+    );
   });
 
   it('C. works with NO local `correct` fields at all — the post-cutover shape', () => {
@@ -115,7 +123,10 @@ describe('the banner uses the DECLARED count, not the local flags', () => {
         questionText: QUESTION,
         type: QuestionType.MultipleAnswer,
         explanation: 'e',
-        options: localOptions().map(({ optionId, text }) => ({ optionId, text }))
+        options: localOptions().map(({ optionId, text }) => ({
+          optionId,
+          text
+        }))
       }
     ];
 
@@ -145,11 +156,15 @@ describe('the banner survives an EMPTY pristine bank', () => {
   };
 
   it('renders the declared count with NO pristine data at all', () => {
-    expect(bannerOf(withoutPristine({ declaredCount: 3 }))).toContain('(3 answers are correct)');
+    expect(bannerOf(withoutPristine({ declaredCount: 3 }))).toContain(
+      '(3 answers are correct)'
+    );
   });
 
   it('a DECLARED single-answer question still renders no banner', () => {
-    const html = bannerOf(withoutPristine({ declaredCount: 1, type: QuestionType.SingleAnswer }));
+    const html = bannerOf(
+      withoutPristine({ declaredCount: 1, type: QuestionType.SingleAnswer })
+    );
     expect(html).not.toContain('answers are correct');
     expect(html).not.toContain('answer is correct');
   });
@@ -165,12 +180,18 @@ describe('the banner survives an EMPTY pristine bank', () => {
 
 describe('singular and plural wording are preserved exactly', () => {
   it('1 → singular', () => {
-    expect(bannerOf(deps({ declaredCount: 1 }))).toContain('(1 answer is correct)');
+    expect(bannerOf(deps({ declaredCount: 1 }))).toContain(
+      '(1 answer is correct)'
+    );
   });
 
   it('2 and 3 → plural', () => {
-    expect(bannerOf(deps({ declaredCount: 2 }))).toContain('(2 answers are correct)');
-    expect(bannerOf(deps({ declaredCount: 3 }))).toContain('(3 answers are correct)');
+    expect(bannerOf(deps({ declaredCount: 2 }))).toContain(
+      '(2 answers are correct)'
+    );
+    expect(bannerOf(deps({ declaredCount: 3 }))).toContain(
+      '(3 answers are correct)'
+    );
   });
 });
 
@@ -192,7 +213,10 @@ describe('D. a missing count FAILS CLOSED', () => {
   it('does NOT reconstruct the count from the local bank in either case', () => {
     // The local flags say three. If any fallback existed, "3 answers are
     // correct" would appear here.
-    for (const d of [deps({ declaredCount: null }), deps({ registry: undefined })]) {
+    for (const d of [
+      deps({ declaredCount: null }),
+      deps({ registry: undefined })
+    ]) {
       expect(bannerOf(d)).not.toContain('3 answers');
     }
   });

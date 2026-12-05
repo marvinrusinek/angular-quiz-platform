@@ -94,7 +94,13 @@ export class OptionItemTimerStateService {
     return this.isLiveExpiryForQuestion(qIdx);
   }
 
-  isStampedCorrect(binding: OptionBindings | undefined, qIdxInput: number): boolean {
-    return this.isStamped(binding, qIdxInput) && binding?.cssClasses?.['correct-option'] === true;
+  isStampedCorrect(
+    binding: OptionBindings | undefined,
+    qIdxInput: number
+  ): boolean {
+    return (
+      this.isStamped(binding, qIdxInput) &&
+      binding?.cssClasses?.['correct-option'] === true
+    );
   }
 }

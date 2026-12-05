@@ -62,7 +62,10 @@ export class SelectionPersistenceService {
           for (const [k, v] of Object.entries(histParsed)) {
             const arr = Array.isArray(v) ? (v as any[]) : [];
             if (arr.length > 0) {
-              ctx._selectionHistory.set(Number(k), arr.map((o: any) => ({ ...o })) as any);
+              ctx._selectionHistory.set(
+                Number(k),
+                arr.map((o: any) => ({ ...o })) as any
+              );
             }
           }
         }
@@ -77,7 +80,8 @@ export class SelectionPersistenceService {
       const navEntries = performance.getEntriesByType(
         'navigation'
       ) as PerformanceNavigationTiming[];
-      let isPageRefresh = navEntries.length > 0 && navEntries[0].type === 'reload';
+      let isPageRefresh =
+        navEntries.length > 0 && navEntries[0].type === 'reload';
       if (!isPageRefresh && navEntries.length === 0) {
         for (let i = 0; i < 100; i++) {
           if (sessionStorage.getItem(SK_SEL_Q + i)) {
@@ -128,7 +132,10 @@ export class SelectionPersistenceService {
                 userClicks.map((o: any) => ({ ...o }))
               );
               if (userClicks.length !== opts.length) {
-                sessionStorage.setItem(SK_SEL_Q + i, JSON.stringify(userClicks));
+                sessionStorage.setItem(
+                  SK_SEL_Q + i,
+                  JSON.stringify(userClicks)
+                );
               }
             } else {
               ctx.selectedOptionsMap.delete(i);
@@ -167,7 +174,10 @@ export class SelectionPersistenceService {
       sessionStorage.setItem('rawSelectionsMap', JSON.stringify(rawObj));
 
       const selectedObj = Object.fromEntries(ctx.selectedOptionsMap);
-      sessionStorage.setItem(SK_SELECTED_OPTIONS_MAP, JSON.stringify(selectedObj));
+      sessionStorage.setItem(
+        SK_SELECTED_OPTIONS_MAP,
+        JSON.stringify(selectedObj)
+      );
 
       if (ctx._selectionHistory.size > 0) {
         const historyObj = Object.fromEntries(ctx._selectionHistory);
@@ -186,7 +196,10 @@ export class SelectionPersistenceService {
     }
   }
 
-  private mergeAndPersistQuestion(ctx: SelectionStateContext, idx: number): void {
+  private mergeAndPersistQuestion(
+    ctx: SelectionStateContext,
+    idx: number
+  ): void {
     const fromMap = ctx.selectedOptionsMap.get(idx) ?? [];
     const fromHistory = ctx._selectionHistory.get(idx) ?? [];
 
@@ -272,7 +285,10 @@ export class SelectionPersistenceService {
       for (const [k, v] of Object.entries(parsed)) {
         const idx = Number(k);
         if (Number.isFinite(idx) && Array.isArray(v) && v.length > 0) {
-          if (!rawSelectionsMap.has(idx) || rawSelectionsMap.get(idx)!.length === 0) {
+          if (
+            !rawSelectionsMap.has(idx) ||
+            rawSelectionsMap.get(idx)!.length === 0
+          ) {
             rawSelectionsMap.set(idx, v as any);
           }
         }

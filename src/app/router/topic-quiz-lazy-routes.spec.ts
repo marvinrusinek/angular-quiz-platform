@@ -26,17 +26,25 @@ describe('Topic Quiz routes: Introduction and Results are lazy components, the q
     expect(routes.filter((r) => r.path === path)).toHaveLength(1);
   });
 
-  it.each(LAZY)('$path is lazy: loadComponent, no eager component', ({ path }) => {
-    const route = routes.find((r) => r.path === path)!;
-    expect(route.component).toBeUndefined();
-    expect(typeof route.loadComponent).toBe('function');
-  });
+  it.each(LAZY)(
+    '$path is lazy: loadComponent, no eager component',
+    ({ path }) => {
+      const route = routes.find((r) => r.path === path)!;
+      expect(route.component).toBeUndefined();
+      expect(typeof route.loadComponent).toBe('function');
+    }
+  );
 
-  it.each(LAZY)('$path loads $component through its own dynamic import', async ({ path, component }) => {
-    const route = routes.find((r) => r.path === path)!;
-    const loaded = (await (route.loadComponent as () => Promise<{ name: string }>)()) as { name: string };
-    expect(loaded.name).toBe(component);
-  });
+  it.each(LAZY)(
+    '$path loads $component through its own dynamic import',
+    async ({ path, component }) => {
+      const route = routes.find((r) => r.path === path)!;
+      const loaded = (await (
+        route.loadComponent as () => Promise<{ name: string }>
+      )()) as { name: string };
+      expect(loaded.name).toBe(component);
+    }
+  );
 
   it('the quiz question path exists exactly once and is a lazy ROUTE CONFIG (loadChildren, no eager component, no guards on the parent)', () => {
     expect(routes.filter((r) => r.path === QUIZ_PATH)).toHaveLength(1);
@@ -49,13 +57,17 @@ describe('Topic Quiz routes: Introduction and Results are lazy components, the q
 
   it('the quiz route config loads exactly the QUIZ_PLAY_ROUTES, whose single route loads QuizComponent through its own dynamic import', async () => {
     const route = routes.find((r) => r.path === QUIZ_PATH)!;
-    const loaded = await (route.loadChildren as () => Promise<typeof QUIZ_PLAY_ROUTES>)();
+    const loaded = await (
+      route.loadChildren as () => Promise<typeof QUIZ_PLAY_ROUTES>
+    )();
     expect(loaded).toBe(QUIZ_PLAY_ROUTES);
     expect(QUIZ_PLAY_ROUTES).toHaveLength(1);
     const child = QUIZ_PLAY_ROUTES[0];
     expect(child.path).toBe('');
     expect(child.component).toBeUndefined();
-    const component = (await (child.loadComponent as () => Promise<{ name: string }>)()) as { name: string };
+    const component = (await (
+      child.loadComponent as () => Promise<{ name: string }>
+    )()) as { name: string };
     expect(component.name).toBe('QuizComponent');
   });
 
@@ -63,14 +75,14 @@ describe('Topic Quiz routes: Introduction and Results are lazy components, the q
     expect(routes.find((r) => r.path === 'quiz')?.component).toBeDefined();
   });
 
-  it('keeps the quiz route\'s guard, resolver and always-rerun policy exactly as they were', () => {
+  it("keeps the quiz route's guard, resolver and always-rerun policy exactly as they were", () => {
     const route = QUIZ_PLAY_ROUTES[0]; // Quiz Play: the guard / resolver now live on the child route with the component
     expect(route.canActivate).toEqual([QuizGuard]);
     expect(route.resolve).toEqual({ quizData: QuizResolverService });
     expect(route.runGuardsAndResolvers).toBe('always');
   });
 
-  it('keeps the Results route\'s guard and always-rerun policy exactly as they were', () => {
+  it("keeps the Results route's guard and always-rerun policy exactly as they were", () => {
     const route = routes.find((r) => r.path === 'quiz/results/:quizId')!;
     expect(route.canActivate).toEqual([QuizResultGuard]);
     expect(route.runGuardsAndResolvers).toBe('always');
@@ -84,25 +96,41 @@ describe('Topic Quiz routes: Introduction and Results are lazy components, the q
   });
 
   it('keeps the legacy redirects pointing at the same targets', () => {
-    const redirects = Object.fromEntries(routes.filter((r) => r.redirectTo).map((r) => [r.path, r.redirectTo]));
+    const redirects = Object.fromEntries(
+      routes.filter((r) => r.redirectTo).map((r) => [r.path, r.redirectTo])
+    );
     expect(redirects['intro/:quizId']).toBe('quiz/intro/:quizId');
-    expect(redirects['question/:quizId/:questionIndex']).toBe('quiz/question/:quizId/:questionIndex');
+    expect(redirects['question/:quizId/:questionIndex']).toBe(
+      'quiz/question/:quizId/:questionIndex'
+    );
     expect(redirects['results/:quizId']).toBe('quiz/results/:quizId');
   });
 
   it('has 17 lazy routes in total: 16 lazy components plus the Quiz Play route config', () => {
-    expect(routes.filter((r) => typeof r.loadComponent === 'function').length).toBe(16);
-    expect(routes.filter((r) => typeof r.loadChildren === 'function').length).toBe(1);
+    expect(
+      routes.filter((r) => typeof r.loadComponent === 'function').length
+    ).toBe(16);
+    expect(
+      routes.filter((r) => typeof r.loadChildren === 'function').length
+    ).toBe(1);
   });
 });
 
 @Component({ selector: 'aqp-stub-intro', standalone: true, template: 'intro' })
 class IntroStub {}
-@Component({ selector: 'aqp-stub-results', standalone: true, template: 'results' })
+@Component({
+  selector: 'aqp-stub-results',
+  standalone: true,
+  template: 'results'
+})
 class ResultsStub {}
 @Component({ selector: 'aqp-stub-quiz', standalone: true, template: 'quiz' })
 class QuizStub {}
-@Component({ selector: 'aqp-stub-selection', standalone: true, template: 'selection' })
+@Component({
+  selector: 'aqp-stub-selection',
+  standalone: true,
+  template: 'selection'
+})
 class SelectionStub {}
 
 describe('Topic Quiz routes: the chunk is fetched only AFTER the guard approves, and a slow chunk is tolerated', () => {
@@ -131,7 +159,8 @@ describe('Topic Quiz routes: the chunk is fetched only AFTER the guard approves,
       {
         path: 'quiz/results/:quizId',
         canActivate: real('quiz/results/:quizId').canActivate,
-        runGuardsAndResolvers: real('quiz/results/:quizId').runGuardsAndResolvers,
+        runGuardsAndResolvers: real('quiz/results/:quizId')
+          .runGuardsAndResolvers,
         loadComponent: () => {
           resultChunkLoads++;
           // a slow first-visit download: the chunk arrives only when the test releases it
@@ -151,7 +180,12 @@ describe('Topic Quiz routes: the chunk is fetched only AFTER the guard approves,
     TestBed.configureTestingModule({
       providers: [
         provideRouter(testRoutes()),
-        { provide: QuizService, useValue: { hasValidResultFor: (id: string) => valid && id === 'rxjs' } }
+        {
+          provide: QuizService,
+          useValue: {
+            hasValidResultFor: (id: string) => valid && id === 'rxjs'
+          }
+        }
       ]
     });
   });

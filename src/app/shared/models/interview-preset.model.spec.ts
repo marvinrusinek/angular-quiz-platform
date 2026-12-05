@@ -40,7 +40,11 @@ describe('INTERVIEW_PRESETS — configuration integrity', () => {
     const known = new Set(catalog.map((q) => q.quizId));
     for (const preset of INTERVIEW_PRESETS) {
       for (const topicId of preset.topicIds) {
-        expect({ preset: preset.id, topicId, known: known.has(topicId) }).toEqual({
+        expect({
+          preset: preset.id,
+          topicId,
+          known: known.has(topicId)
+        }).toEqual({
           preset: preset.id,
           topicId,
           known: true
@@ -50,12 +54,18 @@ describe('INTERVIEW_PRESETS — configuration integrity', () => {
   });
 
   it('ships the documented question counts and durations', () => {
-    expect(findInterviewPreset('junior')).toMatchObject({ questionCount: 15, durationMinutes: 20 });
+    expect(findInterviewPreset('junior')).toMatchObject({
+      questionCount: 15,
+      durationMinutes: 20
+    });
     expect(findInterviewPreset('mid-level')).toMatchObject({
       questionCount: 20,
       durationMinutes: 30
     });
-    expect(findInterviewPreset('senior')).toMatchObject({ questionCount: 25, durationMinutes: 40 });
+    expect(findInterviewPreset('senior')).toMatchObject({
+      questionCount: 25,
+      durationMinutes: 40
+    });
   });
 
   it('preset configuration is immutable (frozen at every level)', () => {
@@ -94,7 +104,9 @@ describe('validateInterviewPresets', () => {
       topicIds: ['no-such-topic']
     };
     const issues = validateInterviewPresets(catalog, [bad]);
-    expect(issues.some((i) => i.problem.includes('unknown topic id'))).toBe(true);
+    expect(issues.some((i) => i.problem.includes('unknown topic id'))).toBe(
+      true
+    );
   });
 
   it('reports a distribution that does not total 100', () => {
@@ -109,14 +121,18 @@ describe('validateInterviewPresets', () => {
       topicIds: ['typescript']
     };
     expect(
-      validateInterviewPresets(catalog, [bad]).some((i) => i.problem.includes('total 100'))
+      validateInterviewPresets(catalog, [bad]).some((i) =>
+        i.problem.includes('total 100')
+      )
     ).toBe(true);
   });
 
   it('reports duplicate ids', () => {
     const one = INTERVIEW_PRESETS[0];
     expect(
-      validateInterviewPresets(catalog, [one, one]).some((i) => i.problem === 'duplicate preset id')
+      validateInterviewPresets(catalog, [one, one]).some(
+        (i) => i.problem === 'duplicate preset id'
+      )
     ).toBe(true);
   });
 
@@ -129,7 +145,8 @@ describe('validateInterviewPresets', () => {
     expect(senior).toEqual([
       {
         presetId: 'senior',
-        problem: '10% weighted to "beginner" but no beginner topic is configured'
+        problem:
+          '10% weighted to "beginner" but no beginner topic is configured'
       }
     ]);
   });
@@ -143,18 +160,30 @@ describe('validateInterviewPresets', () => {
 
 describe('interviewConfigLabel', () => {
   it('labels preset attempts with the preset name', () => {
-    expect(interviewConfigLabel('preset', 'mid-level')).toBe('Mid-Level Angular Developer');
-  });
-
-  it('prefers the snapshot taken at completion over the live definition', () => {
-    expect(interviewConfigLabel('preset', 'junior', 'Junior Angular Developer (2026)')).toBe(
-      'Junior Angular Developer (2026)'
+    expect(interviewConfigLabel('preset', 'mid-level')).toBe(
+      'Mid-Level Angular Developer'
     );
   });
 
+  it('prefers the snapshot taken at completion over the live definition', () => {
+    expect(
+      interviewConfigLabel(
+        'preset',
+        'junior',
+        'Junior Angular Developer (2026)'
+      )
+    ).toBe('Junior Angular Developer (2026)');
+  });
+
   it('treats custom, missing and unrecognisable records as Custom Interview', () => {
-    expect(interviewConfigLabel('custom', undefined)).toBe(CUSTOM_INTERVIEW_LABEL);
-    expect(interviewConfigLabel(undefined, undefined)).toBe(CUSTOM_INTERVIEW_LABEL);
-    expect(interviewConfigLabel('preset', 'retired-preset')).toBe(CUSTOM_INTERVIEW_LABEL);
+    expect(interviewConfigLabel('custom', undefined)).toBe(
+      CUSTOM_INTERVIEW_LABEL
+    );
+    expect(interviewConfigLabel(undefined, undefined)).toBe(
+      CUSTOM_INTERVIEW_LABEL
+    );
+    expect(interviewConfigLabel('preset', 'retired-preset')).toBe(
+      CUSTOM_INTERVIEW_LABEL
+    );
   });
 });

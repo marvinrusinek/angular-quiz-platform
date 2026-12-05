@@ -39,8 +39,12 @@ describe('SelectedOptionService', () => {
     normalizeIdx: jest.fn((idx: number) => idx),
     coerceToBoolean: jest.fn((v: any) => !!v),
     buildCanonicalSelectionSnapshot: jest.fn(() => []),
-    canonicalizeSelectionsForQuestion: jest.fn((_idx: number, sels: any[]) => sels),
-    overlaySelectedByIdentity: jest.fn((canonical: any[], _ui: any[]) => canonical),
+    canonicalizeSelectionsForQuestion: jest.fn(
+      (_idx: number, sels: any[]) => sels
+    ),
+    overlaySelectedByIdentity: jest.fn(
+      (canonical: any[], _ui: any[]) => canonical
+    ),
     resolveOptionIndexFromSelection: jest.fn(() => -1)
   };
 
@@ -117,7 +121,10 @@ describe('SelectedOptionService', () => {
       providers: [
         SelectedOptionService,
         { provide: QuizService, useValue: mockQuizService },
-        { provide: NextButtonStateService, useValue: mockNextButtonStateService },
+        {
+          provide: NextButtonStateService,
+          useValue: mockNextButtonStateService
+        },
         { provide: OptionIdResolverService, useValue: mockIdResolver },
         { provide: OptionLockStateService, useValue: mockLockState },
         { provide: OptionFeedbackStateService, useValue: mockFeedbackState },
@@ -169,7 +176,11 @@ describe('SelectedOptionService', () => {
 
   it('should deduplicate by optionId + displayIndex', () => {
     const a = makeOption({ optionId: 1, displayIndex: 0 });
-    const aDuplicate = makeOption({ optionId: 1, displayIndex: 0, text: 'Different text' });
+    const aDuplicate = makeOption({
+      optionId: 1,
+      displayIndex: 0,
+      text: 'Different text'
+    });
 
     service.addToSelectionHistory(0, [a]);
     service.addToSelectionHistory(0, [aDuplicate]);
@@ -187,8 +198,12 @@ describe('SelectedOptionService', () => {
   });
 
   it('should keep separate histories per question index', () => {
-    service.addToSelectionHistory(0, [makeOption({ optionId: 1, displayIndex: 0 })]);
-    service.addToSelectionHistory(1, [makeOption({ optionId: 2, displayIndex: 0 })]);
+    service.addToSelectionHistory(0, [
+      makeOption({ optionId: 1, displayIndex: 0 })
+    ]);
+    service.addToSelectionHistory(1, [
+      makeOption({ optionId: 2, displayIndex: 0 })
+    ]);
 
     expect(service._selectionHistory.get(0)).toHaveLength(1);
     expect(service._selectionHistory.get(1)).toHaveLength(1);

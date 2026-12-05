@@ -55,9 +55,18 @@ const SUN_SVG = `
 const registeredOn = new WeakSet<MatIconRegistry>();
 
 /** Idempotent per registry instance — safe to call from every `ThemeToggleComponent` instance. */
-export function registerThemeIcons(iconRegistry: MatIconRegistry, sanitizer: DomSanitizer): void {
+export function registerThemeIcons(
+  iconRegistry: MatIconRegistry,
+  sanitizer: DomSanitizer
+): void {
   if (registeredOn.has(iconRegistry)) return;
   registeredOn.add(iconRegistry);
-  iconRegistry.addSvgIconLiteral(THEME_ICON_DARK_MODE, sanitizer.bypassSecurityTrustHtml(MOON_SVG));
-  iconRegistry.addSvgIconLiteral(THEME_ICON_LIGHT_MODE, sanitizer.bypassSecurityTrustHtml(SUN_SVG));
+  iconRegistry.addSvgIconLiteral(
+    THEME_ICON_DARK_MODE,
+    sanitizer.bypassSecurityTrustHtml(MOON_SVG)
+  );
+  iconRegistry.addSvgIconLiteral(
+    THEME_ICON_LIGHT_MODE,
+    sanitizer.bypassSecurityTrustHtml(SUN_SVG)
+  );
 }

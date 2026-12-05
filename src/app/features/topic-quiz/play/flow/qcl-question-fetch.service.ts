@@ -4,7 +4,13 @@ import { catchError, map, take } from 'rxjs/operators';
 
 import { SK_SAVED_QUESTION_INDEX } from '@shared/constants/session-keys';
 
-import { Option, QuestionPayload, QuestionType, Quiz, QuizQuestion } from '@shared/models';
+import {
+  Option,
+  QuestionPayload,
+  QuestionType,
+  Quiz,
+  QuizQuestion
+} from '@shared/models';
 
 import { ExplanationTextService } from '@features/topic-quiz/play/services/explanation/explanation-text.service';
 import {
@@ -72,9 +78,12 @@ export class QclQuestionFetchService {
     // prepareQuizSession is the same API-backed path Introduction/quiz start
     // already use, so this introduces no new data source.
     const isSameQuiz =
-      this.quizService.quizId === quizId || this.quizService.getCurrentQuizId() === quizId;
+      this.quizService.quizId === quizId ||
+      this.quizService.getCurrentQuizId() === quizId;
 
-    let baseQuestions: QuizQuestion[] = isSameQuiz ? (this.quizService.questions ?? []) : [];
+    let baseQuestions: QuizQuestion[] = isSameQuiz
+      ? (this.quizService.questions ?? [])
+      : [];
     if (baseQuestions.length === 0) {
       baseQuestions = await firstValueFrom(
         this.quizDataService.prepareQuizSession(quizId).pipe(take(1))
@@ -96,13 +105,15 @@ export class QclQuestionFetchService {
     if (
       shuffledSnapshot &&
       shuffledSnapshot.length > 0 &&
-      (!this.quizService.shuffledQuestions || this.quizService.shuffledQuestions.length === 0)
+      (!this.quizService.shuffledQuestions ||
+        this.quizService.shuffledQuestions.length === 0)
     ) {
       this.quizService.shuffledQuestions = shuffledSnapshot;
     }
 
     const shouldUseShuffled =
-      this.quizService.isShuffleEnabled() && this.quizService.shuffledQuestions?.length > 0;
+      this.quizService.isShuffleEnabled() &&
+      this.quizService.shuffledQuestions?.length > 0;
     const effectiveQuestions = shouldUseShuffled
       ? this.quizService.shuffledQuestions
       : baseQuestions;
@@ -116,7 +127,9 @@ export class QclQuestionFetchService {
     const explanation = question.explanation ?? '';
 
     const optionIdSet = new Set(
-      options.map((opt) => opt.optionId).filter((id): id is number => typeof id === 'number')
+      options
+        .map((opt) => opt.optionId)
+        .filter((id): id is number => typeof id === 'number')
     );
     const validSelections = (
       this.selectedOptionService.getSelectedOptionsForQuestion(index) ?? []
@@ -144,7 +157,11 @@ export class QclQuestionFetchService {
     const empty = this.emptyFetchResult();
 
     try {
-      if (isNaN(questionIndex) || questionIndex < 0 || questionIndex >= totalQuestions)
+      if (
+        isNaN(questionIndex) ||
+        questionIndex < 0 ||
+        questionIndex >= totalQuestions
+      )
         return empty;
 
       restoreSessionSelections(questionIndex);
@@ -178,10 +195,16 @@ export class QclQuestionFetchService {
     this.explanationTextService.setResetComplete(false);
     this.explanationTextService.setShouldDisplayExplanation(false);
 
-    const trimmedText = (fetchedQuestion?.questionText ?? '').trim() || 'No question available';
-    const { finalOptions, clonedOptions } = this.buildPreparedOptions(fetchedOptions);
+    const trimmedText =
+      (fetchedQuestion?.questionText ?? '').trim() || 'No question available';
+    const { finalOptions, clonedOptions } =
+      this.buildPreparedOptions(fetchedOptions);
 
-    const isAnswered = this.resolveIsAnswered(quizId, questionIndex, clonedOptions);
+    const isAnswered = this.resolveIsAnswered(
+      quizId,
+      questionIndex,
+      clonedOptions
+    );
     this.quizStateService.setDisplayState({
       mode: isAnswered ? 'explanation' : 'question',
       answered: isAnswered
@@ -230,7 +253,9 @@ export class QclQuestionFetchService {
   ): Promise<{ fetchedQuestion: any; fetchedOptions: any[] } | null> {
     const [fetchedQuestion, fetchedOptions] = await Promise.all([
       this.quizQuestionDataService.fetchQuestionDetails(questionIndex),
-      firstValueFrom(this.quizService.getCurrentOptions(questionIndex).pipe(take(1)))
+      firstValueFrom(
+        this.quizService.getCurrentOptions(questionIndex).pipe(take(1))
+      )
     ]);
     if (
       !fetchedQuestion ||
@@ -274,7 +299,8 @@ export class QclQuestionFetchService {
       false
     );
     const clonedOptions =
-      structuredClone?.(finalOptions) ?? JSON.parse(JSON.stringify(finalOptions));
+      structuredClone?.(finalOptions) ??
+      JSON.parse(JSON.stringify(finalOptions));
     return { finalOptions, clonedOptions };
   }
 
@@ -282,15 +308,23 @@ export class QclQuestionFetchService {
    * Determine answered state from valid persisted selections, clearing a stale
    * answered flag when none survive, and sync the answered flags. Extracted verbatim.
    */
-  private resolveIsAnswered(quizId: string, questionIndex: number, clonedOptions: any[]): boolean {
+  private resolveIsAnswered(
+    quizId: string,
+    questionIndex: number,
+    clonedOptions: any[]
+  ): boolean {
     const quizIdForState = quizId || this.quizService.quizId || 'default-quiz';
-    const questionState = this.quizStateService.getQuestionState(quizIdForState, questionIndex);
+    const questionState = this.quizStateService.getQuestionState(
+      quizIdForState,
+      questionIndex
+    );
     const optionIdSet = new Set(
       clonedOptions
         .map((opt: Option) => opt.optionId)
         .filter((id: any): id is number => typeof id === 'number')
     );
-    const selectedOptions = this.selectedOptionService.getSelectedOptionsForQuestion(questionIndex);
+    const selectedOptions =
+      this.selectedOptionService.getSelectedOptionsForQuestion(questionIndex);
     const validSelections = (selectedOptions ?? []).filter((opt) =>
       optionIdSet.has(opt.optionId ?? -1)
     );
@@ -327,7 +361,10 @@ export class QclQuestionFetchService {
   }
 
   /** Assemble the prepared QuizQuestion from the fetched data + cloned options. */
-  private buildQuestion(fetchedQuestion: any, clonedOptions: any[]): QuizQuestion {
+  private buildQuestion(
+    fetchedQuestion: any,
+    clonedOptions: any[]
+  ): QuizQuestion {
     return {
       questionText: fetchedQuestion.questionText,
       explanation: fetchedQuestion.explanation ?? '',
@@ -342,7 +379,11 @@ export class QclQuestionFetchService {
     clonedOptions: any[],
     questionIndex: number
   ): void {
-    this.quizService.emitQuestionAndOptions(currentQuestion, clonedOptions, questionIndex);
+    this.quizService.emitQuestionAndOptions(
+      currentQuestion,
+      clonedOptions,
+      questionIndex
+    );
     this.quizService.questionPayloadSig.set({
       question: currentQuestion,
       options: clonedOptions,
@@ -370,7 +411,8 @@ export class QclQuestionFetchService {
       finalOptions,
       questionIndex
     );
-    const rawExplanation = fetchedQuestion.explanation?.trim() || 'No explanation available';
+    const rawExplanation =
+      fetchedQuestion.explanation?.trim() || 'No explanation available';
     const explanationText = this.explanationTextService.formatExplanation(
       fetchedQuestion,
       correctIndices,
@@ -383,7 +425,10 @@ export class QclQuestionFetchService {
       finalOptions,
       true
     );
-    this.quizStateService.setDisplayState({ mode: 'explanation', answered: true });
+    this.quizStateService.setDisplayState({
+      mode: 'explanation',
+      answered: true
+    });
     return explanationText;
   }
 
@@ -393,7 +438,8 @@ export class QclQuestionFetchService {
    */
   private async applyAnswerednessCheck(questionIndex: number): Promise<void> {
     const liveSelections =
-      this.selectedOptionService.getSelectedOptionsForQuestion(questionIndex) ?? [];
+      this.selectedOptionService.getSelectedOptionsForQuestion(questionIndex) ??
+      [];
     const hasUserAnswersForQuestion =
       Array.isArray(this.quizService.userAnswers?.[questionIndex]) &&
       this.quizService.userAnswers[questionIndex].length > 0;
@@ -403,7 +449,11 @@ export class QclQuestionFetchService {
       this.quizService.questionCorrectness.size === 0 &&
       (savedIndexRaw == null || String(savedIndexRaw).trim() === '0');
 
-    if (isFreshStartAtQ1 && liveSelections.length === 0 && !hasUserAnswersForQuestion) {
+    if (
+      isFreshStartAtQ1 &&
+      liveSelections.length === 0 &&
+      !hasUserAnswersForQuestion
+    ) {
       this.quizService.questionCorrectness.delete(questionIndex);
       this.quizService.sendCorrectCountToResults(0);
     } else {
@@ -429,7 +479,11 @@ export class QclQuestionFetchService {
 
     if (!quiz || !quiz.questions) return empty;
 
-    if (isNaN(routeIndex) || routeIndex < 1 || routeIndex > quiz.questions.length) {
+    if (
+      isNaN(routeIndex) ||
+      routeIndex < 1 ||
+      routeIndex > quiz.questions.length
+    ) {
       return { ...empty, questionIndex: -1 };
     }
 
@@ -441,17 +495,24 @@ export class QclQuestionFetchService {
 
     this.quizService.setCurrentQuestionIndex(questionIndex);
 
-    const totalCount = totalQuestions > 0 ? totalQuestions : quiz.questions?.length || 0;
+    const totalCount =
+      totalQuestions > 0 ? totalQuestions : quiz.questions?.length || 0;
     if (totalCount > 0 && questionIndex >= 0) {
       this.quizService.updateBadgeText(questionIndex + 1, totalCount);
     }
 
-    const question = await firstValueFrom(this.quizService.getQuestionByIndex(questionIndex));
+    const question = await firstValueFrom(
+      this.quizService.getQuestionByIndex(questionIndex)
+    );
     if (!question) return empty;
 
-    this.quizQuestionDataService.forceRegenerateExplanation(question, questionIndex);
+    this.quizQuestionDataService.forceRegenerateExplanation(
+      question,
+      questionIndex
+    );
 
-    const questionText = question.questionText?.trim() ?? 'No question available';
+    const questionText =
+      question.questionText?.trim() ?? 'No question available';
 
     const optionsWithIds = this.quizService.quizOptions
       .assignOptionIds(question.options || [], questionIndex)
@@ -478,12 +539,20 @@ export class QclQuestionFetchService {
     };
   }
 
-  async fetchQuestionFromAPI(quizId: string, questionIndex: number): Promise<QuizQuestion | null> {
+  async fetchQuestionFromAPI(
+    quizId: string,
+    questionIndex: number
+  ): Promise<QuizQuestion | null> {
     if (!quizId || quizId.trim() === '') return null;
 
     try {
       const result = await firstValueFrom(
-        of(this.quizDataService.fetchQuestionAndOptionsFromAPI(quizId, questionIndex))
+        of(
+          this.quizDataService.fetchQuestionAndOptionsFromAPI(
+            quizId,
+            questionIndex
+          )
+        )
       );
 
       if (!result) return null;
@@ -529,7 +598,10 @@ export class QclQuestionFetchService {
     }
   }
 
-  fetchAndSubscribeQuestionAndOptions(quizId: string, questionIndex: number): void {
+  fetchAndSubscribeQuestionAndOptions(
+    quizId: string,
+    questionIndex: number
+  ): void {
     if (document.hidden) return;
     if (!quizId || quizId.trim() === '') return;
     if (questionIndex < 0) return;

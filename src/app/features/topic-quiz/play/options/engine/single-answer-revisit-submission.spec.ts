@@ -37,7 +37,10 @@ const BANK = [
         questionText: Q1,
         type: QuestionType.SingleAnswer,
         explanation: 'e1',
-        options: [{ text: 'A design pattern', correct: true }, { text: 'A method for animations' }]
+        options: [
+          { text: 'A design pattern', correct: true },
+          { text: 'A method for animations' }
+        ]
       },
       {
         questionText: Q2,
@@ -54,14 +57,19 @@ const BANK = [
         questionText: Q3,
         type: QuestionType.MultipleAnswer,
         explanation: 'e3',
-        options: [{ text: 'map', correct: true }, { text: 'filter', correct: true }, { text: 'Observable' }]
+        options: [
+          { text: 'map', correct: true },
+          { text: 'filter', correct: true },
+          { text: 'Observable' }
+        ]
       }
     ]
   }
 ] as unknown as Quiz[];
 
 if (typeof (globalThis as any).structuredClone !== 'function') {
-  (globalThis as any).structuredClone = (value: unknown) => JSON.parse(JSON.stringify(value));
+  (globalThis as any).structuredClone = (value: unknown) =>
+    JSON.parse(JSON.stringify(value));
 }
 
 const RESOLVED_INCORRECT = {
@@ -96,13 +104,24 @@ beforeEach(() => {
     providers: [
       provideHttpClient(),
       provideHttpClientTesting(),
-      { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) } },
-      { provide: TOPIC_QUIZ_VERDICT_ADAPTER, useValue: { check: adapterCheck, revealExpired: jest.fn() } }
+      {
+        provide: ActivatedRoute,
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
+      },
+      {
+        provide: TOPIC_QUIZ_VERDICT_ADAPTER,
+        useValue: { check: adapterCheck, revealExpired: jest.fn() }
+      }
     ]
   });
   quizService = TestBed.inject(QuizService);
   (quizService as any).quizId = QUIZ;
-  quizService.questions = JSON.parse(JSON.stringify(BANK[0]!.questions)) as never;
+  quizService.questions = JSON.parse(
+    JSON.stringify(BANK[0]!.questions)
+  ) as never;
 
   service = TestBed.inject(OptionInteractionService);
   selected = TestBed.inject(SelectedOptionService);
@@ -141,7 +160,9 @@ describe('single-answer question: wrong answer, leave, return, pick a different 
     expect(quizId).toBe(QUIZ);
     expect(questionText).toBe(Q2);
     expect(texts).toEqual(['testability']); // exactly one selection, the new one - not ['testability', 'maintainability']
-    const q2Options = ((BANK[0] as any).questions[1].options as { text: string }[]).map((o) => o.text.toLowerCase());
+    const q2Options = (
+      (BANK[0] as any).questions[1].options as { text: string }[]
+    ).map((o) => o.text.toLowerCase());
     expect(q2Options).toContain((texts as string[])[0]!);
 
     // Normal verification: resolved, no error, nothing that could block Results.
@@ -155,7 +176,9 @@ describe('single-answer question: wrong answer, leave, return, pick a different 
     click(1, ['Maintainability']);
     selected.captureRevisitDisplay(1, ['Maintainability']);
 
-    adapterCheck.mockReturnValueOnce(new Observable<never>((s) => s.error(new Error('network down'))));
+    adapterCheck.mockReturnValueOnce(
+      new Observable<never>((s) => s.error(new Error('network down')))
+    );
     click(1, ['Testability']);
 
     expect(verdicts.verdictFor(QUIZ, Q2).phase).toBe('error');
@@ -181,7 +204,9 @@ describe('multiple-answer question: revisit keeps the valid multiple selection',
 
 describe('selectionForSubmission (the one rule both submission paths use)', () => {
   it('single-answer / true-false: only the newest pick, the snapshot is ignored', () => {
-    expect(selectionForSubmission(false, ['old', 'new'], ['old'])).toEqual(['new']);
+    expect(selectionForSubmission(false, ['old', 'new'], ['old'])).toEqual([
+      'new'
+    ]);
     expect(selectionForSubmission(false, ['new'], ['old'])).toEqual(['new']);
     expect(selectionForSubmission(false, [], ['old'])).toEqual([]);
   });

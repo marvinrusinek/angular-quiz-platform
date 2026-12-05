@@ -44,14 +44,21 @@ import { norm } from '@shared/utils/text-norm';
   templateUrl: './answer.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class AnswerComponent extends BaseQuestion<OptionClickedPayload> implements OnInit {
+export class AnswerComponent
+  extends BaseQuestion<OptionClickedPayload>
+  implements OnInit
+{
   // ── injects ─────────────────────────────────────────────────────
   private readonly answerBindingsService = inject(AnswerBindingsService);
   private readonly typeRegistry = inject(TopicQuizTypeRegistry);
   private readonly answerOptionsService = inject(AnswerOptionsService);
   private readonly answerSelectionService = inject(AnswerSelectionService);
-  protected readonly quizQuestionLoaderService = inject(QqcQuestionLoaderService);
-  protected readonly quizQuestionManagerService = inject(QuizQuestionManagerService);
+  protected readonly quizQuestionLoaderService = inject(
+    QqcQuestionLoaderService
+  );
+  protected readonly quizQuestionManagerService = inject(
+    QuizQuestionManagerService
+  );
 
   // ── outputs ─────────────────────────────────────────────────────
   readonly componentLoaded = output<any>();
@@ -90,7 +97,9 @@ export class AnswerComponent extends BaseQuestion<OptionClickedPayload> implemen
     effect(() => {
       const q = this.questionData();
       if (q) {
-        this.type.set(this.resolveQuestionType(q?.questionText, q.options ?? []));
+        this.type.set(
+          this.resolveQuestionType(q?.questionText, q.options ?? [])
+        );
       }
     });
 
@@ -121,7 +130,9 @@ export class AnswerComponent extends BaseQuestion<OptionClickedPayload> implemen
             feedback: undefined
           }))
         );
-        this.optionBindings.set(this.rebuildOptionBindings(this.optionBindingsSource()));
+        this.optionBindings.set(
+          this.rebuildOptionBindings(this.optionBindingsSource())
+        );
         this.renderReady.set(true);
         this.syncOptionsWithSelections();
       } else {
@@ -150,7 +161,9 @@ export class AnswerComponent extends BaseQuestion<OptionClickedPayload> implemen
         // ROBUST MULTI-ANSWER CHECK
         const opts = currentQuestion.options || [];
 
-        this.type.set(this.resolveQuestionType(currentQuestion?.questionText, opts));
+        this.type.set(
+          this.resolveQuestionType(currentQuestion?.questionText, opts)
+        );
 
         if (!this.hasComponentLoaded()) {
           this.hasComponentLoaded.set(true);
@@ -185,7 +198,9 @@ export class AnswerComponent extends BaseQuestion<OptionClickedPayload> implemen
           this.question.set({ ...liveQ });
         }
 
-        this.incomingOptions.set(this.answerOptionsService.normalizeOptions(structuredClone(opts)));
+        this.incomingOptions.set(
+          this.answerOptionsService.normalizeOptions(structuredClone(opts))
+        );
 
         //  Clear prior icons and bindings (clean slate)
         this.optionBindings.set([]);
@@ -205,24 +220,28 @@ export class AnswerComponent extends BaseQuestion<OptionClickedPayload> implemen
     }
   }
 
-  public override async onOptionClicked(payload: OptionClickedPayload): Promise<void> {
+  public override async onOptionClicked(
+    payload: OptionClickedPayload
+  ): Promise<void> {
     if (!payload || !payload.option) return;
 
     const activeQuestionIndex = this.getActiveQuestionIndex();
 
-    const enrichedOption = this.answerSelectionService.buildEnrichedSelectedOption(
-      payload,
-      activeQuestionIndex,
-      this.optionsToDisplay()
-    );
+    const enrichedOption =
+      this.answerSelectionService.buildEnrichedSelectedOption(
+        payload,
+        activeQuestionIndex,
+        this.optionsToDisplay()
+      );
 
     this.selectedOption = enrichedOption;
 
-    this.selectedOptions = this.answerSelectionService.updateSelectedOptionsArray(
-      this.selectedOptions,
-      enrichedOption,
-      this.type()
-    );
+    this.selectedOptions =
+      this.answerSelectionService.updateSelectedOptionsArray(
+        this.selectedOptions,
+        enrichedOption,
+        this.type()
+      );
 
     const question = this.resolveQuestion(activeQuestionIndex);
 
@@ -266,7 +285,10 @@ export class AnswerComponent extends BaseQuestion<OptionClickedPayload> implemen
 
     this.optionBindings.set(updatedBindings);
 
-    this.answerSelectionService.updateDotStatus(activeQuestionIndex, enrichedOption);
+    this.answerSelectionService.updateDotStatus(
+      activeQuestionIndex,
+      enrichedOption
+    );
 
     this.emitCleanOptionClickedPayload(payload, enrichedOption);
   }
@@ -316,11 +338,16 @@ export class AnswerComponent extends BaseQuestion<OptionClickedPayload> implemen
     if (declared !== null) return declared ? 'multiple' : 'single';
 
     // REMOVE IN FINAL /questions RUNTIME CUTOVER.
-    const correctCount = (options ?? []).filter((o) => isOptionCorrect(o)).length;
+    const correctCount = (options ?? []).filter((o) =>
+      isOptionCorrect(o)
+    ).length;
     return correctCount > 1 ? 'multiple' : 'single';
   }
 
-  private applyIncomingOptions(options: Option[], config: { resetSelection?: boolean } = {}): void {
+  private applyIncomingOptions(
+    options: Option[],
+    config: { resetSelection?: boolean } = {}
+  ): void {
     const normalized = this.answerOptionsService.normalizeOptions(options);
     const nextOptions = normalized.map((option: Option) => ({
       ...option,
@@ -360,7 +387,9 @@ export class AnswerComponent extends BaseQuestion<OptionClickedPayload> implemen
       };
     }
 
-    this.optionBindings.set(this.rebuildOptionBindings(this.optionBindingsSource()));
+    this.optionBindings.set(
+      this.rebuildOptionBindings(this.optionBindingsSource())
+    );
     this.renderReady.set(true);
     this.syncOptionsWithSelections();
   }
@@ -374,15 +403,20 @@ export class AnswerComponent extends BaseQuestion<OptionClickedPayload> implemen
 
     if (index === null || index === undefined || index < 0) return;
 
-    const savedSelections = this.selectedOptionService.getSelectedOptionsForQuestion(index) ?? [];
+    const savedSelections =
+      this.selectedOptionService.getSelectedOptionsForQuestion(index) ?? [];
 
     if (!savedSelections.length || !this.optionsToDisplay()?.length) return;
 
     const isMulti = this.type() === 'multiple';
 
-    const savedIds = new Set(savedSelections.map((selection) => String(selection.optionId)));
+    const savedIds = new Set(
+      savedSelections.map((selection) => String(selection.optionId))
+    );
 
-    const savedTexts = new Set(savedSelections.map((selection) => norm(selection.text)));
+    const savedTexts = new Set(
+      savedSelections.map((selection) => norm(selection.text))
+    );
 
     // The radio group's value is the first match's POSITION, not its optionId.
     let matchedSingleIndex: number | null = null;
@@ -394,25 +428,31 @@ export class AnswerComponent extends BaseQuestion<OptionClickedPayload> implemen
         continue;
       }
 
-      const idMatch = option.optionId != null && savedIds.has(String(option.optionId));
+      const idMatch =
+        option.optionId != null && savedIds.has(String(option.optionId));
 
       const textMatch = !!(option.text && savedTexts.has(norm(option.text)));
 
       option.selected = idMatch || textMatch;
-      if (option.selected && matchedSingleIndex === null) matchedSingleIndex = optionIndex;
+      if (option.selected && matchedSingleIndex === null)
+        matchedSingleIndex = optionIndex;
     }
 
-    const updatedBindings = this.answerBindingsService.hydrateBindingsFromSavedSelections(
-      this.optionBindings(),
-      savedSelections,
-      isMulti
-    );
+    const updatedBindings =
+      this.answerBindingsService.hydrateBindingsFromSavedSelections(
+        this.optionBindings(),
+        savedSelections,
+        isMulti
+      );
 
     this.optionBindings.set(updatedBindings);
 
     const formGroup = this.form();
     if (this.type() === 'single' && formGroup && matchedSingleIndex !== null) {
-      formGroup.patchValue({ selectedOptionId: matchedSingleIndex }, { emitEvent: false });
+      formGroup.patchValue(
+        { selectedOptionId: matchedSingleIndex },
+        { emitEvent: false }
+      );
     }
   }
 
@@ -431,7 +471,9 @@ export class AnswerComponent extends BaseQuestion<OptionClickedPayload> implemen
     return typeof idx === 'number' ? idx : 0;
   }
 
-  private resolveQuestion(activeQuestionIndex: number): QuizQuestion | undefined {
+  private resolveQuestion(
+    activeQuestionIndex: number
+  ): QuizQuestion | undefined {
     const serviceQuestion = this.quizService.questions?.[activeQuestionIndex];
     const question = serviceQuestion ?? this.questionData();
 

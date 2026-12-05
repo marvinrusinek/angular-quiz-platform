@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting
+} from '@angular/common/http/testing';
 
 import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
 import { QuestionType } from '@shared/models';
@@ -59,13 +62,21 @@ function locallySingle(type?: QuestionType): QuizQuestion {
 
 describe('an explicit type beats contradicting local correctness', () => {
   it('declared multiple wins over a local count of one', () => {
-    expect(declaredIsMultiAnswer(locallySingle(QuestionType.MultipleAnswer))).toBe(true);
-    expect(resolveIsMultiAnswer(locallySingle(QuestionType.MultipleAnswer), false)).toBe(true);
+    expect(
+      declaredIsMultiAnswer(locallySingle(QuestionType.MultipleAnswer))
+    ).toBe(true);
+    expect(
+      resolveIsMultiAnswer(locallySingle(QuestionType.MultipleAnswer), false)
+    ).toBe(true);
   });
 
   it('declared single wins over a local count of three', () => {
-    expect(declaredIsMultiAnswer(locallyMulti(QuestionType.SingleAnswer))).toBe(false);
-    expect(resolveIsMultiAnswer(locallyMulti(QuestionType.SingleAnswer), true)).toBe(false);
+    expect(declaredIsMultiAnswer(locallyMulti(QuestionType.SingleAnswer))).toBe(
+      false
+    );
+    expect(
+      resolveIsMultiAnswer(locallyMulti(QuestionType.SingleAnswer), true)
+    ).toBe(false);
   });
 
   it('declared trueFalse wins over a misleading local count', () => {
@@ -85,11 +96,15 @@ describe('trueFalse survives as its own type', () => {
   it('answers the narrower cardinality question as single-SELECTION', () => {
     // Consumers that only render radio-vs-checkbox want this; consumers that
     // need the distinction read `type` directly, as the test above does.
-    expect(declaredIsMultiAnswer(locallySingle(QuestionType.TrueFalse))).toBe(false);
+    expect(declaredIsMultiAnswer(locallySingle(QuestionType.TrueFalse))).toBe(
+      false
+    );
   });
 
   it('a declared single is NOT reported as trueFalse', () => {
-    expect(isDeclaredTrueFalse(locallySingle(QuestionType.SingleAnswer))).toBe(false);
+    expect(isDeclaredTrueFalse(locallySingle(QuestionType.SingleAnswer))).toBe(
+      false
+    );
   });
 });
 
@@ -162,7 +177,10 @@ describe('the registry stamps declared types onto locally-loaded questions', () 
 
   it('preserves trueFalse rather than mapping it to single', () => {
     loadTypes();
-    const q = { questionText: 'Observables are lazy.', options: [] } as unknown as QuizQuestion;
+    const q = {
+      questionText: 'Observables are lazy.',
+      options: []
+    } as unknown as QuizQuestion;
     registry.applyDeclaredTypes([q]);
 
     expect(q.type).toBe(QuestionType.TrueFalse);
@@ -192,7 +210,10 @@ describe('the registry stamps declared types onto locally-loaded questions', () 
 
   it('leaves a question the API does not know completely alone', () => {
     loadTypes();
-    const q = { questionText: 'Never seen before', options: [] } as unknown as QuizQuestion;
+    const q = {
+      questionText: 'Never seen before',
+      options: []
+    } as unknown as QuizQuestion;
     registry.applyDeclaredTypes([q]);
 
     expect(q.type).toBeUndefined();

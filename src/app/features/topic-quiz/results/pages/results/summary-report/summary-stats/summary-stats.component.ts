@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  signal
+} from '@angular/core';
 import { DatePipe } from '@angular/common';
 
 import { QuizMetadata, QuizScore } from '@shared/models';

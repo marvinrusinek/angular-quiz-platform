@@ -40,7 +40,8 @@
   &__filename {
     color: var(--cs-text);
     font-weight: 600;
-    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-family:
+      'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -70,7 +71,8 @@
   &__code {
     display: block;
     color: var(--cs-text);
-    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-family:
+      'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
     font-size: 13px;
     line-height: 1.5;
     white-space: pre;
@@ -90,18 +92,32 @@
     color: var(--cs-comment);
     font-style: italic;
   }
-  .token.keyword { color: var(--cs-keyword); }
+  .token.keyword {
+    color: var(--cs-keyword);
+  }
   .token.string,
-  .token.attr-value { color: var(--cs-string); }
-  .token.function { color: var(--cs-function); }
+  .token.attr-value {
+    color: var(--cs-string);
+  }
+  .token.function {
+    color: var(--cs-function);
+  }
   .token.number,
-  .token.boolean { color: var(--cs-number); }
+  .token.boolean {
+    color: var(--cs-number);
+  }
   .token.tag,
-  .token.selector { color: var(--cs-tag); }
+  .token.selector {
+    color: var(--cs-tag);
+  }
   .token.attr-name,
-  .token.property { color: var(--cs-attr); }
+  .token.property {
+    color: var(--cs-attr);
+  }
   .token.punctuation,
-  .token.operator { color: var(--cs-punctuation); }
+  .token.operator {
+    color: var(--cs-punctuation);
+  }
 }
 
 [data-theme='dark'] .code-snippet {

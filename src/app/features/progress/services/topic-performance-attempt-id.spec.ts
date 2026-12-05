@@ -15,7 +15,9 @@ import { SK_TOPIC_PERFORMANCE_HISTORY } from '@shared/constants/session-keys';
  */
 function service(): TopicPerformanceHistoryService {
   TestBed.resetTestingModule();
-  TestBed.configureTestingModule({ providers: [TopicPerformanceHistoryService] });
+  TestBed.configureTestingModule({
+    providers: [TopicPerformanceHistoryService]
+  });
   return TestBed.inject(TopicPerformanceHistoryService);
 }
 
@@ -57,23 +59,39 @@ describe('topic-quiz attempt id — stability and collisions', () => {
     expect(afterRefresh.records()).toHaveLength(1);
 
     // Persisted state agrees — the dedup is durable, not in-memory.
-    const stored = JSON.parse(localStorage.getItem(SK_TOPIC_PERFORMANCE_HISTORY) ?? '{}');
+    const stored = JSON.parse(
+      localStorage.getItem(SK_TOPIC_PERFORMANCE_HISTORY) ?? '{}'
+    );
     expect(stored.records).toHaveLength(1);
   });
 
   it('two GENUINELY separate completions of the same quiz record two attempts', () => {
     const svc = service();
-    svc.record(attemptIdFor('rxjs', 1_722_000_000_000), 'topic-quiz', topics(3, 10));
-    svc.record(attemptIdFor('rxjs', 1_722_000_600_000), 'topic-quiz', topics(8, 10)); // 10 min later
+    svc.record(
+      attemptIdFor('rxjs', 1_722_000_000_000),
+      'topic-quiz',
+      topics(3, 10)
+    );
+    svc.record(
+      attemptIdFor('rxjs', 1_722_000_600_000),
+      'topic-quiz',
+      topics(8, 10)
+    ); // 10 min later
 
     expect(svc.records()).toHaveLength(2);
     // Both count toward the aggregate: 11/20 overall.
     const totals = svc
       .records()
-      .reduce((acc, r) => ({ correct: acc.correct + r.correct, total: acc.total + r.total }), {
-        correct: 0,
-        total: 0
-      });
+      .reduce(
+        (acc, r) => ({
+          correct: acc.correct + r.correct,
+          total: acc.total + r.total
+        }),
+        {
+          correct: 0,
+          total: 0
+        }
+      );
     expect(totals).toEqual({ correct: 11, total: 20 });
   });
 
@@ -81,8 +99,16 @@ describe('topic-quiz attempt id — stability and collisions', () => {
     const svc = service();
     // One millisecond apart is the tightest the timestamp can distinguish, and
     // is already far tighter than a human can complete two quizzes.
-    svc.record(attemptIdFor('rxjs', 1_722_000_000_000), 'topic-quiz', topics(1, 5));
-    svc.record(attemptIdFor('rxjs', 1_722_000_000_001), 'topic-quiz', topics(2, 5));
+    svc.record(
+      attemptIdFor('rxjs', 1_722_000_000_000),
+      'topic-quiz',
+      topics(1, 5)
+    );
+    svc.record(
+      attemptIdFor('rxjs', 1_722_000_000_001),
+      'topic-quiz',
+      topics(2, 5)
+    );
     expect(svc.records()).toHaveLength(2);
   });
 
@@ -103,7 +129,11 @@ describe('topic-quiz attempt id — stability and collisions', () => {
     // nothing else configured. This is the store-level half of the guarantee
     // that an achievement early-return cannot suppress weak-area data.
     const svc = service();
-    svc.record(attemptIdFor('rxjs', 1_722_000_000_000), 'topic-quiz', topics(3, 10));
+    svc.record(
+      attemptIdFor('rxjs', 1_722_000_000_000),
+      'topic-quiz',
+      topics(3, 10)
+    );
     expect(svc.records()).toHaveLength(1);
   });
 });

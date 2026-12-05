@@ -23,7 +23,9 @@ export class AnswerBindingsService {
         ? structuredClone(options)
         : JSON.parse(JSON.stringify(options));
 
-    const rebuilt = cloned.map((option, index) => this.buildFallbackBinding(option, index));
+    const rebuilt = cloned.map((option, index) =>
+      this.buildFallbackBinding(option, index)
+    );
 
     for (const binding of rebuilt) {
       binding.allOptions = cloned;
@@ -94,10 +96,14 @@ export class AnswerBindingsService {
     // not a wrong answer, and leaving the rest selectable is what preserves
     // retry-until-correct.
     const isSingle = type === 'single';
-    const lockUnselected = isSingle && enrichedOption.selected === true && this.isResolvedCorrect();
+    const lockUnselected =
+      isSingle && enrichedOption.selected === true && this.isResolvedCorrect();
 
     return currentBindings.map((binding, index) => {
-      const bindingId = this.answerOptionsService.getEffectiveOptionId(binding.option, index);
+      const bindingId = this.answerOptionsService.getEffectiveOptionId(
+        binding.option,
+        index
+      );
 
       const matchesClickedOption = bindingId === enrichedOption.optionId;
 
@@ -178,7 +184,11 @@ export class AnswerBindingsService {
       const idx = (this.quizService as any)?.currentQuestionIndex;
       if (!Number.isFinite(idx) || idx < 0) return false;
 
-      const state = verdictStateForDisplayIndex(this.quizService, idx, this.verdicts);
+      const state = verdictStateForDisplayIndex(
+        this.quizService,
+        idx,
+        this.verdicts
+      );
       return state?.phase === 'resolved' && state.isResolvedCorrect === true;
     } catch {
       return false;
@@ -194,9 +204,13 @@ export class AnswerBindingsService {
       return currentBindings ?? [];
     }
 
-    const savedIds = new Set(savedSelections.map((selection) => String(selection.optionId)));
+    const savedIds = new Set(
+      savedSelections.map((selection) => String(selection.optionId))
+    );
 
-    const savedTexts = new Set(savedSelections.map((selection) => norm(selection.text)));
+    const savedTexts = new Set(
+      savedSelections.map((selection) => norm(selection.text))
+    );
 
     return currentBindings.map((binding) => {
       const id = binding.option?.optionId;

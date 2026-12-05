@@ -45,11 +45,15 @@ const binding = (over: Partial<OptionBindings> = {}): OptionBindings =>
 describe('the icon while nothing is authorized', () => {
   it('shows NO icon for a selected option with an unknown verdict', () => {
     // THE REGRESSION: this returned 'close' for the entire pending window.
-    expect(service.getOptionIcon(binding({ isSelected: true }), 0, undefined)).toBe('');
+    expect(
+      service.getOptionIcon(binding({ isSelected: true }), 0, undefined)
+    ).toBe('');
   });
 
   it('shows no icon for an unselected option with an unknown verdict', () => {
-    expect(service.getOptionIcon(binding({ isSelected: false }), 0, undefined)).toBe('');
+    expect(
+      service.getOptionIcon(binding({ isSelected: false }), 0, undefined)
+    ).toBe('');
   });
 
   it('defaults to no icon when the caller supplies no correctness at all', () => {
@@ -61,21 +65,29 @@ describe('the icon while nothing is authorized', () => {
 
 describe('the icon once the verdict authorizes a result', () => {
   it('shows check when the option is authorized correct', () => {
-    expect(service.getOptionIcon(binding({ isSelected: true }), 0, true)).toBe('check');
+    expect(service.getOptionIcon(binding({ isSelected: true }), 0, true)).toBe(
+      'check'
+    );
   });
 
   it('shows close when the SELECTED option is authorized wrong', () => {
-    expect(service.getOptionIcon(binding({ isSelected: true }), 0, false)).toBe('close');
+    expect(service.getOptionIcon(binding({ isSelected: true }), 0, false)).toBe(
+      'close'
+    );
   });
 
   it('shows NO close on an option the player never selected, even when wrong', () => {
     // The cross is a statement about the player's own pick. Stamping it on an
     // untouched option discloses the standing of something they never chose.
-    expect(service.getOptionIcon(binding({ isSelected: false }), 0, false)).toBe('');
+    expect(
+      service.getOptionIcon(binding({ isSelected: false }), 0, false)
+    ).toBe('');
   });
 
   it('still shows check on a correct option the player never selected — the reveal', () => {
-    expect(service.getOptionIcon(binding({ isSelected: false }), 0, true)).toBe('check');
+    expect(service.getOptionIcon(binding({ isSelected: false }), 0, true)).toBe(
+      'check'
+    );
   });
 });
 

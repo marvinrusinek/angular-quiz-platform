@@ -9,7 +9,10 @@ import {
   SelectedOption
 } from '@shared/models';
 
-import { SK_DOT_CONFIRMED, SK_MULTI_PERFECT } from '@shared/constants/session-keys';
+import {
+  SK_DOT_CONFIRMED,
+  SK_MULTI_PERFECT
+} from '@shared/constants/session-keys';
 import { writeSessionString } from '@shared/utils/session-storage';
 
 import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
@@ -99,7 +102,12 @@ export class OptionInteractionService {
     state: OptionInteractionState,
     getQuestionAtDisplayIndex: (idx: number) => QuizQuestion | null,
     emitExplanation: (idx: number, skipGuard?: boolean) => void,
-    updateOptionAndUI: (b: OptionBindings, i: number, ev: any, ctx?: any) => void
+    updateOptionAndUI: (
+      b: OptionBindings,
+      i: number,
+      ev: any,
+      ctx?: any
+    ) => void
   ): void {
     // Three phases, exact original order preserved: resolve the click context
     // (index, correctness, type — may early-return on the multi-deselect guard),
@@ -108,7 +116,13 @@ export class OptionInteractionService {
     // UI update, message).
     const base = this.resolveClickContext(binding, index, event, state);
     if (!base) return;
-    const ctx = this.computeSelectionUpdate(base, binding, index, state, getQuestionAtDisplayIndex);
+    const ctx = this.computeSelectionUpdate(
+      base,
+      binding,
+      index,
+      state,
+      getQuestionAtDisplayIndex
+    );
 
     // SUBMIT BEFORE EVALUATE. Phase 2 has produced the complete new selection
     // (`ctx.futureSelection`); phase 3 is what runs the correctness-dependent
@@ -117,7 +131,14 @@ export class OptionInteractionService {
     // forced the temporary `.correct` fallbacks in 9A/9B.
     this.submitSelectionForVerdict(ctx);
 
-    this.applyClickEffects(ctx, binding, index, state, emitExplanation, updateOptionAndUI);
+    this.applyClickEffects(
+      ctx,
+      binding,
+      index,
+      state,
+      emitExplanation,
+      updateOptionAndUI
+    );
   }
 
   /**
@@ -186,10 +207,19 @@ export class OptionInteractionService {
 
       // Same rule as the shared-option sync: a declared single-answer question submits only its newest pick (the revisit snapshot is
       // NOT unioned in — that sent the old pick plus the new one and the server rejected it); multi-answer keeps the union.
-      const revisit = this.selectedOptionService.getRevisitDisplayTexts(ctx.qIdx);
-      const submission = selectionForSubmission(declaredIsMultiAnswer(ctx.question), texts, revisit);
+      const revisit = this.selectedOptionService.getRevisitDisplayTexts(
+        ctx.qIdx
+      );
+      const submission = selectionForSubmission(
+        declaredIsMultiAnswer(ctx.question),
+        texts,
+        revisit
+      );
 
-      this.selectedOptionService.setUiSelectedTextsForQuestion(ctx.qIdx, submission);
+      this.selectedOptionService.setUiSelectedTextsForQuestion(
+        ctx.qIdx,
+        submission
+      );
     } catch {
       // Never let verdict submission break the click. A missing verdict leaves
       // the migrated readers on their documented fallback.
@@ -224,7 +254,8 @@ export class OptionInteractionService {
     // via `authorizedCorrectnessForOption`, TEXT matching, shuffle-safe),
     // capturing qIdx + state. Despite the name, this has not read
     // `quizInitialState` since S5-pre — see isPristineCorrectFor below.
-    const isPristineCorrect = (o: any): boolean => this.isPristineCorrectFor(o, qIdx, state);
+    const isPristineCorrect = (o: any): boolean =>
+      this.isPristineCorrectFor(o, qIdx, state);
 
     this.quizStateService.markUserInteracted(qIdx);
     if (event && event.stopPropagation) event.stopPropagation();
@@ -250,10 +281,17 @@ export class OptionInteractionService {
     this.recordCorrectClickForScoring(qIdx, binding, isPristineCorrect);
 
     const correctCountInBindings = this.resolveCorrectCountInBindings(state);
-    const isMultipleMode = this.resolveIsMultipleMode(state, correctCountInBindings);
+    const isMultipleMode = this.resolveIsMultipleMode(
+      state,
+      correctCountInBindings
+    );
 
     // Guard: prevent deselection of correct answers in multiple.
-    if (isMultipleMode && binding.isSelected && isPristineCorrect(binding.option)) {
+    if (
+      isMultipleMode &&
+      binding.isSelected &&
+      isPristineCorrect(binding.option)
+    ) {
       if (event && event.preventDefault) event.preventDefault();
       return null;
     }
@@ -284,10 +322,15 @@ export class OptionInteractionService {
     const { qIdx, targetKey, targetCompositeKey, isMultipleMode } = base;
 
     const question = getQuestionAtDisplayIndex(qIdx);
-    const questionOptions = Array.isArray(question?.options) ? question.options : [];
+    const questionOptions = Array.isArray(question?.options)
+      ? question.options
+      : [];
 
     let simulatedSelection = this.resolveSimulatedSelection(qIdx, state);
-    const existingIdx = this.findExistingSelectionIndex(simulatedSelection, targetCompositeKey);
+    const existingIdx = this.findExistingSelectionIndex(
+      simulatedSelection,
+      targetCompositeKey
+    );
     const isCurrentlySelected = existingIdx !== -1;
 
     let futureSelection = this.buildFutureSelection(
@@ -303,11 +346,19 @@ export class OptionInteractionService {
     const futureKeys = this.buildFutureKeysAndSyncMap(futureSelection, state);
 
     // Back-fill displayIndex on every entry so persisted entries rehydrate.
-    futureSelection = this.normalizeSelectionDisplayIndices(futureSelection, state);
+    futureSelection = this.normalizeSelectionDisplayIndices(
+      futureSelection,
+      state
+    );
     simulatedSelection = [...futureSelection];
 
     const newState = !isCurrentlySelected;
-    const mockEvent = this.buildMockEvent(isMultipleMode, newState, binding, index);
+    const mockEvent = this.buildMockEvent(
+      isMultipleMode,
+      newState,
+      binding,
+      index
+    );
 
     return {
       ...base,
@@ -333,7 +384,12 @@ export class OptionInteractionService {
     index: number,
     state: OptionInteractionState,
     emitExplanation: (idx: number, skipGuard?: boolean) => void,
-    updateOptionAndUI: (b: OptionBindings, i: number, ev: any, ctx?: any) => void
+    updateOptionAndUI: (
+      b: OptionBindings,
+      i: number,
+      ev: any,
+      ctx?: any
+    ) => void
   ): void {
     const {
       qIdx,
@@ -375,7 +431,12 @@ export class OptionInteractionService {
     // DEFERRED DOT PERSIST: single-answer persists immediately; multi-answer
     // persists 'correct' only when ALL correct are selected (a partial 'correct'
     // makes the refresh fallback lock auto-highlight an unselected answer).
-    this.persistDotConfirmedStatus(isMultipleMode, allCorrectFound, dotStatus, qIdx);
+    this.persistDotConfirmedStatus(
+      isMultipleMode,
+      allCorrectFound,
+      dotStatus,
+      qIdx
+    );
 
     this.commitSelectionState(qIdx, futureSelection, futureKeys, state);
 
@@ -386,7 +447,14 @@ export class OptionInteractionService {
       this.quizStateService.markQuestionAnswered(qIdx);
     }
 
-    this.applyHighlightSync(state, index, qIdx, targetKey, isMultipleMode, futureKeys);
+    this.applyHighlightSync(
+      state,
+      index,
+      qIdx,
+      targetKey,
+      isMultipleMode,
+      futureKeys
+    );
 
     const isShuffleActive =
       (this.quizService as any)?.isShuffleEnabled?.() &&
@@ -411,7 +479,8 @@ export class OptionInteractionService {
     // `isMultiMode`, the "select all" wording and the binding count. Unknown
     // must not collapse to "single": that would turn a multi-answer question
     // single for as long as the type is missing.
-    const declaredMultiAnswer = declaredIsMultiAnswer(question) ?? isMultipleMode;
+    const declaredMultiAnswer =
+      declaredIsMultiAnswer(question) ?? isMultipleMode;
     this.scoreAndEmitIfUnshuffledPerfect(
       isShuffleActive,
       allCorrectFound,
@@ -496,11 +565,22 @@ export class OptionInteractionService {
       const sText = norm(s.text);
       let idx = s.displayIndex ?? s.index ?? s.idx;
 
-      if (idx === undefined || idx === null || idx === -1 || isNaN(Number(idx))) {
+      if (
+        idx === undefined ||
+        idx === null ||
+        idx === -1 ||
+        isNaN(Number(idx))
+      ) {
         const foundIdx = state.optionBindings.findIndex((b) => {
           if (b.option === s) return true;
           const bId = b.option?.optionId;
-          if (sId != null && sId !== -1 && bId != null && bId !== -1 && String(sId) === String(bId))
+          if (
+            sId != null &&
+            sId !== -1 &&
+            bId != null &&
+            bId !== -1 &&
+            String(sId) === String(bId)
+          )
             return true;
           return !!sText && norm(b.option?.text) === sText;
         });
@@ -521,7 +601,12 @@ export class OptionInteractionService {
           if (oIdx !== -1) idx = oIdx;
         }
       }
-      if (idx !== undefined && idx !== null && idx !== -1 && !isNaN(Number(idx))) {
+      if (
+        idx !== undefined &&
+        idx !== null &&
+        idx !== -1 &&
+        !isNaN(Number(idx))
+      ) {
         futureKeys.add(Number(idx));
       }
     }
@@ -600,7 +685,10 @@ export class OptionInteractionService {
   ): void {
     try {
       if (isPristineCorrect(binding.option)) {
-        (this.quizService as any)?.scoringService?.recordCorrectClick?.(qIdx, binding.option.text);
+        (this.quizService as any)?.scoringService?.recordCorrectClick?.(
+          qIdx,
+          binding.option.text
+        );
       }
     } catch {
       /* ignore */
@@ -624,7 +712,10 @@ export class OptionInteractionService {
     binding: OptionBindings,
     question: QuizQuestion | null
   ): 'correct' | 'wrong' | null {
-    const clickedIsCorrect = this.clickedCorrectFromVerdict(question, binding.option);
+    const clickedIsCorrect = this.clickedCorrectFromVerdict(
+      question,
+      binding.option
+    );
 
     if (clickedIsCorrect === null) {
       // Still checking. Hand the wait to the sync service, which completes the
@@ -632,7 +723,12 @@ export class OptionInteractionService {
       const quizId = (this.quizService as any)?.quizId as string | undefined;
       const optionText = (binding.option as any)?.text as string | undefined;
       if (quizId && question?.questionText && optionText) {
-        this.dotVerdictSync.awaitVerdict(qIdx, quizId, question.questionText, optionText);
+        this.dotVerdictSync.awaitVerdict(
+          qIdx,
+          quizId,
+          question.questionText,
+          optionText
+        );
       }
       return null;
     }
@@ -642,7 +738,10 @@ export class OptionInteractionService {
 
     const dotStatus = clickedIsCorrect ? 'correct' : 'wrong';
     this.selectedOptionService.clickConfirmedDotStatus.set(qIdx, dotStatus);
-    this.selectedOptionService.lastClickedCorrectByQuestion.set(qIdx, clickedIsCorrect);
+    this.selectedOptionService.lastClickedCorrectByQuestion.set(
+      qIdx,
+      clickedIsCorrect
+    );
     return dotStatus;
   }
 
@@ -667,16 +766,23 @@ export class OptionInteractionService {
     // click, but the timer must stop only when the click was CORRECT. Terminal
     // and correct are different questions, and this is the one that matters.
     const clickedIsCorrect =
-      this.clickedCorrectFromVerdict(question, clickedOption) ?? isPristineCorrect(clickedOption);
+      this.clickedCorrectFromVerdict(question, clickedOption) ??
+      isPristineCorrect(clickedOption);
 
     const shouldStopTimer = isShuffleActive
       ? !isMultipleMode && clickedIsCorrect
       : allCorrectFound || (!isMultipleMode && clickedIsCorrect);
     if (shouldStopTimer) {
       try {
-        this.timerService.stopTimer?.(undefined, { force: true, bypassAntiThrash: true });
+        this.timerService.stopTimer?.(undefined, {
+          force: true,
+          bypassAntiThrash: true
+        });
       } catch (err: unknown) {
-        console.error('OptionInteractionService.stopTimerIfAnswerCorrect timer stop failed:', err);
+        console.error(
+          'OptionInteractionService.stopTimerIfAnswerCorrect timer stop failed:',
+          err
+        );
       }
     }
   }
@@ -699,7 +805,9 @@ export class OptionInteractionService {
   private resolveActiveDisplayIndex(state: OptionInteractionState): number {
     const stateIdx = state.currentQuestionIndex;
     const liveIdx = this.quizService?.getCurrentQuestionIndex?.();
-    return typeof stateIdx === 'number' && Number.isFinite(stateIdx) && stateIdx >= 0
+    return typeof stateIdx === 'number' &&
+      Number.isFinite(stateIdx) &&
+      stateIdx >= 0
       ? stateIdx
       : typeof liveIdx === 'number' && Number.isFinite(liveIdx) && liveIdx >= 0
         ? liveIdx
@@ -714,11 +822,16 @@ export class OptionInteractionService {
    * sessionStorage/_selectionHistory entries — those are legitimate prior clicks
    * that must rehydrate as prev-clicked. Extracted verbatim from handleOptionClick.
    */
-  private resolveSimulatedSelection(qIdx: number, state: OptionInteractionState): SelectedOption[] {
-    const storedSelection = this.selectedOptionService.getSelectedOptionsForQuestion(qIdx) ?? [];
+  private resolveSimulatedSelection(
+    qIdx: number,
+    state: OptionInteractionState
+  ): SelectedOption[] {
+    const storedSelection =
+      this.selectedOptionService.getSelectedOptionsForQuestion(qIdx) ?? [];
     const durableClicks = (state as any)._multiSelectByQuestion?.get(qIdx);
     const isStaleFromRefresh =
-      storedSelection.length > 0 && (!durableClicks || durableClicks.size === 0);
+      storedSelection.length > 0 &&
+      (!durableClicks || durableClicks.size === 0);
     return isStaleFromRefresh ? [] : [...storedSelection];
   }
 
@@ -767,8 +880,11 @@ export class OptionInteractionService {
   private resolveCorrectCountInBindings(state: OptionInteractionState): number {
     const _rawBindings = state.optionBindings as any;
     const bindingsForScore: any[] =
-      typeof _rawBindings === 'function' ? (_rawBindings() ?? []) : (_rawBindings ?? []);
-    return bindingsForScore.filter((b: any) => isOptionCorrect(b.option)).length;
+      typeof _rawBindings === 'function'
+        ? (_rawBindings() ?? [])
+        : (_rawBindings ?? []);
+    return bindingsForScore.filter((b: any) => isOptionCorrect(b.option))
+      .length;
   }
 
   /**
@@ -783,7 +899,9 @@ export class OptionInteractionService {
   ): boolean {
     const qText = state.currentQuestion?.questionText?.toLowerCase() || '';
     const isExplicitMulti =
-      qText.includes('select all') || qText.includes('multiple') || qText.includes('apply');
+      qText.includes('select all') ||
+      qText.includes('multiple') ||
+      qText.includes('apply');
 
     // DECLARED TYPE WINS. The OR-chain below let two answer-key counts
     // (`correctCountInBindings`, `pristineCorrectCount`) promote a declared
@@ -851,7 +969,8 @@ export class OptionInteractionService {
       if (dotStatus === null && !allCorrectFound) return;
 
       if (!isMultipleMode) {
-        if (dotStatus !== null) sessionStorage.setItem(SK_DOT_CONFIRMED + qIdx, dotStatus);
+        if (dotStatus !== null)
+          sessionStorage.setItem(SK_DOT_CONFIRMED + qIdx, dotStatus);
       } else if (allCorrectFound) {
         sessionStorage.setItem(SK_DOT_CONFIRMED + qIdx, 'correct');
       } else if (dotStatus === 'wrong') {
@@ -861,7 +980,10 @@ export class OptionInteractionService {
       // The in-memory map handles live rendering; refresh should NOT see
       // a 'correct' status for an incomplete multi-answer question.
     } catch (err: unknown) {
-      console.error('OptionInteractionService.handleOptionClick dot-status persist failed:', err);
+      console.error(
+        'OptionInteractionService.handleOptionClick dot-status persist failed:',
+        err
+      );
     }
   }
 
@@ -884,26 +1006,38 @@ export class OptionInteractionService {
       state.lastFeedbackOptionId = index;
     } else {
       // Robustly find the most recent in history that is STILL selected
-      const stillSelectedId = [...(state.selectedOptionHistory || [])].reverse().find((histId) => {
-        // Find the option in optionsToDisplay that corresponds to this history entry
-        const oIdx = state.optionsToDisplay.findIndex(
-          (_, i) => i === histId || String(i) === String(histId)
-        );
-        const opt =
-          oIdx !== -1
-            ? state.optionsToDisplay[oIdx]
-            : state.optionsToDisplay.find(
-                (o) => o.optionId != null && o.optionId !== -1 && o.optionId == histId
-              );
-        return opt && futureKeys.has(getEffectiveId(opt, state.optionsToDisplay.indexOf(opt)));
-      });
+      const stillSelectedId = [...(state.selectedOptionHistory || [])]
+        .reverse()
+        .find((histId) => {
+          // Find the option in optionsToDisplay that corresponds to this history entry
+          const oIdx = state.optionsToDisplay.findIndex(
+            (_, i) => i === histId || String(i) === String(histId)
+          );
+          const opt =
+            oIdx !== -1
+              ? state.optionsToDisplay[oIdx]
+              : state.optionsToDisplay.find(
+                  (o) =>
+                    o.optionId != null &&
+                    o.optionId !== -1 &&
+                    o.optionId == histId
+                );
+          return (
+            opt &&
+            futureKeys.has(
+              getEffectiveId(opt, state.optionsToDisplay.indexOf(opt))
+            )
+          );
+        });
 
       if (stillSelectedId !== undefined) {
         // Find its reliable index to use as the lastFeedbackOptionId
         const finalIdx = state.optionsToDisplay.findIndex(
-          (_, i) => i === stillSelectedId || String(i) === String(stillSelectedId)
+          (_, i) =>
+            i === stillSelectedId || String(i) === String(stillSelectedId)
         );
-        state.lastFeedbackOptionId = finalIdx !== -1 ? finalIdx : stillSelectedId;
+        state.lastFeedbackOptionId =
+          finalIdx !== -1 ? finalIdx : stillSelectedId;
       } else {
         state.lastFeedbackOptionId = -1;
       }
@@ -953,13 +1087,20 @@ export class OptionInteractionService {
     state: OptionInteractionState
   ): SelectedOption[] {
     return futureSelection.map((s: SelectedOption) => {
-      const hasIdx = s?.displayIndex != null && Number.isFinite(Number(s.displayIndex));
+      const hasIdx =
+        s?.displayIndex != null && Number.isFinite(Number(s.displayIndex));
       if (hasIdx) return s;
       const sId = s?.optionId;
       const sText = norm(s?.text);
       let pos = state.optionBindings.findIndex((b: OptionBindings) => {
         const bId = b?.option?.optionId;
-        if (sId != null && sId !== -1 && bId != null && bId !== -1 && String(sId) === String(bId))
+        if (
+          sId != null &&
+          sId !== -1 &&
+          bId != null &&
+          bId !== -1 &&
+          String(sId) === String(bId)
+        )
           return true;
         return !!sText && norm(b?.option?.text) === sText;
       });
@@ -1008,7 +1149,11 @@ export class OptionInteractionService {
    * delegate that captures them by reference so late `qIdx` reassignments are
    * honored at call-time.
    */
-  private isPristineCorrectFor(o: any, qIdx: number, state: OptionInteractionState): boolean {
+  private isPristineCorrectFor(
+    o: any,
+    qIdx: number,
+    state: OptionInteractionState
+  ): boolean {
     if (!o) return false;
     try {
       const optText = norm(o?.text);
@@ -1037,7 +1182,10 @@ export class OptionInteractionService {
       // the player selected rather than loading the whole correct set from the
       // client bank. `null` is unknown and must not read as correct.
       return (
-        this.quizService.authorizedCorrectnessForOption(question?.questionText, optText) === true
+        this.quizService.authorizedCorrectnessForOption(
+          question?.questionText,
+          optText
+        ) === true
       );
     } catch {
       /* ignore */
@@ -1065,7 +1213,8 @@ export class OptionInteractionService {
       qIdx,
       Array.from(futureKeys)
         .map((idx) => {
-          const o = state.optionsToDisplay[idx] || state.optionBindings[idx]?.option;
+          const o =
+            state.optionsToDisplay[idx] || state.optionBindings[idx]?.option;
           const eid = getEffectiveId(o, idx);
           return typeof eid === 'number' ? eid : -1;
         })
@@ -1102,7 +1251,8 @@ export class OptionInteractionService {
       // (wasPreviouslyClicked=false) and turns them white.
       const historySet = new Set<number | string>(state.selectedOptionHistory);
       try {
-        const saved = this.selectedOptionService.getSelectedOptionsForQuestion(qIdx) ?? [];
+        const saved =
+          this.selectedOptionService.getSelectedOptionsForQuestion(qIdx) ?? [];
         for (const s of saved) {
           const sText = norm(s?.text);
           const sId = s?.optionId;
@@ -1115,12 +1265,14 @@ export class OptionInteractionService {
           if (pos === -1 && sId != null && sId !== -1) {
             pos = state.optionBindings.findIndex(
               (b: OptionBindings) =>
-                b?.option?.optionId != null && String(b.option.optionId) === String(sId)
+                b?.option?.optionId != null &&
+                String(b.option.optionId) === String(sId)
             );
           }
           if (pos === -1) {
             const sIdx = s?.displayIndex ?? s?.index;
-            if (sIdx != null && Number.isFinite(Number(sIdx))) pos = Number(sIdx);
+            if (sIdx != null && Number.isFinite(Number(sIdx)))
+              pos = Number(sIdx);
           }
           if (pos !== -1) {
             historySet.add(pos);
@@ -1195,11 +1347,14 @@ export class OptionInteractionService {
     try {
       // RESOLVE: state.optionBindings may be a signal in -clean / array in -main
       const _rawSob = state.optionBindings as any;
-      const _sob: any[] = typeof _rawSob === 'function' ? (_rawSob() ?? []) : (_rawSob ?? []);
+      const _sob: any[] =
+        typeof _rawSob === 'function' ? (_rawSob() ?? []) : (_rawSob ?? []);
       const message = this.selectionMessageService.computeFinalMessage({
         index: qIdx,
         total: this.quizService?.totalQuestions(),
-        qType: isMultipleMode ? QuestionType.MultipleAnswer : QuestionType.SingleAnswer,
+        qType: isMultipleMode
+          ? QuestionType.MultipleAnswer
+          : QuestionType.SingleAnswer,
         opts: _sob.map((b: any, i: number) => ({
           ...b.option,
           selected: futureKeys.has(i)
@@ -1207,7 +1362,10 @@ export class OptionInteractionService {
       });
       this.selectionMessageService.pushMessage(message, qIdx);
     } catch (err: unknown) {
-      console.error('OptionInteractionService.handleOptionClick message sync failed:', err);
+      console.error(
+        'OptionInteractionService.handleOptionClick message sync failed:',
+        err
+      );
     }
   }
 }

@@ -1,6 +1,12 @@
 import { Service, inject } from '@angular/core';
 
-import { FeedbackProps, Option, OptionBindings, QuestionType, QuizQuestion } from '@shared/models';
+import {
+  FeedbackProps,
+  Option,
+  OptionBindings,
+  QuestionType,
+  QuizQuestion
+} from '@shared/models';
 
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
@@ -10,7 +16,10 @@ import {
   verdictStateForDisplayIndex
 } from '@features/topic-quiz/play/services/verdict/authorized-correctness';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
-import { declaredIsMultiAnswer, resolveIsMultiAnswer } from '@shared/utils/question-type-authority';
+import {
+  declaredIsMultiAnswer,
+  resolveIsMultiAnswer
+} from '@shared/utils/question-type-authority';
 import { norm } from '@shared/utils/text-norm';
 
 /**
@@ -137,10 +146,14 @@ export class OptionClickHandlerService {
     for (const rq of rawQs) {
       if (norm(rq.questionText) === qText) {
         const rawCorrectTexts = new Set<string>(
-          (rq.options ?? []).filter((o: any) => isOptionCorrect(o)).map((o: any) => norm(o.text))
+          (rq.options ?? [])
+            .filter((o: any) => isOptionCorrect(o))
+            .map((o: any) => norm(o.text))
         );
         fromRaw = questionOpts
-          .map((o: any, idx: number) => (rawCorrectTexts.has(norm(o.text)) ? idx : -1))
+          .map((o: any, idx: number) =>
+            rawCorrectTexts.has(norm(o.text)) ? idx : -1
+          )
           .filter((idx: number) => idx >= 0);
         break;
       }
@@ -170,7 +183,9 @@ export class OptionClickHandlerService {
         : // Undeclared should not occur in production (the DTO requires+validates
           // `type`); this fallback stays as the conservative, locally-derived
           // default for that theoretical case.
-          isMultiModeFromComponent || typeFromComponent === 'multiple' || correctCount > 1;
+          isMultiModeFromComponent ||
+          typeFromComponent === 'multiple' ||
+          correctCount > 1;
 
     return { correctIndices, correctCount, isMultiMode };
   }
@@ -192,7 +207,8 @@ export class OptionClickHandlerService {
     // UNKNOWN, NOT WRONG. Same reasoning as `remaining` below: with no correct
     // set to check against, `correctSet.has(clickedIndex)` is unconditionally
     // `false` — not "this click is wrong", just "nobody has said yet".
-    const isClickedCorrect = correctIndices.length === 0 ? null : correctSet.has(clickedIndex);
+    const isClickedCorrect =
+      correctIndices.length === 0 ? null : correctSet.has(clickedIndex);
 
     let correctSelected = 0;
     let incorrectSelected = 0;
@@ -208,7 +224,9 @@ export class OptionClickHandlerService {
     // instant a multi-answer question saw its first click, before the check
     // had even reached the server.
     const remaining =
-      correctIndices.length === 0 ? null : Math.max(correctIndices.length - correctSelected, 0);
+      correctIndices.length === 0
+        ? null
+        : Math.max(correctIndices.length - correctSelected, 0);
     const correctIndices1Based = correctIndices.map((i) => i + 1);
 
     return {
@@ -344,8 +362,11 @@ export class OptionClickHandlerService {
 
     // RESOLVE: optionBindings may be a signal (-clean) or plain array (-main)
     const _rawOb = optionBindings as any;
-    const _ob: any[] = typeof _rawOb === 'function' ? (_rawOb() ?? []) : (_rawOb ?? []);
-    const correctCountFromBindings = _ob.filter((b: any) => isCorrectFlag(b.option)).length;
+    const _ob: any[] =
+      typeof _rawOb === 'function' ? (_rawOb() ?? []) : (_rawOb ?? []);
+    const correctCountFromBindings = _ob.filter((b: any) =>
+      isCorrectFlag(b.option)
+    ).length;
     if (correctCountFromBindings <= 1) return cfg;
 
     const isClickedCorrect = isCorrectFlag(clickedBinding.option);
@@ -381,8 +402,13 @@ export class OptionClickHandlerService {
         };
       } else if (remaining > 0) {
         const remText =
-          remaining === 1 ? '1 more correct answer' : `${remaining} more correct answers`;
-        return { ...cfg, feedback: `That's correct! Please select ${remText}.` };
+          remaining === 1
+            ? '1 more correct answer'
+            : `${remaining} more correct answers`;
+        return {
+          ...cfg,
+          feedback: `That's correct! Please select ${remText}.`
+        };
       }
     } else {
       return { ...cfg, feedback: 'Not this one, try again!' };
@@ -399,7 +425,11 @@ export class OptionClickHandlerService {
    * Computes whether an option should be disabled, given the component's
    * current state context. Pure decision logic — no side effects.
    */
-  computeDisabledState(option: Option, index: number, ctx: DisabledStateContext): boolean {
+  computeDisabledState(
+    option: Option,
+    index: number,
+    ctx: DisabledStateContext
+  ): boolean {
     const {
       currentQuestionIndex: qIndex,
       isMultiMode,
@@ -407,7 +437,9 @@ export class OptionClickHandlerService {
       disabledOptionsPerQuestion
     } = ctx;
     const lockId =
-      option?.optionId != null && Number(option.optionId) !== -1 ? option.optionId : index;
+      option?.optionId != null && Number(option.optionId) !== -1
+        ? option.optionId
+        : index;
 
     const effectiveMulti = this.resolveEffectiveMulti(isMultiMode, qIndex);
 
@@ -419,10 +451,17 @@ export class OptionClickHandlerService {
       return !!(disabledSet && disabledSet.has(index));
     }
 
-    const correctEnabled = this.correctOptionStaysEnabled(option, qIndex, forceDisableAll);
+    const correctEnabled = this.correctOptionStaysEnabled(
+      option,
+      qIndex,
+      forceDisableAll
+    );
     if (correctEnabled !== undefined) return correctEnabled;
 
-    const singleClickable = this.singleAnswerStaysClickable(qIndex, forceDisableAll);
+    const singleClickable = this.singleAnswerStaysClickable(
+      qIndex,
+      forceDisableAll
+    );
     if (singleClickable !== undefined) return singleClickable;
 
     return this.computeLegacyLockDisabled(option, index, lockId, qIndex, ctx);
@@ -435,12 +474,16 @@ export class OptionClickHandlerService {
     if (!effectiveMulti) {
       try {
         const isShuffledChk =
-          this.quizService?.isShuffleEnabled?.() && this.quizService?.shuffledQuestions?.length > 0;
+          this.quizService?.isShuffleEnabled?.() &&
+          this.quizService?.shuffledQuestions?.length > 0;
         const qSrc = isShuffledChk
-          ? (this.quizService?.getQuestionsInDisplayOrder?.() ?? this.quizService.shuffledQuestions)
+          ? (this.quizService?.getQuestionsInDisplayOrder?.() ??
+            this.quizService.shuffledQuestions)
           : this.quizService?.questions;
         const chkQ = qSrc?.[qIndex] ?? null;
-        const chkCorrectCount = (chkQ?.options ?? []).filter((o: any) => isOptionCorrect(o)).length;
+        const chkCorrectCount = (chkQ?.options ?? []).filter((o: any) =>
+          isOptionCorrect(o)
+        ).length;
         // DECLARED TYPE FIRST — `chkQ` was resolved through the display-order
         // source above, so this is the question on screen. A declared SINGLE
         // question is no longer promoted to multi by a drifting answer key.
@@ -463,7 +506,8 @@ export class OptionClickHandlerService {
     const isCorrectOpt = isOptionCorrect(option);
     if (isCorrectOpt && !forceDisableAll) {
       const isShuffled =
-        this.quizService?.isShuffleEnabled?.() && this.quizService?.shuffledQuestions?.length > 0;
+        this.quizService?.isShuffleEnabled?.() &&
+        this.quizService?.shuffledQuestions?.length > 0;
       const questionSource = isShuffled
         ? this.quizService.shuffledQuestions
         : this.quizService?.questions;
@@ -474,7 +518,10 @@ export class OptionClickHandlerService {
       // DECLARED TYPE FIRST. `currentQ` came from shuffledQuestions when
       // shuffle is on, so it is the displayed question. The count survives only
       // as the fallback. REMOVE IT IN /questions CONTENT CUTOVER.
-      const isMultiFromData = resolveIsMultiAnswer(currentQ, questionCorrectCount > 1);
+      const isMultiFromData = resolveIsMultiAnswer(
+        currentQ,
+        questionCorrectCount > 1
+      );
 
       if (isMultiFromData) {
         // COMPLETION, not resolved: this branch is already inside
@@ -505,9 +552,12 @@ export class OptionClickHandlerService {
   ): boolean | undefined {
     if (!forceDisableAll) {
       try {
-        const saSelections = this.selectedOptionService.getSelectedOptionsForQuestion(qIndex) ?? [];
+        const saSelections =
+          this.selectedOptionService.getSelectedOptionsForQuestion(qIndex) ??
+          [];
         const isShuffledSA =
-          this.quizService?.isShuffleEnabled?.() && this.quizService?.shuffledQuestions?.length > 0;
+          this.quizService?.isShuffleEnabled?.() &&
+          this.quizService?.shuffledQuestions?.length > 0;
         const liveSAQ = isShuffledSA
           ? (this.quizService?.getQuestionsInDisplayOrder?.()?.[qIndex] ??
             this.quizService?.shuffledQuestions?.[qIndex])
@@ -526,7 +576,11 @@ export class OptionClickHandlerService {
         // options stay clickable while a check is in flight, and lock when the
         // verdict arrives and re-runs this. That is the same recovery window
         // the guard already gave a wrong pick.
-        const verdictState = verdictStateForDisplayIndex(this.quizService, qIndex, this.verdicts);
+        const verdictState = verdictStateForDisplayIndex(
+          this.quizService,
+          qIndex,
+          this.verdicts
+        );
         const anyCorrectSelected = saSelections.some(
           (s: any) => selectedVerdictFor(verdictState, s?.text) === true
         );
@@ -559,7 +613,8 @@ export class OptionClickHandlerService {
       forceDisableAll
     } = ctx;
     const disabledSet = disabledOptionsPerQuestion.get(qIndex);
-    const disabledBySet = disabledSet && (disabledSet.has(index) || disabledSet.has(lockId));
+    const disabledBySet =
+      disabledSet && (disabledSet.has(index) || disabledSet.has(lockId));
     const forceDisabled = forceDisableAll;
 
     let questionLocked = false;
@@ -585,8 +640,10 @@ export class OptionClickHandlerService {
     }
 
     const lockedIncorrect =
-      lockedIncorrectOptionIds.has(index) || lockedIncorrectOptionIds.has(lockId);
-    const flashDisabled = flashDisabledSet.has(index) || flashDisabledSet.has(lockId);
+      lockedIncorrectOptionIds.has(index) ||
+      lockedIncorrectOptionIds.has(lockId);
+    const flashDisabled =
+      flashDisabledSet.has(index) || flashDisabledSet.has(lockId);
 
     return !!(
       disabledBySet ||
@@ -618,7 +675,9 @@ export class OptionClickHandlerService {
     // Undeclared should not occur in production; this fallback stays as the
     // conservative, locally-derived default for that theoretical case.
     if (input && Array.isArray(input.options)) {
-      const correctOptionsCount = input.options.filter((o) => isOptionCorrect(o)).length;
+      const correctOptionsCount = input.options.filter((o) =>
+        isOptionCorrect(o)
+      ).length;
       if (correctOptionsCount > 1 || (input as any).multipleAnswer === true) {
         return 'multiple';
       }
@@ -630,7 +689,11 @@ export class OptionClickHandlerService {
    * Detects multi-answer mode from question data, text keywords, and fallback type.
    * Returns the cached result if provided (for CD-cycle performance).
    */
-  detectMultiMode(question: QuizQuestion | null, typeInput: string, configType?: string): boolean {
+  detectMultiMode(
+    question: QuizQuestion | null,
+    typeInput: string,
+    configType?: string
+  ): boolean {
     // DECLARED TYPE FIRST — and that also retires the question-TEXT heuristic
     // below, which is a second proxy for a fact the API now states outright.
     const declared = declaredIsMultiAnswer(question);
@@ -651,12 +714,17 @@ export class OptionClickHandlerService {
 
     let correctCount = 0;
     if (question?.options && !result) {
-      correctCount = question.options.filter((o: Option) => isOptionCorrect(o)).length;
+      correctCount = question.options.filter((o: Option) =>
+        isOptionCorrect(o)
+      ).length;
       if (correctCount > 1) result = true;
     }
 
     // Only trust the type/config input when data is unavailable (correctCount === 0).
-    if (correctCount === 0 && (typeInput === 'multiple' || configType === 'multiple')) {
+    if (
+      correctCount === 0 &&
+      (typeInput === 'multiple' || configType === 'multiple')
+    ) {
       result = true;
     }
 

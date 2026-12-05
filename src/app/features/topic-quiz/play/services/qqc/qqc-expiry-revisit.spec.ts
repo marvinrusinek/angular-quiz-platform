@@ -55,21 +55,29 @@ describe('timer expired$ handling (QqcOrchLifecycleService.onTimerExpired)', () 
 
 describe('the timeout reveal targets the question that expired (QqcOrchTimerService)', () => {
   function revealFor(targetIndex: number | undefined) {
-    const revealExpiredQuestion = jest.fn(() => of({ status: 'expired', correctOptionTexts: [], explanation: '' }));
+    const revealExpiredQuestion = jest.fn(() =>
+      of({ status: 'expired', correctOptionTexts: [], explanation: '' })
+    );
     const self: any = {
       quizService: {
         quizId: 'dependency-injection',
-        getQuestionsInDisplayOrder: () => [{ questionText: Q1 }, { questionText: Q2 }]
+        getQuestionsInDisplayOrder: () => [
+          { questionText: Q1 },
+          { questionText: Q2 }
+        ]
       },
       verdicts: { revealExpiredQuestion },
-      expiredQuestionText: (QqcOrchTimerService.prototype as any).expiredQuestionText
+      expiredQuestionText: (QqcOrchTimerService.prototype as any)
+        .expiredQuestionText
     };
     // the host is currently showing Q2 (index 1) while the expiry belongs to the explicit target
     const host: any = {
       currentQuestion: () => ({ questionText: Q2 }),
       currentQuestionIndex: () => 1
     };
-    (QqcOrchTimerService.prototype as any).revealExpired.call(self, host, targetIndex).subscribe();
+    (QqcOrchTimerService.prototype as any).revealExpired
+      .call(self, host, targetIndex)
+      .subscribe();
     return revealExpiredQuestion;
   }
 

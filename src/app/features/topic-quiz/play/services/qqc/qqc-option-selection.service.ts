@@ -1,6 +1,11 @@
 import { inject, Service } from '@angular/core';
 
-import { Option, QuestionType, QuizQuestion, SelectedOption } from '@shared/models';
+import {
+  Option,
+  QuestionType,
+  QuizQuestion,
+  SelectedOption
+} from '@shared/models';
 
 import { ExplanationTextService } from '@features/topic-quiz/play/services/explanation/explanation-text.service';
 import { FeedbackService } from '@features/topic-quiz/play/services/feedback/feedback.service';
@@ -51,17 +56,26 @@ export class QqcOptionSelectionService {
     if (event.checked) {
       this.selectedOptionService.addOption(currentQuestionIndex, option);
     } else {
-      this.selectedOptionService.removeOption(currentQuestionIndex, option.optionId);
+      this.selectedOptionService.removeOption(
+        currentQuestionIndex,
+        option.optionId
+      );
     }
   }
 
   /**
    * Resolves a stable option ID from the option or fallback index.
    */
-  resolveStableOptionId(option: Option | null | undefined, fallbackIndex: number): number {
+  resolveStableOptionId(
+    option: Option | null | undefined,
+    fallbackIndex: number
+  ): number {
     if (option == null) return fallbackIndex;
 
-    if (typeof option.optionId === 'number' && Number.isFinite(option.optionId)) {
+    if (
+      typeof option.optionId === 'number' &&
+      Number.isFinite(option.optionId)
+    ) {
       return option.optionId;
     }
 
@@ -70,7 +84,10 @@ export class QqcOptionSelectionService {
       if (Number.isFinite(parsed)) return parsed;
     }
 
-    if (typeof (option as any).value === 'number' && Number.isFinite((option as any).value)) {
+    if (
+      typeof (option as any).value === 'number' &&
+      Number.isFinite((option as any).value)
+    ) {
       return (option as any).value;
     }
 
@@ -80,14 +97,25 @@ export class QqcOptionSelectionService {
   /**
    * Marks a question as answered in the quiz state.
    */
-  markQuestionAsAnswered(quizId: string, questionIndex: number, lastAllCorrect: boolean): void {
-    const questionState = this.quizStateService.getQuestionState(quizId, questionIndex);
+  markQuestionAsAnswered(
+    quizId: string,
+    questionIndex: number,
+    lastAllCorrect: boolean
+  ): void {
+    const questionState = this.quizStateService.getQuestionState(
+      quizId,
+      questionIndex
+    );
 
     if (questionState) {
       questionState.isAnswered = true;
       questionState.explanationDisplayed = lastAllCorrect;
 
-      this.quizStateService.setQuestionState(quizId, questionIndex, questionState);
+      this.quizStateService.setQuestionState(
+        quizId,
+        questionIndex,
+        questionState
+      );
     } else {
       // Question state not found for this question index
     }
@@ -113,10 +141,11 @@ export class QqcOptionSelectionService {
       if (isMultipleAnswer) {
         if (!currentQuestion || !Array.isArray(currentQuestion.options)) return;
 
-        const allCorrectSelected = this.selectedOptionService.areAllCorrectAnswersSelected(
-          currentQuestion,
-          selectedIndices
-        );
+        const allCorrectSelected =
+          this.selectedOptionService.areAllCorrectAnswersSelected(
+            currentQuestion,
+            selectedIndices
+          );
         stopTimer = allCorrectSelected;
       } else {
         stopTimer = option.correct ?? false;
@@ -133,14 +162,19 @@ export class QqcOptionSelectionService {
         }
       }
     } catch (err: unknown) {
-      console.error('QqcOptionSelectionService.stopTimerOnCorrectAnswer timer logic failed:', err);
+      console.error(
+        'QqcOptionSelectionService.stopTimerOnCorrectAnswer timer logic failed:',
+        err
+      );
     }
   }
 
   /**
    * Checks if the answer is correct and stops the timer if so.
    */
-  async checkAndHandleCorrectAnswer(currentQuestionIndex: number): Promise<void> {
+  async checkAndHandleCorrectAnswer(
+    currentQuestionIndex: number
+  ): Promise<void> {
     const isCorrect = await this.quizService.checkIfAnsweredCorrectly();
     if (isCorrect) {
       this.timerService.attemptStopTimerForQuestion({
@@ -214,14 +248,23 @@ export class QqcOptionSelectionService {
 
       // Add or remove the option based on its current state
       if (!isOptionSelected) {
-        this.selectedOptionService.addSelectedOptionIndex(currentQuestionIndex, optionIndex);
+        this.selectedOptionService.addSelectedOptionIndex(
+          currentQuestionIndex,
+          optionIndex
+        );
       } else {
-        this.selectedOptionService.removeSelectedOptionIndex(currentQuestionIndex, optionIndex);
+        this.selectedOptionService.removeSelectedOptionIndex(
+          currentQuestionIndex,
+          optionIndex
+        );
       }
 
       // Check if all correct answers are selected
       // Update answered state
-      this.selectedOptionService.updateAnsweredState(currentQuestion.options, currentQuestionIndex);
+      this.selectedOptionService.updateAnsweredState(
+        currentQuestion.options,
+        currentQuestionIndex
+      );
 
       // Handle multiple-answer logic
       const timerStopped = this.timerService.attemptStopTimerForQuestion({
@@ -245,7 +288,10 @@ export class QqcOptionSelectionService {
   /**
    * Sets correct message via the feedback service.
    */
-  setCorrectMessage(optionsToDisplay: Option[], _question: QuizQuestion): string {
+  setCorrectMessage(
+    optionsToDisplay: Option[],
+    _question: QuizQuestion
+  ): string {
     const correctAnswers = optionsToDisplay.filter((opt) => opt.correct);
     return this.feedbackService.setCorrectMessage(correctAnswers, {
       options: optionsToDisplay
@@ -295,7 +341,9 @@ export class QqcOptionSelectionService {
       questionIndex: currentQuestionIndex
     };
 
-    const showFeedbackForOption: Record<number, boolean> = { [resolvedOptionId]: true };
+    const showFeedbackForOption: Record<number, boolean> = {
+      [resolvedOptionId]: true
+    };
     this.selectedOptionService.setSelectedOption(
       selectedOption,
       currentQuestionIndex,
@@ -305,12 +353,16 @@ export class QqcOptionSelectionService {
 
     // Build a snapshot that mirrors what the user sees (UI order + flags)
     const qIdx = this.quizService.getCurrentQuestionIndex();
-    const canonical = (this.quizService.questions?.[qIdx]?.options ?? []).map((o: Option) => ({
-      ...o
-    }));
+    const canonical = (this.quizService.questions?.[qIdx]?.options ?? []).map(
+      (o: Option) => ({
+        ...o
+      })
+    );
     const ui = (optionsToDisplay ?? []).map((o: Option) => ({ ...o }));
     const snapshot: Option[] =
-      this.selectedOptionService.overlaySelectedByIdentity?.(canonical, ui) ?? ui ?? canonical;
+      this.selectedOptionService.overlaySelectedByIdentity?.(canonical, ui) ??
+      ui ??
+      canonical;
 
     await this.selectedOptionService.selectOption(
       resolvedOptionId,
@@ -322,9 +374,12 @@ export class QqcOptionSelectionService {
 
     // Multi-answer guard: don't emit FET-related state for partially-answered
     // multi-answer questions. Check RAW question data for correct count.
-    const rawQ = this.quizService?.questions?.[currentQuestionIndex] ?? currentQuestion;
+    const rawQ =
+      this.quizService?.questions?.[currentQuestionIndex] ?? currentQuestion;
     const rawOpts: any[] = rawQ?.options ?? [];
-    const maCorrectCount = rawOpts.filter((o: any) => isOptionCorrect(o)).length;
+    const maCorrectCount = rawOpts.filter((o: any) =>
+      isOptionCorrect(o)
+    ).length;
     // TYPE ONLY — whether this question is answered with one pick or several.
     // The count is the fallback, not the authority: a declared single-answer
     // question the bank happened to flag twice used to be treated as multi and
@@ -345,11 +400,16 @@ export class QqcOptionSelectionService {
     }
     this.quizService.setCurrentQuestion(currentQuestion);
 
-    this.selectedOptionService.updateSelectedOptions(currentQuestionIndex, resolvedOptionId, 'add');
+    this.selectedOptionService.updateSelectedOptions(
+      currentQuestionIndex,
+      resolvedOptionId,
+      'add'
+    );
 
     // Get explanation text
     const explanationText =
-      (await getExplanationText(currentQuestionIndex)) || 'No explanation available';
+      (await getExplanationText(currentQuestionIndex)) ||
+      'No explanation available';
 
     // Only emit explanation text to reactive pipeline for single-answer
     // or fully-resolved multi-answer questions.
@@ -362,7 +422,10 @@ export class QqcOptionSelectionService {
     }
 
     // Correct message
-    const correctMessage = this.setCorrectMessage(optionsToDisplay, currentQuestion);
+    const correctMessage = this.setCorrectMessage(
+      optionsToDisplay,
+      currentQuestion
+    );
 
     return {
       selectedOption,
@@ -390,7 +453,10 @@ export class QqcOptionSelectionService {
     quizId: string;
     lastAllCorrect: boolean;
     optionsToDisplay: Option[];
-    handleOptionClickedFn: (question: QuizQuestion, index: number) => Promise<void>;
+    handleOptionClickedFn: (
+      question: QuizQuestion,
+      index: number
+    ) => Promise<void>;
     updateExplanationTextFn: (index: number) => Promise<string>;
   }): Promise<{
     selectedOption: SelectedOption;
@@ -400,7 +466,13 @@ export class QqcOptionSelectionService {
     explanationText: string;
     isFeedbackApplied: boolean;
   } | null> {
-    const { option, optionIndex, currentQuestion, currentQuestionIndex, quizId } = params;
+    const {
+      option,
+      optionIndex,
+      currentQuestion,
+      currentQuestionIndex,
+      quizId
+    } = params;
 
     // Ensure that the option and optionIndex are valid
     if (!option || optionIndex < 0) return null; // invalid option/optionIndex
@@ -422,7 +494,8 @@ export class QqcOptionSelectionService {
       await params.handleOptionClickedFn(currentQuestion, optionIndex);
 
       // Check if this specific option is now selected
-      const isOptionSelected = this.selectedOptionService.isSelectedOption(option);
+      const isOptionSelected =
+        this.selectedOptionService.isSelectedOption(option);
 
       // Only update explanation display flag if not locked
       if (!(this.explanationTextService as any).isExplanationLocked?.()) {
@@ -441,7 +514,10 @@ export class QqcOptionSelectionService {
       );
 
       // Immediate state synchronization
-      const selectedOption: SelectedOption = { ...option, correct: option.correct };
+      const selectedOption: SelectedOption = {
+        ...option,
+        correct: option.correct
+      };
       const showFeedbackForOption: { [optionId: number]: boolean } = {};
       showFeedbackForOption[option.optionId!] = true;
 
@@ -450,7 +526,8 @@ export class QqcOptionSelectionService {
       );
 
       // Re-generate FET immediately on every click to ensure cache is fresh and prefix is correct
-      const explanationText = await params.updateExplanationTextFn(currentQuestionIndex);
+      const explanationText =
+        await params.updateExplanationTextFn(currentQuestionIndex);
       // Update the answers and check if the selection is correct
       this.quizService.updateAnswersForOption(option);
       await this.checkAndHandleCorrectAnswer(currentQuestionIndex);
@@ -512,7 +589,8 @@ export class QqcOptionSelectionService {
       // Reset state before fetching new question
       this.resetStateForNewQuestion();
 
-      const currentQuestion = this.quizService.questions[params.currentQuestionIndex];
+      const currentQuestion =
+        this.quizService.questions[params.currentQuestionIndex];
       if (!currentQuestion) return null;
 
       const optionsToDisplay = [...(currentQuestion.options || [])];
@@ -526,7 +604,9 @@ export class QqcOptionSelectionService {
       };
 
       // Determine if the current question is answered
-      const isAnswered = await params.isAnyOptionSelectedFn(params.currentQuestionIndex);
+      const isAnswered = await params.isAnyOptionSelectedFn(
+        params.currentQuestionIndex
+      );
 
       // Update the selection message based on the current state
       await params.shouldUpdateMessageOnAnswerFn(isAnswered);
@@ -565,7 +645,10 @@ export class QqcOptionSelectionService {
         params.correctAnswersLength
       );
     } catch (err: unknown) {
-      console.error('QqcOptionSelectionService.updateQuestionState state update failed:', err);
+      console.error(
+        'QqcOptionSelectionService.updateQuestionState state update failed:',
+        err
+      );
     }
   }
 
@@ -592,7 +675,11 @@ export class QqcOptionSelectionService {
   }): Promise<{
     correctAnswers: number[];
   }> {
-    await params.handleOptionProcessingAndFeedback(params.option, params.index, params.checked);
+    await params.handleOptionProcessingAndFeedback(
+      params.option,
+      params.index,
+      params.checked
+    );
 
     this.updateQuestionState({
       quizId: params.quizId,
@@ -614,7 +701,9 @@ export class QqcOptionSelectionService {
    * Handles correctness check and timer stop after option selection.
    * Extracted from handleCorrectnessAndTimer().
    */
-  async handleCorrectnessAndTimer(params: { currentQuestionIndex: number }): Promise<boolean> {
+  async handleCorrectnessAndTimer(params: {
+    currentQuestionIndex: number;
+  }): Promise<boolean> {
     const isCorrect = await this.quizService.checkIfAnsweredCorrectly();
     if (isCorrect) {
       this.timerService.attemptStopTimerForQuestion({
@@ -667,7 +756,9 @@ export class QqcOptionSelectionService {
         this.selectionMessageService.notifySelectionMutated(optionsNow);
 
         // Upgrade: always recompute based on answered state
-        await this.selectionMessageService.setSelectionMessage(params.isAnswered);
+        await this.selectionMessageService.setSelectionMessage(
+          params.isAnswered
+        );
       });
     });
   }
@@ -740,7 +831,12 @@ export class QqcOptionSelectionService {
       params.questionType === QuestionType.MultipleAnswer
     );
 
-    return { isAnswered, forceQuestionDisplay, displayStateAnswered, displayStateMode };
+    return {
+      isAnswered,
+      forceQuestionDisplay,
+      displayStateAnswered,
+      displayStateMode
+    };
   }
 
   /**
@@ -758,7 +854,11 @@ export class QqcOptionSelectionService {
     currentQuestionIndex: number;
   }): { sel: SelectedOption; shouldUpdateGlobalState: boolean } {
     const lockedIndex = params.questionIndex ?? params.currentQuestionIndex;
-    this.markQuestionAsAnswered(params.quizId, lockedIndex, params.lastAllCorrect);
+    this.markQuestionAsAnswered(
+      params.quizId,
+      lockedIndex,
+      params.lastAllCorrect
+    );
 
     const sel: SelectedOption = {
       ...params.opt,
@@ -783,7 +883,9 @@ export class QqcOptionSelectionService {
     this.selectedOptionService.setAnswered(true);
     this.quizStateService.setAnswered(true);
     const displayState = {
-      mode: (lastAllCorrect ? 'explanation' : 'question') as 'question' | 'explanation',
+      mode: (lastAllCorrect ? 'explanation' : 'question') as
+        | 'question'
+        | 'explanation',
       answered: true
     };
     this.quizStateService.setDisplayState(displayState);
@@ -805,9 +907,19 @@ export class QqcOptionSelectionService {
     quizId: string;
     lastAllCorrect: boolean;
     fetchAndProcessCurrentQuestion: () => Promise<QuizQuestion | null>;
-    selectOption: (q: QuizQuestion, opt: SelectedOption, idx: number) => Promise<void>;
-    processCurrentQuestion: (q: QuizQuestion) => Promise<{ shouldDisplay: boolean }>;
-    handleOptionSelection: (opt: SelectedOption, idx: number, q: QuizQuestion) => Promise<void>;
+    selectOption: (
+      q: QuizQuestion,
+      opt: SelectedOption,
+      idx: number
+    ) => Promise<void>;
+    processCurrentQuestion: (
+      q: QuizQuestion
+    ) => Promise<{ shouldDisplay: boolean }>;
+    handleOptionSelection: (
+      opt: SelectedOption,
+      idx: number,
+      q: QuizQuestion
+    ) => Promise<void>;
   }): Promise<{
     shouldDisplay: boolean;
   } | null> {
@@ -817,8 +929,13 @@ export class QqcOptionSelectionService {
     // Select the option and update the state
     await params.selectOption(currentQuestion, params.option, params.index);
 
-    const explanationResult = await params.processCurrentQuestion(currentQuestion);
-    await params.handleOptionSelection(params.option, params.index, currentQuestion);
+    const explanationResult =
+      await params.processCurrentQuestion(currentQuestion);
+    await params.handleOptionSelection(
+      params.option,
+      params.index,
+      currentQuestion
+    );
     this.quizStateService.updateQuestionStateForExplanation(
       params.quizId,
       params.currentQuestionIndex

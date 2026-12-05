@@ -36,7 +36,10 @@ describe('QuizScoringService.creditResolvedQuestion — idempotency (Stage 10)',
     };
 
     TestBed.configureTestingModule({
-      providers: [QuizScoringService, { provide: QuizService, useValue: quizServiceMock }]
+      providers: [
+        QuizScoringService,
+        { provide: QuizService, useValue: quizServiceMock }
+      ]
     });
     service = TestBed.inject(QuizScoringService);
   });
@@ -68,7 +71,9 @@ describe('QuizScoringService.creditResolvedQuestion — idempotency (Stage 10)',
   });
 
   it('an unknown question (not in display order) is silently ignored — no credit, no throw', () => {
-    expect(() => service.creditResolvedQuestion(QUIZ, 'Not a real question')).not.toThrow();
+    expect(() =>
+      service.creditResolvedQuestion(QUIZ, 'Not a real question')
+    ).not.toThrow();
     expect(service.correctCountSig()).toBe(0);
   });
 

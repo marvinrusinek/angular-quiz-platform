@@ -6,7 +6,9 @@ jest.mock('howler', () => ({
   Howl: class {
     private readonly name: string;
     constructor(options: { src: string[] }) {
-      this.name = options.src[0].includes('incorrect') ? 'incorrect' : 'correct';
+      this.name = options.src[0].includes('incorrect')
+        ? 'incorrect'
+        : 'correct';
     }
     play(): void {
       mockPlays.push(this.name);

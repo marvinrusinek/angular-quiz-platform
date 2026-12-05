@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject
+} from '@angular/core';
 
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs/operators';
@@ -27,7 +32,9 @@ export class AppComponent {
   // The spoken loading message: the overlay's label while an attempt is in flight, empty otherwise. Driven by
   // the existing preparation state (QuizStartSpinnerService.visible/label), so it clears on success, failure
   // and cancel alike when the overlay hides.
-  readonly startStatus = computed(() => (this.startSpinner.visible() ? this.startSpinner.label() : ''));
+  readonly startStatus = computed(() =>
+    this.startSpinner.visible() ? this.startSpinner.label() : ''
+  );
 
   // Detects a freshly deployed bundle (via the service worker) and offers a
   // one-click reload, so users don't have to hard-refresh to get the new version.
@@ -47,19 +54,21 @@ export class AppComponent {
     // e.g. local dev). Prompts to reload on VERSION_READY.
     this.pwaUpdate.init();
 
-    this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {
-      this.outletKey = this.router.url;
-      const segments = this.router.url.split('/');
-      const maybeIndex = segments[segments.length - 1];
-      this.questionIndexKey = isNaN(+maybeIndex) ? '' : maybeIndex;
+    this.router.events
+      .pipe(filter((event) => event instanceof NavigationEnd))
+      .subscribe(() => {
+        this.outletKey = this.router.url;
+        const segments = this.router.url.split('/');
+        const maybeIndex = segments[segments.length - 1];
+        this.questionIndexKey = isNaN(+maybeIndex) ? '' : maybeIndex;
 
-      // Force destroy and recreate router-outlet
-      if (this.showOutlet) {
-        this.showOutlet = false;
-        setTimeout(() => {
-          this.showOutlet = true;
-        }, 0);
-      }
-    });
+        // Force destroy and recreate router-outlet
+        if (this.showOutlet) {
+          this.showOutlet = false;
+          setTimeout(() => {
+            this.showOutlet = true;
+          }, 0);
+        }
+      });
   }
 }

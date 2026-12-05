@@ -43,11 +43,15 @@ import { deriveHeadingHtml } from './heading-model';
 
 const IDX = 3;
 const QUESTION = 'Which Angular feature maps URLs to views?';
-const AUTHORIZED = 'Option 1 is correct because the Router maps each URL to a component.';
+const AUTHORIZED =
+  'Option 1 is correct because the Router maps each URL to a component.';
 
 /** Heading dependencies, with the two timing-sensitive stores injectable. */
 function deps(over: {
-  formattedExplanations?: Record<number, { questionIndex: number; explanation: string }>;
+  formattedExplanations?: Record<
+    number,
+    { questionIndex: number; explanation: string }
+  >;
   verdictPhase?: string;
   verdictExplanation?: string;
   correctOptionTexts?: string[];
@@ -57,7 +61,8 @@ function deps(over: {
     idx: IDX,
     quizService: {
       quizId: 'router',
-      getQuestionsInDisplayOrder: () => Object.assign([], { [IDX]: question, length: IDX + 1 }),
+      getQuestionsInDisplayOrder: () =>
+        Object.assign([], { [IDX]: question, length: IDX + 1 }),
       questions: Object.assign([], { [IDX]: question, length: IDX + 1 }),
       isShuffleEnabled: () => false,
       shuffledQuestions: [],
@@ -112,7 +117,10 @@ describe('the formatter does not store absence as content', () => {
         provideHttpClientTesting(),
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+          useValue: {
+            snapshot: { paramMap: { get: () => null } },
+            params: of({})
+          }
         },
         ExplanationFormatterService
       ]
@@ -122,13 +130,17 @@ describe('the formatter does not store absence as content', () => {
 
   it('stores NOTHING for a question with no explanation of its own', () => {
     // The shape every API-sourced question arrives in.
-    formatter.initializeFormattedExplanations([{ questionIndex: IDX, explanation: '' }]);
+    formatter.initializeFormattedExplanations([
+      { questionIndex: IDX, explanation: '' }
+    ]);
 
     expect(formatter.formattedExplanations[IDX]).toBeUndefined();
   });
 
   it('stores nothing for whitespace-only explanation text either', () => {
-    formatter.initializeFormattedExplanations([{ questionIndex: IDX, explanation: '   ' }]);
+    formatter.initializeFormattedExplanations([
+      { questionIndex: IDX, explanation: '   ' }
+    ]);
 
     expect(formatter.formattedExplanations[IDX]).toBeUndefined();
   });
@@ -138,7 +150,9 @@ describe('the formatter does not store absence as content', () => {
       { questionIndex: IDX, explanation: '  A real explanation.  ' }
     ]);
 
-    expect(formatter.formattedExplanations[IDX]?.explanation).toBe('A real explanation.');
+    expect(formatter.formattedExplanations[IDX]?.explanation).toBe(
+      'A real explanation.'
+    );
   });
 
   it('never writes the placeholder as if it were explanation content', () => {
@@ -197,7 +211,9 @@ describe('a timed-out question renders the AUTHORIZED explanation through the or
     // entries, not legitimate ones.
     const real = 'A genuinely formatted explanation.';
     const html = headingFor({
-      formattedExplanations: { [IDX]: { questionIndex: IDX, explanation: real } },
+      formattedExplanations: {
+        [IDX]: { questionIndex: IDX, explanation: real }
+      },
       verdictPhase: 'expired',
       verdictExplanation: AUTHORIZED,
       correctOptionTexts: ['The Router']

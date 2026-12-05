@@ -58,7 +58,9 @@ export type IntroExposedTextMode = 'clone' | 'justify' | 'spread' | 'cover';
 })
 export class IntroExposedTextDirective {
   readonly text = input.required<string>({ alias: 'aqpIntroExposedText' });
-  readonly mode = input<IntroExposedTextMode>('clone', { alias: 'exposedTextMode' });
+  readonly mode = input<IntroExposedTextMode>('clone', {
+    alias: 'exposedTextMode'
+  });
   /**
    * Narrator draws its box around the GROUP, not only the text, so a group
    * wider than its text gives an over-long box. When set, the group is sized
@@ -76,10 +78,16 @@ export class IntroExposedTextDirective {
     alias: 'exposedSingleRow',
     transform: (v: unknown) => v === '' || v === true || v === 'true'
   });
-  readonly boxFrom = input<'content' | 'group'>('content', { alias: 'exposedTextBox' });
-  readonly fitGroupWidth = input(false, { alias: 'fitGroupWidth', transform: (v: unknown) => v === '' || v === true || v === 'true' });
+  readonly boxFrom = input<'content' | 'group'>('content', {
+    alias: 'exposedTextBox'
+  });
+  readonly fitGroupWidth = input(false, {
+    alias: 'fitGroupWidth',
+    transform: (v: unknown) => v === '' || v === true || v === 'true'
+  });
 
-  private readonly host: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly host: HTMLElement =
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
   private observer: ResizeObserver | null = null;
   /** The inputs of the last fit that actually wrote to the DOM (see fit()). */
@@ -102,7 +110,11 @@ export class IntroExposedTextDirective {
       if (typeof ResizeObserver !== 'undefined') {
         this.observer = new ResizeObserver(() => this.fit());
         // Sizing the group ourselves would re-trigger an observer on the group.
-        this.observer.observe(this.fitGroupWidth() && group.parentElement ? group.parentElement : group);
+        this.observer.observe(
+          this.fitGroupWidth() && group.parentElement
+            ? group.parentElement
+            : group
+        );
         const visible = this.visible();
         if (visible) this.observer.observe(visible);
       }
@@ -119,18 +131,26 @@ export class IntroExposedTextDirective {
   }
 
   private visible(): HTMLElement | null {
-    return this.host.parentElement?.querySelector<HTMLElement>(':scope > [data-intro-visible]') ?? null;
+    return (
+      this.host.parentElement?.querySelector<HTMLElement>(
+        ':scope > [data-intro-visible]'
+      ) ?? null
+    );
   }
 
   /** Union of the visible text boxes and icons, in viewport coordinates. */
-  private contentBox(visible: HTMLElement): { l: number; t: number; r: number; b: number } | null {
+  private contentBox(
+    visible: HTMLElement
+  ): { l: number; t: number; r: number; b: number } | null {
     const range = document.createRange();
     // jsdom (unit tests) has no layout: nothing to fit.
     if (typeof range.getClientRects !== 'function') return null;
     const rects: DOMRect[] = [];
     range.selectNodeContents(visible);
     rects.push(...Array.from(range.getClientRects()));
-    visible.querySelectorAll('mat-icon, svg, img').forEach((i) => rects.push(i.getBoundingClientRect()));
+    visible
+      .querySelectorAll('mat-icon, svg, img')
+      .forEach((i) => rects.push(i.getBoundingClientRect()));
     const real = rects.filter((r) => r.width > 0 && r.height > 0);
     if (!real.length) return null;
     const box = {
@@ -147,7 +167,9 @@ export class IntroExposedTextDirective {
     if (ref) {
       const rr = document.createRange();
       rr.selectNodeContents(ref);
-      const lines = Array.from(rr.getClientRects()).filter((r) => r.width > 0 && r.height > 0);
+      const lines = Array.from(rr.getClientRects()).filter(
+        (r) => r.width > 0 && r.height > 0
+      );
       if (lines.length) {
         box.l = Math.min(...lines.map((r) => r.left));
         box.r = Math.max(...lines.map((r) => r.right));
@@ -156,16 +178,27 @@ export class IntroExposedTextDirective {
     return box;
   }
 
-  private textBox(): { top: number; width: number; height: number; ca: number } | null {
+  private textBox(): {
+    top: number;
+    width: number;
+    height: number;
+    ca: number;
+  } | null {
     const range = document.createRange();
     if (typeof range.getClientRects !== 'function') return null;
     range.selectNodeContents(this.host);
-    const rects = Array.from(range.getClientRects()).filter((r) => r.width > 0 && r.height > 0);
+    const rects = Array.from(range.getClientRects()).filter(
+      (r) => r.width > 0 && r.height > 0
+    );
     if (!rects.length) return null;
     return {
       top: Math.min(...rects.map((r) => r.top)),
-      width: Math.max(...rects.map((r) => r.right)) - Math.min(...rects.map((r) => r.left)),
-      height: Math.max(...rects.map((r) => r.bottom)) - Math.min(...rects.map((r) => r.top)),
+      width:
+        Math.max(...rects.map((r) => r.right)) -
+        Math.min(...rects.map((r) => r.left)),
+      height:
+        Math.max(...rects.map((r) => r.bottom)) -
+        Math.min(...rects.map((r) => r.top)),
       ca: rects[0].height
     };
   }
@@ -185,10 +218,19 @@ export class IntroExposedTextDirective {
       return;
     }
     range.selectNodeContents(ref);
-    const lines = Array.from(range.getClientRects()).filter((r) => r.width > 0 && r.height > 0);
+    const lines = Array.from(range.getClientRects()).filter(
+      (r) => r.width > 0 && r.height > 0
+    );
     if (!lines.length) return;
-    const text = Math.max(...lines.map((r) => r.right)) - Math.min(...lines.map((r) => r.left));
-    const widest = Math.max(text, ...Array.from(visible.querySelectorAll('img')).map((i) => i.getBoundingClientRect().width));
+    const text =
+      Math.max(...lines.map((r) => r.right)) -
+      Math.min(...lines.map((r) => r.left));
+    const widest = Math.max(
+      text,
+      ...Array.from(visible.querySelectorAll('img')).map(
+        (i) => i.getBoundingClientRect().width
+      )
+    );
     // A quarter pixel of slack keeps the text from re-wrapping on rounding.
     group.style.width = `${widest + 0.25}px`;
   }
@@ -226,7 +268,8 @@ export class IntroExposedTextDirective {
     style.lineHeight = `${lineHeight}px`;
     style.top = `${-(lineHeight - probe.ca) / 2}px`;
     const placed = this.textBox();
-    if (placed) style.top = `${parseFloat(style.top) - (placed.top - g.top) + (box.t - g.top)}px`;
+    if (placed)
+      style.top = `${parseFloat(style.top) - (placed.top - g.top) + (box.t - g.top)}px`;
   }
 
   /** The sentence's lines as the browser wraps it at the host's current width. */
@@ -259,7 +302,8 @@ export class IntroExposedTextDirective {
         for (let i = start + 1; i <= end; i++) {
           const atEnd = i === end;
           const nextTop = atEnd ? null : topAt(i, i + 1);
-          if (!atEnd && Math.abs((nextTop ?? 0) - (currentTop ?? 0)) <= 3) continue;
+          if (!atEnd && Math.abs((nextTop ?? 0) - (currentTop ?? 0)) <= 3)
+            continue;
           piece = text.slice(from, i);
           if (first) lines[target] += ' ' + piece;
           else lines.push(piece);
@@ -278,7 +322,11 @@ export class IntroExposedTextDirective {
     const mid = text.length / 2;
     let best = -1;
     for (let i = 0; i < text.length; i++) {
-      if (text[i] === ' ' && (best < 0 || Math.abs(i - mid) < Math.abs(best - mid))) best = i;
+      if (
+        text[i] === ' ' &&
+        (best < 0 || Math.abs(i - mid) < Math.abs(best - mid))
+      )
+        best = i;
     }
     return best < 0 ? [text] : [text.slice(0, best), text.slice(best + 1)];
   }
@@ -341,7 +389,12 @@ export class IntroExposedTextDirective {
       // tall as the glyphs), so scale the font until its content height equals the box
       // height, then take up the width difference with letter-spacing.
       const size = parseFloat(style.fontSize) * (H / probe.ca);
-      Object.assign(style, { whiteSpace: 'nowrap', textAlign: 'left', textAlignLast: 'auto', fontSize: `${size}px` });
+      Object.assign(style, {
+        whiteSpace: 'nowrap',
+        textAlign: 'left',
+        textAlignLast: 'auto',
+        fontSize: `${size}px`
+      });
       probe = this.textBox() ?? probe;
       const chars = Math.max(text.length, 1);
       style.letterSpacing = `${(box.r - box.l - probe.width) / chars}px`;
@@ -350,12 +403,18 @@ export class IntroExposedTextDirective {
     // Single-word rows cannot be justified, so the widest row may fall short of the box:
     // scale the font (normal spacing) to span it, only if the rows still fit the height.
     const wanted = box.r - box.l;
-    if (!this.singleRow() && rows.length > 1 && probe.width > 0 && probe.width < wanted - 1) {
+    if (
+      !this.singleRow() &&
+      rows.length > 1 &&
+      probe.width > 0 &&
+      probe.width < wanted - 1
+    ) {
       const before = style.fontSize;
       // Twice: a fixed letter-spacing does not scale with the font, so one pass undershoots.
       for (let i = 0; i < 2; i++) {
         const w = this.textBox()?.width ?? 0;
-        if (w > 0) style.fontSize = `${parseFloat(style.fontSize) * (wanted / w)}px`;
+        if (w > 0)
+          style.fontSize = `${parseFloat(style.fontSize) * (wanted / w)}px`;
       }
       const scaled = this.textBox();
       if (scaled && scaled.ca * rows.length <= H) probe = scaled;
@@ -365,7 +424,8 @@ export class IntroExposedTextDirective {
     style.lineHeight = `${lineHeight}px`;
     style.top = `${-(lineHeight - probe.ca) / 2}px`;
     const placed = this.textBox();
-    if (placed) style.top = `${parseFloat(style.top) - (placed.top - g.top) + (box.t - g.top)}px`;
+    if (placed)
+      style.top = `${parseFloat(style.top) - (placed.top - g.top) + (box.t - g.top)}px`;
   }
 
   private lineCount(): number {
@@ -388,14 +448,22 @@ export class IntroExposedTextDirective {
     box: { l: number; t: number; r: number; b: number }
   ): string {
     const n = (v: number): string => (Math.round(v * 100) / 100).toString();
-    const rel = (r: DOMRect): string => [r.left - g.left, r.top - g.top, r.width, r.height].map(n).join(',');
+    const rel = (r: DOMRect): string =>
+      [r.left - g.left, r.top - g.top, r.width, r.height].map(n).join(',');
     const ref =
       group.querySelector<HTMLElement>('[data-intro-width-ref]') ??
       group.querySelector<HTMLElement>('[data-intro-font-ref]');
     let refPart = '';
     if (ref) {
       const cs = getComputedStyle(ref);
-      refPart = [rel(ref.getBoundingClientRect()), cs.fontFamily, cs.fontSize, cs.fontWeight, cs.letterSpacing, cs.lineHeight].join('|');
+      refPart = [
+        rel(ref.getBoundingClientRect()),
+        cs.fontFamily,
+        cs.fontSize,
+        cs.fontWeight,
+        cs.letterSpacing,
+        cs.lineHeight
+      ].join('|');
     }
     return [
       this.text(),
@@ -404,7 +472,9 @@ export class IntroExposedTextDirective {
       this.singleRow(),
       this.fitGroupWidth(),
       [g.width, g.height].map(n).join(','),
-      [box.l - g.left, box.t - g.top, box.r - g.left, box.b - g.top].map(n).join(','),
+      [box.l - g.left, box.t - g.top, box.r - g.left, box.b - g.top]
+        .map(n)
+        .join(','),
       rel(visible.getBoundingClientRect()),
       refPart
     ].join('§');
@@ -440,14 +510,22 @@ export class IntroExposedTextDirective {
       // Same typography and the visible wrapper's own top: identical line boxes.
       const v = visible.getBoundingClientRect();
       style.top = `${v.top - g.top}px`;
-      for (const p of ['fontSize', 'letterSpacing', 'lineHeight', 'fontWeight', 'textAlign', 'textAlignLast']) {
+      for (const p of [
+        'fontSize',
+        'letterSpacing',
+        'lineHeight',
+        'fontWeight',
+        'textAlign',
+        'textAlignLast'
+      ]) {
         style.removeProperty(p.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`));
       }
       style.whiteSpace = 'pre-line';
       // A fallback font can place the block's line box a pixel or two off the
       // inline text's; align the glyph boxes themselves with the visible ones.
       const placed = this.textBox();
-      if (placed) style.top = `${parseFloat(style.top) + (box.t - placed.top)}px`;
+      if (placed)
+        style.top = `${parseFloat(style.top) + (box.t - placed.top)}px`;
       return;
     }
 

@@ -11,7 +11,11 @@ import {
 import { BestScoreService } from './best-score.service';
 
 /** Canonical difficulty order for display (matches the catalog stats row). */
-const DIFFICULTY_ORDER: readonly QuizDifficulty[] = ['beginner', 'intermediate', 'advanced'];
+const DIFFICULTY_ORDER: readonly QuizDifficulty[] = [
+  'beginner',
+  'intermediate',
+  'advanced'
+];
 
 /**
  * The single place that derives long-term progress. It reads the current quiz
@@ -62,7 +66,9 @@ export class ProgressService {
       .map((quiz) => best[quiz.quizId])
       .filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
     const averageScore = bestScores.length
-      ? Math.round(bestScores.reduce((sum, v) => sum + v, 0) / bestScores.length)
+      ? Math.round(
+          bestScores.reduce((sum, v) => sum + v, 0) / bestScores.length
+        )
       : 0;
     // Perfect = best score is 100% (all questions correct). Scores are stored as
     // rounded 0–100 percentages, so 100 is exactly a perfect attempt.
@@ -79,7 +85,9 @@ export class ProgressService {
     // Only difficulties actually present in the data, in canonical order.
     const byDifficulty: DifficultyProgress[] = [];
     for (const difficulty of DIFFICULTY_ORDER) {
-      const group = list.filter((q) => (q.difficulty ?? '').toLowerCase() === difficulty);
+      const group = list.filter(
+        (q) => (q.difficulty ?? '').toLowerCase() === difficulty
+      );
       if (group.length === 0) continue; // omit empty groups
       byDifficulty.push({
         difficulty,
@@ -95,7 +103,10 @@ export class ProgressService {
       .map((quiz, index) => ({ quiz, index, bestScore: best[quiz.quizId] }))
       .filter((x) => isCompleted(x.quiz) && typeof x.bestScore === 'number');
 
-    const toSummary = (x: { quiz: Quiz; bestScore: number }): QuizProgressSummary => ({
+    const toSummary = (x: {
+      quiz: Quiz;
+      bestScore: number;
+    }): QuizProgressSummary => ({
       quizId: x.quiz.quizId,
       milestone: x.quiz.milestone,
       bestScore: x.bestScore
@@ -113,7 +124,9 @@ export class ProgressService {
     // Hide "weakest / needs review" until at least two quizzes are completed, so a
     // single completed quiz isn't shown as both strongest and weakest.
     if (ranked.length >= 2) {
-      const weakest = [...ranked].sort((a, b) => a.bestScore - b.bestScore || a.index - b.index)[0];
+      const weakest = [...ranked].sort(
+        (a, b) => a.bestScore - b.bestScore || a.index - b.index
+      )[0];
       weakestQuiz = toSummary(weakest);
     }
 

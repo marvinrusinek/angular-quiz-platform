@@ -34,7 +34,9 @@ const progressSig = signal({
   angularExplorerEarned: true,
   interviewMasterEarned: true
 });
-const legacyCertStub = { progress: progressSig } as unknown as InterviewCertificateService;
+const legacyCertStub = {
+  progress: progressSig
+} as unknown as InterviewCertificateService;
 const achievementsStub = {
   earnedIds: () => new Set(['angular-explorer'])
 } as unknown as AchievementService;
@@ -63,7 +65,9 @@ describe('CertificateClaimService — submission', () => {
     const svc = freshService();
     await svc.submitClaim('Ada Lovelace', 'ada@example.com');
     expect(svc.status()).toBe('pending');
-    expect(JSON.parse(localStorage.getItem(SK_CERTIFICATE_CLAIM) ?? '{}').status).toBe('pending');
+    expect(
+      JSON.parse(localStorage.getItem(SK_CERTIFICATE_CLAIM) ?? '{}').status
+    ).toBe('pending');
   });
 
   it('RECOVERY is the exact same call — re-submitting an already-certificated email uses submitClaim, not a separate endpoint', async () => {
@@ -75,9 +79,13 @@ describe('CertificateClaimService — submission', () => {
   });
 
   it('a failed submission surfaces the user-safe message and does NOT change state', async () => {
-    submitClaim.mockReturnValue(throwError(() => new CertificateClaimApiError('VALIDATION', 400)));
+    submitClaim.mockReturnValue(
+      throwError(() => new CertificateClaimApiError('VALIDATION', 400))
+    );
     const svc = freshService();
-    await expect(svc.submitClaim('', 'bad')).rejects.toBeInstanceOf(CertificateClaimApiError);
+    await expect(svc.submitClaim('', 'bad')).rejects.toBeInstanceOf(
+      CertificateClaimApiError
+    );
     expect(svc.status()).toBe('none');
     expect(svc.submitError()).toContain('check the name and email');
   });
@@ -103,7 +111,9 @@ describe('CertificateClaimService — confirm + refresh', () => {
     const cert = await svc.confirmToken('raw-token');
     expect(cert.certificateId).toBe('AQ-2026-000128-K');
     expect(svc.status()).toBe('verified');
-    const persisted = JSON.parse(localStorage.getItem(SK_CERTIFICATE_CLAIM) ?? '{}');
+    const persisted = JSON.parse(
+      localStorage.getItem(SK_CERTIFICATE_CLAIM) ?? '{}'
+    );
     expect(persisted.status).toBe('verified');
     expect(persisted.retrievalToken).toBe('retr_abc');
   });

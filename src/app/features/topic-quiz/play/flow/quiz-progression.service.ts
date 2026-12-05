@@ -120,7 +120,11 @@ export class QuizProgressionService {
    * This is the ONLY method that may create an attempt (see the lazy-creation
    * doc above) — `getFurthestUnlocked` and every other read path never do.
    */
-  unlockThrough(quizId: string, throughIndex: number, totalQuestions: number): void {
+  unlockThrough(
+    quizId: string,
+    throughIndex: number,
+    totalQuestions: number
+  ): void {
     if (!quizId || !Number.isInteger(throughIndex) || throughIndex < 1) return;
 
     const max = Math.max(1, Math.trunc(totalQuestions) || 1);
@@ -145,7 +149,10 @@ export class QuizProgressionService {
    * earned it, which this service's own invariants make impossible in
    * practice — fail closed rather than trust it).
    */
-  private resolveAttemptIdForUnlock(quizId: string, currentFurthest: number): string {
+  private resolveAttemptIdForUnlock(
+    quizId: string,
+    currentFurthest: number
+  ): string {
     const existing = this.quizService.getCurrentAttemptId();
     if (existing) return existing;
     if (!quizId || currentFurthest !== 1) return '';
@@ -186,9 +193,12 @@ export class QuizProgressionService {
 
     const candidate = parsed as Partial<FurthestUnlockedRecord>;
     if (candidate.v !== SCHEMA_VERSION) return null; // stale schema
-    if (typeof candidate.quizId !== 'string' || candidate.quizId !== quizId) return null; // wrong quiz
-    if (typeof candidate.attemptId !== 'string' || !candidate.attemptId) return null;
-    if (candidate.attemptId !== this.quizService.getCurrentAttemptId()) return null; // stale/other attempt
+    if (typeof candidate.quizId !== 'string' || candidate.quizId !== quizId)
+      return null; // wrong quiz
+    if (typeof candidate.attemptId !== 'string' || !candidate.attemptId)
+      return null;
+    if (candidate.attemptId !== this.quizService.getCurrentAttemptId())
+      return null; // stale/other attempt
     if (
       typeof candidate.index !== 'number' ||
       !Number.isInteger(candidate.index) ||

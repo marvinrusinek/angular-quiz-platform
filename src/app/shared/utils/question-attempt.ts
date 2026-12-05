@@ -10,14 +10,23 @@ import { verdictStateForDisplayIndex } from '@features/topic-quiz/play/services/
  * skipped question.
  */
 export function wasQuestionAttempted(
-  quizService: { quizId?: string; getQuestionsInDisplayOrder?: unknown; userAnswers?: unknown[] },
+  quizService: {
+    quizId?: string;
+    getQuestionsInDisplayOrder?: unknown;
+    userAnswers?: unknown[];
+  },
   verdicts: QuestionVerdictService | null | undefined,
   index: number
 ): boolean {
-  const state = verdictStateForDisplayIndex(quizService as never, index, verdicts);
+  const state = verdictStateForDisplayIndex(
+    quizService as never,
+    index,
+    verdicts
+  );
   if (state) {
     if (state.phase === 'expired' || state.phase === 'resolved') return true;
-    if (state.phase === 'incomplete' && state.selectedOptionTexts.length > 0) return true;
+    if (state.phase === 'incomplete' && state.selectedOptionTexts.length > 0)
+      return true;
   }
   const stored = quizService.userAnswers?.[index];
   return Array.isArray(stored) ? stored.length > 0 : stored != null;

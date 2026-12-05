@@ -1,5 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { SwUpdate, VersionEvent, VersionReadyEvent } from '@angular/service-worker';
+import {
+  SwUpdate,
+  VersionEvent,
+  VersionReadyEvent
+} from '@angular/service-worker';
 import { Subject } from 'rxjs';
 
 import { PwaUpdateService } from './pwa-update.service';
@@ -42,7 +46,10 @@ describe('PwaUpdateService', () => {
     confirmSpy = jest.spyOn(window, 'confirm').mockReturnValue(true);
 
     TestBed.configureTestingModule({
-      providers: [PwaUpdateService, { provide: SwUpdate, useValue: swUpdateMock }]
+      providers: [
+        PwaUpdateService,
+        { provide: SwUpdate, useValue: swUpdateMock }
+      ]
     });
     service = TestBed.inject(PwaUpdateService);
   });

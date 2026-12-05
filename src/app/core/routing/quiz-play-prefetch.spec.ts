@@ -1,12 +1,24 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router, withPreloading, type Route } from '@angular/router';
+import {
+  provideRouter,
+  Router,
+  withPreloading,
+  type Route
+} from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { firstValueFrom, of, throwError } from 'rxjs';
 
-import { QUIZ_PLAY_PREFETCH_TAG, QuizPlayPrefetchStrategy } from './quiz-play-prefetch';
+import {
+  QUIZ_PLAY_PREFETCH_TAG,
+  QuizPlayPrefetchStrategy
+} from './quiz-play-prefetch';
 
-@Component({ selector: 'aqp-pf-landing', standalone: true, template: 'landing' })
+@Component({
+  selector: 'aqp-pf-landing',
+  standalone: true,
+  template: 'landing'
+})
 class Landing {}
 @Component({ selector: 'aqp-pf-intro', standalone: true, template: 'intro' })
 class Intro {}
@@ -16,11 +28,15 @@ class QuizStub {}
 class Other {}
 
 const settle = async (): Promise<void> => {
-  for (let i = 0; i < 8; i++) await new Promise((resolve) => setTimeout(resolve, 5));
+  for (let i = 0; i < 8; i++)
+    await new Promise((resolve) => setTimeout(resolve, 5));
 };
 
 function setConnection(value: unknown): void {
-  Object.defineProperty(globalThis.navigator, 'connection', { value, configurable: true });
+  Object.defineProperty(globalThis.navigator, 'connection', {
+    value,
+    configurable: true
+  });
 }
 
 describe('QuizPlayPrefetchStrategy.preload (the router hook)', () => {
@@ -28,7 +44,10 @@ describe('QuizPlayPrefetchStrategy.preload (the router hook)', () => {
     TestBed.resetTestingModule();
     return TestBed.inject(QuizPlayPrefetchStrategy);
   };
-  const tagged: Route = { path: 'q', data: { prefetch: QUIZ_PLAY_PREFETCH_TAG } };
+  const tagged: Route = {
+    path: 'q',
+    data: { prefetch: QUIZ_PLAY_PREFETCH_TAG }
+  };
 
   it('says no (and loads nothing) until the Introduction has asked, even for the tagged route', async () => {
     const load = jest.fn(() => of('loaded'));
@@ -47,7 +66,11 @@ describe('Quiz Play prefetch through the real router', () => {
 
   const setup = (failChildren = false): void => {
     visitedIntro = false;
-    loadChildren = jest.fn(() => (failChildren ? Promise.reject(new Error('chunk failed')) : Promise.resolve(childRoutes())));
+    loadChildren = jest.fn(() =>
+      failChildren
+        ? Promise.reject(new Error('chunk failed'))
+        : Promise.resolve(childRoutes())
+    );
     loadQuizComponent = jest.fn(() => Promise.resolve(QuizStub));
     loadOther = jest.fn(() => Promise.resolve(Other));
     guard = jest.fn(() => true);
@@ -60,7 +83,11 @@ describe('Quiz Play prefetch through the real router', () => {
             { path: '', component: Landing },
             { path: 'intro', component: Intro },
             { path: 'other', loadComponent: loadOther },
-            { path: 'quiz', loadChildren, data: { prefetch: QUIZ_PLAY_PREFETCH_TAG } }
+            {
+              path: 'quiz',
+              loadChildren,
+              data: { prefetch: QUIZ_PLAY_PREFETCH_TAG }
+            }
           ],
           withPreloading(QuizPlayPrefetchStrategy)
         )
@@ -68,7 +95,13 @@ describe('Quiz Play prefetch through the real router', () => {
     });
   };
   const childRoutes = (): Route[] => [
-    { path: '', loadComponent: loadQuizComponent, canActivate: [guard], resolve: { quizData: resolver }, data: { prefetch: QUIZ_PLAY_PREFETCH_TAG } }
+    {
+      path: '',
+      loadComponent: loadQuizComponent,
+      canActivate: [guard],
+      resolve: { quizData: resolver },
+      data: { prefetch: QUIZ_PLAY_PREFETCH_TAG }
+    }
   ];
 
   afterEach(() => setConnection(undefined));
@@ -140,21 +173,26 @@ describe('Quiz Play prefetch through the real router', () => {
     expect(TestBed.inject(Router).url).toBe('/quiz');
   });
 
-  it.each(['slow-2g', '2g'])('a %s connection gets no prefetch', async (effectiveType) => {
-    setup();
-    setConnection({ effectiveType });
-    const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/intro');
-    TestBed.inject(QuizPlayPrefetchStrategy).request();
-    await settle();
-    expect(loadChildren).not.toHaveBeenCalled();
-  });
+  it.each(['slow-2g', '2g'])(
+    'a %s connection gets no prefetch',
+    async (effectiveType) => {
+      setup();
+      setConnection({ effectiveType });
+      const harness = await RouterTestingHarness.create();
+      await harness.navigateByUrl('/intro');
+      TestBed.inject(QuizPlayPrefetchStrategy).request();
+      await settle();
+      expect(loadChildren).not.toHaveBeenCalled();
+    }
+  );
 
   it('a FAILED prefetch is harmless: nothing throws, and Start Quiz simply loads it again the normal way', async () => {
     setup(true);
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/intro');
-    expect(() => TestBed.inject(QuizPlayPrefetchStrategy).request()).not.toThrow();
+    expect(() =>
+      TestBed.inject(QuizPlayPrefetchStrategy).request()
+    ).not.toThrow();
     await settle();
     expect(loadChildren).toHaveBeenCalledTimes(1);
     loadChildren.mockImplementation(() => Promise.resolve(childRoutes())); // the network recovers
@@ -166,7 +204,12 @@ describe('Quiz Play prefetch through the real router', () => {
   it('Start Quiz does not wait for, or depend on, an incomplete prefetch', async () => {
     setup();
     let release!: () => void;
-    loadChildren.mockImplementation(() => new Promise<Route[]>((resolve) => (release = () => resolve(childRoutes()))));
+    loadChildren.mockImplementation(
+      () =>
+        new Promise<Route[]>(
+          (resolve) => (release = () => resolve(childRoutes()))
+        )
+    );
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/intro');
     TestBed.inject(QuizPlayPrefetchStrategy).request();
@@ -183,7 +226,10 @@ describe('Quiz Play prefetch through the real router', () => {
     const strategy = TestBed.inject(QuizPlayPrefetchStrategy);
     (strategy as unknown as { requested: boolean }).requested = true;
     const result = await firstValueFrom(
-      strategy.preload({ path: 'q', data: { prefetch: QUIZ_PLAY_PREFETCH_TAG } }, () => throwError(() => new Error('boom'))),
+      strategy.preload(
+        { path: 'q', data: { prefetch: QUIZ_PLAY_PREFETCH_TAG } },
+        () => throwError(() => new Error('boom'))
+      ),
       { defaultValue: 'completed-empty' }
     );
     expect(result).toBe('completed-empty');

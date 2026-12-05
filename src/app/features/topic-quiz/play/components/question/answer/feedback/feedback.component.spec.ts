@@ -3,9 +3,14 @@ import { isSameFeedbackEmission } from './feedback.component';
 describe('isSameFeedbackEmission', () => {
   it("is false for an instance's first-ever emission (prev is null), regardless of content", () => {
     expect(
-      isSameFeedbackEmission(null, { text: 'Not this one, try again!', isCorrect: false })
+      isSameFeedbackEmission(null, {
+        text: 'Not this one, try again!',
+        isCorrect: false
+      })
     ).toBe(false);
-    expect(isSameFeedbackEmission(null, { text: '', isCorrect: false })).toBe(false);
+    expect(isSameFeedbackEmission(null, { text: '', isCorrect: false })).toBe(
+      false
+    );
   });
 
   it('is true when text AND isCorrect both match the previous emission', () => {

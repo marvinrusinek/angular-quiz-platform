@@ -1,6 +1,12 @@
 import { Service } from '@angular/core';
 import { Observable, of } from 'rxjs';
-import { catchError, distinctUntilChanged, filter, map, take } from 'rxjs/operators';
+import {
+  catchError,
+  distinctUntilChanged,
+  filter,
+  map,
+  take
+} from 'rxjs/operators';
 
 import { Option, QuestionType, QuizQuestion } from '@shared/models';
 
@@ -13,7 +19,10 @@ export class QuizQuestionResolverService {
   getQuestionByIndex(
     index: number,
     resolveShuffleQuizId: () => string | null,
-    resolveCanonicalQuestion: (idx: number, q: QuizQuestion | null) => QuizQuestion | null,
+    resolveCanonicalQuestion: (
+      idx: number,
+      q: QuizQuestion | null
+    ) => QuizQuestion | null,
     isShuffleEnabled: () => boolean,
     shuffledQuestions: QuizQuestion[],
     questions$: Observable<QuizQuestion[]>
@@ -24,9 +33,16 @@ export class QuizQuestionResolverService {
     const resolvedQuestion = resolveCanonicalQuestion(index, null);
 
     if (resolvedQuestion) {
-      if (isShuffleEnabled() && shuffledQuestions && shuffledQuestions.length > index) {
+      if (
+        isShuffleEnabled() &&
+        shuffledQuestions &&
+        shuffledQuestions.length > index
+      ) {
         const strictShuffled = shuffledQuestions[index];
-        if (strictShuffled && strictShuffled.questionText !== resolvedQuestion.questionText) {
+        if (
+          strictShuffled &&
+          strictShuffled.questionText !== resolvedQuestion.questionText
+        ) {
           return of({
             ...strictShuffled,
             options: (strictShuffled.options ?? []).map((o) => ({ ...o }))
@@ -82,14 +98,21 @@ export class QuizQuestionResolverService {
     canonicalQuestionsByQuiz: Map<string, QuizQuestion[]>,
     canonicalQuestionIndexByText: Map<string, Map<string, number>>,
     questions: QuizQuestion[],
-    cloneQuestionForSession: (q: QuizQuestion, idx?: number) => QuizQuestion | null,
+    cloneQuestionForSession: (
+      q: QuizQuestion,
+      idx?: number
+    ) => QuizQuestion | null,
     normalizeQuestionText: (text: string | null | undefined) => string,
     quizShuffleService: QuizShuffleService
   ): QuizQuestion | null {
     if (!quizId) return null;
 
     // Strict Shuffle Priority
-    if (isShuffleEnabled() && shuffledQuestions && shuffledQuestions.length > 0) {
+    if (
+      isShuffleEnabled() &&
+      shuffledQuestions &&
+      shuffledQuestions.length > 0
+    ) {
       if (index >= 0 && index < shuffledQuestions.length) {
         return shuffledQuestions[index];
       }
@@ -145,7 +168,11 @@ export class QuizQuestionResolverService {
         }
       }
 
-      const fromShuffle = quizShuffleService.getQuestionAtDisplayIndex(quizId, index, base);
+      const fromShuffle = quizShuffleService.getQuestionAtDisplayIndex(
+        quizId,
+        index,
+        base
+      );
       const shuffleClone = cloneCandidate(fromShuffle, 'shuffle-display-index');
       if (shuffleClone) return shuffleClone;
 
@@ -153,7 +180,10 @@ export class QuizQuestionResolverService {
       if (baseClone) return baseClone;
 
       if (hasCanonical) {
-        const canonicalClone = cloneCandidate(canonical[index], 'canonical-index');
+        const canonicalClone = cloneCandidate(
+          canonical[index],
+          'canonical-index'
+        );
         if (canonicalClone) return canonicalClone;
       }
 
@@ -167,19 +197,28 @@ export class QuizQuestionResolverService {
             mappedIndex! >= 0 &&
             mappedIndex! < canonical.length
           ) {
-            const mappedClone = cloneCandidate(canonical[mappedIndex!], 'canonical-text-index');
+            const mappedClone = cloneCandidate(
+              canonical[mappedIndex!],
+              'canonical-text-index'
+            );
             if (mappedClone) return mappedClone;
           }
 
           const fallbackMatch = canonical.find(
             (q) => normalizeQuestionText(q?.questionText) === currentKey
           );
-          const fallbackClone = cloneCandidate(fallbackMatch, 'canonical-text-scan');
+          const fallbackClone = cloneCandidate(
+            fallbackMatch,
+            'canonical-text-scan'
+          );
           if (fallbackClone) return fallbackClone;
         }
       }
 
-      return cloneCandidate(currentQuestion ?? source[index] ?? null, 'current-fallback');
+      return cloneCandidate(
+        currentQuestion ?? source[index] ?? null,
+        'current-fallback'
+      );
     }
 
     // Non-shuffle path
@@ -187,7 +226,10 @@ export class QuizQuestionResolverService {
     return sourceClone ?? null;
   }
 
-  cloneQuestionForSession(question: QuizQuestion, qIndex?: number): QuizQuestion | null {
+  cloneQuestionForSession(
+    question: QuizQuestion,
+    qIndex?: number
+  ): QuizQuestion | null {
     if (!question) return null;
 
     const deepClone = JSON.parse(JSON.stringify(question)) as QuizQuestion;
@@ -215,8 +257,12 @@ export class QuizQuestionResolverService {
           return {
             ...option,
             optionId: oId,
-            displayOrder: typeof option.displayOrder === 'number' ? option.displayOrder : optionIdx,
-            selected: option.selected === true || (option as any).selected === 'true',
+            displayOrder:
+              typeof option.displayOrder === 'number'
+                ? option.displayOrder
+                : optionIdx,
+            selected:
+              option.selected === true || (option as any).selected === 'true',
             highlight: option.highlight ?? false,
             showIcon: option.showIcon ?? false
           };
@@ -246,8 +292,13 @@ export class QuizQuestionResolverService {
         const match =
           normalizedOptions.find((o) => {
             const normOptText = normalize(o.text);
-            return !!normOptText && !!normAnsText && normOptText === normAnsText;
-          }) ?? normalizedOptions.find((o) => !isNaN(ansId) && Number(o.optionId) === ansId);
+            return (
+              !!normOptText && !!normAnsText && normOptText === normAnsText
+            );
+          }) ??
+          normalizedOptions.find(
+            (o) => !isNaN(ansId) && Number(o.optionId) === ansId
+          );
 
         if (match) {
           finalAnswers.push({

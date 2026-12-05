@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting
+} from '@angular/common/http/testing';
 
 import { TopicQuizResourcesService } from './topic-quiz-resources.service';
 import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
@@ -40,7 +43,8 @@ beforeEach(() => {
 
 afterEach(() => http.verify());
 
-const expectOne = (quizId: string) => http.expectOne(`${BASE}/quizzes/${quizId}/resources`);
+const expectOne = (quizId: string) =>
+  http.expectOne(`${BASE}/quizzes/${quizId}/resources`);
 
 function collect(quizId: string): { value: Resource[] | null } {
   const out: { value: Resource[] | null } = { value: null };
@@ -60,7 +64,9 @@ describe('loading resources', () => {
     const got = collect('rxjs');
     expectOne('rxjs').flush({
       quizId: 'rxjs',
-      resources: [{ title: 'RxJS docs', url: 'https://rxjs.dev', host: 'RxJS website' }]
+      resources: [
+        { title: 'RxJS docs', url: 'https://rxjs.dev', host: 'RxJS website' }
+      ]
     });
     expect(got.value).toEqual([
       { title: 'RxJS docs', url: 'https://rxjs.dev', host: 'RxJS website' }
@@ -84,7 +90,9 @@ describe('loading resources', () => {
 
   it('encodes the quiz id', () => {
     collect('a b/c');
-    http.expectOne(`${BASE}/quizzes/a%20b%2Fc/resources`).flush({ quizId: 'a b/c', resources: [] });
+    http
+      .expectOne(`${BASE}/quizzes/a%20b%2Fc/resources`)
+      .flush({ quizId: 'a b/c', resources: [] });
   });
 
   it('does not call the API for an empty quiz id', () => {
@@ -114,7 +122,10 @@ describe('failure is supplemental, not fatal', () => {
         errored = true;
       }
     });
-    expectOne('rxjs').flush('boom', { status: 500, statusText: 'Server Error' });
+    expectOne('rxjs').flush('boom', {
+      status: 500,
+      statusText: 'Server Error'
+    });
 
     expect(errored).toBe(false);
     expect(got.value).toEqual([]);
@@ -122,7 +133,10 @@ describe('failure is supplemental, not fatal', () => {
 
   it('yields an empty list on 404', () => {
     const got = collect('nope');
-    expectOne('nope').flush('missing', { status: 404, statusText: 'Not Found' });
+    expectOne('nope').flush('missing', {
+      status: 404,
+      statusText: 'Not Found'
+    });
     expect(got.value).toEqual([]);
   });
 
@@ -174,7 +188,10 @@ describe('THE LOCAL BANK IS NEVER READ', () => {
     // bank would pass every test and then break the day the asset is deleted.
     const spy = jest.spyOn(quizDataCache, 'getQuizData');
     const got = collect('rxjs');
-    expectOne('rxjs').flush('boom', { status: 500, statusText: 'Server Error' });
+    expectOne('rxjs').flush('boom', {
+      status: 500,
+      statusText: 'Server Error'
+    });
 
     expect(got.value).toEqual([]);
     expect(spy).not.toHaveBeenCalled();
@@ -221,7 +238,10 @@ describe('loadResourcesResult: tells a failed load from an empty one', () => {
     expectOne('router').error(new ProgressEvent('error'));
     expect(a.value).toEqual({ status: 'failed' });
     const b = result('forms');
-    expectOne('forms').flush('boom', { status: 500, statusText: 'Server Error' });
+    expectOne('forms').flush('boom', {
+      status: 500,
+      statusText: 'Server Error'
+    });
     expect(b.value).toEqual({ status: 'failed' });
   });
 

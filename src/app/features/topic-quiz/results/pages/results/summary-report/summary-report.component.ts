@@ -61,7 +61,9 @@ export class SummaryReportComponent implements OnInit {
   readonly quizMetadata = signal<Partial<QuizMetadata>>({});
   readonly quizPercentage = computed(() => this.quizMetadata().percentage ?? 0);
   readonly completionTimeSig = signal(0);
-  readonly elapsedMinutes = computed(() => Math.floor(this.completionTimeSig() / 60));
+  readonly elapsedMinutes = computed(() =>
+    Math.floor(this.completionTimeSig() / 60)
+  );
   readonly elapsedSeconds = computed(() => this.completionTimeSig() % 60);
   readonly checkedShuffle = signal(false);
   readonly highScores = signal<QuizScore[]>([]);
@@ -108,7 +110,8 @@ export class SummaryReportComponent implements OnInit {
 
   private initComponent(): void {
     if (!this.quizId) {
-      this.quizId = this.quizService.quizId || localStorage.getItem('quizId') || '';
+      this.quizId =
+        this.quizService.quizId || localStorage.getItem('quizId') || '';
     }
 
     try {
@@ -140,7 +143,8 @@ export class SummaryReportComponent implements OnInit {
         totalQuestions: this.quizService.totalQuestions(),
         totalQuestionsAttempted: this.quizService.totalQuestions(),
         correctAnswersCount: this.quizService.correctAnswersCountSig,
-        percentage: this.quizService.calculatePercentageOfCorrectlyAnsweredQuestions(),
+        percentage:
+          this.quizService.calculatePercentageOfCorrectlyAnsweredQuestions(),
         completionTime
       });
 
@@ -165,7 +169,8 @@ export class SummaryReportComponent implements OnInit {
       // render. The snapshot's completedAt is stamped when the results are first
       // built (fresh completion) and preserved across revisits, so prefer it and
       // only fall back to now when there is no snapshot.
-      const completedAt = this.quizService.getFinalResultSnapshot()?.completedAt;
+      const completedAt =
+        this.quizService.getFinalResultSnapshot()?.completedAt;
       const attemptDateTime = completedAt ? new Date(completedAt) : new Date();
 
       // Create current score object for display

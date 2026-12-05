@@ -37,7 +37,10 @@ type Binding = {
 };
 
 /** Invoke the real method with a minimal host and capture what it publishes. */
-function publish(bindings: Binding[], revisitSnapshot?: ReadonlySet<string>): string[] {
+function publish(
+  bindings: Binding[],
+  revisitSnapshot?: ReadonlySet<string>
+): string[] {
   let captured: string[] = [];
   const host = {
     getActiveQuestionIndex: () => 2,
@@ -108,7 +111,9 @@ function afterAutoReveal(): Binding[] {
 
 describe('auto-revealed options are not part of the user answer', () => {
   it('submits ONLY the option the user clicked', () => {
-    expect(publish(afterAutoReveal())).toEqual(['DI always leads to perf gains']);
+    expect(publish(afterAutoReveal())).toEqual([
+      'DI always leads to perf gains'
+    ]);
   });
 
   it('excludes every revealed correct option', () => {
@@ -126,7 +131,10 @@ describe('auto-revealed options are not part of the user answer', () => {
   it('is not fooled when only the option carries the reveal flag', () => {
     // The binding-level and option-level flags are written together, but the
     // set is the user's answer — either marker must be enough to exclude it.
-    const bindings = afterAutoReveal().map((b) => ({ ...b, _autoRevealedCorrect: false }));
+    const bindings = afterAutoReveal().map((b) => ({
+      ...b,
+      _autoRevealedCorrect: false
+    }));
 
     expect(publish(bindings)).toEqual(['DI always leads to perf gains']);
   });
@@ -135,8 +143,14 @@ describe('auto-revealed options are not part of the user answer', () => {
 describe('genuine user selections still submit', () => {
   it('submits a normally selected option', () => {
     const submitted = publish([
-      { isSelected: true, option: { text: 'map', selected: true, highlight: true } },
-      { isSelected: false, option: { text: 'Subject', selected: false, highlight: false } }
+      {
+        isSelected: true,
+        option: { text: 'map', selected: true, highlight: true }
+      },
+      {
+        isSelected: false,
+        option: { text: 'Subject', selected: false, highlight: false }
+      }
     ]);
 
     expect(submitted).toEqual(['map']);
@@ -144,9 +158,18 @@ describe('genuine user selections still submit', () => {
 
   it('submits every option of a genuinely completed multi-answer question', () => {
     const submitted = publish([
-      { isSelected: true, option: { text: 'map', selected: true, highlight: true } },
-      { isSelected: false, option: { text: 'Subject', selected: false, highlight: false } },
-      { isSelected: true, option: { text: 'filter', selected: true, highlight: true } }
+      {
+        isSelected: true,
+        option: { text: 'map', selected: true, highlight: true }
+      },
+      {
+        isSelected: false,
+        option: { text: 'Subject', selected: false, highlight: false }
+      },
+      {
+        isSelected: true,
+        option: { text: 'filter', selected: true, highlight: true }
+      }
     ]);
 
     expect(submitted).toEqual(['map', 'filter']);
@@ -158,9 +181,17 @@ describe('genuine user selections still submit', () => {
     const submitted = publish([
       {
         isSelected: false,
-        option: { text: 'Subject', selected: false, highlight: true, showIcon: true }
+        option: {
+          text: 'Subject',
+          selected: false,
+          highlight: true,
+          showIcon: true
+        }
       },
-      { isSelected: true, option: { text: 'map', selected: true, highlight: true } }
+      {
+        isSelected: true,
+        option: { text: 'map', selected: true, highlight: true }
+      }
     ]);
 
     expect(submitted).toEqual(['Subject', 'map']);
@@ -172,7 +203,12 @@ describe('genuine user selections still submit', () => {
       {
         isSelected: true,
         _autoRevealedCorrect: true,
-        option: { text: 'map', selected: true, highlight: true, _autoRevealedCorrect: true }
+        option: {
+          text: 'map',
+          selected: true,
+          highlight: true,
+          _autoRevealedCorrect: true
+        }
       }
     ]);
 
@@ -183,7 +219,12 @@ describe('genuine user selections still submit', () => {
 describe('the revisit snapshot carries real prior picks', () => {
   it('unions the first-visit selections', () => {
     const submitted = publish(
-      [{ isSelected: true, option: { text: 'map', selected: true, highlight: true } }],
+      [
+        {
+          isSelected: true,
+          option: { text: 'map', selected: true, highlight: true }
+        }
+      ],
       new Set(['filter'])
     );
 

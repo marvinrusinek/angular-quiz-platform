@@ -27,7 +27,8 @@ import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
 
 // jsdom has no structuredClone; QuizService clones the bank at construction.
 if (typeof (globalThis as any).structuredClone !== 'function') {
-  (globalThis as any).structuredClone = (v: unknown) => JSON.parse(JSON.stringify(v));
+  (globalThis as any).structuredClone = (v: unknown) =>
+    JSON.parse(JSON.stringify(v));
 }
 
 /**
@@ -91,7 +92,10 @@ describe('determineQuestionType: declared type is the ONLY source, never the cou
         { provide: API_BASE_URL, useValue: 'https://api.test/api' },
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+          useValue: {
+            snapshot: { paramMap: { get: () => null } },
+            params: of({})
+          }
         }
       ]
     });
@@ -99,21 +103,29 @@ describe('determineQuestionType: declared type is the ONLY source, never the cou
   });
 
   it('declared MULTIPLE stays multi even when the bank flags only one correct', () => {
-    expect(handler.determineQuestionType(q(QuestionType.MultipleAnswer, 1))).toBe('multiple');
+    expect(
+      handler.determineQuestionType(q(QuestionType.MultipleAnswer, 1))
+    ).toBe('multiple');
   });
 
   it('declared MULTIPLE stays multi when the bank flags NOTHING correct', () => {
     // The shape the API returns once the answer key stops shipping.
-    expect(handler.determineQuestionType(q(QuestionType.MultipleAnswer, 0))).toBe('multiple');
+    expect(
+      handler.determineQuestionType(q(QuestionType.MultipleAnswer, 0))
+    ).toBe('multiple');
   });
 
   it('declared SINGLE stays single even when the bank flags three correct', () => {
     // THE REGRESSION THIS PINS — the count used to promote unconditionally.
-    expect(handler.determineQuestionType(q(QuestionType.SingleAnswer, 3))).toBe('single');
+    expect(handler.determineQuestionType(q(QuestionType.SingleAnswer, 3))).toBe(
+      'single'
+    );
   });
 
   it('declared TRUEFALSE is single-selection despite a malformed answer key', () => {
-    expect(handler.determineQuestionType(q(QuestionType.TrueFalse, 3))).toBe('single');
+    expect(handler.determineQuestionType(q(QuestionType.TrueFalse, 3))).toBe(
+      'single'
+    );
   });
 
   it('declared SINGLE beats the "select all that apply" TEXT heuristic', () => {
@@ -128,7 +140,9 @@ describe('determineQuestionType: declared type is the ONLY source, never the cou
     // determineQuestionType's fallback is count/multipleAnswer only — the text
     // heuristic lives in detectMultiMode, not here — so "select all" wording
     // with a single flagged option still reads as single.
-    expect(handler.determineQuestionType(q(undefined, 1, 'Select all that apply'))).toBe('single');
+    expect(
+      handler.determineQuestionType(q(undefined, 1, 'Select all that apply'))
+    ).toBe('single');
     expect(handler.determineQuestionType(q(undefined, 3))).toBe('multiple');
     expect(handler.determineQuestionType(q(undefined, 1))).toBe('single');
     expect(handler.determineQuestionType(q(undefined, 0))).toBe('single');
@@ -168,7 +182,10 @@ describe('option-click-handler disable logic: declared type beats the count', ()
         { provide: QuizService, useValue: quizService },
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+          useValue: {
+            snapshot: { paramMap: { get: () => null } },
+            params: of({})
+          }
         }
       ]
     });
@@ -200,9 +217,13 @@ describe('option-click-handler disable logic: declared type beats the count', ()
     // MULTIPLE. `questions` is a getter returning shuffledQuestions while
     // shuffle is active, which is why indexing it here is identity-safe.
     quizService.isShuffleEnabled = jest.fn(() => true);
-    quizService.shuffledQuestions = [q(QuestionType.MultipleAnswer, 1, 'displayed')];
+    quizService.shuffledQuestions = [
+      q(QuestionType.MultipleAnswer, 1, 'displayed')
+    ];
     quizService.questions = quizService.shuffledQuestions;
-    quizService.getQuestionsInDisplayOrder = jest.fn(() => quizService.shuffledQuestions);
+    quizService.getQuestionsInDisplayOrder = jest.fn(
+      () => quizService.shuffledQuestions
+    );
 
     expect(effectiveMulti(false, 0)).toBe(true);
   });
@@ -229,7 +250,10 @@ describe('soc-option-ui handleSelection: declared type decides clear-vs-toggle',
 
   /** Returns true when the click TOGGLED (multi) rather than CLEARED (single). */
   const clickBehavesMulti = (question: QuizQuestion): boolean => {
-    const optionsToDisplay = (question.options ?? []).map((o) => ({ ...o, selected: false }));
+    const optionsToDisplay = (question.options ?? []).map((o) => ({
+      ...o,
+      selected: false
+    }));
     // Pre-select a DIFFERENT option: single-answer must clear it, multi must keep it.
     optionsToDisplay[1].selected = true;
 
@@ -238,7 +262,8 @@ describe('soc-option-ui handleSelection: declared type decides clear-vs-toggle',
       config: () => ({ type: 'single' }),
       type: 'single',
       optionsToDisplay,
-      optionBindings: () => optionsToDisplay.map((o) => ({ option: o, isSelected: o.selected })),
+      optionBindings: () =>
+        optionsToDisplay.map((o) => ({ option: o, isSelected: o.selected })),
       selectedOption: { set: () => {} },
       selectedOptions: new Set<number>(),
       getActiveQuestionIndex: () => 0,
@@ -259,7 +284,10 @@ describe('soc-option-ui handleSelection: declared type decides clear-vs-toggle',
         { provide: API_BASE_URL, useValue: 'https://api.test/api' },
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+          useValue: {
+            snapshot: { paramMap: { get: () => null } },
+            params: of({})
+          }
         }
       ]
     });
@@ -307,7 +335,10 @@ describe('shared-option-binding resolveBuildIsMulti: declared type beats the cou
         { provide: QuizService, useValue: quizService },
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+          useValue: {
+            snapshot: { paramMap: { get: () => null } },
+            params: of({})
+          }
         }
       ]
     });

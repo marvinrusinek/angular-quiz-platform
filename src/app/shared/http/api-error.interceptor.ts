@@ -2,7 +2,10 @@ import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
 
-import { API_BASE_URL, INTERVIEW_API_BASE_URL } from '@shared/tokens/api-base-url.token';
+import {
+  API_BASE_URL,
+  INTERVIEW_API_BASE_URL
+} from '@shared/tokens/api-base-url.token';
 import { swallow } from '@shared/utils/error-logging';
 
 /**
@@ -69,7 +72,9 @@ export const apiErrorInterceptor: HttpInterceptorFn = (req, next) => {
 
 /** Strip the matched base URL and any query string; query params may carry sensitive values. */
 function requestPath(url: string, apiBaseUrl: string): string {
-  const withoutBase = url.startsWith(apiBaseUrl) ? url.slice(apiBaseUrl.length) : url;
+  const withoutBase = url.startsWith(apiBaseUrl)
+    ? url.slice(apiBaseUrl.length)
+    : url;
   return withoutBase.split('?')[0];
 }
 

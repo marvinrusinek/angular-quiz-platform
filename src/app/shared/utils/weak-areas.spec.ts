@@ -30,17 +30,23 @@ describe('calculateWeakTopics — eligibility', () => {
 
   it('never classifies an UNATTEMPTED topic as weak', () => {
     // Only 'rxjs' was attempted; every other topic is absent from the data.
-    const weak = calculateWeakTopics([attempt('2026-07-01T10:00:00.000Z', [['rxjs', 1, 10]])]);
+    const weak = calculateWeakTopics([
+      attempt('2026-07-01T10:00:00.000Z', [['rxjs', 1, 10]])
+    ]);
     expect(ids(weak)).toEqual(['rxjs']);
   });
 
   it('requires at least the minimum answered questions', () => {
     // 2 answered → not enough to judge, even at 0%.
-    expect(calculateWeakTopics([attempt('2026-07-01T10:00:00.000Z', [['rxjs', 0, 2]])])).toEqual(
-      []
-    );
+    expect(
+      calculateWeakTopics([
+        attempt('2026-07-01T10:00:00.000Z', [['rxjs', 0, 2]])
+      ])
+    ).toEqual([]);
     // 3 answered → now eligible.
-    const weak = calculateWeakTopics([attempt('2026-07-01T10:00:00.000Z', [['rxjs', 0, 3]])]);
+    const weak = calculateWeakTopics([
+      attempt('2026-07-01T10:00:00.000Z', [['rxjs', 0, 3]])
+    ]);
     expect(ids(weak)).toEqual(['rxjs']);
     expect(WEAK_AREA_MIN_ANSWERED).toBe(3);
   });
@@ -152,7 +158,10 @@ describe('calculateWeakTopics — resilience', () => {
       { completedAt: '2026-07-01T10:00:00.000Z' }, // no topicPerformance
       { topicPerformance: [] }, // no completedAt
       { completedAt: 5, topicPerformance: [] }, // wrong type
-      { completedAt: '2026-07-01T10:00:00.000Z', topicPerformance: [{ topicId: '' }] },
+      {
+        completedAt: '2026-07-01T10:00:00.000Z',
+        topicPerformance: [{ topicId: '' }]
+      },
       {
         completedAt: '2026-07-01T10:00:00.000Z',
         topicPerformance: [{ topicId: 'x', correct: 'a', total: 3 }]
@@ -183,7 +192,9 @@ describe('calculateWeakTopics — resilience', () => {
   });
 
   it('tolerates a non-array input', () => {
-    expect(calculateWeakTopics(null as unknown as TopicAttemptLike[])).toEqual([]);
+    expect(calculateWeakTopics(null as unknown as TopicAttemptLike[])).toEqual(
+      []
+    );
   });
 });
 

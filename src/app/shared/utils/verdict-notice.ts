@@ -24,7 +24,9 @@ export function buildVerdictNotice(
   currentPhase: QuestionVerdictPhase | null | undefined,
   anyFailedInQuiz: boolean
 ): VerdictNotice | null {
-  if (currentPhase === 'error') return { message: CURRENT_CHECK_FAILED_MESSAGE, canRetry: true };
-  if (anyFailedInQuiz) return { message: EARLIER_CHECK_FAILED_MESSAGE, canRetry: false };
+  if (currentPhase === 'error')
+    return { message: CURRENT_CHECK_FAILED_MESSAGE, canRetry: true };
+  if (anyFailedInQuiz)
+    return { message: EARLIER_CHECK_FAILED_MESSAGE, canRetry: false };
   return null;
 }

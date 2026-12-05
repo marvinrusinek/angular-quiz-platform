@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting
+} from '@angular/common/http/testing';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 
@@ -55,10 +58,13 @@ const QUESTIONS = [
   }
 ];
 
-const BANK = [{ quizId: QUIZ, milestone: 'RxJS', questions: QUESTIONS }] as unknown as Quiz[];
+const BANK = [
+  { quizId: QUIZ, milestone: 'RxJS', questions: QUESTIONS }
+] as unknown as Quiz[];
 
 if (typeof (globalThis as any).structuredClone !== 'function') {
-  (globalThis as any).structuredClone = (value: unknown) => JSON.parse(JSON.stringify(value));
+  (globalThis as any).structuredClone = (value: unknown) =>
+    JSON.parse(JSON.stringify(value));
 }
 
 let http: HttpTestingController;
@@ -75,7 +81,10 @@ let quizService: QuizService;
  * explicitly — this is what a real CD pass does after a response lands.
  */
 function settle(): void {
-  const bed = TestBed as unknown as { tick?: () => void; flushEffects?: () => void };
+  const bed = TestBed as unknown as {
+    tick?: () => void;
+    flushEffects?: () => void;
+  };
   if (typeof bed.tick === 'function') bed.tick();
   else if (typeof bed.flushEffects === 'function') bed.flushEffects();
 }
@@ -96,14 +105,25 @@ const url = {
 };
 
 /** Submit a selection and register the dot wait, the way the click path does. */
-function click(qIdx: number, questionText: string, selected: string[], clicked: string): void {
-  verdicts.checkAnswer(QUIZ, questionText, selected).subscribe({ error: () => undefined });
+function click(
+  qIdx: number,
+  questionText: string,
+  selected: string[],
+  clicked: string
+): void {
+  verdicts
+    .checkAnswer(QUIZ, questionText, selected)
+    .subscribe({ error: () => undefined });
   sync.awaitVerdict(qIdx, QUIZ, questionText, clicked);
 }
 
 function grantReceipts(): void {
-  http.expectOne({ method: 'POST', url: url.attempts }).flush({ attemptReceipt: 'a' });
-  http.expectOne({ method: 'POST', url: url.start }).flush({ questionReceipt: 'q' });
+  http
+    .expectOne({ method: 'POST', url: url.attempts })
+    .flush({ attemptReceipt: 'a' });
+  http
+    .expectOne({ method: 'POST', url: url.start })
+    .flush({ questionReceipt: 'q' });
 }
 
 beforeEach(() => {
@@ -114,10 +134,16 @@ beforeEach(() => {
       provideHttpClient(),
       provideHttpClientTesting(),
       { provide: API_BASE_URL, useValue: BASE },
-      { provide: TOPIC_QUIZ_VERDICT_ADAPTER, useExisting: ApiTopicQuizVerdictAdapter },
+      {
+        provide: TOPIC_QUIZ_VERDICT_ADAPTER,
+        useExisting: ApiTopicQuizVerdictAdapter
+      },
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
       }
     ]
   });
@@ -332,7 +358,10 @@ describe('shuffle-aware mapping', () => {
 
   it("a verdict for question A never writes question B's dot", () => {
     // Shuffled so the multi question is at display index 0.
-    (quizService as any).getQuestionsInDisplayOrder = () => [QUESTIONS[1], QUESTIONS[0]];
+    (quizService as any).getQuestionsInDisplayOrder = () => [
+      QUESTIONS[1],
+      QUESTIONS[0]
+    ];
 
     click(0, MULTI, ['map'], 'map');
     grantReceipts();
@@ -368,7 +397,9 @@ describe('lifecycle', () => {
     click(0, SINGLE, ['A pipe'], 'A pipe');
     grantReceipts();
 
-    http.expectOne({ method: 'POST', url: url.check }).error(new ProgressEvent('network error'));
+    http
+      .expectOne({ method: 'POST', url: url.check })
+      .error(new ProgressEvent('network error'));
 
     expect(dotFor(0)).toBeUndefined();
     expect(lastCorrectFor(0)).toBeUndefined();

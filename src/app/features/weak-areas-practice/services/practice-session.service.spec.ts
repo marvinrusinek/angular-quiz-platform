@@ -8,7 +8,10 @@ import { TopicPerformanceHistoryService } from '@features/progress/services/topi
 import { WeakAreasService } from '@features/progress/services/weak-areas.service';
 import { TopicQuizQuestionsService } from '@shared/services/api/topic-quiz-questions.service';
 import { PracticeVerdictService } from './practice-verdict.service';
-import { SK_PRACTICE_SESSION, SK_TOPIC_PERFORMANCE_HISTORY } from '@shared/constants/session-keys';
+import {
+  SK_PRACTICE_SESSION,
+  SK_TOPIC_PERFORMANCE_HISTORY
+} from '@shared/constants/session-keys';
 import { setQuizDataCache } from '@shared/quiz-data-cache';
 import { QuestionType, Quiz, QuizQuestion } from '@shared/models';
 // S6p (Angular Stage 14): src/assets/data/quiz.json was deleted — see
@@ -20,7 +23,8 @@ import { QuestionType, Quiz, QuizQuestion } from '@shared/models';
 // are real public catalog metadata.
 import quizData from '@shared/testing/quiz-catalog-fixture.json';
 
-const SYNTHETIC_CATALOG = ((quizData as { quizzes?: unknown[] }).quizzes ?? quizData) as Quiz[];
+const SYNTHETIC_CATALOG = ((quizData as { quizzes?: unknown[] }).quizzes ??
+  quizData) as Quiz[];
 
 const weakIds = signal<string[]>(['rxjs', 'signals']);
 const weakAreasStub = { weakTopicIds: weakIds } as unknown as WeakAreasService;
@@ -36,9 +40,13 @@ const weakAreasStub = { weakTopicIds: weakIds } as unknown as WeakAreasService;
  */
 const questionsApiStub = {
   loadQuestions: (quizId: string) => {
-    const quiz = SYNTHETIC_CATALOG.find((q) => (q.quizId ?? (q as { id?: string }).id) === quizId);
+    const quiz = SYNTHETIC_CATALOG.find(
+      (q) => (q.quizId ?? (q as { id?: string }).id) === quizId
+    );
     const views = (quiz?.questions ?? []).map((q) => {
-      const correctCount = (q.options ?? []).filter((o) => o.correct === true).length;
+      const correctCount = (q.options ?? []).filter(
+        (o) => o.correct === true
+      ).length;
       return {
         questionText: q.questionText,
         type: correctCount > 1 ? 'multiple' : 'single',
@@ -66,7 +74,11 @@ class VerdictStub {
     return `${quizId}::${(text ?? '').trim().toLowerCase()}`;
   }
 
-  markResolved(quizId: string, questionText: string, correctTexts: readonly string[] = []): void {
+  markResolved(
+    quizId: string,
+    questionText: string,
+    correctTexts: readonly string[] = []
+  ): void {
     this.resolved.add(this.key(quizId, questionText));
     this.correct.set(this.key(quizId, questionText), correctTexts);
   }
@@ -142,7 +154,9 @@ function catalogQuestionFor(question: QuizQuestion): QuizQuestion | undefined {
   const quiz = SYNTHETIC_CATALOG.find(
     (q) => (q.quizId ?? (q as { id?: string }).id) === question.sourceQuizId
   );
-  return (quiz?.questions ?? []).find((q) => q.questionText === question.questionText);
+  return (quiz?.questions ?? []).find(
+    (q) => q.questionText === question.questionText
+  );
 }
 
 function correctTextsFromCatalog(question: QuizQuestion): string[] {
@@ -172,7 +186,11 @@ function wrongIdFromCatalog(question: QuizQuestion): number {
 /** The server authorizes this question — the verdict arriving. */
 function resolveCurrent(svc: PracticeSessionService, index: number): void {
   const q = svc.questions()[index];
-  verdictStub.markResolved(q.sourceQuizId ?? '', q.questionText ?? '', correctTextsFromCatalog(q));
+  verdictStub.markResolved(
+    q.sourceQuizId ?? '',
+    q.questionText ?? '',
+    correctTextsFromCatalog(q)
+  );
 }
 
 /** The server does NOT authorize this question. */
@@ -265,7 +283,9 @@ describe('PracticeSessionService — the advance gate', () => {
   it('SINGLE: a WRONG answer still unlocks Next but does NOT resolve', async () => {
     const svc = service();
     await svc.start();
-    const index = svc.questions().findIndex((q) => correctIdsFromCatalog(q).length === 1);
+    const index = svc
+      .questions()
+      .findIndex((q) => correctIdsFromCatalog(q).length === 1);
     svc.goTo(index);
 
     svc.select(index, [wrongIdFromCatalog(svc.questions()[index])]);
@@ -276,7 +296,9 @@ describe('PracticeSessionService — the advance gate', () => {
   it('SINGLE: the selection can be CHANGED to the correct one, which resolves', async () => {
     const svc = service();
     await svc.start();
-    const index = svc.questions().findIndex((q) => correctIdsFromCatalog(q).length === 1);
+    const index = svc
+      .questions()
+      .findIndex((q) => correctIdsFromCatalog(q).length === 1);
     svc.goTo(index);
 
     svc.select(index, [wrongIdFromCatalog(svc.questions()[index])]);
@@ -290,7 +312,9 @@ describe('PracticeSessionService — the advance gate', () => {
   it('MULTI: a PARTIAL answer does not unlock Next; the complete set does', async () => {
     const svc = service();
     await svc.start();
-    const index = svc.questions().findIndex((q) => correctIdsFromCatalog(q).length > 1);
+    const index = svc
+      .questions()
+      .findIndex((q) => correctIdsFromCatalog(q).length > 1);
     if (index === -1) return; // this generated set had no multi-answer question
 
     svc.goTo(index);
@@ -316,7 +340,10 @@ describe('PracticeSessionService — the advance gate', () => {
     expect(svc.isLastQuestion()).toBe(true);
     expect(svc.canSubmit()).toBe(false); // unanswered
 
-    svc.select(svc.total() - 1, correctIdsFromCatalog(svc.questions()[svc.total() - 1]));
+    svc.select(
+      svc.total() - 1,
+      correctIdsFromCatalog(svc.questions()[svc.total() - 1])
+    );
     resolveCurrent(svc, svc.total() - 1);
     expect(svc.canSubmit()).toBe(true);
     expect(svc.canGoNext()).toBe(false); // no question after the last
@@ -436,7 +463,9 @@ describe('PracticeSessionService — submission and scoring', () => {
   it('counts a wrong single answer against the score', async () => {
     const svc = service();
     await svc.start();
-    const index = svc.questions().findIndex((q) => correctIdsFromCatalog(q).length === 1);
+    const index = svc
+      .questions()
+      .findIndex((q) => correctIdsFromCatalog(q).length === 1);
     answerAllCorrectly(svc);
     svc.select(index, [wrongIdFromCatalog(svc.questions()[index])]);
     unresolveCurrent(svc, index); // the server does not authorize a wrong pick
@@ -454,7 +483,9 @@ describe('PracticeSessionService — submission and scoring', () => {
 
     const result = svc.result()!;
     expect(result.perTopic.length).toBeGreaterThan(0);
-    expect(result.perTopic.reduce((sum, t) => sum + t.total, 0)).toBe(result.total);
+    expect(result.perTopic.reduce((sum, t) => sum + t.total, 0)).toBe(
+      result.total
+    );
     for (const topic of result.perTopic) expect(topic.topicName).toBeTruthy();
   });
 
@@ -465,7 +496,9 @@ describe('PracticeSessionService — submission and scoring', () => {
 
     const result = svc.result()!;
     expect(result.review.length).toBe(result.total);
-    expect(result.review.every((entry) => entry.correctTexts.length > 0)).toBe(true);
+    expect(result.review.every((entry) => entry.correctTexts.length > 0)).toBe(
+      true
+    );
   });
 
   it('submit is idempotent and keeps the FIRST result', async () => {
@@ -517,7 +550,9 @@ describe('PracticeSessionService — topic-performance recording', () => {
     const svc = service();
     const history = TestBed.inject(TopicPerformanceHistoryService);
     await svc.start();
-    const index = svc.questions().findIndex((q) => correctIdsFromCatalog(q).length === 1);
+    const index = svc
+      .questions()
+      .findIndex((q) => correctIdsFromCatalog(q).length === 1);
     answerAllCorrectly(svc);
     svc.select(index, [wrongIdFromCatalog(svc.questions()[index])]);
     svc.submit();
@@ -537,7 +572,9 @@ describe('PracticeSessionService — topic-performance recording', () => {
     await svc.start();
     completeSession(svc);
     const attemptId = `practice:${svc.sessionId()}`;
-    const before = JSON.parse(localStorage.getItem(SK_TOPIC_PERFORMANCE_HISTORY)!).records.length;
+    const before = JSON.parse(
+      localStorage.getItem(SK_TOPIC_PERFORMANCE_HISTORY)!
+    ).records.length;
 
     // A refresh builds a NEW service from the persisted snapshot.
     const resumed = service();
@@ -616,7 +653,9 @@ describe('PracticeSessionService — refresh and exact resume', () => {
     const before = {
       id: svc.sessionId(),
       texts: svc.questions().map((q) => q.questionText),
-      optionOrder: svc.questions().map((q) => (q.options ?? []).map((o) => o.optionId).join(','))
+      optionOrder: svc
+        .questions()
+        .map((q) => (q.options ?? []).map((o) => o.optionId).join(','))
     };
     svc.goTo(3);
     const chosen = svc.questions()[3].options![1].optionId!;
@@ -625,9 +664,13 @@ describe('PracticeSessionService — refresh and exact resume', () => {
     // A refresh constructs a NEW service, which rehydrates from sessionStorage.
     const resumed = service();
     expect(resumed.sessionId()).toBe(before.id);
-    expect(resumed.questions().map((q) => q.questionText)).toEqual(before.texts);
+    expect(resumed.questions().map((q) => q.questionText)).toEqual(
+      before.texts
+    );
     expect(
-      resumed.questions().map((q) => (q.options ?? []).map((o) => o.optionId).join(','))
+      resumed
+        .questions()
+        .map((q) => (q.options ?? []).map((o) => o.optionId).join(','))
     ).toEqual(before.optionOrder); // option ORDER preserved, not reshuffled
     expect(resumed.currentIndex()).toBe(3);
     expect(resumed.answersByIndex()[3]).toEqual([chosen]);
@@ -719,7 +762,9 @@ describe('PracticeSessionService — refresh and exact resume', () => {
     expect(service().hasSession()).toBe(false);
 
     // Topic-performance history is durable and must NOT be wiped by leaving.
-    expect(TestBed.inject(TopicPerformanceHistoryService).hasRecorded(attemptId)).toBe(true);
+    expect(
+      TestBed.inject(TopicPerformanceHistoryService).hasRecorded(attemptId)
+    ).toBe(true);
   });
 });
 
@@ -764,10 +809,16 @@ describe('PracticeSessionService — the API is the ONLY question source', () =>
     expect(await svc.start()).toBe(true);
 
     for (const question of svc.questions()) {
-      expect(Object.prototype.hasOwnProperty.call(question, 'explanation')).toBe(false);
-      expect(Object.prototype.hasOwnProperty.call(question, 'answer')).toBe(false);
+      expect(
+        Object.prototype.hasOwnProperty.call(question, 'explanation')
+      ).toBe(false);
+      expect(Object.prototype.hasOwnProperty.call(question, 'answer')).toBe(
+        false
+      );
       for (const option of question.options ?? []) {
-        expect(Object.prototype.hasOwnProperty.call(option, 'correct')).toBe(false);
+        expect(Object.prototype.hasOwnProperty.call(option, 'correct')).toBe(
+          false
+        );
       }
     }
     expect(JSON.stringify(svc.questions())).not.toContain('"correct"');

@@ -43,14 +43,18 @@ const CANONICAL = ['Q1 what is DI', 'Q2 which benefit', 'Q3 which statements'];
 const DISPLAY = ['Q3 which statements', 'Q1 what is DI', 'Q2 which benefit'];
 
 const asQuestions = (texts: string[]) =>
-  texts.map((questionText) => ({ questionText, options: [{ text: 'a' }, { text: 'b' }] }));
+  texts.map((questionText) => ({
+    questionText,
+    options: [{ text: 'a' }, { text: 'b' }]
+  }));
 
 const BANK = [
   { quizId: QUIZ_ID, milestone: 'RxJS', questions: asQuestions(CANONICAL) }
 ] as unknown as Quiz[];
 
 if (typeof (globalThis as any).structuredClone !== 'function') {
-  (globalThis as any).structuredClone = (v: unknown) => JSON.parse(JSON.stringify(v));
+  (globalThis as any).structuredClone = (v: unknown) =>
+    JSON.parse(JSON.stringify(v));
 }
 
 let submitted: { questionText: string; texts: string[] }[];
@@ -60,9 +64,17 @@ let selectedOptionService: SelectedOptionService;
 /** Captures exactly what identity reaches the authorized check. */
 function capturingAdapter() {
   return {
-    check: (_quizId: string, questionText: string, texts: readonly string[]) => {
+    check: (
+      _quizId: string,
+      questionText: string,
+      texts: readonly string[]
+    ) => {
       submitted.push({ questionText, texts: [...texts] });
-      return of({ status: 'incomplete', selectedVerdicts: [], remainingCorrectCount: 1 });
+      return of({
+        status: 'incomplete',
+        selectedVerdicts: [],
+        remainingCorrectCount: 1
+      });
     },
     revealExpired: () => of({ status: 'expired', correctOptionTexts: [] })
   };
@@ -78,7 +90,10 @@ function configure(shuffled: boolean): void {
       { provide: TOPIC_QUIZ_VERDICT_ADAPTER, useValue: capturingAdapter() },
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
       }
     ]
   });
@@ -156,7 +171,8 @@ describe('submitted identity follows the DISPLAYED question (shuffled)', () => {
     answerAt(2, ['c']);
 
     const counts = new Map<string, number>();
-    for (const s of submitted) counts.set(s.questionText, (counts.get(s.questionText) ?? 0) + 1);
+    for (const s of submitted)
+      counts.set(s.questionText, (counts.get(s.questionText) ?? 0) + 1);
     expect([...counts.values()].every((n) => n === 1)).toBe(true);
   });
 });

@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting
+} from '@angular/common/http/testing';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 import { readFileSync } from 'fs';
@@ -47,7 +50,8 @@ const url = {
 
 // jsdom has no structuredClone; QuizService uses it at construction.
 if (typeof (globalThis as any).structuredClone !== 'function') {
-  (globalThis as any).structuredClone = (value: unknown) => JSON.parse(JSON.stringify(value));
+  (globalThis as any).structuredClone = (value: unknown) =>
+    JSON.parse(JSON.stringify(value));
 }
 
 let http: HttpTestingController;
@@ -73,7 +77,10 @@ beforeEach(() => {
       provideHttpClient(),
       provideHttpClientTesting(),
       { provide: API_BASE_URL, useValue: BASE },
-      { provide: ActivatedRoute, useValue: { params: of({}), snapshot: { paramMap: new Map() } } }
+      {
+        provide: ActivatedRoute,
+        useValue: { params: of({}), snapshot: { paramMap: new Map() } }
+      }
     ]
   });
 
@@ -102,7 +109,12 @@ afterEach(() => {
 function grantDeadline(questionText: string, receipt = 'q-receipt'): void {
   http
     .expectOne({ method: 'POST', url: url.attempts })
-    .flush({ quizId: QUIZ, attemptReceipt: 'attempt-receipt', startedAt: 1, expiresAt: 30_001 });
+    .flush({
+      quizId: QUIZ,
+      attemptReceipt: 'attempt-receipt',
+      startedAt: 1,
+      expiresAt: 30_001
+    });
 
   const start = http.expectOne({ method: 'POST', url: url.start });
   expect(start.request.body).toEqual({ questionText });
@@ -119,7 +131,10 @@ function grantDeadline(questionText: string, receipt = 'q-receipt'): void {
 }
 
 /** Settle only the question-start leg (the attempt already exists). */
-function grantSecondDeadline(questionText: string, receipt = 'q2-receipt'): void {
+function grantSecondDeadline(
+  questionText: string,
+  receipt = 'q2-receipt'
+): void {
   const start = http.expectOne({ method: 'POST', url: url.start });
   expect(start.request.body).toEqual({ questionText });
   start.flush({
@@ -217,7 +232,9 @@ describe('timing metadata is safe to hand out', () => {
 
   it('expresses the deadline on the LOCAL clock, so clock skew cannot shorten it', () => {
     let deadlineMs = 0;
-    attempts.startQuestion(QUIZ, Q1).subscribe((t) => (deadlineMs = t.deadlineMs));
+    attempts
+      .startQuestion(QUIZ, Q1)
+      .subscribe((t) => (deadlineMs = t.deadlineMs));
     // Server timestamps say the window opened at epoch 1ms; the local clock is
     // a million milliseconds elsewhere. Trusting the server's absolute numbers
     // would make this question expire in the distant past.
@@ -361,15 +378,25 @@ describe('identity of a window', () => {
 
     http
       .expectOne({ method: 'POST', url: `${BASE}/quizzes/signals/attempts` })
-      .flush({ quizId: 'signals', attemptReceipt: 'a2', startedAt: 1, expiresAt: 30_001 });
-    http.expectOne({ method: 'POST', url: `${BASE}/quizzes/signals/questions/start` }).flush({
-      quizId: 'signals',
-      questionText: Q1,
-      durationSeconds: 30,
-      startedAt: 1,
-      expiresAt: 30_001,
-      questionReceipt: 'r2'
-    });
+      .flush({
+        quizId: 'signals',
+        attemptReceipt: 'a2',
+        startedAt: 1,
+        expiresAt: 30_001
+      });
+    http
+      .expectOne({
+        method: 'POST',
+        url: `${BASE}/quizzes/signals/questions/start`
+      })
+      .flush({
+        quizId: 'signals',
+        questionText: Q1,
+        durationSeconds: 30,
+        startedAt: 1,
+        expiresAt: 30_001,
+        questionReceipt: 'r2'
+      });
 
     expect(timerService.hasAuthorizedDeadline(0)).toBe(true);
   });
@@ -428,14 +455,19 @@ describe('a new run does not inherit the previous run', () => {
     http
       .expectOne({ method: 'POST', url: `${BASE}/quizzes/${quizId}/attempts` })
       .flush({ quizId, attemptReceipt: 'a2', startedAt: 1, expiresAt: 30_001 });
-    http.expectOne({ method: 'POST', url: `${BASE}/quizzes/${quizId}/questions/start` }).flush({
-      quizId,
-      questionText,
-      durationSeconds: 30,
-      startedAt: 1,
-      expiresAt: 30_001,
-      questionReceipt: 'r2'
-    });
+    http
+      .expectOne({
+        method: 'POST',
+        url: `${BASE}/quizzes/${quizId}/questions/start`
+      })
+      .flush({
+        quizId,
+        questionText,
+        durationSeconds: 30,
+        startedAt: 1,
+        expiresAt: 30_001,
+        questionReceipt: 'r2'
+      });
   }
 
   /**
@@ -560,7 +592,12 @@ describe('when the server will not authorize a window', () => {
 
     http
       .expectOne({ method: 'POST', url: url.attempts })
-      .flush({ quizId: QUIZ, attemptReceipt: 'attempt-receipt', startedAt: 1, expiresAt: 30_001 });
+      .flush({
+        quizId: QUIZ,
+        attemptReceipt: 'attempt-receipt',
+        startedAt: 1,
+        expiresAt: 30_001
+      });
     http
       .expectOne({ method: 'POST', url: url.start })
       .flush({ error: 'nope' }, { status: 500, statusText: 'Server Error' });
@@ -571,7 +608,8 @@ describe('when the server will not authorize a window', () => {
 });
 
 describe('no production path starts an unsigned Topic Quiz countdown', () => {
-  const read = (rel: string) => readFileSync(join(__dirname, '..', '..', rel), 'utf8');
+  const read = (rel: string) =>
+    readFileSync(join(__dirname, '..', '..', rel), 'utf8');
 
   it.each([
     ['flow/quiz-setup-route.service.ts'],

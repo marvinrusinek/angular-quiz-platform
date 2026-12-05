@@ -34,7 +34,11 @@ import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-
 @Component({
   selector: 'aqp-weak-areas-practice-results',
   standalone: true,
-  imports: [ThemeToggleComponent, ScrollDownIndicatorComponent, IntroExposedTextDirective],
+  imports: [
+    ThemeToggleComponent,
+    ScrollDownIndicatorComponent,
+    IntroExposedTextDirective
+  ],
   templateUrl: './weak-areas-practice-results.component.html',
   styleUrls: ['./weak-areas-practice-results.component.scss'],
   encapsulation: ViewEncapsulation.None,
@@ -72,7 +76,12 @@ export class WeakAreasPracticeResultsComponent {
   });
 
   /** "RxJS, 3 out of 3, 100%". The visible "3/3" notation stays. */
-  topicSpoken(topic: { topicName: string; correct: number; total: number; percentage: number }): string {
+  topicSpoken(topic: {
+    topicName: string;
+    correct: number;
+    total: number;
+    percentage: number;
+  }): string {
     return $localize`${topic.topicName}, ${topic.correct} out of ${topic.total}, ${topic.percentage}%`;
   }
 
@@ -90,7 +99,12 @@ export class WeakAreasPracticeResultsComponent {
   /** "Your answer:" then one line per selected answer (or "No answer selected"). */
   yourAnswerSpoken(entry: { selectedTexts: readonly string[] }): string {
     const label = $localize`Your answer:`;
-    return [label, ...(entry.selectedTexts.length > 0 ? entry.selectedTexts : [$localize`No answer selected`])].join('\n');
+    return [
+      label,
+      ...(entry.selectedTexts.length > 0
+        ? entry.selectedTexts
+        : [$localize`No answer selected`])
+    ].join('\n');
   }
 
   /** "Correct answer:" then one line per correct answer. */
@@ -120,7 +134,9 @@ export class WeakAreasPracticeResultsComponent {
     // PERSISTED state, so this remount/refresh entry point cannot duplicate it.
     this.session.ensureRecorded();
     // preventScroll: the focus moves the cursor only; the page stays where the entry scroll put it.
-    afterNextRender(() => this.heading()?.nativeElement.focus({ preventScroll: true }));
+    afterNextRender(() =>
+      this.heading()?.nativeElement.focus({ preventScroll: true })
+    );
   }
 
   /**

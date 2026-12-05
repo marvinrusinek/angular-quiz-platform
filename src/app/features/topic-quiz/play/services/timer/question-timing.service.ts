@@ -48,7 +48,8 @@ export class QuestionTimingService {
     questionText: string | null | undefined,
     questionIndex: number
   ): void {
-    if (!quizId || !questionText || questionIndex == null || questionIndex < 0) return;
+    if (!quizId || !questionText || questionIndex == null || questionIndex < 0)
+      return;
 
     // An already-correct question shows the time it was answered in, frozen.
     // Checked from the durable dot status — the same authority the rest of the

@@ -17,8 +17,10 @@ describe('ScoreVisualComponent — star rating', () => {
     TestBed.tick();
   };
   const wrapper = (): HTMLElement => root.querySelector('.star-icons')!;
-  const exposed = (): HTMLElement => wrapper().querySelector('.intro-exposed-text')!;
-  const stars = (): HTMLElement[] => Array.from(wrapper().querySelectorAll('.star'));
+  const exposed = (): HTMLElement =>
+    wrapper().querySelector('.intro-exposed-text')!;
+  const stars = (): HTMLElement[] =>
+    Array.from(wrapper().querySelectorAll('.star'));
 
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [ScoreVisualComponent] });
@@ -33,7 +35,11 @@ describe('ScoreVisualComponent — star rating', () => {
     expect(wrapper().hasAttribute('aria-roledescription')).toBe(false);
     expect(wrapper().hasAttribute('aria-hidden')).toBe(false);
     expect(wrapper().querySelector('[role]')).toBeNull();
-    expect(root.querySelector('.star-rating [role="img"], .star-rating [role="group"]')).toBeNull();
+    expect(
+      root.querySelector(
+        '.star-rating [role="img"], .star-rating [role="group"]'
+      )
+    ).toBeNull();
   });
 
   it('hides all five stars as one unit; the exposed text is outside it; nothing focusable', () => {
@@ -42,7 +48,9 @@ describe('ScoreVisualComponent — star rating', () => {
     expect(stars()).toHaveLength(5);
     for (const s of stars()) expect(visible.contains(s)).toBe(true);
     expect(exposed().closest('[aria-hidden="true"]')).toBeNull();
-    expect(wrapper().querySelectorAll('[tabindex], a, button, input')).toHaveLength(0);
+    expect(
+      wrapper().querySelectorAll('[tabindex], a, button, input')
+    ).toHaveLength(0);
     expect(wrapper().hasAttribute('tabindex')).toBe(false);
   });
 
@@ -60,13 +68,20 @@ describe('ScoreVisualComponent — star rating', () => {
     [3, '3 Stars'],
     [4, '4 Stars'],
     [5, '5 Stars']
-  ])('follows the real rating (%s): "%s", and the filled stars match', (n, text) => {
-    setStars(n);
-    expect(exposed().textContent).toBe(text);
-    expect(exposed().childNodes).toHaveLength(1);
-    expect(stars().filter((s) => s.classList.contains('filled'))).toHaveLength(n);
-    expect(stars().filter((s) => s.classList.contains('empty'))).toHaveLength(5 - n);
-  });
+  ])(
+    'follows the real rating (%s): "%s", and the filled stars match',
+    (n, text) => {
+      setStars(n);
+      expect(exposed().textContent).toBe(text);
+      expect(exposed().childNodes).toHaveLength(1);
+      expect(
+        stars().filter((s) => s.classList.contains('filled'))
+      ).toHaveLength(n);
+      expect(stars().filter((s) => s.classList.contains('empty'))).toHaveLength(
+        5 - n
+      );
+    }
+  );
 
   it('marks exactly one star as the typography reference', () => {
     expect(wrapper().querySelectorAll('[data-intro-font-ref]')).toHaveLength(1);

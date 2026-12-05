@@ -1,5 +1,10 @@
 import { inject, Service } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivate, Router, UrlTree } from '@angular/router';
+import {
+  ActivatedRouteSnapshot,
+  CanActivate,
+  Router,
+  UrlTree
+} from '@angular/router';
 
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 

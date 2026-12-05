@@ -3,7 +3,10 @@ import { BehaviorSubject, Observable } from 'rxjs';
 
 import { FormattedExplanation, Option, QuizQuestion } from '@shared/models';
 
-import { ExplanationDisplayStateService, FETPayload } from './explanation-display-state.service';
+import {
+  ExplanationDisplayStateService,
+  FETPayload
+} from './explanation-display-state.service';
 import { ExplanationFormatterService } from './explanation-formatter.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
@@ -48,7 +51,9 @@ export class ExplanationTextService {
    */
   private isMultiAnswerPristineResolved(index: number): boolean | null {
     try {
-      const idx = Number.isFinite(index) ? index : this.quizService.currentQuestionIndex;
+      const idx = Number.isFinite(index)
+        ? index
+        : this.quizService.currentQuestionIndex;
       if (idx < 0) return null;
 
       // FAST PATH: if SOC has confirmed this question correct, bypass all checks.
@@ -65,7 +70,9 @@ export class ExplanationTextService {
         qs?.isShuffleEnabled?.() &&
         Array.isArray(qs?.shuffledQuestions) &&
         qs.shuffledQuestions.length > 0;
-      const liveQ: any = isShuffled ? qs?.shuffledQuestions?.[idx] : qs?.questions?.[idx];
+      const liveQ: any = isShuffled
+        ? qs?.shuffledQuestions?.[idx]
+        : qs?.questions?.[idx];
       const qText = norm(liveQ?.questionText ?? '');
       if (!qText) return null;
 
@@ -77,7 +84,9 @@ export class ExplanationTextService {
       // callers block only on `false`, so null stays permissive and this gate
       // simply declines to have an opinion.
       const declaredMulti =
-        declaredIsMultiAnswer(liveQ) ?? this.typeRegistry?.isMultiAnswer?.(qText) ?? null;
+        declaredIsMultiAnswer(liveQ) ??
+        this.typeRegistry?.isMultiAnswer?.(qText) ??
+        null;
       if (declaredMulti !== true) return null; // not multi-answer, or unknown
 
       // COMPLETION IS THE VERDICT'S ANSWER.
@@ -287,7 +296,10 @@ export class ExplanationTextService {
   }
 
   initializeExplanationTexts(explanations: string[]): void {
-    this.formatter.initializeExplanationTexts(this.displayState.explanationTexts, explanations);
+    this.formatter.initializeExplanationTexts(
+      this.displayState.explanationTexts,
+      explanations
+    );
   }
 
   initializeFormattedExplanations(
@@ -314,12 +326,20 @@ export class ExplanationTextService {
     options?: Option[],
     force?: boolean
   ): void {
-    this.formatter.storeFormattedExplanation(index, explanation, question, options, force);
+    this.formatter.storeFormattedExplanation(
+      index,
+      explanation,
+      question,
+      options,
+      force
+    );
 
     // Also update index-bound reactive streams in display state
     try {
       const entry = this.displayState.getOrCreate(index);
-      entry.text$.next(this.formatter.formattedExplanations[index]?.explanation ?? '');
+      entry.text$.next(
+        this.formatter.formattedExplanations[index]?.explanation ?? ''
+      );
       this.displayState._byIndex
         .get(index)
         ?.next(this.formatter.formattedExplanations[index]?.explanation ?? '');
@@ -336,7 +356,11 @@ export class ExplanationTextService {
     options?: Option[],
     displayIndex?: number
   ): number[] {
-    return this.formatter.getCorrectOptionIndices(question, options, displayIndex);
+    return this.formatter.getCorrectOptionIndices(
+      question,
+      options,
+      displayIndex
+    );
   }
 
   formatExplanation(
@@ -400,8 +424,12 @@ export class ExplanationTextService {
     this.displayState.setExplanationTextForQuestionIndex(index, explanation);
   }
 
-  getFormattedExplanationTextForQuestion(questionIndex: number): Observable<string | null> {
-    return this.displayState.getFormattedExplanationTextForQuestion(questionIndex);
+  getFormattedExplanationTextForQuestion(
+    questionIndex: number
+  ): Observable<string | null> {
+    return this.displayState.getFormattedExplanationTextForQuestion(
+      questionIndex
+    );
   }
 
   getLatestFormattedExplanation(): string | null {

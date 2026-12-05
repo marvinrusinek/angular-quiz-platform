@@ -58,7 +58,12 @@ export class TopicQuizDotVerdictSyncService {
    * because a newer click on the SAME question should replace an older pending
    * one rather than queue behind it.
    */
-  awaitVerdict(qIdx: number, quizId: string, questionText: string, optionText: string): void {
+  awaitVerdict(
+    qIdx: number,
+    quizId: string,
+    questionText: string,
+    optionText: string
+  ): void {
     if (!quizId || !questionText || !optionText) return;
     this.pending.set(qIdx, { quizId, questionText, optionText });
     // The verdict may already have landed between submission and this call.
@@ -90,7 +95,10 @@ export class TopicQuizDotVerdictSyncService {
         qIdx,
         clickedIsCorrect ? 'correct' : 'wrong'
       );
-      this.selectedOptionService.lastClickedCorrectByQuestion.set(qIdx, clickedIsCorrect);
+      this.selectedOptionService.lastClickedCorrectByQuestion.set(
+        qIdx,
+        clickedIsCorrect
+      );
     }
   }
 
@@ -105,13 +113,17 @@ export class TopicQuizDotVerdictSyncService {
    * verify it, and for tests.
    */
   displayIndexOf(questionText: string): number {
-    const inDisplayOrder = (this.quizService as any)?.getQuestionsInDisplayOrder?.() as
+    const inDisplayOrder = (
+      this.quizService as any
+    )?.getQuestionsInDisplayOrder?.() as
       | { questionText?: string }[]
       | undefined;
     if (!Array.isArray(inDisplayOrder)) return -1;
 
     const target = canonical(questionText);
-    return inDisplayOrder.findIndex((q) => canonical(q?.questionText ?? '') === target);
+    return inDisplayOrder.findIndex(
+      (q) => canonical(q?.questionText ?? '') === target
+    );
   }
 }
 

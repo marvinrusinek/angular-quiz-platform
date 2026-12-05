@@ -13,7 +13,8 @@ import { Quiz } from '@shared/models';
 // are real public catalog metadata.
 import quizData from '@shared/testing/quiz-catalog-fixture.json';
 
-const SYNTHETIC_CATALOG = ((quizData as { quizzes?: unknown[] }).quizzes ?? quizData) as Quiz[];
+const SYNTHETIC_CATALOG = ((quizData as { quizzes?: unknown[] }).quizzes ??
+  quizData) as Quiz[];
 
 function service(): AssessmentBuilderService {
   TestBed.resetTestingModule();
@@ -47,7 +48,11 @@ describe('AssessmentBuilderService.buildPractice — weak areas generation', () 
   });
 
   it('balances across THREE weak topics without one crowding out the others', () => {
-    const built = service().buildPractice(['rxjs', 'signals', 'change-detection'])!;
+    const built = service().buildPractice([
+      'rxjs',
+      'signals',
+      'change-detection'
+    ])!;
     const perTopic = new Map<string, number>();
     for (const q of built.questions) {
       perTopic.set(q.sourceQuizId!, (perTopic.get(q.sourceQuizId!) ?? 0) + 1);
@@ -67,7 +72,9 @@ describe('AssessmentBuilderService.buildPractice — weak areas generation', () 
 
   it('returns FEWER than 10 when the eligible bank is smaller', () => {
     const trimmed = SYNTHETIC_CATALOG.map((q) =>
-      q.quizId === 'rxjs' ? { ...q, questions: (q.questions ?? []).slice(0, 4) } : q
+      q.quizId === 'rxjs'
+        ? { ...q, questions: (q.questions ?? []).slice(0, 4) }
+        : q
     );
     setQuizDataCache(trimmed as Quiz[], []);
     const built = service().buildPractice(['rxjs'])!;
@@ -123,7 +130,9 @@ describe('AssessmentBuilderService.buildPractice — weak areas generation', () 
     for (let run = 0; run < 8; run++) {
       const built = svc.buildPractice(['rxjs', 'signals', 'testing'])!;
       for (const q of built.questions) {
-        const idx = (q.options ?? []).findIndex((o) => /all of the above/i.test(o.text ?? ''));
+        const idx = (q.options ?? []).findIndex((o) =>
+          /all of the above/i.test(o.text ?? '')
+        );
         if (idx >= 0) expect(idx).toBe((q.options ?? []).length - 1);
       }
     }
@@ -164,6 +173,8 @@ describe('AssessmentBuilderService.buildPractice — weak areas generation', () 
   it('ignores duplicate topic ids in the input', () => {
     const built = service().buildPractice(['rxjs', 'rxjs', 'rxjs'])!;
     expect(built.questions.every((q) => q.sourceQuizId === 'rxjs')).toBe(true);
-    expect(new Set(built.questions.map((q) => q.questionText)).size).toBe(built.questions.length);
+    expect(new Set(built.questions.map((q) => q.questionText)).size).toBe(
+      built.questions.length
+    );
   });
 });

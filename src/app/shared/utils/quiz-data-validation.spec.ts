@@ -31,7 +31,10 @@ describe('validateQuizData', () => {
     let raw: any;
 
     beforeAll(() => {
-      const text = readFileSync('src/app/shared/testing/quiz-catalog-fixture.json', 'utf8');
+      const text = readFileSync(
+        'src/app/shared/testing/quiz-catalog-fixture.json',
+        'utf8'
+      );
       expect(() => JSON.parse(text)).not.toThrow();
       raw = JSON.parse(text);
     });
@@ -51,7 +54,9 @@ describe('validateQuizData', () => {
       for (const [i, q] of quizzes.entries()) {
         // Identity, not deep-equality: proves nothing was cloned or rebuilt.
         if (q !== raw.quizzes[i])
-          mutated.push(`quiz[${i}] (${q.quizId}) was not passed through by reference`);
+          mutated.push(
+            `quiz[${i}] (${q.quizId}) was not passed through by reference`
+          );
       }
       expect(mutated).toEqual([]);
     });
@@ -65,7 +70,10 @@ describe('validateQuizData', () => {
         list.reduce(
           (n, q) =>
             n +
-            (q.questions ?? []).reduce((m: number, qn: any) => m + (qn.options?.length ?? 0), 0),
+            (q.questions ?? []).reduce(
+              (m: number, qn: any) => m + (qn.options?.length ?? 0),
+              0
+            ),
           0
         );
 
@@ -95,7 +103,9 @@ describe('validateQuizData', () => {
     it('refuses a non-array "quizzes" instead of passing it downstream', () => {
       // This is the concrete hole the guard closes: `data?.quizzes ?? []` let a
       // truthy non-array through to structuredClone()/.find(), which then threw.
-      const { quizzes, problems } = validateQuizData({ quizzes: { evil: true } });
+      const { quizzes, problems } = validateQuizData({
+        quizzes: { evil: true }
+      });
       expect(quizzes).toEqual([]);
       expect(problems.join(' ')).toContain('"quizzes" is not an array');
     });
@@ -104,7 +114,11 @@ describe('validateQuizData', () => {
       const good = {
         quizId: 'good',
         questions: [
-          { questionText: 'Q?', explanation: 'because', options: [{ text: 'a', correct: true }] }
+          {
+            questionText: 'Q?',
+            explanation: 'because',
+            options: [{ text: 'a', correct: true }]
+          }
         ]
       };
       const { quizzes } = validateQuizData({
@@ -137,7 +151,11 @@ describe('validateQuizData', () => {
               { questionText: 'Q?', options: [{ text: 'a' }] }, // no explanation
               { questionText: 'Q?', explanation: 'x' }, // no options
               { questionText: 'Q?', explanation: 'x', options: [] }, // empty options
-              { questionText: 'ok', explanation: 'x', options: [{ text: 'a', correct: true }] }
+              {
+                questionText: 'ok',
+                explanation: 'x',
+                options: [{ text: 'a', correct: true }]
+              }
             ]
           }
         ]
@@ -180,7 +198,9 @@ describe('validateQuizData', () => {
         quizzes: [
           {
             quizId: 'q',
-            questions: [{ questionText: 'Q?', explanation: 'x', options: [{ text: 'a' }] }]
+            questions: [
+              { questionText: 'Q?', explanation: 'x', options: [{ text: 'a' }] }
+            ]
           }
         ]
       });
@@ -198,7 +218,11 @@ describe('validateQuizData', () => {
           {
             quizId: 'q',
             questions: [
-              { questionText: evil, explanation: 'x', options: [{ text: 'a', correct: true }] }
+              {
+                questionText: evil,
+                explanation: 'x',
+                options: [{ text: 'a', correct: true }]
+              }
             ]
           }
         ]
@@ -209,13 +233,18 @@ describe('validateQuizData', () => {
     });
 
     it('preserves authored formatting markup without flagging it', () => {
-      const formatted = 'What does <code>@Input()</code> do? <strong>Pick one.</strong>';
+      const formatted =
+        'What does <code>@Input()</code> do? <strong>Pick one.</strong>';
       const { quizzes, problems } = validateQuizData({
         quizzes: [
           {
             quizId: 'q',
             questions: [
-              { questionText: formatted, explanation: 'x', options: [{ text: 'a', correct: true }] }
+              {
+                questionText: formatted,
+                explanation: 'x',
+                options: [{ text: 'a', correct: true }]
+              }
             ]
           }
         ]

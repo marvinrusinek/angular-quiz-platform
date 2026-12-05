@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting
+} from '@angular/common/http/testing';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 
@@ -53,7 +56,9 @@ const RESOLVED = {
  * this helper serve both the first and subsequent questions.
  */
 function beginCheck(quiz: string, question: string, texts: string[]) {
-  verdicts.checkAnswer(quiz, question, texts).subscribe({ error: () => undefined });
+  verdicts
+    .checkAnswer(quiz, question, texts)
+    .subscribe({ error: () => undefined });
 
   http
     .match({ method: 'POST', url: url.attempts(quiz) })
@@ -71,10 +76,16 @@ beforeEach(() => {
       provideHttpClient(),
       provideHttpClientTesting(),
       { provide: API_BASE_URL, useValue: BASE },
-      { provide: TOPIC_QUIZ_VERDICT_ADAPTER, useExisting: ApiTopicQuizVerdictAdapter },
+      {
+        provide: TOPIC_QUIZ_VERDICT_ADAPTER,
+        useExisting: ApiTopicQuizVerdictAdapter
+      },
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
       }
     ]
   });
@@ -158,15 +169,23 @@ describe('states that do NOT block', () => {
     // question (no) or submit the FINAL one (yes, given a selection) is the
     // component-level policy in progression-gate.ts, not this quiz-wide check.
     const req = beginCheck(QUIZ, Q1, ['map']);
-    req.flush({ status: 'incomplete', selectedVerdicts: [], remainingCorrectCount: 1 });
+    req.flush({
+      status: 'incomplete',
+      selectedVerdicts: [],
+      remainingCorrectCount: 1
+    });
 
     expect(verdicts.hasBlockingVerdicts(QUIZ)).toBe(false);
   });
 
   it('an EXPIRED verdict does not block', () => {
     verdicts.revealExpiredQuestion(QUIZ, Q1).subscribe();
-    http.expectOne({ method: 'POST', url: url.attempts(QUIZ) }).flush({ attemptReceipt: 'a' });
-    http.expectOne({ method: 'POST', url: url.start(QUIZ) }).flush({ questionReceipt: 'q' });
+    http
+      .expectOne({ method: 'POST', url: url.attempts(QUIZ) })
+      .flush({ attemptReceipt: 'a' });
+    http
+      .expectOne({ method: 'POST', url: url.start(QUIZ) })
+      .flush({ questionReceipt: 'q' });
     http.expectOne({ method: 'POST', url: url.check(QUIZ) }).flush({
       status: 'expired',
       correctOptionTexts: ['map'],
@@ -179,7 +198,9 @@ describe('states that do NOT block', () => {
 
 describe('scoping', () => {
   it("another quiz's pending check does not block this one", () => {
-    const other = beginCheck(OTHER_QUIZ, 'What does computed() return?', ['A promise']);
+    const other = beginCheck(OTHER_QUIZ, 'What does computed() return?', [
+      'A promise'
+    ]);
 
     expect(verdicts.hasBlockingVerdicts(OTHER_QUIZ)).toBe(true);
     // State survives across a session; another quiz's leftovers must not
@@ -195,9 +216,16 @@ describe('scoping', () => {
   });
 
   it('an unscoped query sees any quiz', () => {
-    const req = beginCheck(OTHER_QUIZ, 'What does computed() return?', ['A promise']);
+    const req = beginCheck(OTHER_QUIZ, 'What does computed() return?', [
+      'A promise'
+    ]);
     expect(verdicts.hasBlockingVerdicts()).toBe(true);
-    req.flush({ status: 'resolved', correct: false, correctOptionTexts: ['x'], explanation: 'e' });
+    req.flush({
+      status: 'resolved',
+      correct: false,
+      correctOptionTexts: ['x'],
+      explanation: 'e'
+    });
   });
 });
 
@@ -206,11 +234,17 @@ describe('stale responses cannot unblock', () => {
     const first = beginCheck(QUIZ, Q1, ['map']);
 
     // The user changes their selection before the first response returns.
-    verdicts.checkAnswer(QUIZ, Q1, ['map', 'filter']).subscribe({ error: () => undefined });
+    verdicts
+      .checkAnswer(QUIZ, Q1, ['map', 'filter'])
+      .subscribe({ error: () => undefined });
     const second = http.expectOne({ method: 'POST', url: url.check(QUIZ) });
 
     // The STALE response arrives first.
-    first.flush({ status: 'incomplete', selectedVerdicts: [], remainingCorrectCount: 1 });
+    first.flush({
+      status: 'incomplete',
+      selectedVerdicts: [],
+      remainingCorrectCount: 1
+    });
 
     // It must not unblock: the latest selection is still unjudged, and scoring
     // from the superseded answer would score the wrong selection.
@@ -223,7 +257,9 @@ describe('stale responses cannot unblock', () => {
 
   it('a stale FAILURE does not block after the newer check succeeded', () => {
     const first = beginCheck(QUIZ, Q1, ['map']);
-    verdicts.checkAnswer(QUIZ, Q1, ['map', 'filter']).subscribe({ error: () => undefined });
+    verdicts
+      .checkAnswer(QUIZ, Q1, ['map', 'filter'])
+      .subscribe({ error: () => undefined });
     const second = http.expectOne({ method: 'POST', url: url.check(QUIZ) });
 
     second.flush(RESOLVED);
@@ -244,7 +280,11 @@ describe('stale responses cannot unblock', () => {
     first.flush(RESOLVED);
     expect(verdicts.hasBlockingVerdicts(QUIZ)).toBe(true);
 
-    second.flush({ status: 'incomplete', selectedVerdicts: [], remainingCorrectCount: 2 });
+    second.flush({
+      status: 'incomplete',
+      selectedVerdicts: [],
+      remainingCorrectCount: 2
+    });
     expect(verdicts.hasBlockingVerdicts(QUIZ)).toBe(false);
   });
 });

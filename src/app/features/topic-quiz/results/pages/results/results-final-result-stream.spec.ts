@@ -90,20 +90,29 @@ describe('ResultsComponent — finalResultStream constructor effect', () => {
           provide: SelectedOptionService,
           useValue: lenient({ recoverAnswersForResults: jest.fn() })
         },
-        { provide: TimerService, useValue: lenient({ elapsedTimes: [], completionTime: 0 }) },
+        {
+          provide: TimerService,
+          useValue: lenient({ elapsedTimes: [], completionTime: 0 })
+        },
         {
           provide: ScoreAnalysisService,
           useValue: lenient({ buildAnalysis: jest.fn().mockReturnValue([]) })
         },
         { provide: AchievementService, useValue: achievementService },
-        { provide: TopicPerformanceHistoryService, useValue: topicPerformanceHistory },
+        {
+          provide: TopicPerformanceHistoryService,
+          useValue: topicPerformanceHistory
+        },
         { provide: ThemeService, useValue: lenient({}) },
         {
           provide: ActivatedRoute,
           useValue: { paramMap: of(convertToParamMap({ quizId: routeQuizId })) }
         },
         { provide: Router, useValue: lenient({}) },
-        { provide: ChangeDetectorRef, useValue: lenient({ markForCheck: jest.fn() }) },
+        {
+          provide: ChangeDetectorRef,
+          useValue: lenient({ markForCheck: jest.fn() })
+        },
         { provide: TopicQuizMetadataService, useValue: metadataApi }
       ]
     });
@@ -113,7 +122,9 @@ describe('ResultsComponent — finalResultStream constructor effect', () => {
     // also render ResultsComponent's full template — cascading into child
     // components (ReturnComponent's RouterLink, etc.) that need a real
     // router. None of that is relevant to the constructor effect under test.
-    const component = TestBed.runInInjectionContext(() => new ResultsComponent());
+    const component = TestBed.runInInjectionContext(
+      () => new ResultsComponent()
+    );
     TestBed.flushEffects(); // let the effect's initial (no-op) run happen
     component.ngOnInit(); // sets quizId = routeQuizId; hasSnapshot stays false (no valid result)
     return component;
@@ -157,7 +168,10 @@ describe('ResultsComponent — finalResultStream constructor effect', () => {
     TestBed.flushEffects();
 
     expect(topicPerformanceHistory.record).toHaveBeenCalledTimes(1);
-    expect(achievementService.recordQuizResult).toHaveBeenCalledWith('quizA', 100);
+    expect(achievementService.recordQuizResult).toHaveBeenCalledWith(
+      'quizA',
+      100
+    );
     expect(sessionStorage.getItem('finalResult')).not.toBeNull();
   });
 

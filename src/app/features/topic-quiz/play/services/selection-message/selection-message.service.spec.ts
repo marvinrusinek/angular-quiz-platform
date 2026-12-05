@@ -81,10 +81,16 @@ describe('SelectionMessageService', () => {
           }
         },
         { provide: SelectedOptionService, useValue: selectedOptionServiceMock },
-        { provide: QuizDotStatusService, useValue: { timedOutFetForced: new Set<number>() } },
+        {
+          provide: QuizDotStatusService,
+          useValue: { timedOutFetForced: new Set<number>() }
+        },
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+          useValue: {
+            snapshot: { paramMap: { get: () => null } },
+            params: of({})
+          }
         }
       ]
     });
@@ -269,8 +275,18 @@ describe('SelectionMessageService', () => {
           total: 6,
           qType: QuestionType.MultipleAnswer,
           opts: [
-            { text: 'A', correct: correctCount >= 1, selected: false, value: 1 },
-            { text: 'B', correct: correctCount >= 2, selected: false, value: 2 },
+            {
+              text: 'A',
+              correct: correctCount >= 1,
+              selected: false,
+              value: 1
+            },
+            {
+              text: 'B',
+              correct: correctCount >= 2,
+              selected: false,
+              value: 2
+            },
             { text: 'C', correct: correctCount >= 3, selected: false, value: 3 }
           ]
         });
@@ -372,7 +388,10 @@ describe('SelectionMessageService', () => {
     // message was already showing (the fresh-question prompt here, since
     // nothing was pushed for this index yet), and never claim "wrong".
     it('PENDING: a pick with no verdict preserves the neutral prompt, not "Checking" or "wrong"', () => {
-      verdictState = { ...IDLE_VERDICT_STATE, phase: 'checking' } as QuestionVerdictState;
+      verdictState = {
+        ...IDLE_VERDICT_STATE,
+        phase: 'checking'
+      } as QuestionVerdictState;
       const msg = service.computeFinalMessage({
         index: 0,
         total: 6,
@@ -385,7 +404,10 @@ describe('SelectionMessageService', () => {
     });
 
     it('PENDING writes NEITHER lock — this is what made the bad message stick', () => {
-      verdictState = { ...IDLE_VERDICT_STATE, phase: 'checking' } as QuestionVerdictState;
+      verdictState = {
+        ...IDLE_VERDICT_STATE,
+        phase: 'checking'
+      } as QuestionVerdictState;
       service.computeFinalMessage({
         index: 2,
         total: 6,

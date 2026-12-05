@@ -10,4 +10,6 @@ import { InjectionToken, Type } from '@angular/core';
  * to fetch, fixing the StackBlitz cold-load "Failed to fetch dynamically imported
  * module" failure) while keeping the import out of the cyclic graph.
  */
-export const ANSWER_COMPONENT = new InjectionToken<Type<any>>('ANSWER_COMPONENT');
+export const ANSWER_COMPONENT = new InjectionToken<Type<any>>(
+  'ANSWER_COMPONENT'
+);

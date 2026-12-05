@@ -73,7 +73,12 @@ function session(
     expiresAtMs: 1_700_000_900_000,
     durationSeconds: 900,
     remainingSeconds: 900,
-    config: { mode: 'custom', difficulty: 'mixed', topicIds: ['rxjs'], questionCount: 3 },
+    config: {
+      mode: 'custom',
+      difficulty: 'mixed',
+      topicIds: ['rxjs'],
+      questionCount: 3
+    },
     questions: QUESTIONS,
     answers,
     flags
@@ -105,7 +110,10 @@ let api: {
 };
 let router: Router;
 
-function render(answers?: Map<string, readonly number[]>, flags?: Map<string, boolean>): void {
+function render(
+  answers?: Map<string, readonly number[]>,
+  flags?: Map<string, boolean>
+): void {
   backend = TestBed.inject(BackendInterviewSessionService);
   backend.activateCreatedSession(session(answers, flags), TOKEN);
 
@@ -169,9 +177,9 @@ afterEach(() => {
 describe('rendering', () => {
   it('renders the hydrated question text', () => {
     render();
-    expect(fixture.nativeElement.querySelector('.interview-question').textContent).toContain(
-      'Which answer is correct?'
-    );
+    expect(
+      fixture.nativeElement.querySelector('.interview-question').textContent
+    ).toContain('Which answer is correct?');
   });
 
   it('does NOT resume again — the guard already hydrated', () => {
@@ -181,7 +189,9 @@ describe('rendering', () => {
 
   it('renders a SINGLE question as radios', () => {
     render();
-    expect(fixture.nativeElement.querySelectorAll('input[type="radio"]').length).toBe(2);
+    expect(
+      fixture.nativeElement.querySelectorAll('input[type="radio"]').length
+    ).toBe(2);
   });
 
   it('renders a MULTIPLE question as checkboxes, with no correctness present', () => {
@@ -189,7 +199,9 @@ describe('rendering', () => {
     component.onNavigate(1);
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelectorAll('input[type="checkbox"]').length).toBe(3);
+    expect(
+      fixture.nativeElement.querySelectorAll('input[type="checkbox"]').length
+    ).toBe(3);
     expect(component.questionType()).toBe('multiple');
     expect(JSON.stringify(component.currentOptions())).not.toContain('correct');
   });
@@ -199,7 +211,9 @@ describe('rendering', () => {
     component.onNavigate(2);
     fixture.detectChanges();
     expect(component.questionType()).toBe('trueFalse');
-    expect(fixture.nativeElement.querySelectorAll('input[type="radio"]').length).toBe(2);
+    expect(
+      fixture.nativeElement.querySelectorAll('input[type="radio"]').length
+    ).toBe(2);
   });
 
   it('renders no explanation and no correctness classes', () => {
@@ -217,7 +231,9 @@ describe('rendering', () => {
     ]);
     component.onNavigate(1);
     expect(component.selectedIds()).toEqual([201, 203]);
-    expect(component.currentOptions().map((o) => o.optionId)).toEqual([201, 202, 203]);
+    expect(component.currentOptions().map((o) => o.optionId)).toEqual([
+      201, 202, 203
+    ]);
   });
 
   it('answered count and paginator markers use CONFIRMED answers', () => {
@@ -237,7 +253,8 @@ describe('rendering', () => {
    * This asserts the fix: the question heading receives DOM focus once a
    * real question renders, giving Narrator a genuine new target.
    */
-  const titleEl = (): HTMLElement => fixture.nativeElement.querySelector('.interview-session__title');
+  const titleEl = (): HTMLElement =>
+    fixture.nativeElement.querySelector('.interview-session__title');
   const settleRender = (): void => {
     fixture.detectChanges();
     TestBed.inject(ApplicationRef).tick();
@@ -260,8 +277,12 @@ describe('rendering', () => {
 
   it('does not move focus to the question text or the full screen button', () => {
     render();
-    expect(document.activeElement).not.toBe(fixture.nativeElement.querySelector('.interview-question'));
-    expect(document.activeElement).not.toBe(fixture.nativeElement.querySelector('.ai-fullscreen-btn'));
+    expect(document.activeElement).not.toBe(
+      fixture.nativeElement.querySelector('.interview-question')
+    );
+    expect(document.activeElement).not.toBe(
+      fixture.nativeElement.querySelector('.ai-fullscreen-btn')
+    );
   });
 
   it('moves focus to the heading after every question change (Next, Previous), once rendered', () => {
@@ -270,20 +291,25 @@ describe('rendering', () => {
     component.onNavigate(1);
     settleRender();
     expect(document.activeElement).toBe(titleEl());
-    expect(fixture.nativeElement.querySelector('.interview-question').textContent).toContain(QUESTIONS[1]!.questionText);
+    expect(
+      fixture.nativeElement.querySelector('.interview-question').textContent
+    ).toContain(QUESTIONS[1]!.questionText);
 
     other.focus();
     component.onNavigate(0);
     settleRender();
     expect(document.activeElement).toBe(titleEl());
-    expect(fixture.nativeElement.querySelector('.interview-question').textContent).toContain(QUESTIONS[0]!.questionText);
+    expect(
+      fixture.nativeElement.querySelector('.interview-question').textContent
+    ).toContain(QUESTIONS[0]!.questionText);
     other.remove();
   });
 
   it('moves focus to the heading when the Next / Previous buttons and a paginator number are used', () => {
     render(new Map([['rxjs:q:0', [101]]])); // Next needs an answer on the current question
     const root = fixture.nativeElement as HTMLElement;
-    const byLabel = (l: string): HTMLButtonElement | null => root.querySelector(`button[aria-label^="${l}"]`);
+    const byLabel = (l: string): HTMLButtonElement | null =>
+      root.querySelector(`button[aria-label^="${l}"]`);
 
     const next = byLabel('Next question')!;
     next.focus();
@@ -370,7 +396,9 @@ describe('rendering', () => {
     render();
     expect(titleEl().getAttribute('tabindex')).toBe('-1');
     expect(titleEl().hasAttribute('aria-live')).toBe(false);
-    const questionHeading = fixture.nativeElement.querySelector('.interview-question') as HTMLElement;
+    const questionHeading = fixture.nativeElement.querySelector(
+      '.interview-question'
+    ) as HTMLElement;
     expect(questionHeading.getAttribute('tabindex')).toBe('-1');
     expect(questionHeading.hasAttribute('aria-live')).toBe(false);
   });
@@ -390,7 +418,11 @@ describe('code snippet', () => {
         questions: [
           {
             ...QUESTIONS[0]!,
-            codeSnippet: { language: 'typescript', code: 'const x = 1;', filename: 'x.ts' }
+            codeSnippet: {
+              language: 'typescript',
+              code: 'const x = 1;',
+              filename: 'x.ts'
+            }
           },
           ...QUESTIONS.slice(1)
         ]
@@ -418,7 +450,12 @@ describe('saving', () => {
     await promise;
     fixture.detectChanges();
 
-    expect(api.saveAnswer).toHaveBeenCalledWith('is_1', TOKEN, 'rxjs:q:0', [101]);
+    expect(api.saveAnswer).toHaveBeenCalledWith(
+      'is_1',
+      TOKEN,
+      'rxjs:q:0',
+      [101]
+    );
     expect(component.answeredCount()).toBe(1);
   });
 
@@ -498,11 +535,18 @@ describe('saving', () => {
     fixture.detectChanges();
 
     // [102] came from internal retry state, not from what was on screen.
-    expect(api.saveAnswer).toHaveBeenLastCalledWith('is_1', TOKEN, 'rxjs:q:0', [102]);
+    expect(api.saveAnswer).toHaveBeenLastCalledWith(
+      'is_1',
+      TOKEN,
+      'rxjs:q:0',
+      [102]
+    );
     expect(component.selectedIds()).toEqual([102]);
     expect(component.hasFailedCurrent()).toBe(false);
     expect(component.navigationBlocked()).toBe(false);
-    expect(fixture.nativeElement.textContent).not.toContain('could not be saved');
+    expect(fixture.nativeElement.textContent).not.toContain(
+      'could not be saved'
+    );
   });
 
   it('a newer selection supersedes the failed retry intent', async () => {
@@ -535,19 +579,29 @@ describe('saving', () => {
 
 describe('navigation', () => {
   it('opens at the TOP (arriving from the long builder page) and then focuses the Angular Assessment heading', () => {
-    const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const scrollTo = jest
+      .spyOn(window, 'scrollTo')
+      .mockImplementation(() => undefined);
     render();
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0 });
-    expect(document.activeElement).toBe(fixture.nativeElement.querySelector('.interview-session__title'));
+    expect(document.activeElement).toBe(
+      fixture.nativeElement.querySelector('.interview-session__title')
+    );
     scrollTo.mockRestore();
   });
 
   it('a Back/Forward (popstate) return keeps the browser own scroll position', () => {
-    const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
-    jest.spyOn(TestBed.inject(Router), 'currentNavigation').mockReturnValue({ trigger: 'popstate' } as never);
+    const scrollTo = jest
+      .spyOn(window, 'scrollTo')
+      .mockImplementation(() => undefined);
+    jest
+      .spyOn(TestBed.inject(Router), 'currentNavigation')
+      .mockReturnValue({ trigger: 'popstate' } as never);
     render();
     expect(scrollTo).not.toHaveBeenCalled();
-    expect(document.activeElement).toBe(fixture.nativeElement.querySelector('.interview-session__title')); // focus is unaffected
+    expect(document.activeElement).toBe(
+      fixture.nativeElement.querySelector('.interview-session__title')
+    ); // focus is unaffected
     scrollTo.mockRestore();
   });
 
@@ -555,7 +609,9 @@ describe('navigation', () => {
     render(new Map([['rxjs:q:0', [101]]]));
     component.onNavigate(1);
     expect(component.currentIndex()).toBe(1);
-    expect(TestBed.inject(InterviewSessionReferenceStorage).read()?.currentIndex).toBe(1);
+    expect(
+      TestBed.inject(InterviewSessionReferenceStorage).read()?.currentIndex
+    ).toBe(1);
   });
 
   it('forward and backward keyboard navigation never depend on whether the question is answered', () => {
@@ -570,10 +626,13 @@ describe('navigation', () => {
     render(new Map([['rxjs:q:0', [101]]]));
     const timer = TestBed.inject(BackendInterviewTimerService);
     const remaining = timer.remainingSeconds();
-    const heading = (): HTMLElement => fixture.nativeElement.querySelector('.interview-session__title');
+    const heading = (): HTMLElement =>
+      fixture.nativeElement.querySelector('.interview-session__title');
     const root = fixture.nativeElement as HTMLElement;
     const goTo = (n: number): void => {
-      const btn = root.querySelector<HTMLButtonElement>(`button.pg-page[data-index="${n - 1}"]`);
+      const btn = root.querySelector<HTMLButtonElement>(
+        `button.pg-page[data-index="${n - 1}"]`
+      );
       expect(btn).not.toBeNull();
       expect(btn!.disabled).toBe(false);
       btn!.focus();
@@ -593,7 +652,9 @@ describe('navigation', () => {
     expect(next.disabled).toBe(false); // question 1 is answered, but status never matters
     component.onNavigate(1);
     fixture.detectChanges();
-    expect(root.querySelector<HTMLButtonElement>('button.pg-next')!.disabled).toBe(false); // unanswered question 2
+    expect(
+      root.querySelector<HTMLButtonElement>('button.pg-next')!.disabled
+    ).toBe(false); // unanswered question 2
     expect(backend.confirmedAnswers().get('rxjs:q:0')).toEqual([101]);
     expect(timer.remainingSeconds()).toBe(remaining);
     expect(api.saveAnswer).not.toHaveBeenCalled();
@@ -602,10 +663,14 @@ describe('navigation', () => {
 
 describe('Narrator text: Time remaining, Question X of Y and Focus changes are one stop each', () => {
   const root = (): HTMLElement => fixture.nativeElement as HTMLElement;
-  const group = (sel: string): HTMLElement => root().querySelector(sel) as HTMLElement;
+  const group = (sel: string): HTMLElement =>
+    root().querySelector(sel) as HTMLElement;
   const exposed = (sel: string): string[] =>
-    [...group(sel).querySelectorAll('.intro-exposed-text')].map((n) => n.textContent ?? '');
-  const hiddenVisible = (sel: string): HTMLElement => group(sel).querySelector('[data-intro-visible]') as HTMLElement;
+    [...group(sel).querySelectorAll('.intro-exposed-text')].map(
+      (n) => n.textContent ?? ''
+    );
+  const hiddenVisible = (sel: string): HTMLElement =>
+    group(sel).querySelector('[data-intro-visible]') as HTMLElement;
   const loseFocus = (): void => {
     window.dispatchEvent(new Event('blur'));
     fixture.detectChanges();
@@ -619,8 +684,14 @@ describe('Narrator text: Time remaining, Question X of Y and Focus changes are o
     expect(timer.getAttribute('aria-label')).toBe('Time Remaining: 15 minutes');
     expect(component.timerAccessibleLabel()).toBe('Time Remaining: 15 minutes');
     const parts = Array.from(timer.children) as HTMLElement[];
-    expect(parts.map((p) => p.getAttribute('aria-hidden'))).toEqual(['true', 'true']);
-    expect(parts.map((p) => p.textContent?.trim())).toEqual(['Time Remaining', '15:00']); // the visible text stays MM:SS
+    expect(parts.map((p) => p.getAttribute('aria-hidden'))).toEqual([
+      'true',
+      'true'
+    ]);
+    expect(parts.map((p) => p.textContent?.trim())).toEqual([
+      'Time Remaining',
+      '15:00'
+    ]); // the visible text stays MM:SS
     expect(timer.querySelector('.intro-exposed-text')).toBeNull(); // no duplicate accessible text
     // not focusable: no Tab stop, and so never the "focused control" whose changing name Narrator would re-speak
     expect(timer.hasAttribute('tabindex')).toBe(false);
@@ -640,12 +711,18 @@ describe('Narrator text: Time remaining, Question X of Y and Focus changes are o
   it('Question X of Y: one group, one exposed phrase that follows the current question', () => {
     render();
     expect(group('.interview-progress').getAttribute('role')).toBe('group');
-    expect(hiddenVisible('.interview-progress').getAttribute('aria-hidden')).toBe('true');
+    expect(
+      hiddenVisible('.interview-progress').getAttribute('aria-hidden')
+    ).toBe('true');
     expect(exposed('.interview-progress')).toEqual(['Question 1 of 3']);
     component.onNavigate(2);
     fixture.detectChanges();
     expect(exposed('.interview-progress')).toEqual(['Question 3 of 3']);
-    expect(hiddenVisible('.interview-progress').textContent?.replace(/\s+/g, ' ').trim()).toBe('Question 3 of 3');
+    expect(
+      hiddenVisible('.interview-progress')
+        .textContent?.replace(/\s+/g, ' ')
+        .trim()
+    ).toBe('Question 3 of 3');
   });
 
   it('Focus changes recorded: absent until there is one, then one group with one exposed phrase and the live count', () => {
@@ -655,14 +732,22 @@ describe('Narrator text: Time remaining, Question X of Y and Focus changes are o
     expect(exposed('.ai-focus-status')).toEqual(['Focus changes recorded: 1']);
     expect(group('.ai-focus-status').getAttribute('role')).toBe('group');
     expect(group('.ai-focus-status').hasAttribute('aria-live')).toBe(false);
-    expect(hiddenVisible('.ai-focus-status').getAttribute('aria-hidden')).toBe('true');
-    expect(hiddenVisible('.ai-focus-status').textContent?.replace(/\s+/g, ' ').trim()).toBe('Focus changes recorded: 1');
+    expect(hiddenVisible('.ai-focus-status').getAttribute('aria-hidden')).toBe(
+      'true'
+    );
+    expect(
+      hiddenVisible('.ai-focus-status').textContent?.replace(/\s+/g, ' ').trim()
+    ).toBe('Focus changes recorded: 1');
   });
 
   it('adds no Tab stops and no ARIA beyond the group (no tabindex, aria-label or roles on the exposed text)', () => {
     render();
     loseFocus();
-    for (const sel of ['.interview-timer', '.interview-progress', '.ai-focus-status']) {
+    for (const sel of [
+      '.interview-timer',
+      '.interview-progress',
+      '.ai-focus-status'
+    ]) {
       const g = group(sel);
       for (const el of [g, ...Array.from(g.querySelectorAll('*'))]) {
         expect(el.hasAttribute('tabindex')).toBe(false);
@@ -676,9 +761,13 @@ describe('Narrator text: Time remaining, Question X of Y and Focus changes are o
 
   it('keeps the Angular Assessment heading focus: none of the three steals it', () => {
     render();
-    expect(document.activeElement).toBe(root().querySelector('.interview-session__title'));
+    expect(document.activeElement).toBe(
+      root().querySelector('.interview-session__title')
+    );
     loseFocus();
-    expect(document.activeElement).toBe(root().querySelector('.interview-session__title'));
+    expect(document.activeElement).toBe(
+      root().querySelector('.interview-session__title')
+    );
   });
 });
 
@@ -694,20 +783,34 @@ describe('toolbar and footer order: natural DOM order, no CSS ordering', () => {
     loseFocus();
     const row = root().querySelector('.interview-integrity') as HTMLElement;
     const progress = row.querySelector('.interview-progress') as HTMLElement;
-    expect(progress.nextElementSibling).toBe(row.querySelector('.ai-focus-status'));
+    expect(progress.nextElementSibling).toBe(
+      row.querySelector('.ai-focus-status')
+    );
     expect(row.querySelector('.ai-mark-review-btn')).toBeNull(); // no longer in the integrity row
   });
 
   it('Mark for Review is in the footer, below the pagination, before the answered count, with no positive tabindex', () => {
     render();
-    const footer = root().querySelector('.interview-session__footer') as HTMLElement;
-    const mark = footer.querySelector('.ai-mark-review-btn') as HTMLButtonElement;
-    const answered = footer.querySelector('.interview-session__progress') as HTMLElement;
+    const footer = root().querySelector(
+      '.interview-session__footer'
+    ) as HTMLElement;
+    const mark = footer.querySelector(
+      '.ai-mark-review-btn'
+    ) as HTMLButtonElement;
+    const answered = footer.querySelector(
+      '.interview-session__progress'
+    ) as HTMLElement;
     expect(mark).not.toBeNull();
     expect(footer.firstElementChild).toBe(mark);
-    expect(mark.compareDocumentPosition(answered) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    const paginator = root().querySelector('aqp-interview-paginator') as HTMLElement;
-    expect(paginator.compareDocumentPosition(mark) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      mark.compareDocumentPosition(answered) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    const paginator = root().querySelector(
+      'aqp-interview-paginator'
+    ) as HTMLElement;
+    expect(
+      paginator.compareDocumentPosition(mark) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
     for (const el of Array.from(root().querySelectorAll('[tabindex]'))) {
       expect(Number(el.getAttribute('tabindex'))).toBeLessThanOrEqual(0);
     }
@@ -715,12 +818,17 @@ describe('toolbar and footer order: natural DOM order, no CSS ordering', () => {
 
   it('keeps Mark for Review behaviour: accessible name, pressed state, toggling, and disabled only when inputs are locked', async () => {
     render();
-    const mark = (): HTMLButtonElement => root().querySelector('.ai-mark-review-btn') as HTMLButtonElement;
+    const mark = (): HTMLButtonElement =>
+      root().querySelector('.ai-mark-review-btn') as HTMLButtonElement;
     expect(mark().textContent).toContain('Mark for Review');
     expect(mark().getAttribute('aria-pressed')).toBe('false');
-    expect(mark().querySelector('mat-icon')?.getAttribute('aria-hidden')).toBe('true');
+    expect(mark().querySelector('mat-icon')?.getAttribute('aria-hidden')).toBe(
+      'true'
+    );
     expect(mark().disabled).toBe(false);
-    api.setReviewFlag.mockReturnValue(of({ questionId: 'rxjs:q:0', flagged: true }));
+    api.setReviewFlag.mockReturnValue(
+      of({ questionId: 'rxjs:q:0', flagged: true })
+    );
     mark().click();
     await settleMicrotasks();
     fixture.detectChanges();
@@ -740,11 +848,15 @@ describe('full screen toggle', () => {
     document.dispatchEvent(new Event('fullscreenchange'));
     fixture.detectChanges();
   };
-  const btn = (): HTMLButtonElement => fixture.nativeElement.querySelector('.ai-fullscreen-btn');
+  const btn = (): HTMLButtonElement =>
+    fixture.nativeElement.querySelector('.ai-fullscreen-btn');
 
   beforeEach(() => {
     fsElement = null;
-    Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => fsElement });
+    Object.defineProperty(document, 'fullscreenElement', {
+      configurable: true,
+      get: () => fsElement
+    });
     root['requestFullscreen'] = jest.fn().mockImplementation(() => {
       fsChange(document.documentElement);
       return Promise.resolve();
@@ -758,16 +870,25 @@ describe('full screen toggle', () => {
   afterEach(() => {
     delete root['requestFullscreen'];
     delete doc['exitFullscreen'];
-    Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => null });
+    Object.defineProperty(document, 'fullscreenElement', {
+      configurable: true,
+      get: () => null
+    });
   });
 
   it('is one toggle: "Enter Full Screen" until fullscreen, then "Exit Full Screen" with its own icon, tooltip', async () => {
     render();
     expect(btn().textContent).toContain('Enter Full Screen');
-    expect(btn().querySelector('mat-icon')?.textContent?.trim()).toBe('fullscreen');
+    expect(btn().querySelector('mat-icon')?.textContent?.trim()).toBe(
+      'fullscreen'
+    );
     const describedBy = (): string => {
-      const ids = (btn().getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean);
-      return ids.map((id) => document.getElementById(id)?.textContent ?? '').join(' ');
+      const ids = (btn().getAttribute('aria-describedby') ?? '')
+        .split(' ')
+        .filter(Boolean);
+      return ids
+        .map((id) => document.getElementById(id)?.textContent ?? '')
+        .join(' ');
     };
     expect(component.fullscreenTooltip()).toBe('Enter full screen');
     expect(describedBy()).toContain('Enter full screen');
@@ -776,11 +897,17 @@ describe('full screen toggle', () => {
     await settleMicrotasks();
     fixture.detectChanges();
     expect(btn().textContent).toContain('Exit Full Screen');
-    expect(btn().querySelector('mat-icon')?.textContent?.trim()).toBe('fullscreen_exit');
+    expect(btn().querySelector('mat-icon')?.textContent?.trim()).toBe(
+      'fullscreen_exit'
+    );
     expect(component.fullscreenTooltip()).toBe('Exit full screen');
     expect(describedBy()).toContain('Exit full screen');
     expect(describedBy()).not.toContain('recorded');
-    expect(fixture.nativeElement.querySelector('.ai-fullscreen-on')?.getAttribute('role')).toBe('status');
+    expect(
+      fixture.nativeElement
+        .querySelector('.ai-fullscreen-on')
+        ?.getAttribute('role')
+    ).toBe('status');
   });
 
   it('keeps the SAME button element across toggles so keyboard focus is not lost', async () => {
@@ -830,18 +957,30 @@ describe('full screen toggle', () => {
     render();
     fsChange(document.documentElement);
     fsChange(null); // Esc
-    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      get: () => 'hidden'
+    });
     document.dispatchEvent(new Event('visibilitychange'));
-    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      get: () => 'visible'
+    });
     fixture.detectChanges();
     expect(TestBed.inject(AssessmentIntegrityService).focusLossCount()).toBe(1);
-    expect(fixture.nativeElement.querySelector('.ai-focus-status')?.textContent).toContain('1');
+    expect(
+      fixture.nativeElement.querySelector('.ai-focus-status')?.textContent
+    ).toContain('1');
   });
 
   it('does not touch the current question, selected answers or the timer', async () => {
     render(new Map([['rxjs:q:0', [101]]]));
     const timer = TestBed.inject(BackendInterviewTimerService);
-    const before = { index: component.currentIndex(), remaining: timer.remainingSeconds(), saves: api.saveAnswer.mock.calls.length };
+    const before = {
+      index: component.currentIndex(),
+      remaining: timer.remainingSeconds(),
+      saves: api.saveAnswer.mock.calls.length
+    };
     btn().click();
     await settleMicrotasks();
     fixture.detectChanges();
@@ -870,10 +1009,9 @@ describe('timer', () => {
   });
 
   it('has no pause/resume — the server deadline never stops', () => {
-    const timer = TestBed.inject(BackendInterviewTimerService) as unknown as Record<
-      string,
-      unknown
-    >;
+    const timer = TestBed.inject(
+      BackendInterviewTimerService
+    ) as unknown as Record<string, unknown>;
     expect(timer['pause']).toBeUndefined();
     expect(timer['resume']).toBeUndefined();
   });
@@ -889,7 +1027,10 @@ describe('submission', () => {
     // Only the id and token — no answers, score or reason.
     expect(api.submitSession).toHaveBeenCalledWith('is_1', TOKEN);
     expect(api.submitSession).toHaveBeenCalledTimes(1);
-    expect(router.navigate).toHaveBeenCalledWith(['/interview/results', 'is_1']);
+    expect(router.navigate).toHaveBeenCalledWith([
+      '/interview/results',
+      'is_1'
+    ]);
   });
 
   it('suppresses duplicate submissions', async () => {
@@ -932,13 +1073,20 @@ describe('submission', () => {
     fixture.detectChanges();
 
     expect(component.submitError()).toBeTruthy();
-    expect(router.navigate).not.toHaveBeenCalledWith(['/interview/results', 'is_1']);
-    expect(TestBed.inject(InterviewSessionReferenceStorage).read()).not.toBeNull();
+    expect(router.navigate).not.toHaveBeenCalledWith([
+      '/interview/results',
+      'is_1'
+    ]);
+    expect(
+      TestBed.inject(InterviewSessionReferenceStorage).read()
+    ).not.toBeNull();
   });
 
   it('the result is held in memory only — never written to storage', async () => {
     render();
-    api.submitSession.mockReturnValue(of({ sessionId: 'is_1', total: 3, correct: 2 }));
+    api.submitSession.mockReturnValue(
+      of({ sessionId: 'is_1', total: 3, correct: 2 })
+    );
     await invokeSubmit();
 
     expect(JSON.stringify(localStorage)).not.toContain('correctOptionIds');
@@ -996,7 +1144,12 @@ describe('recovering a finished session from the retry state', () => {
     percentage: 70,
     durationSeconds: 900,
     timeUsedSeconds: 540,
-    config: { mode: 'custom', difficulty: 'beginner', topicIds: ['rxjs'], questionCount: 10 },
+    config: {
+      mode: 'custom',
+      difficulty: 'beginner',
+      topicIds: ['rxjs'],
+      questionCount: 10
+    },
     byTopic: [
       {
         topicId: 'rxjs',
@@ -1028,9 +1181,12 @@ describe('recovering a finished session from the retry state', () => {
     ]
   });
 
-  const unreachable = () => throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 0));
-  const conflict = () => throwError(() => new InterviewApiError('CONFLICT', 409));
-  const expired = () => throwError(() => new InterviewApiError('SESSION_EXPIRED', 409));
+  const unreachable = () =>
+    throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 0));
+  const conflict = () =>
+    throwError(() => new InterviewApiError('CONFLICT', 409));
+  const expired = () =>
+    throwError(() => new InterviewApiError('SESSION_EXPIRED', 409));
 
   /** The guard let the component through in the error state (backend was down). */
   async function renderInErrorState(): Promise<void> {
@@ -1061,15 +1217,24 @@ describe('recovering a finished session from the retry state', () => {
       await component.retryResume();
 
       expect(router.navigate).toHaveBeenCalledTimes(1);
-      expect(router.navigate).toHaveBeenCalledWith(['/interview/results', 'is_1']);
+      expect(router.navigate).toHaveBeenCalledWith([
+        '/interview/results',
+        'is_1'
+      ]);
       expect(api.getResult).toHaveBeenCalledTimes(1);
       expect(component.retrying()).toBe(false);
     }
   );
 
   it.each([
-    ['a 409 from the result endpoint (the session is really still running)', () => conflict()],
-    ['a 500', () => throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 500))],
+    [
+      'a 409 from the result endpoint (the session is really still running)',
+      () => conflict()
+    ],
+    [
+      'a 500',
+      () => throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 500))
+    ],
     ['a network failure', () => unreachable()]
   ])(
     'an unconfirmed finish (%s): no navigation, and the retry card stays usable — never "Preparing…"',
@@ -1084,7 +1249,9 @@ describe('recovering a finished session from the retry state', () => {
       expect(router.navigate).not.toHaveBeenCalled();
       expect(component.retrying()).toBe(false);
       expect(backend.status()).toBe('error');
-      expect(fixture.nativeElement.querySelector('.interview-unavailable')).not.toBeNull();
+      expect(
+        fixture.nativeElement.querySelector('.interview-unavailable')
+      ).not.toBeNull();
       expect(text()).not.toContain('Preparing interview');
       // …and it can be retried again, once per click.
       api.resumeSession.mockClear();
@@ -1096,7 +1263,9 @@ describe('recovering a finished session from the retry state', () => {
   it('a dead credential found while confirming goes to the builder, not Results', async () => {
     await renderInErrorState();
     api.resumeSession.mockReturnValue(conflict());
-    api.getResult.mockReturnValue(throwError(() => new InterviewApiError('UNAUTHORIZED', 401)));
+    api.getResult.mockReturnValue(
+      throwError(() => new InterviewApiError('UNAUTHORIZED', 401))
+    );
 
     await component.retryResume();
 
@@ -1151,29 +1320,41 @@ describe('recovering a finished session from the retry state', () => {
    * fail here rather than pass through a shared constant.
    */
   describe('retry card wording', () => {
-    const UNCONFIRMED = 'We couldn’t confirm the status of this interview. Please try again.';
+    const UNCONFIRMED =
+      'We couldn’t confirm the status of this interview. Please try again.';
     const NETWORK =
       'Cannot reach the interview service. Your assessment is safe — check your connection and try again.';
 
-    const server500 = () => throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 500));
-    const notFound = () => throwError(() => new InterviewApiError('UNAUTHORIZED', 404));
-    const unauthorized = () => throwError(() => new InterviewApiError('UNAUTHORIZED', 401));
+    const server500 = () =>
+      throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 500));
+    const notFound = () =>
+      throwError(() => new InterviewApiError('UNAUTHORIZED', 404));
+    const unauthorized = () =>
+      throwError(() => new InterviewApiError('UNAUTHORIZED', 401));
 
     const settle = async (): Promise<void> => {
       await new Promise<void>((resolve) => setTimeout(resolve, 0));
       fixture.detectChanges();
     };
     const cardText = (): string =>
-      (fixture.nativeElement.querySelector('.interview-unavailable__text')?.textContent ?? '')
+      (
+        fixture.nativeElement.querySelector('.interview-unavailable__text')
+          ?.textContent ?? ''
+      )
         .replace(/\s+/g, ' ')
         .trim();
     const card = (): HTMLElement | null =>
       fixture.nativeElement.querySelector('.interview-unavailable');
     const tryAgain = (): HTMLButtonElement =>
-      fixture.nativeElement.querySelector('.interview-unavailable .show-results-btn');
+      fixture.nativeElement.querySelector(
+        '.interview-unavailable .show-results-btn'
+      );
 
     /** What the user sees after the retry, given how the two calls answer. */
-    async function retryWith(resume: () => unknown, result?: () => unknown): Promise<void> {
+    async function retryWith(
+      resume: () => unknown,
+      result?: () => unknown
+    ): Promise<void> {
       await renderInErrorState();
       expect(cardText()).toBe(NETWORK); // the starting point is a genuine outage
       api.resumeSession.mockReturnValue(resume());
@@ -1199,7 +1380,9 @@ describe('recovering a finished session from the retry state', () => {
           expect(fixture.nativeElement.textContent).not.toContain(
             'Cannot reach the interview service'
           );
-          expect(fixture.nativeElement.textContent).not.toContain('Preparing interview');
+          expect(fixture.nativeElement.textContent).not.toContain(
+            'Preparing interview'
+          );
           expect(router.navigate).not.toHaveBeenCalled(); // no false Results navigation
         }
       );
@@ -1210,7 +1393,8 @@ describe('recovering a finished session from the retry state', () => {
 
       expect(card()?.getAttribute('role')).toBe('status');
       expect(card()?.getAttribute('aria-live')).toBe('polite');
-      const messages = card()?.querySelectorAll('.interview-unavailable__text') ?? [];
+      const messages =
+        card()?.querySelectorAll('.interview-unavailable__text') ?? [];
       expect(messages.length).toBe(1); // never both messages at once
       expect(card()?.contains(messages[0])).toBe(true);
     });
@@ -1265,7 +1449,9 @@ describe('recovering a finished session from the retry state', () => {
         expect(tryAgain().disabled).toBe(false);
       }
       expect(router.navigate).not.toHaveBeenCalled();
-      expect(TestBed.inject(InterviewSessionReferenceStorage).read()?.sessionId).toBe('is_1'); // credentials kept
+      expect(
+        TestBed.inject(InterviewSessionReferenceStorage).read()?.sessionId
+      ).toBe('is_1'); // credentials kept
     });
 
     describe('a genuine connectivity failure keeps its own wording', () => {
@@ -1319,7 +1505,9 @@ describe('recovering a finished session from the retry state', () => {
           expect(router.navigate).toHaveBeenCalledTimes(1);
           expect(router.navigate).toHaveBeenCalledWith(['/interview']);
           expect(fixture.nativeElement.textContent).not.toContain(UNCONFIRMED);
-          expect(TestBed.inject(InterviewSessionReferenceStorage).read()).toBeNull(); // dead credential cleared, as before
+          expect(
+            TestBed.inject(InterviewSessionReferenceStorage).read()
+          ).toBeNull(); // dead credential cleared, as before
         }
       );
     });
@@ -1327,26 +1515,36 @@ describe('recovering a finished session from the retry state', () => {
     it.each([
       ['submitted (CONFLICT)', conflict],
       ['expired and never finalized (SESSION_EXPIRED)', expired]
-    ])('a CONFIRMED %s navigates to Results once and never shows the error', async (_l, resume) => {
-      await retryWith(resume, () => of(finished()));
+    ])(
+      'a CONFIRMED %s navigates to Results once and never shows the error',
+      async (_l, resume) => {
+        await retryWith(resume, () => of(finished()));
 
-      expect(router.navigate).toHaveBeenCalledTimes(1);
-      expect(router.navigate).toHaveBeenCalledWith(['/interview/results', 'is_1']);
-      expect(card()).toBeNull();
-      expect(fixture.nativeElement.textContent).not.toContain(UNCONFIRMED);
-      expect(fixture.nativeElement.textContent).not.toContain('Cannot reach the interview service');
-    });
+        expect(router.navigate).toHaveBeenCalledTimes(1);
+        expect(router.navigate).toHaveBeenCalledWith([
+          '/interview/results',
+          'is_1'
+        ]);
+        expect(card()).toBeNull();
+        expect(fixture.nativeElement.textContent).not.toContain(UNCONFIRMED);
+        expect(fixture.nativeElement.textContent).not.toContain(
+          'Cannot reach the interview service'
+        );
+      }
+    );
 
     it('an ACTIVE resume renders the assessment and never shows either message', async () => {
       await retryWith(() => of(session()));
 
       expect(backend.status()).toBe('active');
       expect(card()).toBeNull();
-      expect(fixture.nativeElement.querySelector('.interview-question')?.textContent).toContain(
-        'Which answer is correct?'
-      );
+      expect(
+        fixture.nativeElement.querySelector('.interview-question')?.textContent
+      ).toContain('Which answer is correct?');
       expect(fixture.nativeElement.textContent).not.toContain(UNCONFIRMED);
-      expect(fixture.nativeElement.textContent).not.toContain('Cannot reach the interview service');
+      expect(fixture.nativeElement.textContent).not.toContain(
+        'Cannot reach the interview service'
+      );
       expect(api.getResult).not.toHaveBeenCalled();
       expect(router.navigate).not.toHaveBeenCalled();
     });
@@ -1354,8 +1552,14 @@ describe('recovering a finished session from the retry state', () => {
 });
 
 describe('timer lifecycle during Submit Assessment', () => {
-  const running = (): boolean => (TestBed.inject(BackendInterviewTimerService) as unknown as { intervalId: unknown }).intervalId !== null;
-  const OUTAGE = () => throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 0));
+  const running = (): boolean =>
+    (
+      TestBed.inject(BackendInterviewTimerService) as unknown as {
+        intervalId: unknown;
+      }
+    ).intervalId !== null;
+  const OUTAGE = () =>
+    throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 0));
 
   it('keeps running while the Submit Assessment dialog is open and after Continue Assessment', () => {
     render();
@@ -1373,7 +1577,10 @@ describe('timer lifecycle during Submit Assessment', () => {
     render();
     const gate = new Subject<unknown>();
     api.submitSession.mockReturnValue(gate);
-    const stopSpy = jest.spyOn(TestBed.inject(BackendInterviewTimerService), 'stop');
+    const stopSpy = jest.spyOn(
+      TestBed.inject(BackendInterviewTimerService),
+      'stop'
+    );
     let runningAtNavigation: boolean | null = null;
     (router.navigate as jest.Mock).mockImplementation(() => {
       runningAtNavigation = running();
@@ -1394,7 +1601,10 @@ describe('timer lifecycle during Submit Assessment', () => {
     expect(stopSpy).toHaveBeenCalledTimes(1);
     expect(runningAtNavigation).toBe(false); // already stopped when navigation began
     expect(running()).toBe(false);
-    expect(router.navigate).toHaveBeenCalledWith(['/interview/results', 'is_1']);
+    expect(router.navigate).toHaveBeenCalledWith([
+      '/interview/results',
+      'is_1'
+    ]);
   });
 
   it('a FAILED submission leaves the timer running so the user can retry, and a retry that succeeds stops it', async () => {
@@ -1408,7 +1618,10 @@ describe('timer lifecycle during Submit Assessment', () => {
     await component.retrySubmit();
     expect(running()).toBe(false);
     expect(api.submitSession).toHaveBeenCalledTimes(2);
-    expect(router.navigate).toHaveBeenCalledWith(['/interview/results', 'is_1']);
+    expect(router.navigate).toHaveBeenCalledWith([
+      '/interview/results',
+      'is_1'
+    ]);
   });
 
   it('EXPIRY while the dialog is open closes it and submits exactly once', async () => {
@@ -1450,7 +1663,10 @@ describe('timer lifecycle during Submit Assessment', () => {
   it('never restarts the timer after a successful submission', async () => {
     render();
     api.submitSession.mockReturnValue(of({ sessionId: 'is_1' }));
-    const syncSpy = jest.spyOn(TestBed.inject(BackendInterviewTimerService), 'syncFromServer');
+    const syncSpy = jest.spyOn(
+      TestBed.inject(BackendInterviewTimerService),
+      'syncFromServer'
+    );
     await invokeSubmit();
     fixture.detectChanges();
     await settleMicrotasks();

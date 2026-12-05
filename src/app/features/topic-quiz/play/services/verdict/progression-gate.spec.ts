@@ -1,4 +1,7 @@
-import { blocksIntermediateProgression, questionBlocksResults } from './progression-gate';
+import {
+  blocksIntermediateProgression,
+  questionBlocksResults
+} from './progression-gate';
 
 /**
  * Next is "answered" (a selection plus a completed backend response, or an authoritative expiry; the component adds its own

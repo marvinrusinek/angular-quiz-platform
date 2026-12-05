@@ -49,29 +49,42 @@ export class QqcOrchTimerService {
   private expiredQuestionText(host: Host, targetIndex?: number): string | null {
     const hasTarget = typeof targetIndex === 'number' && targetIndex >= 0;
     const idx = hasTarget ? targetIndex : host.currentQuestionIndex();
-    const inDisplayOrder = (this.quizService as any)?.getQuestionsInDisplayOrder?.()?.[idx as number]
-      ?.questionText;
+    const inDisplayOrder = (
+      this.quizService as any
+    )?.getQuestionsInDisplayOrder?.()?.[idx as number]?.questionText;
 
     // An explicit target names THE question that expired; it must never be replaced by whatever the host happens to be
     // showing (which can be a different question while a navigation settles).
     if (hasTarget) {
-      return typeof inDisplayOrder === 'string' && inDisplayOrder.length > 0 ? inDisplayOrder : null;
+      return typeof inDisplayOrder === 'string' && inDisplayOrder.length > 0
+        ? inDisplayOrder
+        : null;
     }
 
     const direct = host.currentQuestion()?.questionText;
     if (typeof direct === 'string' && direct.length > 0) return direct;
 
-    return typeof inDisplayOrder === 'string' && inDisplayOrder.length > 0 ? inDisplayOrder : null;
+    return typeof inDisplayOrder === 'string' && inDisplayOrder.length > 0
+      ? inDisplayOrder
+      : null;
   }
 
-  private revealExpired(host: Host, targetIndex?: number): Observable<ReadonlySet<string>> {
+  private revealExpired(
+    host: Host,
+    targetIndex?: number
+  ): Observable<ReadonlySet<string>> {
     const quizId = (this.quizService as any)?.quizId as string | undefined;
     const questionText = this.expiredQuestionText(host, targetIndex);
     if (!quizId || !questionText) return of(new Set<string>());
 
     return this.verdicts
       .revealExpiredQuestion(quizId, questionText)
-      .pipe(map((result) => new Set(result.correctOptionTexts.map((text) => norm(text)))));
+      .pipe(
+        map(
+          (result) =>
+            new Set(result.correctOptionTexts.map((text) => norm(text)))
+        )
+      );
   }
 
   runOnQuestionTimedOut(host: Host, targetIndex?: number): void {
@@ -136,7 +149,8 @@ export class QqcOrchTimerService {
         host.cdRef.markForCheck();
       },
       resolveFormatted: (idx: number) => host.resolveFormatted(idx),
-      revealFeedbackForAllOptions: (opts: Option[]) => host.revealFeedbackForAllOptions(opts),
+      revealFeedbackForAllOptions: (opts: Option[]) =>
+        host.revealFeedbackForAllOptions(opts),
       forceDisableSharedOption: () => host.forceDisableSharedOption(),
       updateBindingsAndOptions: () => host.disableAllBindingsAndOptions(),
       markForCheck: () => host.cdRef.markForCheck()
@@ -160,7 +174,10 @@ export class QqcOrchTimerService {
       result.explanationToDisplay &&
       host.explanationTextService?.timeoutFetByIndex?.set
     ) {
-      host.explanationTextService.timeoutFetByIndex.set(timedOutIdx, result.explanationToDisplay);
+      host.explanationTextService.timeoutFetByIndex.set(
+        timedOutIdx,
+        result.explanationToDisplay
+      );
     }
 
     // Timer expiry no longer writes the heading directly — the single-source
@@ -178,7 +195,10 @@ export class QqcOrchTimerService {
     }
   }
 
-  runHandleTimerStoppedForActiveQuestion(host: Host, reason: 'timeout' | 'stopped'): void {
+  runHandleTimerStoppedForActiveQuestion(
+    host: Host,
+    reason: 'timeout' | 'stopped'
+  ): void {
     const stopped = host.timerEffect.handleTimerStoppedForActiveQuestion({
       reason,
       timerStoppedForQuestion: host._timerStoppedForQuestion,
@@ -189,7 +209,8 @@ export class QqcOrchTimerService {
       sharedOptionBindings: host.sharedOptionComponent?.()?.optionBindings(),
       currentQuestion: host.currentQuestion(),
       normalizeIndex: (idx: number) => host.normalizeIndex(idx),
-      revealFeedbackForAllOptions: (opts: Option[]) => host.revealFeedbackForAllOptions(opts),
+      revealFeedbackForAllOptions: (opts: Option[]) =>
+        host.revealFeedbackForAllOptions(opts),
       forceDisableSharedOption: () => host.forceDisableSharedOption(),
       updateBindingsAndOptions: () => host.disableAllBindingsAndOptions(),
       markForCheck: () => host.cdRef.markForCheck()
@@ -241,16 +262,17 @@ export class QqcOrchTimerService {
     host.showExplanationChange?.emit(true);
     host.cdRef.markForCheck();
 
-    const { formattedText, needsAsyncRepair } = await host.timerEffect.performTimerExpiredForAsync({
-      i0,
-      normalizeIndex: (idx: number) => host.normalizeIndex(idx),
-      questions: host.questions(),
-      currentQuestionIndex: host.currentQuestionIndex(),
-      currentQuestion: host.currentQuestion(),
-      formattedByIndex: host._formattedByIndex,
-      fixedQuestionIndex: host.fixedQuestionIndex(),
-      updateExplanationText: (idx: number) => host.updateExplanationText(idx)
-    });
+    const { formattedText, needsAsyncRepair } =
+      await host.timerEffect.performTimerExpiredForAsync({
+        i0,
+        normalizeIndex: (idx: number) => host.normalizeIndex(idx),
+        questions: host.questions(),
+        currentQuestionIndex: host.currentQuestionIndex(),
+        currentQuestion: host.currentQuestion(),
+        formattedByIndex: host._formattedByIndex,
+        fixedQuestionIndex: host.fixedQuestionIndex(),
+        updateExplanationText: (idx: number) => host.updateExplanationText(idx)
+      });
 
     if (formattedText) {
       host.applyExplanationTextInZone(formattedText);
@@ -265,7 +287,8 @@ export class QqcOrchTimerService {
           formattedByIndex: host._formattedByIndex,
           fixedQuestionIndex: host.fixedQuestionIndex(),
           currentQuestionIndex: host.currentQuestionIndex(),
-          updateExplanationText: (idx: number) => host.updateExplanationText(idx)
+          updateExplanationText: (idx: number) =>
+            host.updateExplanationText(idx)
         })
         .then((repaired: string | null) => {
           if (repaired) {

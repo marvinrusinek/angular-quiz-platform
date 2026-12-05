@@ -12,9 +12,19 @@ describe('ScrollDownIndicatorComponent', () => {
   let fixture: ComponentFixture<ScrollDownIndicatorComponent>;
   let component: ScrollDownIndicatorComponent;
 
-  const setScroll = (scrollY: number, scrollHeight: number, innerHeight = 800) => {
-    Object.defineProperty(window, 'innerHeight', { value: innerHeight, configurable: true });
-    Object.defineProperty(window, 'scrollY', { value: scrollY, configurable: true });
+  const setScroll = (
+    scrollY: number,
+    scrollHeight: number,
+    innerHeight = 800
+  ) => {
+    Object.defineProperty(window, 'innerHeight', {
+      value: innerHeight,
+      configurable: true
+    });
+    Object.defineProperty(window, 'scrollY', {
+      value: scrollY,
+      configurable: true
+    });
     Object.defineProperty(document.documentElement, 'scrollHeight', {
       value: scrollHeight,
       configurable: true
@@ -22,7 +32,9 @@ describe('ScrollDownIndicatorComponent', () => {
   };
 
   const btn = () =>
-    fixture.nativeElement.querySelector('.scroll-indicator') as HTMLButtonElement | null;
+    fixture.nativeElement.querySelector(
+      '.scroll-indicator'
+    ) as HTMLButtonElement | null;
   const icon = () => btn()?.querySelector('i')?.textContent?.trim();
 
   beforeEach(async () => {
@@ -138,9 +150,19 @@ describe('ScrollDownIndicatorComponent — jump mode', () => {
   let fixture: ComponentFixture<ScrollDownIndicatorComponent>;
   let component: ScrollDownIndicatorComponent;
 
-  const setScroll = (scrollY: number, scrollHeight: number, innerHeight = 800) => {
-    Object.defineProperty(window, 'innerHeight', { value: innerHeight, configurable: true });
-    Object.defineProperty(window, 'scrollY', { value: scrollY, configurable: true });
+  const setScroll = (
+    scrollY: number,
+    scrollHeight: number,
+    innerHeight = 800
+  ) => {
+    Object.defineProperty(window, 'innerHeight', {
+      value: innerHeight,
+      configurable: true
+    });
+    Object.defineProperty(window, 'scrollY', {
+      value: scrollY,
+      configurable: true
+    });
     Object.defineProperty(document.documentElement, 'scrollHeight', {
       value: scrollHeight,
       configurable: true
@@ -159,7 +181,9 @@ describe('ScrollDownIndicatorComponent — jump mode', () => {
     });
   };
   const btn = () =>
-    fixture.nativeElement.querySelector('.scroll-indicator') as HTMLButtonElement | null;
+    fixture.nativeElement.querySelector(
+      '.scroll-indicator'
+    ) as HTMLButtonElement | null;
   const icon = () => btn()?.querySelector('i')?.textContent?.trim();
   const at = (scrollY: number, scrollHeight = 2000, innerHeight = 800) => {
     setScroll(scrollY, scrollHeight, innerHeight);
@@ -222,7 +246,11 @@ describe('ScrollDownIndicatorComponent — jump mode', () => {
     const spy = jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
     component.onClick();
     expect(spy).toHaveBeenCalledTimes(1);
-    expect(spy.mock.calls[0][0]).toEqual({ top: 1200, left: 0, behavior: 'smooth' });
+    expect(spy.mock.calls[0][0]).toEqual({
+      top: 1200,
+      left: 0,
+      behavior: 'smooth'
+    });
   });
 
   it('chevron UP jumps straight to the top', () => {
@@ -230,7 +258,11 @@ describe('ScrollDownIndicatorComponent — jump mode', () => {
     const spy = jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
     component.onClick();
     expect(spy).toHaveBeenCalledTimes(1);
-    expect(spy.mock.calls[0][0]).toEqual({ top: 0, left: 0, behavior: 'smooth' });
+    expect(spy.mock.calls[0][0]).toEqual({
+      top: 0,
+      left: 0,
+      behavior: 'smooth'
+    });
   });
 
   it('never pages by a screenful (no scrollBy) in jump mode', () => {
@@ -246,7 +278,11 @@ describe('ScrollDownIndicatorComponent — jump mode', () => {
     at(0);
     const spy = jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
     component.onClick();
-    expect(spy.mock.calls[0][0]).toEqual({ top: 1200, left: 0, behavior: 'auto' });
+    expect(spy.mock.calls[0][0]).toEqual({
+      top: 1200,
+      left: 0,
+      behavior: 'auto'
+    });
     at(1100);
     component.onClick();
     expect(spy.mock.calls[1][0]).toEqual({ top: 0, left: 0, behavior: 'auto' });
@@ -259,7 +295,9 @@ describe('ScrollDownIndicatorComponent — jump mode', () => {
     expect(b.hasAttribute('tabindex')).toBe(false); // natively focusable
     expect(b.getAttribute('role')).toBeNull();
     expect(b.getAttribute('aria-live')).toBeNull();
-    expect(fixture.nativeElement.querySelector('[aria-live], [role="status"]')).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('[aria-live], [role="status"]')
+    ).toBeNull();
     const spy = jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
     b.click(); // what Enter / Space dispatch on a native button
     expect(spy).toHaveBeenCalledTimes(1);
@@ -284,7 +322,10 @@ describe('ScrollDownIndicatorComponent — default mode is unchanged', () => {
     const fixture = TestBed.createComponent(ScrollDownIndicatorComponent);
     const component = fixture.componentInstance;
     expect(component.mode()).toBe('elevator');
-    Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
+    Object.defineProperty(window, 'innerHeight', {
+      value: 800,
+      configurable: true
+    });
     Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
     Object.defineProperty(document.documentElement, 'scrollHeight', {
       value: 2000,
@@ -292,7 +333,9 @@ describe('ScrollDownIndicatorComponent — default mode is unchanged', () => {
     });
     component.onWindowScroll();
     fixture.detectChanges();
-    const b = fixture.nativeElement.querySelector('.scroll-indicator') as HTMLElement;
+    const b = fixture.nativeElement.querySelector(
+      '.scroll-indicator'
+    ) as HTMLElement;
     expect(b.getAttribute('aria-label')).toBe('Scroll down');
     const by = jest.spyOn(window, 'scrollBy').mockImplementation(() => {});
     const to = jest.spyOn(window, 'scrollTo').mockImplementation(() => {});

@@ -56,7 +56,11 @@ function issueReceipt(text: string): void {
   });
 }
 
-const item = (i: number, text: string, extra: Partial<ScoreAnalysisItem> = {}): ScoreAnalysisItem => ({
+const item = (
+  i: number,
+  text: string,
+  extra: Partial<ScoreAnalysisItem> = {}
+): ScoreAnalysisItem => ({
   questionIndex: i,
   questionText: text,
   wasCorrect: false,
@@ -79,7 +83,10 @@ beforeEach(() => {
       provideHttpClient(),
       provideHttpClientTesting(),
       { provide: API_BASE_URL, useValue: BASE },
-      { provide: TOPIC_QUIZ_VERDICT_ADAPTER, useExisting: ApiTopicQuizVerdictAdapter }
+      {
+        provide: TOPIC_QUIZ_VERDICT_ADAPTER,
+        useExisting: ApiTopicQuizVerdictAdapter
+      }
     ]
   });
   http = TestBed.inject(HttpTestingController);
@@ -129,7 +136,10 @@ describe('TopicQuizAttemptService — read-only receipt lookup', () => {
     attempts.revealIssued(QUIZ, 'Q0').subscribe((r) => (result = r));
     const req = http.expectOne(url.check);
     expect(req.request.headers.get('X-Question-Receipt')).toBe('receipt:Q0');
-    expect(req.request.body).toEqual({ questionText: 'Q0', selectedOptionTexts: [] });
+    expect(req.request.body).toEqual({
+      questionText: 'Q0',
+      selectedOptionTexts: []
+    });
     req.flush(expired(['A'], 'why'));
     expect(result).toEqual(expired(['A'], 'why'));
   });
@@ -154,7 +164,10 @@ describe('TopicQuizAttemptService — read-only receipt lookup', () => {
     attempts.revealIssued(QUIZ, 'Q0').subscribe({ error: (e) => (error = e) });
     http
       .expectOne(url.check)
-      .flush({}, { status: 429, statusText: 'Too Many', headers: { 'Retry-After': '3' } });
+      .flush(
+        {},
+        { status: 429, statusText: 'Too Many', headers: { 'Retry-After': '3' } }
+      );
     expect(error).toBeInstanceOf(ReviewRevealRateLimitedError);
     expect((error as ReviewRevealRateLimitedError).retryAfterMs).toBe(3000);
   });
@@ -218,7 +231,12 @@ describe('ReviewRevealService.reveals', () => {
     texts.forEach(issueReceipt);
     jest.advanceTimersByTime(31_000);
     const got: ReviewReveal[] = [];
-    service.reveals(QUIZ, texts.map((t, i) => item(i, t))).subscribe((r) => got.push(r));
+    service
+      .reveals(
+        QUIZ,
+        texts.map((t, i) => item(i, t))
+      )
+      .subscribe((r) => got.push(r));
     jest.advanceTimersByTime(0);
 
     const inFlight: TestRequest[] = [...checks()];
@@ -242,7 +260,9 @@ describe('ReviewRevealService.reveals', () => {
     issueReceipt('Q1');
     jest.advanceTimersByTime(31_000);
     const got: ReviewReveal[] = [];
-    service.reveals(QUIZ, [item(0, 'Q0'), item(1, 'Q1')]).subscribe((r) => got.push(r));
+    service
+      .reveals(QUIZ, [item(0, 'Q0'), item(1, 'Q1')])
+      .subscribe((r) => got.push(r));
     jest.advanceTimersByTime(0);
 
     const reqs = checks();
@@ -253,10 +273,14 @@ describe('ReviewRevealService.reveals', () => {
 
     const byText = Object.fromEntries(got.map((g) => [g.questionText, g]));
     expect(byText['Q0']).toEqual({
-      questionText: 'Q0', correctOptionTexts: ['A0'], explanation: 'about-q0'
+      questionText: 'Q0',
+      correctOptionTexts: ['A0'],
+      explanation: 'about-q0'
     });
     expect(byText['Q1']).toEqual({
-      questionText: 'Q1', correctOptionTexts: ['B1'], explanation: 'about-q1'
+      questionText: 'Q1',
+      correctOptionTexts: ['B1'],
+      explanation: 'about-q1'
     });
   });
 
@@ -272,9 +296,11 @@ describe('ReviewRevealService.reveals', () => {
     jest.advanceTimersByTime(0);
 
     const reqs = checks();
-    reqs.find((r) => r.request.body.questionText === 'Q0')!
+    reqs
+      .find((r) => r.request.body.questionText === 'Q0')!
       .flush({}, { status: 500, statusText: 'boom' });
-    reqs.find((r) => r.request.body.questionText === 'Q1')!
+    reqs
+      .find((r) => r.request.body.questionText === 'Q1')!
       .flush(expired(['B'], 'ok'));
     expect(errored).toBe(false);
     expect(got.map((g) => g.questionText)).toEqual(['Q1']);
@@ -287,7 +313,10 @@ describe('ReviewRevealService.reveals', () => {
     service.reveals(QUIZ, [item(0, 'Q0')]).subscribe((r) => got.push(r));
     jest.advanceTimersByTime(0);
 
-    checks()[0].flush({}, { status: 429, statusText: 'x', headers: { 'Retry-After': '2' } });
+    checks()[0].flush(
+      {},
+      { status: 429, statusText: 'x', headers: { 'Retry-After': '2' } }
+    );
     jest.advanceTimersByTime(1_900);
     expect(checks()).toHaveLength(0);
     jest.advanceTimersByTime(200);
@@ -312,7 +341,10 @@ describe('ReviewRevealService.reveals', () => {
       const open = checks();
       sent += open.length;
       open.forEach((r) =>
-        r.flush({}, { status: 429, statusText: 'x', headers: { 'Retry-After': '1' } })
+        r.flush(
+          {},
+          { status: 429, statusText: 'x', headers: { 'Retry-After': '1' } }
+        )
       );
       jest.advanceTimersByTime(1_100);
     }
@@ -347,7 +379,11 @@ describe('mergeReviewReveals', () => {
       questionText: text,
       options: options.map((t, i) => ({ optionId: i + 1, text: t }))
     }) as unknown as QuizQuestion;
-  const reveal = (text: string, correct: string[], explanation: string): ReviewReveal => ({
+  const reveal = (
+    text: string,
+    correct: string[],
+    explanation: string
+  ): ReviewReveal => ({
     questionText: text,
     correctOptionTexts: correct,
     explanation
@@ -364,7 +400,11 @@ describe('mergeReviewReveals', () => {
 
   it('adds the reveal to the matching unrevealed item only', () => {
     const analysis = [item(0, 'Q0', { wasCorrect: false }), item(1, 'Q1')];
-    const out = mergeReviewReveals(analysis, map(reveal('Q0', ['B0'], 'why-0')), questions);
+    const out = mergeReviewReveals(
+      analysis,
+      map(reveal('Q0', ['B0'], 'why-0')),
+      questions
+    );
     expect(out[0]).toMatchObject({
       correctOptionTexts: ['B0'],
       correctOptionIds: ['2'],
@@ -375,15 +415,23 @@ describe('mergeReviewReveals', () => {
   });
 
   it('never overwrites a reveal the item already carries', () => {
-    const analysis = [item(0, 'Q0', { explanation: 'earned', correctOptionTexts: ['A0'] })];
-    const out = mergeReviewReveals(analysis, map(reveal('Q0', ['B0'], 'other')), questions);
+    const analysis = [
+      item(0, 'Q0', { explanation: 'earned', correctOptionTexts: ['A0'] })
+    ];
+    const out = mergeReviewReveals(
+      analysis,
+      map(reveal('Q0', ['B0'], 'other')),
+      questions
+    );
     expect(out[0]).toBe(analysis[0]);
   });
 
-  it('ignores a reveal whose options are not this question\'s (no cross-question leak)', () => {
+  it("ignores a reveal whose options are not this question's (no cross-question leak)", () => {
     const analysis = [item(0, 'Q0')];
     const out = mergeReviewReveals(
-      analysis, map(reveal('Q0', ['B1'], 'about-q1')), questions
+      analysis,
+      map(reveal('Q0', ['B1'], 'about-q1')),
+      questions
     );
     expect(out[0]).toBe(analysis[0]);
     expect(JSON.stringify(out)).not.toContain('about-q1');
@@ -413,7 +461,11 @@ describe('ReviewRevealService — skipped questions via the post-attempt review'
   const reviewUrl = `${BASE}/quizzes/${QUIZ}/review`;
   const reviewBody = (qs: { t: string; c: string[]; e: string }[]) => ({
     quizId: QUIZ,
-    questions: qs.map((q) => ({ questionText: q.t, correctOptionTexts: q.c, explanation: q.e }))
+    questions: qs.map((q) => ({
+      questionText: q.t,
+      correctOptionTexts: q.c,
+      explanation: q.e
+    }))
   });
   const run = (analysis: ScoreAnalysisItem[]): ReviewReveal[] => {
     const out: ReviewReveal[] = [];
@@ -425,29 +477,46 @@ describe('ReviewRevealService — skipped questions via the post-attempt review'
   const giveProof = (): void =>
     sessionStorage.setItem(
       credentialsKey,
-      JSON.stringify({ attemptReceipt: 'attempt-1', proof: 'proof-1', finalization: 'final-1' })
+      JSON.stringify({
+        attemptReceipt: 'attempt-1',
+        proof: 'proof-1',
+        finalization: 'final-1'
+      })
     );
   /** Only a verified answer so far: a /check proof, NOT yet finalized. */
   const giveProofOnly = (): void =>
-    sessionStorage.setItem(credentialsKey, JSON.stringify({ attemptReceipt: 'attempt-1', proof: 'proof-1' }));
+    sessionStorage.setItem(
+      credentialsKey,
+      JSON.stringify({ attemptReceipt: 'attempt-1', proof: 'proof-1' })
+    );
 
   beforeEach(() => sessionStorage.clear());
 
   it('asks the review once, with the attempt receipt and the FINALIZATION, and returns only the skipped questions', () => {
     giveProof();
-    const out = run([item(0, 'Q0'), item(1, 'Q1'), item(2, 'Q2', { explanation: 'already earned' })]);
+    const out = run([
+      item(0, 'Q0'),
+      item(1, 'Q1'),
+      item(2, 'Q2', { explanation: 'already earned' })
+    ]);
     const req = http.expectOne(reviewUrl);
     expect(req.request.method).toBe('POST');
     expect(req.request.headers.get('X-Attempt-Receipt')).toBe('attempt-1');
     expect(req.request.headers.get('X-Attempt-Finalization')).toBe('final-1');
     expect(req.request.headers.has('X-Finalization-Proof')).toBe(false); // a /check proof is never what authorizes the review
-    req.flush(reviewBody([
-      { t: 'Q0', c: ['A'], e: 'why 0' },
-      { t: 'Q1', c: ['B', 'C'], e: 'why 1' },
-      { t: 'Q2', c: ['D'], e: 'why 2' } // already covered: must not be returned
-    ]));
+    req.flush(
+      reviewBody([
+        { t: 'Q0', c: ['A'], e: 'why 0' },
+        { t: 'Q1', c: ['B', 'C'], e: 'why 1' },
+        { t: 'Q2', c: ['D'], e: 'why 2' } // already covered: must not be returned
+      ])
+    );
     expect(out.map((r) => r.questionText)).toEqual(['Q0', 'Q1']);
-    expect(out[1]).toEqual({ questionText: 'Q1', correctOptionTexts: ['B', 'C'], explanation: 'why 1' });
+    expect(out[1]).toEqual({
+      questionText: 'Q1',
+      correctOptionTexts: ['B', 'C'],
+      explanation: 'why 1'
+    });
   });
 
   it('requests nothing without a proof (no attempt has been verified), and never creates a receipt', () => {
@@ -491,7 +560,9 @@ describe('ReviewRevealService — skipped questions via the post-attempt review'
     req.flush(reviewBody([{ t: 'Q0', c: ['A'], e: 'why' }]));
     expect(out.map((r) => r.questionText)).toEqual(['Q0']);
     // stored, so a reload can still review
-    expect(JSON.parse(sessionStorage.getItem(credentialsKey)!).finalization).toBe('final-9');
+    expect(
+      JSON.parse(sessionStorage.getItem(credentialsKey)!).finalization
+    ).toBe('final-9');
   });
 
   it('finalizing is idempotent, needs a proof, and a refusal leaves the review unavailable', () => {
@@ -505,7 +576,10 @@ describe('ReviewRevealService — skipped questions via the post-attempt review'
     attempts.finalizeAttempt(QUIZ).subscribe();
     const reqs = http.match(`${BASE}/quizzes/${QUIZ}/attempts/finalize`);
     expect(reqs).toHaveLength(1); // one request for both calls
-    reqs[0]!.flush({ error: { code: 'UNAUTHORIZED' } }, { status: 401, statusText: 'Unauthorized' });
+    reqs[0]!.flush(
+      { error: { code: 'UNAUTHORIZED' } },
+      { status: 401, statusText: 'Unauthorized' }
+    );
     expect(attempts.canReview(QUIZ)).toBe(false);
     expect(run([item(0, 'Q0')])).toEqual([]);
   });
@@ -514,10 +588,12 @@ describe('ReviewRevealService — skipped questions via the post-attempt review'
     giveProof();
     issueReceipt('Q0'); // started, unanswered
     const out = run([item(0, 'Q0'), item(1, 'Q1')]);
-    http.expectOne(reviewUrl).flush(reviewBody([
-      { t: 'Q0', c: ['A'], e: 'why 0' },
-      { t: 'Q1', c: ['B'], e: 'why 1' }
-    ]));
+    http.expectOne(reviewUrl).flush(
+      reviewBody([
+        { t: 'Q0', c: ['A'], e: 'why 0' },
+        { t: 'Q1', c: ['B'], e: 'why 1' }
+      ])
+    );
     expect(out.map((r) => r.questionText).sort()).toEqual(['Q0', 'Q1']);
   });
 
@@ -525,8 +601,15 @@ describe('ReviewRevealService — skipped questions via the post-attempt review'
     giveProof();
     let errored = false;
     const out: ReviewReveal[] = [];
-    service.reveals(QUIZ, [item(0, 'Q0')]).subscribe({ next: (r) => out.push(r), error: () => (errored = true) });
-    http.expectOne(reviewUrl).flush({ error: { code: 'UNAUTHORIZED' } }, { status: 401, statusText: 'Unauthorized' });
+    service
+      .reveals(QUIZ, [item(0, 'Q0')])
+      .subscribe({ next: (r) => out.push(r), error: () => (errored = true) });
+    http
+      .expectOne(reviewUrl)
+      .flush(
+        { error: { code: 'UNAUTHORIZED' } },
+        { status: 401, statusText: 'Unauthorized' }
+      );
     expect(out).toEqual([]);
     expect(errored).toBe(false);
   });
@@ -542,11 +625,23 @@ describe('ReviewRevealService — skipped questions via the post-attempt review'
     giveProof();
     const analysis = [item(0, 'Q0')];
     const questions: QuizQuestion[] = [
-      { questionText: 'Q0', options: [{ optionId: 1, text: 'A' }, { optionId: 2, text: 'B' }] } as QuizQuestion
+      {
+        questionText: 'Q0',
+        options: [
+          { optionId: 1, text: 'A' },
+          { optionId: 2, text: 'B' }
+        ]
+      } as QuizQuestion
     ];
     const out = run(analysis);
-    http.expectOne(reviewUrl).flush(reviewBody([{ t: 'Q0', c: ['B'], e: 'why' }]));
-    const merged = mergeReviewReveals(analysis, new Map(out.map((r) => [r.questionText.toLowerCase(), r])), questions);
+    http
+      .expectOne(reviewUrl)
+      .flush(reviewBody([{ t: 'Q0', c: ['B'], e: 'why' }]));
+    const merged = mergeReviewReveals(
+      analysis,
+      new Map(out.map((r) => [r.questionText.toLowerCase(), r])),
+      questions
+    );
     expect(merged[0]!.correctOptionTexts).toEqual(['B']);
     expect(merged[0]!.explanation).toBe('why');
     expect(merged[0]!.wasCorrect).toBe(false); // zero credit
@@ -556,28 +651,53 @@ describe('ReviewRevealService — skipped questions via the post-attempt review'
 
 describe('finalization proof capture from /check', () => {
   const key = `topicQuizReviewCredentials:v1:${QUIZ}`;
-  const adapter = (): ApiTopicQuizVerdictAdapter => TestBed.inject(ApiTopicQuizVerdictAdapter);
+  const adapter = (): ApiTopicQuizVerdictAdapter =>
+    TestBed.inject(ApiTopicQuizVerdictAdapter);
 
   beforeEach(() => sessionStorage.clear());
 
   it('stores the proof with the attempt receipt, and strips it from the result the app sees', () => {
     let result: Record<string, unknown> | undefined;
-    adapter().check(QUIZ, 'Q0', ['A']).subscribe((r) => (result = r as unknown as Record<string, unknown>));
+    adapter()
+      .check(QUIZ, 'Q0', ['A'])
+      .subscribe((r) => (result = r as unknown as Record<string, unknown>));
     http.expectOne(url.attempts).flush({ attemptReceipt: 'attempt-9' });
-    http.expectOne(url.start).flush({ questionReceipt: 'rq', startedAt: 1, expiresAt: 30_001 });
+    http
+      .expectOne(url.start)
+      .flush({ questionReceipt: 'rq', startedAt: 1, expiresAt: 30_001 });
     http.expectOne(url.check).flush({
-      status: 'resolved', correct: false, correctOptionTexts: ['B'], explanation: 'why', finalizationProof: 'signed.proof'
+      status: 'resolved',
+      correct: false,
+      correctOptionTexts: ['B'],
+      explanation: 'why',
+      finalizationProof: 'signed.proof'
     });
-    expect(result).toEqual({ status: 'resolved', correct: false, correctOptionTexts: ['B'], explanation: 'why' });
-    expect(JSON.parse(sessionStorage.getItem(key)!)).toEqual({ attemptReceipt: 'attempt-9', proof: 'signed.proof' });
+    expect(result).toEqual({
+      status: 'resolved',
+      correct: false,
+      correctOptionTexts: ['B'],
+      explanation: 'why'
+    });
+    expect(JSON.parse(sessionStorage.getItem(key)!)).toEqual({
+      attemptReceipt: 'attempt-9',
+      proof: 'signed.proof'
+    });
     expect(attempts.hasFinalizationProof(QUIZ)).toBe(true);
   });
 
   it('a response without a proof (nothing established) stores nothing', () => {
     adapter().check(QUIZ, 'Q0', []).subscribe();
     http.expectOne(url.attempts).flush({ attemptReceipt: 'attempt-9' });
-    http.expectOne(url.start).flush({ questionReceipt: 'rq', startedAt: 1, expiresAt: 30_001 });
-    http.expectOne(url.check).flush({ status: 'incomplete', selectedVerdicts: [], remainingCorrectCount: 1 });
+    http
+      .expectOne(url.start)
+      .flush({ questionReceipt: 'rq', startedAt: 1, expiresAt: 30_001 });
+    http
+      .expectOne(url.check)
+      .flush({
+        status: 'incomplete',
+        selectedVerdicts: [],
+        remainingCorrectCount: 1
+      });
     expect(sessionStorage.getItem(key)).toBeNull();
     expect(attempts.hasFinalizationProof(QUIZ)).toBe(false);
   });
@@ -586,12 +706,25 @@ describe('finalization proof capture from /check', () => {
     issueReceipt('Q0');
     jest.advanceTimersByTime(30_001);
     attempts.revealIssued(QUIZ, 'Q0').subscribe();
-    http.expectOne(url.check).flush({ status: 'expired', correctOptionTexts: ['A'], explanation: 'why', finalizationProof: 'p-exp' });
-    expect(JSON.parse(sessionStorage.getItem(key)!)).toEqual({ attemptReceipt: 'attempt-1', proof: 'p-exp' });
+    http
+      .expectOne(url.check)
+      .flush({
+        status: 'expired',
+        correctOptionTexts: ['A'],
+        explanation: 'why',
+        finalizationProof: 'p-exp'
+      });
+    expect(JSON.parse(sessionStorage.getItem(key)!)).toEqual({
+      attemptReceipt: 'attempt-1',
+      proof: 'p-exp'
+    });
   });
 
   it('leaving the attempt (restart or quiz switch) drops the proof, so a new attempt cannot review on the old one', () => {
-    sessionStorage.setItem(key, JSON.stringify({ attemptReceipt: 'a', proof: 'p' }));
+    sessionStorage.setItem(
+      key,
+      JSON.stringify({ attemptReceipt: 'a', proof: 'p' })
+    );
     attempts.startQuestion(QUIZ, 'Q0').subscribe(); // binds the service to this quiz
     http.match(() => true);
     attempts.clear();

@@ -70,14 +70,21 @@ export class SharedOptionExplanationService {
     },
     skipGuard = false
   ): void {
-    const { questionIndex, activeQuestionIndex, currentQuestion, getQuestionAtDisplayIndex } =
-      params;
+    const {
+      questionIndex,
+      activeQuestionIndex,
+      currentQuestion,
+      getQuestionAtDisplayIndex
+    } = params;
 
     const resolvedIndex = Number.isFinite(activeQuestionIndex)
       ? Math.max(0, Math.trunc(activeQuestionIndex))
       : Number.isFinite(questionIndex)
         ? Math.max(0, Math.trunc(questionIndex))
-        : this.resolveExplanationQuestionIndex(questionIndex, activeQuestionIndex);
+        : this.resolveExplanationQuestionIndex(
+            questionIndex,
+            activeQuestionIndex
+          );
 
     const question =
       getQuestionAtDisplayIndex(resolvedIndex) ??
@@ -91,7 +98,10 @@ export class SharedOptionExplanationService {
         getQuestionAtDisplayIndex(resolvedIndex) ??
         this.quizService.getQuestionsInDisplayOrder?.()?.[resolvedIndex] ??
         this.quizService.questions?.[resolvedIndex];
-      if (questionAtIndex && questionAtIndex.questionText !== currentQuestion.questionText) {
+      if (
+        questionAtIndex &&
+        questionAtIndex.questionText !== currentQuestion.questionText
+      ) {
         return;
       }
     }
@@ -162,7 +172,10 @@ export class SharedOptionExplanationService {
       this.explanationTextService._fetLocked = false;
       this.explanationTextService.unlockExplanation();
     } catch (err: unknown) {
-      console.error('SharedOptionExplanationService.emitExplanation unlock failed:', err);
+      console.error(
+        'SharedOptionExplanationService.emitExplanation unlock failed:',
+        err
+      );
     }
 
     // Force display flags to TRUE
@@ -186,7 +199,8 @@ export class SharedOptionExplanationService {
     const { resolvedIndex, question } = ctx;
 
     const selectedFromService =
-      this.selectedOptionService.getSelectedOptionsForQuestion(resolvedIndex) ?? [];
+      this.selectedOptionService.getSelectedOptionsForQuestion(resolvedIndex) ??
+      [];
 
     // ── AUTHORIZED COMPLETION ─────────────────────────────────────────
     //
@@ -282,12 +296,16 @@ export class SharedOptionExplanationService {
       question;
     let correctCount = 0;
     const pristineCorrectTexts = new Set<string>();
-    const qText = this.normalize(authQuestion?.questionText ?? question?.questionText);
+    const qText = this.normalize(
+      authQuestion?.questionText ?? question?.questionText
+    );
     try {
       for (const quiz of this.quizService?.quizInitialState ?? []) {
         for (const pq of quiz?.questions ?? []) {
           if (this.normalize(pq?.questionText) !== qText) continue;
-          const correctOpts = (pq?.options ?? []).filter((o: any) => isOptionCorrect(o));
+          const correctOpts = (pq?.options ?? []).filter((o: any) =>
+            isOptionCorrect(o)
+          );
           if (correctOpts.length === 0) continue;
           correctCount = correctOpts.length;
           for (const o of correctOpts) {
@@ -302,22 +320,27 @@ export class SharedOptionExplanationService {
       /* ignore */
     }
     if (correctCount === 0) {
-      correctCount = (authQuestion?.options ?? question!.options).filter((o: any) =>
-        isOptionCorrect(o)
+      correctCount = (authQuestion?.options ?? question!.options).filter(
+        (o: any) => isOptionCorrect(o)
       ).length;
     }
     // The question is returned alongside the counts so the caller can ask it
     // for its DECLARED type rather than inferring one from those counts. Same
     // object the counts came from, so type and count can never describe two
     // different questions.
-    return { correctCount, pristineCorrectTexts, authQuestion: authQuestion ?? null };
+    return {
+      correctCount,
+      pristineCorrectTexts,
+      authQuestion: authQuestion ?? null
+    };
   }
 
   // optionBindings may be a signal (-clean) or array (-main)
   private collectSelectedFromUi(ctx: ExplanationContext): any[] {
     const { optionBindings, optionsToDisplay } = ctx;
     const _rawOb1 = optionBindings as any;
-    const _ob1: any[] = typeof _rawOb1 === 'function' ? (_rawOb1() ?? []) : (_rawOb1 ?? []);
+    const _ob1: any[] =
+      typeof _rawOb1 === 'function' ? (_rawOb1() ?? []) : (_rawOb1 ?? []);
     const visualOptions =
       Array.isArray(_ob1) && _ob1.length > 0
         ? _ob1.map((b: OptionBindings) => b.option)
@@ -354,12 +377,15 @@ export class SharedOptionExplanationService {
 
     const byId = question!.options.find(
       (o: any) =>
-        o?.optionId !== undefined && o?.optionId !== null && String(o.optionId) === String(selId)
+        o?.optionId !== undefined &&
+        o?.optionId !== null &&
+        String(o.optionId) === String(selId)
     );
     if (byId) return isOptionCorrect(byId);
 
     const byText = question!.options.find(
-      (o: any) => this.normalize(o?.text) !== '' && this.normalize(o?.text) === selText
+      (o: any) =>
+        this.normalize(o?.text) !== '' && this.normalize(o?.text) === selText
     );
     if (byText) return isOptionCorrect(byText);
 
@@ -408,7 +434,9 @@ export class SharedOptionExplanationService {
     // The RULE is still chosen by the declared type — only the comparison is
     // local. A declared single question needs one correct pick even when the
     // bank flags several.
-    return isMultiAnswer ? correctSelected >= correctCount : correctSelected >= 1;
+    return isMultiAnswer
+      ? correctSelected >= correctCount
+      : correctSelected >= 1;
   }
 
   private applyMultiAnswerPristineGate(
@@ -432,7 +460,9 @@ export class SharedOptionExplanationService {
     try {
       const idx = resolvedIndex;
       const raw =
-        typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(SK_SEL_Q + idx) : null;
+        typeof sessionStorage !== 'undefined'
+          ? sessionStorage.getItem(SK_SEL_Q + idx)
+          : null;
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) {
@@ -471,7 +501,9 @@ export class SharedOptionExplanationService {
     // revisit guard in shouldShowFet() and left the explanation in the heading
     // instead of the question text after Previous. The durable evidence is
     // still recorded; only the per-visit claim is withheld.
-    this.quizStateService.markUserInteracted(displayIndex, { visitScoped: false });
+    this.quizStateService.markUserInteracted(displayIndex, {
+      visitScoped: false
+    });
 
     const contextKey = this.buildExplanationContext(displayIndex);
 
@@ -488,8 +520,14 @@ export class SharedOptionExplanationService {
     });
 
     const displayOptions = { context: contextKey, force: true } as const;
-    this.explanationTextService.setShouldDisplayExplanation(true, displayOptions);
-    this.explanationTextService.setIsExplanationTextDisplayed(true, displayOptions);
+    this.explanationTextService.setShouldDisplayExplanation(
+      true,
+      displayOptions
+    );
+    this.explanationTextService.setIsExplanationTextDisplayed(
+      true,
+      displayOptions
+    );
     this.explanationTextService.setResetComplete(true);
 
     this.explanationTextService.lockExplanation();
@@ -501,12 +539,17 @@ export class SharedOptionExplanationService {
   }
 
   buildExplanationContext(questionIndex: number): string {
-    const normalized = Number.isFinite(questionIndex) ? Math.max(0, Math.floor(questionIndex)) : 0;
+    const normalized = Number.isFinite(questionIndex)
+      ? Math.max(0, Math.floor(questionIndex))
+      : 0;
 
     return `question:${normalized}`;
   }
 
-  scheduleExplanationVerification(displayIndex: number, explanationText: string): void {
+  scheduleExplanationVerification(
+    displayIndex: number,
+    explanationText: string
+  ): void {
     requestAnimationFrame(() => {
       let latest: string | null = null;
       try {
@@ -534,10 +577,15 @@ export class SharedOptionExplanationService {
     currentQuestionIndex: number,
     resolvedQuestionIndex: number | null
   ): number {
-    const explicit = Number.isFinite(questionIndex) ? Math.max(0, Math.floor(questionIndex)) : null;
+    const explicit = Number.isFinite(questionIndex)
+      ? Math.max(0, Math.floor(questionIndex))
+      : null;
 
     const resolved =
-      explicit ?? getActiveQuestionIndex() ?? currentQuestionIndex ?? resolvedQuestionIndex;
+      explicit ??
+      getActiveQuestionIndex() ??
+      currentQuestionIndex ??
+      resolvedQuestionIndex;
     return Number.isFinite(resolved) ? Math.max(0, Math.floor(resolved!)) : 0;
   }
 
@@ -552,7 +600,10 @@ export class SharedOptionExplanationService {
    *   3. The service-level current question index
    *   4. Emergency fallback: 0
    */
-  resolveExplanationQuestionIndex(questionIndex: number, activeQuestionIndex: number): number {
+  resolveExplanationQuestionIndex(
+    questionIndex: number,
+    activeQuestionIndex: number
+  ): number {
     if (Number.isFinite(questionIndex)) {
       return Math.max(0, Math.trunc(questionIndex));
     }
@@ -562,7 +613,8 @@ export class SharedOptionExplanationService {
     }
 
     const svcIndex =
-      this.quizService?.getCurrentQuestionIndex?.() ?? this.quizService?.currentQuestionIndex;
+      this.quizService?.getCurrentQuestionIndex?.() ??
+      this.quizService?.currentQuestionIndex;
     if (typeof svcIndex === 'number' && Number.isFinite(svcIndex)) {
       return Math.max(0, Math.trunc(svcIndex));
     }
@@ -605,11 +657,14 @@ export class SharedOptionExplanationService {
    * key check every click on an unfinished multi-answer question would add
    * another subscriber and the completing verdict would emit N times.
    */
-  private emitWhenVerdictArrives(ctx: ExplanationContext, skipGuard: boolean): void {
+  private emitWhenVerdictArrives(
+    ctx: ExplanationContext,
+    skipGuard: boolean
+  ): void {
     const quizId = (this.quizService as any)?.quizId as string | undefined;
     const questionText =
-      this.quizService.getQuestionsInDisplayOrder?.()?.[ctx.resolvedIndex]?.questionText ??
-      ctx.question?.questionText;
+      this.quizService.getQuestionsInDisplayOrder?.()?.[ctx.resolvedIndex]
+        ?.questionText ?? ctx.question?.questionText;
     if (!quizId || !questionText) return;
 
     const key = `${quizId} ${this.normalize(questionText)}`;
@@ -620,7 +675,8 @@ export class SharedOptionExplanationService {
         filter(
           (arrival) =>
             arrival.quizId === quizId &&
-            this.normalize(arrival.questionText) === this.normalize(questionText)
+            this.normalize(arrival.questionText) ===
+              this.normalize(questionText)
         ),
         take(1)
       )
@@ -631,8 +687,13 @@ export class SharedOptionExplanationService {
         // user may have navigated on — emitting now would put one question's
         // explanation on another's screen.
         const showing =
-          this.quizService.getQuestionsInDisplayOrder?.()?.[ctx.resolvedIndex]?.questionText;
-        if (!showing || this.normalize(showing) !== this.normalize(questionText)) return;
+          this.quizService.getQuestionsInDisplayOrder?.()?.[ctx.resolvedIndex]
+            ?.questionText;
+        if (
+          !showing ||
+          this.normalize(showing) !== this.normalize(questionText)
+        )
+          return;
 
         // Re-entry is bounded: the verdict is terminal now, so the resolver
         // returns text and this path is not taken a second time.
@@ -657,7 +718,9 @@ export class SharedOptionExplanationService {
    * of defect 95a3d3cc was).
    */
   private resolveAuthorizedExplanation(displayIndex: number): string {
-    return authorizedExplanation(this.quizService, displayIndex, this.verdicts) ?? '';
+    return (
+      authorizedExplanation(this.quizService, displayIndex, this.verdicts) ?? ''
+    );
   }
 
   resolveExplanationText(ctx: ExplanationContext): string {
@@ -691,10 +754,13 @@ export class SharedOptionExplanationService {
     }
 
     // 2. Identify the authoritative canonical question
-    const allCanonical = this.quizService.quizDataLoader.getCanonicalQuestions(quizId) || [];
+    const allCanonical =
+      this.quizService.quizDataLoader.getCanonicalQuestions(quizId) || [];
     const currentQText = this.normalize(effectiveQuestion?.questionText);
 
-    let authQ = allCanonical.find((q) => this.normalize(q.questionText) === currentQText);
+    let authQ = allCanonical.find(
+      (q) => this.normalize(q.questionText) === currentQText
+    );
     authQ = authQ || (effectiveQuestion as QuizQuestion);
 
     if (!authQ) return this.resolveAuthorizedExplanation(displayIndex);
@@ -735,7 +801,11 @@ export class SharedOptionExplanationService {
     // against the options AS DISPLAYED so shuffle numbers what is on screen.
     // Same helper and same rule the formatter uses; the local sets remain only
     // for as long as a bank-sourced quiz still populates them.
-    const authorizedTexts = authorizedCorrectTexts(this.quizService, displayIndex, this.verdicts);
+    const authorizedTexts = authorizedCorrectTexts(
+      this.quizService,
+      displayIndex,
+      this.verdicts
+    );
 
     const correctIndices = displayOptions
       .map((opt, i) => {
@@ -747,7 +817,9 @@ export class SharedOptionExplanationService {
 
         const id = Number(opt.optionId);
         const isCorrect =
-          (!isNaN(id) && correctIds.has(id)) || (text && correctTexts.has(text)) || !!opt.correct;
+          (!isNaN(id) && correctIds.has(id)) ||
+          (text && correctTexts.has(text)) ||
+          !!opt.correct;
 
         return isCorrect ? i + 1 : null;
       })

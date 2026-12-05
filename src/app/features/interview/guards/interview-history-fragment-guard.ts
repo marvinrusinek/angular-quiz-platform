@@ -18,7 +18,9 @@ const MOVED_SECTIONS: Readonly<Record<string, string>> = {
  * not bounce the user into the redirecting URL again. Any other fragment, or
  * none, opens Interview History as usual.
  */
-export const interviewHistoryFragmentGuard: CanActivateFn = (route): boolean | UrlTree => {
+export const interviewHistoryFragmentGuard: CanActivateFn = (
+  route
+): boolean | UrlTree => {
   const target = route.fragment ? MOVED_SECTIONS[route.fragment] : undefined;
   return target ? inject(Router).createUrlTree([target]) : true;
 };

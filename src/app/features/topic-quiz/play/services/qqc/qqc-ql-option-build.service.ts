@@ -1,6 +1,11 @@
 import { inject, Service } from '@angular/core';
 
-import { Option, OptionBindings, QuizQuestion, SharedOptionConfig } from '@shared/models';
+import {
+  Option,
+  OptionBindings,
+  QuizQuestion,
+  SharedOptionConfig
+} from '@shared/models';
 
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
@@ -19,7 +24,10 @@ export class QqcQlOptionBuildService {
    * Builds fresh options from a question's raw options.
    * Returns deep-cloned, enriched options with unique IDs.
    */
-  buildFreshOptions(question: QuizQuestion, currentQuestionIndex: number): Option[] {
+  buildFreshOptions(
+    question: QuizQuestion,
+    currentQuestionIndex: number
+  ): Option[] {
     const rawOpts = Array.isArray(question.options)
       ? JSON.parse(JSON.stringify(question.options))
       : [];
@@ -32,7 +40,8 @@ export class QqcQlOptionBuildService {
       showIcon: false,
       active: true,
       disabled: false,
-      feedback: opt.feedback ?? `Default feedback for Q${currentQuestionIndex} Opt${i}`
+      feedback:
+        opt.feedback ?? `Default feedback for Q${currentQuestionIndex} Opt${i}`
     }));
   }
 
@@ -50,7 +59,9 @@ export class QqcQlOptionBuildService {
       active: option.active ?? true,
       selected: option.selected ?? false,
       // PRESERVE ABSENCE — feeds optionsToDisplay via QqcQuestionLoaderService.
-      ...(option.correct === undefined ? {} : { correct: isOptionCorrect(option) })
+      ...(option.correct === undefined
+        ? {}
+        : { correct: isOptionCorrect(option) })
     }));
   }
 
@@ -79,7 +90,10 @@ export class QqcQlOptionBuildService {
   ): { options: Option[]; signature: string | null } {
     if (!currentQuestion) return { options: [], signature: lastSignature };
 
-    if (!Array.isArray(currentQuestion.options) || currentQuestion.options.length === 0) {
+    if (
+      !Array.isArray(currentQuestion.options) ||
+      currentQuestion.options.length === 0
+    ) {
       return { options: [], signature: lastSignature };
     }
 
@@ -96,7 +110,9 @@ export class QqcQlOptionBuildService {
       ...option,
       optionId: option.optionId ?? index,
       // PRESERVE ABSENCE — populateOptionsToDisplay writes live renderer state.
-      ...(option.correct === undefined ? {} : { correct: isOptionCorrect(option) })
+      ...(option.correct === undefined
+        ? {}
+        : { correct: isOptionCorrect(option) })
     }));
 
     return { options: populated, signature };
@@ -105,7 +121,10 @@ export class QqcQlOptionBuildService {
   /**
    * Builds option bindings array for a dynamic component instance.
    */
-  buildOptionBindings(clonedOptions: Option[], isMultipleAnswer: boolean): OptionBindings[] {
+  buildOptionBindings(
+    clonedOptions: Option[],
+    isMultipleAnswer: boolean
+  ): OptionBindings[] {
     return clonedOptions.map((opt, idx) => ({
       aqpHighlightOption: false,
       option: opt,
@@ -173,7 +192,10 @@ export class QqcQlOptionBuildService {
    * Prepares enriched options for a question and determines if the option list
    * needs clearing due to length mismatch.
    */
-  prepareOptionsForQuestion(params: { question: QuizQuestion; currentOptionsLength: number }): {
+  prepareOptionsForQuestion(params: {
+    question: QuizQuestion;
+    currentOptionsLength: number;
+  }): {
     enrichedOptions: Option[];
     shouldClearFirst: boolean;
   } {
@@ -181,7 +203,8 @@ export class QqcQlOptionBuildService {
 
     // If incoming list length differs, caller can clear current list to avoid stale bleed-through
     const shouldClearFirst =
-      enrichedOptions.length > 0 && params.currentOptionsLength !== params.question.options.length;
+      enrichedOptions.length > 0 &&
+      params.currentOptionsLength !== params.question.options.length;
 
     return { enrichedOptions, shouldClearFirst };
   }
@@ -205,13 +228,23 @@ export class QqcQlOptionBuildService {
     questionData: any;
     sharedOptionConfig: SharedOptionConfig | null;
   } {
-    const { instance, componentRef, question, options, isMultipleAnswer, currentQuestionIndex } =
-      params;
+    const {
+      instance,
+      componentRef,
+      question,
+      options,
+      isMultipleAnswer,
+      currentQuestionIndex
+    } = params;
 
     // Configure instance with cloned options and bindings
-    const clonedOptions = structuredClone?.(options) ?? JSON.parse(JSON.stringify(options));
+    const clonedOptions =
+      structuredClone?.(options) ?? JSON.parse(JSON.stringify(options));
 
-    const builtBindings = this.buildOptionBindings(clonedOptions, isMultipleAnswer);
+    const builtBindings = this.buildOptionBindings(
+      clonedOptions,
+      isMultipleAnswer
+    );
 
     try {
       if (componentRef?.setInput) {
@@ -223,17 +256,26 @@ export class QqcQlOptionBuildService {
         try {
           componentRef.setInput('optionsToDisplay', clonedOptions);
         } catch (err: unknown) {
-          swallow('qqc-ql-option-build.service.ts setInput optionsToDisplay', err);
+          swallow(
+            'qqc-ql-option-build.service.ts setInput optionsToDisplay',
+            err
+          );
         }
         try {
-          componentRef.setInput('questionData', { ...question, options: clonedOptions });
+          componentRef.setInput('questionData', {
+            ...question,
+            options: clonedOptions
+          });
         } catch (err: unknown) {
           swallow('qqc-ql-option-build.service.ts setInput questionData', err);
         }
         try {
           componentRef.setInput('optionBindings', builtBindings);
         } catch (err: unknown) {
-          swallow('qqc-ql-option-build.service.ts setInput optionBindings', err);
+          swallow(
+            'qqc-ql-option-build.service.ts setInput optionBindings',
+            err
+          );
         }
       }
       // Also set directly via signal API as a guaranteed write path.
@@ -281,7 +323,10 @@ export class QqcQlOptionBuildService {
       defaultConfig: params.defaultConfig
     });
 
-    const questionData = { ...(instance as any).question(), options: clonedOptions };
+    const questionData = {
+      ...(instance as any).question(),
+      options: clonedOptions
+    };
     const sharedOptionConfig = instance.sharedOptionConfig;
 
     return { clonedOptions, questionData, sharedOptionConfig };

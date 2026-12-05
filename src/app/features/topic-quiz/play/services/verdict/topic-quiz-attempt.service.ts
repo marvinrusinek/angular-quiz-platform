@@ -60,7 +60,10 @@ export class TopicQuizAttemptService {
   private attempt$: Observable<string> | null = null;
 
   /** Canonical question text → in-flight or settled activation. */
-  private readonly questionReceipts = new Map<string, Observable<QuestionActivation>>();
+  private readonly questionReceipts = new Map<
+    string,
+    Observable<QuestionActivation>
+  >();
 
   /**
    * Receipts that have actually SETTLED, by the same key. A plain read-only
@@ -77,7 +80,10 @@ export class TopicQuizAttemptService {
    * source quizzes at once, whereas `attempt$` models the one quiz a Topic Quiz
    * run belongs to and is discarded whenever that quiz changes.
    */
-  private readonly untimedPracticeAttempts = new Map<string, Observable<string>>();
+  private readonly untimedPracticeAttempts = new Map<
+    string,
+    Observable<string>
+  >();
 
   /**
    * Match the server's canonicalization closely enough to key the cache.
@@ -87,7 +93,11 @@ export class TopicQuizAttemptService {
    * receipt, never a wrong answer.
    */
   private cacheKey(questionText: string): string {
-    return questionText.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
+    return questionText
+      .normalize('NFC')
+      .trim()
+      .replace(/\s+/g, ' ')
+      .toLowerCase();
   }
 
   private baseUrl(quizId: string): string {
@@ -121,13 +131,17 @@ export class TopicQuizAttemptService {
 
     if (!this.attempt$) {
       this.attempt$ = this.http
-        .post<{ attemptReceipt: string }>(`${this.baseUrl(quizId)}/attempts`, {})
+        .post<{
+          attemptReceipt: string;
+        }>(`${this.baseUrl(quizId)}/attempts`, {})
         .pipe(
           map((body) => body.attemptReceipt),
           tap((receipt) => {
             if (this.quizId === quizId) this.attemptReceiptValue = receipt;
           }),
-          catchError(() => throwError(() => new QuestionVerdictError('Invalid submission'))),
+          catchError(() =>
+            throwError(() => new QuestionVerdictError('Invalid submission'))
+          ),
           shareReplay({ bufferSize: 1, refCount: false })
         );
     }
@@ -141,7 +155,10 @@ export class TopicQuizAttemptService {
    * receipt, so the question's deadline is not pushed forward by navigating
    * away and back.
    */
-  private activation(quizId: string, questionText: string): Observable<QuestionActivation> {
+  private activation(
+    quizId: string,
+    questionText: string
+  ): Observable<QuestionActivation> {
     this.ensureQuiz(quizId);
 
     const key = this.cacheKey(questionText);
@@ -173,7 +190,9 @@ export class TopicQuizAttemptService {
         this.questionReceipts.delete(key);
         this.settledReceipts.delete(key);
         return throwError(() =>
-          err instanceof QuestionVerdictError ? err : new QuestionVerdictError('Invalid submission')
+          err instanceof QuestionVerdictError
+            ? err
+            : new QuestionVerdictError('Invalid submission')
         );
       }),
       shareReplay({ bufferSize: 1, refCount: false })
@@ -192,13 +211,21 @@ export class TopicQuizAttemptService {
    * deadline rather than issuing a new one, so navigating away and back cannot
    * buy more time.
    */
-  startQuestion(quizId: string, questionText: string): Observable<QuestionTiming> {
-    return this.activation(quizId, questionText).pipe(map(({ deadlineMs }) => ({ deadlineMs })));
+  startQuestion(
+    quizId: string,
+    questionText: string
+  ): Observable<QuestionTiming> {
+    return this.activation(quizId, questionText).pipe(
+      map(({ deadlineMs }) => ({ deadlineMs }))
+    );
   }
 
   /** True when this question already has a receipt. Used by tests and guards. */
   hasStarted(quizId: string, questionText: string): boolean {
-    return this.quizId === quizId && this.questionReceipts.has(this.cacheKey(questionText));
+    return (
+      this.quizId === quizId &&
+      this.questionReceipts.has(this.cacheKey(questionText))
+    );
   }
 
   /**
@@ -208,7 +235,9 @@ export class TopicQuizAttemptService {
    */
   issuedDeadline(quizId: string, questionText: string): number | null {
     if (this.quizId !== quizId) return null;
-    return this.settledReceipts.get(this.cacheKey(questionText))?.deadlineMs ?? null;
+    return (
+      this.settledReceipts.get(this.cacheKey(questionText))?.deadlineMs ?? null
+    );
   }
 
   /**
@@ -224,9 +253,14 @@ export class TopicQuizAttemptService {
    *
    * Touches no verdict state: the caller gets the reveal as a value.
    */
-  revealIssued(quizId: string, questionText: string): Observable<QuestionExpiredResult> {
+  revealIssued(
+    quizId: string,
+    questionText: string
+  ): Observable<QuestionExpiredResult> {
     const issued =
-      this.quizId === quizId ? this.settledReceipts.get(this.cacheKey(questionText)) : undefined;
+      this.quizId === quizId
+        ? this.settledReceipts.get(this.cacheKey(questionText))
+        : undefined;
     if (!issued || Date.now() < issued.deadlineMs) {
       return throwError(() => new QuestionVerdictError('Invalid submission'));
     }
@@ -246,7 +280,10 @@ export class TopicQuizAttemptService {
           ) {
             throw new QuestionVerdictError('Invalid submission');
           }
-          this.rememberFinalizationProof(quizId, (result as { finalizationProof?: unknown }).finalizationProof);
+          this.rememberFinalizationProof(
+            quizId,
+            (result as { finalizationProof?: unknown }).finalizationProof
+          );
           return result;
         }),
         catchError((err: unknown) => {
@@ -255,12 +292,16 @@ export class TopicQuizAttemptService {
             return throwError(
               () =>
                 new ReviewRevealRateLimitedError(
-                  Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : 2000
+                  Number.isFinite(seconds) && seconds > 0
+                    ? seconds * 1000
+                    : 2000
                 )
             );
           }
           return throwError(() =>
-            err instanceof QuestionVerdictError ? err : new QuestionVerdictError('Invalid submission')
+            err instanceof QuestionVerdictError
+              ? err
+              : new QuestionVerdictError('Invalid submission')
           );
         })
       );
@@ -282,7 +323,12 @@ export class TopicQuizAttemptService {
    * so the review survives a reload; it is dropped with the attempt (`clear`).
    */
   rememberFinalizationProof(quizId: string, proof: unknown): void {
-    if (typeof proof !== 'string' || proof.length === 0 || !this.attemptReceiptValue) return;
+    if (
+      typeof proof !== 'string' ||
+      proof.length === 0 ||
+      !this.attemptReceiptValue
+    )
+      return;
     try {
       sessionStorage.setItem(
         this.reviewKey(quizId),
@@ -300,16 +346,28 @@ export class TopicQuizAttemptService {
 
   private reviewCredentials(
     quizId: string
-  ): { attemptReceipt: string; proof: string; finalization: string | null } | null {
+  ): {
+    attemptReceipt: string;
+    proof: string;
+    finalization: string | null;
+  } | null {
     try {
       const raw = sessionStorage.getItem(this.reviewKey(quizId));
       if (!raw) return null;
-      const parsed = JSON.parse(raw) as { attemptReceipt?: unknown; proof?: unknown; finalization?: unknown };
-      return typeof parsed.attemptReceipt === 'string' && typeof parsed.proof === 'string'
+      const parsed = JSON.parse(raw) as {
+        attemptReceipt?: unknown;
+        proof?: unknown;
+        finalization?: unknown;
+      };
+      return typeof parsed.attemptReceipt === 'string' &&
+        typeof parsed.proof === 'string'
         ? {
             attemptReceipt: parsed.attemptReceipt,
             proof: parsed.proof,
-            finalization: typeof parsed.finalization === 'string' ? parsed.finalization : null
+            finalization:
+              typeof parsed.finalization === 'string'
+                ? parsed.finalization
+                : null
           }
         : null;
     } catch {
@@ -327,7 +385,8 @@ export class TopicQuizAttemptService {
    */
   finalizeAttempt(quizId: string): Observable<string> {
     const credentials = this.reviewCredentials(quizId);
-    if (!credentials) return throwError(() => new QuestionVerdictError('Invalid submission'));
+    if (!credentials)
+      return throwError(() => new QuestionVerdictError('Invalid submission'));
     if (credentials.finalization) return of(credentials.finalization);
 
     const cached = this.finalizing.get(quizId);
@@ -346,7 +405,10 @@ export class TopicQuizAttemptService {
       )
       .pipe(
         map((body) => {
-          if (typeof body?.finalizationReceipt !== 'string' || body.finalizationReceipt.length === 0) {
+          if (
+            typeof body?.finalizationReceipt !== 'string' ||
+            body.finalizationReceipt.length === 0
+          ) {
             throw new QuestionVerdictError('Invalid submission');
           }
           return body.finalizationReceipt;
@@ -355,7 +417,11 @@ export class TopicQuizAttemptService {
           try {
             sessionStorage.setItem(
               this.reviewKey(quizId),
-              JSON.stringify({ attemptReceipt: credentials.attemptReceipt, proof: credentials.proof, finalization })
+              JSON.stringify({
+                attemptReceipt: credentials.attemptReceipt,
+                proof: credentials.proof,
+                finalization
+              })
             );
           } catch {
             // Storage unavailable: the finalization still serves this page load.
@@ -364,7 +430,9 @@ export class TopicQuizAttemptService {
         catchError((err: unknown) => {
           this.finalizing.delete(quizId);
           return throwError(() =>
-            err instanceof QuestionVerdictError ? err : new QuestionVerdictError('Invalid submission')
+            err instanceof QuestionVerdictError
+              ? err
+              : new QuestionVerdictError('Invalid submission')
           );
         }),
         shareReplay({ bufferSize: 1, refCount: false })
@@ -375,7 +443,10 @@ export class TopicQuizAttemptService {
 
   /** Has the attempt been finalized, or is its finalization on the way? The review is only worth asking for then. */
   canReview(quizId: string): boolean {
-    return this.reviewCredentials(quizId)?.finalization != null || this.finalizing.has(quizId);
+    return (
+      this.reviewCredentials(quizId)?.finalization != null ||
+      this.finalizing.has(quizId)
+    );
   }
 
   /**
@@ -385,7 +456,8 @@ export class TopicQuizAttemptService {
    */
   review(quizId: string): Observable<TopicQuizReview> {
     const credentials = this.reviewCredentials(quizId);
-    if (!credentials) return throwError(() => new QuestionVerdictError('Invalid submission'));
+    if (!credentials)
+      return throwError(() => new QuestionVerdictError('Invalid submission'));
 
     // Only a FINALIZED attempt may ask: wait for a finalization already on the way, never start one from here.
     const finalization$ = credentials.finalization
@@ -426,7 +498,9 @@ export class TopicQuizAttemptService {
         }),
         catchError((err: unknown) =>
           throwError(() =>
-            err instanceof QuestionVerdictError ? err : new QuestionVerdictError('Invalid submission')
+            err instanceof QuestionVerdictError
+              ? err
+              : new QuestionVerdictError('Invalid submission')
           )
         )
       );
@@ -507,10 +581,14 @@ export class TopicQuizAttemptService {
           { headers: { 'X-Attempt-Receipt': attemptReceipt } }
         )
       ),
-      switchMap((body) => project({ 'X-Question-Receipt': body.questionReceipt })),
+      switchMap((body) =>
+        project({ 'X-Question-Receipt': body.questionReceipt })
+      ),
       catchError((err: unknown) =>
         throwError(() =>
-          err instanceof QuestionVerdictError ? err : new QuestionVerdictError('Invalid submission')
+          err instanceof QuestionVerdictError
+            ? err
+            : new QuestionVerdictError('Invalid submission')
         )
       )
     );
@@ -592,7 +670,9 @@ export interface QuestionTiming {
 
 /** Re-exported so specs can assert the endpoints without duplicating strings. */
 export const TOPIC_QUIZ_ENDPOINTS = {
-  attempts: (base: string, quizId: string) => `${base}/quizzes/${quizId}/attempts`,
-  questionStart: (base: string, quizId: string) => `${base}/quizzes/${quizId}/questions/start`,
+  attempts: (base: string, quizId: string) =>
+    `${base}/quizzes/${quizId}/attempts`,
+  questionStart: (base: string, quizId: string) =>
+    `${base}/quizzes/${quizId}/questions/start`,
   check: (base: string, quizId: string) => `${base}/quizzes/${quizId}/check`
 } as const;

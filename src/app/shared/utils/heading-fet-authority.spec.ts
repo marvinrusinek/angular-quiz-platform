@@ -22,7 +22,8 @@ import {
  */
 
 const QUESTION = 'Select every operator';
-const LOCAL_LEAK = 'LOCAL LEAK — map and filter are correct because they are operators.';
+const LOCAL_LEAK =
+  'LOCAL LEAK — map and filter are correct because they are operators.';
 const AUTHORIZED = 'map and filter are correct because they are operators.';
 
 const state = (over: Partial<QuestionVerdictState>): QuestionVerdictState => ({
@@ -39,7 +40,10 @@ function deps(opts: {
   selected?: string[];
   localFet?: string;
 }) {
-  const selected = (opts.selected ?? []).map((text) => ({ text, selected: true }));
+  const selected = (opts.selected ?? []).map((text) => ({
+    text,
+    selected: true
+  }));
   return {
     idx: 0,
     quizService: {
@@ -62,7 +66,9 @@ function deps(opts: {
       multiAnswerCompletion: new Map<number, boolean>()
     },
     explanationTextService: {
-      formattedExplanations: { 0: { questionIndex: 0, explanation: opts.localFet ?? LOCAL_LEAK } },
+      formattedExplanations: {
+        0: { questionIndex: 0, explanation: opts.localFet ?? LOCAL_LEAK }
+      },
       fetByIndex: new Map<number, string>(),
       timeoutFetByIndex: new Map<number, string>(),
       fetBypassForQuestion: new Map<number, boolean>()
@@ -74,15 +80,20 @@ function deps(opts: {
       wasInteractedThisVisit: () => true
     },
     quizNavigationService: { isNavigatingToPreviousSig: () => false },
-    quizQuestionManagerService: { getNumberOfCorrectAnswersText: () => '(2 answers are correct)' },
+    quizQuestionManagerService: {
+      getNumberOfCorrectAnswersText: () => '(2 answers are correct)'
+    },
     questionVerdictService:
-      opts.verdict === null ? undefined : { verdictFor: () => opts.verdict ?? IDLE_VERDICT_STATE }
+      opts.verdict === null
+        ? undefined
+        : { verdictFor: () => opts.verdict ?? IDLE_VERDICT_STATE }
   } as any;
 }
 
 /** Options rendered, so the cold-load guard in shouldShowFet is satisfied. */
 beforeAll(() => {
-  document.body.innerHTML = '<div class="option-row"></div><div class="option-row"></div>';
+  document.body.innerHTML =
+    '<div class="option-row"></div><div class="option-row"></div>';
 });
 
 describe('a partial multi-answer earns nothing', () => {
@@ -190,7 +201,9 @@ describe('with no verdict at all, nothing is disclosed', () => {
   it('still withholds while %s when the local bank says INCOMPLETE', () => {
     // The fallback is not a blanket disclosure: it reproduces the old gate,
     // which itself withholds on a partial selection.
-    const i = buildHeadingInputs(deps({ selected: ['map'], verdict: state({ phase: 'idle' }) }))!;
+    const i = buildHeadingInputs(
+      deps({ selected: ['map'], verdict: state({ phase: 'idle' }) })
+    )!;
 
     expect(shouldShowFet(i)).toBe(false);
   });
@@ -264,7 +277,9 @@ describe('callers without a verdict service keep working', () => {
     // absence used to fall back to the pristine comparison and RELEASE the FET.
     // With no authority there is no authorization, so the honest result is to
     // withhold: a missing verdict service is not permission to reveal.
-    const i = buildHeadingInputs(deps({ selected: ['map', 'filter'], verdict: null }))!;
+    const i = buildHeadingInputs(
+      deps({ selected: ['map', 'filter'], verdict: null })
+    )!;
 
     expect(i).not.toBeNull();
     expect(i.isMultiAnswerComplete).toBe(false);

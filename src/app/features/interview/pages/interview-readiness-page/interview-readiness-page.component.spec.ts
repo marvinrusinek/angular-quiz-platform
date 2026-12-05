@@ -39,7 +39,9 @@ describe('InterviewReadinessPageComponent', () => {
   const readiness = signal<InterviewReadiness | null>(READY);
   let fixture: ComponentFixture<InterviewReadinessPageComponent>;
 
-  async function render(value: InterviewReadiness | null): Promise<HTMLElement> {
+  async function render(
+    value: InterviewReadiness | null
+  ): Promise<HTMLElement> {
     readiness.set(value);
     fixture = TestBed.createComponent(InterviewReadinessPageComponent);
     document.body.appendChild(fixture.nativeElement);
@@ -66,7 +68,9 @@ describe('InterviewReadinessPageComponent', () => {
     const h1 = h1s[0] as HTMLElement;
     expect(h1.id).toBe('readiness-heading');
     expect(h1.getAttribute('tabindex')).toBe('-1');
-    expect(h1.querySelector('.intro-exposed-text')!.textContent).toBe('Interview Readiness');
+    expect(h1.querySelector('.intro-exposed-text')!.textContent).toBe(
+      'Interview Readiness'
+    );
     expect(document.activeElement).toBe(h1);
     expect(el.querySelector('h2#readiness-heading')).toBeNull();
   });
@@ -81,14 +85,20 @@ describe('InterviewReadinessPageComponent', () => {
 
   it('adds no landmark of its own: no region, no main (the app shell owns <main>)', async () => {
     const el = await render(READY);
-    expect(el.querySelector('section[aria-labelledby], [role="region"], main, [role="main"]')).toBeNull();
+    expect(
+      el.querySelector(
+        'section[aria-labelledby], [role="region"], main, [role="main"]'
+      )
+    ).toBeNull();
   });
 
   it('reads the summary as one exposed item and keeps the visible text out of AT', async () => {
     const el = await render(READY);
     const summary = el.querySelector('.readiness__summary')!;
     expect(summary.getAttribute('role')).toBe('group');
-    expect(summary.querySelector('[data-intro-visible]')!.getAttribute('aria-hidden')).toBe('true');
+    expect(
+      summary.querySelector('[data-intro-visible]')!.getAttribute('aria-hidden')
+    ).toBe('true');
     expect(summary.querySelector('.intro-exposed-text')!.textContent).toContain(
       'Interview readiness score: 84 out of 100. Band: Strong.'
     );
@@ -97,7 +107,9 @@ describe('InterviewReadinessPageComponent', () => {
 
   it('keeps the limited-data state (one completed interview)', async () => {
     const el = await render(LIMITED);
-    expect(el.querySelector('.readiness__limited')!.textContent).toContain('at least one more');
+    expect(el.querySelector('.readiness__limited')!.textContent).toContain(
+      'at least one more'
+    );
     expect(el.querySelector('.readiness__score')).toBeNull();
     expect(el.querySelectorAll('h1')).toHaveLength(1);
   });
@@ -105,15 +117,21 @@ describe('InterviewReadinessPageComponent', () => {
   it('keeps an empty state, with its own h1, when there is no history', async () => {
     const el = await render(null);
     expect(el.querySelectorAll('h1')).toHaveLength(1);
-    expect(el.querySelector('h1')!.textContent!.trim()).toBe('Interview Readiness');
-    expect(el.querySelector('[role="status"]')!.textContent).toContain('first Interview Mode');
+    expect(el.querySelector('h1')!.textContent!.trim()).toBe(
+      'Interview Readiness'
+    );
+    expect(el.querySelector('[role="status"]')!.textContent).toContain(
+      'first Interview Mode'
+    );
     expect(el.querySelector('a[href="/interview"]')).not.toBeNull();
     expect(document.activeElement).toBe(el.querySelector('h1'));
   });
 
   it('gives every navigation link the same bubble class, so none can differ in style', async () => {
     const el = await render(READY);
-    const classes = Array.from(el.querySelectorAll('.insight-page__links a')).map((a) => a.className);
+    const classes = Array.from(
+      el.querySelectorAll('.insight-page__links a')
+    ).map((a) => a.className);
     expect(classes.length).toBeGreaterThan(1);
     expect(new Set(classes).size).toBe(1);
     expect(classes[0]).toBe('insight-btn');
@@ -121,8 +139,8 @@ describe('InterviewReadinessPageComponent', () => {
 
   it('links to Interview History and Topic Trends with native anchors', async () => {
     const el = await render(READY);
-    const hrefs = Array.from(el.querySelectorAll('.insight-page__links a')).map((a) =>
-      a.getAttribute('href')
+    const hrefs = Array.from(el.querySelectorAll('.insight-page__links a')).map(
+      (a) => a.getAttribute('href')
     );
     expect(hrefs).toEqual(['/interview/history', '/interview/trends']);
   });

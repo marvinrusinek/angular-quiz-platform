@@ -19,23 +19,37 @@ import { PracticeSessionService } from '@features/weak-areas-practice/services/p
  */
 const hasSession = signal(false);
 const hasResult = signal(false);
-const sessionStub = { hasSession, hasResult } as unknown as PracticeSessionService;
+const sessionStub = {
+  hasSession,
+  hasResult
+} as unknown as PracticeSessionService;
 
 @Component({ selector: 'aqp-late-quiz', standalone: true, template: '' })
 class QuizStub {}
-@Component({ selector: 'aqp-late-practice', standalone: true, template: '<h1 id="stub-heading">Practice</h1>' })
+@Component({
+  selector: 'aqp-late-practice',
+  standalone: true,
+  template: '<h1 id="stub-heading">Practice</h1>'
+})
 class PageStub {}
 
-const requests: Record<string, number> = { 'practice/weak-areas': 0, 'practice/results': 0 };
+const requests: Record<string, number> = {
+  'practice/weak-areas': 0,
+  'practice/results': 0
+};
 
 /** The real route, with a counted chunk that "arrives" after a short real delay. */
-function lazyStub(path: 'practice/weak-areas' | 'practice/results'): Routes[number] {
+function lazyStub(
+  path: 'practice/weak-areas' | 'practice/results'
+): Routes[number] {
   const real = routes.find((r) => r.path === path)!;
   return {
     ...real,
     loadComponent: () => {
       requests[path]++;
-      return new Promise<Type<unknown>>((resolve) => setTimeout(() => resolve(PageStub), 5));
+      return new Promise<Type<unknown>>((resolve) =>
+        setTimeout(() => resolve(PageStub), 5)
+      );
     }
   } as Routes[number];
 }
@@ -46,7 +60,11 @@ async function visit(url: string): Promise<string> {
   requests['practice/results'] = 0;
   TestBed.configureTestingModule({
     providers: [
-      provideRouter([{ path: 'quiz', component: QuizStub }, lazyStub('practice/weak-areas'), lazyStub('practice/results')]),
+      provideRouter([
+        { path: 'quiz', component: QuizStub },
+        lazyStub('practice/weak-areas'),
+        lazyStub('practice/results')
+      ]),
       { provide: PracticeSessionService, useValue: sessionStub }
     ]
   });
@@ -63,24 +81,36 @@ describe('Practice routes: guard redirects never download a chunk; approved visi
 
   it('no session, no result: /practice/weak-areas redirects to Quiz Selection and downloads NOTHING', async () => {
     expect(await visit('/practice/weak-areas')).toBe('/quiz');
-    expect(requests).toEqual({ 'practice/weak-areas': 0, 'practice/results': 0 });
+    expect(requests).toEqual({
+      'practice/weak-areas': 0,
+      'practice/results': 0
+    });
   });
 
   it('no session, no result: /practice/results redirects to Quiz Selection and downloads NOTHING', async () => {
     expect(await visit('/practice/results')).toBe('/quiz');
-    expect(requests).toEqual({ 'practice/weak-areas': 0, 'practice/results': 0 });
+    expect(requests).toEqual({
+      'practice/weak-areas': 0,
+      'practice/results': 0
+    });
   });
 
   it('a SUBMITTED session sent forward: weak-areas never downloads; only the Results chunk is fetched, once', async () => {
     hasResult.set(true);
     expect(await visit('/practice/weak-areas')).toBe('/practice/results');
-    expect(requests).toEqual({ 'practice/weak-areas': 0, 'practice/results': 1 });
+    expect(requests).toEqual({
+      'practice/weak-areas': 0,
+      'practice/results': 1
+    });
   });
 
   it('an ACTIVE session sent back: results never downloads; only the Weak Areas chunk is fetched, once', async () => {
     hasSession.set(true);
     expect(await visit('/practice/results')).toBe('/practice/weak-areas');
-    expect(requests).toEqual({ 'practice/weak-areas': 1, 'practice/results': 0 });
+    expect(requests).toEqual({
+      'practice/weak-areas': 1,
+      'practice/results': 0
+    });
   });
 
   it('an approved Weak Areas visit downloads its chunk exactly once, renders it, and the session is still there when it arrives', async () => {

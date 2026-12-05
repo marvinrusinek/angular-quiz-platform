@@ -30,7 +30,9 @@ export function getReviewOptionState(
 }
 
 /** Short text label for an option state (empty for neutral distractors). */
-export function getReviewOptionLabel(state: InterviewReviewOptionState): string {
+export function getReviewOptionLabel(
+  state: InterviewReviewOptionState
+): string {
   switch (state) {
     case 'correct-selected':
       return $localize`Your answer · Correct`;

@@ -9,7 +9,10 @@ function quiz(quizId: string, milestone: string, difficulty?: string): Quiz {
   return { quizId, milestone, difficulty } as unknown as Quiz;
 }
 
-const BEGINNER = [quiz('b1', 'Beginner One', 'beginner'), quiz('b2', 'Beginner Two', 'beginner')];
+const BEGINNER = [
+  quiz('b1', 'Beginner One', 'beginner'),
+  quiz('b2', 'Beginner Two', 'beginner')
+];
 const INTERMEDIATE = [
   quiz('i1', 'Intermediate One', 'intermediate'),
   quiz('i2', 'Intermediate Two', 'intermediate')
@@ -71,7 +74,11 @@ describe('ProgressService', () => {
     const beginner = service
       .getProgressSummary(ALL)
       .byDifficulty.find((d) => d.difficulty === 'beginner');
-    expect(beginner).toEqual({ difficulty: 'beginner', completed: 1, total: 2 });
+    expect(beginner).toEqual({
+      difficulty: 'beginner',
+      completed: 1,
+      total: 2
+    });
   });
 
   // 6
@@ -80,7 +87,11 @@ describe('ProgressService', () => {
     const intermediate = service
       .getProgressSummary(ALL)
       .byDifficulty.find((d) => d.difficulty === 'intermediate');
-    expect(intermediate).toEqual({ difficulty: 'intermediate', completed: 2, total: 2 });
+    expect(intermediate).toEqual({
+      difficulty: 'intermediate',
+      completed: 2,
+      total: 2
+    });
   });
 
   // 7
@@ -88,13 +99,19 @@ describe('ProgressService', () => {
     const advanced = service
       .getProgressSummary(ALL)
       .byDifficulty.find((d) => d.difficulty === 'advanced');
-    expect(advanced).toEqual({ difficulty: 'advanced', completed: 0, total: 1 });
+    expect(advanced).toEqual({
+      difficulty: 'advanced',
+      completed: 0,
+      total: 1
+    });
   });
 
   // 8
   it('omits a difficulty group that contains zero quizzes', () => {
     const noAdvanced = [...BEGINNER, ...INTERMEDIATE];
-    const keys = service.getProgressSummary(noAdvanced).byDifficulty.map((d) => d.difficulty);
+    const keys = service
+      .getProgressSummary(noAdvanced)
+      .byDifficulty.map((d) => d.difficulty);
     expect(keys).toContain('beginner');
     expect(keys).toContain('intermediate');
     expect(keys).not.toContain('advanced');

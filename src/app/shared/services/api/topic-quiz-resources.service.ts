@@ -61,7 +61,9 @@ export class TopicQuizResourcesService {
    * resolve to `[]`.
    */
   loadResources(quizId: string): Observable<Resource[]> {
-    return this.loadResourcesResult(quizId).pipe(map((r) => (r.status === 'ok' ? r.resources : [])));
+    return this.loadResourcesResult(quizId).pipe(
+      map((r) => (r.status === 'ok' ? r.resources : []))
+    );
   }
 
   /**
@@ -74,7 +76,12 @@ export class TopicQuizResourcesService {
     const url = `${this.apiBaseUrl}/quizzes/${encodeURIComponent(quizId)}/resources`;
 
     return this.http.get<QuizResourcesBody>(url).pipe(
-      map((body): ResourcesResult => ({ status: 'ok', resources: this.toResources(body) })),
+      map(
+        (body): ResourcesResult => ({
+          status: 'ok',
+          resources: this.toResources(body)
+        })
+      ),
       catchError(() => of<ResourcesResult>({ status: 'failed' }))
     );
   }
@@ -91,7 +98,8 @@ export class TopicQuizResourcesService {
 
     const out: Resource[] = [];
     for (const resource of body.resources) {
-      if (!resource || typeof resource.title !== 'string' || !resource.title) continue;
+      if (!resource || typeof resource.title !== 'string' || !resource.title)
+        continue;
       if (typeof resource.url !== 'string' || !resource.url) continue;
       out.push({
         title: resource.title,

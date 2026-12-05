@@ -21,7 +21,9 @@ import { InterviewHistoryComponent } from './interview-history.component';
  * structure and the spoken phrases.
  */
 
-const readinessStub = { readiness: () => null } as unknown as InterviewReadinessService;
+const readinessStub = {
+  readiness: () => null
+} as unknown as InterviewReadinessService;
 
 function entry(
   pct: number,
@@ -39,14 +41,23 @@ function entry(
     configuredDifficulty: 'mixed',
     selectedTopicIds: ['forms'],
     topicPerformance: [
-      { topicId: 'forms', topicName: 'Forms', correct: pct, total: 100, percentage: pct }
+      {
+        topicId: 'forms',
+        topicName: 'Forms',
+        correct: pct,
+        total: 100,
+        percentage: pct
+      }
     ],
     ...extra
   };
 }
 
 function seed(attempts: InterviewAttemptHistoryEntry[]): void {
-  localStorage.setItem(SK_INTERVIEW_HISTORY, JSON.stringify({ version: 2, attempts }));
+  localStorage.setItem(
+    SK_INTERVIEW_HISTORY,
+    JSON.stringify({ version: 2, attempts })
+  );
 }
 
 function render(): ComponentFixture<InterviewHistoryComponent> {
@@ -66,7 +77,8 @@ function render(): ComponentFixture<InterviewHistoryComponent> {
 
 const root = (f: ComponentFixture<InterviewHistoryComponent>): HTMLElement =>
   f.nativeElement as HTMLElement;
-const norm = (s: string | null | undefined): string => (s ?? '').replace(/\s+/g, ' ').trim();
+const norm = (s: string | null | undefined): string =>
+  (s ?? '').replace(/\s+/g, ' ').trim();
 
 /** The text a screen reader can reach: everything NOT under aria-hidden. */
 function accessibleText(el: Element): string {
@@ -126,18 +138,36 @@ describe('summary statistics', () => {
     const f = render();
     const summary = root(f).querySelector('.ih-summary')!;
     const text = accessibleText(summary);
-    for (const phrase of ['Completed Interviews, 3', 'Best Score, 90%', 'Average Score, 81%', 'Latest Score, 84%']) {
+    for (const phrase of [
+      'Completed Interviews, 3',
+      'Best Score, 90%',
+      'Average Score, 81%',
+      'Latest Score, 84%'
+    ]) {
       expect(text.split(phrase)).toHaveLength(2); // exactly one occurrence
     }
     // the bare label/value of a tile is not reachable on its own
-    expect(Array.from(summary.querySelectorAll('dt, dd')).every((n) => n.closest('[aria-hidden="true"]'))).toBe(true);
+    expect(
+      Array.from(summary.querySelectorAll('dt, dd')).every((n) =>
+        n.closest('[aria-hidden="true"]')
+      )
+    ).toBe(true);
   });
 
   it('keeps the visible labels and values exactly as before', () => {
     const f = render();
-    const dts = Array.from(root(f).querySelectorAll('.ih-summary dt')).map((n) => norm(n.textContent));
-    const dds = Array.from(root(f).querySelectorAll('.ih-summary dd')).map((n) => norm(n.textContent));
-    expect(dts).toEqual(['Completed Interviews', 'Best Score', 'Average Score', 'Latest Score']);
+    const dts = Array.from(root(f).querySelectorAll('.ih-summary dt')).map(
+      (n) => norm(n.textContent)
+    );
+    const dds = Array.from(root(f).querySelectorAll('.ih-summary dd')).map(
+      (n) => norm(n.textContent)
+    );
+    expect(dts).toEqual([
+      'Completed Interviews',
+      'Best Score',
+      'Average Score',
+      'Latest Score'
+    ]);
     expect(dds).toEqual(['3', '90%', '81%', '84%']);
   });
 
@@ -149,7 +179,9 @@ describe('summary statistics', () => {
     expect(summary.getAttribute('role')).toBe('none');
     expect(summary.hasAttribute('aria-label')).toBe(false);
     expect(summary.hasAttribute('aria-labelledby')).toBe(false);
-    expect(groups(f).map((g) => norm(g.querySelector('dt')!.textContent))).toEqual([
+    expect(
+      groups(f).map((g) => norm(g.querySelector('dt')!.textContent))
+    ).toEqual([
       'Completed Interviews',
       'Best Score',
       'Average Score',
@@ -159,9 +191,15 @@ describe('summary statistics', () => {
 
   it('says how many are shown when older attempts have aged out, in the same phrase', () => {
     // 20 retained, but the lifetime attempt numbers reach 25
-    seed(Array.from({ length: 20 }, (_, k) => entry(50 + k, k + 1, { attemptNumber: k + 6 })));
+    seed(
+      Array.from({ length: 20 }, (_, k) =>
+        entry(50 + k, k + 1, { attemptNumber: k + 6 })
+      )
+    );
     const f = render();
-    expect(exposed(groups(f)[0]!)).toBe('Completed Interviews, 25, last 20 shown');
+    expect(exposed(groups(f)[0]!)).toBe(
+      'Completed Interviews, 25, last 20 shown'
+    );
     // the visible note is still there, and still hidden from AT with the rest of the tile
     const note = root(f).querySelector('.ih-summary__note')!;
     expect(norm(note.textContent)).toBe('· last 20 shown');
@@ -172,13 +210,19 @@ describe('summary statistics', () => {
     const f = render();
     const summary = root(f).querySelector('.ih-summary')!;
     expect(summary.querySelector('mat-icon, svg, img, i')).toBeNull();
-    expect(summary.querySelector('[aria-live], [role="status"], [role="alert"]')).toBeNull();
-    expect(summary.querySelector('a, button, input, select, textarea, [tabindex]')).toBeNull();
+    expect(
+      summary.querySelector('[aria-live], [role="status"], [role="alert"]')
+    ).toBeNull();
+    expect(
+      summary.querySelector('a, button, input, select, textarea, [tabindex]')
+    ).toBeNull();
   });
 
   it('keeps the exposed text out of sight and out of the way', () => {
     const f = render();
-    const host = groups(f)[1]!.querySelector<HTMLElement>(':scope > .intro-exposed-text')!;
+    const host = groups(f)[1]!.querySelector<HTMLElement>(
+      ':scope > .intro-exposed-text'
+    )!;
     expect(host.style.position).toBe('absolute');
     expect(host.style.color).toBe('transparent');
     expect(host.style.pointerEvents).toBe('none');
@@ -221,7 +265,11 @@ describe('statistics on each Interview # card', () => {
         expect(accessibleText(group)).toBe(exposed(group));
       }
       const stats = card.querySelector('.ih-card__stats')!;
-      expect(Array.from(stats.querySelectorAll('dt, dd')).every((n) => n.closest('[aria-hidden="true"]'))).toBe(true);
+      expect(
+        Array.from(stats.querySelectorAll('dt, dd')).every((n) =>
+          n.closest('[aria-hidden="true"]')
+        )
+      ).toBe(true);
     }
   });
 
@@ -229,12 +277,14 @@ describe('statistics on each Interview # card', () => {
     seed([entry(90, 1)]);
     const f = render();
     const card = cards(f)[0]!;
-    expect(Array.from(card.querySelectorAll('.ih-card__stats dt')).map((n) => norm(n.textContent))).toEqual([
-      'Score',
-      'Duration',
-      'Difficulty'
-    ]);
-    const dds = Array.from(card.querySelectorAll('.ih-card__stats dd')).map((n) => norm(n.textContent));
+    expect(
+      Array.from(card.querySelectorAll('.ih-card__stats dt')).map((n) =>
+        norm(n.textContent)
+      )
+    ).toEqual(['Score', 'Duration', 'Difficulty']);
+    const dds = Array.from(card.querySelectorAll('.ih-card__stats dd')).map(
+      (n) => norm(n.textContent)
+    );
     expect(dds).toEqual(['90 / 100 90%', '24m 31s', 'Mixed']);
     expect(card.querySelector('.ih-card__pct')!.textContent).toContain('90%');
   });
@@ -242,11 +292,17 @@ describe('statistics on each Interview # card', () => {
   it('speaks a missing duration as "Not recorded", never as a time', () => {
     seed([entry(80, 1, { durationSeconds: undefined })]);
     const f = render();
-    expect(statGroups(cards(f)[0]!).map(exposed)[1]).toBe('Duration: Not recorded');
+    expect(statGroups(cards(f)[0]!).map(exposed)[1]).toBe(
+      'Duration: Not recorded'
+    );
   });
 
   it('speaks durations as words: hours, singular units and zero seconds', () => {
-    seed([entry(70, 1, { durationSeconds: 3725 }), entry(70, 2, { durationSeconds: 120 }), entry(70, 3, { durationSeconds: 5 })]);
+    seed([
+      entry(70, 1, { durationSeconds: 3725 }),
+      entry(70, 2, { durationSeconds: 120 }),
+      entry(70, 3, { durationSeconds: 5 })
+    ]);
     const f = render();
     const phrases = cards(f).map((c) => statGroups(c).map(exposed)[1]);
     // newest first: 5 s, 120 s, 3725 s
@@ -268,17 +324,29 @@ describe('statistics on each Interview # card', () => {
     f.detectChanges();
     const shown = cards(f);
     expect(shown).toHaveLength(1);
-    expect(statGroups(shown[0]!).map(exposed)[0]).toBe('Score: 60 out of 100, 60%');
+    expect(statGroups(shown[0]!).map(exposed)[0]).toBe(
+      'Score: 60 out of 100, 60%'
+    );
   });
 
   it('keeps the reading order inside a card: title, kind, date, statistics, then topics and actions', () => {
     seed([entry(90, 1)]);
     const f = render();
     const card = cards(f)[0]!;
-    const order = ['.ih-card__title', '.ih-card__kind', '.ih-card__date', '.ih-card__stats', '.ih-card__topics', '.ih-card__actions'];
+    const order = [
+      '.ih-card__title',
+      '.ih-card__kind',
+      '.ih-card__date',
+      '.ih-card__stats',
+      '.ih-card__topics',
+      '.ih-card__actions'
+    ];
     const nodes = order.map((sel) => card.querySelector(sel)!);
     for (let i = 1; i < nodes.length; i++) {
-      expect(nodes[i - 1]!.compareDocumentPosition(nodes[i]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(
+        nodes[i - 1]!.compareDocumentPosition(nodes[i]!) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
     }
   });
 
@@ -287,8 +355,12 @@ describe('statistics on each Interview # card', () => {
     const f = render();
     const stats = cards(f)[0]!.querySelector('.ih-card__stats')!;
     expect(stats.querySelector('mat-icon, svg, img, i')).toBeNull();
-    expect(stats.querySelector('[aria-live], [role="status"], [role="alert"]')).toBeNull();
-    expect(stats.querySelector('a, button, input, select, textarea, [tabindex]')).toBeNull();
+    expect(
+      stats.querySelector('[aria-live], [role="status"], [role="alert"]')
+    ).toBeNull();
+    expect(
+      stats.querySelector('a, button, input, select, textarea, [tabindex]')
+    ).toBeNull();
   });
 });
 
@@ -298,7 +370,9 @@ describe('the rest of the page is untouched', () => {
     const f = render();
     const summary = root(f).querySelector('.ih-summary')!;
     const list = root(f).querySelector('.interview-history__interviews')!;
-    expect(summary.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      summary.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
     expect(root(f).querySelectorAll('.ih-filter')).toHaveLength(3);
   });
 
@@ -306,9 +380,10 @@ describe('the rest of the page is untouched', () => {
     seed([entry(70, 1), entry(90, 2)]);
     const f = render();
     expect(root(f).querySelectorAll('h1')).toHaveLength(1);
-    expect(Array.from(root(f).querySelectorAll('.ih-card__title')).map((n) => norm(n.textContent))).toEqual([
-      'Interview #2',
-      'Interview #1'
-    ]);
+    expect(
+      Array.from(root(f).querySelectorAll('.ih-card__title')).map((n) =>
+        norm(n.textContent)
+      )
+    ).toEqual(['Interview #2', 'Interview #1']);
   });
 });

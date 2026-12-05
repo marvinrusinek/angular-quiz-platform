@@ -49,7 +49,11 @@ function verdictArray(value: unknown): readonly SelectedOptionVerdict[] {
   if (!Array.isArray(value)) return invalid();
   const out: SelectedOptionVerdict[] = [];
   for (const entry of value as unknown[]) {
-    if (!isRecord(entry) || typeof entry['text'] !== 'string' || typeof entry['correct'] !== 'boolean') {
+    if (
+      !isRecord(entry) ||
+      typeof entry['text'] !== 'string' ||
+      typeof entry['correct'] !== 'boolean'
+    ) {
       return invalid();
     }
     out.push({ text: entry['text'], correct: entry['correct'] });
@@ -63,7 +67,12 @@ export function toQuestionCheckResult(raw: unknown): QuestionCheckResult {
   switch (raw['status']) {
     case 'incomplete': {
       const remaining = raw['remainingCorrectCount'];
-      if (typeof remaining !== 'number' || !Number.isInteger(remaining) || remaining < 0) return invalid();
+      if (
+        typeof remaining !== 'number' ||
+        !Number.isInteger(remaining) ||
+        remaining < 0
+      )
+        return invalid();
       return {
         status: 'incomplete',
         selectedVerdicts: verdictArray(raw['selectedVerdicts']),
@@ -71,7 +80,11 @@ export function toQuestionCheckResult(raw: unknown): QuestionCheckResult {
       };
     }
     case 'resolved': {
-      if (typeof raw['correct'] !== 'boolean' || typeof raw['explanation'] !== 'string') return invalid();
+      if (
+        typeof raw['correct'] !== 'boolean' ||
+        typeof raw['explanation'] !== 'string'
+      )
+        return invalid();
       return {
         status: 'resolved',
         correct: raw['correct'],

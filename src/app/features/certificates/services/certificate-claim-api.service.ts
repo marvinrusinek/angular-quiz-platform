@@ -105,12 +105,17 @@ export class CertificateClaimApiService {
   }
 
   /** Re-fetches the certificate by its long-lived retrieval credential — used on page load/refresh once verified. */
-  getCertificateByRetrievalToken(retrievalToken: string): Observable<VerifiedCertificate> {
+  getCertificateByRetrievalToken(
+    retrievalToken: string
+  ): Observable<VerifiedCertificate> {
     const url = `${this.apiBaseUrl}/certificates/me`;
     return this.http
-      .get<{ certificateId: string; recipientName: string; issuedAt: number }>(url, {
-        headers: { Authorization: `Bearer ${retrievalToken}` }
-      })
+      .get<{ certificateId: string; recipientName: string; issuedAt: number }>(
+        url,
+        {
+          headers: { Authorization: `Bearer ${retrievalToken}` }
+        }
+      )
       .pipe(
         map((dto) => ({
           certificateId: dto.certificateId,

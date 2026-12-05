@@ -53,15 +53,23 @@ export class InterviewCertificateStatusComponent implements OnInit {
     () => this.claimService.status() === 'verified' || this.cert.unlocked()
   );
   readonly progress = this.cert.progress;
-  readonly awaitingClaim = computed(() => !this.hasCertificate() && this.progress().isEligible);
+  readonly awaitingClaim = computed(
+    () => !this.hasCertificate() && this.progress().isEligible
+  );
 
   readonly nextAction = computed(() => certificateNextAction(this.progress()));
-  readonly srSummary = computed(() => certificateAccessibleSummary(this.progress()));
+  readonly srSummary = computed(() =>
+    certificateAccessibleSummary(this.progress())
+  );
 
   // Capped for display — never "18 / 5". See certificateInterviewsShown().
-  readonly interviewsShown = computed(() => certificateInterviewsShown(this.progress()));
+  readonly interviewsShown = computed(() =>
+    certificateInterviewsShown(this.progress())
+  );
   readonly interviewsMet = computed(
-    () => this.progress().qualifyingInterviewsCompleted >= this.progress().requiredInterviews
+    () =>
+      this.progress().qualifyingInterviewsCompleted >=
+      this.progress().requiredInterviews
   );
 
   // Optional "journey started on …" caption (locale date; '' until qualified).
@@ -71,7 +79,11 @@ export class InterviewCertificateStatusComponent implements OnInit {
     const d = new Date(iso);
     return Number.isNaN(d.getTime())
       ? ''
-      : d.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+      : d.toLocaleDateString(undefined, {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        });
   });
 
   ngOnInit(): void {

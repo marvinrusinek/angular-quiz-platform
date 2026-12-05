@@ -19,7 +19,9 @@ import { BackendInterviewResultService } from '@features/interview/services/back
 describe('Interview Report route — guard contract', () => {
   describe('route table', () => {
     const report = routes.find((r) => r.path === 'interview/report/:sessionId');
-    const results = routes.find((r) => r.path === 'interview/results/:sessionId');
+    const results = routes.find(
+      (r) => r.path === 'interview/results/:sessionId'
+    );
 
     it('exists, renders the report component, and is NOT unprotected', () => {
       // Lazy now (see interview-lazy-routes.spec.ts); the GUARD is what protects it and stays eager.
@@ -36,7 +38,10 @@ describe('Interview Report route — guard contract', () => {
 
     it('sends an id-less report URL to the builder, like Results does', () => {
       const idless = routes.find((r) => r.path === 'interview/report');
-      expect(idless).toMatchObject({ redirectTo: 'interview', pathMatch: 'full' });
+      expect(idless).toMatchObject({
+        redirectTo: 'interview',
+        pathMatch: 'full'
+      });
     });
 
     it('adds no other report route (no history/public/print variants)', () => {
@@ -60,7 +65,8 @@ describe('Interview Report route — guard contract', () => {
       } as ActivatedRouteSnapshot;
       return guard.canActivate(route);
     };
-    const url = (r: boolean | UrlTree): string => router.serializeUrl(r as UrlTree);
+    const url = (r: boolean | UrlTree): string =>
+      router.serializeUrl(r as UrlTree);
 
     beforeEach(() => {
       load = jest.fn();

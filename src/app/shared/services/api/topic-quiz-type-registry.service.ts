@@ -66,7 +66,11 @@ export class TopicQuizTypeRegistry {
 
   /** Matches the canonicalization used elsewhere for question identity. */
   private key(questionText: string): string {
-    return questionText.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
+    return questionText
+      .normalize('NFC')
+      .trim()
+      .replace(/\s+/g, ' ')
+      .toLowerCase();
   }
 
   /**
@@ -120,7 +124,9 @@ export class TopicQuizTypeRegistry {
    * their own fallback rather than treating absence as a default, or a slow
    * load would silently turn multi-answer questions into single-answer ones.
    */
-  typeOf(questionText: string | null | undefined): TopicQuizQuestionType | null {
+  typeOf(
+    questionText: string | null | undefined
+  ): TopicQuizQuestionType | null {
     if (!questionText) return null;
     return this.types.get(this.key(questionText)) ?? null;
   }
@@ -189,7 +195,9 @@ export class TopicQuizTypeRegistry {
    * question its neighbour's type. A question the registry does not know is
    * left alone rather than defaulted.
    */
-  applyDeclaredTypes(questions: readonly QuizQuestion[] | null | undefined): void {
+  applyDeclaredTypes(
+    questions: readonly QuizQuestion[] | null | undefined
+  ): void {
     if (!Array.isArray(questions) || this.types.size === 0) return;
 
     for (const question of questions) {

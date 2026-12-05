@@ -1,6 +1,9 @@
 import { inject, Service, Injector, signal } from '@angular/core';
 
-import { SK_CORRECT_ANSWERS_COUNT, SK_SAVED_QUESTION_INDEX } from '@shared/constants/session-keys';
+import {
+  SK_CORRECT_ANSWERS_COUNT,
+  SK_SAVED_QUESTION_INDEX
+} from '@shared/constants/session-keys';
 
 import { QuizScore } from '@shared/models';
 
@@ -97,7 +100,14 @@ export class QuizScoringService {
     shouldShuffle: boolean,
     quizId: string
   ): void {
-    this.incrementScore([], isCorrect, isMultipleAnswer, questionIndex, shouldShuffle, quizId);
+    this.incrementScore(
+      [],
+      isCorrect,
+      isMultipleAnswer,
+      questionIndex,
+      shouldShuffle,
+      quizId
+    );
   }
 
   incrementScore(
@@ -163,7 +173,11 @@ export class QuizScoringService {
       if (displayIndex < 0) return;
 
       const shouldShuffle = quizService?.isShuffleEnabled?.() === true;
-      const scoringKey = this.resolveScoringKey(displayIndex, shouldShuffle, quizId);
+      const scoringKey = this.resolveScoringKey(
+        displayIndex,
+        shouldShuffle,
+        quizId
+      );
 
       if (this.questionCorrectness.get(scoringKey) === true) return; // already credited
 
@@ -178,7 +192,11 @@ export class QuizScoringService {
   // mapping when shuffle is explicitly ENABLED. A stale QuizShuffleService map
   // (from a prev session) could otherwise remap an unshuffled question (0->3)
   // and update the wrong score key.
-  private resolveScoringKey(qIndex: number, shouldShuffle: boolean, quizId: string): number {
+  private resolveScoringKey(
+    qIndex: number,
+    shouldShuffle: boolean,
+    quizId: string
+  ): number {
     let scoringKey = qIndex;
     if (shouldShuffle) {
       // Try to get quizId from various sources if it's empty
@@ -191,14 +209,19 @@ export class QuizScoringService {
         }
       }
       if (!effectiveQuizId) {
-        const shuffleKeys = Object.keys(localStorage).filter((k) => k.startsWith('shuffleState:'));
+        const shuffleKeys = Object.keys(localStorage).filter((k) =>
+          k.startsWith('shuffleState:')
+        );
         if (shuffleKeys.length > 0) {
           effectiveQuizId = shuffleKeys[0].replace('shuffleState:', '');
         }
       }
 
       if (effectiveQuizId) {
-        const originalIndex = this.quizShuffleService.toOriginalIndex(effectiveQuizId, qIndex);
+        const originalIndex = this.quizShuffleService.toOriginalIndex(
+          effectiveQuizId,
+          qIndex
+        );
         if (typeof originalIndex === 'number' && originalIndex >= 0) {
           scoringKey = originalIndex;
         }
@@ -241,8 +264,11 @@ export class QuizScoringService {
     // (uiSelectedTexts = live bindings ∪ first-visit snapshot). _confirmedCorrectClicks
     // resets on navigation, so on REVISIT it lacks the first-visit correct clicks —
     // without the union, completing a multi-answer on revisit would never credit.
-    const selected = new Set<string>(this._confirmedCorrectClicks.get(qIndex) ?? []);
-    if (extraSelectedTexts) for (const t of extraSelectedTexts) selected.add(norm(t));
+    const selected = new Set<string>(
+      this._confirmedCorrectClicks.get(qIndex) ?? []
+    );
+    if (extraSelectedTexts)
+      for (const t of extraSelectedTexts) selected.add(norm(t));
 
     // THE VERDICT IS THE ONLY AUTHORITY.
     // Keyed by qIndex (DISPLAY) — scoringKey is a SOURCE index under shuffle.
@@ -275,7 +301,8 @@ export class QuizScoringService {
       // (uiSelectedTexts = live bindings ∪ first-visit snapshot). _confirmedCorrectClicks
       // resets on navigation, so COMPLETING a multi-answer on REVISIT would otherwise
       // never satisfy the gate — mirrors the union in isLeavingQuestionCreditable.
-      const confirmed = this._confirmedCorrectClicks.get(qIndex) ?? new Set<string>();
+      const confirmed =
+        this._confirmedCorrectClicks.get(qIndex) ?? new Set<string>();
       const selected = new Set<string>(confirmed);
       try {
         const sos = this.injector.get(SelectedOptionService, null);
@@ -320,7 +347,10 @@ export class QuizScoringService {
    * to under shuffle, and cross-validates against confirmed clicks to recover.
    * The verdict is keyed by question TEXT, so there is nothing to guess.
    */
-  private multiAnswerCompleteFromVerdict(quizId: string, displayIndex: number): boolean | null {
+  private multiAnswerCompleteFromVerdict(
+    quizId: string,
+    displayIndex: number
+  ): boolean | null {
     if (!quizId) return null;
 
     try {
@@ -354,8 +384,11 @@ export class QuizScoringService {
     // Resolved through the injector rather than a constructor dependency:
     // QuizService owns this service, so injecting it directly would be a cycle.
     const service = this.injector.get(QuizService, null) as any;
-    const inDisplayOrder = service?.getQuestionsInDisplayOrder?.()?.[displayIndex]?.questionText;
-    return typeof inDisplayOrder === 'string' && inDisplayOrder.length > 0 ? inDisplayOrder : null;
+    const inDisplayOrder =
+      service?.getQuestionsInDisplayOrder?.()?.[displayIndex]?.questionText;
+    return typeof inDisplayOrder === 'string' && inDisplayOrder.length > 0
+      ? inDisplayOrder
+      : null;
   }
 
   /**
@@ -399,7 +432,9 @@ export class QuizScoringService {
   // ═══════════════════════════════════════════════════════════════════════
 
   sendCorrectCountToResults(value: number, quizId?: string): void {
-    const safeValue = Number.isFinite(value) ? Math.max(0, Math.trunc(value)) : 0;
+    const safeValue = Number.isFinite(value)
+      ? Math.max(0, Math.trunc(value))
+      : 0;
 
     // GUARD: If something tries to set score to 0 but we have correctly answered
     // questions in our map, ignore the zero and re-derive from the map.
@@ -440,7 +475,9 @@ export class QuizScoringService {
 
   /** Bypass guard — only for explicit resets (restart, new quiz). */
   _forceSetScore(value: number, quizId?: string): void {
-    const safeValue = Number.isFinite(value) ? Math.max(0, Math.trunc(value)) : 0;
+    const safeValue = Number.isFinite(value)
+      ? Math.max(0, Math.trunc(value))
+      : 0;
     this.correctCountSig.set(safeValue);
     this.correctAnswersCountSig.set(safeValue);
     localStorage.setItem(SK_CORRECT_ANSWERS_COUNT, String(safeValue));
@@ -461,7 +498,10 @@ export class QuizScoringService {
         );
       }
     } catch (err: unknown) {
-      console.error('QuizScoringService.loadQuestionCorrectness localStorage parse failed:', err);
+      console.error(
+        'QuizScoringService.loadQuestionCorrectness localStorage parse failed:',
+        err
+      );
     }
   }
 
@@ -470,7 +510,10 @@ export class QuizScoringService {
       const obj = Object.fromEntries(this.questionCorrectness);
       localStorage.setItem('questionCorrectness', JSON.stringify(obj));
     } catch (err: unknown) {
-      console.error('QuizScoringService.saveQuestionCorrectness localStorage write failed:', err);
+      console.error(
+        'QuizScoringService.saveQuestionCorrectness localStorage write failed:',
+        err
+      );
     }
   }
 
@@ -484,8 +527,10 @@ export class QuizScoringService {
 
       const savedIndexRaw = localStorage.getItem(SK_SAVED_QUESTION_INDEX);
       const savedIndex = Number(savedIndexRaw);
-      const hasInProgressIndex = Number.isFinite(savedIndex) && Math.trunc(savedIndex) >= 0;
-      const scoreQuizId = localStorage.getItem(this.scoreQuizIdStorageKey) ?? '';
+      const hasInProgressIndex =
+        Number.isFinite(savedIndex) && Math.trunc(savedIndex) >= 0;
+      const scoreQuizId =
+        localStorage.getItem(this.scoreQuizIdStorageKey) ?? '';
       const quizMatches = scoreQuizId.length > 0 && scoreQuizId === quizId;
 
       // The LEDGER is what we trust. The stored counter is only a derived
@@ -500,7 +545,8 @@ export class QuizScoringService {
       // Wipe ONLY when: (a) quiz doesn't match (switching quizzes), OR
       // (b) there is genuinely no progress (no stored score AND no
       // in-progress index). Otherwise, restore from the stronger source.
-      const shouldWipe = !quizMatches || (!hasInProgressIndex && !hasStoredScore);
+      const shouldWipe =
+        !quizMatches || (!hasInProgressIndex && !hasStoredScore);
       if (shouldWipe) {
         this.correctCountSig.set(0);
         this.correctAnswersCountSig.set(0);
@@ -516,7 +562,10 @@ export class QuizScoringService {
       this.correctAnswersCountSig.set(restored);
       localStorage.setItem(SK_CORRECT_ANSWERS_COUNT, String(restored));
     } catch (err: unknown) {
-      console.error('QuizScoringService.restoreScoreFromPersistence score restore failed:', err);
+      console.error(
+        'QuizScoringService.restoreScoreFromPersistence score restore failed:',
+        err
+      );
     }
   }
 
@@ -544,7 +593,8 @@ export class QuizScoringService {
   getCurrentAttemptId(): string {
     if (!this.currentAttemptId) {
       try {
-        this.currentAttemptId = sessionStorage.getItem('currentAttemptId') ?? '';
+        this.currentAttemptId =
+          sessionStorage.getItem('currentAttemptId') ?? '';
       } catch (err: unknown) {
         swallow('quiz-scoring.service.ts#getCurrentAttemptId', err);
       }
@@ -587,7 +637,10 @@ export class QuizScoringService {
     // below so the read-only view reflects the stored list (otherwise
     // `highScores` could render an unnormalized/blank list).
     const alreadyRecorded =
-      !!attemptId && this.highScoresLocal.some((entry: QuizScore) => entry.attemptId === attemptId);
+      !!attemptId &&
+      this.highScoresLocal.some(
+        (entry: QuizScore) => entry.attemptId === attemptId
+      );
 
     if (attemptId && !alreadyRecorded) {
       this.quizScore = {
@@ -617,11 +670,16 @@ export class QuizScoringService {
     });
 
     this.highScoresLocal.splice(MAX_HIGH_SCORES);
-    localStorage.setItem('highScoresLocal', JSON.stringify(this.highScoresLocal));
+    localStorage.setItem(
+      'highScoresLocal',
+      JSON.stringify(this.highScoresLocal)
+    );
     this.highScores = this.highScoresLocal;
   }
 
-  calculatePercentageOfCorrectlyAnsweredQuestions(totalQuestions: number): number {
+  calculatePercentageOfCorrectlyAnsweredQuestions(
+    totalQuestions: number
+  ): number {
     const correctAnswers = this.correctAnswersCountSig();
 
     if (totalQuestions === 0) return 0; // handle division by zero
@@ -631,7 +689,9 @@ export class QuizScoringService {
 
   // ── private methods ─────────────────────────────────────────────
   private updateCorrectCountForResults(value: number): void {
-    const safeValue = Number.isFinite(value) ? Math.max(0, Math.trunc(value)) : 0;
+    const safeValue = Number.isFinite(value)
+      ? Math.max(0, Math.trunc(value))
+      : 0;
     this.correctCountSig.set(safeValue);
     this.sendCorrectCountToResults(this.correctCountSig());
   }

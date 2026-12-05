@@ -36,7 +36,9 @@ export interface OptionBindingFactoryConfig {
 export class OptionBindingFactoryService {
   // ── public methods ──────────────────────────────────────────────
   createBindings(cfg: OptionBindingFactoryConfig): OptionBindings[] {
-    const opts = Array.isArray(cfg.optionsToDisplay) ? cfg.optionsToDisplay : [];
+    const opts = Array.isArray(cfg.optionsToDisplay)
+      ? cfg.optionsToDisplay
+      : [];
 
     // Radio vs checkbox follows the question's TYPE, which the caller already
     // resolved from the declared type. It used to be inferred by counting

@@ -33,7 +33,9 @@ export class AchievementsCatalogComponent {
   readonly achievements = input<readonly AchievementView[]>([]);
 
   readonly total = computed(() => this.achievements().length);
-  readonly earnedCount = computed(() => this.achievements().filter((a) => a.earned).length);
+  readonly earnedCount = computed(
+    () => this.achievements().filter((a) => a.earned).length
+  );
 
   /** One complete accessible name for the toggle: "Achievements, <earned> of <total>". */
   readonly toggleLabel = computed(
@@ -53,5 +55,4 @@ export class AchievementsCatalogComponent {
   statusLabel(a: AchievementView): string {
     return a.earned ? $localize`Earned` : $localize`Locked`;
   }
-
 }

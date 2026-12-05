@@ -77,7 +77,11 @@ const EMPTY_VERDICT: PracticeVerdict = {
 
 /** Matches the server's canonicalization closely enough to key by text. */
 function canonical(text: string | null | undefined): string {
-  return (text ?? '').normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
+  return (text ?? '')
+    .normalize('NFC')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
 }
 
 @Service()
@@ -91,7 +95,8 @@ export class PracticeVerdictService {
   );
 
   /** Every verdict held, so a component can derive through one computed. */
-  readonly verdicts: Signal<ReadonlyMap<string, PracticeVerdict>> = this._verdicts.asReadonly();
+  readonly verdicts: Signal<ReadonlyMap<string, PracticeVerdict>> =
+    this._verdicts.asReadonly();
 
   private key(quizId: string, questionText: string): string {
     return `${quizId}::${canonical(questionText)}`;
@@ -99,7 +104,9 @@ export class PracticeVerdictService {
 
   /** The verdict for one question, or the neutral empty one. */
   verdictFor(quizId: string, questionText: string): PracticeVerdict {
-    return this._verdicts().get(this.key(quizId, questionText)) ?? EMPTY_VERDICT;
+    return (
+      this._verdicts().get(this.key(quizId, questionText)) ?? EMPTY_VERDICT
+    );
   }
 
   /**
@@ -109,17 +116,29 @@ export class PracticeVerdictService {
    * wrong. Absence of knowledge is never "wrong": an option nobody has asked
    * about returns false, which is what keeps an unanswered question neutral.
    */
-  isKnownIncorrect(quizId: string, questionText: string, optionText: string): boolean {
+  isKnownIncorrect(
+    quizId: string,
+    questionText: string,
+    optionText: string
+  ): boolean {
     return (
-      this.verdictFor(quizId, questionText).selectedVerdicts.get(canonical(optionText)) === false
+      this.verdictFor(quizId, questionText).selectedVerdicts.get(
+        canonical(optionText)
+      ) === false
     );
   }
 
   /** Is this option revealed CORRECT? Only ever true once resolved. */
-  isRevealedCorrect(quizId: string, questionText: string, optionText: string): boolean {
+  isRevealedCorrect(
+    quizId: string,
+    questionText: string,
+    optionText: string
+  ): boolean {
     const verdict = this.verdictFor(quizId, questionText);
     if (!verdict.resolved) return false;
-    return verdict.correctTexts.some((text) => canonical(text) === canonical(optionText));
+    return verdict.correctTexts.some(
+      (text) => canonical(text) === canonical(optionText)
+    );
   }
 
   /** Fully, exactly right — the reveal / lock / score condition. */
@@ -154,7 +173,10 @@ export class PracticeVerdictService {
       )
       .pipe(
         map((result) => {
-          if (!result || typeof (result as { status?: unknown }).status !== 'string') {
+          if (
+            !result ||
+            typeof (result as { status?: unknown }).status !== 'string'
+          ) {
             throw new QuestionVerdictError('Invalid submission');
           }
           return result;
@@ -172,7 +194,11 @@ export class PracticeVerdictService {
   }
 
   /** Translate one server outcome into the verdict practice reads. */
-  private apply(quizId: string, questionText: string, result: QuestionCheckResult): void {
+  private apply(
+    quizId: string,
+    questionText: string,
+    result: QuestionCheckResult
+  ): void {
     const outcome = result as unknown as {
       status: string;
       correct?: boolean;
@@ -195,9 +221,12 @@ export class PracticeVerdictService {
           ? option
           : (((option as { text?: unknown })?.text as string) ?? '')
       )
-      .filter((text): text is string => typeof text === 'string' && text.length > 0);
+      .filter(
+        (text): text is string => typeof text === 'string' && text.length > 0
+      );
 
-    const terminal = outcome.status === 'resolved' || outcome.status === 'expired';
+    const terminal =
+      outcome.status === 'resolved' || outcome.status === 'expired';
 
     // `resolved` is terminal AND right. A single-answer question answered
     // wrongly is terminal too, and must NOT count as resolved or be scored.
@@ -219,8 +248,11 @@ export class PracticeVerdictService {
       selectedVerdicts,
       correctTexts,
       remainingCorrectCount:
-        typeof outcome.remainingCorrectCount === 'number' ? outcome.remainingCorrectCount : null,
-      explanation: typeof outcome.explanation === 'string' ? outcome.explanation : '',
+        typeof outcome.remainingCorrectCount === 'number'
+          ? outcome.remainingCorrectCount
+          : null,
+      explanation:
+        typeof outcome.explanation === 'string' ? outcome.explanation : '',
       errored: false
     });
   }
@@ -232,10 +264,17 @@ export class PracticeVerdictService {
    * verdict the server already gave.
    */
   private markErrored(quizId: string, questionText: string): void {
-    this.write(quizId, questionText, { ...this.verdictFor(quizId, questionText), errored: true });
+    this.write(quizId, questionText, {
+      ...this.verdictFor(quizId, questionText),
+      errored: true
+    });
   }
 
-  private write(quizId: string, questionText: string, verdict: PracticeVerdict): void {
+  private write(
+    quizId: string,
+    questionText: string,
+    verdict: PracticeVerdict
+  ): void {
     const next = new Map(this._verdicts());
     next.set(this.key(quizId, questionText), verdict);
     this._verdicts.set(next);

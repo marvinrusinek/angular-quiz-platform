@@ -224,8 +224,10 @@ export class FeedbackComponent {
       // stale the moment the user COMPLETES the question (notably on REVISIT,
       // where the parent doesn't recompute it). When every correct option is now
       // selected, skip the cache and regenerate so the win message shows.
-      const isPartialProgress = /please select\b.*\bmore correct answers?\b/i.test(cachedFeedback);
-      const staleOnCompletion = isPartialProgress && this.allCorrectSelectedForCurrentQuestion();
+      const isPartialProgress =
+        /please select\b.*\bmore correct answers?\b/i.test(cachedFeedback);
+      const staleOnCompletion =
+        isPartialProgress && this.allCorrectSelectedForCurrentQuestion();
       if (
         !staleOnCompletion &&
         this.cachedFeedbackMatchesUrl(cfg, cachedFeedback) &&
@@ -248,7 +250,10 @@ export class FeedbackComponent {
   // Prioritize the parent-computed message ONLY if the cached "Option N" matches
   // the live URL question's correct option — otherwise a Q1 string ("The correct
   // answer is Option 1.") would display verbatim on Q3 after navigation.
-  private cachedFeedbackMatchesUrl(cfg: FeedbackProps, cachedFeedback: string): boolean {
+  private cachedFeedbackMatchesUrl(
+    cfg: FeedbackProps,
+    cachedFeedback: string
+  ): boolean {
     let cacheMatchesUrl = true;
     try {
       const m = window.location.pathname.match(QUESTION_ROUTE_REGEX);
@@ -294,7 +299,8 @@ export class FeedbackComponent {
       if (!m) return false;
       const urlIdx = Number(m[1]) - 1;
       const liveQ =
-        this.quizService.getDisplayedQuestion?.(urlIdx) ?? this.quizService.questions?.[urlIdx];
+        this.quizService.getDisplayedQuestion?.(urlIdx) ??
+        this.quizService.questions?.[urlIdx];
       const opts: Option[] = liveQ?.options ?? [];
       if (!opts.length) return false;
 
@@ -347,7 +353,8 @@ export class FeedbackComponent {
     // upstream click handler hasn't refreshed the config yet.
     try {
       const liveSelections =
-        this.selectedOptionService?.getSelectedOptionsForQuestion?.(urlIdx) ?? [];
+        this.selectedOptionService?.getSelectedOptionsForQuestion?.(urlIdx) ??
+        [];
       for (const s of liveSelections) {
         if (s?.text) candidates.push(norm(s.text));
       }
@@ -357,7 +364,9 @@ export class FeedbackComponent {
 
     if (candidates.length && Array.isArray(liveQ?.options)) {
       for (const candidateText of candidates) {
-        const match = liveQ.options.find((o: Option) => norm(o?.text) === candidateText);
+        const match = liveQ.options.find(
+          (o: Option) => norm(o?.text) === candidateText
+        );
         if (isOptionCorrect(match)) return true;
       }
     }
@@ -369,12 +378,19 @@ export class FeedbackComponent {
     const selectedQuestionIndex = Number.isFinite(
       (cfg.selectedOption as { questionIndex?: number } | null)?.questionIndex
     )
-      ? ((cfg.selectedOption as { questionIndex?: number }).questionIndex as number)
+      ? ((cfg.selectedOption as { questionIndex?: number })
+          .questionIndex as number)
       : undefined;
-    const activeQuestionIndex = Number.isFinite(this.quizService.currentQuestionIndex)
+    const activeQuestionIndex = Number.isFinite(
+      this.quizService.currentQuestionIndex
+    )
       ? (this.quizService.currentQuestionIndex as number)
       : undefined;
-    const idx = cfg.questionIndex ?? selectedQuestionIndex ?? activeQuestionIndex ?? fallbackIndex;
+    const idx =
+      cfg.questionIndex ??
+      selectedQuestionIndex ??
+      activeQuestionIndex ??
+      fallbackIndex;
 
     const question =
       cfg.question ??
@@ -389,7 +405,8 @@ export class FeedbackComponent {
         : null);
 
     // MULTI-ANSWER: use ALL selections for this question
-    const selectedFromMap = this.selectedOptionService.getSelectedOptionsForQuestion(idx) ?? [];
+    const selectedFromMap =
+      this.selectedOptionService.getSelectedOptionsForQuestion(idx) ?? [];
     const fallbackSelected = cfg.selectedOption
       ? [
           {
@@ -399,7 +416,8 @@ export class FeedbackComponent {
           }
         ]
       : [];
-    const selected = selectedFromMap.length > 0 ? selectedFromMap : fallbackSelected;
+    const selected =
+      selectedFromMap.length > 0 ? selectedFromMap : fallbackSelected;
 
     return question
       ? this.feedbackService.buildFeedbackMessage(

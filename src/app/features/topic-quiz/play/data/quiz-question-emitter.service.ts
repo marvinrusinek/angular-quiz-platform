@@ -109,7 +109,9 @@ export class QuizQuestionEmitterService {
           // Shuffle-only by construction: the `else` branch takes the canonical
           // path, which is why an unshuffled deep-link stayed clean and this
           // survived every earlier sweep.
-          ...(option.correct === undefined ? {} : { correct: isOptionCorrect(option) }),
+          ...(option.correct === undefined
+            ? {}
+            : { correct: isOptionCorrect(option) }),
           selected: option.selected === true,
           highlight: option.highlight ?? false,
           showIcon: option.showIcon ?? false
@@ -123,7 +125,8 @@ export class QuizQuestionEmitterService {
         if (!sameQuestion) {
           questionToEmit = {
             ...canonical,
-            explanation: canonical.explanation ?? currentQuestion.explanation ?? ''
+            explanation:
+              canonical.explanation ?? currentQuestion.explanation ?? ''
           };
           optionsToUse = Array.isArray(canonical.options)
             ? canonical.options.map((option) => ({ ...option }))
@@ -131,14 +134,18 @@ export class QuizQuestionEmitterService {
         } else {
           questionToEmit = {
             ...currentQuestion,
-            explanation: canonical.explanation ?? currentQuestion.explanation ?? '',
+            explanation:
+              canonical.explanation ?? currentQuestion.explanation ?? '',
             options: Array.isArray(canonical.options)
               ? canonical.options.map((option) => ({ ...option }))
               : []
           };
         }
 
-        optionsToUse = this.optionsService.mergeOptionsWithCanonical(questionToEmit, optionsToUse);
+        optionsToUse = this.optionsService.mergeOptionsWithCanonical(
+          questionToEmit,
+          optionsToUse
+        );
       } else {
         optionsToUse = this.optionsService
           .normalizeOptionDisplayOrder(optionsToUse ?? [])
@@ -151,7 +158,9 @@ export class QuizQuestionEmitterService {
             // "nobody has said" into "this option is wrong" — and this result is
             // assigned back onto the displayed question below, so the claim
             // reached the rendered options.
-            ...(option.correct === undefined ? {} : { correct: isOptionCorrect(option) }),
+            ...(option.correct === undefined
+              ? {}
+              : { correct: isOptionCorrect(option) }),
             selected: option.selected === true,
             highlight: option.highlight ?? false,
             showIcon: option.showIcon ?? false

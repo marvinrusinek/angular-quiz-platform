@@ -1,6 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { EnvironmentInjector, createEnvironmentInjector, type Provider, type Type } from '@angular/core';
+import {
+  EnvironmentInjector,
+  createEnvironmentInjector,
+  type Provider,
+  type Type
+} from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
@@ -26,16 +31,28 @@ describe('Quiz Play route config (provider scope)', () => {
   const route = QUIZ_PLAY_ROUTES[0];
   const routeProviders = (route.providers ?? []) as Provider[];
 
-  function injectors(): { root: EnvironmentInjector; quizPlay: EnvironmentInjector } {
+  function injectors(): {
+    root: EnvironmentInjector;
+    quizPlay: EnvironmentInjector;
+  } {
     TestBed.resetTestingModule();
-    TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting()
+      ]
+    });
     const root = TestBed.inject(EnvironmentInjector);
     return { root, quizPlay: createEnvironmentInjector(routeProviders, root) };
   }
 
   it('declares the AnswerComponent token AND DynamicComponentService in the same route providers', () => {
     expect(routeProviders).toContain(DynamicComponentService);
-    expect(routeProviders).toContainEqual({ provide: ANSWER_COMPONENT, useValue: AnswerComponent });
+    expect(routeProviders).toContainEqual({
+      provide: ANSWER_COMPONENT,
+      useValue: AnswerComponent
+    });
   });
 
   it('inside the route: the token resolves to AnswerComponent and DynamicComponentService can be created (it needs the token)', () => {
@@ -46,7 +63,9 @@ describe('Quiz Play route config (provider scope)', () => {
 
   it('inside the route, DynamicComponentService is ONE instance (every consumer in the page shares it)', () => {
     const { quizPlay } = injectors();
-    expect(quizPlay.get(DynamicComponentService)).toBe(quizPlay.get(DynamicComponentService));
+    expect(quizPlay.get(DynamicComponentService)).toBe(
+      quizPlay.get(DynamicComponentService)
+    );
   });
 
   it('OUTSIDE the route (root) the token does not exist, so AnswerComponent is no longer a root provider', () => {
@@ -63,12 +82,15 @@ describe('Quiz Play route config (provider scope)', () => {
     ['QuizService', QuizService],
     ['SelectedOptionService', SelectedOptionService],
     ['TimerService', TimerService]
-  ] as [string, Type<unknown>][])('%s is the SAME root instance inside and outside the route (state is shared with Selection and Results)', (_name, token) => {
-    const { root, quizPlay } = injectors();
-    expect(quizPlay.get(token)).toBe(root.get(token));
-  });
+  ] as [string, Type<unknown>][])(
+    '%s is the SAME root instance inside and outside the route (state is shared with Selection and Results)',
+    (_name, token) => {
+      const { root, quizPlay } = injectors();
+      expect(quizPlay.get(token)).toBe(root.get(token));
+    }
+  );
 
-  it('keeps the route\'s guard, resolver, always-rerun policy, prefetch tag and lazy component', async () => {
+  it("keeps the route's guard, resolver, always-rerun policy, prefetch tag and lazy component", async () => {
     expect(route.path).toBe('');
     expect(route.runGuardsAndResolvers).toBe('always');
     expect(route.data).toEqual({ prefetch: QUIZ_PLAY_PREFETCH_TAG });
@@ -91,9 +113,23 @@ describe('main.ts no longer pulls the quiz-play code into the initial bundle', (
   });
 
   it('only quiz-play.routes.ts value-imports AnswerComponent among the route and bootstrap files', () => {
-    const routeFiles = ['quiz-selection/quiz-selection', 'topic-quiz/topic-quiz', 'interview/interview', 'certificates/certificates', 'weak-areas-practice/weak-areas-practice', 'progress/progress'].map((f) => `src/app/features/${f}.routes.ts`);
-    for (const file of ['src/app/router/quiz-routing.routes.ts', ...routeFiles, 'src/main.ts', 'src/app/app.component.ts']) {
-      expect(readFileSync(join(process.cwd(), file), 'utf8')).not.toMatch(/^\s*import\s+(?!type\b)[^;]*answer\.component['"]/m);
+    const routeFiles = [
+      'quiz-selection/quiz-selection',
+      'topic-quiz/topic-quiz',
+      'interview/interview',
+      'certificates/certificates',
+      'weak-areas-practice/weak-areas-practice',
+      'progress/progress'
+    ].map((f) => `src/app/features/${f}.routes.ts`);
+    for (const file of [
+      'src/app/router/quiz-routing.routes.ts',
+      ...routeFiles,
+      'src/main.ts',
+      'src/app/app.component.ts'
+    ]) {
+      expect(readFileSync(join(process.cwd(), file), 'utf8')).not.toMatch(
+        /^\s*import\s+(?!type\b)[^;]*answer\.component['"]/m
+      );
     }
   });
 });

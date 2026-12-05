@@ -36,9 +36,13 @@ export class HighlightOptionDirective implements OnInit, OnDestroy {
     alias: 'appHighlightInputType'
   });
   readonly type = input<'single' | 'multiple'>('single');
-  readonly appHighlightResetInput = input(false, { alias: 'appHighlightReset' });
+  readonly appHighlightResetInput = input(false, {
+    alias: 'appHighlightReset'
+  });
   readonly appResetBackground = input(false);
-  readonly optionInput = input<Option | undefined>(undefined, { alias: 'option' });
+  readonly optionInput = input<Option | undefined>(undefined, {
+    alias: 'option'
+  });
   readonly showFeedbackForOption = input<{ [key: number]: boolean }>({});
   readonly highlightCorrectAfterIncorrect = input(false);
   readonly allOptions = input<Option[]>([]);
@@ -141,7 +145,8 @@ export class HighlightOptionDirective implements OnInit, OnDestroy {
         const bindingSelected = optionBinding?.isSelected === true;
         const optionSelected = opt.selected === true || opt.highlight === true;
         const inputSelected = this.isSelected;
-        const isLiveSelected = bindingSelected || optionSelected || inputSelected;
+        const isLiveSelected =
+          bindingSelected || optionSelected || inputSelected;
 
         // If the option is currently selected (from live state), do NOT
         // force showIcon here. Icon visibility is controlled by
@@ -155,7 +160,9 @@ export class HighlightOptionDirective implements OnInit, OnDestroy {
         if (sharedOptionConfig?.option) {
           const cfg = sharedOptionConfig;
           const cfgSelected =
-            cfg.isOptionSelected || cfg.option.selected === true || cfg.highlight === true;
+            cfg.isOptionSelected ||
+            cfg.option.selected === true ||
+            cfg.highlight === true;
 
           if (cfgSelected) {
             // Do NOT set showIcon here — let OptionItemComponent decide.
@@ -193,7 +200,8 @@ export class HighlightOptionDirective implements OnInit, OnDestroy {
   private syncDerivedInputs(): void {
     const sharedOptionConfig = this.sharedOptionConfig();
     if (sharedOptionConfig) {
-      this.appHighlightInputType = sharedOptionConfig.type === 'multiple' ? 'checkbox' : 'radio';
+      this.appHighlightInputType =
+        sharedOptionConfig.type === 'multiple' ? 'checkbox' : 'radio';
       this.appHighlightReset = sharedOptionConfig.shouldResetBackground;
     }
     const optionBinding = this.optionBinding();

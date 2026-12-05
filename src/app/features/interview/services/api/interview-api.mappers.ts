@@ -26,7 +26,9 @@ import type {
  * Order is PRESERVED exactly as delivered. Angular never reshuffles.
  */
 
-function toConfig(config: InterviewSessionConfigDto): InterviewSessionConfigViewModel {
+function toConfig(
+  config: InterviewSessionConfigDto
+): InterviewSessionConfigViewModel {
   return {
     mode: config.mode,
     ...(config.presetId ? { presetId: config.presetId } : {}),
@@ -48,11 +50,15 @@ export function toQuestionViewModel(
       optionId: option.optionId,
       text: option.text
     })),
-    ...(question.codeSnippet ? { codeSnippet: { ...question.codeSnippet } } : {})
+    ...(question.codeSnippet
+      ? { codeSnippet: { ...question.codeSnippet } }
+      : {})
   };
 }
 
-export function toSessionViewModel(dto: ActiveInterviewSessionDto): InterviewSessionViewModel {
+export function toSessionViewModel(
+  dto: ActiveInterviewSessionDto
+): InterviewSessionViewModel {
   return {
     sessionId: dto.sessionId,
     status: 'active',
@@ -63,7 +69,10 @@ export function toSessionViewModel(dto: ActiveInterviewSessionDto): InterviewSes
     config: toConfig(dto.config),
     questions: dto.questions.map(toQuestionViewModel),
     answers: new Map(
-      dto.answers.map((answer) => [answer.questionId, [...answer.selectedOptionIds]])
+      dto.answers.map((answer) => [
+        answer.questionId,
+        [...answer.selectedOptionIds]
+      ])
     ),
     // Only TRUE entries — an absent key reads as "not flagged", matching how
     // `answers` omits unanswered questions rather than storing an empty array.
@@ -92,30 +101,40 @@ export function toReviewQuestionViewModel(
     sourceQuizId: question.sourceQuizId,
     questionText: question.questionText,
     type: question.type,
-    options: question.options.map((option) => ({ optionId: option.optionId, text: option.text })),
+    options: question.options.map((option) => ({
+      optionId: option.optionId,
+      text: option.text
+    })),
     selectedOptionIds,
     correctOptionIds,
     explanation: question.explanation,
     // Derived from the two ID lists using the SAME exact-set rule the backend
     // scored with — never a separate interpretation of correctness.
-    isCorrect: selectedOptionIds.length > 0 && sameSet(selectedOptionIds, correctOptionIds),
+    isCorrect:
+      selectedOptionIds.length > 0 &&
+      sameSet(selectedOptionIds, correctOptionIds),
     isAnswered: selectedOptionIds.length > 0,
     flagged: question.flagged,
-    ...(question.codeSnippet ? { codeSnippet: { ...question.codeSnippet } } : {})
+    ...(question.codeSnippet
+      ? { codeSnippet: { ...question.codeSnippet } }
+      : {})
   };
 }
 
-export function toResultViewModel(dto: InterviewResultDto): InterviewResultViewModel {
-  const byTopic: InterviewTopicPerformanceViewModel[] = dto.performance.byTopic.map((bucket) => ({
-    topicId: bucket.topicId,
-    // Frozen backend title — deliberately NOT re-resolved via getQuizData().
-    title: bucket.title,
-    correct: bucket.correct,
-    incorrect: bucket.incorrect,
-    unanswered: bucket.unanswered,
-    total: bucket.total,
-    percentage: bucket.percentage
-  }));
+export function toResultViewModel(
+  dto: InterviewResultDto
+): InterviewResultViewModel {
+  const byTopic: InterviewTopicPerformanceViewModel[] =
+    dto.performance.byTopic.map((bucket) => ({
+      topicId: bucket.topicId,
+      // Frozen backend title — deliberately NOT re-resolved via getQuizData().
+      title: bucket.title,
+      correct: bucket.correct,
+      incorrect: bucket.incorrect,
+      unanswered: bucket.unanswered,
+      total: bucket.total,
+      percentage: bucket.percentage
+    }));
 
   return {
     sessionId: dto.sessionId,

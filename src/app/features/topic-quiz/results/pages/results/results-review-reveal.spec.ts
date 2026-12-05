@@ -11,7 +11,11 @@ import { of, Subject } from 'rxjs';
 
 import { ResultsComponent } from './results.component';
 import { AccordionComponent } from './accordion/accordion.component';
-import type { FinalResult, QuizQuestion, ScoreAnalysisItem } from '@shared/models';
+import type {
+  FinalResult,
+  QuizQuestion,
+  ScoreAnalysisItem
+} from '@shared/models';
 import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
 import { QuizDotStatusService } from '@features/topic-quiz/play/flow/quiz-dot-status.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
@@ -74,7 +78,7 @@ const QUESTIONS = [
   question(Q10, ['A10', 'B10', 'C10'], 'multiple')
 ];
 
-describe('Results — late Quiz Review reveal (Option A\')', () => {
+describe("Results — late Quiz Review reveal (Option A')", () => {
   let http: HttpTestingController;
   let attempts: TopicQuizAttemptService;
   let verdicts: QuestionVerdictService;
@@ -100,7 +104,11 @@ describe('Results — late Quiz Review reveal (Option A\')', () => {
       });
       return 'expired';
     }
-    req.flush({ status: 'incomplete', selectedVerdicts: [], remainingCorrectCount: 2 });
+    req.flush({
+      status: 'incomplete',
+      selectedVerdicts: [],
+      remainingCorrectCount: 2
+    });
     return 'incomplete';
   }
 
@@ -110,7 +118,8 @@ describe('Results — late Quiz Review reveal (Option A\')', () => {
   function issueReceipt(text: string, quizId = QUIZ): void {
     attempts.startQuestion(quizId, text).subscribe();
     const attempt = http.match(`${BASE}/quizzes/${quizId}/attempts`);
-    if (attempt.length > 0) attempt[0].flush({ attemptReceipt: `attempt-${++attemptSeq}` });
+    if (attempt.length > 0)
+      attempt[0].flush({ attemptReceipt: `attempt-${++attemptSeq}` });
     const expiresAt = Date.now() + 30_000;
     http.expectOne(`${BASE}/quizzes/${quizId}/questions/start`).flush({
       questionReceipt: `rcpt|${quizId}|${text}|${expiresAt}`,
@@ -193,7 +202,10 @@ describe('Results — late Quiz Review reveal (Option A\')', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: API_BASE_URL, useValue: BASE },
-        { provide: TOPIC_QUIZ_VERDICT_ADAPTER, useExisting: ApiTopicQuizVerdictAdapter },
+        {
+          provide: TOPIC_QUIZ_VERDICT_ADAPTER,
+          useExisting: ApiTopicQuizVerdictAdapter
+        },
         { provide: QuizDotStatusService, useValue: lenient({}) },
         { provide: QuizService, useValue: quizService },
         { provide: QuizDataService, useValue: lenient({}) },
@@ -215,7 +227,10 @@ describe('Results — late Quiz Review reveal (Option A\')', () => {
             timePerQuestion: 30
           })
         },
-        { provide: ScoreAnalysisService, useValue: lenient({ buildAnalysis: jest.fn() }) },
+        {
+          provide: ScoreAnalysisService,
+          useValue: lenient({ buildAnalysis: jest.fn() })
+        },
         {
           provide: AchievementService,
           useValue: lenient({
@@ -224,7 +239,10 @@ describe('Results — late Quiz Review reveal (Option A\')', () => {
             catalog: jest.fn().mockReturnValue([])
           })
         },
-        { provide: TopicPerformanceHistoryService, useValue: lenient({ record: jest.fn() }) },
+        {
+          provide: TopicPerformanceHistoryService,
+          useValue: lenient({ record: jest.fn() })
+        },
         { provide: ThemeService, useValue: lenient({}) },
         {
           provide: ActivatedRoute,
@@ -235,7 +253,10 @@ describe('Results — late Quiz Review reveal (Option A\')', () => {
           }
         },
         { provide: Router, useValue: lenient({}) },
-        { provide: ChangeDetectorRef, useValue: lenient({ markForCheck: jest.fn() }) },
+        {
+          provide: ChangeDetectorRef,
+          useValue: lenient({ markForCheck: jest.fn() })
+        },
         {
           provide: TopicQuizMetadataService,
           useValue: lenient({
@@ -265,7 +286,11 @@ describe('Results — late Quiz Review reveal (Option A\')', () => {
   async function accordionRows(
     items: ScoreAnalysisItem[],
     fixture?: ComponentFixture<AccordionComponent>
-  ): Promise<{ fixture: ComponentFixture<AccordionComponent>; correct: string; expl: string }> {
+  ): Promise<{
+    fixture: ComponentFixture<AccordionComponent>;
+    correct: string;
+    expl: string;
+  }> {
     const f = fixture ?? TestBed.createComponent(AccordionComponent);
     if (!fixture) f.componentRef.setInput('questions', QUESTIONS);
     f.componentRef.setInput('analysis', items);
@@ -273,12 +298,16 @@ describe('Results — late Quiz Review reveal (Option A\')', () => {
     await Promise.resolve();
     f.detectChanges();
     if (!fixture) {
-      for (const h of [...f.nativeElement.querySelectorAll('.qr-header')] as HTMLElement[]) {
+      for (const h of [
+        ...f.nativeElement.querySelectorAll('.qr-header')
+      ] as HTMLElement[]) {
         h.click();
         f.detectChanges();
       }
     }
-    const rows = [...f.nativeElement.querySelectorAll('#qr-body-1 .quiz-summary-text')].map((e) => {
+    const rows = [
+      ...f.nativeElement.querySelectorAll('#qr-body-1 .quiz-summary-text')
+    ].map((e) => {
       const c = (e as HTMLElement).cloneNode(true) as HTMLElement;
       c.querySelectorAll('i').forEach((i) => i.remove());
       return (c.textContent ?? '').replace(/\s+/g, ' ').trim();
@@ -314,7 +343,10 @@ describe('Results — late Quiz Review reveal (Option A\')', () => {
     jest.advanceTimersByTime(200);
     const sent = checks();
     expect(sent).toHaveLength(1); // Q10 only: Q9 already carries its reveal
-    expect(sent[0].request.body).toEqual({ questionText: Q10, selectedOptionTexts: [] });
+    expect(sent[0].request.body).toEqual({
+      questionText: Q10,
+      selectedOptionTexts: []
+    });
     expect(sent[0].request.headers.get('X-Question-Receipt')).toBe(
       `rcpt|${QUIZ}|${Q10}|${T0 + 30_000}`
     );
@@ -327,7 +359,9 @@ describe('Results — late Quiz Review reveal (Option A\')', () => {
     // 7. Both accordion rows update on their own, no refresh, nothing re-mounted.
     view = await accordionRows(results.scoreAnalysis(), view.fixture);
     expect(view.correct).toBe('Correct Answers: Options 1 and 3 — A10, C10');
-    expect(view.expl).toBe('Explanation: Options 1 and 3 were correct because why-10.');
+    expect(view.expl).toBe(
+      'Explanation: Options 1 and 3 were correct because why-10.'
+    );
 
     // 8. Score and verdict are untouched.
     expect(results.finalResult()?.correct).toBe(scoreBefore.correct);
@@ -392,7 +426,11 @@ describe('Results — late Quiz Review reveal (Option A\')', () => {
     const lateHeader = `rcpt|${QUIZ}|${Q10}|${Date.now() + 10_000}`;
     const spoofed = {
       ...req,
-      request: { ...req.request, headers: { get: () => lateHeader }, body: req.request.body },
+      request: {
+        ...req.request,
+        headers: { get: () => lateHeader },
+        body: req.request.body
+      },
       flush: req.flush.bind(req)
     } as unknown as TestRequest;
     expect(serve(spoofed)).toBe('incomplete');
@@ -405,12 +443,14 @@ describe('Results — late Quiz Review reveal (Option A\')', () => {
     expect(view.expl).toBe('Explanation: (no explanation available)');
   });
 
-  it('each request carries its own question\'s receipt, never another\'s', () => {
+  it("each request carries its own question's receipt, never another's", () => {
     // Both questions unrevealed and holding receipts.
     quizService.getFinalResultSnapshot.mockImplementation(() => ({
       ...snapshot(),
       analysis: analysis().map((a) => ({
-        ...a, correctOptionTexts: [], explanation: null
+        ...a,
+        correctOptionTexts: [],
+        explanation: null
       }))
     }));
     issueReceipt(Q9);
@@ -422,7 +462,9 @@ describe('Results — late Quiz Review reveal (Option A\')', () => {
     expect(sent).toHaveLength(2);
     for (const req of sent) {
       const asked = req.request.body.questionText as string;
-      expect(req.request.headers.get('X-Question-Receipt')).toContain(`|${asked}|`);
+      expect(req.request.headers.get('X-Question-Receipt')).toContain(
+        `|${asked}|`
+      );
       expect(serve(req)).toBe('expired');
     }
     const byText = Object.fromEntries(

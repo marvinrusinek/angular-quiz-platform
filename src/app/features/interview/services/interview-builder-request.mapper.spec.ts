@@ -19,7 +19,10 @@ const custom = {
 
 describe('preset mapping', () => {
   it('sends EXACTLY mode and presetId', () => {
-    const request = buildInterviewSessionRequest({ ...custom, presetId: 'junior' });
+    const request = buildInterviewSessionRequest({
+      ...custom,
+      presetId: 'junior'
+    });
     expect(request).toEqual({ mode: 'preset', presetId: 'junior' });
     expect(Object.keys(request).sort()).toEqual(['mode', 'presetId']);
   });
@@ -32,24 +35,33 @@ describe('preset mapping', () => {
       questionCount: 10
     });
     const serialized = JSON.stringify(request);
-    for (const leaked of ['difficulty', 'topicIds', 'questionCount', 'http', 'beginner']) {
+    for (const leaked of [
+      'difficulty',
+      'topicIds',
+      'questionCount',
+      'http',
+      'beginner'
+    ]) {
       expect(serialized).not.toContain(leaked);
     }
   });
 
-  it.each(['junior', 'mid-level', 'senior'])('accepts the real preset id %s', (presetId) => {
-    expect(buildInterviewSessionRequest({ ...custom, presetId })).toEqual({
-      mode: 'preset',
-      presetId
-    });
-  });
+  it.each(['junior', 'mid-level', 'senior'])(
+    'accepts the real preset id %s',
+    (presetId) => {
+      expect(buildInterviewSessionRequest({ ...custom, presetId })).toEqual({
+        mode: 'preset',
+        presetId
+      });
+    }
+  );
 
   it.each(['', '  ', 'Junior!', 'a'.repeat(40), '../etc'])(
     'rejects malformed preset id %p',
     (presetId) => {
-      expect(() => buildInterviewSessionRequest({ ...custom, presetId })).toThrow(
-        InterviewBuilderRequestError
-      );
+      expect(() =>
+        buildInterviewSessionRequest({ ...custom, presetId })
+      ).toThrow(InterviewBuilderRequestError);
     }
   );
 });
@@ -106,7 +118,10 @@ describe('custom mapping', () => {
       ...custom,
       topicIds: [' rxjs ', '', 'signals']
     });
-    expect((request as unknown as { topicIds: string[] }).topicIds).toEqual(['rxjs', 'signals']);
+    expect((request as unknown as { topicIds: string[] }).topicIds).toEqual([
+      'rxjs',
+      'signals'
+    ]);
   });
 
   it.each([
@@ -118,14 +133,21 @@ describe('custom mapping', () => {
     ['no question count', { ...custom, questionCount: null }],
     ['float question count', { ...custom, questionCount: 10.5 }]
   ])('rejects %s', (_label, state) => {
-    expect(() => buildInterviewSessionRequest(state)).toThrow(InterviewBuilderRequestError);
+    expect(() => buildInterviewSessionRequest(state)).toThrow(
+      InterviewBuilderRequestError
+    );
   });
 
-  it.each([10, 20, 30])('accepts the real question count %i', (questionCount) => {
-    expect(buildInterviewSessionRequest({ ...custom, questionCount })).toMatchObject({
-      questionCount
-    });
-  });
+  it.each([10, 20, 30])(
+    'accepts the real question count %i',
+    (questionCount) => {
+      expect(
+        buildInterviewSessionRequest({ ...custom, questionCount })
+      ).toMatchObject({
+        questionCount
+      });
+    }
+  );
 });
 
 describe('API configuration resolver', () => {
@@ -145,12 +167,20 @@ describe('API configuration resolver', () => {
     // currently configured — the RELATIONSHIP is what matters.
     expect(() => resolveInterviewApiBaseUrl(false)).not.toThrow();
     expect(resolveInterviewApiBaseUrl(false)).toBe(INTERVIEW_PROD_API_BASE_URL);
-    expect(isInterviewApiConfigured(false)).toBe(INTERVIEW_PROD_API_BASE_URL.trim().length > 0);
+    expect(isInterviewApiConfigured(false)).toBe(
+      INTERVIEW_PROD_API_BASE_URL.trim().length > 0
+    );
   });
 
   it('normalizes trailing slashes deterministically', () => {
-    expect(normalizeBaseUrl('https://api.example.com/')).toBe('https://api.example.com');
-    expect(normalizeBaseUrl('https://api.example.com///')).toBe('https://api.example.com');
-    expect(normalizeBaseUrl('https://api.example.com')).toBe('https://api.example.com');
+    expect(normalizeBaseUrl('https://api.example.com/')).toBe(
+      'https://api.example.com'
+    );
+    expect(normalizeBaseUrl('https://api.example.com///')).toBe(
+      'https://api.example.com'
+    );
+    expect(normalizeBaseUrl('https://api.example.com')).toBe(
+      'https://api.example.com'
+    );
   });
 });

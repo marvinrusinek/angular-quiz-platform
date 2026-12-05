@@ -1,8 +1,16 @@
 import { computed, inject, Service, signal } from '@angular/core';
 
-import { GeneratedAssessment, PracticeResult, QuizQuestion } from '@shared/models';
+import {
+  GeneratedAssessment,
+  PracticeResult,
+  QuizQuestion
+} from '@shared/models';
 import { SK_PRACTICE_SESSION } from '@shared/constants/session-keys';
-import { readSessionJson, removeSessionKey, writeSessionJson } from '@shared/utils/session-storage';
+import {
+  readSessionJson,
+  removeSessionKey,
+  writeSessionJson
+} from '@shared/utils/session-storage';
 import {
   canAdvanceFromQuestion,
   computePracticeResult,
@@ -78,10 +86,14 @@ export class PracticeSessionService {
   );
 
   /** Session-route guard: a real generated session that is still being worked. */
-  readonly hasSession = computed(() => this.total() > 0 && this._status() === 'active');
+  readonly hasSession = computed(
+    () => this.total() > 0 && this._status() === 'active'
+  );
 
   /** Results-route guard: a submitted session with a scored result. */
-  readonly hasResult = computed(() => this._status() === 'submitted' && this._result() != null);
+  readonly hasResult = computed(
+    () => this._status() === 'submitted' && this._result() != null
+  );
 
   readonly answeredIndices = computed<ReadonlySet<number>>(() => {
     const map = this._answersByIndex();
@@ -93,9 +105,13 @@ export class PracticeSessionService {
   });
 
   readonly answeredCount = computed(() => this.answeredIndices().size);
-  readonly allAnswered = computed(() => this.total() > 0 && this.answeredCount() === this.total());
+  readonly allAnswered = computed(
+    () => this.total() > 0 && this.answeredCount() === this.total()
+  );
 
-  readonly isCurrentAnswered = computed(() => this.answeredIndices().has(this._currentIndex()));
+  readonly isCurrentAnswered = computed(() =>
+    this.answeredIndices().has(this._currentIndex())
+  );
   readonly canGoPrevious = computed(() => this._currentIndex() > 0);
 
   readonly currentSelection = computed<number[]>(
@@ -110,11 +126,18 @@ export class PracticeSessionService {
    * local recount.
    */
   private readonly authorizedResolved = (question: QuizQuestion): boolean =>
-    this.verdicts.isResolved(question?.sourceQuizId ?? '', question?.questionText ?? '');
+    this.verdicts.isResolved(
+      question?.sourceQuizId ?? '',
+      question?.questionText ?? ''
+    );
 
-  private readonly authorizedCorrectTexts = (question: QuizQuestion): readonly string[] =>
-    this.verdicts.verdictFor(question?.sourceQuizId ?? '', question?.questionText ?? '')
-      .correctTexts;
+  private readonly authorizedCorrectTexts = (
+    question: QuizQuestion
+  ): readonly string[] =>
+    this.verdicts.verdictFor(
+      question?.sourceQuizId ?? '',
+      question?.questionText ?? ''
+    ).correctTexts;
 
   /** Current question is fully, exactly right — reveals FET and locks options. */
   readonly isCurrentResolved = computed(() => {
@@ -127,7 +150,9 @@ export class PracticeSessionService {
     );
   });
 
-  readonly isCurrentMultiAnswer = computed(() => isMultiAnswerQuestion(this.currentQuestion()));
+  readonly isCurrentMultiAnswer = computed(() =>
+    isMultiAnswerQuestion(this.currentQuestion())
+  );
 
   /**
    * The SINGLE advance gate. Next, the right-arrow shortcut and Submit all read
@@ -142,10 +167,14 @@ export class PracticeSessionService {
     );
   });
 
-  readonly isLastQuestion = computed(() => this._currentIndex() === this.total() - 1);
+  readonly isLastQuestion = computed(
+    () => this._currentIndex() === this.total() - 1
+  );
 
   /** Next moves forward only when the gate passes AND another question exists. */
-  readonly canGoNext = computed(() => this.canAdvance() && !this.isLastQuestion());
+  readonly canGoNext = computed(
+    () => this.canAdvance() && !this.isLastQuestion()
+  );
 
   /** Submit unlocks on the last question under the same gate as Next. */
   readonly canSubmit = computed(
@@ -178,7 +207,11 @@ export class PracticeSessionService {
     const pools = await this.loadApiPools(topicIds);
     if (!pools) return false;
 
-    const built: GeneratedAssessment | null = this.builder.buildPractice(topicIds, 10, pools);
+    const built: GeneratedAssessment | null = this.builder.buildPractice(
+      topicIds,
+      10,
+      pools
+    );
     if (!built || built.questions.length === 0) return false;
 
     // A new session must not inherit the previous one's verdicts.
@@ -225,7 +258,9 @@ export class PracticeSessionService {
     const pools = new Map<string, QuizQuestion[]>();
     for (const topicId of topicIds) {
       try {
-        const views = await firstValueFrom(this.questionsApi.loadQuestions(topicId));
+        const views = await firstValueFrom(
+          this.questionsApi.loadQuestions(topicId)
+        );
         pools.set(topicId, questionsFromApiViews(views));
       } catch {
         return null;
@@ -237,7 +272,10 @@ export class PracticeSessionService {
   select(index: number, optionIds: number[]): void {
     if (index < 0 || index >= this.total()) return;
     if (this._status() === 'submitted') return; // answers lock after submission
-    this._answersByIndex.update((current) => ({ ...current, [index]: [...optionIds] }));
+    this._answersByIndex.update((current) => ({
+      ...current,
+      [index]: [...optionIds]
+    }));
     this.persist();
   }
 
@@ -347,7 +385,10 @@ export class PracticeSessionService {
   }
 
   private restore(): void {
-    const raw = readSessionJson<PersistedPracticeSession | null>(SK_PRACTICE_SESSION, null);
+    const raw = readSessionJson<PersistedPracticeSession | null>(
+      SK_PRACTICE_SESSION,
+      null
+    );
     if (!raw || raw.version !== PRACTICE_SESSION_VERSION) return;
     if (!Array.isArray(raw.questions) || raw.questions.length === 0) return;
     if (!raw.sessionId) return;
@@ -356,12 +397,16 @@ export class PracticeSessionService {
     this._questions.set(raw.questions);
     this._topicIds.set(Array.isArray(raw.topicIds) ? raw.topicIds : []);
     this._answersByIndex.set(
-      raw.answersByIndex && typeof raw.answersByIndex === 'object' ? raw.answersByIndex : {}
+      raw.answersByIndex && typeof raw.answersByIndex === 'object'
+        ? raw.answersByIndex
+        : {}
     );
     // Clamp a hand-edited or stale index into range.
     const index = Number(raw.currentIndex);
     this._currentIndex.set(
-      Number.isInteger(index) && index >= 0 && index < raw.questions.length ? index : 0
+      Number.isInteger(index) && index >= 0 && index < raw.questions.length
+        ? index
+        : 0
     );
 
     // A snapshot claiming 'submitted' without a scored result is unusable — fall
@@ -379,7 +424,8 @@ export class PracticeSessionService {
     if (!candidate || typeof candidate !== 'object') return null;
     if (candidate.sessionId !== sessionId) return null;
     if (!Number.isInteger(candidate.total) || candidate.total <= 0) return null;
-    if (!Array.isArray(candidate.perTopic) || !Array.isArray(candidate.review)) return null;
+    if (!Array.isArray(candidate.perTopic) || !Array.isArray(candidate.review))
+      return null;
     return candidate;
   }
 

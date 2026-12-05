@@ -17,8 +17,20 @@ const RESULT: PracticeResult = {
   incorrect: 2,
   percentage: 33,
   perTopic: [
-    { topicId: 'rxjs', topicName: 'RxJS', correct: 1, total: 2, percentage: 50 },
-    { topicId: 'signals', topicName: 'Signals', correct: 0, total: 1, percentage: 0 }
+    {
+      topicId: 'rxjs',
+      topicName: 'RxJS',
+      correct: 1,
+      total: 2,
+      percentage: 50
+    },
+    {
+      topicId: 'signals',
+      topicName: 'Signals',
+      correct: 0,
+      total: 1,
+      percentage: 0
+    }
   ],
   review: [
     {
@@ -57,13 +69,17 @@ const RESULT: PracticeResult = {
   ]
 };
 
-function makeStubs(options: { practiceAgainSucceeds?: boolean; hasWeak?: boolean } = {}) {
+function makeStubs(
+  options: { practiceAgainSucceeds?: boolean; hasWeak?: boolean } = {}
+) {
   const session = {
     result: signal<PracticeResult | null>(RESULT),
     ensureRecorded: jest.fn(),
     // The real method returns Promise<boolean>; a synchronous stub hid the bug
     // where the component treated the (always-truthy) Promise as the answer.
-    practiceAgain: jest.fn(() => Promise.resolve(options.practiceAgainSucceeds !== false)),
+    practiceAgain: jest.fn(() =>
+      Promise.resolve(options.practiceAgainSucceeds !== false)
+    ),
     clear: jest.fn()
   };
   const weakAreas = { hasWeakTopics: signal(options.hasWeak !== false) };
@@ -72,7 +88,10 @@ function makeStubs(options: { practiceAgainSucceeds?: boolean; hasWeak?: boolean
 
 type Stubs = ReturnType<typeof makeStubs>;
 
-function mount(stubs: Stubs, navigationTrigger?: 'popstate'): ComponentFixture<WeakAreasPracticeResultsComponent> {
+function mount(
+  stubs: Stubs,
+  navigationTrigger?: 'popstate'
+): ComponentFixture<WeakAreasPracticeResultsComponent> {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     imports: [WeakAreasPracticeResultsComponent],
@@ -83,14 +102,19 @@ function mount(stubs: Stubs, navigationTrigger?: 'popstate'): ComponentFixture<W
     ]
   });
   // A Back/Forward arrival, set BEFORE the component is created (the entry scroll reads the navigation trigger in its constructor).
-  if (navigationTrigger) jest.spyOn(TestBed.inject(Router), 'currentNavigation').mockReturnValue({ trigger: navigationTrigger } as never);
+  if (navigationTrigger)
+    jest
+      .spyOn(TestBed.inject(Router), 'currentNavigation')
+      .mockReturnValue({ trigger: navigationTrigger } as never);
   const fixture = TestBed.createComponent(WeakAreasPracticeResultsComponent);
   fixture.detectChanges();
   TestBed.inject(ApplicationRef).tick();
   return fixture;
 }
 
-function text(fixture: ComponentFixture<WeakAreasPracticeResultsComponent>): string {
+function text(
+  fixture: ComponentFixture<WeakAreasPracticeResultsComponent>
+): string {
   return (fixture.nativeElement.textContent as string).replace(/\s+/g, ' ');
 }
 
@@ -118,7 +142,9 @@ describe('WeakAreasPracticeResultsComponent — overall score', () => {
 describe('WeakAreasPracticeResultsComponent — per-topic breakdown', () => {
   it('lists each topic with its raw counts and percentage', () => {
     const fixture = mount(makeStubs());
-    const rows = [...fixture.nativeElement.querySelectorAll('.wapr__topic')] as HTMLElement[];
+    const rows = [
+      ...fixture.nativeElement.querySelectorAll('.wapr__topic')
+    ] as HTMLElement[];
     expect(rows.length).toBe(2);
     expect(rows[0].textContent).toContain('RxJS');
     expect(rows[0].textContent).toContain('1/2');
@@ -131,12 +157,16 @@ describe('WeakAreasPracticeResultsComponent — per-topic breakdown', () => {
 describe('WeakAreasPracticeResultsComponent — Answer Review', () => {
   it('renders one entry per question', () => {
     const fixture = mount(makeStubs());
-    expect(fixture.nativeElement.querySelectorAll('.wapr__entry').length).toBe(3);
+    expect(fixture.nativeElement.querySelectorAll('.wapr__entry').length).toBe(
+      3
+    );
   });
 
   it('shows the question, its source topic and the result as TEXT', () => {
     const fixture = mount(makeStubs());
-    const entries = [...fixture.nativeElement.querySelectorAll('.wapr__entry')] as HTMLElement[];
+    const entries = [
+      ...fixture.nativeElement.querySelectorAll('.wapr__entry')
+    ] as HTMLElement[];
 
     expect(entries[0].textContent).toContain('What is a subject?');
     expect(entries[0].textContent).toContain('RxJS');
@@ -148,7 +178,9 @@ describe('WeakAreasPracticeResultsComponent — Answer Review', () => {
 
   it('shows the user selection and the COMPLETE correct set', () => {
     const fixture = mount(makeStubs());
-    const partial = fixture.nativeElement.querySelectorAll('.wapr__entry')[1] as HTMLElement;
+    const partial = fixture.nativeElement.querySelectorAll(
+      '.wapr__entry'
+    )[1] as HTMLElement;
     const body = partial.textContent!.replace(/\s+/g, ' ');
     expect(body).toContain('Your answer');
     expect(body).toContain('map');
@@ -158,7 +190,9 @@ describe('WeakAreasPracticeResultsComponent — Answer Review', () => {
 
   it('states "No answer selected" for a skipped question', () => {
     const fixture = mount(makeStubs());
-    const skipped = fixture.nativeElement.querySelectorAll('.wapr__entry')[2] as HTMLElement;
+    const skipped = fixture.nativeElement.querySelectorAll(
+      '.wapr__entry'
+    )[2] as HTMLElement;
     expect(skipped.textContent).toContain('No answer selected');
   });
 
@@ -192,7 +226,9 @@ describe('WeakAreasPracticeResultsComponent — Practice Again', () => {
   it('starts a new session and navigates when weak topics remain', async () => {
     const stubs = makeStubs({ practiceAgainSucceeds: true });
     const fixture = mount(stubs);
-    const navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const navigate = jest
+      .spyOn(TestBed.inject(Router), 'navigate')
+      .mockResolvedValue(true);
 
     await fixture.componentInstance.practiceAgain();
 
@@ -204,7 +240,9 @@ describe('WeakAreasPracticeResultsComponent — Practice Again', () => {
   it('shows "No weak areas detected" instead of starting an empty session', async () => {
     const stubs = makeStubs({ practiceAgainSucceeds: false });
     const fixture = mount(stubs);
-    const navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const navigate = jest
+      .spyOn(TestBed.inject(Router), 'navigate')
+      .mockResolvedValue(true);
 
     await fixture.componentInstance.practiceAgain();
     fixture.detectChanges();
@@ -244,7 +282,9 @@ describe('WeakAreasPracticeResultsComponent — Practice Again (asynchronous ses
     const pending = deferred<boolean>();
     stubs.session.practiceAgain.mockReturnValue(pending.promise);
     const fixture = mount(stubs);
-    const navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const navigate = jest
+      .spyOn(TestBed.inject(Router), 'navigate')
+      .mockResolvedValue(true);
 
     const run = fixture.componentInstance.practiceAgain();
     await Promise.resolve();
@@ -259,7 +299,9 @@ describe('WeakAreasPracticeResultsComponent — Practice Again (asynchronous ses
   it('a resolved false never navigates and keeps the no-weak-areas state', async () => {
     const stubs = makeStubs({ practiceAgainSucceeds: false });
     const fixture = mount(stubs);
-    const navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const navigate = jest
+      .spyOn(TestBed.inject(Router), 'navigate')
+      .mockResolvedValue(true);
 
     await fixture.componentInstance.practiceAgain();
 
@@ -272,7 +314,9 @@ describe('WeakAreasPracticeResultsComponent — Practice Again (asynchronous ses
     const pending = deferred<boolean>();
     stubs.session.practiceAgain.mockReturnValue(pending.promise);
     const fixture = mount(stubs);
-    const navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const navigate = jest
+      .spyOn(TestBed.inject(Router), 'navigate')
+      .mockResolvedValue(true);
 
     const first = fixture.componentInstance.practiceAgain();
     const second = fixture.componentInstance.practiceAgain();
@@ -293,11 +337,17 @@ describe('WeakAreasPracticeResultsComponent — Practice Again (asynchronous ses
 
   it('a rejection does not navigate, is not an unhandled rejection, and re-enables the button', async () => {
     const stubs = makeStubs();
-    stubs.session.practiceAgain.mockReturnValue(Promise.reject(new Error('boom')));
+    stubs.session.practiceAgain.mockReturnValue(
+      Promise.reject(new Error('boom'))
+    );
     const fixture = mount(stubs);
-    const navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const navigate = jest
+      .spyOn(TestBed.inject(Router), 'navigate')
+      .mockResolvedValue(true);
 
-    await expect(fixture.componentInstance.practiceAgain()).resolves.toBeUndefined();
+    await expect(
+      fixture.componentInstance.practiceAgain()
+    ).resolves.toBeUndefined();
     fixture.detectChanges();
 
     expect(navigate).not.toHaveBeenCalled();
@@ -314,7 +364,9 @@ describe('WeakAreasPracticeResultsComponent — Back to Quizzes', () => {
   it('clears the completed snapshot and replaces the history entry', async () => {
     const stubs = makeStubs();
     const fixture = mount(stubs);
-    const navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const navigate = jest
+      .spyOn(TestBed.inject(Router), 'navigate')
+      .mockResolvedValue(true);
 
     await fixture.componentInstance.backToQuizzes();
 
@@ -330,31 +382,54 @@ describe('WeakAreasPracticeResultsComponent — Back to Quizzes', () => {
  */
 describe('WeakAreasPracticeResultsComponent — one Narrator stop per summary', () => {
   const exposed = (el: Element): string[] =>
-    [...el.querySelectorAll('.intro-exposed-text')].map((e) => e.textContent ?? '');
+    [...el.querySelectorAll('.intro-exposed-text')].map(
+      (e) => e.textContent ?? ''
+    );
 
   it('Your Score: no region landmark, the heading stays, and the score is one phrase', () => {
     const fixture = mount(makeStubs());
     const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelector('.wapr__score')!.tagName).toBe('DIV');
-    expect(root.querySelector('section[aria-labelledby="wapr-score-heading"]')).toBeNull();
-    expect(root.querySelector('#wapr-score-heading')!.textContent).toContain('Your Score');
+    expect(
+      root.querySelector('section[aria-labelledby="wapr-score-heading"]')
+    ).toBeNull();
+    expect(root.querySelector('#wapr-score-heading')!.textContent).toContain(
+      'Your Score'
+    );
     const group = root.querySelector('.wapr__score-group')!;
     expect(group.getAttribute('role')).toBe('group');
-    expect(group.querySelector('[data-intro-visible]')!.getAttribute('aria-hidden')).toBe('true');
-    expect(exposed(group)).toEqual(['33%,\n1 out of 3 correct,\n1 left unanswered']);
+    expect(
+      group.querySelector('[data-intro-visible]')!.getAttribute('aria-hidden')
+    ).toBe('true');
+    expect(exposed(group)).toEqual([
+      '33%,\n1 out of 3 correct,\n1 left unanswered'
+    ]);
   });
 
   it('Your Score: uses the real values and omits the unanswered line when there are none', () => {
     const stubs = makeStubs();
-    stubs.session.result.set({ ...RESULT, total: 10, correct: 10, unanswered: 0, percentage: 100 });
+    stubs.session.result.set({
+      ...RESULT,
+      total: 10,
+      correct: 10,
+      unanswered: 0,
+      percentage: 100
+    });
     const fixture = mount(stubs);
-    expect(exposed(fixture.nativeElement.querySelector('.wapr__score-group'))).toEqual(['100%,\n10 out of 10 correct']);
+    expect(
+      exposed(fixture.nativeElement.querySelector('.wapr__score-group'))
+    ).toEqual(['100%,\n10 out of 10 correct']);
   });
 
   it('By Topic: "RxJS, 1 out of 2, 50%" for every topic, with the visible slash notation kept', () => {
     const fixture = mount(makeStubs());
-    const rows = [...fixture.nativeElement.querySelectorAll('.wapr__topic')] as HTMLElement[];
-    expect(rows.map((r) => exposed(r))).toEqual([['RxJS, 1 out of 2, 50%'], ['Signals, 0 out of 1, 0%']]);
+    const rows = [
+      ...fixture.nativeElement.querySelectorAll('.wapr__topic')
+    ] as HTMLElement[];
+    expect(rows.map((r) => exposed(r))).toEqual([
+      ['RxJS, 1 out of 2, 50%'],
+      ['Signals, 0 out of 1, 0%']
+    ]);
     const visible = rows[0].querySelector('[data-intro-visible]')!;
     expect(visible.getAttribute('aria-hidden')).toBe('true');
     expect(visible.textContent!.replace(/\s+/g, ' ')).toContain('1/2');
@@ -362,46 +437,82 @@ describe('WeakAreasPracticeResultsComponent — one Narrator stop per summary', 
 
   it('Answer Review: "Question 1, RxJS" is one stop for every question', () => {
     const fixture = mount(makeStubs());
-    const metas = [...fixture.nativeElement.querySelectorAll('.wapr__entry-meta')] as HTMLElement[];
-    expect(metas.map((m) => exposed(m))).toEqual([['Question 1, RxJS'], ['Question 2, RxJS'], ['Question 3, Signals']]);
+    const metas = [
+      ...fixture.nativeElement.querySelectorAll('.wapr__entry-meta')
+    ] as HTMLElement[];
+    expect(metas.map((m) => exposed(m))).toEqual([
+      ['Question 1, RxJS'],
+      ['Question 2, RxJS'],
+      ['Question 3, Signals']
+    ]);
     for (const m of metas) {
       expect(m.getAttribute('role')).toBe('group');
-      expect(m.querySelector('[data-intro-visible]')!.getAttribute('aria-hidden')).toBe('true');
+      expect(
+        m.querySelector('[data-intro-visible]')!.getAttribute('aria-hidden')
+      ).toBe('true');
     }
   });
 
   it('Answer Review: each answer label and text is one stop, multi-answer and unanswered included', () => {
     const fixture = mount(makeStubs());
-    const entries = [...fixture.nativeElement.querySelectorAll('.wapr__entry')] as HTMLElement[];
-    const answers = (e: HTMLElement): string[][] => [...e.querySelectorAll('.wapr__answer')].map((a) => exposed(a));
-    expect(answers(entries[0])).toEqual([['Your answer:\nA multicast observable'], ['Correct answer:\nA multicast observable']]);
-    expect(answers(entries[1])).toEqual([['Your answer:\nmap'], ['Correct answer:\nmap\nfilter']]);
-    expect(answers(entries[2])).toEqual([['Your answer:\nNo answer selected'], ['Correct answer:\nReactive primitives']]);
+    const entries = [
+      ...fixture.nativeElement.querySelectorAll('.wapr__entry')
+    ] as HTMLElement[];
+    const answers = (e: HTMLElement): string[][] =>
+      [...e.querySelectorAll('.wapr__answer')].map((a) => exposed(a));
+    expect(answers(entries[0])).toEqual([
+      ['Your answer:\nA multicast observable'],
+      ['Correct answer:\nA multicast observable']
+    ]);
+    expect(answers(entries[1])).toEqual([
+      ['Your answer:\nmap'],
+      ['Correct answer:\nmap\nfilter']
+    ]);
+    expect(answers(entries[2])).toEqual([
+      ['Your answer:\nNo answer selected'],
+      ['Correct answer:\nReactive primitives']
+    ]);
     for (const e of entries) {
       expect(e.querySelector('dl, dt, dd, [role="img"], svg')).toBeNull();
-      for (const a of Array.from(e.querySelectorAll('.wapr__answer'))) expect(a.getAttribute('role')).toBe('group');
+      for (const a of Array.from(e.querySelectorAll('.wapr__answer')))
+        expect(a.getAttribute('role')).toBe('group');
     }
   });
 
   it('By Topic: the list and its items carry no list semantics (no "1 of 3" positions)', () => {
     const fixture = mount(makeStubs());
-    const list = fixture.nativeElement.querySelector('.wapr__topic-list') as HTMLElement;
+    const list = fixture.nativeElement.querySelector(
+      '.wapr__topic-list'
+    ) as HTMLElement;
     expect(list.getAttribute('role')).toBe('none');
-    for (const li of Array.from(list.querySelectorAll('.wapr__topic'))) expect(li.getAttribute('role')).toBe('none');
+    for (const li of Array.from(list.querySelectorAll('.wapr__topic')))
+      expect(li.getAttribute('role')).toBe('none');
   });
 
   it('status pill: Correct, Incorrect and Not answered are each one group with ONE exposed text node, no image role', () => {
     const fixture = mount(makeStubs());
-    const pills = [...fixture.nativeElement.querySelectorAll('.wapr__badge')] as HTMLElement[];
-    expect(pills.map((p) => exposed(p))).toEqual([['Correct'], ['Incorrect'], ['Not answered']]);
+    const pills = [
+      ...fixture.nativeElement.querySelectorAll('.wapr__badge')
+    ] as HTMLElement[];
+    expect(pills.map((p) => exposed(p))).toEqual([
+      ['Correct'],
+      ['Incorrect'],
+      ['Not answered']
+    ]);
     for (const p of pills) {
       expect(p.getAttribute('role')).toBe('group');
-      expect(p.querySelector('[data-intro-visible]')!.getAttribute('aria-hidden')).toBe('true');
+      expect(
+        p.querySelector('[data-intro-visible]')!.getAttribute('aria-hidden')
+      ).toBe('true');
       expect(p.querySelectorAll('.intro-exposed-text')).toHaveLength(1);
       expect(p.querySelector('[role="img"], svg, img')).toBeNull();
     }
     // the visible pill text and its colour classes are unchanged
-    expect(pills.map((p) => p.querySelector('[data-intro-visible]')!.textContent!.trim())).toEqual(['Correct', 'Incorrect', 'Not answered']);
+    expect(
+      pills.map((p) =>
+        p.querySelector('[data-intro-visible]')!.textContent!.trim()
+      )
+    ).toEqual(['Correct', 'Incorrect', 'Not answered']);
     expect(pills.map((p) => p.className)).toEqual([
       'wapr__badge wapr__badge--correct',
       'wapr__badge wapr__badge--incorrect',
@@ -411,21 +522,27 @@ describe('WeakAreasPracticeResultsComponent — one Narrator stop per summary', 
 
   it('keeps the explanation text exactly as written (no capitalization change)', () => {
     const fixture = mount(makeStubs());
-    const exp = [...fixture.nativeElement.querySelectorAll('.wapr__entry-explanation')].map((e) => (e as HTMLElement).textContent!.trim());
+    const exp = [
+      ...fixture.nativeElement.querySelectorAll('.wapr__entry-explanation')
+    ].map((e) => (e as HTMLElement).textContent!.trim());
     expect(exp).toEqual(['CORRECT-FET', 'PARTIAL-FET', 'SKIPPED-FET']);
   });
 });
 
 describe('WeakAreasPracticeResultsComponent — opens at the top, then focuses the heading without scrolling', () => {
   it('scrolls to the top after the first render', () => {
-    const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const scrollTo = jest
+      .spyOn(window, 'scrollTo')
+      .mockImplementation(() => undefined);
     mount(makeStubs());
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0 });
     scrollTo.mockRestore();
   });
 
   it('a Back/Forward (popstate) return keeps the browser own scroll position', () => {
-    const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const scrollTo = jest
+      .spyOn(window, 'scrollTo')
+      .mockImplementation(() => undefined);
     mount(makeStubs(), 'popstate');
     expect(scrollTo).not.toHaveBeenCalled();
     scrollTo.mockRestore();
@@ -436,14 +553,23 @@ describe('WeakAreasPracticeResultsComponent — opens at the top, then focuses t
     const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => {
       order.push('scrollTo');
     });
-    const focus = jest.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function (this: HTMLElement, options?: FocusOptions) {
-      order.push('focus:' + this.tagName + ':' + (options?.preventScroll === true ? 'preventScroll' : 'scrolls'));
-    });
+    const focus = jest
+      .spyOn(HTMLElement.prototype, 'focus')
+      .mockImplementation(function (this: HTMLElement, options?: FocusOptions) {
+        order.push(
+          'focus:' +
+            this.tagName +
+            ':' +
+            (options?.preventScroll === true ? 'preventScroll' : 'scrolls')
+        );
+      });
     mount(makeStubs());
     expect(order).toContain('focus:H1:preventScroll');
     expect(order.some((o) => o.endsWith(':scrolls'))).toBe(false);
     expect(order.indexOf('scrollTo')).toBeGreaterThan(-1);
-    expect(order.indexOf('scrollTo')).toBeLessThan(order.indexOf('focus:H1:preventScroll'));
+    expect(order.indexOf('scrollTo')).toBeLessThan(
+      order.indexOf('focus:H1:preventScroll')
+    );
     scrollTo.mockRestore();
     focus.mockRestore();
   });

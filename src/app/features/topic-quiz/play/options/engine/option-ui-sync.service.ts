@@ -2,9 +2,18 @@ import { Service, inject } from '@angular/core';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { MatRadioChange } from '@angular/material/radio';
 
-import { Option, OptionBindings, QuestionType, QuizQuestion } from '@shared/models';
+import {
+  Option,
+  OptionBindings,
+  QuestionType,
+  QuizQuestion
+} from '@shared/models';
 
-import { SK_DISPLAY_MODE, SK_IS_ANSWERED, SK_MULTI_PERFECT } from '@shared/constants/session-keys';
+import {
+  SK_DISPLAY_MODE,
+  SK_IS_ANSWERED,
+  SK_MULTI_PERFECT
+} from '@shared/constants/session-keys';
 import { writeSessionString } from '@shared/utils/session-storage';
 
 import { FeedbackService } from '@features/topic-quiz/play/services/feedback/feedback.service';
@@ -15,7 +24,10 @@ import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { SelectionMessageService } from '@features/topic-quiz/play/services/selection-message/selection-message.service';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
-import { declaredIsMultiAnswer, resolveIsMultiAnswer } from '@shared/utils/question-type-authority';
+import {
+  declaredIsMultiAnswer,
+  resolveIsMultiAnswer
+} from '@shared/utils/question-type-authority';
 import { norm } from '@shared/utils/text-norm';
 import { swallow } from '@shared/utils/error-logging';
 
@@ -47,7 +59,11 @@ export interface OptionUiSyncContext {
   enforceSingleSelection: (b: OptionBindings) => void;
   syncSelectedFlags: () => void;
   toggleSelectedOption: (opt: Option) => void;
-  onSelect?: (binding: OptionBindings, checked: boolean, questionIndex: number) => void;
+  onSelect?: (
+    binding: OptionBindings,
+    checked: boolean,
+    questionIndex: number
+  ) => void;
 }
 
 @Service()
@@ -73,7 +89,8 @@ export class OptionUiSyncService {
 
     this.resetFeedbackAnchorIfQuestionChanged(currentIndex, ctx);
 
-    const checked = 'checked' in event ? (event as MatCheckboxChange).checked : true;
+    const checked =
+      'checked' in event ? (event as MatCheckboxChange).checked : true;
     const isTrulyMulti = this.computeIsTrulyMulti(ctx);
 
     // UI-LEVEL RESET for single-answer mode (Visuals only, OIS handles service state)
@@ -82,11 +99,25 @@ export class OptionUiSyncService {
       this.applySingleAnswerUiReset(index, currentIndex, ctx);
     }
 
-    if (this.isRapidDuplicateUnselect(optionBinding?.option?.optionId, checked, Date.now(), ctx)) {
+    if (
+      this.isRapidDuplicateUnselect(
+        optionBinding?.option?.optionId,
+        checked,
+        Date.now(),
+        ctx
+      )
+    ) {
       return;
     }
 
-    this.applySelectionAndFeedback(optionBinding, index, currentIndex, checked, isTrulyMulti, ctx);
+    this.applySelectionAndFeedback(
+      optionBinding,
+      index,
+      currentIndex,
+      checked,
+      isTrulyMulti,
+      ctx
+    );
 
     this.runMultiScoringAndCallbacks(
       optionBinding,
@@ -97,7 +128,12 @@ export class OptionUiSyncService {
       ctx
     );
 
-    this.applyLockingAndFinalize(optionBinding, currentIndex, isTrulyMulti, ctx);
+    this.applyLockingAndFinalize(
+      optionBinding,
+      currentIndex,
+      isTrulyMulti,
+      ctx
+    );
   }
 
   /**
@@ -111,8 +147,11 @@ export class OptionUiSyncService {
     // Use _cob locally; do NOT reassign ctx.optionBindings — that overwrote
     // the signal property and triggered infinite error spam in StackBlitz.
     const _rawCob = ctx.optionBindings as any;
-    const _cob: any[] = typeof _rawCob === 'function' ? (_rawCob() ?? []) : (_rawCob ?? []);
-    const correctCountInBindings = _cob.filter((b: any) => isCorrectHelper(b.option)).length;
+    const _cob: any[] =
+      typeof _rawCob === 'function' ? (_rawCob() ?? []) : (_rawCob ?? []);
+    const correctCountInBindings = _cob.filter((b: any) =>
+      isCorrectHelper(b.option)
+    ).length;
     // DECLARED TYPE FIRST — no counting, and no guessing from the wording of
     // the question text either. The heuristics below are all proxies for a
     // fact the API now states outright.
@@ -131,9 +170,12 @@ export class OptionUiSyncService {
     const effectiveCorrectCount = correctCountInBindings;
 
     // Authoritative Type Resolution
-    const qText = (ctx as any).currentQuestion?.questionText?.toLowerCase() || '';
+    const qText =
+      (ctx as any).currentQuestion?.questionText?.toLowerCase() || '';
     const isExplicitMulti =
-      qText.includes('select all') || qText.includes('multiple') || qText.includes('apply');
+      qText.includes('select all') ||
+      qText.includes('multiple') ||
+      qText.includes('apply');
     return (
       ctx.type === 'multiple' ||
       (ctx as any).isMultiMode === true ||
@@ -162,17 +204,24 @@ export class OptionUiSyncService {
     // but sel_Q* holds every prior click. Without seeding, prev-clicked
     // bindings unhighlight to white on the next click.
     try {
-      const saved = this.selectedOptionService.getSelectedOptionsForQuestion(currentIndex) ?? [];
+      const saved =
+        this.selectedOptionService.getSelectedOptionsForQuestion(
+          currentIndex
+        ) ?? [];
       for (const s of saved) {
         const sText = norm((s as any)?.text);
         const sId = (s as any)?.optionId;
         let pos = -1;
         if (sText) {
-          pos = ctx.optionBindings.findIndex((b: any) => norm(b?.option?.text) === sText);
+          pos = ctx.optionBindings.findIndex(
+            (b: any) => norm(b?.option?.text) === sText
+          );
         }
         if (pos === -1 && sId != null && sId !== -1) {
           pos = ctx.optionBindings.findIndex(
-            (b: any) => b?.option?.optionId != null && String(b.option.optionId) === String(sId)
+            (b: any) =>
+              b?.option?.optionId != null &&
+              String(b.option.optionId) === String(sId)
           );
         }
         if (pos === -1) {
@@ -190,7 +239,8 @@ export class OptionUiSyncService {
 
     // RESOLVE: ctx.optionBindings may be a signal (-clean) or array (-main)
     const _rawObB = ctx.optionBindings as any;
-    const _obB: any[] = typeof _rawObB === 'function' ? (_rawObB() ?? []) : (_rawObB ?? []);
+    const _obB: any[] =
+      typeof _rawObB === 'function' ? (_rawObB() ?? []) : (_rawObB ?? []);
     // Build NEW binding refs so OnPush option-item children re-render.
     // In-place mutation here used to leak through to the visible state
     // ONLY when something downstream (e.g. processSingleAnswerClick's
@@ -235,7 +285,8 @@ export class OptionUiSyncService {
   ): void {
     const isCorrectHelper = isOptionCorrect;
     const effectiveId =
-      optionBinding?.option?.optionId != null && optionBinding.option.optionId !== -1
+      optionBinding?.option?.optionId != null &&
+      optionBinding.option.optionId !== -1
         ? optionBinding.option.optionId
         : index;
 
@@ -268,14 +319,29 @@ export class OptionUiSyncService {
     // (which triggers the subscription and dot re-render in quiz component)
     if (isTrulyMulti) {
       const clickedIsCorrect = isCorrectHelper(optionBinding.option);
-      this.selectedOptionService.lastClickedCorrectByQuestion.set(currentIndex, clickedIsCorrect);
+      this.selectedOptionService.lastClickedCorrectByQuestion.set(
+        currentIndex,
+        clickedIsCorrect
+      );
     }
 
     // Sync to services (Single call here)
-    this.forceSelectIntoServices(optionBinding, effectiveId, index, currentIndex, checked, ctx);
+    this.forceSelectIntoServices(
+      optionBinding,
+      effectiveId,
+      index,
+      currentIndex,
+      checked,
+      ctx
+    );
 
     this.toggleSelectedOption(optionBinding.option, index, checked, ctx);
-    this.refreshFeedbackConfigForClicked(optionBinding, index, effectiveId, ctx);
+    this.refreshFeedbackConfigForClicked(
+      optionBinding,
+      index,
+      effectiveId,
+      ctx
+    );
   }
 
   /**
@@ -294,7 +360,8 @@ export class OptionUiSyncService {
     // Scoring and FET triggering for Multi-answer
     // In shuffled mode, SOC handles all scoring/FET.
     const isShufSkipScore =
-      this.quizService?.isShuffleEnabled?.() && this.quizService?.shuffledQuestions?.length > 0;
+      this.quizService?.isShuffleEnabled?.() &&
+      this.quizService?.shuffledQuestions?.length > 0;
     if (isTrulyMulti && !isShufSkipScore) {
       this.checkAndScoreMultiAnswer(ctx, currentIndex);
     }
@@ -325,7 +392,9 @@ export class OptionUiSyncService {
     ctx: OptionUiSyncContext
   ): void {
     // AUTHORITATIVE TYPE INFERENCE: Rely on data, not just metadata
-    const resolvedType = isTrulyMulti ? QuestionType.MultipleAnswer : QuestionType.SingleAnswer;
+    const resolvedType = isTrulyMulti
+      ? QuestionType.MultipleAnswer
+      : QuestionType.SingleAnswer;
 
     this.optionLockPolicyService.updateLockedIncorrectOptions({
       bindings: ctx.optionBindings ?? [],
@@ -339,7 +408,9 @@ export class OptionUiSyncService {
     const qIdx = ctx.getActiveQuestionIndex();
     for (const [i, b] of ctx.optionBindings.entries()) {
       const lockId =
-        b.option?.optionId != null && String(b.option.optionId) !== '-1' ? b.option.optionId : i;
+        b.option?.optionId != null && String(b.option.optionId) !== '-1'
+          ? b.option.optionId
+          : i;
       if (b.disabled) {
         this.selectedOptionService.lockOption(qIdx, lockId);
       } else {
@@ -366,7 +437,8 @@ export class OptionUiSyncService {
     // answers are now selected and score accordingly.
     // In shuffled mode, SOC handles all scoring/FET.
     const isShufSkipScore2 =
-      this.quizService?.isShuffleEnabled?.() && this.quizService?.shuffledQuestions?.length > 0;
+      this.quizService?.isShuffleEnabled?.() &&
+      this.quizService?.shuffledQuestions?.length > 0;
     if (!isShufSkipScore2) {
       this.checkAndScoreMultiAnswer(ctx, currentIndex);
     }
@@ -418,10 +490,17 @@ export class OptionUiSyncService {
     if (checked) {
       const fullSelections = this.buildFullSelections(ctx, currentIndex);
       // Selection: Store the COMPLETE set in service
-      this.selectedOptionService.setSelectedOptionsForQuestion(currentIndex, fullSelections);
+      this.selectedOptionService.setSelectedOptionsForQuestion(
+        currentIndex,
+        fullSelections
+      );
     } else {
       // Unselection: Remove from service using the unique array index
-      this.selectedOptionService.removeOption(currentIndex, index as any, index);
+      this.selectedOptionService.removeOption(
+        currentIndex,
+        index as any,
+        index
+      );
     }
 
     // Update Next Button State based on ACTUAL selection count
@@ -431,7 +510,10 @@ export class OptionUiSyncService {
 
   // Build the FULL list of selections PRESERVING TIME ORDER via history,
   // then catching any selected options not present in history.
-  private buildFullSelections(ctx: OptionUiSyncContext, currentIndex: number): any[] {
+  private buildFullSelections(
+    ctx: OptionUiSyncContext,
+    currentIndex: number
+  ): any[] {
     const getEffectiveId = (o: any, i: number) =>
       o?.optionId != null && o.optionId !== -1 ? o.optionId : i;
 
@@ -447,7 +529,9 @@ export class OptionUiSyncService {
     for (const hIdx of ctx.selectedOptionHistory || []) {
       const numIdx = Number(hIdx);
       const hBinding = ctx.optionBindings[numIdx];
-      const hEffId = hBinding ? getEffectiveId(hBinding.option, numIdx) : numIdx;
+      const hEffId = hBinding
+        ? getEffectiveId(hBinding.option, numIdx)
+        : numIdx;
       if (ctx.selectedOptionMap.has(hEffId) && !seenIndices.has(numIdx)) {
         if (hBinding) {
           fullSelections.push({
@@ -482,7 +566,8 @@ export class OptionUiSyncService {
       const bEffId = getEffectiveId(b.option, idx);
       if (ctx.selectedOptionMap.has(bEffId) && !seenIndices.has(idx)) {
         // Reject false-positive: fallback index collides with another binding's real optionId
-        const hasRealId = b.option?.optionId != null && b.option.optionId !== -1;
+        const hasRealId =
+          b.option?.optionId != null && b.option.optionId !== -1;
         if (!hasRealId) {
           const owner = realIdOwnerForSelect.get(bEffId);
           if (owner !== undefined && owner !== idx) {
@@ -513,7 +598,10 @@ export class OptionUiSyncService {
   // path, which `processSingleAnswerClick` runs immediately after
   // `updateOptionAndUI` returns.
 
-  private applySingleSelectionPainting(selectedIndex: number, ctx: OptionUiSyncContext): void {
+  private applySingleSelectionPainting(
+    selectedIndex: number,
+    ctx: OptionUiSyncContext
+  ): void {
     const history = new Set(ctx.selectedOptionHistory || []);
 
     for (const [idx, b] of ctx.optionBindings.entries()) {
@@ -531,7 +619,10 @@ export class OptionUiSyncService {
     }
   }
 
-  private trackVisited(effectiveId: number | undefined, ctx: OptionUiSyncContext): boolean {
+  private trackVisited(
+    effectiveId: number | undefined,
+    ctx: OptionUiSyncContext
+  ): boolean {
     let isAlreadyVisited = false;
     if (effectiveId !== undefined) {
       isAlreadyVisited = ctx.selectedOptionHistory.includes(effectiveId);
@@ -575,7 +666,10 @@ export class OptionUiSyncService {
         )
       : '';
 
-    const correctMessage = this.feedbackService.setCorrectMessage(freshOptions, currentQuestion!);
+    const correctMessage = this.feedbackService.setCorrectMessage(
+      freshOptions,
+      currentQuestion!
+    );
 
     // EVALUATE RESOLUTION — use bindings as single source of truth for both
     // correct indices and selected indices to guarantee index consistency.
@@ -587,7 +681,8 @@ export class OptionUiSyncService {
     }
 
     const allCorrectFound =
-      correctIndicesSet.size > 0 && [...correctIndicesSet].every((i) => futureIndices.has(i));
+      correctIndicesSet.size > 0 &&
+      [...correctIndicesSet].every((i) => futureIndices.has(i));
 
     // Determine if we are really in multi-mode for the sake of the feedback message
     //
@@ -635,13 +730,21 @@ export class OptionUiSyncService {
       }
     } else if (isTrulyMulti && isCorrectTarget) {
       // intermediate multi-answer correct feedback
-      const numCorrectSelected = [...futureIndices].filter((i) => correctIndicesSet.has(i)).length;
-      const remaining = Math.max(correctIndicesSet.size - numCorrectSelected, 0);
+      const numCorrectSelected = [...futureIndices].filter((i) =>
+        correctIndicesSet.has(i)
+      ).length;
+      const remaining = Math.max(
+        correctIndicesSet.size - numCorrectSelected,
+        0
+      );
       if (remaining > 0) {
         const remText =
-          remaining === 1 ? '1 more correct answer' : `${remaining} more correct answers`;
+          remaining === 1
+            ? '1 more correct answer'
+            : `${remaining} more correct answers`;
         if (ctx.feedbackConfigs[key]) {
-          ctx.feedbackConfigs[key].feedback = `That's correct! Please select ${remText}.`;
+          ctx.feedbackConfigs[key].feedback =
+            `That's correct! Please select ${remText}.`;
         }
       }
     } else {
@@ -694,7 +797,8 @@ export class OptionUiSyncService {
       // Reject false-positive: this binding has no real optionId and its
       // fallback index collides with another binding's real optionId.
       if (chosen) {
-        const hasRealId = b.option?.optionId != null && b.option.optionId !== -1;
+        const hasRealId =
+          b.option?.optionId != null && b.option.optionId !== -1;
         if (!hasRealId) {
           const owner = realIdOwner.get(eid);
           if (owner !== undefined && owner !== i) {
@@ -711,18 +815,24 @@ export class OptionUiSyncService {
     }
   }
 
-  private checkAndScoreMultiAnswer(ctx: OptionUiSyncContext, questionIndex: number): void {
+  private checkAndScoreMultiAnswer(
+    ctx: OptionUiSyncContext,
+    questionIndex: number
+  ): void {
     // Get the authoritative question data
     const question = ctx.getQuestionAtDisplayIndex(questionIndex);
     const freshOptions =
-      ctx.optionsToDisplay?.length > 0 ? ctx.optionsToDisplay : (question?.options ?? []);
+      ctx.optionsToDisplay?.length > 0
+        ? ctx.optionsToDisplay
+        : (question?.options ?? []);
 
-    const { correctOptions, correctTextSet } = this.resolveCorrectOptionsForScoring(
-      ctx,
-      questionIndex,
-      question,
-      freshOptions
-    );
+    const { correctOptions, correctTextSet } =
+      this.resolveCorrectOptionsForScoring(
+        ctx,
+        questionIndex,
+        question,
+        freshOptions
+      );
 
     if (correctOptions.length === 0) return;
 
@@ -731,20 +841,27 @@ export class OptionUiSyncService {
     // question the user is actually looking at under shuffle.
     // MODE INPUT STILL PROMOTES — declared type replaces the COUNT only.
     const isTrulyMulti =
-      ctx.type === 'multiple' || resolveIsMultiAnswer(question, correctOptions.length > 1);
+      ctx.type === 'multiple' ||
+      resolveIsMultiAnswer(question, correctOptions.length > 1);
     const isActuallySingle = !isTrulyMulti;
 
-    let selectedOptions = this.gatherSelectedOptionsForScoring(ctx, questionIndex);
+    let selectedOptions = this.gatherSelectedOptionsForScoring(
+      ctx,
+      questionIndex
+    );
 
     // Fold in the cross-visit union (uiSelectedTexts = live bindings ∪ first-visit
     // snapshot) for multi-answer, so COMPLETING a partial multi-answer on REVISIT
     // is detected even though the live sources only hold the just-clicked option.
     // Remembered texts are represented as {text} stubs; scoring matches on text.
     if (isTrulyMulti) {
-      const uiSelected = this.selectedOptionService.uiSelectedTextsForQuestion(questionIndex);
+      const uiSelected =
+        this.selectedOptionService.uiSelectedTextsForQuestion(questionIndex);
       if (uiSelected && uiSelected.size > 0) {
         selectedOptions = [...selectedOptions];
-        const known = new Set(selectedOptions.map((s: any) => norm(s?.text)).filter(Boolean));
+        const known = new Set(
+          selectedOptions.map((s: any) => norm(s?.text)).filter(Boolean)
+        );
         for (const t of uiSelected) {
           if (!known.has(t)) selectedOptions.push({ text: t } as any);
         }
@@ -792,14 +909,19 @@ export class OptionUiSyncService {
   ): { correctOptions: any[]; correctTextSet: Set<string> } {
     const normalize = (s: unknown): string => norm(s);
     const correctOptions = freshOptions.filter((o) => isOptionCorrect(o));
-    const correctTextSet = new Set(correctOptions.map((o) => normalize(o.text)).filter(Boolean));
+    const correctTextSet = new Set(
+      correctOptions.map((o) => normalize(o.text)).filter(Boolean)
+    );
 
     return { correctOptions, correctTextSet };
   }
 
   // Gather selected options from MULTIPLE sources for robustness, using the
   // source with the most entries (most complete state).
-  private gatherSelectedOptionsForScoring(ctx: OptionUiSyncContext, questionIndex: number): any[] {
+  private gatherSelectedOptionsForScoring(
+    ctx: OptionUiSyncContext,
+    questionIndex: number
+  ): any[] {
     // 1. Bindings (most immediate UI state)
     const bindingSelected = ctx.optionBindings
       .filter((b) => b.isSelected || b.option.selected)
@@ -827,11 +949,14 @@ export class OptionUiSyncService {
 
     // 3. SelectedOptionService (source of truth)
     const serviceSelected =
-      this.selectedOptionService.getSelectedOptionsForQuestion(questionIndex) ?? [];
+      this.selectedOptionService.getSelectedOptionsForQuestion(questionIndex) ??
+      [];
 
     let selectedOptions: any[] = bindingSelected;
-    if (mapSelected.length > selectedOptions.length) selectedOptions = mapSelected;
-    if (serviceSelected.length > selectedOptions.length) selectedOptions = serviceSelected;
+    if (mapSelected.length > selectedOptions.length)
+      selectedOptions = mapSelected;
+    if (serviceSelected.length > selectedOptions.length)
+      selectedOptions = serviceSelected;
     return selectedOptions;
   }
 
@@ -872,11 +997,15 @@ export class OptionUiSyncService {
     // false-negative when freshOptions has had correct flags mutated by
     // an earlier flow, which would otherwise let this branch fire after
     // only a partial set of correct answers plus incorrects.
-    const selectedTexts = new Set(selectedOptions.map((s) => normalize(s?.text)).filter(Boolean));
+    const selectedTexts = new Set(
+      selectedOptions.map((s) => normalize(s?.text)).filter(Boolean)
+    );
     const allCorrectTextsSelected =
-      correctTextSet.size > 0 && [...correctTextSet].every((t) => selectedTexts.has(t));
+      correctTextSet.size > 0 &&
+      [...correctTextSet].every((t) => selectedTexts.has(t));
     const anyIncorrectTextSelected =
-      selectedTexts.size > 0 && [...selectedTexts].some((t) => !correctTextSet.has(t));
+      selectedTexts.size > 0 &&
+      [...selectedTexts].some((t) => !correctTextSet.has(t));
     if (
       correctSelectedCount >= correctOptions.length &&
       correctOptions.length >= 2 &&
@@ -938,7 +1067,9 @@ export class OptionUiSyncService {
     ctx: OptionUiSyncContext
   ): void {
     const isCorrectHelper = isOptionCorrect;
-    const correctCount = (ctx.optionsToDisplay ?? []).filter((o) => isCorrectHelper(o)).length;
+    const correctCount = (ctx.optionsToDisplay ?? []).filter((o) =>
+      isCorrectHelper(o)
+    ).length;
     // DECLARED TYPE WINS. This decides whether a click TOGGLES one option or
     // clears the others, so a declared single-answer question that the local
     // bank happened to flag twice used to behave as a checkbox group.

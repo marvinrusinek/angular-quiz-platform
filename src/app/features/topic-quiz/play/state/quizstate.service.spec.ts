@@ -12,12 +12,16 @@ describe('QuizStateService', () => {
     jest
       .spyOn(Storage.prototype, 'getItem')
       .mockImplementation((key: string) => store[key] ?? null);
-    jest.spyOn(Storage.prototype, 'setItem').mockImplementation((key: string, value: string) => {
-      store[key] = value;
-    });
-    jest.spyOn(Storage.prototype, 'removeItem').mockImplementation((key: string) => {
-      delete store[key];
-    });
+    jest
+      .spyOn(Storage.prototype, 'setItem')
+      .mockImplementation((key: string, value: string) => {
+        store[key] = value;
+      });
+    jest
+      .spyOn(Storage.prototype, 'removeItem')
+      .mockImplementation((key: string) => {
+        delete store[key];
+      });
 
     // Mock performance.getEntriesByType to return non-reload so constructor skips restore
     (performance as any).getEntriesByType = jest
@@ -65,7 +69,10 @@ describe('QuizStateService', () => {
   });
 
   it('should initialise displayStateSig to question/unanswered', () => {
-    expect(service.displayStateSig()).toEqual({ mode: 'question', answered: false });
+    expect(service.displayStateSig()).toEqual({
+      mode: 'question',
+      answered: false
+    });
   });
 
   it('should initialise interactionReadySig to true', () => {
@@ -136,7 +143,10 @@ describe('QuizStateService', () => {
 
   it('setDisplayState should update the display state signal', () => {
     service.setDisplayState({ mode: 'explanation', answered: true });
-    expect(service.displayStateSig()).toEqual({ mode: 'explanation', answered: true });
+    expect(service.displayStateSig()).toEqual({
+      mode: 'explanation',
+      answered: true
+    });
   });
 
   it('setDisplayState should be blocked when visibility restore lock is active', () => {
@@ -144,14 +154,23 @@ describe('QuizStateService', () => {
 
     service.setDisplayState({ mode: 'explanation', answered: true });
     // Should remain at default because the lock blocked the update
-    expect(service.displayStateSig()).toEqual({ mode: 'question', answered: false });
+    expect(service.displayStateSig()).toEqual({
+      mode: 'question',
+      answered: false
+    });
   });
 
   it('setDisplayState with force option should bypass the visibility restore lock', () => {
     service.lockDisplayStateForVisibilityRestore(5000);
 
-    service.setDisplayState({ mode: 'explanation', answered: true }, { force: true });
-    expect(service.displayStateSig()).toEqual({ mode: 'explanation', answered: true });
+    service.setDisplayState(
+      { mode: 'explanation', answered: true },
+      { force: true }
+    );
+    expect(service.displayStateSig()).toEqual({
+      mode: 'explanation',
+      answered: true
+    });
   });
 
   // ── setInteractionReady / isInteractionReady ─────────────────────
@@ -226,7 +245,10 @@ describe('QuizStateService', () => {
     service.markQuestionAnswered(1);
     service.setAnswered(true);
     service.setExplanationReady(true);
-    service.setQuestionState('quiz1', 0, { isAnswered: true, selectedOptions: [] });
+    service.setQuestionState('quiz1', 0, {
+      isAnswered: true,
+      selectedOptions: []
+    });
 
     service.reset();
 
@@ -273,6 +295,9 @@ describe('QuizStateService', () => {
     service.unlockDisplayStateForVisibilityRestore();
 
     service.setDisplayState({ mode: 'explanation', answered: true });
-    expect(service.displayStateSig()).toEqual({ mode: 'explanation', answered: true });
+    expect(service.displayStateSig()).toEqual({
+      mode: 'explanation',
+      answered: true
+    });
   });
 });

@@ -54,12 +54,17 @@ const optionsFor = (mode: 'truthful' | 'lying' | 'bare') => {
     { optionId: 3, text: 'Observable' }
   ];
   if (mode === 'bare') return base;
-  if (mode === 'truthful') return base.map((o, i) => ({ ...o, correct: i === 0 }));
+  if (mode === 'truthful')
+    return base.map((o, i) => ({ ...o, correct: i === 0 }));
   return base.map((o, i) => ({ ...o, correct: i === 2 }));
 };
 
-function makeComp(mode: 'truthful' | 'lying' | 'bare', order: 'forward' | 'reversed' = 'forward') {
-  const opts = order === 'forward' ? optionsFor(mode) : [...optionsFor(mode)].reverse();
+function makeComp(
+  mode: 'truthful' | 'lying' | 'bare',
+  order: 'forward' | 'reversed' = 'forward'
+) {
+  const opts =
+    order === 'forward' ? optionsFor(mode) : [...optionsFor(mode)].reverse();
   return {
     optionsToDisplay: opts,
     optionBindings: () => opts.map((o, i) => ({ option: { ...o }, index: i })),
@@ -76,7 +81,10 @@ beforeEach(() => {
       provideHttpClientTesting(),
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
       },
       { provide: API_BASE_URL, useValue: 'https://api.test/api' },
       {
@@ -108,7 +116,10 @@ beforeEach(() => {
         useValue: { stopTimer: () => undefined, resetTimer: () => undefined }
       },
       { provide: FeedbackService, useValue: { setCorrectMessage: () => '' } },
-      { provide: QuestionVerdictService, useValue: { verdictFor: () => verdictState } }
+      {
+        provide: QuestionVerdictService,
+        useValue: { verdictFor: () => verdictState }
+      }
     ]
   });
   service = TestBed.inject(SocAnswerProcessingService);

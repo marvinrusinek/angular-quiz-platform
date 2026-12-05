@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting
+} from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { of } from 'rxjs';
 
@@ -21,7 +24,11 @@ import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
 const BASE = 'https://api.test/api';
 const QUIZ_ID = 'router';
 
-function build(correct: number, total: number, viewMode: 'score' | 'all' = 'score') {
+function build(
+  correct: number,
+  total: number,
+  viewMode: 'score' | 'all' = 'score'
+) {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     imports: [StatisticsComponent],
@@ -64,15 +71,21 @@ function build(correct: number, total: number, viewMode: 'score' | 'all' = 'scor
   fixture.detectChanges();
   TestBed.tick();
   const http = TestBed.inject(HttpTestingController);
-  http.match(() => true).forEach((r) => r.flush({ quizId: QUIZ_ID, resources: [] }));
+  http
+    .match(() => true)
+    .forEach((r) => r.flush({ quizId: QUIZ_ID, resources: [] }));
   fixture.detectChanges();
   const root = fixture.nativeElement as HTMLElement;
   return {
     fixture,
     root,
     group: () => root.querySelector('.score-feedback-group') as HTMLElement,
-    exposed: () => root.querySelector('.score-feedback-group .intro-exposed-text') as HTMLElement | null,
-    visibleSentence: () => (root.querySelector('.your-score')?.textContent ?? '').trim()
+    exposed: () =>
+      root.querySelector(
+        '.score-feedback-group .intro-exposed-text'
+      ) as HTMLElement | null,
+    visibleSentence: () =>
+      (root.querySelector('.your-score')?.textContent ?? '').trim()
   };
 }
 
@@ -81,17 +94,20 @@ describe('Results feedback image + score sentence — Narrator group', () => {
     [7, 7, 'Congratulations'],
     [5, 7, 'Not Bad'],
     [2, 7, 'Try Again']
-  ])('%i of %i: a role="group" with one exposed text starting "%s!"', (correct, total, title) => {
-    const t = build(correct, total);
-    expect(t.group().getAttribute('role')).toBe('group');
-    expect(t.group().hasAttribute('aria-label')).toBe(false);
-    const exposed = t.exposed()!;
-    expect(exposed.childNodes).toHaveLength(1);
-    expect(exposed.firstChild?.nodeType).toBe(Node.TEXT_NODE);
-    expect(exposed.textContent).toBe(
-      `${title}!\nYou scored ${correct} out of ${total} questions correctly.`
-    );
-  });
+  ])(
+    '%i of %i: a role="group" with one exposed text starting "%s!"',
+    (correct, total, title) => {
+      const t = build(correct, total);
+      expect(t.group().getAttribute('role')).toBe('group');
+      expect(t.group().hasAttribute('aria-label')).toBe(false);
+      const exposed = t.exposed()!;
+      expect(exposed.childNodes).toHaveLength(1);
+      expect(exposed.firstChild?.nodeType).toBe(Node.TEXT_NODE);
+      expect(exposed.textContent).toBe(
+        `${title}!\nYou scored ${correct} out of ${total} questions correctly.`
+      );
+    }
+  );
 
   it('hides the image and the visible sentence from AT, so the image alt is not announced twice', () => {
     const t = build(2, 7);
@@ -106,7 +122,9 @@ describe('Results feedback image + score sentence — Narrator group', () => {
   it('uses the same signal for the visible sentence and the exposed text', () => {
     const t = build(2, 7);
     const c = t.fixture.componentInstance;
-    expect(t.visibleSentence()).toBe('You scored 2 out of 7 questions correctly.');
+    expect(t.visibleSentence()).toBe(
+      'You scored 2 out of 7 questions correctly.'
+    );
     expect(t.visibleSentence()).toBe(c.feedbackScoreText());
     expect(t.exposed()!.textContent).toBe(c.feedbackExposedText());
     expect(c.feedbackExposedText().split('\n')[1]).toBe(c.feedbackScoreText());
@@ -114,7 +132,9 @@ describe('Results feedback image + score sentence — Narrator group', () => {
 
   it('uses the singular "question" for a one-question quiz', () => {
     const t = build(1, 1);
-    expect(t.visibleSentence()).toBe('You scored 1 out of 1 question correctly.');
+    expect(t.visibleSentence()).toBe(
+      'You scored 1 out of 1 question correctly.'
+    );
     expect(t.exposed()!.textContent).toBe(
       'Congratulations!\nYou scored 1 out of 1 question correctly.'
     );
@@ -124,11 +144,17 @@ describe('Results feedback image + score sentence — Narrator group', () => {
     const t = build(2, 7);
     const ref = t.group().querySelector('[data-intro-width-ref]')!;
     expect(ref.classList.contains('your-score')).toBe(true);
-    expect(ref.textContent?.trim()).toBe('You scored 2 out of 7 questions correctly.');
+    expect(ref.textContent?.trim()).toBe(
+      'You scored 2 out of 7 questions correctly.'
+    );
     // The reference sits inside the hidden visible wrapper, with the image.
-    expect(t.group().querySelector('[data-intro-visible] [data-intro-width-ref]')).toBe(ref);
+    expect(
+      t.group().querySelector('[data-intro-visible] [data-intro-width-ref]')
+    ).toBe(ref);
     // The COMPLETE text stays exposed: title, count and "correctly".
-    expect(t.exposed()!.textContent).toBe('Try Again!\nYou scored 2 out of 7 questions correctly.');
+    expect(t.exposed()!.textContent).toBe(
+      'Try Again!\nYou scored 2 out of 7 questions correctly.'
+    );
   });
 
   it('the group is its own wrapper inside the column, so its box can be sized to the text', () => {
@@ -143,7 +169,9 @@ describe('Results feedback image + score sentence — Narrator group', () => {
   it('adds no Tab stop and nothing focusable', () => {
     const t = build(2, 7);
     expect(t.group().hasAttribute('tabindex')).toBe(false);
-    expect(t.group().querySelectorAll('[tabindex], a, button, input')).toHaveLength(0);
+    expect(
+      t.group().querySelectorAll('[tabindex], a, button, input')
+    ).toHaveLength(0);
   });
 
   it('low score in the "all" view (resource links showing) is NOT grouped, as before', () => {
@@ -154,7 +182,9 @@ describe('Results feedback image + score sentence — Narrator group', () => {
     expect(visible.hasAttribute('aria-hidden')).toBe(false);
     expect(visible.hasAttribute('data-intro-visible')).toBe(false);
     // The sentence and the image stay available to AT in this state.
-    expect(t.visibleSentence()).toBe('You scored 2 out of 7 questions correctly.');
+    expect(t.visibleSentence()).toBe(
+      'You scored 2 out of 7 questions correctly.'
+    );
   });
 
   it('a high score in the "all" view is still grouped (it shows no links)', () => {

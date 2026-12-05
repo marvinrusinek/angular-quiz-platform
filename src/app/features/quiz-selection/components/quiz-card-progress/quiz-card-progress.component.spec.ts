@@ -1,6 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { QuizCardProgressComponent, QuizCardProgressState } from './quiz-card-progress.component';
+import {
+  QuizCardProgressComponent,
+  QuizCardProgressState
+} from './quiz-card-progress.component';
 
 describe('QuizCardProgressComponent', () => {
   let fixture: ComponentFixture<QuizCardProgressComponent>;
@@ -10,12 +13,16 @@ describe('QuizCardProgressComponent', () => {
     fixture = TestBed.createComponent(QuizCardProgressComponent);
   });
 
-  const set = (state: QuizCardProgressState, bestScore: number | null = null): void => {
+  const set = (
+    state: QuizCardProgressState,
+    bestScore: number | null = null
+  ): void => {
     fixture.componentRef.setInput('state', state);
     fixture.componentRef.setInput('bestScore', bestScore);
     fixture.detectChanges();
   };
-  const text = (): string => (fixture.nativeElement.textContent ?? '').replace(/\s+/g, ' ').trim();
+  const text = (): string =>
+    (fixture.nativeElement.textContent ?? '').replace(/\s+/g, ' ').trim();
 
   it('shows "Not Started"', () => {
     set('not-started');

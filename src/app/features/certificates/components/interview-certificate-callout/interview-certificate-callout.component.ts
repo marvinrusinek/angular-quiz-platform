@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnInit
+} from '@angular/core';
 import { Router } from '@angular/router';
 
 import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
@@ -40,10 +46,14 @@ export class InterviewCertificateCalloutComponent implements OnInit {
   readonly earnedSpoken = $localize`Certificate Earned`;
 
   readonly nextAction = computed(() => certificateNextAction(this.progress()));
-  readonly srSummary = computed(() => certificateAccessibleSummary(this.progress()));
+  readonly srSummary = computed(() =>
+    certificateAccessibleSummary(this.progress())
+  );
 
   // Capped for display — never "18 / 5". See certificateInterviewsShown().
-  readonly interviewsShown = computed(() => certificateInterviewsShown(this.progress()));
+  readonly interviewsShown = computed(() =>
+    certificateInterviewsShown(this.progress())
+  );
 
   viewCertificate(): void {
     void this.router.navigateByUrl('/interview/certificate');

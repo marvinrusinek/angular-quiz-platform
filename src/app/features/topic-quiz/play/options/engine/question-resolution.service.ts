@@ -1,6 +1,10 @@
 import { inject, Service } from '@angular/core';
 
-import { SK_DOT_CONFIRMED, SK_MULTI_PERFECT, SK_SEL_Q } from '@shared/constants/session-keys';
+import {
+  SK_DOT_CONFIRMED,
+  SK_MULTI_PERFECT,
+  SK_SEL_Q
+} from '@shared/constants/session-keys';
 import { readSessionString } from '@shared/utils/session-storage';
 
 import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
@@ -120,7 +124,10 @@ export class QuestionResolutionService {
     qIdx: number,
     includeDot: boolean,
     includeSelections: boolean
-  ): Omit<QuestionResolutionResult, 'fullyResolvedCorrect' | 'fullyResolvedWrong'> {
+  ): Omit<
+    QuestionResolutionResult,
+    'fullyResolvedCorrect' | 'fullyResolvedWrong'
+  > {
     const dot = includeDot ? this.resolveDotSignal(qIdx) : undefined;
     const multiPerfect = this.resolveMultiPerfect(qIdx);
     const scoredCorrect = this.resolveScoredCorrect(qIdx);
@@ -135,7 +142,8 @@ export class QuestionResolutionService {
     // #3/#5/#6 — the reveal. `authorizedCorrectTexts` returns null until a
     // terminal phase; an empty set here means "not revealed", not "none correct".
     const revealedCorrectOptionTexts: ReadonlySet<string> =
-      authorizedCorrectTexts(this.quizService, qIdx, this.verdicts) ?? new Set<string>();
+      authorizedCorrectTexts(this.quizService, qIdx, this.verdicts) ??
+      new Set<string>();
 
     // #1 — TYPE, from the declared metadata. This was `correctOpts.length > 1`,
     // which made the question's type a derivative of its answer key: with the
@@ -162,10 +170,9 @@ export class QuestionResolutionService {
 
   // Signal 1: dot status
   private resolveDotSignal(qIdx: number): 'correct' | 'wrong' | undefined {
-    let dot = this.selectedOptionService.clickConfirmedDotStatus?.get?.(qIdx) as
-      | 'correct'
-      | 'wrong'
-      | undefined;
+    let dot = this.selectedOptionService.clickConfirmedDotStatus?.get?.(
+      qIdx
+    ) as 'correct' | 'wrong' | undefined;
     if (!dot) {
       try {
         const stored = sessionStorage.getItem(SK_DOT_CONFIRMED + qIdx);
@@ -199,10 +206,13 @@ export class QuestionResolutionService {
 
   // Signal 3: scoring map (must use original index in shuffled mode)
   private resolveScoredCorrect(qIdx: number): boolean {
-    const scoreMap = this.quizService?.questionCorrectness as Map<number, boolean> | undefined;
+    const scoreMap = this.quizService?.questionCorrectness as
+      | Map<number, boolean>
+      | undefined;
     if (!scoreMap) return false;
     const qs: any = this.quizService;
-    const isShuf = qs?.isShuffleEnabled?.() && qs?.shuffledQuestions?.length > 0;
+    const isShuf =
+      qs?.isShuffleEnabled?.() && qs?.shuffledQuestions?.length > 0;
     if (!isShuf) {
       return scoreMap.get(qIdx) === true;
     }
@@ -277,11 +287,13 @@ export class QuestionResolutionService {
       swallow('question-resolution.service.ts resolveSelectionSignals', err);
     }
     if (sel.length === 0) {
-      sel = this.selectedOptionService.getSelectedOptionsForQuestion?.(qIdx) ?? [];
+      sel =
+        this.selectedOptionService.getSelectedOptionsForQuestion?.(qIdx) ?? [];
     }
 
     const liveSel = sel.filter(
-      (s: any) => s?.selected === true || s?.showIcon === true || s?.highlight === true
+      (s: any) =>
+        s?.selected === true || s?.showIcon === true || s?.highlight === true
     );
 
     let computedPerfect = false;
@@ -350,7 +362,9 @@ export class QuestionResolutionService {
   ): boolean {
     return (
       (!scoredCorrect || isCanonMulti) &&
-      (computedImperfect || dot === 'wrong' || (isCanonMulti && dot === 'correct' && !multiPerfect))
+      (computedImperfect ||
+        dot === 'wrong' ||
+        (isCanonMulti && dot === 'correct' && !multiPerfect))
     );
   }
 
@@ -384,7 +398,12 @@ export class QuestionResolutionService {
     isMultiAnswer: boolean,
     earlierPickVerdicts: ReadonlyMap<string, boolean> | undefined
   ): boolean {
-    if (isMultiAnswer !== false || !earlierPickVerdicts || earlierPickVerdicts.size === 0) return false;
+    if (
+      isMultiAnswer !== false ||
+      !earlierPickVerdicts ||
+      earlierPickVerdicts.size === 0
+    )
+      return false;
     return this.selectedVerdictForOption(option, earlierPickVerdicts) === false;
   }
 

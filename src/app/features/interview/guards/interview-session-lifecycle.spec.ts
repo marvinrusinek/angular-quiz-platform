@@ -51,7 +51,12 @@ const SESSION: InterviewSessionViewModel = {
   expiresAtMs: 1_700_000_900_000,
   durationSeconds: 900,
   remainingSeconds: 900,
-  config: { mode: 'custom', difficulty: 'mixed', topicIds: ['rxjs'], questionCount: 1 },
+  config: {
+    mode: 'custom',
+    difficulty: 'mixed',
+    topicIds: ['rxjs'],
+    questionCount: 1
+  },
   questions: [
     {
       questionId: 'rxjs:q:0',
@@ -68,7 +73,9 @@ const SESSION: InterviewSessionViewModel = {
   flags: new Map()
 };
 
-function result(over: Partial<InterviewResultViewModel> = {}): InterviewResultViewModel {
+function result(
+  over: Partial<InterviewResultViewModel> = {}
+): InterviewResultViewModel {
   return {
     sessionId: 'is_1',
     submittedAtMs: Date.parse('2026-08-01T12:00:00.000Z'),
@@ -81,7 +88,12 @@ function result(over: Partial<InterviewResultViewModel> = {}): InterviewResultVi
     percentage: 100,
     durationSeconds: 900,
     timeUsedSeconds: 540,
-    config: { mode: 'custom', difficulty: 'beginner', topicIds: ['rxjs'], questionCount: 1 },
+    config: {
+      mode: 'custom',
+      difficulty: 'beginner',
+      topicIds: ['rxjs'],
+      questionCount: 1
+    },
     byTopic: [
       {
         topicId: 'rxjs',
@@ -131,7 +143,11 @@ const lifecycleRoutes: Routes = [
   { ...real('interview'), loadComponent: undefined, component: BuilderStub },
   real('interview/session/:sessionId'),
   // (results is lazy-loaded too; it is stubbed here, and the SESSION route stays the real, lazy-loaded entry)
-  { ...real('interview/results/:sessionId'), loadComponent: undefined, component: ResultsStub }
+  {
+    ...real('interview/results/:sessionId'),
+    loadComponent: undefined,
+    component: ResultsStub
+  }
 ];
 
 // ── the probe ────────────────────────────────────────────────────────
@@ -146,12 +162,12 @@ let originalOnInit: () => void;
 
 beforeAll(() => {
   originalOnInit = InterviewSessionComponent.prototype.ngOnInit;
-  jest.spyOn(InterviewSessionComponent.prototype, 'ngOnInit').mockImplementation(function (
-    this: InterviewSessionComponent
-  ) {
-    seen.push({ status: this.status(), macrotaskElapsed });
-    return originalOnInit.call(this);
-  });
+  jest
+    .spyOn(InterviewSessionComponent.prototype, 'ngOnInit')
+    .mockImplementation(function (this: InterviewSessionComponent) {
+      seen.push({ status: this.status(), macrotaskElapsed });
+      return originalOnInit.call(this);
+    });
 
   // "No gap" check: the instant the session guard lets the navigation through,
   // arm a macrotask. An HTTP response can only change the session status by
@@ -203,9 +219,13 @@ function configure(): void {
 }
 
 const resumeFails = (code: InterviewApiErrorCode, status: number) =>
-  api.resumeSession.mockReturnValue(throwError(() => new InterviewApiError(code, status)));
+  api.resumeSession.mockReturnValue(
+    throwError(() => new InterviewApiError(code, status))
+  );
 const resultFails = (code: InterviewApiErrorCode, status: number) =>
-  api.getResult.mockReturnValue(throwError(() => new InterviewApiError(code, status)));
+  api.getResult.mockReturnValue(
+    throwError(() => new InterviewApiError(code, status))
+  );
 
 const sessionService = () => TestBed.inject(BackendInterviewSessionService);
 const currentPath = () => TestBed.inject(Router).url.split('?')[0];
@@ -213,7 +233,9 @@ const statusesAtInit = () => seen.map((p) => p.status);
 
 /** The property under test: at no point did the component start up over a finished session. */
 function expectNeverInitialisedOverAFinishedSession(): void {
-  expect(statusesAtInit().filter((s) => s === 'submitted' || s === 'expired')).toEqual([]);
+  expect(
+    statusesAtInit().filter((s) => s === 'submitted' || s === 'expired')
+  ).toEqual([]);
 }
 
 beforeEach(() => {
@@ -255,9 +277,16 @@ describe('the real route configuration', () => {
   });
 
   it('the session component is reachable through this ONE route only (the id-less path just redirects)', () => {
-    const paths = routes.filter((r) => (r.path ?? '').startsWith('interview/session')).map((r) => r.path);
-    expect(paths).toEqual(['interview/session/:sessionId', 'interview/session']);
-    expect(routes.find((r) => r.path === 'interview/session')).toMatchObject({ redirectTo: 'interview' });
+    const paths = routes
+      .filter((r) => (r.path ?? '').startsWith('interview/session'))
+      .map((r) => r.path);
+    expect(paths).toEqual([
+      'interview/session/:sessionId',
+      'interview/session'
+    ]);
+    expect(routes.find((r) => r.path === 'interview/session')).toMatchObject({
+      redirectTo: 'interview'
+    });
   });
 });
 
@@ -277,9 +306,16 @@ describe('a lazy chunk that arrives LATER than the guard’s yes', () => {
           { path: 'interview', component: BuilderStub },
           {
             ...lazy,
-            loadComponent: () => new Promise<Type<unknown>>((resolve) => setTimeout(() => resolve(load()), 25))
+            loadComponent: () =>
+              new Promise<Type<unknown>>((resolve) =>
+                setTimeout(() => resolve(load()), 25)
+              )
           } as Routes[number],
-          { ...real('interview/results/:sessionId'), loadComponent: undefined, component: ResultsStub }
+          {
+            ...real('interview/results/:sessionId'),
+            loadComponent: undefined,
+            component: ResultsStub
+          }
         ]),
         provideNoopAnimations(),
         BackendInterviewSessionService,
@@ -369,7 +405,10 @@ describe('active session', () => {
 
   it('two overlapping navigations to the same URL share ONE resume and create at most one ACTIVE component', async () => {
     const harness = await RouterTestingHarness.create('/interview');
-    await Promise.all([harness.navigateByUrl(SESSION_URL), harness.navigateByUrl(SESSION_URL)]);
+    await Promise.all([
+      harness.navigateByUrl(SESSION_URL),
+      harness.navigateByUrl(SESSION_URL)
+    ]);
 
     expect(api.resumeSession).toHaveBeenCalledTimes(1);
     expect(statusesAtInit().every((s) => s === 'active')).toBe(true);
@@ -379,8 +418,16 @@ describe('active session', () => {
 
 describe.each([
   ['submitted normally (resume CONFLICT)', 'CONFLICT', false],
-  ['expired and NEVER finalized (resume SESSION_EXPIRED)', 'SESSION_EXPIRED', true],
-  ['expired and ALREADY finalized (the server now says submitted, by expiry)', 'CONFLICT', true]
+  [
+    'expired and NEVER finalized (resume SESSION_EXPIRED)',
+    'SESSION_EXPIRED',
+    true
+  ],
+  [
+    'expired and ALREADY finalized (the server now says submitted, by expiry)',
+    'CONFLICT',
+    true
+  ]
 ] as const)('finished session — %s', (_label, resumeCode, byExpiry) => {
   beforeEach(() => storage.write('is_1', TOKEN, 0));
 
@@ -441,10 +488,13 @@ describe.each([
       resumeFails(resumeCode, 409);
       resultFails('BACKEND_UNAVAILABLE', 500);
       const harness = await RouterTestingHarness.create(SESSION_URL);
-      const component = harness.routeDebugElement!.componentInstance as InterviewSessionComponent;
+      const component = harness.routeDebugElement!
+        .componentInstance as InterviewSessionComponent;
       expect(statusesAtInit()).toEqual(['error']);
 
-      api.getResult.mockReturnValue(of(result({ submittedByExpiry: byExpiry })));
+      api.getResult.mockReturnValue(
+        of(result({ submittedByExpiry: byExpiry }))
+      );
       await component.retryResume();
       await harness.fixture.whenStable();
 
@@ -523,7 +573,9 @@ describe('state left over in the singleton services', () => {
     // The stale in-memory result makes this look "finished"; the resume is what decides.
     await RouterTestingHarness.create(SESSION_URL);
 
-    expect(statusesAtInit().every((s) => s !== 'submitted' && s !== 'expired')).toBe(true);
+    expect(
+      statusesAtInit().every((s) => s !== 'submitted' && s !== 'expired')
+    ).toBe(true);
   });
 
   it('stale "submitted" + an active resume: the component starts ACTIVE', async () => {

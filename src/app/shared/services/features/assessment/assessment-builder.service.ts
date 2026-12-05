@@ -94,7 +94,10 @@ export class AssessmentBuilderService {
       );
     }
 
-    const available = [...pools.values()].reduce((sum, qs) => sum + qs.length, 0);
+    const available = [...pools.values()].reduce(
+      (sum, qs) => sum + qs.length,
+      0
+    );
     if (available < config.questionCount) {
       throw new Error(
         `AssessmentBuilder: only ${available} questions available for ${config.questionCount} requested`
@@ -123,7 +126,10 @@ export class AssessmentBuilderService {
       title: 'Angular Interview',
       questions,
       config: { ...config, topicIds },
-      durationSeconds: DURATION_SECONDS_BY_COUNT[config.questionCount as AssessmentQuestionCount]
+      durationSeconds:
+        DURATION_SECONDS_BY_COUNT[
+          config.questionCount as AssessmentQuestionCount
+        ]
     };
   }
 
@@ -204,7 +210,9 @@ export class AssessmentBuilderService {
     pools: Map<string, QuizQuestion[]>,
     count: number
   ): Map<string, number> {
-    const capacity = new Map(topicIds.map((id) => [id, pools.get(id)?.length ?? 0]));
+    const capacity = new Map(
+      topicIds.map((id) => [id, pools.get(id)?.length ?? 0])
+    );
     const alloc = new Map(topicIds.map((id) => [id, 0]));
 
     const base = Math.floor(count / topicIds.length);
@@ -216,7 +224,9 @@ export class AssessmentBuilderService {
 
     let assigned = [...alloc.values()].reduce((a, b) => a + b, 0);
     while (assigned < count) {
-      const spare = topicIds.filter((id) => (capacity.get(id) ?? 0) - (alloc.get(id) ?? 0) > 0);
+      const spare = topicIds.filter(
+        (id) => (capacity.get(id) ?? 0) - (alloc.get(id) ?? 0) > 0
+      );
       if (spare.length === 0) break; // unreachable when available >= count
       for (const id of spare) {
         if (assigned >= count) break;
@@ -232,7 +242,11 @@ export class AssessmentBuilderService {
   // Deep clone a source question, reset all mutable answer/selection state, and
   // stamp its source topic. Mirrors QuizShuffleService.cloneAndNormalizeOptions'
   // reset recipe so behavior matches the normal quiz pipeline.
-  private cloneQuestion(source: QuizQuestion, sourceQuizId: string, index: number): QuizQuestion {
+  private cloneQuestion(
+    source: QuizQuestion,
+    sourceQuizId: string,
+    index: number
+  ): QuizQuestion {
     const cloned = deepClone(source);
     return {
       ...cloned,
@@ -259,7 +273,9 @@ export class AssessmentBuilderService {
         // from `GET /questions`, which ships no answer key, and correctness is
         // the /check verdict's to give. Bank-sourced options (the Interview
         // generator's other callers) keep whatever flag they genuinely have.
-        ...(option.correct === undefined ? {} : { correct: isOptionCorrect(option) }),
+        ...(option.correct === undefined
+          ? {}
+          : { correct: isOptionCorrect(option) }),
         value: typeof option.value === 'number' ? option.value : existingId,
         selected: false,
         highlight: false,

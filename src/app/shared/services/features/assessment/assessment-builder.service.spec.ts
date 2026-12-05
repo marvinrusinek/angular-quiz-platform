@@ -1,4 +1,10 @@
-import { AssessmentConfig, Option, Quiz, QuizDifficulty, QuizQuestion } from '@shared/models';
+import {
+  AssessmentConfig,
+  Option,
+  Quiz,
+  QuizDifficulty,
+  QuizQuestion
+} from '@shared/models';
 
 import { getQuizData, setQuizDataCache } from '@shared/quiz-data-cache';
 import { ArrayUtils } from '@shared/utils/array-utils';
@@ -23,7 +29,14 @@ function makeQuiz(quizId: string, difficulty: QuizDifficulty, n: number): Quiz {
       makeOption(`${quizId}-q${i + 1}-D`)
     ])
   );
-  return { quizId, milestone: quizId, summary: '', image: '', difficulty, questions };
+  return {
+    quizId,
+    milestone: quizId,
+    summary: '',
+    image: '',
+    difficulty,
+    questions
+  };
 }
 
 // Standard catalog: beginner ts(10)+templates(10), intermediate router(8)+forms(3),
@@ -74,20 +87,26 @@ describe('AssessmentBuilderService', () => {
   });
 
   it('builds exactly 20 questions', () => {
-    const result = service.build(config('mixed', ['ts', 'templates', 'rxjs'], 20));
+    const result = service.build(
+      config('mixed', ['ts', 'templates', 'rxjs'], 20)
+    );
     expect(result.questions).toHaveLength(20);
     expect(result.durationSeconds).toBe(30 * 60);
   });
 
   it('builds exactly 30 questions', () => {
-    const result = service.build(config('mixed', ['ts', 'templates', 'rxjs'], 30));
+    const result = service.build(
+      config('mixed', ['ts', 'templates', 'rxjs'], 30)
+    );
     expect(result.questions).toHaveLength(30);
     expect(result.durationSeconds).toBe(45 * 60);
   });
 
   // 9: balances across selected topics (7,7,6)
   it('balances questions across selected topics as evenly as possible', () => {
-    const result = service.build(config('mixed', ['ts', 'templates', 'rxjs'], 20));
+    const result = service.build(
+      config('mixed', ['ts', 'templates', 'rxjs'], 20)
+    );
     const perTopic = new Map<string, number>();
     for (const q of result.questions) {
       perTopic.set(q.sourceQuizId!, (perTopic.get(q.sourceQuizId!) ?? 0) + 1);
@@ -98,7 +117,9 @@ describe('AssessmentBuilderService', () => {
   // 10: redistributes when one topic lacks enough
   it('redistributes the remainder when one topic lacks enough questions', () => {
     // forms has only 3; ts + templates have 10 each. 20 requested.
-    const result = service.build(config('mixed', ['forms', 'ts', 'templates'], 20));
+    const result = service.build(
+      config('mixed', ['forms', 'ts', 'templates'], 20)
+    );
     const perTopic = new Map<string, number>();
     for (const q of result.questions) {
       perTopic.set(q.sourceQuizId!, (perTopic.get(q.sourceQuizId!) ?? 0) + 1);
@@ -110,7 +131,9 @@ describe('AssessmentBuilderService', () => {
 
   // 11: rejects an insufficient pool
   it('rejects a configuration whose pool cannot satisfy the count', () => {
-    expect(() => service.build(config('intermediate', ['forms'], 10))).toThrow();
+    expect(() =>
+      service.build(config('intermediate', ['forms'], 10))
+    ).toThrow();
   });
 
   // 12: never duplicates questions

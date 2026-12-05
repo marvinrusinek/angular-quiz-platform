@@ -1,7 +1,11 @@
 import { inject, Service } from '@angular/core';
 import { firstValueFrom, Subscription } from 'rxjs';
 
-import { FormattedExplanation, QuestionState, QuizQuestion } from '@shared/models';
+import {
+  FormattedExplanation,
+  QuestionState,
+  QuizQuestion
+} from '@shared/models';
 
 import { ExplanationTextService } from '@features/topic-quiz/play/services/explanation/explanation-text.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
@@ -33,7 +37,9 @@ export class QqcExplanationManagerService {
       }
 
       const explanation$ =
-        this.explanationTextService.getFormattedExplanationTextForQuestion(questionIndex);
+        this.explanationTextService.getFormattedExplanationTextForQuestion(
+          questionIndex
+        );
       const explanationText = await firstValueFrom(explanation$);
 
       const trimmed = explanationText?.trim();
@@ -62,7 +68,10 @@ export class QqcExplanationManagerService {
     const explanation = questionData.explanation || 'No explanation available';
 
     try {
-      const formattedExplanation = await this.getFormattedExplanation(questionData, questionIndex);
+      const formattedExplanation = await this.getFormattedExplanation(
+        questionData,
+        questionIndex
+      );
 
       if (formattedExplanation) {
         const explanationText =
@@ -95,10 +104,11 @@ export class QqcExplanationManagerService {
     questionData: QuizQuestion,
     questionIndex: number
   ): Promise<{ questionIndex: number; explanation: string }> {
-    const formattedExplanationObservable = this.explanationTextService.formatExplanationText(
-      questionData,
-      questionIndex
-    );
+    const formattedExplanationObservable =
+      this.explanationTextService.formatExplanationText(
+        questionData,
+        questionIndex
+      );
     const result = await firstValueFrom(formattedExplanationObservable);
 
     // COMPOSE AGAIN WHEN THE VERDICT ARRIVES.
@@ -125,7 +135,11 @@ export class QqcExplanationManagerService {
 
   /** Matches the canonicalization used for verdict identity elsewhere. */
   private canonical(text: string | null | undefined): string {
-    return (text ?? '').normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
+    return (text ?? '')
+      .normalize('NFC')
+      .trim()
+      .replace(/\s+/g, ' ')
+      .toLowerCase();
   }
 
   /**
@@ -157,7 +171,8 @@ export class QqcExplanationManagerService {
     if (!arrivals || typeof arrivals.subscribe !== 'function') return;
 
     this.terminalSub = arrivals.subscribe((arrival) => {
-      const quizId = (this.quizService as unknown as { quizId?: string })?.quizId;
+      const quizId = (this.quizService as unknown as { quizId?: string })
+        ?.quizId;
       if (!quizId || arrival.quizId !== quizId) return;
 
       const wanted = this.canonical(arrival.questionText);
@@ -167,7 +182,9 @@ export class QqcExplanationManagerService {
       // rather than by a remembered index is what keeps this correct under
       // shuffle, where the same index shows different questions over time.
       const displayed = this.quizService.getQuestionsInDisplayOrder?.() ?? [];
-      const index = displayed.findIndex((q) => this.canonical(q?.questionText) === wanted);
+      const index = displayed.findIndex(
+        (q) => this.canonical(q?.questionText) === wanted
+      );
       if (index < 0) return;
 
       const question = displayed[index];
@@ -198,7 +215,8 @@ export class QqcExplanationManagerService {
 
     const normalized = Math.trunc(idx);
 
-    if (!questions || questions.length === 0) return normalized >= 0 ? normalized : 0;
+    if (!questions || questions.length === 0)
+      return normalized >= 0 ? normalized : 0;
     if (questions[normalized] != null) return normalized;
 
     const potentialOneBased = normalized - 1;
@@ -238,7 +256,9 @@ export class QqcExplanationManagerService {
     }
 
     const rawExplanation = (params.explanationToDisplay ?? '').trim();
-    const latestExplanation = (this.explanationTextService.getLatestExplanation() ?? '')
+    const latestExplanation = (
+      this.explanationTextService.getLatestExplanation() ?? ''
+    )
       .toString()
       .trim();
     const explanationText = rawExplanation || latestExplanation;
@@ -248,9 +268,11 @@ export class QqcExplanationManagerService {
     }
 
     const activeQuizId =
-      [params.quizId, this.quizService.getCurrentQuizId(), this.quizService.quizId].find(
-        (id) => typeof id === 'string' && id.trim().length > 0
-      ) ?? null;
+      [
+        params.quizId,
+        this.quizService.getCurrentQuizId(),
+        this.quizService.quizId
+      ].find((id) => typeof id === 'string' && id.trim().length > 0) ?? null;
 
     const questionState = activeQuizId
       ? this.quizStateService.getQuestionState(activeQuizId, params.index)

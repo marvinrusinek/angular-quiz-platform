@@ -13,7 +13,13 @@ import { TitleCasePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom, TimeoutError } from 'rxjs';
 import { timeout } from 'rxjs/operators';
-import { form, minLength, required, requiredError, validate } from '@angular/forms/signals';
+import {
+  form,
+  minLength,
+  required,
+  requiredError,
+  validate
+} from '@angular/forms/signals';
 import { Router } from '@angular/router';
 
 import {
@@ -86,7 +92,9 @@ interface PendingCreateRecord {
 }
 
 /** Defensive: sessionStorage content is never trusted merely because this component wrote it. */
-function isStoredCreateRequest(value: unknown): value is CreateInterviewSessionRequest {
+function isStoredCreateRequest(
+  value: unknown
+): value is CreateInterviewSessionRequest {
   if (!value || typeof value !== 'object') return false;
   const mode = (value as { mode?: unknown }).mode;
   if (mode === 'preset') {
@@ -149,7 +157,11 @@ export interface InterviewBuilderModel {
 @Component({
   selector: 'aqp-build-your-interview',
   standalone: true,
-  imports: [TitleCasePipe, InterviewCertificateCalloutComponent, IntroExposedTextDirective],
+  imports: [
+    TitleCasePipe,
+    InterviewCertificateCalloutComponent,
+    IntroExposedTextDirective
+  ],
   templateUrl: './build-your-interview.component.html',
   styleUrls: ['./build-your-interview.component.scss'],
   encapsulation: ViewEncapsulation.None,
@@ -160,7 +172,9 @@ export class BuildYourInterviewComponent implements OnInit {
   private readonly api = inject(InterviewApiService);
   private readonly backendSession = inject(BackendInterviewSessionService);
   private readonly integrity = inject(AssessmentIntegrityService);
-  private readonly warmupCoordinator = inject(InterviewWarmupCoordinatorService);
+  private readonly warmupCoordinator = inject(
+    InterviewWarmupCoordinatorService
+  );
 
   /** In-flight guard for session creation. Not derived from the disabled state. */
   private creating = false;
@@ -332,15 +346,21 @@ export class BuildYourInterviewComponent implements OnInit {
       const available = this.catalog.availableQuestions(selectedTopicIds);
       return available >= value()
         ? null
-        : requiredError({ message: 'Not enough questions for this selection.' });
+        : requiredError({
+            message: 'Not enough questions for this selection.'
+          });
     });
   });
 
   // Field reads, kept under their original names so the template and the
   // preset code are untouched by the migration.
   readonly difficulty = computed(() => this.builderForm.difficulty().value());
-  readonly selectedTopicIds = computed(() => this.builderForm.selectedTopicIds().value());
-  readonly questionCount = computed(() => this.builderForm.questionCount().value());
+  readonly selectedTopicIds = computed(() =>
+    this.builderForm.selectedTopicIds().value()
+  );
+  readonly questionCount = computed(() =>
+    this.builderForm.questionCount().value()
+  );
 
   // Topics eligible for the chosen difficulty (Mixed = all). Empty until a
   // difficulty is chosen, which hides the topics fieldset.
@@ -424,7 +444,9 @@ export class BuildYourInterviewComponent implements OnInit {
   }
 
   /** "Topics: TypeScript, Templates, ...": the label and the whole list as one text node. */
-  readonly presetTopicsSpoken = computed(() => $localize`Topics:` + ' ' + this.presetTopicNames().join(', '));
+  readonly presetTopicsSpoken = computed(
+    () => $localize`Topics:` + ' ' + this.presetTopicNames().join(', ')
+  );
 
   /** "Junior Angular Developer. Fundamentals-focused ...": the preset's title and description as one text node. */
   presetHeadingSpoken(preset: { name: string; description: string }): string {
@@ -454,7 +476,10 @@ export class BuildYourInterviewComponent implements OnInit {
   readonly presetQuota = computed(() => {
     const preset = this.selectedPreset();
     return preset
-      ? calculateDifficultyQuota(preset.questionCount, preset.difficultyDistribution)
+      ? calculateDifficultyQuota(
+          preset.questionCount,
+          preset.difficultyDistribution
+        )
       : null;
   });
 
@@ -469,12 +494,16 @@ export class BuildYourInterviewComponent implements OnInit {
     if (!preset) return null;
 
     const byDifficulty = this.catalog.questionsByDifficulty(preset.topicIds);
-    const distribution = preset.difficultyDistribution as unknown as Record<string, number>;
+    const distribution = preset.difficultyDistribution as unknown as Record<
+      string,
+      number
+    >;
 
     // A difficulty the preset never draws on contributes nothing, which is what
     // keeps Advanced questions out of the Junior preset.
     const usable = Object.entries(byDifficulty).reduce(
-      (sum, [difficulty, count]) => sum + ((distribution[difficulty] ?? 0) > 0 ? count : 0),
+      (sum, [difficulty, count]) =>
+        sum + ((distribution[difficulty] ?? 0) > 0 ? count : 0),
       0
     );
     return { byDifficulty, usable, required: preset.questionCount };
@@ -546,7 +575,9 @@ export class BuildYourInterviewComponent implements OnInit {
     if (id === 'custom') {
       this.pinnedMinHeight.set(null);
     } else if (this.pinnedMinHeight() === null) {
-      const height = this.host.nativeElement.querySelector<HTMLElement>('.interview-builder')?.offsetHeight ?? 0;
+      const height =
+        this.host.nativeElement.querySelector<HTMLElement>('.interview-builder')
+          ?.offsetHeight ?? 0;
       if (height > 0) this.pinnedMinHeight.set(height);
     }
     // Custom's in-progress difficulty/topics/count signals are deliberately left
@@ -570,7 +601,9 @@ export class BuildYourInterviewComponent implements OnInit {
 
   // Duration is DERIVED from the question count, never chosen — which is why it
   // is not a field on the Signal Forms model.
-  readonly durationMinutes = computed(() => DURATION_SECONDS_BY_COUNT[this.questionCount()] / 60);
+  readonly durationMinutes = computed(
+    () => DURATION_SECONDS_BY_COUNT[this.questionCount()] / 60
+  );
 
   // Start validity now comes straight from the schema (required difficulty,
   // ≥1 topic, and the pool-capacity rule), so there is no second hand-rolled
@@ -603,11 +636,15 @@ export class BuildYourInterviewComponent implements OnInit {
    * state and makes the two updates a single atomic model change.
    */
   setDifficulty(difficulty: InterviewDifficulty | null): void {
-    const eligible = new Set(this.catalog.topicsFor(difficulty).map((t) => t.id));
+    const eligible = new Set(
+      this.catalog.topicsFor(difficulty).map((t) => t.id)
+    );
     this.model.update((current) => ({
       ...current,
       difficulty,
-      selectedTopicIds: current.selectedTopicIds.filter((id) => eligible.has(id))
+      selectedTopicIds: current.selectedTopicIds.filter((id) =>
+        eligible.has(id)
+      )
     }));
   }
 
@@ -657,7 +694,10 @@ export class BuildYourInterviewComponent implements OnInit {
    * never more, regardless of how many components call this.
    */
   private warmUpSpring(): void {
-    this.warmupCoordinator.warmUp().pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
+    this.warmupCoordinator
+      .warmUp()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe();
   }
 
   /**
@@ -692,7 +732,10 @@ export class BuildYourInterviewComponent implements OnInit {
         request,
         expiresAtMs: Date.now() + PENDING_CREATE_TTL_MS
       };
-      sessionStorage.setItem(PENDING_CREATE_STORAGE_KEY, JSON.stringify(record));
+      sessionStorage.setItem(
+        PENDING_CREATE_STORAGE_KEY,
+        JSON.stringify(record)
+      );
     } catch (err) {
       swallow('build-your-interview#persistPendingCreate', err);
     }
@@ -762,7 +805,9 @@ export class BuildYourInterviewComponent implements OnInit {
   }
 
   selectAllTopics(): void {
-    this.builderForm.selectedTopicIds().value.set(this.availableTopics().map((t) => t.id));
+    this.builderForm
+      .selectedTopicIds()
+      .value.set(this.availableTopics().map((t) => t.id));
   }
 
   clearTopics(): void {
@@ -802,7 +847,9 @@ export class BuildYourInterviewComponent implements OnInit {
 
     // Fail CLOSED when the production API origin has not been configured.
     if (!isInterviewApiConfigured()) {
-      this._createError.set($localize`Interview Mode is not configured for this environment.`);
+      this._createError.set(
+        $localize`Interview Mode is not configured for this environment.`
+      );
       return;
     }
 
@@ -815,7 +862,9 @@ export class BuildYourInterviewComponent implements OnInit {
         questionCount: this.model().questionCount
       });
     } catch {
-      this._createError.set($localize`The selected Interview configuration could not be created.`);
+      this._createError.set(
+        $localize`The selected Interview configuration could not be created.`
+      );
       return;
     }
 
@@ -850,7 +899,9 @@ export class BuildYourInterviewComponent implements OnInit {
     await this.attemptCreateSession(/* allowAutomaticRetry */ false);
   }
 
-  private async attemptCreateSession(allowAutomaticRetry: boolean): Promise<void> {
+  private async attemptCreateSession(
+    allowAutomaticRetry: boolean
+  ): Promise<void> {
     const idempotencyKey = this.pendingIdempotencyKey;
     const request = this.pendingRequest;
     if (!idempotencyKey || !request) return; // unreachable via the public entry points above
@@ -887,18 +938,29 @@ export class BuildYourInterviewComponent implements OnInit {
 
       // Only NOW is the previous session reference replaced — a failed create
       // must never destroy a still-valid session the user could resume.
-      this.backendSession.activateCreatedSession(created.session, created.sessionToken);
+      this.backendSession.activateCreatedSession(
+        created.session,
+        created.sessionToken
+      );
       this.integrity.reset();
 
-      spinnerHandle = this.spinner.showForStart($localize`Preparing Interview…`);
+      spinnerHandle = this.spinner.showForStart(
+        $localize`Preparing Interview…`
+      );
       // Retained immediately so the destroy hook can cancel exactly THIS
       // attempt — not reached at all if createSession() above threw first.
       this.currentSpinnerAttempt = spinnerHandle;
       await spinnerHandle.minimumElapsed;
       // The session id is NOT secret; the token stays in sessionStorage.
-      await this.router.navigate(['/interview/session', created.session.sessionId]);
+      await this.router.navigate([
+        '/interview/session',
+        created.session.sessionId
+      ]);
     } catch (err: unknown) {
-      const error = err instanceof InterviewApiError ? err : new InterviewApiError('UNKNOWN', 0);
+      const error =
+        err instanceof InterviewApiError
+          ? err
+          : new InterviewApiError('UNKNOWN', 0);
       // A client-side TimeoutError (the in-page bound expired with NO
       // response at all) and a genuine HTTP 504 (a response DID arrive — a
       // gateway-timeout status) are two different signals reaching the same
@@ -973,7 +1035,9 @@ export class BuildYourInterviewComponent implements OnInit {
     idempotencyKey: string,
     allowAutomaticRetry: boolean
   ): Promise<CreatedInterviewSession> {
-    const maxAttempts = allowAutomaticRetry ? BuildYourInterviewComponent.MAX_CREATE_ATTEMPTS : 1;
+    const maxAttempts = allowAutomaticRetry
+      ? BuildYourInterviewComponent.MAX_CREATE_ATTEMPTS
+      : 1;
     let lastError: unknown;
 
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -991,7 +1055,9 @@ export class BuildYourInterviewComponent implements OnInit {
         // caller before this method was ever invoked), so a duplicate click
         // during this window is still rejected the same way it would be
         // during the first attempt.
-        this._createError.set(BuildYourInterviewComponent.COLD_START_RETRYING_MESSAGE);
+        this._createError.set(
+          BuildYourInterviewComponent.COLD_START_RETRYING_MESSAGE
+        );
       }
 
       try {
@@ -1026,7 +1092,10 @@ export class BuildYourInterviewComponent implements OnInit {
 
   /** The two CONFIRMED cold-start signals — see createWithAutomaticRetries's own doc comment for why this stays narrow. */
   private isColdStartRetryable(err: unknown): boolean {
-    return err instanceof TimeoutError || (err instanceof InterviewApiError && err.status === 504);
+    return (
+      err instanceof TimeoutError ||
+      (err instanceof InterviewApiError && err.status === 504)
+    );
   }
 
   // Test-only hook: carry a `?interviewSeconds=` override into the session (via
@@ -1034,7 +1103,9 @@ export class BuildYourInterviewComponent implements OnInit {
   // in normal use (the param is never present).
   private stashTimerOverride(): void {
     try {
-      const raw = new URLSearchParams(window.location.search).get('interviewSeconds');
+      const raw = new URLSearchParams(window.location.search).get(
+        'interviewSeconds'
+      );
       if (raw && Number(raw) > 0) {
         sessionStorage.setItem('__interviewSeconds', raw);
       } else {

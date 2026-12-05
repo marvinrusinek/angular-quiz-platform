@@ -60,7 +60,10 @@ export class QuizResetService {
    * Applies post-navigation restart state. Caller passes totalQuestions
    * and a callback to invoke after the second microtask (for ViewChild work).
    */
-  applyPostRestartState(totalQuestions: number, postBindingCallback: () => void): void {
+  applyPostRestartState(
+    totalQuestions: number,
+    postBindingCallback: () => void
+  ): void {
     this.quizService.setCurrentQuestionIndex(0);
     this.quizService.updateBadgeText(1, totalQuestions);
 
@@ -316,7 +319,10 @@ export class QuizResetService {
       swallow('quiz-reset.service.ts', err);
     }
 
-    this.quizStateService.setDisplayState({ mode: 'question', answered: false });
+    this.quizStateService.setDisplayState({
+      mode: 'question',
+      answered: false
+    });
     this.quizStateService.setExplanationReady(false);
 
     this.selectedOptionService.clearSelectedOption();
@@ -341,7 +347,10 @@ export class QuizResetService {
     this.explanationTextService.resetExplanationState();
     this.explanationTextService.unlockExplanation();
     this.explanationTextService.setShouldDisplayExplanation(false);
-    this.quizStateService.setDisplayState({ mode: 'question', answered: false });
+    this.quizStateService.setDisplayState({
+      mode: 'question',
+      answered: false
+    });
 
     this.nextButtonStateService.setNextButtonState(false);
 

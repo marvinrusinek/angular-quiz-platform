@@ -32,13 +32,17 @@ describe('QuizSearchComponent — typed text contrast', () => {
   const DARK_TEXT = '#eceef7'; // --qd-text in the dark theme
 
   it('light theme: the input text stays dark on the white field', () => {
-    const color = /color:\s*(#[0-9a-f]{6})/i.exec(block('.quiz-search .search-input'))?.[1];
+    const color = /color:\s*(#[0-9a-f]{6})/i.exec(
+      block('.quiz-search .search-input')
+    )?.[1];
     expect(color).toBeDefined();
     expect(contrast(color!, '#ffffff')).toBeGreaterThanOrEqual(4.5);
   });
 
   it('dark theme: this component sets a light input color itself', () => {
-    const dark = block(':host-context([data-theme=dark]) .quiz-search .search-input');
+    const dark = block(
+      ':host-context([data-theme=dark]) .quiz-search .search-input'
+    );
     expect(dark).toMatch(/color:\s*var\(--qd-text,\s*#eceef7\)/);
   });
 

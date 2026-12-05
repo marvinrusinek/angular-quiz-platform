@@ -76,7 +76,8 @@ export interface PerformanceInsightsInput {
  * 0 is a safety net and is never shown as a real result.
  */
 export function accuracyPercent(correct: number, total: number): number {
-  if (!Number.isFinite(correct) || !Number.isFinite(total) || total <= 0) return 0;
+  if (!Number.isFinite(correct) || !Number.isFinite(total) || total <= 0)
+    return 0;
   const pct = Math.round((Math.min(Math.max(correct, 0), total) / total) * 100);
   return Math.min(100, Math.max(0, pct));
 }
@@ -86,7 +87,9 @@ export function accuracyPercent(correct: number, total: number): number {
 const timeOf = (iso: string): number => Date.parse(iso);
 
 function byTimeThenId(a: AttemptTally, b: AttemptTally): number {
-  return timeOf(a.completedAt) - timeOf(b.completedAt) || a.id.localeCompare(b.id);
+  return (
+    timeOf(a.completedAt) - timeOf(b.completedAt) || a.id.localeCompare(b.id)
+  );
 }
 
 /** Drop tallies with no usable sample or date; clamp `correct` into [0, total]. */
@@ -94,8 +97,17 @@ function usableTallies(tallies: readonly AttemptTally[]): AttemptTally[] {
   const out: AttemptTally[] = [];
   for (const t of Array.isArray(tallies) ? tallies : []) {
     if (!t || typeof t.id !== 'string' || t.id.length === 0) continue;
-    if (typeof t.completedAt !== 'string' || Number.isNaN(timeOf(t.completedAt))) continue;
-    if (!Number.isFinite(t.correct) || !Number.isFinite(t.total) || t.total <= 0) continue;
+    if (
+      typeof t.completedAt !== 'string' ||
+      Number.isNaN(timeOf(t.completedAt))
+    )
+      continue;
+    if (
+      !Number.isFinite(t.correct) ||
+      !Number.isFinite(t.total) ||
+      t.total <= 0
+    )
+      continue;
     out.push({
       id: t.id,
       completedAt: t.completedAt,
@@ -120,13 +132,30 @@ export function groupIntoLogicalAttempts(
   records: readonly TopicRecordLike[],
   source: TopicRecordLike['source']
 ): AttemptTally[] {
-  const byAttempt = new Map<string, { completedAt: string; correct: number; total: number }>();
+  const byAttempt = new Map<
+    string,
+    { completedAt: string; correct: number; total: number }
+  >();
 
   for (const r of Array.isArray(records) ? records : []) {
-    if (!r || r.source !== source || typeof r.attemptId !== 'string' || r.attemptId.length === 0)
+    if (
+      !r ||
+      r.source !== source ||
+      typeof r.attemptId !== 'string' ||
+      r.attemptId.length === 0
+    )
       continue;
-    if (typeof r.completedAt !== 'string' || Number.isNaN(timeOf(r.completedAt))) continue;
-    if (!Number.isFinite(r.correct) || !Number.isFinite(r.total) || r.total <= 0) continue;
+    if (
+      typeof r.completedAt !== 'string' ||
+      Number.isNaN(timeOf(r.completedAt))
+    )
+      continue;
+    if (
+      !Number.isFinite(r.correct) ||
+      !Number.isFinite(r.total) ||
+      r.total <= 0
+    )
+      continue;
 
     const current = byAttempt.get(r.attemptId) ?? {
       completedAt: r.completedAt,
@@ -135,7 +164,8 @@ export function groupIntoLogicalAttempts(
     };
     current.correct += Math.min(Math.max(r.correct, 0), r.total);
     current.total += r.total;
-    if (timeOf(r.completedAt) > timeOf(current.completedAt)) current.completedAt = r.completedAt;
+    if (timeOf(r.completedAt) > timeOf(current.completedAt))
+      current.completedAt = r.completedAt;
     byAttempt.set(r.attemptId, current);
   }
 
@@ -150,7 +180,9 @@ export function groupIntoLogicalAttempts(
 }
 
 /** Interview history entries are already one-per-attempt; use the attempt-level counts. */
-export function tallyInterviewAttempts(attempts: readonly InterviewAttemptLike[]): AttemptTally[] {
+export function tallyInterviewAttempts(
+  attempts: readonly InterviewAttemptLike[]
+): AttemptTally[] {
   return usableTallies(
     (Array.isArray(attempts) ? attempts : []).map((a) => ({
       id: a?.id,
@@ -166,7 +198,12 @@ export function tallyInterviewAttempts(attempts: readonly InterviewAttemptLike[]
 function windowOf(tallies: readonly AttemptTally[]): PerformanceWindow {
   const correct = tallies.reduce((sum, t) => sum + t.correct, 0);
   const total = tallies.reduce((sum, t) => sum + t.total, 0);
-  return { attempts: tallies.length, correct, total, accuracyPct: accuracyPercent(correct, total) };
+  return {
+    attempts: tallies.length,
+    correct,
+    total,
+    accuracyPct: accuracyPercent(correct, total)
+  };
 }
 
 /**
@@ -184,16 +221,26 @@ function windowOf(tallies: readonly AttemptTally[]): PerformanceWindow {
  *   5. Otherwise null. Never a fabricated "0 pts".
  * From 10 attempts up this is exactly "latest 5 vs the 5 before".
  */
-export function compareWindows(sorted: readonly AttemptTally[]): PerformanceComparison | null {
+export function compareWindows(
+  sorted: readonly AttemptTally[]
+): PerformanceComparison | null {
   const n = sorted.length;
   const size = Math.min(COMPARISON_MAX_WINDOW, Math.floor(n / 2));
   if (size < COMPARISON_MIN_WINDOW) return null;
 
   const recent = windowOf(sorted.slice(n - size));
   const previous = windowOf(sorted.slice(n - 2 * size, n - size));
-  if (recent.total < WEAK_AREA_MIN_ANSWERED || previous.total < WEAK_AREA_MIN_ANSWERED) return null;
+  if (
+    recent.total < WEAK_AREA_MIN_ANSWERED ||
+    previous.total < WEAK_AREA_MIN_ANSWERED
+  )
+    return null;
 
-  return { recent, previous, deltaPts: recent.accuracyPct - previous.accuracyPct };
+  return {
+    recent,
+    previous,
+    deltaPts: recent.accuracyPct - previous.accuracyPct
+  };
 }
 
 // ── per-source summary ──────────────────────────────────────────────
@@ -270,7 +317,9 @@ export function selectStrongestTopics(
   needsReview: readonly WeakTopic[]
 ): TopicPerformanceInsight[] {
   const weakIds = new Set<string>([
-    ...calculateWeakTopics(attempts, { max: Number.POSITIVE_INFINITY }).map((t) => t.topicId),
+    ...calculateWeakTopics(attempts, { max: Number.POSITIVE_INFINITY }).map(
+      (t) => t.topicId
+    ),
     ...(Array.isArray(needsReview) ? needsReview : []).map((t) => t.topicId)
   ]);
 
@@ -288,7 +337,9 @@ export function selectStrongestTopics(
 }
 
 /** Every topic, most evidence first (then topicId, so the order is deterministic). */
-export function summarizeTopics(attempts: readonly TopicAttemptLike[]): TopicPerformanceInsight[] {
+export function summarizeTopics(
+  attempts: readonly TopicAttemptLike[]
+): TopicPerformanceInsight[] {
   return everyTopic(attempts)
     .sort((a, b) => b.total - a.total || a.topicId.localeCompare(b.topicId))
     .map(toInsight);
@@ -296,7 +347,9 @@ export function summarizeTopics(attempts: readonly TopicAttemptLike[]): TopicPer
 
 // ── assembly ────────────────────────────────────────────────────────
 
-export function buildPerformanceInsights(input: PerformanceInsightsInput): PerformanceInsights {
+export function buildPerformanceInsights(
+  input: PerformanceInsightsInput
+): PerformanceInsights {
   const topicQuiz = summarizeSource(
     'topic-quiz',
     groupIntoLogicalAttempts(input.topicRecords, 'topic-quiz')
@@ -305,13 +358,20 @@ export function buildPerformanceInsights(input: PerformanceInsightsInput): Perfo
     'weak-areas-practice',
     groupIntoLogicalAttempts(input.topicRecords, 'weak-areas-practice')
   );
-  const interview = summarizeSource('interview', tallyInterviewAttempts(input.interviewAttempts));
+  const interview = summarizeSource(
+    'interview',
+    tallyInterviewAttempts(input.interviewAttempts)
+  );
 
   const needsReview = Array.isArray(input.needsReview) ? input.needsReview : [];
   const topics = summarizeTopics(input.attempts);
 
   return {
-    hasData: topicQuiz !== null || practice !== null || interview !== null || topics.length > 0,
+    hasData:
+      topicQuiz !== null ||
+      practice !== null ||
+      interview !== null ||
+      topics.length > 0,
     topicQuiz,
     interview,
     practice,

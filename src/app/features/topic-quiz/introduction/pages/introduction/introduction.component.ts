@@ -20,7 +20,10 @@ import { form } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
-import { MatSlideToggleChange, MatSlideToggleModule } from '@angular/material/slide-toggle';
+import {
+  MatSlideToggleChange,
+  MatSlideToggleModule
+} from '@angular/material/slide-toggle';
 import { EMPTY, firstValueFrom, TimeoutError } from 'rxjs';
 import { catchError, map, switchMap, tap, timeout } from 'rxjs/operators';
 
@@ -30,8 +33,14 @@ import { SlideLeftToRightAnimation } from '../../../../../animations/animations'
 import { QuizPlayPrefetchStrategy } from '@core/routing/quiz-play-prefetch';
 import { SoundPlayerService } from '@shared/services/ui/sound-player.service';
 import { IntroExposedTextDirective } from '../../../../../directives/intro-exposed-text.directive';
-import { introImageAspectRatio, introImageIsPadded } from './intro-image-aspect';
-import { QUESTION_COUNT_ICON, registerQuestionCountIcon } from './question-count-icon';
+import {
+  introImageAspectRatio,
+  introImageIsPadded
+} from './intro-image-aspect';
+import {
+  QUESTION_COUNT_ICON,
+  registerQuestionCountIcon
+} from './question-count-icon';
 
 import { QuizDataService } from '@features/topic-quiz/play/data/quizdata.service';
 import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
@@ -129,7 +138,8 @@ export class IntroductionComponent implements OnInit {
    * here (unlike QuizComponent's unrelated, pre-existing
    * `sharedOptionComponent` viewChild).
    */
-  private readonly introTitle = viewChild<ElementRef<HTMLElement>>('introTitle');
+  private readonly introTitle =
+    viewChild<ElementRef<HTMLElement>>('introTitle');
   private readonly soundPlayer = inject(SoundPlayerService);
   private readonly quizPlayPrefetch = inject(QuizPlayPrefetchStrategy);
   /** One-shot guard: this page is entered once per instance, never re-arrives. */
@@ -149,7 +159,9 @@ export class IntroductionComponent implements OnInit {
   readonly preferencesForm = form(this.preferences);
 
   /** The toggle's state, read straight off the field. */
-  readonly isChecked = computed(() => this.preferencesForm.shouldShuffleOptions().value());
+  readonly isChecked = computed(() =>
+    this.preferencesForm.shouldShuffleOptions().value()
+  );
   /**
    * True when the user prefers reduced motion. Bound to `@.disabled` on the
    * card so Angular skips its entrance animation (Angular animations run on
@@ -179,8 +191,8 @@ export class IntroductionComponent implements OnInit {
   readonly startTimedOut = this._startTimedOut.asReadonly();
   readonly questionCountSig = signal(0);
   /** Concise alt for the topic image, e.g. "Dependency Injection quiz". */
-  readonly topicImageAltSig = computed(
-    () => $localize`${this.selectedQuiz()?.milestone ?? ''} quiz`.trim()
+  readonly topicImageAltSig = computed(() =>
+    $localize`${this.selectedQuiz()?.milestone ?? ''} quiz`.trim()
   );
   readonly questionLabelSig = computed(() =>
     this.questionCountSig() === 1 ? 'question' : 'questions'
@@ -215,17 +227,23 @@ export class IntroductionComponent implements OnInit {
    * `$localize`: an `i18n-X` template attribute combined with `{{ }}`
    * interpolation does not render in this project's build.
    */
-  readonly quizMetaTimeAccessibleLabelSig = computed(() =>
-    $localize`approximately ${this.estimatedMinutesSig()} minutes`
+  readonly quizMetaTimeAccessibleLabelSig = computed(
+    () => $localize`approximately ${this.estimatedMinutesSig()} minutes`
   );
 
   readonly introImgSig = signal('');
 
   /** CSS aspect-ratio of the topic artwork (its own shape on narrow screens, where the box height follows the width). */
-  readonly topicImageAspect = computed(() => introImageAspectRatio(this.introImgSig() || 'assets/images/quiz-placeholder.svg'));
+  readonly topicImageAspect = computed(() =>
+    introImageAspectRatio(
+      this.introImgSig() || 'assets/images/quiz-placeholder.svg'
+    )
+  );
 
   /** Artwork on a padded landscape canvas: narrow screens crop the padding back off (see intro-image-aspect.ts). */
-  readonly topicImagePadded = computed(() => introImageIsPadded(this.introImgSig()));
+  readonly topicImagePadded = computed(() =>
+    introImageIsPadded(this.introImgSig())
+  );
 
   // ── Narrator: one exposed text item per group ───────────────────
   // The subtitle and the metadata are each a focusable role="group" whose
@@ -239,7 +257,9 @@ export class IntroductionComponent implements OnInit {
     $localize`How well versed are you in ${this.selectedQuiz()?.milestone ?? ''}?`,
     $localize`Take the quiz and find out!`
   ]);
-  readonly subtitleExposedTextSig = computed(() => this.subtitleLinesSig().join('\n'));
+  readonly subtitleExposedTextSig = computed(() =>
+    this.subtitleLinesSig().join('\n')
+  );
 
   private readonly titleCase = new TitleCasePipe();
   /** Visible difficulty row (also the first exposed line), or '' without one. */
@@ -248,7 +268,8 @@ export class IntroductionComponent implements OnInit {
   );
   /** Visible count row, e.g. "7 Questions". */
   readonly quizMetaCountTextSig = computed(
-    () => `${this.questionCountSig()} ${this.titleCase.transform(this.questionLabelSig())}`
+    () =>
+      `${this.questionCountSig()} ${this.titleCase.transform(this.questionLabelSig())}`
   );
   /**
    * The metadata as spoken: difficulty, count and "approximately N minutes",
@@ -380,7 +401,10 @@ export class IntroductionComponent implements OnInit {
     effect(() => {
       if (this.hasFocusedIntroTitle || !this.selectedQuiz()) return;
       this.hasFocusedIntroTitle = true;
-      afterNextRender(() => this.introTitle()?.nativeElement.focus({ preventScroll: true }), { injector: this.injector });
+      afterNextRender(
+        () => this.introTitle()?.nativeElement.focus({ preventScroll: true }),
+        { injector: this.injector }
+      );
     });
 
     // Defensive safety net: if this component is destroyed while a start
@@ -456,11 +480,18 @@ export class IntroductionComponent implements OnInit {
       if (!activeQuiz) return;
 
       const shouldShuffleOptions = this.isChecked();
-      this.applySelectedQuizState(activeQuiz, targetQuizId, shouldShuffleOptions);
+      this.applySelectedQuizState(
+        activeQuiz,
+        targetQuizId,
+        shouldShuffleOptions
+      );
 
       this.resetQuizForFreshStart(targetQuizId);
 
-      const outcome = await this.prepareAndSetCurrentQuiz(activeQuiz, targetQuizId);
+      const outcome = await this.prepareAndSetCurrentQuiz(
+        activeQuiz,
+        targetQuizId
+      );
       if (outcome !== 'success') {
         // Genuine backend failure, an empty result (which for a real quiz
         // means the same thing), or the bounded timeout firing: do NOT
@@ -558,7 +589,9 @@ export class IntroductionComponent implements OnInit {
       milestone: this.metadataApi.milestoneFor(quizId) ?? '',
       summary: this.metadataApi.summaryFor(quizId),
       image: this.metadataApi.imageFor(quizId) ?? '',
-      difficulty: this.metadataApi.difficultyByQuiz().get(quizId) as QuizDifficulty | undefined,
+      difficulty: this.metadataApi.difficultyByQuiz().get(quizId) as
+        | QuizDifficulty
+        | undefined,
       facts: [...this.metadataApi.factsFor(quizId)]
     };
   }
@@ -572,12 +605,15 @@ export class IntroductionComponent implements OnInit {
 
   private handleLoadedQuiz(quiz: Quiz | null): void {
     if (quiz) {
-      const questionCount = this.metadataApi.questionCountByQuiz().get(quiz.quizId) ?? 0;
+      const questionCount =
+        this.metadataApi.questionCountByQuiz().get(quiz.quizId) ?? 0;
 
       this.selectedQuiz.set(quiz);
       // API-FIRST: /quizzes is the authority for imagery; the bundled value is
       // a transitional fallback for a cold backend. Removed with the asset in S7b-2.
-      this.introImgSig.set(this.metadataApi.imageFor(quiz.quizId) || quiz.image);
+      this.introImgSig.set(
+        this.metadataApi.imageFor(quiz.quizId) || quiz.image
+      );
       this.questionCountSig.set(questionCount);
     } else {
       console.warn('[QuizSelection] Quiz was not found or failed to load.');
@@ -690,7 +726,10 @@ export class IntroductionComponent implements OnInit {
         return 'error';
       }
 
-      this.quizDataService.setCurrentQuiz({ ...activeQuiz, questions: preparedQuestions });
+      this.quizDataService.setCurrentQuiz({
+        ...activeQuiz,
+        questions: preparedQuestions
+      });
       return 'success';
     } catch (err: unknown) {
       this.quizDataService.setCurrentQuiz(activeQuiz);
@@ -698,22 +737,31 @@ export class IntroductionComponent implements OnInit {
     }
   }
 
-  private async navigateToFirstQuestion(targetQuizId: string): Promise<boolean> {
+  private async navigateToFirstQuestion(
+    targetQuizId: string
+  ): Promise<boolean> {
     // Resolve the effective quiz id (override → service → component → localStorage)
-    const quizId = this.quizNavigationService.resolveEffectiveQuizId(targetQuizId);
+    const quizId =
+      this.quizNavigationService.resolveEffectiveQuizId(targetQuizId);
     if (!quizId) return false;
 
     // Ensure the session is ready and can resolve Q0 (best-effort; don’t block nav)
     await this.quizNavigationService.ensureSessionQuestions(quizId);
 
-    const firstQuestion = await this.quizNavigationService.tryResolveQuestion(0);
+    const firstQuestion =
+      await this.quizNavigationService.tryResolveQuestion(0);
     if (!firstQuestion) {
-      console.warn('[QuizSelection] Could not resolve first question before navigation.');
+      console.warn(
+        '[QuizSelection] Could not resolve first question before navigation.'
+      );
     }
 
     try {
       // Preferred path: let the service reset UI and navigate to Q1 (index 0)
-      const viaService = await this.quizNavigationService.resetUIAndNavigate(0, quizId);
+      const viaService = await this.quizNavigationService.resetUIAndNavigate(
+        0,
+        quizId
+      );
       if (viaService) return true; // if the service explicitly succeeded, we’re done
 
       // Service returned false/undefined/non-boolean – fall back to direct navigation
@@ -724,15 +772,24 @@ export class IntroductionComponent implements OnInit {
     // Fallback to direct router navigation
     try {
       // Router expects 1-based question in URL; index 0 ⇒ "/.../1"
-      const fallbackSucceeded = await this.router.navigate(['/quiz/question', quizId, 1]);
+      const fallbackSucceeded = await this.router.navigate([
+        '/quiz/question',
+        quizId,
+        1
+      ]);
 
       if (!fallbackSucceeded) {
-        console.warn('[QuizSelection] Fallback navigation returned false.', { quizId });
+        console.warn('[QuizSelection] Fallback navigation returned false.', {
+          quizId
+        });
       }
 
       return fallbackSucceeded;
     } catch (err: unknown) {
-      console.error('[QuizSelection] Fallback navigation failed.', { quizId, error: err });
+      console.error('[QuizSelection] Fallback navigation failed.', {
+        quizId,
+        error: err
+      });
 
       return false;
     }

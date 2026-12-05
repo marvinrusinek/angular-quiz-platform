@@ -1,6 +1,11 @@
 import { inject, Service } from '@angular/core';
 
-import { Option, QuestionType, QuizQuestion, SelectedOption } from '@shared/models';
+import {
+  Option,
+  QuestionType,
+  QuizQuestion,
+  SelectedOption
+} from '@shared/models';
 
 import { SK_DOT_CONFIRMED } from '@shared/constants/session-keys';
 
@@ -10,7 +15,10 @@ import { QuizShuffleService } from '@features/topic-quiz/play/flow/quiz-shuffle.
 import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { SelectionMessageService } from '@features/topic-quiz/play/services/selection-message/selection-message.service';
-import { declaredIsMultiAnswer, resolveIsMultiAnswer } from '@shared/utils/question-type-authority';
+import {
+  declaredIsMultiAnswer,
+  resolveIsMultiAnswer
+} from '@shared/utils/question-type-authority';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { norm } from '@shared/utils/text-norm';
 
@@ -56,7 +64,14 @@ export class QqcOptionClickOrchestratorService {
     checked: boolean;
     questionIndex: number;
   }): void {
-    const { questionType, optionsNow, optionsToDisplay, evtIdx, checked, questionIndex } = params;
+    const {
+      questionType,
+      optionsNow,
+      optionsToDisplay,
+      evtIdx,
+      checked,
+      questionIndex
+    } = params;
 
     if (questionType === QuestionType.SingleAnswer && checked === false) {
       for (const opt of optionsNow) {
@@ -100,7 +115,9 @@ export class QqcOptionClickOrchestratorService {
     if (declared !== null) return declared;
 
     // REMOVE IN /questions CONTENT CUTOVER.
-    return (question.options?.filter((o: any) => isOptionCorrect(o)).length ?? 0) > 1;
+    return (
+      (question.options?.filter((o: any) => isOptionCorrect(o)).length ?? 0) > 1
+    );
   }
 
   /**
@@ -138,7 +155,8 @@ export class QqcOptionClickOrchestratorService {
     // question text so there is no index to guess. Unknown stays false here —
     // "not yet complete" — which is the same answer the old code gave before
     // the selection covered the set, so nothing completes on a guess.
-    const allCorrectSelected = this.quizService.isMultiAnswerComplete(questionIndex);
+    const allCorrectSelected =
+      this.quizService.isMultiAnswerComplete(questionIndex);
 
     return { allCorrectSelected, selections };
   }
@@ -155,8 +173,14 @@ export class QqcOptionClickOrchestratorService {
     const clickedIsCorrect = isOptionCorrect(clickedOptData);
 
     const dotStatus = clickedIsCorrect ? 'correct' : 'wrong';
-    this.selectedOptionService.lastClickedCorrectByQuestion.set(questionIndex, clickedIsCorrect);
-    this.selectedOptionService.clickConfirmedDotStatus.set(questionIndex, dotStatus);
+    this.selectedOptionService.lastClickedCorrectByQuestion.set(
+      questionIndex,
+      clickedIsCorrect
+    );
+    this.selectedOptionService.clickConfirmedDotStatus.set(
+      questionIndex,
+      dotStatus
+    );
     try {
       sessionStorage.setItem(SK_DOT_CONFIRMED + questionIndex, dotStatus);
     } catch {}
@@ -176,7 +200,8 @@ export class QqcOptionClickOrchestratorService {
     checked: boolean;
   }): Option[] {
     const { question, questionIndex, evtIdx, evtOpt, checked } = params;
-    const getStableId = (o: Option | SelectedOption, idx?: number) => this.getStableId(o, idx);
+    const getStableId = (o: Option | SelectedOption, idx?: number) =>
+      this.getStableId(o, idx);
 
     const currentSelectedFromService =
       this.selectedOptionService.selectedOptionsMap?.get(questionIndex) ?? [];
@@ -199,7 +224,10 @@ export class QqcOptionClickOrchestratorService {
 
       return {
         ...o,
-        optionId: o.optionId != null && String(o.optionId) !== '-1' ? Number(o.optionId) : i,
+        optionId:
+          o.optionId != null && String(o.optionId) !== '-1'
+            ? Number(o.optionId)
+            : i,
         selected: isSelected
       };
     });
@@ -246,7 +274,8 @@ export class QqcOptionClickOrchestratorService {
       // local bank flagged twice used to leave the other options unlocked.
       const isMultiAnswer = resolveIsMultiAnswer(
         question,
-        (question.options?.filter((o: any) => isOptionCorrect(o)).length ?? 0) > 1
+        (question.options?.filter((o: any) => isOptionCorrect(o)).length ?? 0) >
+          1
       );
 
       if (Number.isFinite(clickedIdNum)) {
@@ -265,7 +294,10 @@ export class QqcOptionClickOrchestratorService {
       // observable.
       void optionsToDisplay;
     } catch (err: unknown) {
-      console.error('QqcOptionClickOrchestratorService.applyOptionLocks lock logic failed:', err);
+      console.error(
+        'QqcOptionClickOrchestratorService.applyOptionLocks lock logic failed:',
+        err
+      );
     }
   }
 
@@ -279,15 +311,24 @@ export class QqcOptionClickOrchestratorService {
     evtOpt: SelectedOption;
     isMultiForSelection: boolean;
   }): { allCorrect: boolean; enableNext: boolean; hasAnySelection: boolean } {
-    const { canonicalOpts, question, questionIndex, evtOpt, isMultiForSelection } = params;
-    const getStableId = (o: Option | SelectedOption, idx?: number) => this.getStableId(o, idx);
+    const {
+      canonicalOpts,
+      question,
+      questionIndex,
+      evtOpt,
+      isMultiForSelection
+    } = params;
+    const getStableId = (o: Option | SelectedOption, idx?: number) =>
+      this.getStableId(o, idx);
 
     const correctOpts = canonicalOpts.filter((o) => !!o.correct);
     const selKeys = new Set(
       canonicalOpts.filter((o) => o.selected).map((o, i) => getStableId(o, i))
     );
     const selectedCorrectCount = correctOpts.filter((o) => {
-      const originalIdx = (question.options ?? []).findIndex((orig) => orig === o);
+      const originalIdx = (question.options ?? []).findIndex(
+        (orig) => orig === o
+      );
       return selKeys.has(getStableId(o, originalIdx !== -1 ? originalIdx : -1));
     }).length;
 
@@ -315,7 +356,9 @@ export class QqcOptionClickOrchestratorService {
                 .map((o: any) => norm(o?.text))
                 .filter((t: string) => !!t)
             );
-            rawAllCorrect = rawCorrectTexts.every((t: string) => selTexts.has(t));
+            rawAllCorrect = rawCorrectTexts.every((t: string) =>
+              selTexts.has(t)
+            );
           }
         }
       } catch {
@@ -323,7 +366,9 @@ export class QqcOptionClickOrchestratorService {
       }
     }
     const allCorrect = isMultiForSelection
-      ? correctOpts.length > 0 && selectedCorrectCount === correctOpts.length && rawAllCorrect
+      ? correctOpts.length > 0 &&
+        selectedCorrectCount === correctOpts.length &&
+        rawAllCorrect
       : !!evtOpt?.correct;
 
     const hasAnySelection = canonicalOpts.some((o) => o.selected);
@@ -346,7 +391,10 @@ export class QqcOptionClickOrchestratorService {
         return true;
       }
     } catch (err: unknown) {
-      console.error('QqcOptionClickOrchestratorService.isOptionLocked lock check failed:', err);
+      console.error(
+        'QqcOptionClickOrchestratorService.isOptionLocked lock check failed:',
+        err
+      );
     }
     return false;
   }
@@ -370,18 +418,24 @@ export class QqcOptionClickOrchestratorService {
    * Uses shuffle mapping first, then falls back to text-based lookup.
    * Extracted from onOptionClicked post-click RAF block (lines 2296â€“2317).
    */
-  resolvePristineQuestion(params: { quizId: string; questionText: string | undefined }): {
+  resolvePristineQuestion(params: {
+    quizId: string;
+    questionText: string | undefined;
+  }): {
     origIdx: number | null;
     pristine: QuizQuestion | null;
   } {
     const qIdx = this.quizService.getCurrentQuestionIndex();
 
     let origIdx = this.quizShuffleService.toOriginalIndex(params.quizId, qIdx);
-    let pristine = origIdx !== null ? this.quizService.getPristineQuestion(origIdx) : null;
+    let pristine =
+      origIdx !== null ? this.quizService.getPristineQuestion(origIdx) : null;
 
     // Try to find origIdx by question text if mapping fails
     if (!pristine && params.questionText) {
-      const canonical = this.quizService.quizDataLoader.getCanonicalQuestions(params.quizId);
+      const canonical = this.quizService.quizDataLoader.getCanonicalQuestions(
+        params.quizId
+      );
       const normalize = (s: string) => s.replace(/\s/g, '').toLowerCase();
       const foundIdx = canonical.findIndex(
         (q) => normalize(q.questionText) === normalize(params.questionText!)
@@ -441,7 +495,11 @@ export class QqcOptionClickOrchestratorService {
     );
     if (params.event.option) {
       params.handleCoreSelection(
-        params.event as { option: SelectedOption; index: number; checked: boolean },
+        params.event as {
+          option: SelectedOption;
+          index: number;
+          checked: boolean;
+        },
         params.idx
       );
     }
@@ -452,7 +510,10 @@ export class QqcOptionClickOrchestratorService {
   /**
    * Applies next-button state and answered/selection flags after correctness is computed.
    */
-  applyCorrectnessState(params: { enableNext: boolean; isMultiForSelection: boolean }): void {
+  applyCorrectnessState(params: {
+    enableNext: boolean;
+    isMultiForSelection: boolean;
+  }): void {
     if (params.enableNext) {
       if (params.isMultiForSelection) {
         this.nextButtonStateService.forceEnable(800);
@@ -471,7 +532,11 @@ export class QqcOptionClickOrchestratorService {
    * Builds the selected-options set for highlighting from canonical options.
    */
   buildSelectedKeysSet(canonicalOpts: Option[]): Set<string | number> {
-    return new Set(canonicalOpts.filter((o) => o.selected).map((o, i) => this.getStableId(o, i)));
+    return new Set(
+      canonicalOpts
+        .filter((o) => o.selected)
+        .map((o, i) => this.getStableId(o, i))
+    );
   }
 
   /**
@@ -502,8 +567,15 @@ export class QqcOptionClickOrchestratorService {
     hasAnySelection: boolean;
     msgTok: number;
   } {
-    const { question, questionIndex, evtIdx, evtOpt, checked, optionsToDisplay, totalQuestions } =
-      params;
+    const {
+      question,
+      questionIndex,
+      evtIdx,
+      evtOpt,
+      checked,
+      optionsToDisplay,
+      totalQuestions
+    } = params;
     let msgTok = params.msgTok;
 
     // Build a mutable snapshot of options
@@ -525,10 +597,21 @@ export class QqcOptionClickOrchestratorService {
     const isMultiForSelection = this.isMultiForSelection(question);
 
     // Persist selection
-    this.persistClickSelection(evtOpt, evtIdx, questionIndex, isMultiForSelection);
+    this.persistClickSelection(
+      evtOpt,
+      evtIdx,
+      questionIndex,
+      isMultiForSelection
+    );
 
     // Track multi-answer scoring
-    this.applyMultiAnswerScoring(question, questionIndex, evtIdx, checked, isMultiForSelection);
+    this.applyMultiAnswerScoring(
+      question,
+      questionIndex,
+      evtIdx,
+      checked,
+      isMultiForSelection
+    );
 
     // Track per-click dot color
     this.trackClickedOptionCorrectness(questionIndex, evtIdx, question);
@@ -564,15 +647,21 @@ export class QqcOptionClickOrchestratorService {
     });
 
     // Compute correctness
-    const { allCorrect, enableNext, hasAnySelection } = this.computeCorrectness({
-      canonicalOpts,
-      question,
-      questionIndex,
-      evtOpt,
-      isMultiForSelection
-    });
+    const { allCorrect, enableNext, hasAnySelection } = this.computeCorrectness(
+      {
+        canonicalOpts,
+        question,
+        questionIndex,
+        evtOpt,
+        isMultiForSelection
+      }
+    );
 
-    this.applyCorrectnessWithLockOverride(questionIndex, enableNext, isMultiForSelection);
+    this.applyCorrectnessWithLockOverride(
+      questionIndex,
+      enableNext,
+      isMultiForSelection
+    );
 
     return {
       optionsNow,
@@ -650,7 +739,10 @@ export class QqcOptionClickOrchestratorService {
     } catch {
       /* ignore */
     }
-    this.applyCorrectnessState({ enableNext: effectiveEnableNext, isMultiForSelection });
+    this.applyCorrectnessState({
+      enableNext: effectiveEnableNext,
+      isMultiForSelection
+    });
   }
 
   /**

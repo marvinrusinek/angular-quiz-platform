@@ -70,7 +70,11 @@ function state(patch: Partial<QuestionVerdictState>): QuestionVerdictState {
  * mirrors makeComp() in multi-answer-end-state.spec.ts.
  */
 function makeComp(clicked: number[]) {
-  const opts = TEXTS.map((text, i) => ({ optionId: i + 1, text, correct: i < 3 }));
+  const opts = TEXTS.map((text, i) => ({
+    optionId: i + 1,
+    text,
+    correct: i < 3
+  }));
   let bindings = opts.map((o, i) => ({
     option: { ...o, active: true },
     index: i,
@@ -87,7 +91,9 @@ function makeComp(clicked: number[]) {
     }),
     currentQuestion: () => ({ questionText: QUESTION, options: opts }),
     disabledOptionsPerQuestion: new Map<number, Set<number>>(),
-    _multiSelectByQuestion: new Map<number, Set<number>>([[0, new Set(clicked)]]),
+    _multiSelectByQuestion: new Map<number, Set<number>>([
+      [0, new Set(clicked)]
+    ]),
     cdRef: { markForCheck: () => undefined, detectChanges: () => undefined },
     showExplanationChange: { emit: () => undefined },
     emitExplanation: () => undefined
@@ -120,7 +126,10 @@ beforeEach(() => {
       provideHttpClientTesting(),
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
       },
       { provide: API_BASE_URL, useValue: 'https://api.test/api' },
       {
@@ -138,7 +147,10 @@ beforeEach(() => {
           formatExplanation: (_q: any, _i: number[], t: string) => t
         }
       },
-      { provide: QuizStateService, useValue: { setDisplayState: () => undefined } },
+      {
+        provide: QuizStateService,
+        useValue: { setDisplayState: () => undefined }
+      },
       {
         provide: NextButtonStateService,
         useValue: {
@@ -148,7 +160,10 @@ beforeEach(() => {
           forceEnable: () => undefined
         }
       },
-      { provide: SelectionMessageService, useValue: { forceNextButtonMessage: () => undefined } },
+      {
+        provide: SelectionMessageService,
+        useValue: { forceNextButtonMessage: () => undefined }
+      },
       {
         provide: SharedOptionExplanationService,
         useValue: { resolveExplanationText: () => 'fet' }
@@ -158,7 +173,9 @@ beforeEach(() => {
         useValue: {
           quizId: 'directives',
           questions: [{ questionText: QUESTION, options: [] }],
-          getQuestionsInDisplayOrder: () => [{ questionText: QUESTION, options: [] }],
+          getQuestionsInDisplayOrder: () => [
+            { questionText: QUESTION, options: [] }
+          ],
           getCurrentQuestionIndex: () => 0,
           isShuffleEnabled: () => false,
           shuffledQuestions: [],
@@ -186,7 +203,8 @@ beforeEach(() => {
           // exactly what "the local answer key cannot authorize completion"
           // now demonstrates.
           getAuthorizedCorrectTextsForQuestion: () =>
-            verdictState.phase === 'resolved' || verdictState.phase === 'expired'
+            verdictState.phase === 'resolved' ||
+            verdictState.phase === 'expired'
               ? CORRECT_TEXTS
               : new Set<string>(),
           ...answerStateStub(),
@@ -213,7 +231,10 @@ beforeEach(() => {
         }
       },
       { provide: FeedbackService, useValue: { setCorrectMessage: () => '' } },
-      { provide: QuestionVerdictService, useValue: { verdictFor: () => verdictState } }
+      {
+        provide: QuestionVerdictService,
+        useValue: { verdictFor: () => verdictState }
+      }
     ]
   });
 
@@ -224,7 +245,10 @@ describe('multi-answer: an incomplete question stays open', () => {
   it('WRONG FIRST leaves every unfound correct option enabled', () => {
     // The shipped defect, in one click. Nothing is authorized yet — the check
     // is in flight — which is precisely when the old code locked the question.
-    verdictState = state({ phase: 'checking', selectedOptionTexts: [TEXTS[3]] });
+    verdictState = state({
+      phase: 'checking',
+      selectedOptionTexts: [TEXTS[3]]
+    });
 
     const c = makeComp([3]);
     fire(c, 3);
@@ -237,7 +261,10 @@ describe('multi-answer: an incomplete question stays open', () => {
   });
 
   it('WRONG FIRST does not end the question: no timer stop, no Next, no reveal', () => {
-    verdictState = state({ phase: 'checking', selectedOptionTexts: [TEXTS[3]] });
+    verdictState = state({
+      phase: 'checking',
+      selectedOptionTexts: [TEXTS[3]]
+    });
 
     const c = makeComp([3]);
     fire(c, 3);
@@ -326,9 +353,13 @@ describe('multi-answer: authorized completion may end it', () => {
     expect(nextButtonEnabled).toBe(true);
     // The user's own picks keep their colours; nothing was left to grey.
     for (const i of [0, 1, 2]) {
-      expect((c.optionBindings()[i] as any).cssClasses['correct-option']).toBe(true);
+      expect((c.optionBindings()[i] as any).cssClasses['correct-option']).toBe(
+        true
+      );
     }
-    expect((c.optionBindings()[3] as any).cssClasses['incorrect-option']).toBe(true);
+    expect((c.optionBindings()[3] as any).cssClasses['incorrect-option']).toBe(
+      true
+    );
   });
 
   it('a resolved-but-INCORRECT terminal does not authorize completion', () => {
@@ -371,7 +402,8 @@ describe('the single-answer reveal is untouched by the gate', () => {
     });
 
     const singleCorrect = new Set([norm(TEXTS[0])]);
-    (TestBed.inject(QuizService) as any).getPristineCorrectTextsForQuestion = () => singleCorrect;
+    (TestBed.inject(QuizService) as any).getPristineCorrectTextsForQuestion =
+      () => singleCorrect;
 
     const c = makeComp([1, 2, 3]);
     fire(c, 3);

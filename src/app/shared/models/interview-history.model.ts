@@ -143,7 +143,11 @@ export interface InterviewTrendPoint {
 
 /** Direction of the latest change; drives the (theme-aware, non-colour-only)
  *  interpretation message. 'none' = not enough attempts to make any claim. */
-export type InterviewTrendDirection = 'improving' | 'steady' | 'declining' | 'none';
+export type InterviewTrendDirection =
+  | 'improving'
+  | 'steady'
+  | 'declining'
+  | 'none';
 
 /** Everything the Performance Trends UI needs — derived purely from the retained
  *  attempts, so the Results component stays presentation-only. */

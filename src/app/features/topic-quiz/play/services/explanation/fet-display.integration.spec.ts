@@ -32,7 +32,11 @@ describe('FET display integration', () => {
     let quizServiceMock: any;
     let shuffleServiceMock: any;
 
-    const makeOption = (text: string, correct: boolean, optionId = 0): Option => ({
+    const makeOption = (
+      text: string,
+      correct: boolean,
+      optionId = 0
+    ): Option => ({
       optionId,
       text,
       correct,
@@ -42,7 +46,11 @@ describe('FET display integration', () => {
     const singleAnswerQ: QuizQuestion = {
       questionText: 'What is 2 + 2?',
       type: QuestionType.SingleAnswer,
-      options: [makeOption('3', false, 1), makeOption('4', true, 2), makeOption('5', false, 3)],
+      options: [
+        makeOption('3', false, 1),
+        makeOption('4', true, 2),
+        makeOption('5', false, 3)
+      ],
       explanation: '2 + 2 equals 4.'
     };
 
@@ -64,13 +72,20 @@ describe('FET display integration', () => {
         questions: [singleAnswerQ, multiAnswerQ],
         shuffledQuestions: [],
         quizInitialState: [
-          { quizId: 'integration-quiz', questions: [singleAnswerQ, multiAnswerQ] }
+          {
+            quizId: 'integration-quiz',
+            questions: [singleAnswerQ, multiAnswerQ]
+          }
         ],
         isShuffleEnabled: jest.fn().mockReturnValue(false),
         getCurrentQuestionIndex: jest.fn().mockReturnValue(0),
-        getPristineQuestion: jest.fn((i: number) => [singleAnswerQ, multiAnswerQ][i] ?? null),
+        getPristineQuestion: jest.fn(
+          (i: number) => [singleAnswerQ, multiAnswerQ][i] ?? null
+        ),
         quizDataLoader: {
-          getCanonicalQuestions: jest.fn().mockReturnValue([singleAnswerQ, multiAnswerQ])
+          getCanonicalQuestions: jest
+            .fn()
+            .mockReturnValue([singleAnswerQ, multiAnswerQ])
         }
       };
       shuffleServiceMock = {
@@ -84,7 +99,10 @@ describe('FET display integration', () => {
           { provide: QuizShuffleService, useValue: shuffleServiceMock },
           {
             provide: ActivatedRoute,
-            useValue: { snapshot: { paramMap: { get: () => 'integration-quiz' } }, params: of({}) }
+            useValue: {
+              snapshot: { paramMap: { get: () => 'integration-quiz' } },
+              params: of({})
+            }
           }
         ]
       });
@@ -95,17 +113,28 @@ describe('FET display integration', () => {
 
     describe('getCorrectOptionIndices', () => {
       it('returns the 1-based index of the single correct option', () => {
-        const result = service.getCorrectOptionIndices(singleAnswerQ, singleAnswerQ.options, 0);
+        const result = service.getCorrectOptionIndices(
+          singleAnswerQ,
+          singleAnswerQ.options,
+          0
+        );
         expect(result).toEqual([2]);
       });
 
       it('returns all 1-based indices for a multi-answer question', () => {
-        const result = service.getCorrectOptionIndices(multiAnswerQ, multiAnswerQ.options, 1);
+        const result = service.getCorrectOptionIndices(
+          multiAnswerQ,
+          multiAnswerQ.options,
+          1
+        );
         expect(result).toEqual([2, 4]);
       });
 
       it('returns sorted, deduplicated indices', () => {
-        const dupOpts: Option[] = [makeOption('A', true, 1), makeOption('B', true, 2)];
+        const dupOpts: Option[] = [
+          makeOption('A', true, 1),
+          makeOption('B', true, 2)
+        ];
         const q: QuizQuestion = {
           questionText: 'unique-dedup-test',
           type: QuestionType.MultipleAnswer,
@@ -120,7 +149,10 @@ describe('FET display integration', () => {
       });
 
       it('returns [] when no options are correct', () => {
-        const opts: Option[] = [makeOption('a', false, 1), makeOption('b', false, 2)];
+        const opts: Option[] = [
+          makeOption('a', false, 1),
+          makeOption('b', false, 2)
+        ];
         const q: QuizQuestion = {
           questionText: 'unique-no-correct',
           type: QuestionType.SingleAnswer,
@@ -137,7 +169,12 @@ describe('FET display integration', () => {
 
     describe('formatExplanation', () => {
       it('formats a single-answer explanation with "Option N is correct because ..."', () => {
-        const result = service.formatExplanation(singleAnswerQ, [2], singleAnswerQ.explanation!, 0);
+        const result = service.formatExplanation(
+          singleAnswerQ,
+          [2],
+          singleAnswerQ.explanation!,
+          0
+        );
         expect(result).toBe('Option 2 is correct because 2 + 2 equals 4.');
       });
 
@@ -150,7 +187,9 @@ describe('FET display integration', () => {
         );
         // The explanation body's leading letter is lowercased so it reads as one
         // sentence after "… correct because" ("Both" -> "both").
-        expect(result).toBe('Options 2 and 4 are correct because both 2 and 4 are even.');
+        expect(result).toBe(
+          'Options 2 and 4 are correct because both 2 and 4 are even.'
+        );
       });
 
       it('formats a 3-answer multi explanation with "Options A, B and C ..."', () => {
@@ -165,14 +204,24 @@ describe('FET display integration', () => {
           ],
           explanation: 'Primes have exactly two divisors.'
         };
-        const result = service.formatExplanation(q, [1, 2, 4], q.explanation!, 0);
+        const result = service.formatExplanation(
+          q,
+          [1, 2, 4],
+          q.explanation!,
+          0
+        );
         expect(result).toBe(
           'Options 1, 2, and 4 are correct because primes have exactly two divisors.'
         );
       });
 
       it('returns the raw explanation when correctIndices is empty', () => {
-        const result = service.formatExplanation(singleAnswerQ, [], 'because', 0);
+        const result = service.formatExplanation(
+          singleAnswerQ,
+          [],
+          'because',
+          0
+        );
         expect(result).toBe('because');
       });
 
@@ -183,7 +232,12 @@ describe('FET display integration', () => {
 
       it('strips an already-formatted prefix before re-formatting', () => {
         const already = 'Option 1 is correct because the moon is round.';
-        const result = service.formatExplanation(singleAnswerQ, [2], already, 0);
+        const result = service.formatExplanation(
+          singleAnswerQ,
+          [2],
+          already,
+          0
+        );
         // Re-formatted with the NEW index (2), not the stale 1
         expect(result).toBe('Option 2 is correct because the moon is round.');
       });
@@ -213,7 +267,8 @@ describe('FET display integration', () => {
     // general proper-noun dictionary.
     describe('formatExplanation — preserves a leading "Angular"', () => {
       const angularLeadQ: QuizQuestion = {
-        questionText: 'In modern Angular, how can a class obtain one of its dependencies?',
+        questionText:
+          'In modern Angular, how can a class obtain one of its dependencies?',
         type: QuestionType.SingleAnswer,
         options: [
           makeOption(
@@ -228,7 +283,12 @@ describe('FET display integration', () => {
       };
 
       it('keeps a leading "Angular" capitalized instead of lowercasing it', () => {
-        const result = service.formatExplanation(angularLeadQ, [1], angularLeadQ.explanation!, 0);
+        const result = service.formatExplanation(
+          angularLeadQ,
+          [1],
+          angularLeadQ.explanation!,
+          0
+        );
         expect(result).toBe(
           'Option 1 is correct because Angular supplies a dependency either as a constructor parameter or through the inject() function.'
         );
@@ -243,22 +303,31 @@ describe('FET display integration', () => {
           multiAnswerQ.explanation!,
           1
         );
-        expect(result).toBe('Options 2 and 4 are correct because both 2 and 4 are even.');
+        expect(result).toBe(
+          'Options 2 and 4 are correct because both 2 and 4 are even.'
+        );
       });
 
       it('still preserves internally-capitalized acronyms/identifiers like "DI" and "HttpClient" as the leading word', () => {
         const diLeadQ: QuizQuestion = {
           ...angularLeadQ,
-          explanation: 'DI is a technique for supplying dependencies from outside a class.'
+          explanation:
+            'DI is a technique for supplying dependencies from outside a class.'
         };
-        const diResult = service.formatExplanation(diLeadQ, [1], diLeadQ.explanation!, 0);
+        const diResult = service.formatExplanation(
+          diLeadQ,
+          [1],
+          diLeadQ.explanation!,
+          0
+        );
         expect(diResult).toBe(
           'Option 1 is correct because DI is a technique for supplying dependencies from outside a class.'
         );
 
         const httpClientLeadQ: QuizQuestion = {
           ...angularLeadQ,
-          explanation: 'HttpClient resolves to the same injector-provided instance every time.'
+          explanation:
+            'HttpClient resolves to the same injector-provided instance every time.'
         };
         const httpResult = service.formatExplanation(
           httpClientLeadQ,
@@ -276,10 +345,17 @@ describe('FET display integration', () => {
           ...angularLeadQ,
           explanation: 'Both Angular and RxJS play a role here.'
         };
-        const result = service.formatExplanation(midSentenceQ, [1], midSentenceQ.explanation!, 0);
+        const result = service.formatExplanation(
+          midSentenceQ,
+          [1],
+          midSentenceQ.explanation!,
+          0
+        );
         // Leading "Both" (ordinary word) lowercases as usual; "Angular" and
         // "RxJS" mid-sentence are untouched by lowercaseLead either way.
-        expect(result).toBe('Option 1 is correct because both Angular and RxJS play a role here.');
+        expect(result).toBe(
+          'Option 1 is correct because both Angular and RxJS play a role here.'
+        );
       });
     });
 
@@ -293,7 +369,9 @@ describe('FET display integration', () => {
           singleAnswerQ,
           singleAnswerQ.options
         );
-        expect(service.getFormattedSync(0)).toBe('Option 2 is correct because 2 + 2 equals 4.');
+        expect(service.getFormattedSync(0)).toBe(
+          'Option 2 is correct because 2 + 2 equals 4.'
+        );
       });
 
       it('does not overwrite when called with empty/whitespace explanation', () => {
@@ -304,7 +382,11 @@ describe('FET display integration', () => {
       });
 
       it('does not store for negative indices', () => {
-        service.storeFormattedExplanation(-1, 'should not store', singleAnswerQ);
+        service.storeFormattedExplanation(
+          -1,
+          'should not store',
+          singleAnswerQ
+        );
         expect(service.getFormattedSync(-1)).toBeUndefined();
       });
 
@@ -313,8 +395,12 @@ describe('FET display integration', () => {
         service.storeFormattedExplanation(1, 'second', multiAnswerQ);
         // Each index is formatted using its own question's correct indices
         // (a terminal period is appended when the FET has none).
-        expect(service.getFormattedSync(0)).toBe('Option 2 is correct because first.');
-        expect(service.getFormattedSync(1)).toBe('Options 2 and 4 are correct because second.');
+        expect(service.getFormattedSync(0)).toBe(
+          'Option 2 is correct because first.'
+        );
+        expect(service.getFormattedSync(1)).toBe(
+          'Options 2 and 4 are correct because second.'
+        );
       });
     });
 
@@ -322,26 +408,46 @@ describe('FET display integration', () => {
 
     describe('end-to-end FET round-trip', () => {
       it('single-answer Q1 → produces the expected cached text', () => {
-        const indices = service.getCorrectOptionIndices(singleAnswerQ, singleAnswerQ.options, 0);
+        const indices = service.getCorrectOptionIndices(
+          singleAnswerQ,
+          singleAnswerQ.options,
+          0
+        );
         const formatted = service.formatExplanation(
           singleAnswerQ,
           indices,
           singleAnswerQ.explanation!,
           0
         );
-        service.storeFormattedExplanation(0, formatted, singleAnswerQ, singleAnswerQ.options);
-        expect(service.getFormattedSync(0)).toBe('Option 2 is correct because 2 + 2 equals 4.');
+        service.storeFormattedExplanation(
+          0,
+          formatted,
+          singleAnswerQ,
+          singleAnswerQ.options
+        );
+        expect(service.getFormattedSync(0)).toBe(
+          'Option 2 is correct because 2 + 2 equals 4.'
+        );
       });
 
       it('multi-answer Q2 → produces the expected cached text with multi phrasing', () => {
-        const indices = service.getCorrectOptionIndices(multiAnswerQ, multiAnswerQ.options, 1);
+        const indices = service.getCorrectOptionIndices(
+          multiAnswerQ,
+          multiAnswerQ.options,
+          1
+        );
         const formatted = service.formatExplanation(
           multiAnswerQ,
           indices,
           multiAnswerQ.explanation!,
           1
         );
-        service.storeFormattedExplanation(1, formatted, multiAnswerQ, multiAnswerQ.options);
+        service.storeFormattedExplanation(
+          1,
+          formatted,
+          multiAnswerQ,
+          multiAnswerQ.options
+        );
         expect(service.getFormattedSync(1)).toBe(
           'Options 2 and 4 are correct because both 2 and 4 are even.'
         );

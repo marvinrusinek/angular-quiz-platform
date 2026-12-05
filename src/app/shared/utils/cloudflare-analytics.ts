@@ -26,7 +26,8 @@ import { swallow } from './error-logging';
 /** The ONLY host analytics runs on. Compared with strict equality, never a substring. */
 export const CLOUDFLARE_ANALYTICS_HOST = 'marvinrusinek.github.io';
 
-export const CLOUDFLARE_BEACON_SRC = 'https://static.cloudflareinsights.com/beacon.min.js';
+export const CLOUDFLARE_BEACON_SRC =
+  'https://static.cloudflareinsights.com/beacon.min.js';
 
 /** Cloudflare Web Analytics site token (public client-side identifier). */
 export const CLOUDFLARE_ANALYTICS_TOKEN = 'c29822f3c9394d9aab170a07597cbd66';
@@ -59,7 +60,10 @@ export function installCloudflareAnalytics(
     script.type = 'module'; // Cloudflare: required for the manual embed
     script.src = CLOUDFLARE_BEACON_SRC;
     // The beacon reads its own configuration from this attribute (document.currentScript).
-    script.setAttribute(BEACON_ATTRIBUTE, JSON.stringify({ token: CLOUDFLARE_ANALYTICS_TOKEN }));
+    script.setAttribute(
+      BEACON_ATTRIBUTE,
+      JSON.stringify({ token: CLOUDFLARE_ANALYTICS_TOKEN })
+    );
     (doc.head ?? doc.documentElement).appendChild(script);
     return true;
   } catch (err: unknown) {

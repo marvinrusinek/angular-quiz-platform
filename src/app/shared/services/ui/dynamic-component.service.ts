@@ -1,4 +1,10 @@
-import { inject, Service, ViewContainerRef, ComponentRef, Type } from '@angular/core';
+import {
+  inject,
+  Service,
+  ViewContainerRef,
+  ComponentRef,
+  Type
+} from '@angular/core';
 
 import { ANSWER_COMPONENT } from '@shared/tokens/answer-component.token';
 
@@ -23,7 +29,9 @@ export class DynamicComponentService {
   ): Promise<ComponentRef<T>> {
     container.clear();
 
-    const componentRef = container.createComponent(this.answerComponent as Type<T>);
+    const componentRef = container.createComponent(
+      this.answerComponent as Type<T>
+    );
 
     (componentRef.instance as any).isMultipleAnswer = multipleAnswer;
 

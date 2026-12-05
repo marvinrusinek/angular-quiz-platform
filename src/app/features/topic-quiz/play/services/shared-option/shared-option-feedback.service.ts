@@ -40,7 +40,11 @@ export interface FeedbackContext {
   isMultiMode: boolean;
 
   /** For getInlineFeedbackConfig */
-  _feedbackDisplay: { idx: number; optionId?: number | null; config: FeedbackProps } | null;
+  _feedbackDisplay: {
+    idx: number;
+    optionId?: number | null;
+    config: FeedbackProps;
+  } | null;
   _multiSelectByQuestion: Map<number, Set<number>>;
   _correctIndicesByQuestion: Map<number, number[]>;
 }
@@ -126,13 +130,27 @@ export class SharedOptionFeedbackService {
     );
 
     const finalFeedback = isMulti
-      ? this.computeMultiAllCorrectOverride(ctx, selectedIndex, feedbackMessage, correctMessage)
+      ? this.computeMultiAllCorrectOverride(
+          ctx,
+          selectedIndex,
+          feedbackMessage,
+          correctMessage
+        )
       : feedbackMessage;
 
-    return this.buildFeedbackProps(ctx, option, selectedIndex, correctMessage, finalFeedback);
+    return this.buildFeedbackProps(
+      ctx,
+      option,
+      selectedIndex,
+      correctMessage,
+      finalFeedback
+    );
   }
 
-  private unavailableFeedbackProps(ctx: FeedbackContext, selectedIndex: number): FeedbackProps {
+  private unavailableFeedbackProps(
+    ctx: FeedbackContext,
+    selectedIndex: number
+  ): FeedbackProps {
     return {
       selectedOption: null,
       correctMessage: '',
@@ -187,7 +205,8 @@ export class SharedOptionFeedbackService {
   ): SelectedOption[] {
     const activeQIdx = ctx.activeQuestionIndex ?? 0;
     const serviceSelections =
-      this.selectedOptionService.getSelectedOptionsForQuestion(activeQIdx) ?? [];
+      this.selectedOptionService.getSelectedOptionsForQuestion(activeQIdx) ??
+      [];
     const serviceSelectedIds = new Set<number | string>();
     for (const sel of serviceSelections) {
       const sId = (sel as any).optionId ?? (sel as any).index;
@@ -200,7 +219,8 @@ export class SharedOptionFeedbackService {
 
     const selectedModels = (ctx.optionsToDisplay || []).filter((opt, i) => {
       const id = opt.optionId;
-      const normIdForFilter = id != null && !isNaN(Number(id)) ? Number(id) : null;
+      const normIdForFilter =
+        id != null && !isNaN(Number(id)) ? Number(id) : null;
       const currentEffectiveId =
         normIdForFilter !== null && normIdForFilter > -1 ? normIdForFilter : i;
 
@@ -224,7 +244,10 @@ export class SharedOptionFeedbackService {
     const optionsToCheck = selectedModels.map((m) => {
       const idx = (ctx.optionsToDisplay || []).findIndex(
         (orig) =>
-          orig === m || (m.optionId != null && m.optionId > -1 && orig.optionId === m.optionId)
+          orig === m ||
+          (m.optionId != null &&
+            m.optionId > -1 &&
+            orig.optionId === m.optionId)
       );
       return {
         ...m,
@@ -236,7 +259,10 @@ export class SharedOptionFeedbackService {
     if (
       !optionsToCheck.find(
         (o) =>
-          o === option || (o.optionId != null && o.optionId > -1 && o.optionId === option.optionId)
+          o === option ||
+          (o.optionId != null &&
+            o.optionId > -1 &&
+            o.optionId === option.optionId)
       )
     ) {
       optionsToCheck.push(option);
@@ -285,7 +311,11 @@ export class SharedOptionFeedbackService {
       if (!isOptionCorrect(o) && selected) incorrectSelectedCount++;
     }
 
-    if (correctCount > 0 && correctSelectedCount >= correctCount && incorrectSelectedCount === 0) {
+    if (
+      correctCount > 0 &&
+      correctSelectedCount >= correctCount &&
+      incorrectSelectedCount === 0
+    ) {
       return `You're right! ${correctMessage}`;
     }
     return feedbackMessage;
@@ -310,7 +340,9 @@ export class SharedOptionFeedbackService {
     const showFeedbackForOption: Record<string | number, boolean> = {
       ...ctx.showFeedbackForOption
     };
-    const feedbackConfigs: Record<string | number, FeedbackProps> = { ...ctx.feedbackConfigs };
+    const feedbackConfigs: Record<string | number, FeedbackProps> = {
+      ...ctx.feedbackConfigs
+    };
     let lastFeedbackQuestionIndex = ctx.lastFeedbackQuestionIndex;
 
     lastFeedbackQuestionIndex = this.clearStaleFeedbackAnchors(
@@ -336,11 +368,25 @@ export class SharedOptionFeedbackService {
       lastFeedbackQuestionIndex
     };
 
-    const feedbackConfig = this.generateFeedbackConfig(option, index, updatedCtx);
+    const feedbackConfig = this.generateFeedbackConfig(
+      option,
+      index,
+      updatedCtx
+    );
 
-    const isResolved = this.computeAndApplyResolution(option, currentQuestionIndex, ctx);
+    const isResolved = this.computeAndApplyResolution(
+      option,
+      currentQuestionIndex,
+      ctx
+    );
 
-    this.storeFeedbackConfigUnderKeys(feedbackConfigs, ctx, effectiveId, index, feedbackConfig);
+    this.storeFeedbackConfigUnderKeys(
+      feedbackConfigs,
+      ctx,
+      effectiveId,
+      index,
+      feedbackConfig
+    );
     this.regenerateVisibleFeedbackConfigs(
       ctx,
       updatedCtx,
@@ -417,7 +463,9 @@ export class SharedOptionFeedbackService {
     const questionForResolution =
       this.quizService.questions?.[currentQuestionIndex] ?? ctx.currentQuestion;
     const selectedForResolution =
-      this.selectedOptionService.getSelectedOptionsForQuestion(currentQuestionIndex) ?? [];
+      this.selectedOptionService.getSelectedOptionsForQuestion(
+        currentQuestionIndex
+      ) ?? [];
 
     let isResolved = false;
     if (questionForResolution) {
@@ -430,7 +478,8 @@ export class SharedOptionFeedbackService {
     // Single-answer fallback for immediate UI click before persistence catches up.
     if (!isResolved) {
       const correctCount =
-        questionForResolution?.options?.filter((o: any) => isOptionCorrect(o)).length ?? 0;
+        questionForResolution?.options?.filter((o: any) => isOptionCorrect(o))
+          .length ?? 0;
       const isSingleAnswer = correctCount <= 1;
       if (isSingleAnswer && isOptionCorrect(option)) isResolved = true;
     }
@@ -476,7 +525,10 @@ export class SharedOptionFeedbackService {
   ): void {
     if (!ctx.optionBindings) return;
     for (const [i, b] of ctx.optionBindings.entries()) {
-      const id = b.option?.optionId != null && b.option.optionId > -1 ? b.option.optionId : i;
+      const id =
+        b.option?.optionId != null && b.option.optionId > -1
+          ? b.option.optionId
+          : i;
       if (
         showFeedbackForOption[id] === true &&
         id !== effectiveId &&
@@ -514,14 +566,16 @@ export class SharedOptionFeedbackService {
   ): RebuildFeedbackMapResult {
     // RESOLVE: optionBindings may be a signal (-clean) or array (-main)
     const _rawRb = optionBindings as any;
-    optionBindings = typeof _rawRb === 'function' ? (_rawRb() ?? []) : (_rawRb ?? []);
+    optionBindings =
+      typeof _rawRb === 'function' ? (_rawRb() ?? []) : (_rawRb ?? []);
     const showMap: Record<string | number, boolean> = {};
 
     // Prefer lastFeedbackOptionId for the anchor; it tracks the most recent click reliably
     const targetId =
       typeof lastFeedbackOptionId === 'number' && lastFeedbackOptionId !== -1
         ? lastFeedbackOptionId
-        : Array.isArray(selectedOptionHistory) && selectedOptionHistory.length > 0
+        : Array.isArray(selectedOptionHistory) &&
+            selectedOptionHistory.length > 0
           ? selectedOptionHistory[selectedOptionHistory.length - 1]
           : undefined;
 
@@ -538,7 +592,8 @@ export class SharedOptionFeedbackService {
       }
     }
 
-    const finalTargetId = targetId !== undefined ? targetId : fallbackSelectedId;
+    const finalTargetId =
+      targetId !== undefined ? targetId : fallbackSelectedId;
     let showFeedback = false;
 
     if (finalTargetId !== undefined) {
@@ -596,9 +651,11 @@ export class SharedOptionFeedbackService {
       const qIdx = ctx.activeQuestionIndex;
 
       // Use cached correct indices (captured on first click, immune to corruption)
-      let correctIndicesArr: number[] = ctx._correctIndicesByQuestion.get(qIdx) ?? [];
+      let correctIndicesArr: number[] =
+        ctx._correctIndicesByQuestion.get(qIdx) ?? [];
       if (correctIndicesArr.length === 0) {
-        const feedbackQ = ctx.currentQuestion ?? this.getQuestionAtDisplayIndex(qIdx);
+        const feedbackQ =
+          ctx.currentQuestion ?? this.getQuestionAtDisplayIndex(qIdx);
         const result = this.clickHandler.resolveCorrectIndices(
           feedbackQ,
           qIdx,
@@ -612,7 +669,9 @@ export class SharedOptionFeedbackService {
       // REMOVE THE COUNT IN /questions CONTENT CUTOVER.
       const effectiveMultiMode = resolveIsMultiAnswer(
         ctx.currentQuestion ?? this.getQuestionAtDisplayIndex(qIdx),
-        ctx.isMultiMode || ctx.type === 'multiple' || correctIndicesArr.length > 1
+        ctx.isMultiMode ||
+          ctx.type === 'multiple' ||
+          correctIndicesArr.length > 1
       );
       const durableSelected = ctx._multiSelectByQuestion.get(qIdx);
 
@@ -627,7 +686,8 @@ export class SharedOptionFeedbackService {
           durableSelected,
           correctIndicesArr
         );
-        const newFeedback = this.clickHandler.generateMultiAnswerFeedbackText(clickState);
+        const newFeedback =
+          this.clickHandler.generateMultiAnswerFeedbackText(clickState);
 
         if (newFeedback !== config.feedback) {
           config = { ...config, feedback: newFeedback };
@@ -651,14 +711,16 @@ export class SharedOptionFeedbackService {
   ): RegenerateFeedbackResult | null {
     // RESOLVE: optionBindings may be a signal (-clean) or array (-main)
     const _rawRg = optionBindings as any;
-    optionBindings = typeof _rawRg === 'function' ? (_rawRg() ?? []) : (_rawRg ?? []);
+    optionBindings =
+      typeof _rawRg === 'function' ? (_rawRg() ?? []) : (_rawRg ?? []);
     if (idx < 0 || !optionsToDisplay?.length) return null;
 
     // Use getQuestionAtDisplayIndex for shuffle-aware question lookup
     const question = this.getQuestionAtDisplayIndex(idx);
     if (!question?.options) return null;
 
-    const selections = this.selectedOptionService.getSelectedOptionsForQuestion(idx) || [];
+    const selections =
+      this.selectedOptionService.getSelectedOptionsForQuestion(idx) || [];
     const freshFeedback = this.feedbackService.buildFeedbackMessage(
       question,
       selections,
@@ -710,9 +772,12 @@ export class SharedOptionFeedbackService {
   ): FeedbackProps[] {
     // RESOLVE: optionBindings may be a signal (-clean) or array (-main)
     const _rawIb = optionBindings as any;
-    optionBindings = typeof _rawIb === 'function' ? (_rawIb() ?? []) : (_rawIb ?? []);
+    optionBindings =
+      typeof _rawIb === 'function' ? (_rawIb() ?? []) : (_rawIb ?? []);
     if (optionBindings?.some((b) => b.isSelected)) {
-      return optionBindings.map((_, idx) => this.getDefaultFeedbackProps(idx, ctx));
+      return optionBindings.map((_, idx) =>
+        this.getDefaultFeedbackProps(idx, ctx)
+      );
     }
 
     return optionBindings.map((optionBinding, idx) => {
@@ -720,7 +785,11 @@ export class SharedOptionFeedbackService {
         return this.getDefaultFeedbackProps(idx, ctx);
       }
 
-      const feedbackBinding = this.getFeedbackBindings(optionBinding.option, idx, ctx);
+      const feedbackBinding = this.getFeedbackBindings(
+        optionBinding.option,
+        idx,
+        ctx
+      );
 
       return feedbackBinding;
     });
@@ -753,11 +822,16 @@ export class SharedOptionFeedbackService {
    * Gets feedback bindings for an option at a given index.
    * Mirrors SharedOptionComponent.getFeedbackBindings (lines ~2657-2697).
    */
-  getFeedbackBindings(option: Option, idx: number, ctx: FeedbackContext): FeedbackProps {
+  getFeedbackBindings(
+    option: Option,
+    idx: number,
+    ctx: FeedbackContext
+  ): FeedbackProps {
     // Check if the option is selected (fallback to false if undefined or null)
     const isSelected = ctx.selectedOptionId === option.optionId;
 
-    const feedbackMap: Record<string | number, boolean> = ctx.showFeedbackForOption ?? {};
+    const feedbackMap: Record<string | number, boolean> =
+      ctx.showFeedbackForOption ?? {};
     const optionKey = option?.optionId ?? idx;
     const fallbackKey = idx;
 
@@ -786,8 +860,10 @@ export class SharedOptionFeedbackService {
       question,
       selectedOption: option,
       correctMessage:
-        this.feedbackService.setCorrectMessage(ctx.optionsToDisplay, ctx.currentQuestion!) ??
-        'No correct message available',
+        this.feedbackService.setCorrectMessage(
+          ctx.optionsToDisplay,
+          ctx.currentQuestion!
+        ) ?? 'No correct message available',
       feedback: option.feedback ?? '',
       showFeedback,
       idx
@@ -801,7 +877,8 @@ export class SharedOptionFeedbackService {
    */
   private getQuestionAtDisplayIndex(displayIndex: number): QuizQuestion | null {
     const isShuffled =
-      this.quizService?.isShuffleEnabled?.() && this.quizService?.shuffledQuestions?.length > 0;
+      this.quizService?.isShuffleEnabled?.() &&
+      this.quizService?.shuffledQuestions?.length > 0;
     const questionSource = isShuffled
       ? this.quizService.shuffledQuestions
       : this.quizService?.questions;

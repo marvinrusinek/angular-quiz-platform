@@ -112,7 +112,9 @@ function makeComp(
 
 /** Put the question into the in-flight `checking` phase, as a click does. */
 function beginCheck(selected: string[], questionText = QUESTION) {
-  verdicts.checkAnswer(QUIZ, questionText, selected).subscribe({ error: () => undefined });
+  verdicts
+    .checkAnswer(QUIZ, questionText, selected)
+    .subscribe({ error: () => undefined });
 }
 
 const resolvedAllCorrect = (): QuestionCheckResult => ({
@@ -134,7 +136,10 @@ beforeEach(() => {
       provideHttpClientTesting(),
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
       },
       { provide: API_BASE_URL, useValue: 'https://api.test/api' },
       { provide: TOPIC_QUIZ_VERDICT_ADAPTER, useClass: ControllableAdapter },
@@ -143,7 +148,9 @@ beforeEach(() => {
         useValue: {
           quizId: QUIZ,
           questions: [{ questionText: QUESTION, options: [] }],
-          getQuestionsInDisplayOrder: () => [{ questionText: QUESTION, options: [] }],
+          getQuestionsInDisplayOrder: () => [
+            { questionText: QUESTION, options: [] }
+          ],
           isShuffleEnabled: () => false,
           shuffledQuestions: [],
           totalQuestions: () => 1,
@@ -173,7 +180,8 @@ beforeEach(() => {
 });
 
 /** The click-time registration. */
-const scheduleRespread = (c: any) => (service as any).scheduleTerminalRespread(c);
+const scheduleRespread = (c: any) =>
+  (service as any).scheduleTerminalRespread(c);
 
 const disabledTexts = (c: any) =>
   c.bindings
@@ -248,7 +256,9 @@ describe('the repaint happens when the verdict arrives', () => {
 
   it('works with `correct` absent from the data entirely — the 10J proof', async () => {
     const c = makeComp('bare');
-    expect(c.bindings.every((b: any) => (b.option as any).correct === undefined)).toBe(true);
+    expect(
+      c.bindings.every((b: any) => (b.option as any).correct === undefined)
+    ).toBe(true);
 
     beginCheck(['map', 'filter']);
     scheduleRespread(c);

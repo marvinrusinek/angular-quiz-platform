@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting
+} from '@angular/common/http/testing';
 
 import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
 import { QuestionType } from '@shared/models';
@@ -88,14 +91,22 @@ describe('a declared type cannot be demoted by counting', () => {
    * catches it — this documents the rule itself.
    */
   const setQuestionType = (question: QuizQuestion): void => {
-    if (!question || !Array.isArray(question.options) || question.options.length === 0) return;
+    if (
+      !question ||
+      !Array.isArray(question.options) ||
+      question.options.length === 0
+    )
+      return;
     const declared = registry.questionTypeOf(question.questionText);
     if (declared !== null) {
       question.type = declared;
       return;
     }
-    const numCorrect = question.options.filter((o) => o?.correct ?? false).length;
-    question.type = numCorrect > 1 ? QuestionType.MultipleAnswer : QuestionType.SingleAnswer;
+    const numCorrect = question.options.filter(
+      (o) => o?.correct ?? false
+    ).length;
+    question.type =
+      numCorrect > 1 ? QuestionType.MultipleAnswer : QuestionType.SingleAnswer;
   };
 
   beforeEach(() => {
@@ -159,7 +170,10 @@ describe('a declared type cannot be demoted by counting', () => {
     const question: QuizQuestion = {
       questionText: UNDECLARED_TEXT,
       type: QuestionType.MultipleAnswer,
-      options: [{ text: 'a', correct: true } as Option, { text: 'b', correct: false } as Option]
+      options: [
+        { text: 'a', correct: true } as Option,
+        { text: 'b', correct: false } as Option
+      ]
     } as QuizQuestion;
 
     setQuestionType(question);
@@ -173,7 +187,9 @@ describe('shuffle preserves what the API did not say', () => {
 
   beforeAll(() => {
     store = {};
-    jest.spyOn(Storage.prototype, 'getItem').mockImplementation((k) => store[k] ?? null);
+    jest
+      .spyOn(Storage.prototype, 'getItem')
+      .mockImplementation((k) => store[k] ?? null);
     jest.spyOn(Storage.prototype, 'setItem').mockImplementation((k, v) => {
       store[k] = v;
     });
@@ -204,7 +220,9 @@ describe('shuffle preserves what the API did not say', () => {
       for (const option of question.options ?? []) {
         // `false` claims the option is WRONG. Absence says nobody has said.
         expect(option.correct).toBeUndefined();
-        expect(Object.prototype.hasOwnProperty.call(option, 'correct')).toBe(false);
+        expect(Object.prototype.hasOwnProperty.call(option, 'correct')).toBe(
+          false
+        );
       }
     }
   });
@@ -233,11 +251,15 @@ describe('shuffle preserves what the API did not say', () => {
 
   it('shuffles with NO prepared state without inventing correctness', () => {
     // The `!state` branch — a different code path with the same obligation.
-    const shuffled = shuffle.buildShuffledQuestions('never-prepared', apiQuestions());
+    const shuffled = shuffle.buildShuffledQuestions(
+      'never-prepared',
+      apiQuestions()
+    );
     expect(shuffled.length).toBe(2);
     for (const question of shuffled) {
       expect(question.answer).toBeUndefined();
-      for (const option of question.options ?? []) expect(option.correct).toBeUndefined();
+      for (const option of question.options ?? [])
+        expect(option.correct).toBeUndefined();
     }
   });
 

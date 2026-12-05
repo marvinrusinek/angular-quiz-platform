@@ -60,8 +60,10 @@ export class OptionIdResolverService {
     const inBounds = (index: number | undefined) =>
       typeof index === 'number' && index >= 0 && index < options.length;
 
-    const fallbackIndex = typeof fallbackIndexOrText === 'number' ? fallbackIndexOrText : undefined;
-    const hintText = typeof fallbackIndexOrText === 'string' ? fallbackIndexOrText : undefined;
+    const fallbackIndex =
+      typeof fallbackIndexOrText === 'number' ? fallbackIndexOrText : undefined;
+    const hintText =
+      typeof fallbackIndexOrText === 'string' ? fallbackIndexOrText : undefined;
     const normalizedHint = hintText ? normalize(hintText) : null;
 
     const resolveFromIndex = (index: number): number => {
@@ -76,7 +78,9 @@ export class OptionIdResolverService {
 
     const buildStableKey = (option: any): string => {
       const idPart = option?.optionId != null ? String(option.optionId) : '';
-      const alias = aliasFields.map((field) => normalize(option?.[field])).find(Boolean) || '';
+      const alias =
+        aliasFields.map((field) => normalize(option?.[field])).find(Boolean) ||
+        '';
       return `${questionIndex}|${idPart}|${alias}`;
     };
 
@@ -93,7 +97,9 @@ export class OptionIdResolverService {
         lookupById.set(String(option.optionId), index);
       }
       for (const field of aliasFields) {
-        const key = normalize((option as unknown as Record<string, unknown>)?.[field]);
+        const key = normalize(
+          (option as unknown as Record<string, unknown>)?.[field]
+        );
         if (key) lookupByAlias.set(key, index);
       }
       lookupByAlias.set(normalize(buildStableKey(option)), index);
@@ -162,7 +168,10 @@ export class OptionIdResolverService {
         selection,
         selection.text || (selection as any).index || selection.displayIndex
       );
-      if (canonicalSelection?.optionId === undefined || canonicalSelection.optionId === null)
+      if (
+        canonicalSelection?.optionId === undefined ||
+        canonicalSelection.optionId === null
+      )
         continue;
 
       const key = `${canonicalSelection.optionId}|${canonicalSelection.displayIndex ?? (selection as any).index ?? -1}`;
@@ -194,14 +203,16 @@ export class OptionIdResolverService {
       const candidate: any = options[i];
 
       if (targetId !== null) {
-        const candidateId = candidate?.optionId != null ? String(candidate.optionId) : null;
+        const candidateId =
+          candidate?.optionId != null ? String(candidate.optionId) : null;
         if (candidateId !== null && candidateId === targetId) {
           return { option: candidate, index: i };
         }
       }
 
       if (targetNumeric !== null && Number.isFinite(targetNumeric)) {
-        const candidateNumeric = candidate?.optionId != null ? Number(candidate.optionId) : null;
+        const candidateNumeric =
+          candidate?.optionId != null ? Number(candidate.optionId) : null;
         if (
           candidateNumeric !== null &&
           Number.isFinite(candidateNumeric) &&
@@ -224,7 +235,10 @@ export class OptionIdResolverService {
     return null;
   }
 
-  resolveOptionIndexFromSelection(options: Option[], selection: any): number | null {
+  resolveOptionIndexFromSelection(
+    options: Option[],
+    selection: any
+  ): number | null {
     const byId = new Map<number | string, number>();
     const byText = new Map<string, number>();
     const byValue = new Map<string, number>();
@@ -245,7 +259,11 @@ export class OptionIdResolverService {
     }
 
     const explicitIndex = selection?.index ?? selection?.idx;
-    if (explicitIndex !== undefined && explicitIndex !== null && Number.isFinite(explicitIndex)) {
+    if (
+      explicitIndex !== undefined &&
+      explicitIndex !== null &&
+      Number.isFinite(explicitIndex)
+    ) {
       const n = Number(explicitIndex);
       if (n >= 0 && n < options.length) return n;
     }
@@ -339,7 +357,9 @@ export class OptionIdResolverService {
   }
 
   normalizeStr(x: unknown): string {
-    return typeof x === 'string' ? x.trim().toLowerCase().replace(/\s+/g, ' ') : '';
+    return typeof x === 'string'
+      ? x.trim().toLowerCase().replace(/\s+/g, ' ')
+      : '';
   }
 
   normalizeQuestionIndex(index: number | null | undefined): number {
@@ -393,7 +413,16 @@ export class OptionIdResolverService {
   // ── Helpers ─────────────────────────────────────────────────
 
   getAliasFields(): string[] {
-    return ['text', 'value', 'label', 'name', 'title', 'displayText', 'description', 'html'];
+    return [
+      'text',
+      'value',
+      'label',
+      'name',
+      'title',
+      'displayText',
+      'description',
+      'html'
+    ];
   }
 
   // ── Identity matching helpers ────────────────────────────────
@@ -455,7 +484,10 @@ export class OptionIdResolverService {
     const recordSelection = (option: Option, fallbackIdx?: number): void => {
       if (!option) return;
 
-      const resolvedIdx = this.resolveOptionIndexFromSelection(canonicalOptions, option);
+      const resolvedIdx = this.resolveOptionIndexFromSelection(
+        canonicalOptions,
+        option
+      );
 
       if (resolvedIdx != null && resolvedIdx >= 0) {
         overlaySelections.set(resolvedIdx, option);
@@ -485,8 +517,12 @@ export class OptionIdResolverService {
       return {
         ...mergedOption,
         optionId: overlay?.optionId ?? option?.optionId ?? idx,
-        correct: this.coerceToBoolean((overlay as Option)?.correct ?? option?.correct),
-        selected: this.coerceToBoolean((overlay as Option)?.selected ?? option?.selected)
+        correct: this.coerceToBoolean(
+          (overlay as Option)?.correct ?? option?.correct
+        ),
+        selected: this.coerceToBoolean(
+          (overlay as Option)?.selected ?? option?.selected
+        )
       };
     });
   }
@@ -500,7 +536,10 @@ export class OptionIdResolverService {
     optionId: number,
     text: string,
     source: Option[]
-  ): { canonicalOptionId: number; foundSourceOption: Option | undefined } | null {
+  ): {
+    canonicalOptionId: number;
+    foundSourceOption: Option | undefined;
+  } | null {
     const normalize = this.buildNormalizer();
     const toNum = (v: unknown): number | null => {
       if (typeof v === 'number' && Number.isFinite(v)) return v;
@@ -511,7 +550,12 @@ export class OptionIdResolverService {
     const key = normalize(text);
     const aliasFields = this.getAliasFields();
 
-    const directMatch = this.matchOptionFromSource(source, optionId, text, aliasFields);
+    const directMatch = this.matchOptionFromSource(
+      source,
+      optionId,
+      text,
+      aliasFields
+    );
 
     let fallbackIndexFromText = -1;
     for (let i = 0; i < source.length && fallbackIndexFromText < 0; i++) {
@@ -527,7 +571,11 @@ export class OptionIdResolverService {
     let indexFromId = -1;
     for (let i = 0; i < source.length && indexFromId < 0; i++) {
       const oid = (source[i] as any)?.optionId;
-      if (oid === optionId || String(oid) === String(optionId) || toNum(oid) === toNum(optionId))
+      if (
+        oid === optionId ||
+        String(oid) === String(optionId) ||
+        toNum(oid) === toNum(optionId)
+      )
         indexFromId = i;
     }
 
@@ -538,7 +586,11 @@ export class OptionIdResolverService {
           ? fallbackIndexFromText
           : (directMatch?.index ?? text);
 
-    let canonicalOptionId = this.resolveCanonicalOptionId(questionIndex, optionId, resolverHint);
+    let canonicalOptionId = this.resolveCanonicalOptionId(
+      questionIndex,
+      optionId,
+      resolverHint
+    );
 
     if (canonicalOptionId == null) {
       if (indexFromId >= 0) {
@@ -580,7 +632,9 @@ export class OptionIdResolverService {
     }
 
     if (!foundSourceOption) {
-      foundSourceOption = source.find((o) => String(o.optionId) === String(canonicalOptionId));
+      foundSourceOption = source.find(
+        (o) => String(o.optionId) === String(canonicalOptionId)
+      );
     }
 
     return { canonicalOptionId, foundSourceOption };

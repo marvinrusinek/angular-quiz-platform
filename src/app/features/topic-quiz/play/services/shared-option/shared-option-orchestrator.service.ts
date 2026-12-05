@@ -1,6 +1,11 @@
 import { Service } from '@angular/core';
 
-import { Option, OptionBindings, QuizQuestion, SelectedOption } from '@shared/models';
+import {
+  Option,
+  OptionBindings,
+  QuizQuestion,
+  SelectedOption
+} from '@shared/models';
 
 import { FeedbackContext } from './shared-option-feedback.service';
 
@@ -67,8 +72,10 @@ export class SharedOptionOrchestratorService {
       return host.resolvedQuestionIndex!;
     }
     const svcIndex =
-      host.quizService?.getCurrentQuestionIndex?.() ?? host.quizService?.currentQuestionIndex;
-    if (typeof svcIndex === 'number' && Number.isFinite(svcIndex)) return svcIndex;
+      host.quizService?.getCurrentQuestionIndex?.() ??
+      host.quizService?.currentQuestionIndex;
+    if (typeof svcIndex === 'number' && Number.isFinite(svcIndex))
+      return svcIndex;
 
     return 0;
   }
@@ -88,9 +95,13 @@ export class SharedOptionOrchestratorService {
     if (normalized !== null) host.resolvedQuestionIndex = normalized;
   }
 
-  runGetQuestionAtDisplayIndex(host: Host, displayIndex: number): QuizQuestion | null {
+  runGetQuestionAtDisplayIndex(
+    host: Host,
+    displayIndex: number
+  ): QuizQuestion | null {
     const isShuffled =
-      host.quizService?.isShuffleEnabled?.() && host.quizService?.shuffledQuestions?.length > 0;
+      host.quizService?.isShuffleEnabled?.() &&
+      host.quizService?.shuffledQuestions?.length > 0;
     const questionSource = isShuffled
       ? host.quizService.shuffledQuestions
       : host.quizService?.questions;
@@ -113,13 +124,18 @@ export class SharedOptionOrchestratorService {
     const idx = host.getActiveQuestionIndex();
 
     // Always resolve the display-order question for this index
-    const currentQ = host.getQuestionAtDisplayIndex(idx) ?? host.currentQuestion();
+    const currentQ =
+      host.getQuestionAtDisplayIndex(idx) ?? host.currentQuestion();
 
     const declaredMulti = declaredIsMultiAnswer(currentQ);
     const result =
       declaredMulti !== null
         ? declaredMulti
-        : host.clickHandler.detectMultiMode(currentQ, host.type, host.config()?.type);
+        : host.clickHandler.detectMultiMode(
+            currentQ,
+            host.type,
+            host.config()?.type
+          );
 
     // Update cache for other code that reads it
     host._isMultiModeCache = result;
@@ -156,7 +172,12 @@ export class SharedOptionOrchestratorService {
   ): void {
     if (!option) return;
     const ctx = host.buildFeedbackContext();
-    const result = host.feedbackManager.displayFeedbackForOption(option, index, optionId, ctx);
+    const result = host.feedbackManager.displayFeedbackForOption(
+      option,
+      index,
+      optionId,
+      ctx
+    );
     if (!result) return;
     host.showFeedback.set(result.showFeedback);
     host.showFeedbackForOption = result.showFeedbackForOption;
@@ -242,7 +263,10 @@ export class SharedOptionOrchestratorService {
     return true;
   }
 
-  runGetOptionClasses(host: Host, binding: OptionBindings): { [key: string]: boolean } {
+  runGetOptionClasses(
+    host: Host,
+    binding: OptionBindings
+  ): { [key: string]: boolean } {
     return host.optionService.getOptionClasses(
       binding,
       binding.index,
@@ -271,8 +295,10 @@ export class SharedOptionOrchestratorService {
 
   // ===== Rendering / explanation =====
   runMarkRenderReady(host: Host, _reason: string): void {
-    const bindingsReady = Array.isArray(host.optionBindings()) && host.optionBindings().length > 0;
-    const optionsReady = Array.isArray(host.optionsToDisplay) && host.optionsToDisplay.length > 0;
+    const bindingsReady =
+      Array.isArray(host.optionBindings()) && host.optionBindings().length > 0;
+    const optionsReady =
+      Array.isArray(host.optionsToDisplay) && host.optionsToDisplay.length > 0;
 
     if (bindingsReady && optionsReady) {
       host.renderReady.set(true);
@@ -280,7 +306,11 @@ export class SharedOptionOrchestratorService {
     }
   }
 
-  runEmitExplanation(host: Host, questionIndex: number, skipGuard: boolean): void {
+  runEmitExplanation(
+    host: Host,
+    questionIndex: number,
+    skipGuard: boolean
+  ): void {
     host.explanationHandler.resolveAndEmitExplanation(
       {
         questionIndex,
@@ -290,7 +320,8 @@ export class SharedOptionOrchestratorService {
         optionBindings: host.optionBindings(),
         optionsToDisplay: host.optionsToDisplay,
         isMultiMode: host.isMultiMode,
-        getQuestionAtDisplayIndex: (idx: number) => host.getQuestionAtDisplayIndex(idx)
+        getQuestionAtDisplayIndex: (idx: number) =>
+          host.getQuestionAtDisplayIndex(idx)
       },
       skipGuard
     );
@@ -323,7 +354,9 @@ export class SharedOptionOrchestratorService {
           qs?.shuffledQuestions?.[displayIdx] ??
           cq)
         : cq;
-      host.type = questionForType ? host.determineQuestionType(questionForType) : 'single';
+      host.type = questionForType
+        ? host.determineQuestionType(questionForType)
+        : 'single';
     }
   }
 
@@ -365,11 +398,17 @@ export class SharedOptionOrchestratorService {
     }
   }
 
-  runFindBindingByOptionId(host: Host, optionId: number): { b: OptionBindings; i: number } | null {
+  runFindBindingByOptionId(
+    host: Host,
+    optionId: number
+  ): { b: OptionBindings; i: number } | null {
     const opts = host.optionBindings() ?? [];
     const i = opts.findIndex((x: OptionBindings, idx: number) => {
       const explicitId = x?.option?.optionId;
-      const effectiveId = explicitId != null && Number(explicitId) > -1 ? Number(explicitId) : idx;
+      const effectiveId =
+        explicitId != null && Number(explicitId) > -1
+          ? Number(explicitId)
+          : idx;
       return effectiveId === Number(optionId);
     });
     if (i < 0) return null;
@@ -379,7 +418,8 @@ export class SharedOptionOrchestratorService {
   runCanShowOptions(host: Host): boolean {
     const hasBindings = (host.optionBindings()?.length ?? 0) > 0;
     // Primary path: strict gating
-    if (hasBindings && host.canDisplayOptions() && host.renderReady()) return true;
+    if (hasBindings && host.canDisplayOptions() && host.renderReady())
+      return true;
     // Resilience fallback: form + every binding has an option resolved
     const bindings = host.optionBindings();
     const everyHasOption =

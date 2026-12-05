@@ -53,20 +53,26 @@ describe('InterviewOptionsComponent', () => {
   it('renders radios for SINGLE', () => {
     setup('single');
     expect(component.isMultiSelect()).toBe(false);
-    expect(fixture.nativeElement.querySelectorAll('input[type="radio"]').length).toBe(3);
+    expect(
+      fixture.nativeElement.querySelectorAll('input[type="radio"]').length
+    ).toBe(3);
   });
 
   it('renders checkboxes for MULTIPLE — from type, not correctness', () => {
     setup('multiple');
     expect(component.isMultiSelect()).toBe(true);
-    expect(fixture.nativeElement.querySelectorAll('input[type="checkbox"]').length).toBe(3);
+    expect(
+      fixture.nativeElement.querySelectorAll('input[type="checkbox"]').length
+    ).toBe(3);
     expect(JSON.stringify(component.displayOptions())).not.toContain('correct');
   });
 
   it('renders TRUE/FALSE as single-select', () => {
     setup('trueFalse');
     expect(component.isMultiSelect()).toBe(false);
-    expect(fixture.nativeElement.querySelectorAll('input[type="radio"]').length).toBe(3);
+    expect(
+      fixture.nativeElement.querySelectorAll('input[type="radio"]').length
+    ).toBe(3);
   });
 
   /**
@@ -78,13 +84,19 @@ describe('InterviewOptionsComponent', () => {
    */
   it('exposes role="radiogroup" for single/trueFalse, role="group" for multiple', () => {
     setup('single');
-    expect(fixture.nativeElement.querySelector('.io-list')!.getAttribute('role')).toBe('radiogroup');
+    expect(
+      fixture.nativeElement.querySelector('.io-list')!.getAttribute('role')
+    ).toBe('radiogroup');
 
     setup('trueFalse');
-    expect(fixture.nativeElement.querySelector('.io-list')!.getAttribute('role')).toBe('radiogroup');
+    expect(
+      fixture.nativeElement.querySelector('.io-list')!.getAttribute('role')
+    ).toBe('radiogroup');
 
     setup('multiple');
-    expect(fixture.nativeElement.querySelector('.io-list')!.getAttribute('role')).toBe('group');
+    expect(
+      fixture.nativeElement.querySelector('.io-list')!.getAttribute('role')
+    ).toBe('group');
   });
 
   /**
@@ -97,28 +109,37 @@ describe('InterviewOptionsComponent', () => {
    * behavior.
    */
   describe('radiogroup keyboard guidance', () => {
-    const HINT_TEXT = 'Use arrow keys to move between answers. Press Tab to leave the answer options.';
+    const HINT_TEXT =
+      'Use arrow keys to move between answers. Press Tab to leave the answer options.';
 
     it('associates the hint with the radiogroup via aria-describedby, for SINGLE', () => {
       setup('single');
-      const list = fixture.nativeElement.querySelector('.io-list') as HTMLElement;
+      const list = fixture.nativeElement.querySelector(
+        '.io-list'
+      ) as HTMLElement;
       const describedById = list.getAttribute('aria-describedby');
       expect(describedById).toBeTruthy();
 
-      const hintEl = fixture.nativeElement.querySelector(`#${describedById}`) as HTMLElement;
+      const hintEl = fixture.nativeElement.querySelector(
+        `#${describedById}`
+      ) as HTMLElement;
       expect(hintEl).not.toBeNull();
       expect(hintEl.textContent!.trim()).toBe(HINT_TEXT);
     });
 
     it('associates the hint for TRUE/FALSE too (also single-select)', () => {
       setup('trueFalse');
-      const list = fixture.nativeElement.querySelector('.io-list') as HTMLElement;
+      const list = fixture.nativeElement.querySelector(
+        '.io-list'
+      ) as HTMLElement;
       expect(list.getAttribute('aria-describedby')).toBeTruthy();
     });
 
     it('is visually hidden via the clip technique, never display:none/visibility:hidden/aria-hidden', () => {
       setup('single');
-      const list = fixture.nativeElement.querySelector('.io-list') as HTMLElement;
+      const list = fixture.nativeElement.querySelector(
+        '.io-list'
+      ) as HTMLElement;
       const hintEl = fixture.nativeElement.querySelector(
         `#${list.getAttribute('aria-describedby')}`
       ) as HTMLElement;
@@ -131,7 +152,9 @@ describe('InterviewOptionsComponent', () => {
 
     it('does NOT apply the radio hint to the multiple-answer checkbox group', () => {
       setup('multiple');
-      const list = fixture.nativeElement.querySelector('.io-list') as HTMLElement;
+      const list = fixture.nativeElement.querySelector(
+        '.io-list'
+      ) as HTMLElement;
       expect(list.getAttribute('aria-describedby')).toBeNull();
       expect(fixture.nativeElement.textContent).not.toContain(HINT_TEXT);
     });
@@ -147,8 +170,12 @@ describe('InterviewOptionsComponent', () => {
       second.componentRef.setInput('questionType', 'single');
       second.detectChanges();
 
-      const idFirst = first.nativeElement.querySelector('.io-list').getAttribute('aria-describedby');
-      const idSecond = second.nativeElement.querySelector('.io-list').getAttribute('aria-describedby');
+      const idFirst = first.nativeElement
+        .querySelector('.io-list')
+        .getAttribute('aria-describedby');
+      const idSecond = second.nativeElement
+        .querySelector('.io-list')
+        .getAttribute('aria-describedby');
       expect(idFirst).not.toBe(idSecond);
     });
   });
@@ -204,9 +231,13 @@ describe('InterviewOptionsComponent', () => {
 
   it('shows the multi-select hint only for multiple', () => {
     setup('multiple');
-    expect(fixture.nativeElement.textContent).toContain('Select all that apply');
+    expect(fixture.nativeElement.textContent).toContain(
+      'Select all that apply'
+    );
     setup('single');
-    expect(fixture.nativeElement.textContent).not.toContain('Select all that apply');
+    expect(fixture.nativeElement.textContent).not.toContain(
+      'Select all that apply'
+    );
   });
 
   it('single selection replaces the prior choice', () => {
@@ -262,14 +293,18 @@ describe('InterviewOptionsComponent', () => {
     fixture.componentRef.setInput('options', serverOrder);
     fixture.componentRef.setInput('questionType', 'single');
     fixture.detectChanges();
-    expect(component.displayOptions().map((o) => o.optionId)).toEqual([1, 2, 3]);
+    expect(component.displayOptions().map((o) => o.optionId)).toEqual([
+      1, 2, 3
+    ]);
   });
 
   it('reflects selectedIds and renders no correctness classes', () => {
     setup('single', [3]);
     expect(component.isSelected(options[2]!)).toBe(true);
     expect(component.isSelected(options[0]!)).toBe(false);
-    expect(fixture.nativeElement.innerHTML).not.toMatch(/correct-option|incorrect-option/);
+    expect(fixture.nativeElement.innerHTML).not.toMatch(
+      /correct-option|incorrect-option/
+    );
   });
 
   it('disabled blocks output and disables every input', () => {
@@ -279,7 +314,9 @@ describe('InterviewOptionsComponent', () => {
     component.onToggle(options[0]!);
     expect(emitted).toEqual([]);
 
-    const inputs = [...fixture.nativeElement.querySelectorAll('input')] as HTMLInputElement[];
+    const inputs = [
+      ...fixture.nativeElement.querySelectorAll('input')
+    ] as HTMLInputElement[];
     expect(inputs.every((input) => input.disabled)).toBe(true);
   });
 });

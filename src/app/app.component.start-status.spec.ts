@@ -23,10 +23,15 @@ describe('AppComponent — start-quiz status announcement', () => {
 
   beforeEach(() => {
     jest.useFakeTimers();
-    window.matchMedia = jest.fn().mockReturnValue({ matches: false } as MediaQueryList);
+    window.matchMedia = jest
+      .fn()
+      .mockReturnValue({ matches: false } as MediaQueryList);
     TestBed.configureTestingModule({
       imports: [AppComponent],
-      providers: [provideRouter([]), { provide: SwUpdate, useValue: { isEnabled: false } }]
+      providers: [
+        provideRouter([]),
+        { provide: SwUpdate, useValue: { isEnabled: false } }
+      ]
     });
     fixture = TestBed.createComponent(AppComponent);
     spinner = TestBed.inject(QuizStartSpinnerService);
@@ -55,8 +60,13 @@ describe('AppComponent — start-quiz status announcement', () => {
     const main = root().querySelector('main')!;
     const outlet = root().querySelector('router-outlet')!;
     expect(main.contains(status())).toBe(false);
-    expect(main.compareDocumentPosition(status()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(outlet.compareDocumentPosition(status()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      main.compareDocumentPosition(status()) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(
+      outlet.compareDocumentPosition(status()) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
     // nothing in the app shell comes after it
     expect(status().nextElementSibling).toBeNull();
     expect(root().lastElementChild).toBe(status());
@@ -65,8 +75,12 @@ describe('AppComponent — start-quiz status announcement', () => {
   it('never uses role="alert", assertive, or a second live region', () => {
     spinner.showForStart();
     settle();
-    expect(root().querySelector('[role="alert"], [aria-live="assertive"]')).toBeNull();
-    expect(root().querySelectorAll('[aria-live], [role="status"]')).toHaveLength(1);
+    expect(
+      root().querySelector('[role="alert"], [aria-live="assertive"]')
+    ).toBeNull();
+    expect(
+      root().querySelectorAll('[aria-live], [role="status"]')
+    ).toHaveLength(1);
     expect(root().querySelector('[role="status"]')).toBeNull(); // the loading announcer is the only live region and has no role
   });
 
@@ -95,7 +109,10 @@ describe('AppComponent — start-quiz status announcement', () => {
     expect(overlay.querySelector('aqp-google-spinner')).not.toBeNull();
     // the label is exposed exactly once: only the status region is outside aria-hidden
     const exposed = Array.from(root().querySelectorAll('*')).filter(
-      (el) => !el.closest('[aria-hidden="true"]') && el.children.length === 0 && (el.textContent ?? '').includes('Preparing quiz')
+      (el) =>
+        !el.closest('[aria-hidden="true"]') &&
+        el.children.length === 0 &&
+        (el.textContent ?? '').includes('Preparing quiz')
     );
     expect(exposed).toEqual([status()]);
   });
@@ -109,7 +126,9 @@ describe('AppComponent — start-quiz status announcement', () => {
     await Promise.resolve();
     settle();
     expect(status().textContent).toBe('');
-    expect(root().querySelector('.start-spinner')!.classList.contains('is-visible')).toBe(false);
+    expect(
+      root().querySelector('.start-spinner')!.classList.contains('is-visible')
+    ).toBe(false);
   });
 
   it('clears the status on failure (the caller hides in its finally) and on cancel', () => {

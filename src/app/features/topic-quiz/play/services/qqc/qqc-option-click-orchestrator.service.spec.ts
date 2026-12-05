@@ -78,7 +78,10 @@ describe('QqcOptionClickOrchestratorService — dead evtOpt.correct branches (St
   describe('buildCanonicalOptions', () => {
     it('single-answer, realistic API-shaped click (no .correct): selects only the clicked option, no lock stamped', () => {
       const question = makeQuestion(QuestionType.SingleAnswer);
-      const evtOpt: SelectedOption = { optionId: 2, text: 'B' } as SelectedOption; // no `.correct`
+      const evtOpt: SelectedOption = {
+        optionId: 2,
+        text: 'B'
+      } as SelectedOption; // no `.correct`
 
       const result = service.buildCanonicalOptions({
         question,
@@ -89,12 +92,18 @@ describe('QqcOptionClickOrchestratorService — dead evtOpt.correct branches (St
       });
 
       expect(result.map((o) => o.selected)).toEqual([false, true]);
-      expect(selectionMessageService._singleAnswerCorrectLock.has(0)).toBe(false);
+      expect(selectionMessageService._singleAnswerCorrectLock.has(0)).toBe(
+        false
+      );
     });
 
     it('single-answer, a synthetic .correct:true payload (cannot occur from the live API): still no special-case lock stamped', () => {
       const question = makeQuestion(QuestionType.SingleAnswer);
-      const evtOpt = { optionId: 2, text: 'B', correct: true } as SelectedOption;
+      const evtOpt = {
+        optionId: 2,
+        text: 'B',
+        correct: true
+      } as SelectedOption;
 
       const result = service.buildCanonicalOptions({
         question,
@@ -107,13 +116,20 @@ describe('QqcOptionClickOrchestratorService — dead evtOpt.correct branches (St
       // Already selected via the unconditional `i === evtIdx` assignment —
       // the removed branch was fully redundant even when it did fire.
       expect(result[1]!.selected).toBe(true);
-      expect(selectionMessageService._singleAnswerCorrectLock.has(0)).toBe(false);
-      expect(selectionMessageService._singleAnswerIncorrectLock.has(0)).toBe(false);
+      expect(selectionMessageService._singleAnswerCorrectLock.has(0)).toBe(
+        false
+      );
+      expect(selectionMessageService._singleAnswerIncorrectLock.has(0)).toBe(
+        false
+      );
     });
 
     it('multi-answer click marks only the clicked option, independent of .correct', () => {
       const question = makeQuestion(QuestionType.MultipleAnswer);
-      const evtOpt: SelectedOption = { optionId: 1, text: 'A' } as SelectedOption;
+      const evtOpt: SelectedOption = {
+        optionId: 1,
+        text: 'A'
+      } as SelectedOption;
 
       const result = service.buildCanonicalOptions({
         question,
@@ -130,7 +146,10 @@ describe('QqcOptionClickOrchestratorService — dead evtOpt.correct branches (St
   describe('applyOptionLocks', () => {
     it('single-answer, realistic API-shaped click (no .correct): locks only the clicked option, never lockMany', () => {
       const question = makeQuestion(QuestionType.SingleAnswer);
-      const evtOpt: SelectedOption = { optionId: 2, text: 'B' } as SelectedOption;
+      const evtOpt: SelectedOption = {
+        optionId: 2,
+        text: 'B'
+      } as SelectedOption;
 
       service.applyOptionLocks({
         questionIndex: 0,
@@ -145,7 +164,11 @@ describe('QqcOptionClickOrchestratorService — dead evtOpt.correct branches (St
 
     it('single-answer, a synthetic .correct:true payload: still never calls lockMany (verdict-authoritative lock-all lives in option-lock-policy.service.ts)', () => {
       const question = makeQuestion(QuestionType.SingleAnswer);
-      const evtOpt = { optionId: 2, text: 'B', correct: true } as SelectedOption;
+      const evtOpt = {
+        optionId: 2,
+        text: 'B',
+        correct: true
+      } as SelectedOption;
 
       service.applyOptionLocks({
         questionIndex: 0,
@@ -159,7 +182,10 @@ describe('QqcOptionClickOrchestratorService — dead evtOpt.correct branches (St
 
     it('multi-answer click locks only the clicked option', () => {
       const question = makeQuestion(QuestionType.MultipleAnswer);
-      const evtOpt: SelectedOption = { optionId: 1, text: 'A' } as SelectedOption;
+      const evtOpt: SelectedOption = {
+        optionId: 1,
+        text: 'A'
+      } as SelectedOption;
 
       service.applyOptionLocks({
         questionIndex: 0,

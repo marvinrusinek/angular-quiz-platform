@@ -1,4 +1,10 @@
-import { inject, Injector, onIdle, runInInjectionContext, Service } from '@angular/core';
+import {
+  inject,
+  Injector,
+  onIdle,
+  runInInjectionContext,
+  Service
+} from '@angular/core';
 import type { Route } from '@angular/router';
 import { PreloadingStrategy, RouterPreloader } from '@angular/router';
 import { catchError, EMPTY, Observable, of } from 'rxjs';
@@ -31,7 +37,8 @@ export class QuizPlayPrefetchStrategy implements PreloadingStrategy {
 
   /** Router preloader hook: runs after every navigation, so it must be cheap and must say "no" until requested. */
   preload(route: Route, load: () => Observable<unknown>): Observable<unknown> {
-    if (!this.requested || route.data?.['prefetch'] !== QUIZ_PLAY_PREFETCH_TAG) return of(null);
+    if (!this.requested || route.data?.['prefetch'] !== QUIZ_PLAY_PREFETCH_TAG)
+      return of(null);
     // A failed download is harmless: Start Quiz simply loads it the normal way, which retries.
     return load().pipe(catchError(() => EMPTY));
   }
@@ -47,7 +54,12 @@ export class QuizPlayPrefetchStrategy implements PreloadingStrategy {
       runInInjectionContext(this.injector, () => onIdle())
         .then(() => {
           // The router skips anything already loaded, so a repeated run never downloads twice.
-          this.injector.get(RouterPreloader).preload().subscribe({ error: (e: unknown) => swallow('quiz-play-prefetch#preload', e) });
+          this.injector
+            .get(RouterPreloader)
+            .preload()
+            .subscribe({
+              error: (e: unknown) => swallow('quiz-play-prefetch#preload', e)
+            });
         })
         .catch((e: unknown) => swallow('quiz-play-prefetch#idle', e));
     } catch (e: unknown) {
@@ -56,7 +68,15 @@ export class QuizPlayPrefetchStrategy implements PreloadingStrategy {
   }
 
   private reducedData(): boolean {
-    const connection = (globalThis.navigator as (Navigator & { connection?: NetworkInformationLike }) | undefined)?.connection;
-    return connection?.saveData === true || connection?.effectiveType === 'slow-2g' || connection?.effectiveType === '2g';
+    const connection = (
+      globalThis.navigator as
+        | (Navigator & { connection?: NetworkInformationLike })
+        | undefined
+    )?.connection;
+    return (
+      connection?.saveData === true ||
+      connection?.effectiveType === 'slow-2g' ||
+      connection?.effectiveType === '2g'
+    );
   }
 }

@@ -1,4 +1,7 @@
-import { InterviewAttemptHistoryEntry, InterviewTopicHistoryEntry } from '@shared/models';
+import {
+  InterviewAttemptHistoryEntry,
+  InterviewTopicHistoryEntry
+} from '@shared/models';
 import {
   aggregateTopicPercentages,
   buildExplanation,
@@ -15,7 +18,11 @@ import {
   uniquePracticedTopics
 } from './interview-readiness.service';
 
-function topic(topicId: string, correct: number, total: number): InterviewTopicHistoryEntry {
+function topic(
+  topicId: string,
+  correct: number,
+  total: number
+): InterviewTopicHistoryEntry {
   return {
     topicId,
     topicName: topicId.toUpperCase(),
@@ -59,7 +66,9 @@ describe('Recent Performance', () => {
 
   it('2. uses only the latest five when more than five exist', () => {
     // 8 attempts; latest five are 50,60,70,80,90 → 70.
-    expect(calculateRecentPerformance(attempts([10, 20, 50, 60, 70, 80, 90]))).toBe(70);
+    expect(
+      calculateRecentPerformance(attempts([10, 20, 50, 60, 70, 80, 90]))
+    ).toBe(70);
   });
 
   it('3. calculates the correct average (rounded)', () => {
@@ -125,7 +134,10 @@ describe('Topic Strength', () => {
   it('13/14. aggregates raw correct/total across attempts (not rounded percentages)', () => {
     // Topic 'x': attempt1 1/3 (33%), attempt2 1/1 (100%). Rounded-average would be
     // (33+100)/2 = 66.5→67; raw is (1+1)/(3+1) = 50%.
-    const list = [attempt(50, [topic('x', 1, 3)], 0), attempt(90, [topic('x', 1, 1)], 1)];
+    const list = [
+      attempt(50, [topic('x', 1, 3)], 0),
+      attempt(90, [topic('x', 1, 1)], 1)
+    ];
     expect(calculateTopicStrength(list)).toBe(50);
   });
 
@@ -138,7 +150,11 @@ describe('Topic Strength', () => {
   it('16. handles missing / zero-total topic data safely', () => {
     const list = [
       attempt(0, [], 0),
-      attempt(0, [{ topicId: 'z', topicName: 'Z', correct: 0, total: 0, percentage: 0 }], 1)
+      attempt(
+        0,
+        [{ topicId: 'z', topicName: 'Z', correct: 0, total: 0, percentage: 0 }],
+        1
+      )
     ];
     expect(calculateTopicStrength(list)).toBe(0);
     expect(aggregateTopicPercentages(list)).toEqual([]);
@@ -206,9 +222,12 @@ describe('Limited Data', () => {
   });
 
   it('23. reports the correct number of attempts used (capped at 5)', () => {
-    expect(calculateReadiness(attempts([70, 80, 90]), EIGHT_TOPICS)!.attemptsUsed).toBe(3);
     expect(
-      calculateReadiness(attempts([10, 20, 30, 40, 50, 60, 70]), EIGHT_TOPICS)!.attemptsUsed
+      calculateReadiness(attempts([70, 80, 90]), EIGHT_TOPICS)!.attemptsUsed
+    ).toBe(3);
+    expect(
+      calculateReadiness(attempts([10, 20, 30, 40, 50, 60, 70]), EIGHT_TOPICS)!
+        .attemptsUsed
     ).toBe(5);
   });
 
@@ -312,14 +331,26 @@ describe('Explanation & Recommendations', () => {
       recentPerformance: 45,
       rawConsistency: 100
     });
-    expect(stable.some((r) => r.toLowerCase().includes('consistent'))).toBe(false);
+    expect(stable.some((r) => r.toLowerCase().includes('consistent'))).toBe(
+      false
+    );
     // Strong topics + high recent + broad coverage → the only rec left to fire is
     // the genuine-variance one.
     const varying = buildRecommendations(
-      [attempt(70, [topic('forms', 8, 10)], 0), attempt(70, [topic('forms', 8, 10)], 1)],
-      { topicCoverage: 90, coverageAvailable: true, recentPerformance: 78, rawConsistency: 20 }
+      [
+        attempt(70, [topic('forms', 8, 10)], 0),
+        attempt(70, [topic('forms', 8, 10)], 1)
+      ],
+      {
+        topicCoverage: 90,
+        coverageAvailable: true,
+        recentPerformance: 78,
+        rawConsistency: 20
+      }
     );
-    expect(varying.some((r) => r.toLowerCase().includes('consistent'))).toBe(true);
+    expect(varying.some((r) => r.toLowerCase().includes('consistent'))).toBe(
+      true
+    );
   });
 
   it('rawConsistency reflects range only (not performance)', () => {

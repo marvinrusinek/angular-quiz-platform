@@ -16,8 +16,11 @@ describe('ThemeToggleComponent', () => {
   let themeService: ThemeService;
 
   const button = () =>
-    fixture.nativeElement.querySelector('button.theme-toggle-btn') as HTMLButtonElement;
-  const icon = () => fixture.nativeElement.querySelector('mat-icon') as HTMLElement;
+    fixture.nativeElement.querySelector(
+      'button.theme-toggle-btn'
+    ) as HTMLButtonElement;
+  const icon = () =>
+    fixture.nativeElement.querySelector('mat-icon') as HTMLElement;
 
   async function create(storedTheme?: 'light' | 'dark'): Promise<void> {
     // The tooltip's breakpoint observer subscribes to this once timers run, so the mock needs the listener methods too.
@@ -94,7 +97,9 @@ describe('ThemeToggleComponent', () => {
   describe('icons are deterministic, local, and theme-colored', () => {
     async function svgMarkup(name: string): Promise<string> {
       await create();
-      const svg = await firstValueFrom(TestBed.inject(MatIconRegistry).getNamedSvgIcon(name));
+      const svg = await firstValueFrom(
+        TestBed.inject(MatIconRegistry).getNamedSvgIcon(name)
+      );
       return svg.outerHTML;
     }
 
@@ -155,7 +160,9 @@ describe('ThemeToggleComponent', () => {
 
     it('keeps the tooltip, and it still names the destination theme', async () => {
       await create('light');
-      const tooltip = fixture.debugElement.query(By.directive(MatTooltip)).injector.get(MatTooltip);
+      const tooltip = fixture.debugElement
+        .query(By.directive(MatTooltip))
+        .injector.get(MatTooltip);
       expect(tooltip.message).toBe('Switch to dark mode');
 
       button().click();
@@ -176,11 +183,17 @@ describe('ThemeToggleComponent', () => {
       await new Promise<void>((resolve) => setTimeout(resolve, 0));
     }
     const tooltipMessage = () =>
-      fixture.debugElement.query(By.directive(MatTooltip)).injector.get(MatTooltip).message;
+      fixture.debugElement
+        .query(By.directive(MatTooltip))
+        .injector.get(MatTooltip).message;
     const noRedundantDescription = () => {
       expect(button().hasAttribute('aria-describedby')).toBe(false);
       // and no description element for the tooltip message is left in the document either
-      expect(document.querySelectorAll('.cdk-describedby-message-container [id^="cdk-describedby-message-"]')).toHaveLength(0);
+      expect(
+        document.querySelectorAll(
+          '.cdk-describedby-message-container [id^="cdk-describedby-message-"]'
+        )
+      ).toHaveLength(0);
     };
 
     it('LIGHT theme: the name and the tooltip both say "Switch to dark mode", with no redundant description', async () => {
@@ -232,7 +245,10 @@ describe('ThemeToggleComponent', () => {
     it('keeps the 36px circular button and 20px icon box (touch target unchanged)', () => {
       // jsdom does not apply Angular's encapsulated component styles, so assert
       // against the component's own stylesheet text.
-      const source = readFileSync(join(__dirname, 'theme-toggle.component.ts'), 'utf8');
+      const source = readFileSync(
+        join(__dirname, 'theme-toggle.component.ts'),
+        'utf8'
+      );
       expect(source).toMatch(
         /\.theme-toggle-btn\s*\{[^}]*width:\s*36px;[^}]*height:\s*36px;[^}]*border-radius:\s*50%/
       );
@@ -244,7 +260,9 @@ describe('ThemeToggleComponent', () => {
     it('a second instance re-registering the same icon ids does not throw', async () => {
       // interview-results renders TWO toggles on one page.
       await create();
-      expect(() => TestBed.createComponent(ThemeToggleComponent).detectChanges()).not.toThrow();
+      expect(() =>
+        TestBed.createComponent(ThemeToggleComponent).detectChanges()
+      ).not.toThrow();
     });
   });
 });

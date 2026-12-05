@@ -47,8 +47,12 @@ export class QclSessionRestoreService {
     }
 
     const candidateIndices: Array<number | null> = [
-      Number.isInteger(params.serviceCurrentIndex) ? params.serviceCurrentIndex! : null,
-      Number.isInteger(params.currentQuestionIndex) ? params.currentQuestionIndex : null,
+      Number.isInteger(params.serviceCurrentIndex)
+        ? params.serviceCurrentIndex!
+        : null,
+      Number.isInteger(params.currentQuestionIndex)
+        ? params.currentQuestionIndex
+        : null,
       Number.isInteger(params.previousIndex) ? params.previousIndex : null
     ];
 
@@ -56,7 +60,10 @@ export class QclSessionRestoreService {
       (value): value is number => typeof value === 'number'
     );
 
-    const normalizedIndex = Math.min(Math.max(resolvedIndex ?? 0, 0), hydratedQuestions.length - 1);
+    const normalizedIndex = Math.min(
+      Math.max(resolvedIndex ?? 0, 0),
+      hydratedQuestions.length - 1
+    );
 
     this.quizService.setCurrentQuestionIndex(normalizedIndex);
 
@@ -67,16 +74,20 @@ export class QclSessionRestoreService {
       .assignOptionIds(selectedQuestion.options ?? [], normalizedIndex)
       .map((option) => ({
         ...option,
-        correct: (option.correct as any) === true || (option.correct as any) === 'true',
+        correct:
+          (option.correct as any) === true ||
+          (option.correct as any) === 'true',
         selected: option.selected ?? false,
         active: option.active ?? true,
         showIcon: option.showIcon ?? false
       }));
 
-    const trimmedQuestionText = selectedQuestion.questionText?.trim() ?? 'No question available';
+    const trimmedQuestionText =
+      selectedQuestion.questionText?.trim() ?? 'No question available';
     const trimmedExplanation = (selectedQuestion.explanation ?? '').trim();
 
-    const formattedFet = this.explanationTextService.getFormattedSync(normalizedIndex);
+    const formattedFet =
+      this.explanationTextService.getFormattedSync(normalizedIndex);
     this.explanationTextService.setExplanationTextForQuestionIndex(
       normalizedIndex,
       formattedFet || trimmedExplanation
@@ -84,7 +95,11 @@ export class QclSessionRestoreService {
 
     if (normalizedOptions.length > 0) {
       const clonedOptions = normalizedOptions.map((option) => ({ ...option }));
-      this.quizService.emitQuestionAndOptions(selectedQuestion, clonedOptions, normalizedIndex);
+      this.quizService.emitQuestionAndOptions(
+        selectedQuestion,
+        clonedOptions,
+        normalizedIndex
+      );
     }
 
     return {
@@ -99,16 +114,23 @@ export class QclSessionRestoreService {
 
   restoreSessionSelections(questionIndex: number): void {
     if (!this.selectedOptionService.isQuestionAnswered(questionIndex)) {
-      const storedSel = sessionStorage.getItem(`quiz_selection_${questionIndex}`);
+      const storedSel = sessionStorage.getItem(
+        `quiz_selection_${questionIndex}`
+      );
       if (storedSel) {
         try {
           const ids = JSON.parse(storedSel);
           if (Array.isArray(ids) && ids.length > 0) {
             for (const id of ids) {
-              this.selectedOptionService.addSelectedOptionIndex(questionIndex, id);
+              this.selectedOptionService.addSelectedOptionIndex(
+                questionIndex,
+                id
+              );
             }
             this.selectedOptionService.updateAnsweredState(
-              this.selectedOptionService.getSelectedOptionsForQuestion(questionIndex),
+              this.selectedOptionService.getSelectedOptionsForQuestion(
+                questionIndex
+              ),
               questionIndex
             );
           }
@@ -122,10 +144,14 @@ export class QclSessionRestoreService {
   restoreSelectionState(currentQuestionIndex: number): void {
     try {
       let selectedOptions =
-        this.selectedOptionService.getSelectedOptionIndices(currentQuestionIndex);
+        this.selectedOptionService.getSelectedOptionIndices(
+          currentQuestionIndex
+        );
 
       if (!selectedOptions || selectedOptions.length === 0) {
-        const stored = sessionStorage.getItem(`quiz_selection_${currentQuestionIndex}`);
+        const stored = sessionStorage.getItem(
+          `quiz_selection_${currentQuestionIndex}`
+        );
         if (stored) {
           try {
             const ids = JSON.parse(stored);
@@ -139,12 +165,20 @@ export class QclSessionRestoreService {
       }
 
       for (const optionId of selectedOptions) {
-        this.selectedOptionService.addSelectedOptionIndex(currentQuestionIndex, optionId);
+        this.selectedOptionService.addSelectedOptionIndex(
+          currentQuestionIndex,
+          optionId
+        );
       }
 
       const questionOptions =
-        this.selectedOptionService.selectedOptionsMap.get(currentQuestionIndex) || [];
-      this.selectedOptionService.updateAnsweredState(questionOptions, currentQuestionIndex);
+        this.selectedOptionService.selectedOptionsMap.get(
+          currentQuestionIndex
+        ) || [];
+      this.selectedOptionService.updateAnsweredState(
+        questionOptions,
+        currentQuestionIndex
+      );
     } catch (err) {
       swallow('qcl-session-restore.service#3', err);
     }
@@ -161,7 +195,9 @@ export class QclSessionRestoreService {
       }
 
       for (const option of selectedOptions) {
-        const restoredOption = optionsToDisplay.find((opt) => opt.optionId === option.optionId);
+        const restoredOption = optionsToDisplay.find(
+          (opt) => opt.optionId === option.optionId
+        );
 
         if (restoredOption) restoredOption.selected = true;
       }
@@ -179,22 +215,34 @@ export class QclSessionRestoreService {
     quizQuestions: QuizQuestion[] | null;
     selectedQuizQuestions: QuizQuestion[] | null;
   } {
-    const hydratedQuestions = this.quizScoringService.hydrateQuestionSet(params.questions);
+    const hydratedQuestions = this.quizScoringService.hydrateQuestionSet(
+      params.questions
+    );
 
     if (hydratedQuestions.length === 0) {
       this.explanationTextService.initializeExplanationTexts([]);
       this.explanationTextService.initializeFormattedExplanations([]);
-      return { hydratedQuestions, quizQuestions: null, selectedQuizQuestions: null };
+      return {
+        hydratedQuestions,
+        quizQuestions: null,
+        selectedQuizQuestions: null
+      };
     }
 
-    const explanations = hydratedQuestions.map((question) => (question.explanation ?? '').trim());
+    const explanations = hydratedQuestions.map((question) =>
+      (question.explanation ?? '').trim()
+    );
     this.explanationTextService.initializeExplanationTexts(explanations);
 
     this.explanationTextService.fetByIndex.clear();
 
     const formattedExplanations =
-      this.quizQuestionDataService.formatExplanationsForQuestions(hydratedQuestions);
-    this.explanationTextService.initializeFormattedExplanations(formattedExplanations);
+      this.quizQuestionDataService.formatExplanationsForQuestions(
+        hydratedQuestions
+      );
+    this.explanationTextService.initializeFormattedExplanations(
+      formattedExplanations
+    );
 
     const deepCloneQuestions = (qs: QuizQuestion[]) =>
       qs.map((question) => ({
@@ -202,7 +250,9 @@ export class QclSessionRestoreService {
         options: question.options.map((option) => ({ ...option }))
       }));
 
-    const quizQuestions = params.quiz ? deepCloneQuestions(hydratedQuestions) : null;
+    const quizQuestions = params.quiz
+      ? deepCloneQuestions(hydratedQuestions)
+      : null;
     const selectedQuizQuestions = params.selectedQuiz
       ? deepCloneQuestions(hydratedQuestions)
       : null;
@@ -215,18 +265,24 @@ export class QclSessionRestoreService {
     applyQuestionsFromSession: (questions: QuizQuestion[]) => void;
   }): Promise<void> {
     try {
-      const questions: QuizQuestion[] = await this.quizService.fetchQuizQuestions(params.quizId);
+      const questions: QuizQuestion[] =
+        await this.quizService.fetchQuizQuestions(params.quizId);
       params.applyQuestionsFromSession(questions);
 
       const storedStates = this.quizStateService.getStoredState(params.quizId);
 
       if (storedStates) {
         for (const [questionId, state] of storedStates.entries()) {
-          this.quizStateService.setQuestionState(params.quizId, questionId, state);
+          this.quizStateService.setQuestionState(
+            params.quizId,
+            questionId,
+            state
+          );
 
           if (state.isAnswered && state.explanationDisplayed) {
             const restoredIndex = Number(questionId);
-            const restoredQuestion = this.quizService.questions?.[restoredIndex];
+            const restoredQuestion =
+              this.quizService.questions?.[restoredIndex];
 
             if (!restoredQuestion) continue;
 

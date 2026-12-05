@@ -48,7 +48,9 @@ export function toDurableFinalResult(result: FinalResult): FinalResult {
 }
 
 /** Also used when READING, so legacy entries stop carrying answer detail. */
-export function toDurableAnalysisItem(item: ScoreAnalysisItem): ScoreAnalysisItem {
+export function toDurableAnalysisItem(
+  item: ScoreAnalysisItem
+): ScoreAnalysisItem {
   return {
     questionIndex: item.questionIndex,
     questionText: item.questionText,

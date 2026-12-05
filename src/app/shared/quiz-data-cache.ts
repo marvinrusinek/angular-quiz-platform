@@ -17,7 +17,10 @@ export function getQuizResources(): QuizResource[] {
   return _resources;
 }
 
-export function setQuizDataCache(quizzes: Quiz[], resources: QuizResource[]): void {
+export function setQuizDataCache(
+  quizzes: Quiz[],
+  resources: QuizResource[]
+): void {
   _quizzes = quizzes;
   _resources = resources;
 }

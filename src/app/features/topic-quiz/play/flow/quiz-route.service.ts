@@ -42,7 +42,10 @@ export class QuizRouteService {
     const raw = params.get('questionIndex');
     const index = Math.max(0, (Number(raw) || 1) - 1);
     const prev =
-      previousQuizId || this.quizService.quizId || localStorage.getItem('lastQuizId') || '';
+      previousQuizId ||
+      this.quizService.quizId ||
+      localStorage.getItem('lastQuizId') ||
+      '';
     const isQuizSwitch = !!(routeQuizId && prev && routeQuizId !== prev);
     return { routeQuizId, index, isQuizSwitch };
   }
@@ -51,7 +54,10 @@ export class QuizRouteService {
   // ROUTE QUESTION NUMBER (1-based)
   // ═══════════════════════════════════════════════════════════════
 
-  getRouteQuestionNumber(activatedRoute: ActivatedRoute, router: Router): number | null {
+  getRouteQuestionNumber(
+    activatedRoute: ActivatedRoute,
+    router: Router
+  ): number | null {
     const parseNum = (raw: string | null): number | null => {
       if (raw == null) return null;
 
@@ -62,7 +68,9 @@ export class QuizRouteService {
       return qn >= 1 ? qn : null;
     };
 
-    const fromCurrent = parseNum(activatedRoute.snapshot.paramMap.get('questionIndex'));
+    const fromCurrent = parseNum(
+      activatedRoute.snapshot.paramMap.get('questionIndex')
+    );
     if (fromCurrent !== null) return fromCurrent;
 
     const walk = (snapshot: any): number | null => {
@@ -94,7 +102,10 @@ export class QuizRouteService {
   // ROUTE QUESTION INDEX (0-based)
   // ═══════════════════════════════════════════════════════════════
 
-  getRouteQuestionIndex(activatedRoute: ActivatedRoute, router: Router): number {
+  getRouteQuestionIndex(
+    activatedRoute: ActivatedRoute,
+    router: Router
+  ): number {
     const toIndex = (raw: string | null): number | null => {
       if (raw == null) return null;
 
@@ -104,7 +115,9 @@ export class QuizRouteService {
       return Math.max(0, Math.trunc(n) - 1);
     };
 
-    const fromCurrent = toIndex(activatedRoute.snapshot.paramMap.get('questionIndex'));
+    const fromCurrent = toIndex(
+      activatedRoute.snapshot.paramMap.get('questionIndex')
+    );
     if (fromCurrent !== null) return fromCurrent;
 
     const walk = (snapshot: any): number | null => {

@@ -27,30 +27,42 @@ export class QqcOrchClickService {
 
   async runOnOptionClicked(
     host: Host,
-    event: { option: any; index: number; checked: boolean; wasReselected?: boolean }
+    event: {
+      option: any;
+      index: number;
+      checked: boolean;
+      wasReselected?: boolean;
+    }
   ): Promise<void> {
     const ctx = await this.prepareOptionClick(host, event);
     if (!ctx) return;
     const { idx, q, evtIdx, evtOpt } = ctx;
 
     try {
-      const { selOptsSetImmediate, isMultiForSelection, allCorrect } = this.runSyncClickFlow(
-        host,
-        q,
-        idx,
-        evtIdx,
-        evtOpt,
-        event.checked
-      );
+      const { selOptsSetImmediate, isMultiForSelection, allCorrect } =
+        this.runSyncClickFlow(host, q, idx, evtIdx, evtOpt, event.checked);
 
       host.updateOptionHighlighting(selOptsSetImmediate);
       host.refreshFeedbackFor(evtOpt ?? undefined);
       this.applySingleAnswerDisable(host, idx, q, evtOpt, evtIdx);
       host.cdRef.markForCheck();
 
-      this.maybeTriggerMultiAnswerFet(host, idx, q, allCorrect, isMultiForSelection);
+      this.maybeTriggerMultiAnswerFet(
+        host,
+        idx,
+        q,
+        allCorrect,
+        isMultiForSelection
+      );
 
-      this.scheduleImmediateClickUpdate(host, idx, q, evtOpt, evtIdx, selOptsSetImmediate);
+      this.scheduleImmediateClickUpdate(
+        host,
+        idx,
+        q,
+        evtOpt,
+        evtIdx,
+        selOptsSetImmediate
+      );
       this.schedulePostClickRaf(host, idx, q, evtOpt, evtIdx, event);
       this.scheduleDeferredDisable(host, idx, q, evtOpt, evtIdx);
     } finally {
@@ -65,8 +77,18 @@ export class QqcOrchClickService {
    */
   private async prepareOptionClick(
     host: Host,
-    event: { option: any; index: number; checked: boolean; wasReselected?: boolean }
-  ): Promise<{ idx: number; q: QuizQuestion | null; evtIdx: number; evtOpt: any } | null> {
+    event: {
+      option: any;
+      index: number;
+      checked: boolean;
+      wasReselected?: boolean;
+    }
+  ): Promise<{
+    idx: number;
+    q: QuizQuestion | null;
+    evtIdx: number;
+    evtOpt: any;
+  } | null> {
     host._skipNextAsyncUpdates = false;
 
     if (host._pendingRAF != null) {
@@ -75,13 +97,17 @@ export class QqcOrchClickService {
     }
 
     if (!host.quizStateService.isInteractionReady()) {
-      await firstValueFrom(host.quizStateService.interactionReady$.pipe(filter(Boolean), take(1)));
+      await firstValueFrom(
+        host.quizStateService.interactionReady$.pipe(filter(Boolean), take(1))
+      );
     }
 
     if (!host.currentQuestion() || !host.currentOptions) return null;
 
     const idx = host.quizService.getCurrentQuestionIndex() ?? 0;
-    const q = host.quizService.getQuestionsInDisplayOrder?.()?.[idx] ?? host.questions()?.[idx];
+    const q =
+      host.quizService.getQuestionsInDisplayOrder?.()?.[idx] ??
+      host.questions()?.[idx];
     const evtIdx = event.index;
     const evtOpt = event.option;
 
@@ -103,7 +129,11 @@ export class QqcOrchClickService {
     evtIdx: number,
     evtOpt: any,
     checked: boolean
-  ): { selOptsSetImmediate: any; isMultiForSelection: boolean; allCorrect: boolean } {
+  ): {
+    selOptsSetImmediate: any;
+    isMultiForSelection: boolean;
+    allCorrect: boolean;
+  } {
     const clickResult = host.clickOrchestrator.performSynchronousClickFlow({
       question: q!,
       questionIndex: idx,
@@ -128,11 +158,17 @@ export class QqcOrchClickService {
   private isClickedOptionLocked(host: Host, idx: number, evtOpt: any): boolean {
     try {
       const lockIdNum = Number(evtOpt?.optionId);
-      if (Number.isFinite(lockIdNum) && host.selectedOptionService.isOptionLocked(idx, lockIdNum)) {
+      if (
+        Number.isFinite(lockIdNum) &&
+        host.selectedOptionService.isOptionLocked(idx, lockIdNum)
+      ) {
         return true;
       }
     } catch (err: unknown) {
-      console.error('QqcOrchClickService.handleOptionSelected lock check failed:', err);
+      console.error(
+        'QqcOrchClickService.handleOptionSelected lock check failed:',
+        err
+      );
     }
     return false;
   }
@@ -171,12 +207,18 @@ export class QqcOrchClickService {
   }
 
   /** Microtask (finally): release the click gate and push the selection message. Extracted verbatim. */
-  private scheduleClickGateRelease(host: Host, q: QuizQuestion | null, evtOpt: any): void {
+  private scheduleClickGateRelease(
+    host: Host,
+    q: QuizQuestion | null,
+    evtOpt: any
+  ): void {
     queueMicrotask(() => {
       host._clickGate = false;
       host.selectionMessageService.releaseBaseline(host.currentQuestionIndex());
       const selectionComplete =
-        q?.type === QuestionType.SingleAnswer ? !!evtOpt?.correct : host._lastAllCorrect;
+        q?.type === QuestionType.SingleAnswer
+          ? !!evtOpt?.correct
+          : host._lastAllCorrect;
       host.selectionMessageService.setSelectionMessage(selectionComplete);
     });
   }
@@ -194,7 +236,11 @@ export class QqcOrchClickService {
     evtIdx: number
   ): void {
     try {
-      const { isSingleAnswer } = this.computeSingleAnswerDisableContext(host, idx, q);
+      const { isSingleAnswer } = this.computeSingleAnswerDisableContext(
+        host,
+        idx,
+        q
+      );
       if (!isSingleAnswer) return;
 
       // Lock only once the VERDICT says the question was answered correctly.
@@ -208,12 +254,20 @@ export class QqcOrchClickService {
       // Note this path never leaked: it only ran after a CORRECT click, so it
       // disclosed nothing the user had not already earned. What it needed was
       // an authority, not a fix.
-      const state = verdictStateForDisplayIndex(host.quizService, idx, this.verdicts);
-      if (state?.phase !== 'resolved' || state.isResolvedCorrect !== true) return;
+      const state = verdictStateForDisplayIndex(
+        host.quizService,
+        idx,
+        this.verdicts
+      );
+      if (state?.phase !== 'resolved' || state.isResolvedCorrect !== true)
+        return;
 
       this.lockAroundCorrectSelection(host, state);
     } catch (err: unknown) {
-      console.error('QqcOrchClickService.handleOptionSelected single-answer disable failed:', err);
+      console.error(
+        'QqcOrchClickService.handleOptionSelected single-answer disable failed:',
+        err
+      );
     }
   }
 
@@ -252,7 +306,10 @@ export class QqcOrchClickService {
    * A selected option the verdict marked wrong (an earlier guess still showing)
    * keeps its incorrect marking — that is disclosed by their own selection.
    */
-  private lockAroundCorrectSelection(host: Host, state: QuestionVerdictState): void {
+  private lockAroundCorrectSelection(
+    host: Host,
+    state: QuestionVerdictState
+  ): void {
     const targets: any[][] = [];
     const soc: any = host.sharedOptionComponent?.();
     if (soc?.optionBindings()?.length) targets.push(soc.optionBindings());
@@ -295,7 +352,9 @@ export class QqcOrchClickService {
     const lockedIndex = host.currentQuestionIndex() ?? idx;
 
     const fetGatePassed =
-      allCorrect && isMultiForSelection && this.isMultiFullySelected(host, idx, q);
+      allCorrect &&
+      isMultiForSelection &&
+      this.isMultiFullySelected(host, idx, q);
 
     if (fetGatePassed && !host._fetEarlyShown.has(lockedIndex)) {
       if (
@@ -308,7 +367,8 @@ export class QqcOrchClickService {
         host._timerStoppedForQuestion = true;
       }
       host._fetEarlyShown.add(lockedIndex);
-      const displayQForFet = host.quizService.getQuestionsInDisplayOrder?.()?.[lockedIndex] ?? q;
+      const displayQForFet =
+        host.quizService.getQuestionsInDisplayOrder?.()?.[lockedIndex] ?? q;
       host.explanationFlow
         .triggerMultiAnswerFet({ lockedIndex, question: displayQForFet })
         .then((fetResult: any) => {
@@ -334,7 +394,8 @@ export class QqcOrchClickService {
     event: any
   ): void {
     requestAnimationFrame(() => {
-      if (host._skipNextAsyncUpdates || idx !== host.currentQuestionIndex()) return;
+      if (host._skipNextAsyncUpdates || idx !== host.currentQuestionIndex())
+        return;
       const resolvedQuizId =
         host.quizService.quizId ||
         host.activatedRoute.snapshot.paramMap.get('quizId') ||
@@ -347,11 +408,19 @@ export class QqcOrchClickService {
           question: q!,
           event,
           quizId: resolvedQuizId,
-          generateFeedbackText: (question: QuizQuestion) => host.generateFeedbackText(question),
-          postClickTasks: (opt: any, i: number, checked: boolean, wasPrev: boolean, qIdx: number) =>
-            host.postClickTasks(opt, i, checked, wasPrev, qIdx),
-          handleCoreSelection: (ev: any, i: number) => this.applyCoreSelection(host, ev, i),
-          markBindingSelected: (opt: any) => this.applyMarkBindingSelected(host, opt),
+          generateFeedbackText: (question: QuizQuestion) =>
+            host.generateFeedbackText(question),
+          postClickTasks: (
+            opt: any,
+            i: number,
+            checked: boolean,
+            wasPrev: boolean,
+            qIdx: number
+          ) => host.postClickTasks(opt, i, checked, wasPrev, qIdx),
+          handleCoreSelection: (ev: any, i: number) =>
+            this.applyCoreSelection(host, ev, i),
+          markBindingSelected: (opt: any) =>
+            this.applyMarkBindingSelected(host, opt),
           refreshFeedbackFor: (opt: Option) => host.refreshFeedbackFor(opt)
         })
         .catch(() => {})
@@ -391,7 +460,9 @@ export class QqcOrchClickService {
     );
     if (!b) return;
     host.optionBindings.set(
-      host.optionBindings().map((ob: any) => (ob.option.optionId === b.option.optionId ? b : ob))
+      host
+        .optionBindings()
+        .map((ob: any) => (ob.option.optionId === b.option.optionId ? b : ob))
     );
     b.directiveInstance?.updateHighlight();
   }
@@ -410,7 +481,11 @@ export class QqcOrchClickService {
    * player has already finished. It can only be set by an authorized verdict,
    * so this never releases the explanation early.
    */
-  private isMultiFullySelected(host: Host, idx: number, _q: QuizQuestion | null): boolean {
+  private isMultiFullySelected(
+    host: Host,
+    idx: number,
+    _q: QuizQuestion | null
+  ): boolean {
     return host.selectionMessageService.isCompletedInSession(idx) === true;
   }
 }

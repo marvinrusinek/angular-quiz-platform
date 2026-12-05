@@ -84,7 +84,9 @@ export class QuestionVerdictService {
    * source recomputes reliably. (Per-question signals created lazily would not
    * be tracked by a computed that ran before the question was first seen.)
    */
-  private readonly _states = signal<ReadonlyMap<string, QuestionVerdictState>>(new Map());
+  private readonly _states = signal<ReadonlyMap<string, QuestionVerdictState>>(
+    new Map()
+  );
 
   /** Where verdicts come from. Local bank today, `/check` after the cutover. */
   private readonly adapter = inject(TOPIC_QUIZ_VERDICT_ADAPTER);
@@ -121,15 +123,21 @@ export class QuestionVerdictService {
 
   /** Current state for one question. Never null — unseen questions read idle. */
   verdictFor(quizId: string, questionText: string): QuestionVerdictState {
-    return this._states().get(this.key(quizId, questionText)) ?? IDLE_VERDICT_STATE;
+    return (
+      this._states().get(this.key(quizId, questionText)) ?? IDLE_VERDICT_STATE
+    );
   }
 
   /** Reactive handle for template/computed use. */
-  readonly states: Signal<ReadonlyMap<string, QuestionVerdictState>> = this._states.asReadonly();
+  readonly states: Signal<ReadonlyMap<string, QuestionVerdictState>> =
+    this._states.asReadonly();
 
   private readonly _terminal = new Subject<TerminalVerdictArrival>();
 
-  private readonly _changed = new Subject<{ quizId: string; questionText: string }>();
+  private readonly _changed = new Subject<{
+    quizId: string;
+    questionText: string;
+  }>();
 
   /**
    * Fires on EVERY verdict write, terminal or not.
@@ -144,8 +152,10 @@ export class QuestionVerdictService {
    * itself they must read through the normal authorized accessors, so this
    * cannot become a side channel that discloses more than the phase allows.
    */
-  readonly verdictChanges$: Observable<{ quizId: string; questionText: string }> =
-    this._changed.asObservable();
+  readonly verdictChanges$: Observable<{
+    quizId: string;
+    questionText: string;
+  }> = this._changed.asObservable();
 
   /**
    * Fires when a question reaches an AUTHORIZED terminal state.
@@ -160,7 +170,8 @@ export class QuestionVerdictService {
    * tried for the scoring equivalent and silently never scheduled in this
    * zoneless app.
    */
-  readonly terminalVerdicts$: Observable<TerminalVerdictArrival> = this._terminal.asObservable();
+  readonly terminalVerdicts$: Observable<TerminalVerdictArrival> =
+    this._terminal.asObservable();
 
   hasResolved(quizId: string, questionText: string): boolean {
     const phase = this.verdictFor(quizId, questionText).phase;
@@ -175,7 +186,11 @@ export class QuestionVerdictService {
    * the question is still incomplete. After resolution the full correct set is
    * available through the state, which is the authorized reveal.
    */
-  verdictForOption(quizId: string, questionText: string, optionText: string): boolean | null {
+  verdictForOption(
+    quizId: string,
+    questionText: string,
+    optionText: string
+  ): boolean | null {
     const state = this.verdictFor(quizId, questionText);
     return state.selectedVerdicts.get(canonicalize(optionText)) ?? null;
   }
@@ -220,7 +235,9 @@ export class QuestionVerdictService {
           this.markError(quizId, questionText);
         }
         return throwError(() =>
-          err instanceof QuestionVerdictError ? err : new QuestionVerdictError('Invalid submission')
+          err instanceof QuestionVerdictError
+            ? err
+            : new QuestionVerdictError('Invalid submission')
         );
       })
     );
@@ -235,7 +252,11 @@ export class QuestionVerdictService {
   }
 
   /** Is this response still the newest one issued for its question? */
-  private isCurrent(quizId: string, questionText: string, generation: number): boolean {
+  private isCurrent(
+    quizId: string,
+    questionText: string,
+    generation: number
+  ): boolean {
     return this.generations.get(this.key(quizId, questionText)) === generation;
   }
 
@@ -246,7 +267,10 @@ export class QuestionVerdictService {
    * the signed receipt's deadline decides instead, and a client claim of expiry
    * is ignored entirely.
    */
-  revealExpiredQuestion(quizId: string, questionText: string): Observable<QuestionExpiredResult> {
+  revealExpiredQuestion(
+    quizId: string,
+    questionText: string
+  ): Observable<QuestionExpiredResult> {
     // Expiry OUTRANKS any in-flight check: the deadline has passed, so a
     // selection response still on its way must not overwrite the reveal.
     const generation = this.nextGeneration(quizId, questionText);
@@ -272,7 +296,9 @@ export class QuestionVerdictService {
           this.markError(quizId, questionText);
         }
         return throwError(() =>
-          err instanceof QuestionVerdictError ? err : new QuestionVerdictError('Invalid submission')
+          err instanceof QuestionVerdictError
+            ? err
+            : new QuestionVerdictError('Invalid submission')
         );
       })
     );
@@ -310,7 +336,9 @@ export class QuestionVerdictService {
    * session and another quiz's leftovers must not block this one.
    */
   hasBlockingVerdicts(quizId?: string): boolean {
-    const prefix = quizId ? `${quizId}${QuestionVerdictService.KEY_SEPARATOR}` : null;
+    const prefix = quizId
+      ? `${quizId}${QuestionVerdictService.KEY_SEPARATOR}`
+      : null;
 
     for (const [key, state] of this._states()) {
       if (prefix !== null && !key.startsWith(prefix)) continue;
@@ -326,7 +354,9 @@ export class QuestionVerdictService {
    * WHY Results is unavailable and offer a retry, rather than just hiding it.
    */
   hasFailedVerdicts(quizId?: string): boolean {
-    const prefix = quizId ? `${quizId}${QuestionVerdictService.KEY_SEPARATOR}` : null;
+    const prefix = quizId
+      ? `${quizId}${QuestionVerdictService.KEY_SEPARATOR}`
+      : null;
     for (const [key, state] of this._states()) {
       if (prefix !== null && !key.startsWith(prefix)) continue;
       if (state.phase === 'error') return true;
@@ -353,7 +383,11 @@ export class QuestionVerdictService {
 
   // ── internals ────────────────────────────────────────────────────
 
-  private write(quizId: string, questionText: string, state: QuestionVerdictState): void {
+  private write(
+    quizId: string,
+    questionText: string,
+    state: QuestionVerdictState
+  ): void {
     const next = new Map(this._states());
     next.set(this.key(quizId, questionText), state);
     this._states.set(next);
@@ -398,7 +432,10 @@ export class QuestionVerdictService {
    * current `/questions` set, so persisted state cannot resurrect a question
    * that no longer exists or belongs to another quiz.
    */
-  rehydrateEarnedVerdicts(quizId: string, knownQuestionTexts: readonly string[]): number {
+  rehydrateEarnedVerdicts(
+    quizId: string,
+    knownQuestionTexts: readonly string[]
+  ): number {
     if (!quizId) return 0;
 
     const known = new Set(knownQuestionTexts.map((t) => canonicalize(t)));
@@ -417,10 +454,16 @@ export class QuestionVerdictService {
       next.set(mapKey, {
         phase: entry.phase,
         selectedOptionTexts: entry.selectedVerdicts.map(([text]) => text),
-        selectedVerdicts: new Map(entry.selectedVerdicts.map(([t, c]) => [t, c])),
+        selectedVerdicts: new Map(
+          entry.selectedVerdicts.map(([t, c]) => [t, c])
+        ),
         // Terminal questions have nothing outstanding; a restored partial attempt keeps its own outstanding count.
         remainingCorrectCount:
-          entry.phase === 'resolved' ? 0 : entry.phase === 'incomplete' ? (entry.remainingCorrectCount ?? null) : null,
+          entry.phase === 'resolved'
+            ? 0
+            : entry.phase === 'incomplete'
+              ? (entry.remainingCorrectCount ?? null)
+              : null,
         correctOptionTexts: entry.correctOptionTexts ?? [],
         explanation: entry.explanation ?? null,
         isResolvedCorrect: entry.isResolvedCorrect
@@ -556,9 +599,13 @@ export class QuestionVerdictService {
       const previousState = this.verdictFor(quizId, questionText);
       const nowSelected = new Set(selected.map((text) => canonicalize(text)));
       const earlierPickVerdicts = new Map<string, boolean>();
-      for (const source of [previousState.earlierPickVerdicts, previousState.selectedVerdicts]) {
+      for (const source of [
+        previousState.earlierPickVerdicts,
+        previousState.selectedVerdicts
+      ]) {
         for (const [text, correct] of source ?? []) {
-          if (!nowSelected.has(canonicalize(text))) earlierPickVerdicts.set(canonicalize(text), correct);
+          if (!nowSelected.has(canonicalize(text)))
+            earlierPickVerdicts.set(canonicalize(text), correct);
         }
       }
       this.write(quizId, questionText, {

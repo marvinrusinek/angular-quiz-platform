@@ -1,6 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 
-import { Option, QuestionType, QuizQuestion, SelectedOption } from '@shared/models';
+import {
+  Option,
+  QuestionType,
+  QuizQuestion,
+  SelectedOption
+} from '@shared/models';
 
 import { QuizPersistenceService } from '@features/topic-quiz/play/state/quiz-persistence.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
@@ -48,7 +53,8 @@ describe('QuizDotStatusService', () => {
     ]
   };
 
-  const sel = (o: Partial<SelectedOption>): SelectedOption => o as SelectedOption;
+  const sel = (o: Partial<SelectedOption>): SelectedOption =>
+    o as SelectedOption;
 
   beforeEach(() => {
     quizService = {
@@ -154,7 +160,10 @@ describe('QuizDotStatusService', () => {
       quizService.isShuffleEnabled.mockReturnValue(true);
       quizShuffleService.toOriginalIndex.mockReturnValue(7);
       expect(service.getScoringKey('quiz-1', 2)).toBe(7);
-      expect(quizShuffleService.toOriginalIndex).toHaveBeenCalledWith('quiz-1', 2);
+      expect(quizShuffleService.toOriginalIndex).toHaveBeenCalledWith(
+        'quiz-1',
+        2
+      );
     });
 
     it('falls back to the display index when the shuffle map has no entry', () => {
@@ -192,21 +201,31 @@ describe('QuizDotStatusService', () => {
   // ── selection <-> option matching ───────────────────────────────
   describe('selectionMatchesOption', () => {
     it('matches by optionId', () => {
-      expect(service.selectionMatchesOption({ optionId: 3 }, { optionId: 3 })).toBe(true);
+      expect(
+        service.selectionMatchesOption({ optionId: 3 }, { optionId: 3 })
+      ).toBe(true);
     });
 
     it('matches by normalized text (case/whitespace-insensitive)', () => {
-      expect(service.selectionMatchesOption({ text: '  Hello ' }, { text: 'hello' })).toBe(true);
+      expect(
+        service.selectionMatchesOption({ text: '  Hello ' }, { text: 'hello' })
+      ).toBe(true);
     });
 
     it('matches by display index when ids/text differ', () => {
-      expect(service.selectionMatchesOption({ displayIndex: 2 } as any, { text: 'x' }, 2)).toBe(
-        true
-      );
+      expect(
+        service.selectionMatchesOption(
+          { displayIndex: 2 } as any,
+          { text: 'x' },
+          2
+        )
+      ).toBe(true);
     });
 
     it('returns false on mismatch and on null inputs', () => {
-      expect(service.selectionMatchesOption({ optionId: 1 }, { optionId: 2 })).toBe(false);
+      expect(
+        service.selectionMatchesOption({ optionId: 1 }, { optionId: 2 })
+      ).toBe(false);
       expect(service.selectionMatchesOption(null, { optionId: 2 })).toBe(false);
       expect(service.selectionMatchesOption({ optionId: 1 }, null)).toBe(false);
     });
@@ -230,7 +249,10 @@ describe('QuizDotStatusService', () => {
     });
 
     it('uses fallback options when the question has none', () => {
-      const entries = service.getResolvedCorrectOptionEntries(null, multiAnswer.options);
+      const entries = service.getResolvedCorrectOptionEntries(
+        null,
+        multiAnswer.options
+      );
       expect(entries.map((e) => e.option.text)).toEqual(['A', 'C']);
     });
 
@@ -241,11 +263,15 @@ describe('QuizDotStatusService', () => {
 
   describe('matchesAnyCorrectOption', () => {
     it('is true for a selection of a correct option', () => {
-      expect(service.matchesAnyCorrectOption({ optionId: 12 }, multiAnswer)).toBe(true);
+      expect(
+        service.matchesAnyCorrectOption({ optionId: 12 }, multiAnswer)
+      ).toBe(true);
     });
 
     it('is false for a selection of an incorrect option', () => {
-      expect(service.matchesAnyCorrectOption({ optionId: 11 }, multiAnswer)).toBe(false);
+      expect(
+        service.matchesAnyCorrectOption({ optionId: 11 }, multiAnswer)
+      ).toBe(false);
     });
   });
 
@@ -262,30 +288,42 @@ describe('QuizDotStatusService', () => {
       });
 
     it('single-answer: correct pick -> true', () => {
-      expect(evalFor([sel({ optionId: 1, selected: true })], singleAnswer)).toBe(true);
+      expect(
+        evalFor([sel({ optionId: 1, selected: true })], singleAnswer)
+      ).toBe(true);
     });
 
     it('single-answer: wrong pick -> false', () => {
-      expect(evalFor([sel({ optionId: 2, selected: true })], singleAnswer)).toBe(false);
+      expect(
+        evalFor([sel({ optionId: 2, selected: true })], singleAnswer)
+      ).toBe(false);
     });
 
     it('multi-answer: all correct -> true', () => {
       expect(
         evalFor(
-          [sel({ optionId: 10, selected: true }), sel({ optionId: 12, selected: true })],
+          [
+            sel({ optionId: 10, selected: true }),
+            sel({ optionId: 12, selected: true })
+          ],
           multiAnswer
         )
       ).toBe(true);
     });
 
     it('multi-answer: partial (one of two) -> false', () => {
-      expect(evalFor([sel({ optionId: 10, selected: true })], multiAnswer)).toBe(false);
+      expect(
+        evalFor([sel({ optionId: 10, selected: true })], multiAnswer)
+      ).toBe(false);
     });
 
     it('multi-answer: any incorrect pick -> false', () => {
       expect(
         evalFor(
-          [sel({ optionId: 10, selected: true }), sel({ optionId: 11, selected: true })],
+          [
+            sel({ optionId: 10, selected: true }),
+            sel({ optionId: 11, selected: true })
+          ],
           multiAnswer
         )
       ).toBe(false);
@@ -298,7 +336,10 @@ describe('QuizDotStatusService', () => {
 
   // ── optimistic-correct gate ─────────────────────────────────────
   describe('hasOptimisticCorrectSelection', () => {
-    const optimisticFor = (selections: SelectedOption[], question: QuizQuestion) =>
+    const optimisticFor = (
+      selections: SelectedOption[],
+      question: QuizQuestion
+    ) =>
       service.hasOptimisticCorrectSelection({
         index: 0,
         selections,
@@ -311,20 +352,28 @@ describe('QuizDotStatusService', () => {
     it('is true when ALL of a multi-answer question is correctly selected', () => {
       expect(
         optimisticFor(
-          [sel({ optionId: 10, selected: true }), sel({ optionId: 12, selected: true })],
+          [
+            sel({ optionId: 10, selected: true }),
+            sel({ optionId: 12, selected: true })
+          ],
           multiAnswer
         )
       ).toBe(true);
     });
 
     it('is false for a single-correct question (needs >1 correct option)', () => {
-      expect(optimisticFor([sel({ optionId: 1, selected: true })], singleAnswer)).toBe(false);
+      expect(
+        optimisticFor([sel({ optionId: 1, selected: true })], singleAnswer)
+      ).toBe(false);
     });
 
     it('is false when an incorrect option is among the selections', () => {
       expect(
         optimisticFor(
-          [sel({ optionId: 10, selected: true }), sel({ optionId: 11, selected: true })],
+          [
+            sel({ optionId: 10, selected: true }),
+            sel({ optionId: 11, selected: true })
+          ],
           multiAnswer
         )
       ).toBe(false);

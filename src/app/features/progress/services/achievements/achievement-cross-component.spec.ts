@@ -1,6 +1,11 @@
 import { ChangeDetectorRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
+import {
+  ActivatedRoute,
+  convertToParamMap,
+  provideRouter,
+  Router
+} from '@angular/router';
 import { of } from 'rxjs';
 
 import { AchievementService } from './achievement.service';
@@ -62,11 +67,16 @@ describe('Achievement counts — Quiz Selection and Results agree', () => {
   const seed = (ids: string[]): void =>
     localStorage.setItem(
       SK_QUIZ_ACHIEVEMENTS,
-      JSON.stringify(ids.map((id) => ({ id, earnedAt: '2026-11-01T10:00:00.000Z' })))
+      JSON.stringify(
+        ids.map((id) => ({ id, earnedAt: '2026-11-01T10:00:00.000Z' }))
+      )
     );
   const otherTab = (): void => {
     window.dispatchEvent(
-      new StorageEvent('storage', { key: SK_QUIZ_ACHIEVEMENTS, storageArea: localStorage })
+      new StorageEvent('storage', {
+        key: SK_QUIZ_ACHIEVEMENTS,
+        storageArea: localStorage
+      })
     );
   };
 
@@ -113,7 +123,11 @@ describe('Achievement counts — Quiz Selection and Results agree', () => {
       isShuffleEnabled: jest.fn(() => false),
       getFinalResultSnapshot: jest.fn(() => null),
       hasValidResultFor: jest.fn(() => false),
-      returnQuizSelectionParams: () => ({ startedQuizId: '', continueQuizId: '', quizCompleted: false }),
+      returnQuizSelectionParams: () => ({
+        startedQuizId: '',
+        continueQuizId: '',
+        quizCompleted: false
+      }),
       quizCompleted: false
     });
 
@@ -132,21 +146,60 @@ describe('Achievement counts — Quiz Selection and Results agree', () => {
           }
         },
         { provide: QuizService, useValue: quizService },
-        { provide: ProgressService, useValue: { getProgressSummary: jest.fn(() => ({})), getQuizProgress: jest.fn(() => []) } },
-        { provide: BestScoreService, useValue: { getBestScores: () => bestScores, recordBestScore: jest.fn() } },
-        { provide: DifficultyRecommendationService, useValue: { recommend: jest.fn(() => null) } },
-        { provide: SessionEngagementService, useValue: { engaged: () => false, markEngaged: jest.fn() } },
-        { provide: InterviewWarmupCoordinatorService, useValue: { warmUp: jest.fn(() => of(undefined)) } },
+        {
+          provide: ProgressService,
+          useValue: {
+            getProgressSummary: jest.fn(() => ({})),
+            getQuizProgress: jest.fn(() => [])
+          }
+        },
+        {
+          provide: BestScoreService,
+          useValue: {
+            getBestScores: () => bestScores,
+            recordBestScore: jest.fn()
+          }
+        },
+        {
+          provide: DifficultyRecommendationService,
+          useValue: { recommend: jest.fn(() => null) }
+        },
+        {
+          provide: SessionEngagementService,
+          useValue: { engaged: () => false, markEngaged: jest.fn() }
+        },
+        {
+          provide: InterviewWarmupCoordinatorService,
+          useValue: { warmUp: jest.fn(() => of(undefined)) }
+        },
         { provide: TopicQuizMetadataService, useValue: metadata },
         { provide: QuizDotStatusService, useValue: lenient({}) },
         { provide: QuizStateService, useValue: lenient({}) },
-        { provide: SelectedOptionService, useValue: lenient({ recoverAnswersForResults: jest.fn() }) },
-        { provide: TimerService, useValue: lenient({ elapsedTimes: [], completionTime: 0 }) },
-        { provide: ScoreAnalysisService, useValue: lenient({ buildAnalysis: jest.fn(() => []) }) },
-        { provide: TopicPerformanceHistoryService, useValue: { record: jest.fn() } },
+        {
+          provide: SelectedOptionService,
+          useValue: lenient({ recoverAnswersForResults: jest.fn() })
+        },
+        {
+          provide: TimerService,
+          useValue: lenient({ elapsedTimes: [], completionTime: 0 })
+        },
+        {
+          provide: ScoreAnalysisService,
+          useValue: lenient({ buildAnalysis: jest.fn(() => []) })
+        },
+        {
+          provide: TopicPerformanceHistoryService,
+          useValue: { record: jest.fn() }
+        },
         { provide: ThemeService, useValue: lenient({}) },
-        { provide: ChangeDetectorRef, useValue: lenient({ markForCheck: jest.fn() }) },
-        { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ quizId: 'q' })) } }
+        {
+          provide: ChangeDetectorRef,
+          useValue: lenient({ markForCheck: jest.fn() })
+        },
+        {
+          provide: ActivatedRoute,
+          useValue: { paramMap: of(convertToParamMap({ quizId: 'q' })) }
+        }
       ]
     });
     jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
@@ -166,7 +219,9 @@ describe('Achievement counts — Quiz Selection and Results agree', () => {
   it('both show 2 of 6 for the stored state (and the same wording of the count)', () => {
     expect(selection.achievementsEarned()).toBe(2);
     expect(selection.achievementsTotal()).toBe(6);
-    expect(results.achievementsCatalog().filter((a) => a.earned)).toHaveLength(2);
+    expect(results.achievementsCatalog().filter((a) => a.earned)).toHaveLength(
+      2
+    );
     expect(results.achievementsCatalog()).toHaveLength(6);
     expect(selectionLabel()).toBe('Achievements: 2 of 6 earned');
     expect(resultsLabel()).toBe('Achievements, 2 of 6');
@@ -174,13 +229,17 @@ describe('Achievement counts — Quiz Selection and Results agree', () => {
 
   it('both update after another tab changes quizAchievements, with no reload', () => {
     expect(selection.achievementsEarned()).toBe(2);
-    expect(results.achievementsCatalog().filter((a) => a.earned)).toHaveLength(2);
+    expect(results.achievementsCatalog().filter((a) => a.earned)).toHaveLength(
+      2
+    );
 
     seed(SIX);
     otherTab();
 
     expect(selection.achievementsEarned()).toBe(6);
-    expect(results.achievementsCatalog().filter((a) => a.earned)).toHaveLength(6);
+    expect(results.achievementsCatalog().filter((a) => a.earned)).toHaveLength(
+      6
+    );
     expect(selectionLabel()).toBe('Achievements: 6 of 6 earned');
     expect(resultsLabel()).toBe('Achievements, 6 of 6');
   });
@@ -201,17 +260,30 @@ describe('Achievement counts — Quiz Selection and Results agree', () => {
     expect(selection.achievementsEarned()).toBe(0);
     const newly = service.evaluate([]); // nothing qualifies with an empty catalogue
     expect(newly).toEqual([]);
-    expect(selection.achievementsEarned()).toBe(results.achievementsCatalog().filter((a) => a.earned).length);
+    expect(selection.achievementsEarned()).toBe(
+      results.achievementsCatalog().filter((a) => a.earned).length
+    );
   });
 
   it('unrelated storage events change neither display', () => {
     expect(selection.achievementsEarned()).toBe(2); // prime both from storage
-    expect(results.achievementsCatalog().filter((a) => a.earned)).toHaveLength(2);
+    expect(results.achievementsCatalog().filter((a) => a.earned)).toHaveLength(
+      2
+    );
     seed(SIX);
-    window.dispatchEvent(new StorageEvent('storage', { key: 'theme', storageArea: localStorage }));
-    window.dispatchEvent(new StorageEvent('storage', { key: SK_QUIZ_ACHIEVEMENTS, storageArea: sessionStorage }));
+    window.dispatchEvent(
+      new StorageEvent('storage', { key: 'theme', storageArea: localStorage })
+    );
+    window.dispatchEvent(
+      new StorageEvent('storage', {
+        key: SK_QUIZ_ACHIEVEMENTS,
+        storageArea: sessionStorage
+      })
+    );
     expect(selection.achievementsEarned()).toBe(2);
-    expect(results.achievementsCatalog().filter((a) => a.earned)).toHaveLength(2);
+    expect(results.achievementsCatalog().filter((a) => a.earned)).toHaveLength(
+      2
+    );
   });
 
   it('the earned ids Quiz Selection uses for its completion message follow the service', () => {
@@ -231,24 +303,38 @@ describe('Achievement counts — Quiz Selection and Results agree', () => {
       seed([]); // nothing earned yet
       otherTab();
       expect(selection.achievementsEarned()).toBe(0);
-      expect(results.achievementsCatalog().filter((a) => a.earned)).toHaveLength(0);
+      expect(
+        results.achievementsCatalog().filter((a) => a.earned)
+      ).toHaveLength(0);
 
       bestScores = { a: 100, b: 80 }; // a perfect score + every Beginner quiz done
       difficulty.set(quizzes);
       (results as any).pendingAchievementResult.set({
-        quizId: 'a', correct: 5, total: 5, percentage: 100, analysis: [], completedAt: 1
+        quizId: 'a',
+        correct: 5,
+        total: 5,
+        percentage: 100,
+        analysis: [],
+        completedAt: 1
       });
       TestBed.flushEffects();
 
-      const newly = results.newlyEarnedAchievements().map((d) => d.id).sort();
+      const newly = results
+        .newlyEarnedAchievements()
+        .map((d) => d.id)
+        .sort();
       expect(newly).toEqual(['beginner-complete', 'perfect-score']);
       // persisted exactly as before (ids + ISO timestamps)
       const stored = JSON.parse(localStorage.getItem(SK_QUIZ_ACHIEVEMENTS)!);
       expect(stored.map((e: any) => e.id).sort()).toEqual(newly);
-      expect(stored.every((e: any) => !Number.isNaN(Date.parse(e.earnedAt)))).toBe(true);
+      expect(
+        stored.every((e: any) => !Number.isNaN(Date.parse(e.earnedAt)))
+      ).toBe(true);
       // ...and both displays follow with no reload and no manual refresh
       expect(selection.achievementsEarned()).toBe(2);
-      expect(results.achievementsCatalog().filter((a) => a.earned)).toHaveLength(2);
+      expect(
+        results.achievementsCatalog().filter((a) => a.earned)
+      ).toHaveLength(2);
       expect(selectionLabel()).toBe('Achievements: 2 of 6 earned');
       expect(resultsLabel()).toBe('Achievements, 2 of 6');
     });
@@ -259,12 +345,19 @@ describe('Achievement counts — Quiz Selection and Results agree', () => {
       bestScores = { a: 60 }; // not perfect, Beginner not complete (b missing)
       difficulty.set(quizzes);
       (results as any).pendingAchievementResult.set({
-        quizId: 'a', correct: 3, total: 5, percentage: 60, analysis: [], completedAt: 1
+        quizId: 'a',
+        correct: 3,
+        total: 5,
+        percentage: 60,
+        analysis: [],
+        completedAt: 1
       });
       TestBed.flushEffects();
       expect(results.newlyEarnedAchievements()).toEqual([]);
       expect(selection.achievementsEarned()).toBe(0);
-      expect(results.achievementsCatalog().filter((a) => a.earned)).toHaveLength(0);
+      expect(
+        results.achievementsCatalog().filter((a) => a.earned)
+      ).toHaveLength(0);
     });
 
     it('a later no-op evaluation never erases an earlier unlock card', () => {
@@ -273,7 +366,12 @@ describe('Achievement counts — Quiz Selection and Results agree', () => {
       bestScores = { a: 100, b: 80 };
       difficulty.set(quizzes);
       (results as any).pendingAchievementResult.set({
-        quizId: 'a', correct: 5, total: 5, percentage: 100, analysis: [], completedAt: 1
+        quizId: 'a',
+        correct: 5,
+        total: 5,
+        percentage: 100,
+        analysis: [],
+        completedAt: 1
       });
       TestBed.flushEffects();
       expect(results.newlyEarnedAchievements()).toHaveLength(2);
@@ -295,9 +393,19 @@ describe('Achievement counts — Quiz Selection and Results agree', () => {
       seed([]);
       otherTab();
       bestScores = { a: 100, b: 80 };
-      difficulty.set(new Map([['a', 'beginner'], ['b', 'beginner']]));
+      difficulty.set(
+        new Map([
+          ['a', 'beginner'],
+          ['b', 'beginner']
+        ])
+      );
       (results as any).pendingAchievementResult.set({
-        quizId: 'a', correct: 5, total: 5, percentage: 100, analysis: [], completedAt: 1
+        quizId: 'a',
+        correct: 5,
+        total: 5,
+        percentage: 100,
+        analysis: [],
+        completedAt: 1
       });
       TestBed.flushEffects();
       const text = render(results.newlyEarnedAchievements()).textContent ?? '';

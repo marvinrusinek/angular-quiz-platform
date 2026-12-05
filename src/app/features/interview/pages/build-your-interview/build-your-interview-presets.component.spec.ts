@@ -26,7 +26,8 @@ import { findInterviewPreset, Quiz } from '@shared/models';
 // catalog metadata (already served by GET /api/quizzes).
 import quizData from '@shared/testing/quiz-catalog-fixture.json';
 
-const SYNTHETIC_CATALOG = ((quizData as { quizzes?: unknown[] }).quizzes ?? quizData) as Quiz[];
+const SYNTHETIC_CATALOG = ((quizData as { quizzes?: unknown[] }).quizzes ??
+  quizData) as Quiz[];
 
 /**
  * What the BACKEND catalogue reports. Mutable so a test can simulate a bank
@@ -34,7 +35,8 @@ const SYNTHETIC_CATALOG = ((quizData as { quizzes?: unknown[] }).quizzes ?? quiz
  * applies, because the builder does not read the local quiz bank.
  */
 let catalogQuizzes: Quiz[] = SYNTHETIC_CATALOG;
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const asTopic = (quiz: Quiz) => ({
   id: quiz.quizId,
   name: quiz.milestone,
@@ -86,7 +88,9 @@ const CREATED = {
  * which is the regression test for the false-negative capacity message
  * this task's audit found.
  */
-function render(catalogLoading = false): ComponentFixture<BuildYourInterviewComponent> {
+function render(
+  catalogLoading = false
+): ComponentFixture<BuildYourInterviewComponent> {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     imports: [BuildYourInterviewComponent],
@@ -101,7 +105,10 @@ function render(catalogLoading = false): ComponentFixture<BuildYourInterviewComp
       provideHttpClient(),
       provideHttpClientTesting(),
       { provide: INTERVIEW_API_BASE_URL, useValue: 'http://test.local/api' },
-      { provide: InterviewApiService, useValue: { createSession, warmUp: () => of(undefined) } },
+      {
+        provide: InterviewApiService,
+        useValue: { createSession, warmUp: () => of(undefined) }
+      },
       /**
        * Topic metadata comes from the BACKEND now. These tests are about preset
        * behaviour, not catalogue loading, so the catalogue is provided already
@@ -123,16 +130,18 @@ function render(catalogLoading = false): ComponentFixture<BuildYourInterviewComp
           topicsFor: (difficulty: string | null) => {
             if (!difficulty || catalogLoading) return [];
             return catalogQuizzes
-              .filter((quiz) => difficulty === 'mixed' || quiz.difficulty === difficulty)
+              .filter(
+                (quiz) =>
+                  difficulty === 'mixed' || quiz.difficulty === difficulty
+              )
               .map(asTopic);
           },
           availableQuestions: (ids: readonly string[]) =>
             catalogLoading
               ? 0
-              : SYNTHETIC_CATALOG.filter((quiz) => ids.includes(quiz.quizId)).reduce(
-                  (sum, quiz) => sum + (quiz.questions?.length ?? 0),
-                  0
-                ),
+              : SYNTHETIC_CATALOG.filter((quiz) =>
+                  ids.includes(quiz.quizId)
+                ).reduce((sum, quiz) => sum + (quiz.questions?.length ?? 0), 0),
           questionsByDifficulty: (ids: readonly string[]) => {
             const byDifficulty: Record<string, number> = {
               beginner: 0,
@@ -142,10 +151,12 @@ function render(catalogLoading = false): ComponentFixture<BuildYourInterviewComp
             if (catalogLoading) return byDifficulty;
             const counted = new Set<string>();
             for (const quiz of catalogQuizzes) {
-              if (!ids.includes(quiz.quizId) || counted.has(quiz.quizId)) continue;
+              if (!ids.includes(quiz.quizId) || counted.has(quiz.quizId))
+                continue;
               counted.add(quiz.quizId);
               const key = quiz.difficulty as string;
-              if (key in byDifficulty) byDifficulty[key] += quiz.questions?.length ?? 0;
+              if (key in byDifficulty)
+                byDifficulty[key] += quiz.questions?.length ?? 0;
             }
             return byDifficulty;
           }
@@ -185,9 +196,11 @@ describe('BuildYourInterviewComponent — Quick Setup presets', () => {
     const el = render().nativeElement as HTMLElement;
     const group = el.querySelector('fieldset.quick-setup');
     expect(group).not.toBeNull();
-    expect(group?.querySelector(':scope > legend')?.textContent?.trim()).toBe('Quick Setup');
-    const labels = [...(group?.querySelectorAll('button.chip') ?? [])].map((l) =>
-      text(l as HTMLElement).trim()
+    expect(group?.querySelector(':scope > legend')?.textContent?.trim()).toBe(
+      'Quick Setup'
+    );
+    const labels = [...(group?.querySelectorAll('button.chip') ?? [])].map(
+      (l) => text(l as HTMLElement).trim()
     );
     expect(labels).toEqual(['Custom', 'Junior', 'Mid-Level', 'Senior']);
   });
@@ -204,7 +217,9 @@ describe('BuildYourInterviewComponent — Quick Setup presets', () => {
     const fixture = render();
     const el = fixture.nativeElement as HTMLElement;
     const pressed = () =>
-      [...el.querySelectorAll('.quick-setup button.chip')].map((b) => b.getAttribute('aria-pressed'));
+      [...el.querySelectorAll('.quick-setup button.chip')].map((b) =>
+        b.getAttribute('aria-pressed')
+      );
     expect(pressed()).toEqual(['true', 'false', 'false', 'false']); // Custom
 
     fixture.componentInstance.selectPreset('senior');
@@ -223,7 +238,9 @@ describe('BuildYourInterviewComponent — Quick Setup presets', () => {
       fixture.componentInstance.selectPreset(id);
       fixture.detectChanges();
 
-      const preview = fixture.nativeElement.querySelector('.preset-preview') as HTMLElement;
+      const preview = fixture.nativeElement.querySelector(
+        '.preset-preview'
+      ) as HTMLElement;
       expect(preview).not.toBeNull();
       expect(text(preview)).toContain(name);
       expect(text(preview)).toContain(findInterviewPreset(id)!.description);
@@ -236,7 +253,9 @@ describe('BuildYourInterviewComponent — Quick Setup presets', () => {
     const fixture = render();
     fixture.componentInstance.selectPreset('mid-level');
     fixture.detectChanges();
-    const mix = text(fixture.nativeElement.querySelector('.preset-preview__mix') as HTMLElement);
+    const mix = text(
+      fixture.nativeElement.querySelector('.preset-preview__mix') as HTMLElement
+    );
     expect(mix).toContain('4 Beginner');
     expect(mix).toContain('12 Intermediate');
     expect(mix).toContain('4 Advanced');
@@ -251,7 +270,11 @@ describe('BuildYourInterviewComponent — Quick Setup presets', () => {
       findInterviewPreset('junior')!.topicIds.length
     );
     expect(
-      text(fixture.nativeElement.querySelector('.preset-preview__topics') as HTMLElement)
+      text(
+        fixture.nativeElement.querySelector(
+          '.preset-preview__topics'
+        ) as HTMLElement
+      )
     ).toContain('Topics:');
   });
 
@@ -288,7 +311,8 @@ describe('BuildYourInterviewComponent — Quick Setup presets', () => {
   it('ENABLES the real Start button as soon as a preset is selected', () => {
     const fixture = render();
     const el = fixture.nativeElement as HTMLElement;
-    const button = () => el.querySelector<HTMLButtonElement>('button.start-interview-btn')!;
+    const button = () =>
+      el.querySelector<HTMLButtonElement>('button.start-interview-btn')!;
 
     // Custom with nothing configured → correctly disabled.
     expect(button().disabled).toBe(true);
@@ -438,7 +462,9 @@ describe('BuildYourInterviewComponent — Quick Setup presets', () => {
     expect(fixture.componentInstance.presetStartDisabled()).toBe(true); // still correctly disabled — capacity unknown
     expect(fixture.componentInstance.presetInvalidReason()).toBe(''); // NOT "Only 0 of the 25..."
 
-    const preview = fixture.nativeElement.querySelector('.preset-preview') as HTMLElement;
+    const preview = fixture.nativeElement.querySelector(
+      '.preset-preview'
+    ) as HTMLElement;
     expect(text(preview)).toContain('Checking topic availability');
     expect(text(preview)).not.toContain('Only 0');
   });
@@ -459,12 +485,21 @@ describe('BuildYourInterviewComponent — Narrator reading stops', () => {
   });
 
   const exposed = (root: Element): string[] =>
-    [...root.querySelectorAll('.intro-exposed-text')].map((n) => n.textContent ?? '');
+    [...root.querySelectorAll('.intro-exposed-text')].map(
+      (n) => n.textContent ?? ''
+    );
 
   it('preset buttons are native buttons named by their text, with one pressed, no radio set', () => {
     const el = render().nativeElement as HTMLElement;
-    const buttons = [...el.querySelectorAll<HTMLButtonElement>('.quick-setup button.chip')];
-    expect(buttons.map((b) => b.textContent?.trim())).toEqual(['Custom', 'Junior', 'Mid-Level', 'Senior']);
+    const buttons = [
+      ...el.querySelectorAll<HTMLButtonElement>('.quick-setup button.chip')
+    ];
+    expect(buttons.map((b) => b.textContent?.trim())).toEqual([
+      'Custom',
+      'Junior',
+      'Mid-Level',
+      'Senior'
+    ]);
     for (const b of buttons) {
       expect(b.tagName).toBe('BUTTON');
       expect(b.type).toBe('button');
@@ -472,22 +507,40 @@ describe('BuildYourInterviewComponent — Narrator reading stops', () => {
       expect(b.hasAttribute('aria-hidden')).toBe(false);
       expect(b.querySelector('[aria-hidden]')).toBeNull();
     }
-    expect(el.querySelector('.quick-setup input[type="radio"], .quick-setup [role="radiogroup"]')).toBeNull();
-    expect(buttons.filter((b) => b.getAttribute('aria-pressed') === 'true').length).toBe(1);
+    expect(
+      el.querySelector(
+        '.quick-setup input[type="radio"], .quick-setup [role="radiogroup"]'
+      )
+    ).toBeNull();
+    expect(
+      buttons.filter((b) => b.getAttribute('aria-pressed') === 'true').length
+    ).toBe(1);
   });
 
   it('preset buttons are mutually exclusive on click, and Space/Enter activate them (native button)', () => {
     const fixture = render();
     const el = fixture.nativeElement as HTMLElement;
-    const buttons = () => [...el.querySelectorAll<HTMLButtonElement>('.quick-setup button.chip')];
+    const buttons = () => [
+      ...el.querySelectorAll<HTMLButtonElement>('.quick-setup button.chip')
+    ];
     buttons()[2].click();
     fixture.detectChanges();
     expect(fixture.componentInstance.selectedPresetId()).toBe('mid-level');
-    expect(buttons().map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'true', 'false']);
+    expect(buttons().map((b) => b.getAttribute('aria-pressed'))).toEqual([
+      'false',
+      'false',
+      'true',
+      'false'
+    ]);
     buttons()[0].click();
     fixture.detectChanges();
     expect(fixture.componentInstance.isCustom()).toBe(true);
-    expect(buttons().map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false', 'false']);
+    expect(buttons().map((b) => b.getAttribute('aria-pressed'))).toEqual([
+      'true',
+      'false',
+      'false',
+      'false'
+    ]);
     for (const b of buttons()) expect(b.tabIndex).not.toBe(-1);
   });
 
@@ -496,10 +549,24 @@ describe('BuildYourInterviewComponent — Narrator reading stops', () => {
     fixture.componentInstance.setDifficulty('intermediate');
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    const group = el.querySelector('[role="group"][aria-label="Difficulty"]') as HTMLElement;
-    const buttons = [...group.querySelectorAll<HTMLButtonElement>('button.chip')];
-    expect(buttons.map((b) => b.textContent?.trim())).toEqual(['Beginner', 'Intermediate', 'Advanced', 'Mixed']);
-    expect(buttons.map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false', 'false']);
+    const group = el.querySelector(
+      '[role="group"][aria-label="Difficulty"]'
+    ) as HTMLElement;
+    const buttons = [
+      ...group.querySelectorAll<HTMLButtonElement>('button.chip')
+    ];
+    expect(buttons.map((b) => b.textContent?.trim())).toEqual([
+      'Beginner',
+      'Intermediate',
+      'Advanced',
+      'Mixed'
+    ]);
+    expect(buttons.map((b) => b.getAttribute('aria-pressed'))).toEqual([
+      'false',
+      'true',
+      'false',
+      'false'
+    ]);
     for (const b of buttons) {
       expect(b.hasAttribute('aria-label')).toBe(false);
       expect(b.querySelector('[aria-hidden]')).toBeNull();
@@ -508,7 +575,12 @@ describe('BuildYourInterviewComponent — Narrator reading stops', () => {
     buttons[3].click();
     fixture.detectChanges();
     expect(fixture.componentInstance.difficulty()).toBe('mixed');
-    expect(buttons.map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'false', 'true']);
+    expect(buttons.map((b) => b.getAttribute('aria-pressed'))).toEqual([
+      'false',
+      'false',
+      'false',
+      'true'
+    ]);
   });
 
   it('names each topic checkbox "<topic>, <n> questions" with no separate count stop', () => {
@@ -516,16 +588,25 @@ describe('BuildYourInterviewComponent — Narrator reading stops', () => {
     fixture.componentInstance.setDifficulty('beginner');
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    const boxes = [...el.querySelectorAll<HTMLInputElement>('.topic-check input[type="checkbox"]')];
+    const boxes = [
+      ...el.querySelectorAll<HTMLInputElement>(
+        '.topic-check input[type="checkbox"]'
+      )
+    ];
     expect(boxes.length).toBeGreaterThan(0);
     for (const box of boxes) {
       const label = box.closest('label') as HTMLElement;
       const name = label.querySelector('.topic-name')?.textContent?.trim();
       const count = label.querySelector('.topic-count')?.textContent?.trim();
-      const expected = count === '1' ? `${name}, 1 question` : `${name}, ${count} questions`;
+      const expected =
+        count === '1' ? `${name}, 1 question` : `${name}, ${count} questions`;
       expect(box.getAttribute('aria-label')).toBe(expected);
-      expect(label.querySelector('.topic-name')?.getAttribute('aria-hidden')).toBe('true');
-      expect(label.querySelector('.topic-count')?.getAttribute('aria-hidden')).toBe('true');
+      expect(
+        label.querySelector('.topic-name')?.getAttribute('aria-hidden')
+      ).toBe('true');
+      expect(
+        label.querySelector('.topic-count')?.getAttribute('aria-hidden')
+      ).toBe('true');
       expect(box.disabled).toBe(false);
     }
   });
@@ -546,21 +627,30 @@ describe('BuildYourInterviewComponent — Narrator reading stops', () => {
 
   it('Quick Setup is the original fieldset: a native legend holding a plain h2, and a plain-text hint', () => {
     const el = render().nativeElement as HTMLElement;
-    const fieldset = el.querySelector('fieldset.builder-section.quick-setup') as HTMLElement;
+    const fieldset = el.querySelector(
+      'fieldset.builder-section.quick-setup'
+    ) as HTMLElement;
     const legend = fieldset.querySelector(':scope > legend') as HTMLElement;
     const title = legend.querySelector('h2') as HTMLElement;
     expect(title.textContent?.trim()).toBe('Quick Setup');
     expect(title.children.length).toBe(0);
     expect(legend.querySelector('.intro-exposed-text')).toBeNull();
-    const hint = fieldset.querySelector(':scope > p.builder-hint') as HTMLElement;
-    expect(hint.textContent?.trim()).toBe('Choose a role-based preset or build your own interview.');
+    const hint = fieldset.querySelector(
+      ':scope > p.builder-hint'
+    ) as HTMLElement;
+    expect(hint.textContent?.trim()).toBe(
+      'Choose a role-based preset or build your own interview.'
+    );
     // The fieldset is the one named group; the button row is not a second one.
-    expect(fieldset.querySelector('.option-row')?.hasAttribute('role')).toBe(false);
+    expect(fieldset.querySelector('.option-row')?.hasAttribute('role')).toBe(
+      false
+    );
   });
 
   it('toggle buttons hold their label as direct text (like the History filters), no child element', () => {
     const el = render().nativeElement as HTMLElement;
-    for (const b of el.querySelectorAll('.chip--toggle')) expect(b.children.length).toBe(0);
+    for (const b of el.querySelectorAll('.chip--toggle'))
+      expect(b.children.length).toBe(0);
   });
 
   it('groups each Interview preview statistic (label + value) as its own stop', () => {
@@ -570,7 +660,9 @@ describe('BuildYourInterviewComponent — Narrator reading stops', () => {
     const preview = (fixture.nativeElement as HTMLElement).querySelector(
       '.interview-preview'
     ) as HTMLElement;
-    const groups = [...preview.querySelectorAll<HTMLElement>('.preview-item[role="group"]')];
+    const groups = [
+      ...preview.querySelectorAll<HTMLElement>('.preview-item[role="group"]')
+    ];
     expect(groups.length).toBe(4);
     expect(groups.map((g) => exposed(g))).toEqual([
       ['Difficulty, Beginner'],
@@ -581,7 +673,9 @@ describe('BuildYourInterviewComponent — Narrator reading stops', () => {
     // Not one stop for the whole preview.
     expect(exposed(preview).length).toBe(4);
     for (const g of groups) {
-      expect(g.querySelector('[data-intro-visible]')?.getAttribute('aria-hidden')).toBe('true');
+      expect(
+        g.querySelector('[data-intro-visible]')?.getAttribute('aria-hidden')
+      ).toBe('true');
     }
   });
 
@@ -590,7 +684,8 @@ describe('BuildYourInterviewComponent — Narrator reading stops', () => {
     fixture.componentInstance.setDifficulty('beginner');
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    const read = () => exposed(el.querySelector('.interview-preview') as HTMLElement);
+    const read = () =>
+      exposed(el.querySelector('.interview-preview') as HTMLElement);
     expect(read()[0]).toBe('Difficulty, Beginner');
     fixture.componentInstance.setDifficulty('advanced');
     fixture.detectChanges();
@@ -602,7 +697,9 @@ describe('BuildYourInterviewComponent — Narrator reading stops', () => {
 
   it('shows "not selected" for the dash when no difficulty is chosen', () => {
     const el = render().nativeElement as HTMLElement;
-    const first = el.querySelector('.interview-preview .preview-item') as HTMLElement;
+    const first = el.querySelector(
+      '.interview-preview .preview-item'
+    ) as HTMLElement;
     expect(exposed(first)).toEqual(['Difficulty, not selected']);
   });
 
@@ -621,47 +718,81 @@ describe('BuildYourInterviewComponent — Narrator reading stops', () => {
 
   it('gives the Difficulty statistic the same two-row cover markup as the Your Progress stats', () => {
     const el = render().nativeElement as HTMLElement;
-    const diff = el.querySelector('.interview-preview .preview-item') as HTMLElement;
+    const diff = el.querySelector(
+      '.interview-preview .preview-item'
+    ) as HTMLElement;
     const visible = diff.querySelector('[data-intro-visible]') as HTMLElement;
     expect(visible.querySelector('dt')).not.toBeNull();
     expect(visible.querySelector('dd')).not.toBeNull();
     expect(visible.hasAttribute('data-intro-width-ref')).toBe(false);
   });
 
-  it.each(['junior', 'mid-level', 'senior'] as const)('reads the %s preset title and description as ONE stop, keeping the h3', (id) => {
-    const fixture = render();
-    fixture.componentInstance.selectPreset(id);
-    fixture.detectChanges();
-    const el = fixture.nativeElement as HTMLElement;
-    const preset = findInterviewPreset(id)!;
-    const heading = el.querySelector('.preset-preview h3#preset-preview-heading') as HTMLElement;
-    expect(heading).not.toBeNull();
-    expect(heading.closest('[role="group"]')).not.toBeNull();
-    expect([...heading.querySelectorAll('.intro-exposed-text')].map((n) => n.textContent)).toEqual([
-      preset.name + '.' + String.fromCharCode(10) + preset.description
-    ]);
-    const visible = heading.querySelector('[data-intro-visible]') as HTMLElement;
-    expect(visible.getAttribute('aria-hidden')).toBe('true');
-    expect(visible.querySelector('.preset-preview__name')?.textContent?.trim()).toBe(preset.name);
-    expect(visible.querySelector('.preset-preview__description')?.textContent?.trim()).toBe(preset.description);
-    // The section stays labelled by the heading.
-    expect(el.querySelector('.preset-preview')?.getAttribute('aria-labelledby')).toBe('preset-preview-heading');
-  });
+  it.each(['junior', 'mid-level', 'senior'] as const)(
+    'reads the %s preset title and description as ONE stop, keeping the h3',
+    (id) => {
+      const fixture = render();
+      fixture.componentInstance.selectPreset(id);
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      const preset = findInterviewPreset(id)!;
+      const heading = el.querySelector(
+        '.preset-preview h3#preset-preview-heading'
+      ) as HTMLElement;
+      expect(heading).not.toBeNull();
+      expect(heading.closest('[role="group"]')).not.toBeNull();
+      expect(
+        [...heading.querySelectorAll('.intro-exposed-text')].map(
+          (n) => n.textContent
+        )
+      ).toEqual([
+        preset.name + '.' + String.fromCharCode(10) + preset.description
+      ]);
+      const visible = heading.querySelector(
+        '[data-intro-visible]'
+      ) as HTMLElement;
+      expect(visible.getAttribute('aria-hidden')).toBe('true');
+      expect(
+        visible.querySelector('.preset-preview__name')?.textContent?.trim()
+      ).toBe(preset.name);
+      expect(
+        visible
+          .querySelector('.preset-preview__description')
+          ?.textContent?.trim()
+      ).toBe(preset.description);
+      // The section stays labelled by the heading.
+      expect(
+        el.querySelector('.preset-preview')?.getAttribute('aria-labelledby')
+      ).toBe('preset-preview-heading');
+    }
+  );
 
-  it.each(['junior', 'mid-level', 'senior'] as const)('reads the %s "Topics:" label and whole list as ONE stop', (id) => {
-    const fixture = render();
-    fixture.componentInstance.selectPreset(id);
-    fixture.detectChanges();
-    const el = fixture.nativeElement as HTMLElement;
-    const names = fixture.componentInstance.presetTopicNames();
-    expect(names.length).toBeGreaterThan(1);
-    const group = el.querySelector('.preset-preview__topics')!.closest('[role="group"]') as HTMLElement;
-    expect([...group.querySelectorAll('.intro-exposed-text')].map((n) => n.textContent)).toEqual([
-      'Topics: ' + names.join(', ')
-    ]);
-    expect(group.querySelector('[data-intro-visible]')?.getAttribute('aria-hidden')).toBe('true');
-    // The visible paragraph keeps its label and list for sighted users.
-    expect(group.querySelector('.preset-preview__label')?.textContent?.trim()).toBe('Topics:');
-    expect(group.querySelector('.preset-preview__topics')?.textContent).toContain(names[0]);
-  });
+  it.each(['junior', 'mid-level', 'senior'] as const)(
+    'reads the %s "Topics:" label and whole list as ONE stop',
+    (id) => {
+      const fixture = render();
+      fixture.componentInstance.selectPreset(id);
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      const names = fixture.componentInstance.presetTopicNames();
+      expect(names.length).toBeGreaterThan(1);
+      const group = el
+        .querySelector('.preset-preview__topics')!
+        .closest('[role="group"]') as HTMLElement;
+      expect(
+        [...group.querySelectorAll('.intro-exposed-text')].map(
+          (n) => n.textContent
+        )
+      ).toEqual(['Topics: ' + names.join(', ')]);
+      expect(
+        group.querySelector('[data-intro-visible]')?.getAttribute('aria-hidden')
+      ).toBe('true');
+      // The visible paragraph keeps its label and list for sighted users.
+      expect(
+        group.querySelector('.preset-preview__label')?.textContent?.trim()
+      ).toBe('Topics:');
+      expect(
+        group.querySelector('.preset-preview__topics')?.textContent
+      ).toContain(names[0]);
+    }
+  );
 });

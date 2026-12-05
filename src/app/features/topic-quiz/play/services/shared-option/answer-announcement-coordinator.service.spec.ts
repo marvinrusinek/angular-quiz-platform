@@ -41,7 +41,11 @@ describe('AnswerAnnouncementCoordinatorService', () => {
   const RESTORE_DELAY_MS = 150; // comfortably above the real 100ms delay
 
   function configure(
-    question: { questionText: string; type?: QuestionType; options: Array<{ correct?: boolean }> },
+    question: {
+      questionText: string;
+      type?: QuestionType;
+      options: Array<{ correct?: boolean }>;
+    },
     overrides: {
       isNavigatingToPrevious?: boolean;
       isTimedOut?: boolean;
@@ -79,11 +83,18 @@ describe('AnswerAnnouncementCoordinatorService', () => {
         },
         {
           provide: QuizNavigationService,
-          useValue: { isNavigatingToPreviousSig: signal(!!overrides.isNavigatingToPrevious) }
+          useValue: {
+            isNavigatingToPreviousSig: signal(
+              !!overrides.isNavigatingToPrevious
+            )
+          }
         },
         {
           provide: QuizQuestionManagerService,
-          useValue: { getNumberOfCorrectAnswersText: (n: number) => `(${n} answers are correct)` }
+          useValue: {
+            getNumberOfCorrectAnswersText: (n: number) =>
+              `(${n} answers are correct)`
+          }
         },
         {
           provide: QuizService,
@@ -103,7 +114,10 @@ describe('AnswerAnnouncementCoordinatorService', () => {
         },
         {
           provide: SelectedOptionService,
-          useValue: { selectedOptionSig: signal(null), selectedOptionsMap: new Map() }
+          useValue: {
+            selectedOptionSig: signal(null),
+            selectedOptionsMap: new Map()
+          }
         },
         {
           provide: TimerService,
@@ -112,25 +126,40 @@ describe('AnswerAnnouncementCoordinatorService', () => {
             expiredOnArrivalSig: signal(-1)
           }
         },
-        { provide: FeedbackPolicyService, useValue: { feedbackMode: signal('immediate') } },
-        { provide: SelectionMessageService, useValue: { getCurrentMessage: () => '' } }
+        {
+          provide: FeedbackPolicyService,
+          useValue: { feedbackMode: signal('immediate') }
+        },
+        {
+          provide: SelectionMessageService,
+          useValue: { getCurrentMessage: () => '' }
+        }
       ]
     });
     return TestBed.inject(AnswerAnnouncementCoordinatorService);
   }
 
-  const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+  const wait = (ms: number) =>
+    new Promise((resolve) => setTimeout(resolve, ms));
 
   describe('announceTimeoutExplanation', () => {
     const svc = () =>
-      configure({ questionText: 'Which hook runs once?', type: QuestionType.SingleAnswer, options: [{ correct: true }, {}] });
+      configure({
+        questionText: 'Which hook runs once?',
+        type: QuestionType.SingleAnswer,
+        options: [{ correct: true }, {}]
+      });
 
     it('clears immediately, then speaks the explanation as PLAIN text through the persistent announcer', async () => {
       const s = svc();
-      s.announceTimeoutExplanation('Option 1 is correct because <strong>ngOnInit</strong> runs once.');
+      s.announceTimeoutExplanation(
+        'Option 1 is correct because <strong>ngOnInit</strong> runs once.'
+      );
       expect(s.announcedFeedback()).toBe('');
       await wait(RESTORE_DELAY_MS);
-      expect(s.announcedFeedback()).toBe('Option 1 is correct because ngOnInit runs once.');
+      expect(s.announcedFeedback()).toBe(
+        'Option 1 is correct because ngOnInit runs once.'
+      );
     });
 
     it('says nothing for an empty explanation (no empty or stale announcement)', async () => {
@@ -143,8 +172,14 @@ describe('AnswerAnnouncementCoordinatorService', () => {
     it('also publishes the same plain text, keyed by question, for the one exposed Narrator text node of the heading', () => {
       const s = svc();
       expect(s.timeoutExplanation()).toBeNull();
-      s.announceTimeoutExplanation('Time is up: <strong>ngOnInit</strong> runs once.', 3);
-      expect(s.timeoutExplanation()).toEqual({ index: 3, text: 'Time is up: ngOnInit runs once.' });
+      s.announceTimeoutExplanation(
+        'Time is up: <strong>ngOnInit</strong> runs once.',
+        3
+      );
+      expect(s.timeoutExplanation()).toEqual({
+        index: 3,
+        text: 'Time is up: ngOnInit runs once.'
+      });
     });
 
     it('publishes nothing for an empty explanation', () => {

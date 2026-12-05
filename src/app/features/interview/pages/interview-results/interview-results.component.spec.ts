@@ -28,7 +28,12 @@ const RESULT: InterviewResultViewModel = {
   percentage: 70,
   durationSeconds: 900,
   timeUsedSeconds: 540,
-  config: { mode: 'custom', difficulty: 'beginner', topicIds: ['router'], questionCount: 10 },
+  config: {
+    mode: 'custom',
+    difficulty: 'beginner',
+    topicIds: ['router'],
+    questionCount: 10
+  },
   byTopic: [
     {
       topicId: 'router',
@@ -84,12 +89,19 @@ describe('InterviewResultsComponent — navigation actions', () => {
   });
 
   const gateway = (): HTMLAnchorElement[] =>
-    Array.from(el.querySelectorAll<HTMLAnchorElement>('.interview-results__history-link a'));
+    Array.from(
+      el.querySelectorAll<HTMLAnchorElement>(
+        '.interview-results__history-link a'
+      )
+    );
   const text = (n: Element | null | undefined): string =>
     (n?.textContent ?? '').replace(/\s+/g, ' ').trim();
 
   it('offers "View Your Progress" beside "View Interview History", routed to /progress', () => {
-    expect(gateway().map(text)).toEqual(['View Interview History', 'View Your Progress']);
+    expect(gateway().map(text)).toEqual([
+      'View Interview History',
+      'View Your Progress'
+    ]);
     expect(gateway().map((a) => a.getAttribute('href'))).toEqual([
       '/interview/history',
       '/progress'
@@ -103,9 +115,9 @@ describe('InterviewResultsComponent — navigation actions', () => {
   // â”€â”€ Export Report â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   const exportLink = (): HTMLAnchorElement | undefined =>
-    Array.from(el.querySelectorAll<HTMLAnchorElement>('.interview-results__actions a')).find(
-      (a) => text(a) === 'Export Report'
-    );
+    Array.from(
+      el.querySelectorAll<HTMLAnchorElement>('.interview-results__actions a')
+    ).find((a) => text(a) === 'Export Report');
 
   it('offers "Export Report" for a finalized result, as a real link to that attempt report', () => {
     const link = exportLink()!;
@@ -116,14 +128,18 @@ describe('InterviewResultsComponent — navigation actions', () => {
 
   it('labels the Results action "Export Report" — the print wording belongs to the report page', () => {
     const actions = Array.from(
-      el.querySelectorAll('.interview-results__actions a, .interview-results__actions button')
+      el.querySelectorAll(
+        '.interview-results__actions a, .interview-results__actions button'
+      )
     ).map(text);
     expect(actions).toContain('Export Report');
     expect(actions.some((t) => /print|pdf/i.test(t))).toBe(false);
   });
 
   it('exporting is plain navigation: it does not end the session or drop the result', () => {
-    const navigate = jest.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const navigate = jest
+      .spyOn(TestBed.inject(Router), 'navigateByUrl')
+      .mockResolvedValue(true);
     exportLink()!.click();
     expect(clearSession).not.toHaveBeenCalled();
     expect(clearResult).not.toHaveBeenCalled();
@@ -132,7 +148,9 @@ describe('InterviewResultsComponent — navigation actions', () => {
 
   it('leaves the existing Results actions untouched', () => {
     const actions = Array.from(
-      el.querySelectorAll('.interview-results__actions a, .interview-results__actions button')
+      el.querySelectorAll(
+        '.interview-results__actions a, .interview-results__actions button'
+      )
     ).map(text);
     expect(actions).toEqual([
       'Review Answers',
@@ -156,7 +174,9 @@ describe('InterviewResultsComponent — navigation actions', () => {
   });
 
   it('leaving through "Return to Quiz Selection" STILL ends the session (unchanged)', () => {
-    const navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const navigate = jest
+      .spyOn(TestBed.inject(Router), 'navigate')
+      .mockResolvedValue(true);
 
     fixture.componentInstance.returnToSelection();
 
@@ -166,7 +186,9 @@ describe('InterviewResultsComponent — navigation actions', () => {
   });
 
   it('leaving through "Build Another Assessment" STILL ends the session (unchanged)', () => {
-    const navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const navigate = jest
+      .spyOn(TestBed.inject(Router), 'navigate')
+      .mockResolvedValue(true);
 
     fixture.componentInstance.buildAnother();
 
@@ -178,7 +200,9 @@ describe('InterviewResultsComponent — navigation actions', () => {
   it('does not alter the result shown: score, counts and kind label are as before', () => {
     expect(text(el.querySelector('.score-pct'))).toBe('70%');
     expect(text(el.querySelector('.score-sub'))).toContain('7 / 10');
-    expect(text(el.querySelector('.interview-results__kind'))).toBe('Custom Interview');
+    expect(text(el.querySelector('.interview-results__kind'))).toBe(
+      'Custom Interview'
+    );
   });
 });
 
@@ -211,7 +235,10 @@ describe('InterviewResultsComponent — entry focus', () => {
             reload: jest.fn()
           }
         },
-        { provide: BackendInterviewSessionService, useValue: { clearSession: jest.fn() } }
+        {
+          provide: BackendInterviewSessionService,
+          useValue: { clearSession: jest.fn() }
+        }
       ]
     });
     fixture = TestBed.createComponent(InterviewResultsComponent);
@@ -225,12 +252,16 @@ describe('InterviewResultsComponent — entry focus', () => {
   });
 
   it('opens at the TOP (arriving from the long session page), and keeps the heading focus', async () => {
-    const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const scrollTo = jest
+      .spyOn(window, 'scrollTo')
+      .mockImplementation(() => undefined);
     render(RESULT);
     await fixture.whenStable();
     fixture.detectChanges();
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0 });
-    expect(document.activeElement).toBe(el.querySelector('.interview-results__title'));
+    expect(document.activeElement).toBe(
+      el.querySelector('.interview-results__title')
+    );
     scrollTo.mockRestore();
   });
 
@@ -249,7 +280,9 @@ describe('InterviewResultsComponent — entry focus', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(document.activeElement).not.toBe(el.querySelector('.interview-results__title'));
+    expect(document.activeElement).not.toBe(
+      el.querySelector('.interview-results__title')
+    );
   });
 });
 
@@ -298,7 +331,10 @@ describe('InterviewResultsComponent — statistics read as one coherent group ea
             reload: jest.fn()
           }
         },
-        { provide: BackendInterviewSessionService, useValue: { clearSession: jest.fn() } }
+        {
+          provide: BackendInterviewSessionService,
+          useValue: { clearSession: jest.fn() }
+        }
       ]
     });
     fixture = TestBed.createComponent(InterviewResultsComponent);
@@ -327,7 +363,10 @@ describe('InterviewResultsComponent — statistics read as one coherent group ea
     const stats = el.querySelectorAll('.stat-grid > div');
     stats.forEach((div) => expect(div.getAttribute('role')).toBe('group'));
     const texts = Array.from(stats).map((div) =>
-      div.querySelector('.intro-exposed-text')!.textContent!.replace(/\s+/g, ' ').trim()
+      div
+        .querySelector('.intro-exposed-text')!
+        .textContent!.replace(/\s+/g, ' ')
+        .trim()
     );
     expect(texts).toEqual([
       'Answered, 10',
@@ -348,13 +387,23 @@ describe('InterviewResultsComponent — statistics read as one coherent group ea
 
   it('hides the duplicate visible pieces from the accessibility tree so nothing is spoken twice', () => {
     render(RESULT);
-    expect(el.querySelector('.score-pct')!.getAttribute('aria-hidden')).toBe('true');
-    expect(el.querySelector('.score-sub')!.getAttribute('aria-hidden')).toBe('true');
+    expect(el.querySelector('.score-pct')!.getAttribute('aria-hidden')).toBe(
+      'true'
+    );
+    expect(el.querySelector('.score-sub')!.getAttribute('aria-hidden')).toBe(
+      'true'
+    );
     // the label and value of each stat sit in ONE hidden wrapper; one exposed text node says the phrase
     el.querySelectorAll('.stat-grid > div').forEach((div) => {
-      expect(div.querySelector('.stat__visible')!.getAttribute('aria-hidden')).toBe('true');
+      expect(
+        div.querySelector('.stat__visible')!.getAttribute('aria-hidden')
+      ).toBe('true');
       expect(div.querySelectorAll('.intro-exposed-text')).toHaveLength(1);
-      expect(div.querySelector('.intro-exposed-text')!.closest('[aria-hidden="true"]')).toBeNull();
+      expect(
+        div
+          .querySelector('.intro-exposed-text')!
+          .closest('[aria-hidden="true"]')
+      ).toBeNull();
     });
     expect(el.querySelector('.stat-grid')!.getAttribute('role')).toBe('none');
   });
@@ -368,14 +417,23 @@ describe('InterviewResultsComponent — statistics read as one coherent group ea
 
   it('the new groups and hidden spans carry no tabindex and are not live regions — static content only', () => {
     render(RESULT);
-    el.querySelectorAll('[role="group"], [role="img"], .intro-exposed-text').forEach((node) => {
+    el.querySelectorAll(
+      '[role="group"], [role="img"], .intro-exposed-text'
+    ).forEach((node) => {
       expect(node.getAttribute('tabindex')).toBeNull();
       expect(node.getAttribute('aria-live')).toBeNull();
     });
   });
 
   it('is absent for a role preset, which has no single difficulty (unchanged behavior)', () => {
-    render({ ...RESULT, config: { ...RESULT.config, mode: 'preset', difficulty: undefined as never } });
+    render({
+      ...RESULT,
+      config: {
+        ...RESULT.config,
+        mode: 'preset',
+        difficulty: undefined as never
+      }
+    });
     const stats = el.querySelectorAll('.stat-grid > div');
     expect(stats.length).toBe(5); // no Difficulty entry at all, same as before
   });
@@ -402,7 +460,9 @@ describe('InterviewResultsComponent — statistics read as one coherent group ea
           node.textContent?.trim() === 'View Topic Trends'
       );
       expect(matches.length).toBe(1);
-      const link = el.querySelector('.interview-results__topic-trends-link a') as HTMLAnchorElement;
+      const link = el.querySelector(
+        '.interview-results__topic-trends-link a'
+      ) as HTMLAnchorElement;
       expect(link).not.toBeNull();
       expect(link).toBe(matches[0]); // the text is directly inside the <a>: one node, like "Export Report"
       expect(link.children).toHaveLength(0);
@@ -413,7 +473,9 @@ describe('InterviewResultsComponent — statistics read as one coherent group ea
       render(RESULT);
       const readiness = el.querySelector('.interview-results__readiness')!;
       const certificate = el.querySelector('.interview-results__certificate')!;
-      const linkWrapper = el.querySelector('.interview-results__topic-trends-link')!;
+      const linkWrapper = el.querySelector(
+        '.interview-results__topic-trends-link'
+      )!;
       const history = el.querySelector('.interview-results__history-link')!;
       const follows = (a: Element, b: Element): boolean =>
         !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
@@ -453,7 +515,10 @@ describe('InterviewResultsComponent — "Focus changes" reads as one phrase, not
             reload: jest.fn()
           }
         },
-        { provide: BackendInterviewSessionService, useValue: { clearSession: jest.fn() } },
+        {
+          provide: BackendInterviewSessionService,
+          useValue: { clearSession: jest.fn() }
+        },
         {
           provide: AssessmentIntegrityService,
           useValue: { focusLossCount: signal(focusLossCount) }
@@ -477,7 +542,9 @@ describe('InterviewResultsComponent — "Focus changes" reads as one phrase, not
     const p = el.querySelector('.interview-results__focus')!;
     expect(p.getAttribute('role')).toBe('group');
     const hidden = p.querySelector('.intro-exposed-text')!;
-    expect(hidden.textContent!.replace(/\s+/g, ' ').trim()).toBe('Focus changes, 3');
+    expect(hidden.textContent!.replace(/\s+/g, ' ').trim()).toBe(
+      'Focus changes, 3'
+    );
     expect(hidden.getAttribute('role')).toBeNull();
   });
 
@@ -490,8 +557,12 @@ describe('InterviewResultsComponent — "Focus changes" reads as one phrase, not
 
   it('does not change the visible text ("Focus changes: 0") or layout', () => {
     render(0);
-    const visible = el.querySelector('.interview-results__focus span[aria-hidden="true"]')!;
-    expect(visible.textContent!.replace(/\s+/g, ' ').trim()).toBe('Focus changes: 0');
+    const visible = el.querySelector(
+      '.interview-results__focus span[aria-hidden="true"]'
+    )!;
+    expect(visible.textContent!.replace(/\s+/g, ' ').trim()).toBe(
+      'Focus changes: 0'
+    );
   });
 
   it('carries no aria-live — static content only', () => {
@@ -500,4 +571,3 @@ describe('InterviewResultsComponent — "Focus changes" reads as one phrase, not
     expect(p.getAttribute('aria-live')).toBeNull();
   });
 });
-

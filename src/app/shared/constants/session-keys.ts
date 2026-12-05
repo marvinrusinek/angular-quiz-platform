@@ -87,7 +87,8 @@ export const SK_CERTIFICATE_CLAIM = 'certificateClaim:v1';
 // finished. Only interviews completed on/after it count toward the certificate's
 // 5-interview requirement. Kept separate from the issued-certificate record and
 // from Interview History (which is never modified).
-export const SK_INTERVIEW_CERTIFICATE_QUAL = 'interviewCertificateQualifiedAt:v1';
+export const SK_INTERVIEW_CERTIFICATE_QUAL =
+  'interviewCertificateQualifiedAt:v1';
 
 // General store of RELIABLE raw topic performance (topic quizzes + Weak Areas
 // Practice). Deliberately SEPARATE from interviewAttemptHistory:v1, which stays

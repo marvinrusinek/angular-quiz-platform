@@ -62,7 +62,9 @@ export class InterviewOptionsComponent {
   /** Rendered in the order the server delivered. */
   readonly displayOptions = computed(() => [...(this.options() ?? [])]);
 
-  private readonly selectedSet = computed(() => new Set(this.selectedIds() ?? []));
+  private readonly selectedSet = computed(
+    () => new Set(this.selectedIds() ?? [])
+  );
 
   isSelected(option: InterviewOptionViewModel): boolean {
     return this.selectedSet().has(option.optionId);

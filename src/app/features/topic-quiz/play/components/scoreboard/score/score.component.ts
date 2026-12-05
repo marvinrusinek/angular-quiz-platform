@@ -31,7 +31,8 @@ export class ScoreComponent implements OnInit {
   private readonly scoreDisplayStorageKey = 'scoreDisplayType';
 
   // Source signals derived directly from QuizService streams.
-  private readonly correctAnswersCountSig = this.quizService.correctAnswersCountSig;
+  private readonly correctAnswersCountSig =
+    this.quizService.correctAnswersCountSig;
   private readonly questionsSig = toSignal(this.quizService.questions$, {
     initialValue: [] as QuizQuestion[]
   });
@@ -48,7 +49,9 @@ export class ScoreComponent implements OnInit {
 
   private readonly scoreCounts = computed(() => {
     const total = this.totalQuestionsSig();
-    const safeTotal = Number.isFinite(total) ? Math.max(0, Math.trunc(total)) : 0;
+    const safeTotal = Number.isFinite(total)
+      ? Math.max(0, Math.trunc(total))
+      : 0;
     const rawCorrect = this.correctAnswersCountSig();
     const safeCorrect =
       safeTotal > 0
@@ -91,7 +94,9 @@ export class ScoreComponent implements OnInit {
 
   private restoreScoreDisplayPreference(): void {
     try {
-      this.isPercentage.set(localStorage.getItem(this.scoreDisplayStorageKey) === 'percentage');
+      this.isPercentage.set(
+        localStorage.getItem(this.scoreDisplayStorageKey) === 'percentage'
+      );
     } catch {
       this.isPercentage.set(false);
     }

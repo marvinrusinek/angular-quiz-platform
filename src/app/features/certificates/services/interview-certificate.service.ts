@@ -13,7 +13,11 @@ import {
   SK_INTERVIEW_CERTIFICATE,
   SK_INTERVIEW_CERTIFICATE_QUAL
 } from '@shared/constants/session-keys';
-import { readLocalJson, removeLocalKey, writeLocalJson } from '@shared/utils/local-storage';
+import {
+  readLocalJson,
+  removeLocalKey,
+  writeLocalJson
+} from '@shared/utils/local-storage';
 
 import { AchievementService } from '@features/progress/services/achievements/achievement.service';
 import { InterviewHistoryService } from '@features/interview/services/interview-history.service';
@@ -29,7 +33,9 @@ const BAND_LABEL: Record<InterviewReadinessBand, string> = {
 };
 
 /** Public helper so components render the same band label as the certificate. */
-export function readinessBandLabel(band: InterviewReadinessBand | null): string {
+export function readinessBandLabel(
+  band: InterviewReadinessBand | null
+): string {
   return band ? BAND_LABEL[band] : $localize`Not yet rated`;
 }
 
@@ -59,10 +65,14 @@ export class InterviewCertificateService {
   private readonly achievements = inject(AchievementService);
   private readonly historyService = inject(InterviewHistoryService);
 
-  private readonly _record = signal<InterviewCertificateRecord | null>(this.load());
+  private readonly _record = signal<InterviewCertificateRecord | null>(
+    this.load()
+  );
   // The certificate qualification start date (ISO). Written ONCE the first time
   // the curriculum is complete; only interviews on/after it count.
-  private readonly _qualStartedAt = signal<string | undefined>(this.loadQualStartedAt());
+  private readonly _qualStartedAt = signal<string | undefined>(
+    this.loadQualStartedAt()
+  );
 
   // True when persisting the certificate FAILED (private browsing, quota, storage
   // disabled). The unlock still succeeds in memory so the user isn't blocked, but
@@ -101,7 +111,9 @@ export class InterviewCertificateService {
     // a legacy or hand-edited value like "Jan 15, 2026" would win a lexicographic
     // `>=` against "2026-…" ('J' > '2') and wrongly count as qualifying.
     const qualificationStartedAt = this._qualStartedAt();
-    const qualStartMs = qualificationStartedAt ? Date.parse(qualificationStartedAt) : Number.NaN;
+    const qualStartMs = qualificationStartedAt
+      ? Date.parse(qualificationStartedAt)
+      : Number.NaN;
     const qualifyingInterviewsCompleted = Number.isNaN(qualStartMs)
       ? 0
       : this.historyService.history().filter((e) => {
@@ -121,7 +133,8 @@ export class InterviewCertificateService {
       requiredInterviews: REQUIRED_CERTIFICATE_INTERVIEWS,
       interviewsRemaining,
       isEligible:
-        angularExplorerEarned && qualifyingInterviewsCompleted >= REQUIRED_CERTIFICATE_INTERVIEWS,
+        angularExplorerEarned &&
+        qualifyingInterviewsCompleted >= REQUIRED_CERTIFICATE_INTERVIEWS,
       isUnlocked: this._record()?.unlocked === true
     };
   });
@@ -195,14 +208,21 @@ export class InterviewCertificateService {
 
   // ── internals ───────────────────────────────────────────────────
   private load(): InterviewCertificateRecord | null {
-    return validateCertificateRecord(readLocalJson<unknown>(SK_INTERVIEW_CERTIFICATE, null));
+    return validateCertificateRecord(
+      readLocalJson<unknown>(SK_INTERVIEW_CERTIFICATE, null)
+    );
   }
 
   /** Load a persisted, valid ISO qualification date (else undefined). */
   private loadQualStartedAt(): string | undefined {
-    const raw = readLocalJson<{ startedAt?: unknown } | null>(SK_INTERVIEW_CERTIFICATE_QUAL, null);
+    const raw = readLocalJson<{ startedAt?: unknown } | null>(
+      SK_INTERVIEW_CERTIFICATE_QUAL,
+      null
+    );
     const s = raw?.startedAt;
-    return typeof s === 'string' && !Number.isNaN(Date.parse(s)) ? s : undefined;
+    return typeof s === 'string' && !Number.isNaN(Date.parse(s))
+      ? s
+      : undefined;
   }
 
   private save(record: InterviewCertificateRecord): void {
@@ -235,9 +255,14 @@ function checkChar(body: string): string {
  * editing localStorage can mint a well-formed id. The certificate is a personal
  * portfolio artifact, not a credential a third party can verify.
  */
-export function generateCertificateId(iso: string, rand: () => number = Math.random): string {
+export function generateCertificateId(
+  iso: string,
+  rand: () => number = Math.random
+): string {
   const parsed = new Date(iso);
-  const year = Number.isNaN(parsed.getTime()) ? new Date().getFullYear() : parsed.getFullYear();
+  const year = Number.isNaN(parsed.getTime())
+    ? new Date().getFullYear()
+    : parsed.getFullYear();
   const n = Math.floor(Math.max(0, Math.min(0.9999999, rand())) * 1_000_000);
   const body = `${CERTIFICATE_ID_PREFIX}-${year}-${String(n).padStart(6, '0')}`;
   return `${body}-${checkChar(body)}`;
@@ -250,7 +275,9 @@ export function generateCertificateId(iso: string, rand: () => number = Math.ran
  * certificate must never be invalidated by a format change.
  */
 export function isWellFormedCertificateId(id: string): boolean {
-  const m = new RegExp(`^(${CERTIFICATE_ID_PREFIX}-\\d{4}-\\d{6})-([${CHECK_ALPHABET}])$`).exec(id);
+  const m = new RegExp(
+    `^(${CERTIFICATE_ID_PREFIX}-\\d{4}-\\d{6})-([${CHECK_ALPHABET}])$`
+  ).exec(id);
   return !!m && checkChar(m[1]) === m[2];
 }
 
@@ -259,15 +286,23 @@ export function isWellFormedCertificateId(id: string): boolean {
  * null (never throws). Only an explicitly-unlocked record with a valid id + date
  * survives; anything else is treated as "no certificate".
  */
-export function validateCertificateRecord(raw: unknown): InterviewCertificateRecord | null {
+export function validateCertificateRecord(
+  raw: unknown
+): InterviewCertificateRecord | null {
   if (!raw || typeof raw !== 'object') return null;
   const r = raw as Record<string, unknown>;
   if (r['unlocked'] !== true) return null;
-  if (typeof r['certificateId'] !== 'string' || r['certificateId'].length === 0) return null;
-  if (typeof r['unlockedAt'] !== 'string' || Number.isNaN(Date.parse(r['unlockedAt']))) return null;
+  if (typeof r['certificateId'] !== 'string' || r['certificateId'].length === 0)
+    return null;
+  if (
+    typeof r['unlockedAt'] !== 'string' ||
+    Number.isNaN(Date.parse(r['unlockedAt']))
+  )
+    return null;
 
   const name =
-    typeof r['recipientName'] === 'string' && r['recipientName'].trim().length > 0
+    typeof r['recipientName'] === 'string' &&
+    r['recipientName'].trim().length > 0
       ? r['recipientName'].trim().slice(0, 60)
       : undefined;
 

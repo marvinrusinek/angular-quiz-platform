@@ -39,12 +39,24 @@ export class OptionLockPolicyService {
     const bindings = params.bindings ?? [];
 
     if (!bindings.length) {
-      return this.buildLockResult(false, new Set<number>(), params.resolvedType, false, false);
+      return this.buildLockResult(
+        false,
+        new Set<number>(),
+        params.resolvedType,
+        false,
+        false
+      );
     }
 
     if (params.forceDisableAll) {
       const locked = this.applyForceDisableAll(bindings);
-      return this.buildLockResult(true, locked, params.resolvedType, false, false);
+      return this.buildLockResult(
+        true,
+        locked,
+        params.resolvedType,
+        false,
+        false
+      );
     }
 
     const { hasCorrectSelection, allCorrectSelected, isPerfect } =
@@ -106,7 +118,9 @@ export class OptionLockPolicyService {
       if (b.option) b.option.active = false;
     }
     return new Set(
-      bindings.map((b) => b.option?.optionId).filter((id): id is number => typeof id === 'number')
+      bindings
+        .map((b) => b.option?.optionId)
+        .filter((id): id is number => typeof id === 'number')
     );
   }
 
@@ -124,7 +138,10 @@ export class OptionLockPolicyService {
     // is how the answer key leaks into the UI.
     const verdictState = this.resolveVerdictState();
     if (verdictState) {
-      const authorized = this.applyAuthorizedCorrectness(bindings, verdictState);
+      const authorized = this.applyAuthorizedCorrectness(
+        bindings,
+        verdictState
+      );
       if (authorized) return authorized;
     }
 
@@ -151,7 +168,9 @@ export class OptionLockPolicyService {
     // the verdict lands, which is the conservative direction: a lock that
     // arrives a round trip late is recoverable, a lock applied to a question
     // the server never called complete is not.
-    const hasCorrectSelection = bindings.some((b) => b.isSelected && b.isCorrect === true);
+    const hasCorrectSelection = bindings.some(
+      (b) => b.isSelected && b.isCorrect === true
+    );
 
     return { hasCorrectSelection, allCorrectSelected: false, isPerfect: false };
   }
@@ -183,7 +202,11 @@ export class OptionLockPolicyService {
   private applyAuthorizedCorrectness(
     bindings: OptionBindings[],
     state: QuestionVerdictState
-  ): { hasCorrectSelection: boolean; allCorrectSelected: boolean; isPerfect: boolean } | null {
+  ): {
+    hasCorrectSelection: boolean;
+    allCorrectSelected: boolean;
+    isPerfect: boolean;
+  } | null {
     // On a terminal phase the whole correct set is authorized, so every binding
     // can be told what it is. While incomplete, only the user's own picks carry
     // a verdict — the rest stay unknown rather than being forced to false.
@@ -210,8 +233,12 @@ export class OptionLockPolicyService {
       if (own !== undefined) b.isCorrect = own;
     }
 
-    const hasCorrectSelection = bindings.some((b) => b.isSelected && b.isCorrect === true);
-    const hasIncorrectSelection = bindings.some((b) => b.isSelected && b.isCorrect === false);
+    const hasCorrectSelection = bindings.some(
+      (b) => b.isSelected && b.isCorrect === true
+    );
+    const hasIncorrectSelection = bindings.some(
+      (b) => b.isSelected && b.isCorrect === false
+    );
 
     // On `expired` the completion question is unanswered, and an expiry is not
     // an achievement — treat it as not-complete rather than inferring it from
@@ -255,7 +282,10 @@ export class OptionLockPolicyService {
         // Multi-answer: Got all corrects, but maybe some incorrects too.
         // Disable everything EXCEPT the currently selected ones (to allow unselecting).
         shouldDisable = !b.isSelected;
-      } else if (resolvedType === QuestionType.SingleAnswer && hasCorrectSelection) {
+      } else if (
+        resolvedType === QuestionType.SingleAnswer &&
+        hasCorrectSelection
+      ) {
         // Single-answer: unlock the selected one so it stays 'alive', lock others
         shouldDisable = !b.isSelected;
       }

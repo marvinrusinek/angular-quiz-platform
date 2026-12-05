@@ -68,7 +68,10 @@ beforeEach(() => {
   TestBed.configureTestingModule({
     providers: [
       { provide: QuizService, useValue: quizState },
-      { provide: TimerService, useValue: { expiredForQuestionIndexSig, expiredOnArrivalSig } },
+      {
+        provide: TimerService,
+        useValue: { expiredForQuestionIndexSig, expiredOnArrivalSig }
+      },
       { provide: QuizDotStatusService, useValue: { timedOutFetForced } },
       OptionItemTimerStateService
     ]

@@ -94,19 +94,27 @@ describe('practice-scoring — question type comes from the DECLARED type', () =
   it('a DECLARED multi-answer question is multi even with ONE correct option', () => {
     // The count says single. The declaration says multiple. The declaration wins
     // — this is the demotion that broke shuffled multi-answer questions before.
-    const declaredMulti = question('Declared multi', QuestionType.MultipleAnswer, [
-      { id: 1, text: 'only right', correct: true },
-      { id: 2, text: 'wrong' }
-    ]);
+    const declaredMulti = question(
+      'Declared multi',
+      QuestionType.MultipleAnswer,
+      [
+        { id: 1, text: 'only right', correct: true },
+        { id: 2, text: 'wrong' }
+      ]
+    );
     expect(isMultiAnswerQuestion(declaredMulti)).toBe(true);
     expect(declaredMultiAnswer(declaredMulti)).toBe(true);
   });
 
   it('a DECLARED single question stays single even with TWO correct options', () => {
-    const declaredSingle = question('Declared single', QuestionType.SingleAnswer, [
-      { id: 1, text: 'a', correct: true },
-      { id: 2, text: 'b', correct: true }
-    ]);
+    const declaredSingle = question(
+      'Declared single',
+      QuestionType.SingleAnswer,
+      [
+        { id: 1, text: 'a', correct: true },
+        { id: 2, text: 'b', correct: true }
+      ]
+    );
     expect(isMultiAnswerQuestion(declaredSingle)).toBe(false);
     expect(declaredMultiAnswer(declaredSingle)).toBe(false);
   });
@@ -123,7 +131,9 @@ describe('practice-scoring — question type comes from the DECLARED type', () =
     } as unknown as QuizQuestion;
 
     for (const option of apiShaped.options ?? []) {
-      expect(Object.prototype.hasOwnProperty.call(option, 'correct')).toBe(false);
+      expect(Object.prototype.hasOwnProperty.call(option, 'correct')).toBe(
+        false
+      );
     }
     expect(isMultiAnswerQuestion(apiShaped)).toBe(true);
   });
@@ -147,22 +157,33 @@ describe('practice-scoring — question type comes from the DECLARED type', () =
 });
 
 describe('practice-scoring — the Next gate (verified topic-quiz behaviour)', () => {
-  const resolve = (q: QuizQuestion, ids: number[]) => serverRule({ [q.questionText!]: ids });
+  const resolve = (q: QuizQuestion, ids: number[]) =>
+    serverRule({ [q.questionText!]: ids });
 
   it('SINGLE: a WRONG selection enables Next', () => {
-    expect(canAdvanceFromQuestion(single, [1], resolve(single, [1]))).toBe(true);
+    expect(canAdvanceFromQuestion(single, [1], resolve(single, [1]))).toBe(
+      true
+    );
     expect(isQuestionResolved(single, [1], resolve(single, [1]))).toBe(false);
   });
 
   it('SINGLE: a correct selection enables Next and resolves', () => {
-    expect(canAdvanceFromQuestion(single, [2], resolve(single, [2]))).toBe(true);
+    expect(canAdvanceFromQuestion(single, [2], resolve(single, [2]))).toBe(
+      true
+    );
     expect(isQuestionResolved(single, [2], resolve(single, [2]))).toBe(true);
   });
 
   it('TRUE/FALSE: a wrong selection enables Next but does not resolve', () => {
-    expect(canAdvanceFromQuestion(trueFalse, [2], resolve(trueFalse, [2]))).toBe(true);
-    expect(isQuestionResolved(trueFalse, [2], resolve(trueFalse, [2]))).toBe(false);
-    expect(isQuestionResolved(trueFalse, [1], resolve(trueFalse, [1]))).toBe(true);
+    expect(
+      canAdvanceFromQuestion(trueFalse, [2], resolve(trueFalse, [2]))
+    ).toBe(true);
+    expect(isQuestionResolved(trueFalse, [2], resolve(trueFalse, [2]))).toBe(
+      false
+    );
+    expect(isQuestionResolved(trueFalse, [1], resolve(trueFalse, [1]))).toBe(
+      true
+    );
   });
 
   it('MULTI: a PARTIAL selection does NOT enable Next and does not resolve', () => {
@@ -171,14 +192,20 @@ describe('practice-scoring — the Next gate (verified topic-quiz behaviour)', (
   });
 
   it('MULTI: only the EXACT correct set enables Next', () => {
-    expect(canAdvanceFromQuestion(multi, [1, 3], resolve(multi, [1, 3]))).toBe(true);
-    expect(isQuestionResolved(multi, [3, 1], resolve(multi, [3, 1]))).toBe(true);
+    expect(canAdvanceFromQuestion(multi, [1, 3], resolve(multi, [1, 3]))).toBe(
+      true
+    );
+    expect(isQuestionResolved(multi, [3, 1], resolve(multi, [3, 1]))).toBe(
+      true
+    );
   });
 
   it('an EMPTY selection never enables Next, for either type', () => {
     expect(canAdvanceFromQuestion(single, [], NOTHING_AUTHORIZED)).toBe(false);
     expect(canAdvanceFromQuestion(multi, [], NOTHING_AUTHORIZED)).toBe(false);
-    expect(canAdvanceFromQuestion(single, undefined, NOTHING_AUTHORIZED)).toBe(false);
+    expect(canAdvanceFromQuestion(single, undefined, NOTHING_AUTHORIZED)).toBe(
+      false
+    );
   });
 
   it('NO LOCAL FALLBACK: an unauthorized verdict never resolves, however right the picks look', () => {
@@ -187,7 +214,9 @@ describe('practice-scoring — the Next gate (verified topic-quiz behaviour)', (
     // verdict and not the options.
     expect(isQuestionResolved(multi, [1, 3], NOTHING_AUTHORIZED)).toBe(false);
     expect(isQuestionResolved(single, [2], NOTHING_AUTHORIZED)).toBe(false);
-    expect(canAdvanceFromQuestion(multi, [1, 3], NOTHING_AUTHORIZED)).toBe(false);
+    expect(canAdvanceFromQuestion(multi, [1, 3], NOTHING_AUTHORIZED)).toBe(
+      false
+    );
   });
 
   it('FAILS CLOSED on an undeclared type: one pick is not enough to advance', () => {
@@ -201,7 +230,9 @@ describe('practice-scoring — the Next gate (verified topic-quiz behaviour)', (
     } as unknown as QuizQuestion;
     // Unknown must not be treated as single-answer, which would let a
     // multi-answer question advance on a single pick.
-    expect(canAdvanceFromQuestion(undeclared, [1], NOTHING_AUTHORIZED)).toBe(false);
+    expect(canAdvanceFromQuestion(undeclared, [1], NOTHING_AUTHORIZED)).toBe(
+      false
+    );
   });
 });
 

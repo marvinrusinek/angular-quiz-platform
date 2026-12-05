@@ -21,7 +21,9 @@ export class QqcOrchLifecycleService {
     this.wireQuestionStateSubscriptions(host);
     this.wireNavigationSubscriptions(host);
 
-    const initialIdx = host.lifecycle.computeInitialQuestionIndex(host.activatedRoute);
+    const initialIdx = host.lifecycle.computeInitialQuestionIndex(
+      host.activatedRoute
+    );
     host.currentQuestionIndex.set(initialIdx.currentQuestionIndex);
     host.fixedQuestionIndex.set(initialIdx.fixedQuestionIndex);
 
@@ -92,7 +94,10 @@ export class QqcOrchLifecycleService {
     });
     renderReady$.pipe(takeUntilDestroyed(host.destroyRef)).subscribe();
 
-    document.addEventListener('visibilitychange', host.onVisibilityChange.bind(host));
+    document.addEventListener(
+      'visibilitychange',
+      host.onVisibilityChange.bind(host)
+    );
   }
 
   /**
@@ -162,7 +167,9 @@ export class QqcOrchLifecycleService {
   private setupFirstQuestionData(host: Host): void {
     const qInit = host.question();
     if (qInit) {
-      host.data.set(host.questionLoader.buildInitialData(qInit, host.options() ?? []));
+      host.data.set(
+        host.questionLoader.buildInitialData(qInit, host.options() ?? [])
+      );
     }
     host.initializeForm();
     host.quizStateService.setLoading(true);
@@ -179,8 +186,10 @@ export class QqcOrchLifecycleService {
       onQuestionsLoaded: (_questions: QuizQuestion[]) => {}
     });
 
-    const questionIndexParam = host.activatedRoute.snapshot.paramMap.get('questionIndex');
-    const firstQuestionIndex = host.initializer.parseQuestionIndexFromRoute(questionIndexParam);
+    const questionIndexParam =
+      host.activatedRoute.snapshot.paramMap.get('questionIndex');
+    const firstQuestionIndex =
+      host.initializer.parseQuestionIndexFromRoute(questionIndexParam);
     const firstQResult = host.initializer.setQuestionFirst({
       index: firstQuestionIndex,
       questionsArray: host.questionsArray()
@@ -195,7 +204,10 @@ export class QqcOrchLifecycleService {
         host.lastProcessedQuestionIndex = firstQResult.questionIndex;
       }
       setTimeout(() => {
-        host.updateExplanationIfAnswered(firstQResult.questionIndex, firstQResult.currentQuestion!);
+        host.updateExplanationIfAnswered(
+          firstQResult.questionIndex,
+          firstQResult.currentQuestion!
+        );
       }, 50);
     }
   }
@@ -211,7 +223,10 @@ export class QqcOrchLifecycleService {
         host.selectionMessageService.pushMessage(initialMessage, 0);
       }
     } else {
-      host.resetManager.clearSelection(host.correctAnswers, host.currentQuestion());
+      host.resetManager.clearSelection(
+        host.correctAnswers,
+        host.currentQuestion()
+      );
     }
   }
 
@@ -240,7 +255,9 @@ export class QqcOrchLifecycleService {
       emitPassiveNow: (i0: number) => host.emitPassiveNow(i0),
       prewarmResolveFormatted: (i0: number) => {
         if (!host._formattedByIndex?.has?.(i0)) {
-          host.resolveFormatted(i0, { useCache: true, setCache: true }).catch(() => {});
+          host
+            .resolveFormatted(i0, { useCache: true, setCache: true })
+            .catch(() => {});
         }
       },
       onTimerExpiredFor: (i0: number) => host.onTimerExpiredFor(i0)
@@ -350,7 +367,9 @@ export class QqcOrchLifecycleService {
         host.explanationVisible.set(false);
         host.explanationText.set('');
         try {
-          const question = await firstValueFrom(host.quizService.getQuestionByIndex(questionIndex));
+          const question = await firstValueFrom(
+            host.quizService.getQuestionByIndex(questionIndex)
+          );
           if (!question) return;
         } catch (err: unknown) {
           swallow('qqc-orch-lifecycle.service.ts getQuestionByIndex', err);
@@ -376,7 +395,9 @@ export class QqcOrchLifecycleService {
    */
   onTimerExpired(host: Host): void {
     if (host.timerService.expiredOnArrivalSig() !== -1) return;
-    host.onQuestionTimedOut(host.normalizeIndex(host.currentQuestionIndex() ?? 0));
+    host.onQuestionTimedOut(
+      host.normalizeIndex(host.currentQuestionIndex() ?? 0)
+    );
   }
 
   /** Wire the timer-expired and timer-stop subscriptions. */
@@ -479,13 +500,15 @@ export class QqcOrchLifecycleService {
 
     const index = host.currentQuestionIndex();
 
-    const setupResult = await host.questionLoader.performAfterViewInitQuestionSetup({
-      questionsArray: host.questionsArray(),
-      currentQuestionIndex: index,
-      getFormattedExplanation: (q: QuizQuestion, i: number) =>
-        host.explanationManager.getFormattedExplanation(q, i),
-      updateExplanationUI: (i: number, text: string) => host.updateExplanationUI(i, text)
-    });
+    const setupResult =
+      await host.questionLoader.performAfterViewInitQuestionSetup({
+        questionsArray: host.questionsArray(),
+        currentQuestionIndex: index,
+        getFormattedExplanation: (q: QuizQuestion, i: number) =>
+          host.explanationManager.getFormattedExplanation(q, i),
+        updateExplanationUI: (i: number, text: string) =>
+          host.updateExplanationUI(i, text)
+      });
 
     if (!setupResult) {
       setTimeout(() => host.ngAfterViewInit(), 50);
@@ -495,14 +518,20 @@ export class QqcOrchLifecycleService {
 
   runOnDestroy(host: Host): void {
     try {
-      document.removeEventListener('visibilitychange', host.onVisibilityChange.bind(host));
+      document.removeEventListener(
+        'visibilitychange',
+        host.onVisibilityChange.bind(host)
+      );
     } catch (err: unknown) {
       swallow('qqc-orch-lifecycle.service.ts removeEventListener', err);
     }
     try {
       host.nextButtonStateService.cleanupNextButtonStateStream();
     } catch (err: unknown) {
-      swallow('qqc-orch-lifecycle.service.ts cleanupNextButtonStateStream', err);
+      swallow(
+        'qqc-orch-lifecycle.service.ts cleanupNextButtonStateStream',
+        err
+      );
     }
     // Defence in depth: every subscription pushed onto displaySubscriptions now
     // also carries takeUntilDestroyed, but this array was previously ONLY cleared

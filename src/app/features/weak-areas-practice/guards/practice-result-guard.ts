@@ -22,7 +22,8 @@ export class PracticeResultGuard implements CanActivate {
     if (this.session.hasResult()) return true;
     // An ACTIVE session means the user got here without finishing — send them
     // back to the questions rather than to Quiz Selection.
-    if (this.session.hasSession()) return this.router.createUrlTree(['/practice/weak-areas']);
+    if (this.session.hasSession())
+      return this.router.createUrlTree(['/practice/weak-areas']);
     return this.router.createUrlTree(['/quiz']);
   }
 }

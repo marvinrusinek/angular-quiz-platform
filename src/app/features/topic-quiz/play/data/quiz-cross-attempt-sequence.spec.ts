@@ -3,7 +3,10 @@ import { signal } from '@angular/core';
 import { QuizService } from './quiz.service';
 import { QuizScoringService } from './quiz-scoring.service';
 import { SK_RESULTS_REACHED_ATTEMPT } from '@shared/constants/session-keys';
-import { toDurableFinalResult, type FinalResult } from '@shared/models/Final-Result.model';
+import {
+  toDurableFinalResult,
+  type FinalResult
+} from '@shared/models/Final-Result.model';
 
 /**
  * Regression coverage for the specific cross-attempt edge the direct-route
@@ -25,7 +28,10 @@ import { toDurableFinalResult, type FinalResult } from '@shared/models/Final-Res
  * Quiz B starts, and hasValidResultFor must reject it via the attemptId
  * mismatch, not merely the quizId mismatch.
  */
-function makeQuizService(totalQuestions: number, attemptId: string): QuizService {
+function makeQuizService(
+  totalQuestions: number,
+  attemptId: string
+): QuizService {
   const instance = Object.create(QuizService.prototype) as QuizService;
   (instance as any).finalResultSig = signal<FinalResult | null>(null);
   (instance as any).totalQuestions = signal(totalQuestions);
@@ -34,13 +40,18 @@ function makeQuizService(totalQuestions: number, attemptId: string): QuizService
 }
 
 function makeScoringService(): QuizScoringService {
-  const instance = Object.create(QuizScoringService.prototype) as QuizScoringService;
+  const instance = Object.create(
+    QuizScoringService.prototype
+  ) as QuizScoringService;
   (instance as any).highScoresLocal = [];
   return instance;
 }
 
 function persistSnapshot(result: FinalResult): void {
-  sessionStorage.setItem('finalResult', JSON.stringify(toDurableFinalResult(result)));
+  sessionStorage.setItem(
+    'finalResult',
+    JSON.stringify(toDurableFinalResult(result))
+  );
 }
 
 describe('Cross-attempt sequence: A completed -> B started (new attemptId) -> direct nav to A mid-B -> B completes', () => {
@@ -69,7 +80,12 @@ describe('Cross-attempt sequence: A completed -> B started (new attemptId) -> di
       completedAt: Date.now()
     };
     persistSnapshot(snapshotA);
-    scoringSvc.recordCompletedQuizScore('quizA', snapshotA.percentage, snapshotA.total, attA);
+    scoringSvc.recordCompletedQuizScore(
+      'quizA',
+      snapshotA.percentage,
+      snapshotA.total,
+      attA
+    );
 
     expect(quizSvc.getCurrentAttemptId()).toBe(attA);
     expect(sessionStorage.getItem('finalResult')).not.toBeNull();
@@ -91,7 +107,9 @@ describe('Cross-attempt sequence: A completed -> B started (new attemptId) -> di
 
     expect(quizSvc.getCurrentAttemptId()).toBe(attB);
     expect(sessionStorage.getItem('finalResult')).toBeNull();
-    expect(sessionStorage.getItem(SK_RESULTS_REACHED_ATTEMPT)).toBe(`quizA|${attA}`); // stale, unchanged
+    expect(sessionStorage.getItem(SK_RESULTS_REACHED_ATTEMPT)).toBe(
+      `quizA|${attA}`
+    ); // stale, unchanged
 
     // ── Step 3: Before completing B, directly open /quiz/results/quizA ──
     // No snapshot (cleared in step 2), and the stale marker names att A,
@@ -102,7 +120,9 @@ describe('Cross-attempt sequence: A completed -> B started (new attemptId) -> di
     // are both unaffected by merely attempting this navigation.
     expect(scoringSvc.highScoresLocal).toHaveLength(1);
     expect(scoringSvc.highScoresLocal[0].attemptId).toBe(attA);
-    expect(sessionStorage.getItem(SK_RESULTS_REACHED_ATTEMPT)).toBe(`quizA|${attA}`);
+    expect(sessionStorage.getItem(SK_RESULTS_REACHED_ATTEMPT)).toBe(
+      `quizA|${attA}`
+    );
 
     // ── Step 4: Return to B, complete it for real ───────────────────────
     sessionStorage.setItem(SK_RESULTS_REACHED_ATTEMPT, `quizB|${attB}`); // markResultsReached('quizB')
@@ -115,16 +135,28 @@ describe('Cross-attempt sequence: A completed -> B started (new attemptId) -> di
     const byAttempt = Object.fromEntries(
       scoringSvc.highScoresLocal.map((r: any) => [r.attemptId, r])
     );
-    expect(byAttempt[attA]).toMatchObject({ quizId: 'quizA', totalQuestions: 5, score: 100 });
-    expect(byAttempt[attB]).toMatchObject({ quizId: 'quizB', totalQuestions: 4, score: 75 });
+    expect(byAttempt[attA]).toMatchObject({
+      quizId: 'quizA',
+      totalQuestions: 5,
+      score: 100
+    });
+    expect(byAttempt[attB]).toMatchObject({
+      quizId: 'quizB',
+      totalQuestions: 4,
+      score: 75
+    });
 
     // No Quiz A row was ever created attributed to B's attempt id, and
     // vice versa.
     expect(
-      scoringSvc.highScoresLocal.some((r: any) => r.quizId === 'quizA' && r.attemptId === attB)
+      scoringSvc.highScoresLocal.some(
+        (r: any) => r.quizId === 'quizA' && r.attemptId === attB
+      )
     ).toBe(false);
     expect(
-      scoringSvc.highScoresLocal.some((r: any) => r.quizId === 'quizB' && r.attemptId === attA)
+      scoringSvc.highScoresLocal.some(
+        (r: any) => r.quizId === 'quizB' && r.attemptId === attA
+      )
     ).toBe(false);
   });
 

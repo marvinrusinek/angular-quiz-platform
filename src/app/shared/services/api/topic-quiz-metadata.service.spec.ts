@@ -1,5 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting
+} from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
 
 import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
@@ -55,8 +58,18 @@ describe('TopicQuizMetadataService', () => {
     service.load().subscribe();
     flush({
       quizzes: [
-        { quizId: 'rxjs', milestone: 'RxJS', facts: ['A', 'B'], questionCount: 10 },
-        { quizId: 'signals', milestone: 'Signals', facts: ['C'], questionCount: 10 }
+        {
+          quizId: 'rxjs',
+          milestone: 'RxJS',
+          facts: ['A', 'B'],
+          questionCount: 10
+        },
+        {
+          quizId: 'signals',
+          milestone: 'Signals',
+          facts: ['C'],
+          questionCount: 10
+        }
       ]
     });
 
@@ -66,7 +79,9 @@ describe('TopicQuizMetadataService', () => {
 
   it('a quiz with no facts yields an empty list, not undefined', () => {
     service.load().subscribe();
-    flush({ quizzes: [{ quizId: 'rxjs', milestone: 'RxJS', questionCount: 10 }] });
+    flush({
+      quizzes: [{ quizId: 'rxjs', milestone: 'RxJS', questionCount: 10 }]
+    });
     expect(service.factsFor('rxjs')).toEqual([]);
   });
 
@@ -80,7 +95,9 @@ describe('TopicQuizMetadataService', () => {
 
   it('drops blank and non-string entries rather than rendering them', () => {
     service.load().subscribe();
-    flush({ quizzes: [{ quizId: 'rxjs', facts: ['A', '', '   ', 42, null, 'B'] }] });
+    flush({
+      quizzes: [{ quizId: 'rxjs', facts: ['A', '', '   ', 42, null, 'B'] }]
+    });
     expect(service.factsFor('rxjs')).toEqual(['A', 'B']);
   });
 
@@ -163,14 +180,18 @@ describe('TopicQuizMetadataService — imagery', () => {
   it('serves the image from the metadata response', () => {
     service.load().subscribe();
     http.expectOne(`${BASE}/quizzes`).flush({
-      quizzes: [{ quizId: 'rxjs', image: 'https://cdn.test/rxjs.png', facts: [] }]
+      quizzes: [
+        { quizId: 'rxjs', image: 'https://cdn.test/rxjs.png', facts: [] }
+      ]
     });
     expect(service.imageFor('rxjs')).toBe('https://cdn.test/rxjs.png');
   });
 
   it('reports an EMPTY STRING when the server gives no image', () => {
     service.load().subscribe();
-    http.expectOne(`${BASE}/quizzes`).flush({ quizzes: [{ quizId: 'rxjs', facts: [] }] });
+    http
+      .expectOne(`${BASE}/quizzes`)
+      .flush({ quizzes: [{ quizId: 'rxjs', facts: [] }] });
     // '' is what makes `api || bundled` fall through to the transitional value.
     expect(service.imageFor('rxjs')).toBe('');
     expect(service.imageFor('unknown')).toBe('');
@@ -206,7 +227,9 @@ describe('TopicQuizMetadataService — imagery', () => {
   it('facts and imagery arrive from the SAME single request', () => {
     service.load().subscribe();
     http.expectOne(`${BASE}/quizzes`).flush({
-      quizzes: [{ quizId: 'rxjs', image: 'https://cdn.test/rxjs.png', facts: ['A'] }]
+      quizzes: [
+        { quizId: 'rxjs', image: 'https://cdn.test/rxjs.png', facts: ['A'] }
+      ]
     });
     expect(service.imageFor('rxjs')).toBe('https://cdn.test/rxjs.png');
     expect(service.factsFor('rxjs')).toEqual(['A']);
@@ -360,7 +383,9 @@ describe('TopicQuizMetadataService — question count', () => {
 
   it('a zero questionCount is preserved as 0, not coerced to null', () => {
     service.load().subscribe();
-    http.expectOne(`${BASE}/quizzes`).flush({ quizzes: [{ quizId: 'rxjs', questionCount: 0 }] });
+    http
+      .expectOne(`${BASE}/quizzes`)
+      .flush({ quizzes: [{ quizId: 'rxjs', questionCount: 0 }] });
     expect(service.questionCountByQuiz().get('rxjs')).toBe(0);
   });
 
@@ -379,7 +404,14 @@ describe('TopicQuizMetadataService — question count', () => {
   it('question count arrives from the SAME single request as facts/imagery/milestone/difficulty', () => {
     service.load().subscribe();
     http.expectOne(`${BASE}/quizzes`).flush({
-      quizzes: [{ quizId: 'rxjs', milestone: 'RxJS', difficulty: 'advanced', questionCount: 12 }]
+      quizzes: [
+        {
+          quizId: 'rxjs',
+          milestone: 'RxJS',
+          difficulty: 'advanced',
+          questionCount: 12
+        }
+      ]
     });
     expect(service.questionCountByQuiz().get('rxjs')).toBe(12);
     expect(service.difficultyByQuiz().get('rxjs')).toBe('advanced');

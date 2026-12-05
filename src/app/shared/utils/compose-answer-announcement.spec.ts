@@ -1,4 +1,7 @@
-import { composeAnswerAnnouncement, htmlToAnnouncementText } from './compose-answer-announcement';
+import {
+  composeAnswerAnnouncement,
+  htmlToAnnouncementText
+} from './compose-answer-announcement';
 
 describe('composeAnswerAnnouncement', () => {
   it('returns empty when there is no feedback text at all (nothing to announce)', () => {
@@ -57,7 +60,9 @@ describe('composeAnswerAnnouncement', () => {
       fetText: '',
       progressGuidance: 'Select 2 more correct answers to continue...'
     });
-    expect(result).toBe("That's correct! Select 2 more correct answers to continue...");
+    expect(result).toBe(
+      "That's correct! Select 2 more correct answers to continue..."
+    );
   });
 
   it('correct but no FET and no "select N more" guidance (e.g. completion/Next-button text): feedback alone', () => {
@@ -78,7 +83,8 @@ describe('composeAnswerAnnouncement', () => {
       feedbackText: "You're right!",
       isCorrect: true,
       fetDue: true,
-      fetText: 'Option 1 is correct because the lever is the manual doohickey trigger.',
+      fetText:
+        'Option 1 is correct because the lever is the manual doohickey trigger.',
       // Even if present, progress guidance must not ALSO be appended once
       // the explanation is due — avoids a 3-part message and matches
       // "Avoid redundant completion/selection messages."
@@ -98,7 +104,9 @@ describe('composeAnswerAnnouncement', () => {
         '<strong>Option 1</strong> is correct because &amp; it triggers the <code>lever</code>.',
       progressGuidance: ''
     });
-    expect(result).toBe("You're right! Option 1 is correct because & it triggers the lever.");
+    expect(result).toBe(
+      "You're right! Option 1 is correct because & it triggers the lever."
+    );
   });
 
   it('full correctness with blank FET text falls back to feedback alone (never announces an empty explanation)', () => {
@@ -124,25 +132,31 @@ describe('composeAnswerAnnouncement', () => {
     // OWN wording is the formatter's responsibility (deriveHeadingHtml),
     // not re-derived or stripped here. This test documents that contract
     // rather than asserting de-duplication this function does not own.
-    expect(result).toBe("You're right! You're right! Option 1 is correct because of the lever.");
+    expect(result).toBe(
+      "You're right! You're right! Option 1 is correct because of the lever."
+    );
   });
 });
 
 describe('htmlToAnnouncementText', () => {
   it('strips inline tags the heading sanitizer allows through', () => {
-    expect(htmlToAnnouncementText('<strong>Option 1</strong> is <em>correct</em>.')).toBe(
-      'Option 1 is correct.'
-    );
+    expect(
+      htmlToAnnouncementText('<strong>Option 1</strong> is <em>correct</em>.')
+    ).toBe('Option 1 is correct.');
   });
 
   it('decodes the handful of entities the sanitizer can produce', () => {
-    expect(htmlToAnnouncementText('A &amp; B &lt;C&gt; &quot;D&quot; &#39;E&#39;&nbsp;F')).toBe(
-      'A & B <C> "D" \'E\' F'
-    );
+    expect(
+      htmlToAnnouncementText(
+        'A &amp; B &lt;C&gt; &quot;D&quot; &#39;E&#39;&nbsp;F'
+      )
+    ).toBe('A & B <C> "D" \'E\' F');
   });
 
   it('collapses whitespace left behind by stripped tags', () => {
-    expect(htmlToAnnouncementText('Option  1<br>  is   correct')).toBe('Option 1 is correct');
+    expect(htmlToAnnouncementText('Option  1<br>  is   correct')).toBe(
+      'Option 1 is correct'
+    );
   });
 
   it('returns an empty string for empty/whitespace-only input', () => {

@@ -30,7 +30,9 @@ export class QqcFeedbackManagerService {
   // ── injects ─────────────────────────────────────────────────────
   private readonly explanationTextService = inject(ExplanationTextService);
   private readonly feedbackService = inject(FeedbackService);
-  private readonly quizQuestionManagerService = inject(QuizQuestionManagerService);
+  private readonly quizQuestionManagerService = inject(
+    QuizQuestionManagerService
+  );
   private readonly quizService = inject(QuizService);
   private readonly verdicts = inject(QuestionVerdictService);
   private readonly selectedOptionService = inject(SelectedOptionService);
@@ -50,7 +52,9 @@ export class QqcFeedbackManagerService {
       return optionsToDisplay.map((option) => ({
         ...option,
         active: true,
-        feedback: option.feedback || this.generateFeedbackForOption(option, correctMessage),
+        feedback:
+          option.feedback ||
+          this.generateFeedbackForOption(option, correctMessage),
         showIcon: option.correct || option.showIcon,
         selected: option.selected ?? false
       }));
@@ -79,13 +83,15 @@ export class QqcFeedbackManagerService {
   ): Promise<void> {
     if (!currentQuestion || !Array.isArray(currentQuestion.options)) return;
 
-    const allCorrectSelected = this.selectedOptionService.areAllCorrectAnswersSelected(
-      currentQuestion,
-      selectedIndices
-    );
+    const allCorrectSelected =
+      this.selectedOptionService.areAllCorrectAnswersSelected(
+        currentQuestion,
+        selectedIndices
+      );
 
     for (const opt of currentQuestion.options) {
-      opt.highlight = !this.isCorrectOption(currentQuestion, opt) && allCorrectSelected;
+      opt.highlight =
+        !this.isCorrectOption(currentQuestion, opt) && allCorrectSelected;
     }
   }
 
@@ -111,13 +117,20 @@ export class QqcFeedbackManagerService {
    * honest render for it is no correctness at all. Guessing from the local bank
    * would work right up until the bank leaves the bundle, then fail silently.
    */
-  private isCorrectOption(question: QuizQuestion | null, option: Option): boolean {
+  private isCorrectOption(
+    question: QuizQuestion | null,
+    option: Option
+  ): boolean {
     const quizId = (this.quizService as any)?.quizId as string | undefined;
     const questionText = question?.questionText;
     const optionText = option?.text;
 
     if (quizId && questionText && optionText) {
-      const own = this.verdicts.verdictForOption(quizId, questionText, optionText);
+      const own = this.verdicts.verdictForOption(
+        quizId,
+        questionText,
+        optionText
+      );
       if (own !== null) return own;
 
       const state = this.verdicts.verdictFor(quizId, questionText);
@@ -197,7 +210,8 @@ export class QqcFeedbackManagerService {
       opt.selected = isSelected;
 
       const qIdx = currentQuestionIndex ?? 0;
-      const selections = this.selectedOptionService.getSelectedOptionsForQuestion(qIdx) ?? [];
+      const selections =
+        this.selectedOptionService.getSelectedOptionsForQuestion(qIdx) ?? [];
       const isMulti = questionType === QuestionType.MultipleAnswer;
       const isLastSelection =
         isSelected &&
@@ -270,7 +284,8 @@ export class QqcFeedbackManagerService {
     optionBindings: OptionBindings[]
   ): OptionBindings | null {
     const currentSelected =
-      this.selectedOptionService.selectedOptionsMap.get(currentQuestionIndex) ?? [];
+      this.selectedOptionService.selectedOptionsMap.get(currentQuestionIndex) ??
+      [];
     const selectedKeys = new Set(currentSelected.map((o) => o.optionId));
 
     const b = optionBindings.find((x) => x.option.optionId === opt.optionId);
@@ -298,7 +313,9 @@ export class QqcFeedbackManagerService {
       options: optionBindings.map((b) => b.option),
       question: currentQuestion,
       feedback: opt.feedback ?? '',
-      idx: optionBindings.find((b) => b.option.optionId === opt.optionId)?.index ?? 0,
+      idx:
+        optionBindings.find((b) => b.option.optionId === opt.optionId)?.index ??
+        0,
       correctMessage: ''
     } as FeedbackProps;
   }
@@ -329,7 +346,9 @@ export class QqcFeedbackManagerService {
     if (!params.isUserClickInProgress) return null;
 
     // Reset feedback for this option
-    const showFeedbackForOption = this.resetFeedbackForOption(params.option.optionId!);
+    const showFeedbackForOption = this.resetFeedbackForOption(
+      params.option.optionId!
+    );
     showFeedbackForOption[params.option.optionId!] =
       params.showFeedback && params.selectedOption === params.option;
 
@@ -427,7 +446,11 @@ export class QqcFeedbackManagerService {
     displayExplanation: boolean;
   } | null> {
     try {
-      const event = { option: params.option, index: params.index, checked: params.checked };
+      const event = {
+        option: params.option,
+        index: params.index,
+        checked: params.checked
+      };
       await params.callParentOnOptionClicked(event);
 
       const selectedOptions: SelectedOption[] = [
@@ -454,7 +477,8 @@ export class QqcFeedbackManagerService {
       let correctMessage = '';
       if (this.quizQuestionManagerService.isValidQuestionData(questionData!)) {
         if (params.lastAllCorrect) {
-          const rawExpl = questionData!.explanation ?? 'No explanation available';
+          const rawExpl =
+            questionData!.explanation ?? 'No explanation available';
           explanationToDisplay = rawExpl;
           this.explanationTextService.updateFormattedExplanation(rawExpl);
         }
@@ -488,7 +512,10 @@ export class QqcFeedbackManagerService {
    * Returns the feedback string, or a fallback/error message.
    * Extracted from QuizQuestionComponent.generateFeedbackText().
    */
-  generateFeedbackText(question: QuizQuestion, optionsToDisplay: Option[]): string {
+  generateFeedbackText(
+    question: QuizQuestion,
+    optionsToDisplay: Option[]
+  ): string {
     try {
       // Validate the question and its options
       if (!question || !question.options || question.options.length === 0) {
@@ -501,13 +528,18 @@ export class QqcFeedbackManagerService {
       }
 
       // Extract correct options from the question
-      const correctOptions = question.options.filter((option) => option.correct);
+      const correctOptions = question.options.filter(
+        (option) => option.correct
+      );
       if (correctOptions.length === 0) {
         return 'No correct answers defined for this question.';
       }
 
       // Generate feedback using the feedback service
-      const feedbackText = this.feedbackService.setCorrectMessage(optionsToDisplay, question);
+      const feedbackText = this.feedbackService.setCorrectMessage(
+        optionsToDisplay,
+        question
+      );
 
       return feedbackText || 'No feedback generated for the current question.';
     } catch {
@@ -577,10 +609,11 @@ export class QqcFeedbackManagerService {
       if (q?.options?.length) {
         const numCorrect = q.options.filter((o) => o.correct).length;
         const totalOpts = q.options.length;
-        const msg = this.quizQuestionManagerService.getNumberOfCorrectAnswersText(
-          numCorrect,
-          totalOpts
-        );
+        const msg =
+          this.quizQuestionManagerService.getNumberOfCorrectAnswersText(
+            numCorrect,
+            totalOpts
+          );
 
         if (numCorrect > 1) {
           return { bannerText: msg, numCorrect };

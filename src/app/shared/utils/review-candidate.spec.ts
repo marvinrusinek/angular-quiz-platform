@@ -1,8 +1,11 @@
 import { Quiz, TopicPerformanceRecord } from '@shared/models';
 import { selectReviewCandidate } from './review-candidate';
 
-const quiz = (quizId: string, milestone: string, difficulty = 'beginner'): Quiz =>
-  ({ quizId, milestone, difficulty }) as Quiz;
+const quiz = (
+  quizId: string,
+  milestone: string,
+  difficulty = 'beginner'
+): Quiz => ({ quizId, milestone, difficulty }) as Quiz;
 
 const rec = (
   topicId: string,
@@ -144,7 +147,9 @@ describe('selectReviewCandidate', () => {
       rec('forms', 9, 10, D1)
     ]);
     expect(r?.quizId).toBe('forms');
-    expect(selectReviewCandidate(CATALOG, new Set(), [rec('forms', 1, 2, D1)])).toBeNull();
+    expect(
+      selectReviewCandidate(CATALOG, new Set(), [rec('forms', 1, 2, D1)])
+    ).toBeNull();
     expect(selectReviewCandidate([], ALL, [rec('forms', 1, 2, D1)])).toBeNull();
   });
 

@@ -1,4 +1,11 @@
-import { computed, effect, Service, inject, signal, untracked } from '@angular/core';
+import {
+  computed,
+  effect,
+  Service,
+  inject,
+  signal,
+  untracked
+} from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { Observable, Subscription } from 'rxjs';
 import { distinctUntilChanged, filter, take } from 'rxjs/operators';
@@ -57,7 +64,9 @@ export class SelectionMessageService {
   // Click-driven override consumed by the computed selectionMessageSig.
   // Cleared on nav transitions (see ctor effect) so a prior question's
   // override never bleeds into the next visit.
-  private readonly _clickOverride = signal<{ idx: number; msg: string } | null>(null);
+  private readonly _clickOverride = signal<{ idx: number; msg: string } | null>(
+    null
+  );
 
   // Signal-first options snapshot
   readonly optionsSnapshotSig = signal<Option[]>([]);
@@ -160,7 +169,11 @@ export class SelectionMessageService {
           }
         }
         if (eqId) {
-          const mapped = qs?.scoringService?.quizShuffleService?.toOriginalIndex?.(eqId, idx);
+          const mapped =
+            qs?.scoringService?.quizShuffleService?.toOriginalIndex?.(
+              eqId,
+              idx
+            );
           if (typeof mapped === 'number' && mapped >= 0) origIdx = mapped;
         }
       }
@@ -202,7 +215,8 @@ export class SelectionMessageService {
     const qs: any = this.quizService;
     let origIdx = -1;
     try {
-      const isShuf = qs?.isShuffleEnabled?.() && qs?.shuffledQuestions?.length > 0;
+      const isShuf =
+        qs?.isShuffleEnabled?.() && qs?.shuffledQuestions?.length > 0;
       if (isShuf) {
         let eqId = qs?.quizId || '';
         if (!eqId) {
@@ -213,7 +227,11 @@ export class SelectionMessageService {
           }
         }
         if (eqId) {
-          const mapped = qs?.scoringService?.quizShuffleService?.toOriginalIndex?.(eqId, idx);
+          const mapped =
+            qs?.scoringService?.quizShuffleService?.toOriginalIndex?.(
+              eqId,
+              idx
+            );
           if (typeof mapped === 'number' && mapped >= 0) origIdx = mapped;
         }
       }
@@ -280,13 +298,18 @@ export class SelectionMessageService {
    * A declared type is returned VERBATIM so trueFalse survives as trueFalse
    * instead of collapsing into SingleAnswer.
    */
-  private resolveQType(declared: QuestionType | undefined, correctCount: number): QuestionType {
+  private resolveQType(
+    declared: QuestionType | undefined,
+    correctCount: number
+  ): QuestionType {
     if (declaredIsMultiAnswer({ type: declared } as QuizQuestion) !== null) {
       return declared as QuestionType;
     }
 
     // REMOVE IN /questions CONTENT CUTOVER. Undeclared is not "single".
-    return correctCount > 1 ? QuestionType.MultipleAnswer : QuestionType.SingleAnswer;
+    return correctCount > 1
+      ? QuestionType.MultipleAnswer
+      : QuestionType.SingleAnswer;
   }
 
   public determineSelectionMessage(
@@ -314,7 +337,8 @@ export class SelectionMessageService {
     const selectedKeys = new Set<string | number>();
     for (const o of uiSnapshot) if (o?.selected) selectedKeys.add(keyOf(o));
 
-    const rawSel = this.selectedOptionService?.selectedOptionsMap?.get(questionIndex);
+    const rawSel =
+      this.selectedOptionService?.selectedOptionsMap?.get(questionIndex);
     const extraKeys = this.collectSelectedKeys(rawSel, keyOf);
     for (const k of extraKeys) selectedKeys.add(k);
 
@@ -500,12 +524,17 @@ export class SelectionMessageService {
     opts: Option[];
   }): string {
     const { index, total, qType, opts } = args;
-    if (!opts || opts.length === 0) return index === 0 ? START_MSG : CONTINUE_MSG;
+    if (!opts || opts.length === 0)
+      return index === 0 ? START_MSG : CONTINUE_MSG;
     const isLastQuestion = total > 0 && index === total - 1;
 
     const totalCorrect = opts.filter((o) => isOptionCorrect(o)).length;
-    const selectedCorrect = opts.filter((o) => o.selected && isOptionCorrect(o)).length;
-    const selectedWrong = opts.filter((o) => o.selected && !isOptionCorrect(o)).length;
+    const selectedCorrect = opts.filter(
+      (o) => o.selected && isOptionCorrect(o)
+    ).length;
+    const selectedWrong = opts.filter(
+      (o) => o.selected && !isOptionCorrect(o)
+    ).length;
 
     if (qType === QuestionType.SingleAnswer) {
       // CORRECTNESS COMES FROM THE VERDICT, AND ONLY ONCE IT EXISTS.
@@ -523,7 +552,9 @@ export class SelectionMessageService {
       // is nothing to read. So this waits, and the arrival recomputes.
       const state = this.verdictStateFor(index);
       const phase = state?.phase ?? 'idle';
-      const selectedTexts = opts.filter((o) => o.selected).map((o) => o.text ?? '');
+      const selectedTexts = opts
+        .filter((o) => o.selected)
+        .map((o) => o.text ?? '');
 
       if (selectedTexts.length === 0) {
         return index === 0 ? START_MSG : CONTINUE_MSG;
@@ -544,7 +575,10 @@ export class SelectionMessageService {
       // in flight, with nothing invented about a request in progress.
       if (phase !== 'resolved' && phase !== 'expired') {
         this.recomputeWhenVerdictArrives({ index, total, qType, opts });
-        return this._lastMessageByIndex.get(index) ?? (index === 0 ? START_MSG : CONTINUE_MSG);
+        return (
+          this._lastMessageByIndex.get(index) ??
+          (index === 0 ? START_MSG : CONTINUE_MSG)
+        );
       }
 
       const answeredCorrectly = selectedTexts.some(
@@ -695,7 +729,8 @@ export class SelectionMessageService {
     // by definition, so the corrected `remainingCorrectCount` never reached
     // the message: the count sat at whatever the FIRST check reported until
     // the question finally resolved.
-    const arrivals = this.verdicts?.verdictChanges$ ?? this.verdicts?.terminalVerdicts$;
+    const arrivals =
+      this.verdicts?.verdictChanges$ ?? this.verdicts?.terminalVerdicts$;
     if (!arrivals || typeof arrivals.pipe !== 'function') return;
 
     const key = `${quizId} ${norm(questionText)}`;
@@ -705,7 +740,8 @@ export class SelectionMessageService {
       .pipe(
         filter(
           (arrival) =>
-            arrival.quizId === quizId && norm(arrival.questionText) === norm(questionText)
+            arrival.quizId === quizId &&
+            norm(arrival.questionText) === norm(questionText)
         ),
         take(1)
       )
@@ -715,7 +751,8 @@ export class SelectionMessageService {
         // STALE GUARD: the verdict is current for ITS question, but the user
         // may have moved on — pushing now would put one question's message on
         // another's screen.
-        const showing = service?.getQuestionsInDisplayOrder?.()?.[args.index]?.questionText;
+        const showing =
+          service?.getQuestionsInDisplayOrder?.()?.[args.index]?.questionText;
         if (showing && norm(showing) !== norm(questionText)) return;
 
         // Re-entry is bounded: the phase is terminal now, so the branch
@@ -750,7 +787,10 @@ export class SelectionMessageService {
     this._pendingMsgTokens.set(index, -1);
   }
 
-  public forceNextButtonMessage(index: number, opts: { isLastQuestion?: boolean } = {}): void {
+  public forceNextButtonMessage(
+    index: number,
+    opts: { isLastQuestion?: boolean } = {}
+  ): void {
     const total = this.quizService.totalQuestions();
     const isLast = opts.isLastQuestion ?? (total > 0 && index === total - 1);
     const nextMsg = isLast ? SHOW_RESULTS_MSG : NEXT_BTN_MSG;
@@ -759,7 +799,11 @@ export class SelectionMessageService {
     this.pushMessage(nextMsg, index);
   }
 
-  public enforceBaselineAtInit(i0: number, qType: QuestionType, totalCorrect: number): void {
+  public enforceBaselineAtInit(
+    i0: number,
+    qType: QuestionType,
+    totalCorrect: number
+  ): void {
     if (this._baselineReleased.has(i0)) return;
     // Skip baseline for already-answered questions — pushing "Select N..."
     // would overwrite the nav-driven Answered ✓ message on revisit. A
@@ -789,7 +833,9 @@ export class SelectionMessageService {
 
   public forceBaseline(index: number): void {
     const q = this.getQuestion(index);
-    const totalCorrect = (q?.options ?? []).filter((o: any) => o.correct).length;
+    const totalCorrect = (q?.options ?? []).filter(
+      (o: any) => o.correct
+    ).length;
     const qType = this.resolveQType(q?.type, totalCorrect);
 
     // Clear released state so enforceBaselineAtInit doesn't skip
@@ -825,7 +871,9 @@ export class SelectionMessageService {
 
   public emitFromClick(params: any): void {
     const opts = params.canonicalOptions as Option[];
-    const correctCount = (opts ?? []).filter((o: any) => isOptionCorrect(o)).length;
+    const correctCount = (opts ?? []).filter((o: any) =>
+      isOptionCorrect(o)
+    ).length;
     const declaredType = params.questionType;
     const qType: QuestionType = this.resolveQType(declaredType, correctCount);
 
@@ -839,8 +887,13 @@ export class SelectionMessageService {
     this.pushMessage(msg, params.index);
   }
 
-  private ensureStableIds(index: number, canonical: Option[], uiSnapshot: any[]): void {
-    let fwd = this._idMapByIndex.get(index) ?? new Map<string, string | number>();
+  private ensureStableIds(
+    index: number,
+    canonical: Option[],
+    uiSnapshot: any[]
+  ): void {
+    let fwd =
+      this._idMapByIndex.get(index) ?? new Map<string, string | number>();
     for (const [i, c] of canonical.entries()) {
       const id = c.optionId ?? (c as any).id ?? `q${index}o${i}`;
       c.optionId = id;
@@ -856,8 +909,10 @@ export class SelectionMessageService {
 
   public stableKey(opt: Option, idx?: number): string {
     if (!opt) return `unknown-${idx ?? 0}`;
-    if (opt.optionId != null && String(opt.optionId) !== '-1') return String(opt.optionId);
-    if ((opt as any).id != null && String((opt as any).id) !== '-1') return String((opt as any).id);
+    if (opt.optionId != null && String(opt.optionId) !== '-1')
+      return String(opt.optionId);
+    if ((opt as any).id != null && String((opt as any).id) !== '-1')
+      return String((opt as any).id);
     const v = norm(opt.value);
     const t = norm(opt.text ?? (opt as any).label);
     const core = v || t ? `${v}|${t}` : 'any';
@@ -865,7 +920,12 @@ export class SelectionMessageService {
   }
 
   private toStableId(o: any, idx?: number): number | string {
-    return o?.optionId ?? o?.id ?? o?.value ?? (o?.text ? `t:${o.text}` : `i:${idx ?? 0}`);
+    return (
+      o?.optionId ??
+      o?.id ??
+      o?.value ??
+      (o?.text ? `t:${o.text}` : `i:${idx ?? 0}`)
+    );
   }
 
   private toOption(o: any, idx: number, selectedOverride?: boolean): Option {
@@ -922,7 +982,10 @@ export class SelectionMessageService {
     return keys;
   }
 
-  public reconcileObservedWithCurrentSelection(index: number, optionsNow: Option[]): void {
+  public reconcileObservedWithCurrentSelection(
+    index: number,
+    optionsNow: Option[]
+  ): void {
     const totalCorrect = optionsNow.filter((o) => !!o?.correct).length;
     const q = this.getQuestion(index);
     const qType = this.resolveQType(q?.type, totalCorrect);

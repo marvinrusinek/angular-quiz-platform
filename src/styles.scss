@@ -9,7 +9,7 @@
    THEME CSS CUSTOM PROPERTIES
 ───────────────────────────────────────────────*/
 :root,
-[data-theme="light"] {
+[data-theme='light'] {
   --bg-primary: #ffffff;
   --bg-secondary: #f5f5f5;
   --bg-card: #ffffff;
@@ -57,7 +57,7 @@
   --mdc-switch-unselected-handle-color: #{vars.$black};
 }
 
-[data-theme="dark"] {
+[data-theme='dark'] {
   --bg-primary: #2b2d35;
   --bg-secondary: #353840;
   --bg-card: #3a3d46;
@@ -152,7 +152,9 @@ body {
   line-height: 1.4;
   background-color: var(--bg-primary);
   color: var(--text-primary);
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
   overflow-x: hidden;
 }
 
@@ -165,7 +167,9 @@ body {
   overflow: clip;
 }
 
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -205,15 +209,22 @@ aqp-option-item {
     margin-right: 0 !important;
     background: transparent !important;
   }
-
 }
 
 /* High scores alternating row colors (global, all screen sizes) */
-aqp-results-summary .summary-report .high-scores-table .hs-body > .hs-row:nth-child(odd) {
+aqp-results-summary
+  .summary-report
+  .high-scores-table
+  .hs-body
+  > .hs-row:nth-child(odd) {
   background-color: rgba(0, 0, 0, 0.08) !important;
 }
 
-aqp-results-summary .summary-report .high-scores-table .hs-body > .hs-row:nth-child(even) {
+aqp-results-summary
+  .summary-report
+  .high-scores-table
+  .hs-body
+  > .hs-row:nth-child(even) {
   background-color: transparent !important;
 }
 
@@ -536,8 +547,11 @@ button.mat-mdc-menu-trigger {
 }
 
 /* Dark theme: the logo's navy lettering needs a light backing. */
-[data-theme="dark"] mat-card mat-card-header .header-image,
-[data-theme="dark"] mat-card mat-card-header img.header-image.mat-mdc-card-avatar {
+[data-theme='dark'] mat-card mat-card-header .header-image,
+[data-theme='dark']
+  mat-card
+  mat-card-header
+  img.header-image.mat-mdc-card-avatar {
   padding: 3px 10px;
   box-sizing: border-box;
   background: #fff;
@@ -547,7 +561,7 @@ button.mat-mdc-menu-trigger {
 /* ─────────────────────────────────────────────
    DARK MODE OVERRIDES (QuizComponent only)
 ───────────────────────────────────────────────*/
-[data-theme="dark"] aqp-quiz-component {
+[data-theme='dark'] aqp-quiz-component {
   // Material card on quiz page
   .mat-mdc-card,
   mat-card {
@@ -705,7 +719,7 @@ button.mat-mdc-menu-trigger {
 }
 
 // Tooltip (rendered in overlay, outside component scope)
-[data-theme="dark"] .mat-mdc-tooltip .mdc-tooltip__surface {
+[data-theme='dark'] .mat-mdc-tooltip .mdc-tooltip__surface {
   background: var(--bg-secondary) !important;
   color: var(--text-primary) !important;
 }

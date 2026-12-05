@@ -38,14 +38,22 @@
       fill: none;
       stroke-width: 12;
       stroke-linecap: round;
-      transition: stroke-dashoffset 1.5s ease-out, stroke 0.5s ease;
+      transition:
+        stroke-dashoffset 1.5s ease-out,
+        stroke 0.5s ease;
       // Circumference = 2 * PI * 60 ≈ 377
     }
 
     // Color based on score (set via ngClass or style in template)
-    .ring-excellent { stroke: vars.$green; }
-    .ring-good { stroke: #f0a121; }
-    .ring-poor { stroke: vars.$red; }
+    .ring-excellent {
+      stroke: vars.$green;
+    }
+    .ring-good {
+      stroke: #f0a121;
+    }
+    .ring-poor {
+      stroke: vars.$red;
+    }
   }
 
   .score-value {
@@ -92,7 +100,7 @@
 .star-rating {
   display: flex;
   justify-content: center;
-  margin: 2px 0 16px;  // pulled up ~14px to line up with the "You scored…" text
+  margin: 2px 0 16px; // pulled up ~14px to line up with the "You scored…" text
 
   .star-icons {
     position: relative; // anchors the exposed text (IntroExposedTextDirective)
@@ -112,11 +120,21 @@
     transition: transform 0.3s ease;
     animation: starReveal 0.3s ease-out both;
 
-    &:nth-child(1) { animation-delay: 0.6s; }
-    &:nth-child(2) { animation-delay: 0.7s; }
-    &:nth-child(3) { animation-delay: 0.8s; }
-    &:nth-child(4) { animation-delay: 0.9s; }
-    &:nth-child(5) { animation-delay: 1s; }
+    &:nth-child(1) {
+      animation-delay: 0.6s;
+    }
+    &:nth-child(2) {
+      animation-delay: 0.7s;
+    }
+    &:nth-child(3) {
+      animation-delay: 0.8s;
+    }
+    &:nth-child(4) {
+      animation-delay: 0.9s;
+    }
+    &:nth-child(5) {
+      animation-delay: 1s;
+    }
 
     &.filled {
       filter: drop-shadow(0 2px 4px rgba(240, 161, 33, 0.4));

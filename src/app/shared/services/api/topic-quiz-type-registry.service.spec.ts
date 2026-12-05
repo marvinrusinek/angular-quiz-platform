@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting
+} from '@angular/common/http/testing';
 
 import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
 import { TopicQuizTypeRegistry } from './topic-quiz-type-registry.service';
@@ -123,7 +126,9 @@ describe('failure leaves the registry empty rather than throwing', () => {
   it('a network failure does not reject the caller', () => {
     let errored = false;
     registry.load(QUIZ).subscribe({ error: () => (errored = true) });
-    http.expectOne({ method: 'GET', url: URL }).error(new ProgressEvent('network error'));
+    http
+      .expectOne({ method: 'GET', url: URL })
+      .error(new ProgressEvent('network error'));
 
     // Type is not correctness — an unavailable API must not break the quiz
     // during this transitional slice.
@@ -161,17 +166,19 @@ describe('lifecycle', () => {
     // Old types are dropped immediately, before the new response lands.
     expect(registry.typeOf(MULTI)).toBeNull();
 
-    http.expectOne({ method: 'GET', url: `${BASE}/quizzes/signals/questions` }).flush({
-      quizId: 'signals',
-      questions: [
-        {
-          questionText: 'What does computed() return?',
-          type: 'single',
-          difficulty: null,
-          options: [{ text: 'A signal' }]
-        }
-      ]
-    });
+    http
+      .expectOne({ method: 'GET', url: `${BASE}/quizzes/signals/questions` })
+      .flush({
+        quizId: 'signals',
+        questions: [
+          {
+            questionText: 'What does computed() return?',
+            type: 'single',
+            difficulty: null,
+            options: [{ text: 'A signal' }]
+          }
+        ]
+      });
 
     expect(registry.typeOf('What does computed() return?')).toBe('single');
     expect(registry.typeOf(MULTI)).toBeNull();
@@ -203,7 +210,9 @@ describe('lifecycle', () => {
 
     // Inspect what was actually retained. The registry is not a question
     // store and must not become a second correctness authority.
-    const stored = [...(registry as unknown as { types: Map<string, string> }).types.values()];
+    const stored = [
+      ...(registry as unknown as { types: Map<string, string> }).types.values()
+    ];
     expect(stored).toEqual(['multiple']);
     expect(JSON.stringify(stored)).not.toContain('LEAKED');
 
@@ -226,7 +235,9 @@ describe('lifecycle', () => {
     // `applyDeclaredTypes` writes the type onto locally-loaded questions and
     // `questionTypeOf` returns it as the app's enum. If a name ever appears
     // that could return options, correctness or an explanation, this fails.
-    expect(Object.getOwnPropertyNames(Object.getPrototypeOf(registry)).sort()).toEqual([
+    expect(
+      Object.getOwnPropertyNames(Object.getPrototypeOf(registry)).sort()
+    ).toEqual([
       'applyDeclaredTypes',
       'clear',
       'constructor',

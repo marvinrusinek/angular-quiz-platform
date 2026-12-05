@@ -74,7 +74,11 @@ export interface TopicQuizOptionView {
   readonly text: string;
 }
 
-export type TopicQuizCodeSnippetLanguage = 'typescript' | 'html' | 'css' | 'json';
+export type TopicQuizCodeSnippetLanguage =
+  | 'typescript'
+  | 'html'
+  | 'css'
+  | 'json';
 
 /** A read-only code snippet — question CONTENT, never answer-key material. */
 export interface TopicQuizCodeSnippetView {
@@ -115,7 +119,11 @@ export class TopicQuizQuestionsError extends Error {
   public override readonly name = 'TopicQuizQuestionsError';
 }
 
-const VALID_TYPES: readonly TopicQuizQuestionType[] = ['single', 'multiple', 'trueFalse'];
+const VALID_TYPES: readonly TopicQuizQuestionType[] = [
+  'single',
+  'multiple',
+  'trueFalse'
+];
 
 @Service()
 export class TopicQuizQuestionsService {
@@ -135,7 +143,10 @@ export class TopicQuizQuestionsService {
    * `refCount: false` keeps the value after the last unsubscribe, so a second
    * consumer arriving late gets the cached response rather than a refetch.
    */
-  private readonly cache = new Map<string, Observable<readonly TopicQuizQuestionView[]>>();
+  private readonly cache = new Map<
+    string,
+    Observable<readonly TopicQuizQuestionView[]>
+  >();
 
   /**
    * Load one quiz's public questions.
@@ -182,13 +193,19 @@ export class TopicQuizQuestionsService {
    * `correct` field ever appeared in the response, it would not reach a
    * consumer.
    */
-  private toViews(body: TopicQuizQuestionsDto): readonly TopicQuizQuestionView[] {
+  private toViews(
+    body: TopicQuizQuestionsDto
+  ): readonly TopicQuizQuestionView[] {
     if (!body || !Array.isArray(body.questions)) {
       throw new TopicQuizQuestionsError('Could not load questions');
     }
 
     return body.questions.map((question) => {
-      if (!question || typeof question.questionText !== 'string' || !question.questionText) {
+      if (
+        !question ||
+        typeof question.questionText !== 'string' ||
+        !question.questionText
+      ) {
         throw new TopicQuizQuestionsError('Could not load questions');
       }
       if (!VALID_TYPES.includes(question.type)) {
@@ -206,12 +223,17 @@ export class TopicQuizQuestionsService {
       // correct"); -1 is the absence of a claim.
       const rawCount = (question as { correctCount?: unknown }).correctCount;
       const correctCount =
-        typeof rawCount === 'number' && Number.isInteger(rawCount) && rawCount >= 0 ? rawCount : -1;
+        typeof rawCount === 'number' &&
+        Number.isInteger(rawCount) &&
+        rawCount >= 0
+          ? rawCount
+          : -1;
 
       return {
         questionText: question.questionText,
         type: question.type,
-        difficulty: typeof question.difficulty === 'string' ? question.difficulty : null,
+        difficulty:
+          typeof question.difficulty === 'string' ? question.difficulty : null,
         correctCount,
         options: question.options.map((option: TopicQuizOptionDto) => {
           if (!option || typeof option.text !== 'string' || !option.text) {
@@ -230,17 +252,24 @@ export class TopicQuizQuestionsService {
    * Malformed rejects the whole question (matching every other field above) —
    * absent is the only valid "no snippet" state; there is no silent recovery.
    */
-  private toCodeSnippetView(raw: TopicQuizCodeSnippetDto): TopicQuizCodeSnippetView {
+  private toCodeSnippetView(
+    raw: TopicQuizCodeSnippetDto
+  ): TopicQuizCodeSnippetView {
     if (
       !raw ||
       typeof raw.language !== 'string' ||
-      !VALID_CODE_SNIPPET_LANGUAGES.includes(raw.language as TopicQuizCodeSnippetLanguage) ||
+      !VALID_CODE_SNIPPET_LANGUAGES.includes(
+        raw.language as TopicQuizCodeSnippetLanguage
+      ) ||
       typeof raw.code !== 'string' ||
       !raw.code
     ) {
       throw new TopicQuizQuestionsError('Could not load questions');
     }
-    if (raw.filename !== undefined && (typeof raw.filename !== 'string' || !raw.filename)) {
+    if (
+      raw.filename !== undefined &&
+      (typeof raw.filename !== 'string' || !raw.filename)
+    ) {
       throw new TopicQuizQuestionsError('Could not load questions');
     }
 

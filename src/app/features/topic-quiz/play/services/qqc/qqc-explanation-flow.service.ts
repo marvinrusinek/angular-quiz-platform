@@ -3,7 +3,12 @@ import { firstValueFrom } from 'rxjs';
 
 import { PROMISE_RACE_TIMEOUT_MS } from '@shared/constants/timing';
 
-import { FormattedExplanation, QuestionState, QuestionType, QuizQuestion } from '@shared/models';
+import {
+  FormattedExplanation,
+  QuestionState,
+  QuestionType,
+  QuizQuestion
+} from '@shared/models';
 
 import { ExplanationTextService } from '@features/topic-quiz/play/services/explanation/explanation-text.service';
 import { QqcExplanationDisplayService } from './qqc-explanation-display.service';
@@ -26,7 +31,9 @@ export class QqcExplanationFlowService {
   private readonly explanationDisplay = inject(QqcExplanationDisplayService);
   private readonly explanationManager = inject(QqcExplanationManagerService);
   private readonly explanationTextService = inject(ExplanationTextService);
-  private readonly quizQuestionManagerService = inject(QuizQuestionManagerService);
+  private readonly quizQuestionManagerService = inject(
+    QuizQuestionManagerService
+  );
   private readonly quizService = inject(QuizService);
   private readonly quizStateService = inject(QuizStateService);
 
@@ -41,7 +48,9 @@ export class QqcExplanationFlowService {
     }
 
     try {
-      const questionData = await firstValueFrom(this.quizService.getQuestionByIndex(questionIndex));
+      const questionData = await firstValueFrom(
+        this.quizService.getQuestionByIndex(questionIndex)
+      );
 
       if (this.quizQuestionManagerService.isValidQuestionData(questionData!)) {
         const formattedExplanationObservable =
@@ -51,17 +60,21 @@ export class QqcExplanationFlowService {
           const formattedExplanation = await Promise.race([
             firstValueFrom(formattedExplanationObservable),
             new Promise<string>((_, reject) =>
-              setTimeout(() => reject(new Error('Timeout')), PROMISE_RACE_TIMEOUT_MS)
+              setTimeout(
+                () => reject(new Error('Timeout')),
+                PROMISE_RACE_TIMEOUT_MS
+              )
             )
           ]);
 
           if (formattedExplanation) {
             return formattedExplanation;
           } else {
-            const processedExplanation = await this.explanationManager.processExplanationText(
-              questionData!,
-              questionIndex
-            );
+            const processedExplanation =
+              await this.explanationManager.processExplanationText(
+                questionData!,
+                questionIndex
+              );
 
             if (processedExplanation) {
               this.explanationTextService.updateFormattedExplanation(
@@ -188,7 +201,10 @@ export class QqcExplanationFlowService {
    * Returns null if update should be skipped.
    * Extracted from updateExplanationUI().
    */
-  validateForExplanationUI(params: { questionsArray: QuizQuestion[]; questionIndex: number }): {
+  validateForExplanationUI(params: {
+    questionsArray: QuizQuestion[];
+    questionIndex: number;
+  }): {
     adjustedIndex: number;
     currentQuestion: QuizQuestion;
   } | null {
@@ -224,11 +240,14 @@ export class QqcExplanationFlowService {
   }> {
     try {
       // Await the explanation text to ensure it resolves to a string
-      const explanationText: string = await params.getExplanationText(params.currentQuestionIndex);
-
-      const totalCorrectAnswers = this.quizService.quizOptions.getTotalCorrectAnswers(
-        params.currentQuestion
+      const explanationText: string = await params.getExplanationText(
+        params.currentQuestionIndex
       );
+
+      const totalCorrectAnswers =
+        this.quizService.quizOptions.getTotalCorrectAnswers(
+          params.currentQuestion
+        );
 
       // Update the quiz state with the latest question information
       this.quizStateService.updateQuestionState(
@@ -316,17 +335,20 @@ export class QqcExplanationFlowService {
     const rawExpl = (q.explanation ?? '').trim();
     if (!rawExpl) return null;
 
-    const formatted = this.explanationTextService.formatExplanation(q, correctIdxs, rawExpl).trim();
+    const formatted = this.explanationTextService
+      .formatExplanation(q, correctIdxs, rawExpl)
+      .trim();
 
     let correctAnswersText = '';
     const totalOpts = q.options?.length ?? 0;
 
     if (q.type === QuestionType.MultipleAnswer) {
       const numCorrect = correctIdxs.length;
-      correctAnswersText = this.quizQuestionManagerService.getNumberOfCorrectAnswersText(
-        numCorrect,
-        totalOpts
-      );
+      correctAnswersText =
+        this.quizQuestionManagerService.getNumberOfCorrectAnswersText(
+          numCorrect,
+          totalOpts
+        );
     }
 
     return {
@@ -353,7 +375,9 @@ export class QqcExplanationFlowService {
     try {
       this.explanationTextService._activeIndex = idx;
       this.explanationTextService.resetForIndex(idx);
-      await new Promise((res) => requestAnimationFrame(() => setTimeout(res, 60)));
+      await new Promise((res) =>
+        requestAnimationFrame(() => setTimeout(res, 60))
+      );
 
       this.explanationTextService.openExclusive(idx, params.formatted);
 
@@ -361,7 +385,9 @@ export class QqcExplanationFlowService {
         this.quizService.updateCorrectAnswersText(params.correctAnswersText);
         requestAnimationFrame(() => {
           try {
-            this.quizService.updateCorrectAnswersText(params.correctAnswersText);
+            this.quizService.updateCorrectAnswersText(
+              params.correctAnswersText
+            );
           } catch {}
         });
       } else {
@@ -392,7 +418,11 @@ export class QqcExplanationFlowService {
     try {
       const questionsLoaded = await params.ensureQuestionsLoaded();
 
-      if (!questionsLoaded || !params.questionsArray || params.questionsArray.length === 0) {
+      if (
+        !questionsLoaded ||
+        !params.questionsArray ||
+        params.questionsArray.length === 0
+      ) {
         // Failed to load questions or questions array is empty
         return { explanationToDisplay: '', success: false };
       }
@@ -404,7 +434,9 @@ export class QqcExplanationFlowService {
 
       await params.ensureQuestionIsFullyLoaded(params.questionIndex);
 
-      const explanationText = await params.prepareExplanationText(params.questionIndex);
+      const explanationText = await params.prepareExplanationText(
+        params.questionIndex
+      );
 
       if (await params.isAnyOptionSelected(params.questionIndex)) {
         return {
@@ -475,8 +507,14 @@ export class QqcExplanationFlowService {
     shouldUpdate: boolean;
     explanationText: string;
   }> {
-    if ((await params.isAnyOptionSelected(params.index)) && params.shouldDisplayExplanation) {
-      const formatted = await params.getFormattedExplanation(params.question, params.index);
+    if (
+      (await params.isAnyOptionSelected(params.index)) &&
+      params.shouldDisplayExplanation
+    ) {
+      const formatted = await params.getFormattedExplanation(
+        params.question,
+        params.index
+      );
       const explanationText =
         formatted?.explanation ||
         this.explanationTextService.prepareExplanationText(params.question);
@@ -513,12 +551,16 @@ export class QqcExplanationFlowService {
       // mode, quizService.questions[] is original order — use
       // getQuestionsInDisplayOrder() to get the correct displayed question.
       const canonicalQ =
-        this.quizService?.getQuestionsInDisplayOrder?.()?.[params.lockedIndex] ??
+        this.quizService?.getQuestionsInDisplayOrder?.()?.[
+          params.lockedIndex
+        ] ??
         this.quizService?.questions?.[params.lockedIndex] ??
         params.question;
       const raw = (canonicalQ?.explanation ?? '').trim();
       const correctIdxs = svc.getCorrectOptionIndices(canonicalQ);
-      const formatted = svc.formatExplanation(canonicalQ, correctIdxs, raw).trim();
+      const formatted = svc
+        .formatExplanation(canonicalQ, correctIdxs, raw)
+        .trim();
 
       // Store in FET caches FIRST so the CQC's FET-OVER-QUESTION-TEXT
       // guard can find it when displayText$ emits question text.
@@ -569,7 +611,11 @@ export class QqcExplanationFlowService {
     });
 
     if (result.blocked) {
-      return { blocked: true, displayExplanation: false, explanationToDisplay: '' };
+      return {
+        blocked: true,
+        displayExplanation: false,
+        explanationToDisplay: ''
+      };
     }
 
     this.explanationTextService.setShouldDisplayExplanation(false);
@@ -623,7 +669,8 @@ export class QqcExplanationFlowService {
       await params.ensureQuestionsLoaded();
       await params.ensureQuestionIsFullyLoaded(questionIndex);
 
-      const explanationToDisplay = await params.prepareExplanationText(questionIndex);
+      const explanationToDisplay =
+        await params.prepareExplanationText(questionIndex);
 
       // Only mark as answered if the option was already selected
       const optionSelected = await params.isAnyOptionSelected(questionIndex);

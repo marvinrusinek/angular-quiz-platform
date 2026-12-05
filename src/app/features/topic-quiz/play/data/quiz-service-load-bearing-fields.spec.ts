@@ -14,7 +14,8 @@
 // jsdom doesn't expose structuredClone in some versions; polyfill before
 // the QuizService module is loaded (its field initializer calls it).
 if (typeof (globalThis as any).structuredClone !== 'function') {
-  (globalThis as any).structuredClone = (v: any) => JSON.parse(JSON.stringify(v));
+  (globalThis as any).structuredClone = (v: any) =>
+    JSON.parse(JSON.stringify(v));
 }
 
 import { provideHttpClient } from '@angular/common/http';
@@ -36,7 +37,10 @@ describe('QuizService load-bearing fields (tripwires)', () => {
         provideHttpClientTesting(),
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+          useValue: {
+            snapshot: { paramMap: { get: () => null } },
+            params: of({})
+          }
         }
       ]
     });
@@ -77,7 +81,9 @@ describe('QuizService load-bearing fields (tripwires)', () => {
   it('exposes currentQuestionIndexSubject as a BehaviorSubject (sync-BS mirror — see memory)', () => {
     expect(service.currentQuestionIndexSubject).toBeDefined();
     expect(typeof service.currentQuestionIndexSubject.next).toBe('function');
-    expect(typeof service.currentQuestionIndexSubject.getValue).toBe('function');
+    expect(typeof service.currentQuestionIndexSubject.getValue).toBe(
+      'function'
+    );
   });
 
   /**
@@ -87,7 +93,9 @@ describe('QuizService load-bearing fields (tripwires)', () => {
    */
   it('exposes getPristineCorrectTextsForQuestion / Options / Count helpers', () => {
     expect(typeof service.getPristineCorrectTextsForQuestion).toBe('function');
-    expect(typeof service.getPristineCorrectOptionsForQuestion).toBe('function');
+    expect(typeof service.getPristineCorrectOptionsForQuestion).toBe(
+      'function'
+    );
     expect(typeof service.getPristineCorrectCountForQuestion).toBe('function');
   });
 });

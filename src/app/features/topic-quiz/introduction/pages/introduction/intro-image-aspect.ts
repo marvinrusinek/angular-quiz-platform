@@ -5,7 +5,9 @@
  * An image that is not listed here (e.g. a new topic) falls back to the placeholder's 400:270 box; it still renders undistorted
  * (`object-fit: contain`), it just may letterbox until it is added.
  */
-export const INTRO_IMAGE_DIMENSIONS: Readonly<Record<string, readonly [number, number]>> = {
+export const INTRO_IMAGE_DIMENSIONS: Readonly<
+  Record<string, readonly [number, number]>
+> = {
   'angular-cli.webp': [880, 491],
   'change-detection.svg': [620, 460],
   'component-architecture.svg': [600, 450],
@@ -34,7 +36,9 @@ export const INTRO_IMAGE_DIMENSIONS: Readonly<Record<string, readonly [number, n
  * uncropped). On narrow screens the box keeps the artwork's own shape instead and `object-fit: cover` trims the white padding,
  * so the phone layout shows exactly the original square artwork. Value = the artwork's shape without the padding.
  */
-export const INTRO_PADDED_IMAGE_BOX: Readonly<Record<string, readonly [number, number]>> = {
+export const INTRO_PADDED_IMAGE_BOX: Readonly<
+  Record<string, readonly [number, number]>
+> = {
   'typescript.webp': [599, 603]
 };
 
@@ -47,7 +51,8 @@ function fileOf(url: string | null | undefined): string {
 /** CSS `aspect-ratio` value ("880 / 491") for an image URL such as `assets/images/angular-cli.webp`. */
 export function introImageAspectRatio(url: string | null | undefined): string {
   const file = fileOf(url);
-  const [w, h] = INTRO_PADDED_IMAGE_BOX[file] ?? INTRO_IMAGE_DIMENSIONS[file] ?? FALLBACK;
+  const [w, h] =
+    INTRO_PADDED_IMAGE_BOX[file] ?? INTRO_IMAGE_DIMENSIONS[file] ?? FALLBACK;
   return `${w} / ${h}`;
 }
 

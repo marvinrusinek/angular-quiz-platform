@@ -15,7 +15,8 @@ import { routes } from './quiz-routing.routes';
  * The table is ORDER-SENSITIVE (first match wins) and its public URLs must never change, so this pins the exact path list and
  * order, that every path has exactly one owner, and that the composition root carries no route logic of its own.
  */
-const paths = (rs: Routes): (string | undefined)[] => (rs as Route[]).map((r) => r.path);
+const paths = (rs: Routes): (string | undefined)[] =>
+  (rs as Route[]).map((r) => r.path);
 
 describe('feature route files', () => {
   it('compose into the application table in the documented order, leaving every public URL unchanged', () => {
@@ -49,37 +50,72 @@ describe('feature route files', () => {
     ]);
   });
 
-  it('every path has exactly one owner (no feature file repeats another feature\'s path)', () => {
-    const all = [QUIZ_SELECTION_ROUTES, TOPIC_QUIZ_ROUTES, INTERVIEW_ROUTES, CERTIFICATES_ROUTES, WEAK_AREAS_PRACTICE_ROUTES, PROGRESS_ROUTES].flatMap(paths);
+  it("every path has exactly one owner (no feature file repeats another feature's path)", () => {
+    const all = [
+      QUIZ_SELECTION_ROUTES,
+      TOPIC_QUIZ_ROUTES,
+      INTERVIEW_ROUTES,
+      CERTIFICATES_ROUTES,
+      WEAK_AREAS_PRACTICE_ROUTES,
+      PROGRESS_ROUTES
+    ].flatMap(paths);
     expect(new Set(all).size).toBe(all.length);
   });
 
   it('each feature file only declares paths of its own area', () => {
     expect(paths(QUIZ_SELECTION_ROUTES)).toEqual(['quiz']);
-    expect(paths(TOPIC_QUIZ_ROUTES).every((p) => p?.startsWith('quiz/'))).toBe(true);
-    expect(paths(INTERVIEW_ROUTES).every((p) => p === 'interview' || p?.startsWith('interview/'))).toBe(true);
-    expect(paths(INTERVIEW_ROUTES).some((p) => p?.startsWith('interview/certificate'))).toBe(false);
-    expect(paths(CERTIFICATES_ROUTES).every((p) => p?.startsWith('interview/certificate'))).toBe(true);
-    expect(paths(WEAK_AREAS_PRACTICE_ROUTES).every((p) => p?.startsWith('practice/'))).toBe(true);
+    expect(paths(TOPIC_QUIZ_ROUTES).every((p) => p?.startsWith('quiz/'))).toBe(
+      true
+    );
+    expect(
+      paths(INTERVIEW_ROUTES).every(
+        (p) => p === 'interview' || p?.startsWith('interview/')
+      )
+    ).toBe(true);
+    expect(
+      paths(INTERVIEW_ROUTES).some((p) =>
+        p?.startsWith('interview/certificate')
+      )
+    ).toBe(false);
+    expect(
+      paths(CERTIFICATES_ROUTES).every((p) =>
+        p?.startsWith('interview/certificate')
+      )
+    ).toBe(true);
+    expect(
+      paths(WEAK_AREAS_PRACTICE_ROUTES).every((p) => p?.startsWith('practice/'))
+    ).toBe(true);
     expect(paths(PROGRESS_ROUTES)).toEqual(['progress']);
   });
 
   it('only Quiz Selection is eager; every other page is lazy (loadComponent / loadChildren), as before', () => {
     const eager = [
-      ...QUIZ_SELECTION_ROUTES, ...TOPIC_QUIZ_ROUTES, ...INTERVIEW_ROUTES, ...CERTIFICATES_ROUTES, ...WEAK_AREAS_PRACTICE_ROUTES, ...PROGRESS_ROUTES
+      ...QUIZ_SELECTION_ROUTES,
+      ...TOPIC_QUIZ_ROUTES,
+      ...INTERVIEW_ROUTES,
+      ...CERTIFICATES_ROUTES,
+      ...WEAK_AREAS_PRACTICE_ROUTES,
+      ...PROGRESS_ROUTES
     ].filter((r) => r.component !== undefined);
     expect(eager.map((r) => r.path)).toEqual(['quiz']);
   });
 
   it('the composition root declares no lazy loading or guards itself (they live in the feature files)', () => {
-    const code = readFileSync(join(process.cwd(), 'src/app/router/quiz-routing.routes.ts'), 'utf8')
+    const code = readFileSync(
+      join(process.cwd(), 'src/app/router/quiz-routing.routes.ts'),
+      'utf8'
+    )
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/^\s*\/\/.*$/gm, '');
-    expect(code).not.toMatch(/\bloadComponent\b|\bloadChildren\b|\bcanActivate\b|import\(/);
+    expect(code).not.toMatch(
+      /\bloadComponent\b|\bloadChildren\b|\bcanActivate\b|import\(/
+    );
   });
 
   it('the Quiz Play prefetch tag is on the question route, and nowhere else in the table', () => {
-    const tagged = (routes as Route[]).filter((r) => r.data?.['prefetch'] !== undefined).map((r) => r.path);
+    const tagged = (routes as Route[])
+      .filter((r) => r.data?.['prefetch'] !== undefined)
+      .map((r) => r.path);
     expect(tagged).toEqual(['quiz/question/:quizId/:questionIndex']);
   });
 });

@@ -25,8 +25,12 @@
   white-space: nowrap;
 }
 
-.po-correct .po-status { color: #2e7d4f; }
-.po-incorrect .po-status { color: #b03636; }
+.po-correct .po-status {
+  color: #2e7d4f;
+}
+.po-incorrect .po-status {
+  color: #b03636;
+}
 
 // Answered questions are read-only; keep the cursor honest.
 .io-option:has(.io-input:disabled) {
@@ -46,6 +50,8 @@
   .io-option:has(.po-status) {
     flex-wrap: wrap;
 
-    .io-text { flex-basis: 0; }
+    .io-text {
+      flex-basis: 0;
+    }
   }
 }

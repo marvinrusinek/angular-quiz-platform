@@ -50,10 +50,13 @@ export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL', {
  * method delegates to the Node-owned `TopicQuizMetadataService` instead of
  * holding a second base URL of its own.
  */
-export const INTERVIEW_API_BASE_URL = new InjectionToken<string>('INTERVIEW_API_BASE_URL', {
-  providedIn: 'root',
-  factory: () => normalizeBaseUrl(resolveInterviewApiBaseUrl())
-});
+export const INTERVIEW_API_BASE_URL = new InjectionToken<string>(
+  'INTERVIEW_API_BASE_URL',
+  {
+    providedIn: 'root',
+    factory: () => normalizeBaseUrl(resolveInterviewApiBaseUrl())
+  }
+);
 
 /** Node's local backend during `ng serve` — its established dev port (`backend/src/config.ts`'s default, used throughout `scripts/dev.js`). */
 export const DEV_API_BASE_URL = 'http://localhost:3000/api';
@@ -81,7 +84,8 @@ export const INTERVIEW_DEV_API_BASE_URL = 'http://localhost:8080/api';
  * origin and `PROD_API_BASE_URL` above are untouched by construction — Topic
  * Quiz routing never moves.
  */
-export const INTERVIEW_PROD_API_BASE_URL = 'https://interview-api-spring.marvinrusinek.com/api';
+export const INTERVIEW_PROD_API_BASE_URL =
+  'https://interview-api-spring.marvinrusinek.com/api';
 
 /**
  * True when Interview Mode has a backend origin configured for this build.
@@ -110,7 +114,9 @@ export function isInterviewApiConfigured(
  * localhost should talk to a local backend. Shared by both resolvers below.
  */
 function isLocalHost(hostname: string | undefined): boolean {
-  return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]';
+  return (
+    hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]'
+  );
 }
 
 /**

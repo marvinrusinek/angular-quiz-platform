@@ -19,7 +19,9 @@ describe('installCloudflareAnalytics', () => {
   });
 
   const beacons = (): HTMLScriptElement[] =>
-    Array.from(doc.querySelectorAll<HTMLScriptElement>('script[data-cf-beacon]'));
+    Array.from(
+      doc.querySelectorAll<HTMLScriptElement>('script[data-cf-beacon]')
+    );
 
   describe('production human browser', () => {
     it('inserts the beacon with the exact src, type=module and the site token', () => {
@@ -60,7 +62,9 @@ describe('installCloudflareAnalytics', () => {
     });
 
     it('exposes the exact standard beacon URL and host constants the CSP is written for', () => {
-      expect(CLOUDFLARE_BEACON_SRC).toBe('https://static.cloudflareinsights.com/beacon.min.js');
+      expect(CLOUDFLARE_BEACON_SRC).toBe(
+        'https://static.cloudflareinsights.com/beacon.min.js'
+      );
       expect(CLOUDFLARE_ANALYTICS_HOST).toBe(PROD);
     });
   });
@@ -78,7 +82,10 @@ describe('installCloudflareAnalytics', () => {
       ['StackBlitz editor host', 'stackblitz.com'],
       ['another github.io site', 'someoneelse.github.io'],
       ['bare github.io', 'github.io'],
-      ['a www. subdomain of the production host', 'www.marvinrusinek.github.io'],
+      [
+        'a www. subdomain of the production host',
+        'www.marvinrusinek.github.io'
+      ],
       ['a look-alike prefix', 'evil-marvinrusinek.github.io'],
       ['a look-alike suffix', 'marvinrusinek.github.io.evil.example'],
       ['the production host as a substring', 'notmarvinrusinek.github.io'],
@@ -122,7 +129,9 @@ describe('installCloudflareAnalytics', () => {
           throw new Error('boom');
         }
       } as unknown as Document;
-      expect(() => installCloudflareAnalytics(hostile, PROD, false)).not.toThrow();
+      expect(() =>
+        installCloudflareAnalytics(hostile, PROD, false)
+      ).not.toThrow();
       expect(installCloudflareAnalytics(hostile, PROD, false)).toBe(false);
     });
 
@@ -149,7 +158,9 @@ describe('installCloudflareAnalytics', () => {
   describe('index.html CSP', () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const html: string = require('fs').readFileSync('src/index.html', 'utf8');
-    const csp = /http-equiv="Content-Security-Policy"\s+content="([^"]+)"/.exec(html)![1];
+    const csp = /http-equiv="Content-Security-Policy"\s+content="([^"]+)"/.exec(
+      html
+    )![1];
     const directive = (name: string): string[] =>
       csp
         .split(';')
@@ -180,7 +191,9 @@ describe('installCloudflareAnalytics', () => {
     });
 
     it('is not loosened: no wildcard, no unsafe-eval, no unsafe-inline in script-src, default-src still self', () => {
-      expect(directive('script-src').join(' ')).not.toMatch(/\*|unsafe-inline|unsafe-eval/);
+      expect(directive('script-src').join(' ')).not.toMatch(
+        /\*|unsafe-inline|unsafe-eval/
+      );
       expect(directive('default-src')).toEqual(["'self'"]);
       expect(csp).not.toMatch(/unsafe-eval/);
       expect(csp).not.toMatch(/(^|[\s;])\*($|[\s;])/);

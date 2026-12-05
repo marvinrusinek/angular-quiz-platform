@@ -45,7 +45,9 @@ describe('QuizShuffleService', () => {
   // Mock localStorage
   let store: Record<string, string> = {};
   beforeAll(() => {
-    jest.spyOn(Storage.prototype, 'getItem').mockImplementation((key) => store[key] ?? null);
+    jest
+      .spyOn(Storage.prototype, 'getItem')
+      .mockImplementation((key) => store[key] ?? null);
     jest.spyOn(Storage.prototype, 'setItem').mockImplementation((key, val) => {
       store[key] = val;
     });
@@ -72,7 +74,11 @@ describe('QuizShuffleService', () => {
         },
         getOwnPropertyDescriptor(_, key) {
           if (key in store)
-            return { configurable: true, enumerable: true, value: store[key as string] };
+            return {
+              configurable: true,
+              enumerable: true,
+              value: store[key as string]
+            };
           return undefined;
         }
       }),
@@ -200,7 +206,9 @@ describe('QuizShuffleService', () => {
     const fixedOrder = [2, 0, 1]; // display 0→orig 2, 1→orig 0, 2→orig 1
 
     beforeEach(() => {
-      jest.spyOn(ArrayUtils, 'shuffleArray').mockImplementation(() => [...fixedOrder]);
+      jest
+        .spyOn(ArrayUtils, 'shuffleArray')
+        .mockImplementation(() => [...fixedOrder]);
     });
 
     afterEach(() => {
@@ -217,7 +225,9 @@ describe('QuizShuffleService', () => {
     it('is a bijection — every display index maps to a distinct original index covering 0..n-1', () => {
       service.prepareShuffle('quiz-perm', mockQuestions);
       const n = mockQuestions.length;
-      const mapped = Array.from({ length: n }, (_, d) => service.toOriginalIndex('quiz-perm', d));
+      const mapped = Array.from({ length: n }, (_, d) =>
+        service.toOriginalIndex('quiz-perm', d)
+      );
       expect(mapped.every((v) => typeof v === 'number')).toBe(true);
       expect([...mapped].sort()).toEqual([0, 1, 2]); // permutation of 0..n-1
       expect(new Set(mapped).size).toBe(n); // all distinct
@@ -225,11 +235,15 @@ describe('QuizShuffleService', () => {
 
     it('is stable across a persistence reload (new service instance reads localStorage)', () => {
       service.prepareShuffle('quiz-perm', mockQuestions);
-      const before = [0, 1, 2].map((d) => service.toOriginalIndex('quiz-perm', d));
+      const before = [0, 1, 2].map((d) =>
+        service.toOriginalIndex('quiz-perm', d)
+      );
 
       // Simulate a page reload: a fresh service must rehydrate from storage.
       const reloaded = new QuizShuffleService();
-      const after = [0, 1, 2].map((d) => reloaded.toOriginalIndex('quiz-perm', d));
+      const after = [0, 1, 2].map((d) =>
+        reloaded.toOriginalIndex('quiz-perm', d)
+      );
 
       expect(after).toEqual(before);
       expect(after).toEqual([2, 0, 1]);
@@ -246,7 +260,9 @@ describe('QuizShuffleService', () => {
     ];
 
     it('should align answers by optionId', () => {
-      const answers: Option[] = [{ optionId: 1, text: 'Alpha', correct: true, value: 1 }];
+      const answers: Option[] = [
+        { optionId: 1, text: 'Alpha', correct: true, value: 1 }
+      ];
       const result = service.alignAnswersWithOptions(answers, opts);
       expect(result.length).toBe(1);
       expect(result[0].optionId).toBe(1);
@@ -260,7 +276,10 @@ describe('QuizShuffleService', () => {
     });
 
     it('should return empty array for empty options', () => {
-      const result = service.alignAnswersWithOptions([{ text: 'X', value: 1 }], []);
+      const result = service.alignAnswersWithOptions(
+        [{ text: 'X', value: 1 }],
+        []
+      );
       expect(result).toEqual([]);
     });
 
@@ -345,13 +364,21 @@ describe('QuizShuffleService', () => {
         shuffleQuestions: false,
         shuffleOptions: false
       });
-      const result = service.getQuestionAtDisplayIndex('quiz-1', 0, mockQuestions);
+      const result = service.getQuestionAtDisplayIndex(
+        'quiz-1',
+        0,
+        mockQuestions
+      );
       expect(result).not.toBeNull();
       expect(result!.questionText).toBe('Question 1');
     });
 
     it('should return null for unknown quiz', () => {
-      const result = service.getQuestionAtDisplayIndex('unknown', 0, mockQuestions);
+      const result = service.getQuestionAtDisplayIndex(
+        'unknown',
+        0,
+        mockQuestions
+      );
       expect(result).toBeNull();
     });
 
@@ -360,8 +387,14 @@ describe('QuizShuffleService', () => {
         shuffleQuestions: false,
         shuffleOptions: false
       });
-      const result = service.getQuestionAtDisplayIndex('quiz-1', 0, mockQuestions);
-      expect(result!.options.every((o) => typeof o.optionId === 'number')).toBe(true);
+      const result = service.getQuestionAtDisplayIndex(
+        'quiz-1',
+        0,
+        mockQuestions
+      );
+      expect(result!.options.every((o) => typeof o.optionId === 'number')).toBe(
+        true
+      );
     });
   });
 });

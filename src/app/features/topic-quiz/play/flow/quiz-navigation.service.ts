@@ -1,11 +1,18 @@
 import { Service, inject, signal } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, ActivatedRouteSnapshot, Router } from '@angular/router';
+import {
+  ActivatedRoute,
+  ActivatedRouteSnapshot,
+  Router
+} from '@angular/router';
 import { firstValueFrom, Observable, of, Subject } from 'rxjs';
 import { catchError, take } from 'rxjs/operators';
 
 import { Option, QuestionType, QuizQuestion } from '@shared/models';
-import { directEntryIndexFromNavigation, loadedDocumentUrl } from '@shared/utils/direct-entry';
+import {
+  directEntryIndexFromNavigation,
+  loadedDocumentUrl
+} from '@shared/utils/direct-entry';
 
 import { ExplanationTextService } from '@features/topic-quiz/play/services/explanation/explanation-text.service';
 import { NextButtonStateService } from '@features/topic-quiz/play/state/next-button-state.service';
@@ -50,7 +57,9 @@ export class QuizNavigationService {
   // ── signals ─────────────────────────────────────────────────────
   /** Signal-first source of truth for backward-navigation state */
   readonly isNavigatingToPreviousSig = signal<boolean>(false);
-  private readonly isNavigatingToPrevious$ = toObservable(this.isNavigatingToPreviousSig);
+  private readonly isNavigatingToPrevious$ = toObservable(
+    this.isNavigatingToPreviousSig
+  );
 
   /**
    * The question (0-based index) the browser landed on by DIRECT URL ENTRY — the app's first navigation was
@@ -59,7 +68,10 @@ export class QuizNavigationService {
    * not alter selections, verdicts, deadlines, option locks or any navigation guard. null for in-app arrivals.
    */
   readonly directEntryIndexSig = signal<number | null>(
-    directEntryIndexFromNavigation(this.router.getCurrentNavigation?.(), loadedDocumentUrl())
+    directEntryIndexFromNavigation(
+      this.router.getCurrentNavigation?.(),
+      loadedDocumentUrl()
+    )
   );
 
   /** Leaving the direct-entry question (any in-app navigation) ends the direct-entry state. */
@@ -83,7 +95,8 @@ export class QuizNavigationService {
     question: QuizQuestion;
     options: Option[];
   }>();
-  public navigationToQuestion$ = this.navigationToQuestionSubject.asObservable();
+  public navigationToQuestion$ =
+    this.navigationToQuestionSubject.asObservable();
 
   private explanationResetSubject = new Subject<void>();
   explanationReset$ = this.explanationResetSubject.asObservable();
@@ -112,7 +125,10 @@ export class QuizNavigationService {
     try {
       this.resetExplanationAndState();
     } catch (err: unknown) {
-      console.error('QuizNavigationService.advanceToNextQuestion explanation reset failed:', err);
+      console.error(
+        'QuizNavigationService.advanceToNextQuestion explanation reset failed:',
+        err
+      );
     }
 
     return await this.navigateWithOffset(1); // defer navigation until state is clean
@@ -189,7 +205,10 @@ export class QuizNavigationService {
     try {
       return await this.performNavigation(index);
     } catch (err: unknown) {
-      console.error('QuizNavigationService.navigateToQuestion navigation failed:', err);
+      console.error(
+        'QuizNavigationService.navigateToQuestion navigation failed:',
+        err
+      );
       return false;
     } finally {
       this.isNavigating = false;
@@ -287,12 +306,17 @@ export class QuizNavigationService {
       // DETERMINISTIC source: written synchronously on every click and still
       // intact here (cleared only later, in clearStaleNavigationState).
       const texts = new Set<string>();
-      const uiTexts = this.selectedOptionService.uiSelectedTextsForQuestion(srcIdx);
+      const uiTexts =
+        this.selectedOptionService.uiSelectedTextsForQuestion(srcIdx);
       if (uiTexts) for (const t of uiTexts) texts.add(t);
-      for (const t of this.selectedOptionService.getSelectionHistoryTextsForQuestion(srcIdx))
+      for (const t of this.selectedOptionService.getSelectionHistoryTextsForQuestion(
+        srcIdx
+      ))
         texts.add(t);
       if (texts.size === 0) {
-        const sel = this.selectedOptionService.getSelectedOptionsForQuestion(srcIdx) ?? [];
+        const sel =
+          this.selectedOptionService.getSelectedOptionsForQuestion(srcIdx) ??
+          [];
         for (const s of sel) {
           if (
             s &&
@@ -311,17 +335,20 @@ export class QuizNavigationService {
   }
 
   private clearStaleNavigationState(index: number): void {
-    const isResolved = (idx: number) => this.optionLockState.isQuestionLocked(idx);
+    const isResolved = (idx: number) =>
+      this.optionLockState.isQuestionLocked(idx);
     const sourceIdx = this.quizService.getCurrentQuestionIndex();
 
     // Whether a question was actually scored correct (questionCorrectness).
     // In shuffled mode questionCorrectness is keyed by ORIGINAL index (set by
     // scoreDirectly), so map display→original before checking.
     const _isScoredAt = (idx: number): boolean => {
-      if (this.quizService.questionCorrectness?.get?.(idx) === true) return true;
+      if (this.quizService.questionCorrectness?.get?.(idx) === true)
+        return true;
       try {
         const qs: any = this.quizService;
-        const isShuf = qs?.isShuffleEnabled?.() && qs?.shuffledQuestions?.length > 0;
+        const isShuf =
+          qs?.isShuffleEnabled?.() && qs?.shuffledQuestions?.length > 0;
         if (isShuf) {
           let eqId = qs?.quizId || '';
           if (!eqId) {
@@ -332,9 +359,15 @@ export class QuizNavigationService {
             }
           }
           if (eqId) {
-            const origIdx = qs?.scoringService?.quizShuffleService?.toOriginalIndex?.(eqId, idx);
+            const origIdx =
+              qs?.scoringService?.quizShuffleService?.toOriginalIndex?.(
+                eqId,
+                idx
+              );
             if (typeof origIdx === 'number' && origIdx >= 0) {
-              return this.quizService.questionCorrectness?.get?.(origIdx) === true;
+              return (
+                this.quizService.questionCorrectness?.get?.(origIdx) === true
+              );
             }
           }
         }
@@ -353,10 +386,16 @@ export class QuizNavigationService {
     // Revisit reads that history). Wrong-only questions clear it → clean revisit,
     // keeping the autoreveal "all incorrects selected" bug fixed.
     if (sourceIdx >= 0 && sourceIdx !== index && !isResolved(sourceIdx)) {
-      this.selectedOptionService.clearSelectionsForQuestion(sourceIdx, _isScoredAt(sourceIdx));
+      this.selectedOptionService.clearSelectionsForQuestion(
+        sourceIdx,
+        _isScoredAt(sourceIdx)
+      );
     }
     if (!isResolved(index)) {
-      this.selectedOptionService.clearSelectionsForQuestion(index, _isScoredAt(index));
+      this.selectedOptionService.clearSelectionsForQuestion(
+        index,
+        _isScoredAt(index)
+      );
     }
 
     // Wipe the answer state for the destination unless the question was
@@ -423,9 +462,13 @@ export class QuizNavigationService {
 
   /** 0-based index of the question the router actually settled on (the requested one unless a guard redirected). */
   private resolveLandedQuestionIndex(requestedIndex: number): number {
-    const match = /\/quiz\/question\/[^/?#]+\/(\d+)/.exec(this.router.url ?? '');
+    const match = /\/quiz\/question\/[^/?#]+\/(\d+)/.exec(
+      this.router.url ?? ''
+    );
     const landedRoute = match ? Number.parseInt(match[1], 10) : NaN;
-    return Number.isFinite(landedRoute) && landedRoute >= 1 ? landedRoute - 1 : requestedIndex;
+    return Number.isFinite(landedRoute) && landedRoute >= 1
+      ? landedRoute - 1
+      : requestedIndex;
   }
 
   private async performRouterNavigation(index: number): Promise<boolean> {
@@ -449,7 +492,9 @@ export class QuizNavigationService {
   }
 
   private async fetchAndEmitQuestion(index: number): Promise<any> {
-    const fresh = await firstValueFrom(this.quizService.getQuestionByIndex(index));
+    const fresh = await firstValueFrom(
+      this.quizService.getQuestionByIndex(index)
+    );
     if (!fresh) return null;
 
     this.quizService.setCurrentQuestionIndex(index);
@@ -470,24 +515,35 @@ export class QuizNavigationService {
         for (const gate of ets._gate.values()) gate?.next?.(false);
       }
     } catch (err: unknown) {
-      console.error('QuizNavigationService.fetchAndEmitQuestion FET cache reset failed:', err);
+      console.error(
+        'QuizNavigationService.fetchAndEmitQuestion FET cache reset failed:',
+        err
+      );
     }
 
     // Prepare text
     const isMulti =
       (fresh.type as any) === QuestionType.MultipleAnswer ||
-      (Array.isArray(fresh.options) && fresh.options.filter((o) => o.correct).length > 1);
+      (Array.isArray(fresh.options) &&
+        fresh.options.filter((o) => o.correct).length > 1);
 
     const trimmedQ = (fresh.questionText ?? '').trim();
     const explanationRaw = (fresh.explanation ?? '').trim();
     // DECLARED, not tallied — same rule as every other banner site. Unknown
     // omits the banner rather than counting `option.correct` locally.
-    const bannerCount = bannerCorrectCount(isMulti, this.topicQuizTypeRegistry, fresh.questionText);
+    const bannerCount = bannerCorrectCount(
+      isMulti,
+      this.topicQuizTypeRegistry,
+      fresh.questionText
+    );
     const totalOpts = (fresh.options ?? []).length;
 
     const banner =
       bannerCount !== null
-        ? this.quizQuestionManagerService.getNumberOfCorrectAnswersText(bannerCount, totalOpts)
+        ? this.quizQuestionManagerService.getNumberOfCorrectAnswersText(
+            bannerCount,
+            totalOpts
+          )
         : '';
 
     // WAIT for DOM to stabilize before final emission
@@ -525,7 +581,10 @@ export class QuizNavigationService {
     return { fresh, explanationRaw };
   }
 
-  public async resetUIAndNavigate(index: number, quizIdOverride?: string): Promise<boolean> {
+  public async resetUIAndNavigate(
+    index: number,
+    quizIdOverride?: string
+  ): Promise<boolean> {
     try {
       const effectiveQuizId = this.resolveEffectiveQuizId(quizIdOverride);
       if (!effectiveQuizId) return false;
@@ -632,7 +691,10 @@ export class QuizNavigationService {
       const navSuccess = await this.router.navigateByUrl(routeUrl);
       return navSuccess;
     } catch (err: unknown) {
-      console.error('QuizNavigationService.resetUIAndNavigate navigation failed:', err);
+      console.error(
+        'QuizNavigationService.resetUIAndNavigate navigation failed:',
+        err
+      );
       return false;
     }
   }
@@ -682,7 +744,10 @@ export class QuizNavigationService {
         )
       );
     } catch (err: unknown) {
-      console.error('QuizNavigationService.ensureSessionQuestions session hydration failed:', err);
+      console.error(
+        'QuizNavigationService.ensureSessionQuestions session hydration failed:',
+        err
+      );
     }
   }
 
@@ -696,7 +761,10 @@ export class QuizNavigationService {
         )
       );
     } catch (err: unknown) {
-      console.error('QuizNavigationService.tryResolveQuestion question resolution failed:', err);
+      console.error(
+        'QuizNavigationService.tryResolveQuestion question resolution failed:',
+        err
+      );
       return null;
     }
   }
@@ -721,7 +789,8 @@ export class QuizNavigationService {
     const direct = this.activatedRoute.snapshot.paramMap.get('quizId');
     if (direct) return direct;
 
-    let snapshot: ActivatedRouteSnapshot | null = this.router.routerState.snapshot.root;
+    let snapshot: ActivatedRouteSnapshot | null =
+      this.router.routerState.snapshot.root;
     while (snapshot) {
       const value = snapshot.paramMap?.get('quizId');
       if (value) return value;
@@ -732,13 +801,15 @@ export class QuizNavigationService {
   }
 
   private readQuestionIndexFromRouterSnapshot(): number {
-    const fromActiveRoute = this.activatedRoute.snapshot.paramMap.get('questionIndex');
+    const fromActiveRoute =
+      this.activatedRoute.snapshot.paramMap.get('questionIndex');
     const parsedFromActiveRoute = Number.parseInt(fromActiveRoute ?? '', 10);
     if (Number.isFinite(parsedFromActiveRoute) && parsedFromActiveRoute > 0) {
       return parsedFromActiveRoute;
     }
 
-    let snapshot: ActivatedRouteSnapshot | null = this.router.routerState.snapshot.root;
+    let snapshot: ActivatedRouteSnapshot | null =
+      this.router.routerState.snapshot.root;
     while (snapshot) {
       const value = snapshot.paramMap?.get('questionIndex');
       const parsed = Number.parseInt(value ?? '', 10);
@@ -785,9 +856,15 @@ export class QuizNavigationService {
    * and navigates to results. Returns true if navigation was triggered.
    */
   recordElapsedAndGoToResults(currentQuestionIndex: number): void {
-    const idx = this.quizService.getCurrentQuestionIndex?.() ?? currentQuestionIndex;
+    const idx =
+      this.quizService.getCurrentQuestionIndex?.() ?? currentQuestionIndex;
     const elapsed = this.timerService.elapsedTimeSig() ?? 0;
-    if (idx != null && idx >= 0 && !this.timerService.elapsedTimes[idx] && elapsed > 0) {
+    if (
+      idx != null &&
+      idx >= 0 &&
+      !this.timerService.elapsedTimes[idx] &&
+      elapsed > 0
+    ) {
       this.timerService.elapsedTimes[idx] = elapsed;
     }
     if (this.timerService.isTimerRunning) {
@@ -800,7 +877,8 @@ export class QuizNavigationService {
     if (this.quizCompleted) return;
 
     // Ensure we have a robust quizId
-    const targetQuizId = this.quizId || this.resolveEffectiveQuizId() || this.quizService.quizId;
+    const targetQuizId =
+      this.quizId || this.resolveEffectiveQuizId() || this.quizService.quizId;
     if (!targetQuizId) return;
 
     this.quizCompleted = true;

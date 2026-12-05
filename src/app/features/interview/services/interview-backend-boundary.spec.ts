@@ -18,7 +18,8 @@ import { join } from 'node:path';
  */
 const SRC = join(__dirname, '..', '..', '..');
 
-const read = (relative: string): string => readFileSync(join(SRC, relative), 'utf8');
+const read = (relative: string): string =>
+  readFileSync(join(SRC, relative), 'utf8');
 
 /**
  * Source with comments stripped.
@@ -32,7 +33,11 @@ const code = (relative: string): string =>
     .split('\n')
     .filter((line) => {
       const trimmed = line.trim();
-      return !trimmed.startsWith('//') && !trimmed.startsWith('*') && !trimmed.startsWith('/*');
+      return (
+        !trimmed.startsWith('//') &&
+        !trimmed.startsWith('*') &&
+        !trimmed.startsWith('/*')
+      );
     })
     .join('\n');
 
@@ -72,7 +77,9 @@ describe('the legacy Interview pipeline is gone', () => {
   });
 
   it('the review-snapshot builders are gone', () => {
-    const history = read('features/interview/services/interview-history.service.ts');
+    const history = read(
+      'features/interview/services/interview-history.service.ts'
+    );
     expect(history).not.toContain('export function buildReviewSnapshot');
     expect(history).not.toContain('export function validateReviewSnapshots');
   });
@@ -95,14 +102,18 @@ describe('no Interview runtime file touches the local quiz bank or local scoring
     expect(source).not.toContain('computeInterviewResult');
 
     // The legacy session service and its generated assessment.
-    expect(source).not.toMatch(/^import .*features\/interview\/interview-session\.service/m);
+    expect(source).not.toMatch(
+      /^import .*features\/interview\/interview-session\.service/m
+    );
     expect(source).not.toContain('GeneratedAssessment');
   });
 });
 
 describe('exactly one Interview scoring authority', () => {
   it('the results page renders backend fields and computes no score', () => {
-    const results = read('features/interview/pages/interview-results/interview-results.component.ts');
+    const results = read(
+      'features/interview/pages/interview-results/interview-results.component.ts'
+    );
     expect(results).toContain('BackendInterviewResultService');
     // Achievements are refreshed WITHOUT the quiz bank. Interview Master reads
     // history and Angular Explorer is meta over earned ids, so the catalogue is
@@ -113,14 +124,23 @@ describe('exactly one Interview scoring authority', () => {
   });
 
   it('review derives correctness from the backend id lists only', () => {
-    const review = read('features/interview/components/interview-review/interview-review.component.ts');
+    const review = read(
+      'features/interview/components/interview-review/interview-review.component.ts'
+    );
     expect(review).toContain('correctOptionIds');
     expect(review).not.toMatch(/o\.correct|option\.correct/);
   });
 
   it('history persists no answer key', () => {
-    const adapter = read('features/interview/services/interview-result-history.adapter.ts');
-    for (const banned of ['review:', 'correctOptionIds:', 'explanation:', 'questionText:']) {
+    const adapter = read(
+      'features/interview/services/interview-result-history.adapter.ts'
+    );
+    for (const banned of [
+      'review:',
+      'correctOptionIds:',
+      'explanation:',
+      'questionText:'
+    ]) {
       expect(adapter).not.toContain(banned);
     }
   });
@@ -128,15 +148,19 @@ describe('exactly one Interview scoring authority', () => {
 
 describe('Topic Quizzes are untouched', () => {
   it('still load the local quiz bank', () => {
-    expect(read('features/topic-quiz/play/data/quiz-data-loader.service.ts')).toMatch(/quiz\.json|assets/);
+    expect(
+      read('features/topic-quiz/play/data/quiz-data-loader.service.ts')
+    ).toMatch(/quiz\.json|assets/);
     expect(read('shared/quiz-data-cache.ts')).toBeTruthy();
   });
 
   it('still score locally over the local questions', () => {
-    expect(read('features/topic-quiz/play/data/quiz-scoring.service.ts')).toBeTruthy();
-    expect(read('features/weak-areas-practice/services/practice-session.service.ts')).toContain(
-      'AssessmentBuilderService'
-    );
+    expect(
+      read('features/topic-quiz/play/data/quiz-scoring.service.ts')
+    ).toBeTruthy();
+    expect(
+      read('features/weak-areas-practice/services/practice-session.service.ts')
+    ).toContain('AssessmentBuilderService');
   });
 });
 
@@ -158,19 +182,25 @@ describe('Weak Areas Practice no longer holds an answer key (Stage 14 S6)', () =
   });
 
   it('practice questions come from the API, not the local bank', () => {
-    const session = read('features/weak-areas-practice/services/practice-session.service.ts');
+    const session = read(
+      'features/weak-areas-practice/services/practice-session.service.ts'
+    );
     expect(session).toContain('TopicQuizQuestionsService');
     expect(session).toContain('questionsFromApiViews');
     expect(session).toContain('PracticeVerdictService');
   });
 
   it('the builder does not fabricate correctness for practice options', () => {
-    const builder = read('shared/services/features/assessment/assessment-builder.service.ts');
+    const builder = read(
+      'shared/services/features/assessment/assessment-builder.service.ts'
+    );
     expect(builder).not.toContain('correct: option.correct === true');
   });
 
   it('practice uses an UNTIMED receipt, never the cached timed one', () => {
-    const verdict = read('features/weak-areas-practice/services/practice-verdict.service.ts');
+    const verdict = read(
+      'features/weak-areas-practice/services/practice-verdict.service.ts'
+    );
     expect(verdict).toContain('withFreshUntimedPracticeReceipt');
     // The Topic Quiz's cached activation must not be reused for practice.
     expect(verdict).not.toContain('withQuestionReceipt(');

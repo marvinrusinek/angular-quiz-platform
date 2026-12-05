@@ -4,7 +4,10 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 
-import { SelectionMessageService, SELECT_ALL_THAT_APPLY_MSG } from './selection-message.service';
+import {
+  SelectionMessageService,
+  SELECT_ALL_THAT_APPLY_MSG
+} from './selection-message.service';
 import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuestionType } from '@shared/models';
@@ -78,7 +81,10 @@ beforeEach(() => {
       provideHttpClientTesting(),
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
       },
       { provide: API_BASE_URL, useValue: 'https://api.test/api' },
       {
@@ -92,14 +98,22 @@ beforeEach(() => {
           quizReset$: of(undefined)
         }
       },
-      { provide: QuestionVerdictService, useValue: { verdictFor: () => verdictState } }
+      {
+        provide: QuestionVerdictService,
+        useValue: { verdictFor: () => verdictState }
+      }
     ]
   });
   service = TestBed.inject(SelectionMessageService);
 });
 
 const message = (opts: Option[], index = 0) =>
-  service.computeFinalMessage({ index, total: 3, qType: QuestionType.MultipleAnswer, opts });
+  service.computeFinalMessage({
+    index,
+    total: 3,
+    qType: QuestionType.MultipleAnswer,
+    opts
+  });
 
 describe('the remaining count comes from the verdict, not the flags', () => {
   it('asks for one more when the verdict says one is outstanding', () => {
@@ -109,7 +123,9 @@ describe('the remaining count comes from the verdict, not the flags', () => {
       selectedVerdicts: new Map([['map', true]])
     });
 
-    expect(message(lyingOptions(['map']))).toMatch(/Select 1 more correct answer to continue/);
+    expect(message(lyingOptions(['map']))).toMatch(
+      /Select 1 more correct answer to continue/
+    );
   });
 
   it('pluralises from the verdict count', () => {
@@ -119,7 +135,9 @@ describe('the remaining count comes from the verdict, not the flags', () => {
       selectedVerdicts: new Map([['Observable', false]])
     });
 
-    expect(message(lyingOptions(['Observable']))).toMatch(/Select 2 more correct answers/);
+    expect(message(lyingOptions(['Observable']))).toMatch(
+      /Select 2 more correct answers/
+    );
   });
 
   it('announces completion when the verdict says nothing is outstanding', () => {
@@ -170,7 +188,9 @@ describe('the remaining count comes from the verdict, not the flags', () => {
       ])
     });
 
-    expect(message(lyingOptions(['map', 'filter', 'Observable']))).toBe(NEXT_BTN);
+    expect(message(lyingOptions(['map', 'filter', 'Observable']))).toBe(
+      NEXT_BTN
+    );
   });
 });
 

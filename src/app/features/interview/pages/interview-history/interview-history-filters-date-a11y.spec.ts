@@ -21,7 +21,9 @@ import { InterviewHistoryComponent } from './interview-history.component';
  * "Time" instead of the date. The date is now ONE text node in the paragraph.
  */
 
-const readinessStub = { readiness: () => null } as unknown as InterviewReadinessService;
+const readinessStub = {
+  readiness: () => null
+} as unknown as InterviewReadinessService;
 
 function entry(
   pct: number,
@@ -40,13 +42,22 @@ function entry(
     configuredDifficulty: 'mixed',
     selectedTopicIds: ['forms'],
     topicPerformance: [
-      { topicId: 'forms', topicName: 'Forms', correct: pct, total: 100, percentage: pct }
+      {
+        topicId: 'forms',
+        topicName: 'Forms',
+        correct: pct,
+        total: 100,
+        percentage: pct
+      }
     ]
   };
 }
 
 function seed(attempts: InterviewAttemptHistoryEntry[]): void {
-  localStorage.setItem(SK_INTERVIEW_HISTORY, JSON.stringify({ version: 2, attempts }));
+  localStorage.setItem(
+    SK_INTERVIEW_HISTORY,
+    JSON.stringify({ version: 2, attempts })
+  );
 }
 
 async function render(): Promise<ComponentFixture<InterviewHistoryComponent>> {
@@ -68,8 +79,11 @@ async function render(): Promise<ComponentFixture<InterviewHistoryComponent>> {
 
 const root = (f: ComponentFixture<InterviewHistoryComponent>): HTMLElement =>
   f.nativeElement as HTMLElement;
-const norm = (s: string | null | undefined): string => (s ?? '').replace(/\s+/g, ' ').trim();
-const buttons = (f: ComponentFixture<InterviewHistoryComponent>): HTMLButtonElement[] =>
+const norm = (s: string | null | undefined): string =>
+  (s ?? '').replace(/\s+/g, ' ').trim();
+const buttons = (
+  f: ComponentFixture<InterviewHistoryComponent>
+): HTMLButtonElement[] =>
   Array.from(root(f).querySelectorAll<HTMLButtonElement>('.ih-filter'));
 
 beforeEach(() => localStorage.clear());
@@ -87,14 +101,20 @@ describe('filter controls', () => {
       'Submitted (2)',
       'Time Expired (1)'
     ]);
-    expect(buttons(f).every((b) => b.tagName === 'BUTTON' && b.type === 'button')).toBe(true);
+    expect(
+      buttons(f).every((b) => b.tagName === 'BUTTON' && b.type === 'button')
+    ).toBe(true);
   });
 
   it('are not radios in a radio set, so no position ("1 of 3") is derived', async () => {
     const f = await render();
     const el = root(f);
     expect(el.querySelector('[role="radio"], [role="radiogroup"]')).toBeNull();
-    expect(el.querySelector('.ih-filters [aria-posinset], .ih-filters [aria-setsize]')).toBeNull();
+    expect(
+      el.querySelector(
+        '.ih-filters [aria-posinset], .ih-filters [aria-setsize]'
+      )
+    ).toBeNull();
     expect(buttons(f).every((b) => !b.hasAttribute('role'))).toBe(true);
     expect(buttons(f).every((b) => !b.hasAttribute('aria-checked'))).toBe(true);
   });
@@ -103,18 +123,24 @@ describe('filter controls', () => {
     const f = await render();
     const group = root(f).querySelector('.ih-filters')!;
     expect(group.getAttribute('role')).toBe('group');
-    expect(group.getAttribute('aria-label')).toBe('Filter interviews by completion');
-    expect(root(f).querySelector('.ih-filters-toolbar')!.getAttribute('role')).toBe('toolbar');
+    expect(group.getAttribute('aria-label')).toBe(
+      'Filter interviews by completion'
+    );
+    expect(
+      root(f).querySelector('.ih-filters-toolbar')!.getAttribute('role')
+    ).toBe('toolbar');
   });
 
   it('announce the selected state with aria-pressed, for the active filter only', async () => {
     const f = await render();
-    expect(buttons(f).map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
-    expect(buttons(f).map((b) => b.classList.contains('ih-filter--active'))).toEqual([
-      true,
-      false,
-      false
+    expect(buttons(f).map((b) => b.getAttribute('aria-pressed'))).toEqual([
+      'true',
+      'false',
+      'false'
     ]);
+    expect(
+      buttons(f).map((b) => b.classList.contains('ih-filter--active'))
+    ).toEqual([true, false, false]);
   });
 
   it('move the selected state with a click, and still filter the cards', async () => {
@@ -122,13 +148,21 @@ describe('filter controls', () => {
     buttons(f)[2]!.click();
     f.detectChanges();
 
-    expect(buttons(f).map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'true']);
+    expect(buttons(f).map((b) => b.getAttribute('aria-pressed'))).toEqual([
+      'false',
+      'false',
+      'true'
+    ]);
     expect(f.componentInstance.filter()).toBe('time-expired');
     expect(root(f).querySelectorAll('.ih-card')).toHaveLength(1);
 
     buttons(f)[1]!.click();
     f.detectChanges();
-    expect(buttons(f).map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false']);
+    expect(buttons(f).map((b) => b.getAttribute('aria-pressed'))).toEqual([
+      'false',
+      'true',
+      'false'
+    ]);
     expect(root(f).querySelectorAll('.ih-card')).toHaveLength(2);
   });
 
@@ -150,7 +184,10 @@ describe('filter controls', () => {
     const f = await render();
     const toolbar = root(f).querySelector('.ih-filters-toolbar')!;
     const firstCard = root(f).querySelector('.ih-card')!;
-    expect(toolbar.compareDocumentPosition(firstCard) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      toolbar.compareDocumentPosition(firstCard) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
   });
 });
 
@@ -181,11 +218,12 @@ describe('card dates', () => {
       entry(80, 2, 'submitted', '2026-11-18T12:00:00.000Z')
     ]);
     const f = await render();
-    const expected = ['2026-11-18T12:00:00.000Z', '2026-11-12T12:00:00.000Z'].map((iso) =>
-      f.componentInstance.formatDate(iso)
-    );
-    const shown = Array.from(root(f).querySelectorAll('.ih-card__date')).map((n) =>
-      norm(n.textContent)
+    const expected = [
+      '2026-11-18T12:00:00.000Z',
+      '2026-11-12T12:00:00.000Z'
+    ].map((iso) => f.componentInstance.formatDate(iso));
+    const shown = Array.from(root(f).querySelectorAll('.ih-card__date')).map(
+      (n) => norm(n.textContent)
     );
     expect(shown).toEqual(expected);
     expect(shown).toEqual(['November 18, 2026', 'November 12, 2026']);
@@ -198,8 +236,12 @@ describe('card dates', () => {
     const kind = card.querySelector('.ih-card__kind')!;
     const date = card.querySelector('.ih-card__date')!;
     const stats = card.querySelector('.ih-card__stats')!;
-    expect(kind.compareDocumentPosition(date) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(date.compareDocumentPosition(stats) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      kind.compareDocumentPosition(date) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(
+      date.compareDocumentPosition(stats) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
   });
 });
 
@@ -208,7 +250,9 @@ describe('the statistics fixes are untouched', () => {
     seed([entry(70, 1), entry(90, 2)]);
     const f = await render();
     const phrases = Array.from(
-      root(f).querySelectorAll('.ih-summary > [role="group"] > .intro-exposed-text')
+      root(f).querySelectorAll(
+        '.ih-summary > [role="group"] > .intro-exposed-text'
+      )
     ).map((n) => norm(n.textContent));
     expect(phrases).toHaveLength(4);
     expect(root(f).querySelector('#topic-trends')).toBeNull();

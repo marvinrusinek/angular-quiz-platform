@@ -26,7 +26,9 @@ export class InterviewTimerService implements OnDestroy {
   readonly remainingSeconds = this._remaining.asReadonly();
   readonly formatted = computed(() => formatMMSS(this._remaining()));
   readonly isLowTime = computed(
-    () => this._remaining() > 0 && this._remaining() <= InterviewTimerService.LOW_TIME_THRESHOLD
+    () =>
+      this._remaining() > 0 &&
+      this._remaining() <= InterviewTimerService.LOW_TIME_THRESHOLD
   );
 
   private readonly _expired = new Subject<void>();
@@ -55,7 +57,10 @@ export class InterviewTimerService implements OnDestroy {
   }
 
   private tick(): void {
-    const remaining = Math.max(0, Math.ceil((this.expiresAtMs - Date.now()) / 1000));
+    const remaining = Math.max(
+      0,
+      Math.ceil((this.expiresAtMs - Date.now()) / 1000)
+    );
     this._remaining.set(remaining);
     if (remaining <= 0 && !this.expiredEmitted) {
       this.expiredEmitted = true;

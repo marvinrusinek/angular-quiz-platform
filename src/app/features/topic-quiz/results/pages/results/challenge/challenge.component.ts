@@ -40,9 +40,12 @@ export class ChallengeComponent implements OnInit {
   // S6a: metadata comes from TopicQuizMetadataService (API-backed), not
   // QuizDataService's bundled bank; milestoneFor() degrades to the id
   // itself if the metadata call is still in flight or fails.
-  readonly milestoneName = computed(() => this.metadataApi.milestoneFor(this.currentQuizId));
+  readonly milestoneName = computed(() =>
+    this.metadataApi.milestoneFor(this.currentQuizId)
+  );
 
-  private readonly correctAnswersCount: Signal<number> = this.quizService.correctAnswersCountSig;
+  private readonly correctAnswersCount: Signal<number> =
+    this.quizService.correctAnswersCountSig;
   readonly percentageCorrect = computed(() => {
     const total = this.quizService.totalQuestions();
     if (!total) return 0;
@@ -54,7 +57,9 @@ export class ChallengeComponent implements OnInit {
     totalQuestionsAttempted: this.quizService.totalQuestions(),
     correctAnswersCount: this.quizService.correctAnswersCountSig,
     percentage: this.percentageCorrect(),
-    completionTime: this.timerService.calculateTotalElapsedTime(this.timerService.elapsedTimes)
+    completionTime: this.timerService.calculateTotalElapsedTime(
+      this.timerService.elapsedTimes
+    )
   };
   shareUrl = 'https://marvinrusinek.github.io/angular-quiz-platform/';
 
@@ -69,6 +74,9 @@ export class ChallengeComponent implements OnInit {
 
     // Populates milestoneFor()'s backing signal. Shared, at-most-once-per-
     // page request — safe to call from every consumer.
-    this.metadataApi.load().pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
+    this.metadataApi
+      .load()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe();
   }
 }

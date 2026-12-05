@@ -1,5 +1,11 @@
 import { computed, inject } from '@angular/core';
-import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
+import {
+  patchState,
+  signalStore,
+  withComputed,
+  withMethods,
+  withState
+} from '@ngrx/signals';
 
 import { InterviewAttemptHistoryEntry } from '@shared/models';
 import {
@@ -56,7 +62,8 @@ export const InterviewHistoryStore = signalStore(
       return {
         all: all.length,
         submitted: all.filter((a) => a.completionReason === 'submitted').length,
-        'time-expired': all.filter((a) => a.completionReason === 'time-expired').length
+        'time-expired': all.filter((a) => a.completionReason === 'time-expired')
+          .length
       };
     });
 
@@ -88,7 +95,9 @@ export const InterviewHistoryStore = signalStore(
 
 /** Topic names from the attempt's own performance, else its selected topic ids. */
 function topicsFor(entry: InterviewAttemptHistoryEntry): string[] {
-  const fromPerf = entry.topicPerformance.map((t) => t.topicName).filter(Boolean);
+  const fromPerf = entry.topicPerformance
+    .map((t) => t.topicName)
+    .filter(Boolean);
   if (fromPerf.length > 0) return fromPerf;
   return [...(entry.selectedTopicIds ?? [])];
 }

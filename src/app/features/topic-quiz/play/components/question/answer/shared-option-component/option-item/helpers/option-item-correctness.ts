@@ -162,5 +162,7 @@ export function isCurrentOptionCorrect(
   qIdx: number,
   verdicts?: QuestionVerdictService
 ): boolean {
-  return currentOptionCorrectness(binding, quizService, qIdx, verdicts) === true;
+  return (
+    currentOptionCorrectness(binding, quizService, qIdx, verdicts) === true
+  );
 }

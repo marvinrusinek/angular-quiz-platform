@@ -28,7 +28,9 @@ describe('InterviewCatalogService', () => {
 
   function service(): InterviewCatalogService {
     TestBed.configureTestingModule({
-      providers: [{ provide: InterviewApiService, useValue: { getQuizMetadata } }]
+      providers: [
+        { provide: InterviewApiService, useValue: { getQuizMetadata } }
+      ]
     });
     return TestBed.inject(InterviewCatalogService);
   }
@@ -88,7 +90,9 @@ describe('InterviewCatalogService', () => {
   });
 
   it('a failed request is reported as unavailable, with an accessible retry path (reload())', async () => {
-    getQuizMetadata.mockReturnValueOnce(throwError(() => new Error('network down')));
+    getQuizMetadata.mockReturnValueOnce(
+      throwError(() => new Error('network down'))
+    );
     const svc = service();
     await svc.load();
     expect(svc.status()).toBe('unavailable');

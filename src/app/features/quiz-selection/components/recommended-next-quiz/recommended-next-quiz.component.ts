@@ -39,8 +39,7 @@ export class RecommendedNextQuizComponent {
     const title = $localize`${review.title}.`;
     const level = difficulty ? $localize`${difficulty}.` : '';
     const score = $localize`Latest score: ${review.latestPercent}%.`;
-    const reason =
-      $localize`Recommended based on your available quiz history.`;
+    const reason = $localize`Recommended based on your available quiz history.`;
     return [title, level, score, reason].filter(Boolean).join(' ');
   });
 

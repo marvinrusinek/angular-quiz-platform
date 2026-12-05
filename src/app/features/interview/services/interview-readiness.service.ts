@@ -12,7 +12,9 @@ import { InterviewHistoryService } from './interview-history.service';
 
 // Factor weights — the single source of truth for the readiness formula. Recent
 // performance dominates because it is the strongest available signal.
-export const READINESS_WEIGHTS: Readonly<Record<InterviewReadinessFactor, number>> = {
+export const READINESS_WEIGHTS: Readonly<
+  Record<InterviewReadinessFactor, number>
+> = {
   'recent-performance': 0.45,
   consistency: 0.2,
   'topic-coverage': 0.2,
@@ -29,7 +31,8 @@ export { aggregateTopicPercentages } from '@shared/utils/interview-topic-history
 
 const clamp100 = (n: number): number => Math.max(0, Math.min(100, n));
 const round = (n: number): number => Math.round(n);
-const avg = (xs: number[]): number => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : 0);
+const avg = (xs: number[]): number =>
+  xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : 0;
 
 /**
  * Computes the Interview Readiness estimate from retained Interview History.
@@ -102,7 +105,9 @@ export function calculateRecentPerformance(
 
 /** Factor 2 — stability of the latest ≤ 5 scores, safeguarded by performance so
  *  consistently low scores are not rewarded (0–100). */
-export function calculateConsistency(attempts: readonly InterviewAttemptHistoryEntry[]): number {
+export function calculateConsistency(
+  attempts: readonly InterviewAttemptHistoryEntry[]
+): number {
   const recent = attempts.slice(-RECENT_WINDOW);
   if (recent.length < 2) return 0;
   const pcts = recent.map((a) => a.percentage);
@@ -114,7 +119,9 @@ export function calculateConsistency(attempts: readonly InterviewAttemptHistoryE
 
 /** Raw score stability of the latest ≤ 5 attempts (range only, NOT performance
  *  adjusted). Distinguishes "scores actually vary" from "stable but low". */
-export function calculateRawConsistency(attempts: readonly InterviewAttemptHistoryEntry[]): number {
+export function calculateRawConsistency(
+  attempts: readonly InterviewAttemptHistoryEntry[]
+): number {
   const recent = attempts.slice(-RECENT_WINDOW);
   if (recent.length < 2) return 0;
   const pcts = recent.map((a) => a.percentage);
@@ -137,7 +144,8 @@ export function calculateTopicCoverage(
   attempts: readonly InterviewAttemptHistoryEntry[],
   eligibleTopicCount: number
 ): number | null {
-  if (!Number.isFinite(eligibleTopicCount) || eligibleTopicCount <= 0) return null;
+  if (!Number.isFinite(eligibleTopicCount) || eligibleTopicCount <= 0)
+    return null;
   const practiced = uniquePracticedTopics(attempts).length;
   return round(clamp100((practiced / eligibleTopicCount) * 100));
 }
@@ -145,14 +153,18 @@ export function calculateTopicCoverage(
 /** Factor 4 — strength across practiced topics, aggregating raw correct/total
  *  across attempts (never averaging pre-rounded percentages), then averaging the
  *  per-topic percentages (0–100). */
-export function calculateTopicStrength(attempts: readonly InterviewAttemptHistoryEntry[]): number {
+export function calculateTopicStrength(
+  attempts: readonly InterviewAttemptHistoryEntry[]
+): number {
   const perTopic = aggregateTopicPercentages(attempts);
   if (perTopic.length === 0) return 0;
   return round(clamp100(avg(perTopic.map((t) => t.percentage))));
 }
 
 /** Unique practiced topic ids across all retained attempts (deduped). */
-export function uniquePracticedTopics(attempts: readonly InterviewAttemptHistoryEntry[]): string[] {
+export function uniquePracticedTopics(
+  attempts: readonly InterviewAttemptHistoryEntry[]
+): string[] {
   const set = new Set<string>();
   for (const a of attempts) {
     if (a.topicPerformance.length > 0) {
@@ -239,13 +251,20 @@ export function calculateReadiness(
   const factorScores: { key: InterviewReadinessFactor; value: number }[] = [
     { key: 'recent-performance', value: recentPerformance },
     { key: 'consistency', value: consistency },
-    ...(coverageAvailable ? [{ key: 'topic-coverage' as const, value: topicCoverage }] : []),
+    ...(coverageAvailable
+      ? [{ key: 'topic-coverage' as const, value: topicCoverage }]
+      : []),
     { key: 'topic-strength', value: topicStrength }
   ];
   const strongest = factorScores.reduce((a, b) => (b.value > a.value ? b : a));
   const limiting = factorScores.reduce((a, b) => (b.value < a.value ? b : a));
 
-  const explanation = buildExplanation(strongest, limiting, rawConsistency, band);
+  const explanation = buildExplanation(
+    strongest,
+    limiting,
+    rawConsistency,
+    band
+  );
   const recommendations = buildRecommendations(attempts, {
     topicCoverage,
     coverageAvailable,
@@ -290,7 +309,8 @@ const LIMITING_PHRASE: Record<InterviewReadinessFactor, string> = {
     'Your scores vary between interviews. More consistent results will improve your readiness.',
   'topic-coverage':
     'Topic coverage is currently limiting your readiness. Practice a broader range of Angular topics to improve it.',
-  'topic-strength': 'Some practiced topics are weak. Reviewing them will improve your readiness.'
+  'topic-strength':
+    'Some practiced topics are weak. Reviewing them will improve your readiness.'
 };
 
 const READY_CAVEAT =
@@ -384,8 +404,14 @@ export function buildRecommendations(
   }
 
   // 2. Low topic coverage.
-  if (recs.length < 2 && ctx.coverageAvailable && ctx.topicCoverage < WEAK_FACTOR) {
-    recs.push('Complete interviews covering additional Angular topics to broaden your coverage.');
+  if (
+    recs.length < 2 &&
+    ctx.coverageAvailable &&
+    ctx.topicCoverage < WEAK_FACTOR
+  ) {
+    recs.push(
+      'Complete interviews covering additional Angular topics to broaden your coverage.'
+    );
   }
 
   // 3. Low recent performance.

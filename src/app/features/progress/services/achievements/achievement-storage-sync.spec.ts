@@ -2,7 +2,10 @@ import { computed, effect, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AchievementService } from './achievement.service';
-import { SK_QUIZ_ACHIEVEMENTS, SK_QUIZ_BEST_SCORES } from '@shared/constants/session-keys';
+import {
+  SK_QUIZ_ACHIEVEMENTS,
+  SK_QUIZ_BEST_SCORES
+} from '@shared/constants/session-keys';
 import { InterviewReadinessService } from '@features/interview/services/interview-readiness.service';
 import { InterviewHistoryService } from '@features/interview/services/interview-history.service';
 
@@ -27,7 +30,9 @@ describe('AchievementService — other-tab storage synchronization', () => {
   const seed = (ids: string[]): void =>
     localStorage.setItem(
       SK_QUIZ_ACHIEVEMENTS,
-      JSON.stringify(ids.map((id) => ({ id, earnedAt: '2026-11-01T10:00:00.000Z' })))
+      JSON.stringify(
+        ids.map((id) => ({ id, earnedAt: '2026-11-01T10:00:00.000Z' }))
+      )
     );
 
   /** What the browser does in OTHER tabs; jsdom never fires it for same-window writes. */
@@ -54,7 +59,10 @@ describe('AchievementService — other-tab storage synchronization', () => {
             ensureCatalog: jest.fn(async () => undefined)
           }
         },
-        { provide: InterviewHistoryService, useValue: { trends: signal({ best: null }) } }
+        {
+          provide: InterviewHistoryService,
+          useValue: { trends: signal({ best: null }) }
+        }
       ]
     });
     return TestBed.inject(AchievementService);
@@ -97,7 +105,10 @@ describe('AchievementService — other-tab storage synchronization', () => {
     it('updates catalog() earned states', () => {
       seed(['advanced-complete']);
       storageEvent();
-      const earned = service.catalog().filter((a) => a.earned).map((a) => a.id);
+      const earned = service
+        .catalog()
+        .filter((a) => a.earned)
+        .map((a) => a.id);
       expect(earned).toEqual(['advanced-complete']);
       expect(service.catalog()).toHaveLength(6);
     });
@@ -181,9 +192,14 @@ describe('AchievementService — other-tab storage synchronization', () => {
         { quizId: 'a', difficulty: 'beginner' },
         { quizId: 'b', difficulty: 'beginner' }
       ]);
-      expect(newly.map((d) => d.id).sort()).toEqual(['beginner-complete', 'perfect-score']);
+      expect(newly.map((d) => d.id).sort()).toEqual([
+        'beginner-complete',
+        'perfect-score'
+      ]);
       expect(ids()).toEqual(['beginner-complete', 'perfect-score']);
-      expect(JSON.parse(localStorage.getItem(SK_QUIZ_ACHIEVEMENTS)!)).toHaveLength(2);
+      expect(
+        JSON.parse(localStorage.getItem(SK_QUIZ_ACHIEVEMENTS)!)
+      ).toHaveLength(2);
     });
 
     it('a repeat evaluate() earns nothing new', () => {
@@ -204,7 +220,9 @@ describe('AchievementService — other-tab storage synchronization', () => {
       expect(storageAdds).toHaveLength(1);
       service.summary();
       service.catalog();
-      expect(add.mock.calls.filter(([type]) => type === 'storage')).toHaveLength(1);
+      expect(
+        add.mock.calls.filter(([type]) => type === 'storage')
+      ).toHaveLength(1);
     });
 
     it('removes the listener when the injector is destroyed', () => {

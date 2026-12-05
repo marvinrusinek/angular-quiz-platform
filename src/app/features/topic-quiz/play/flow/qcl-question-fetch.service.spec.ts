@@ -72,10 +72,16 @@ describe('QclQuestionFetchService — loadQuestionFromRouteChange (S6n)', () => 
         { provide: ExplanationTextService, useValue: {} },
         { provide: QuizDataService, useValue: quizDataService },
         { provide: QuizQuestionDataService, useValue: {} },
-        { provide: QqcQuestionLoaderService, useValue: quizQuestionLoaderService },
+        {
+          provide: QqcQuestionLoaderService,
+          useValue: quizQuestionLoaderService
+        },
         { provide: QuizService, useValue: quizService },
         { provide: QuizStateService, useValue: {} },
-        { provide: SelectedOptionService, useValue: { getSelectedOptionsForQuestion: () => [] } },
+        {
+          provide: SelectedOptionService,
+          useValue: { getSelectedOptionsForQuestion: () => [] }
+        },
         { provide: SelectionMessageService, useValue: {} }
       ]
     });
@@ -100,7 +106,10 @@ describe('QclQuestionFetchService — loadQuestionFromRouteChange (S6n)', () => 
     // and would never resolve. jest's default timeout would fail this test
     // red without the fix.
     await expect(
-      service.loadQuestionFromRouteChange({ quizId: 'dependency-injection', index: 2 })
+      service.loadQuestionFromRouteChange({
+        quizId: 'dependency-injection',
+        index: 2
+      })
     ).resolves.toEqual(
       expect.objectContaining({
         success: true,
@@ -120,7 +129,9 @@ describe('QclQuestionFetchService — loadQuestionFromRouteChange (S6n)', () => 
     });
 
     expect(quizDataService.getQuiz).not.toHaveBeenCalled();
-    expect(quizDataService.prepareQuizSession).toHaveBeenCalledWith('dependency-injection');
+    expect(quizDataService.prepareQuizSession).toHaveBeenCalledWith(
+      'dependency-injection'
+    );
     expect(result.success).toBe(true);
     expect(result.question?.questionText).toBe('Q1 text');
   });

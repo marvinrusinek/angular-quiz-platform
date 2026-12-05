@@ -62,7 +62,10 @@ beforeEach(() => {
       provideHttpClientTesting(),
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
       },
       { provide: API_BASE_URL, useValue: 'https://api.test/api' },
       {
@@ -85,7 +88,10 @@ beforeEach(() => {
           }
         }
       },
-      { provide: QuestionVerdictService, useValue: { verdictFor: () => verdictState } }
+      {
+        provide: QuestionVerdictService,
+        useValue: { verdictFor: () => verdictState }
+      }
     ]
   });
   service = TestBed.inject(SharedOptionClickService);
@@ -95,7 +101,12 @@ const comp = () => ({ currentQuestion: () => BANK_QUESTION });
 
 /** Invoke the private helper the click flow calls. */
 const maybeStop = (durable: number[], effective: number[] = []) =>
-  (service as any).maybeStopTimerWhenAllCorrect(comp(), 0, effective, new Set(durable));
+  (service as any).maybeStopTimerWhenAllCorrect(
+    comp(),
+    0,
+    effective,
+    new Set(durable)
+  );
 
 describe('the verdict decides when the countdown stops', () => {
   it('stops once every required correct answer is selected', () => {

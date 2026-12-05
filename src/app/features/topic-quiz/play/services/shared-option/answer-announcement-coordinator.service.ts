@@ -1,6 +1,9 @@
 import { Service, inject, signal } from '@angular/core';
 
-import { buildHeadingInputs, HeadingInputDeps } from '@shared/utils/heading-inputs';
+import {
+  buildHeadingInputs,
+  HeadingInputDeps
+} from '@shared/utils/heading-inputs';
 import { HeadingInputs, shouldShowFet } from '@shared/utils/heading-model';
 import {
   composeAnswerAnnouncement,
@@ -78,7 +81,8 @@ export class AnswerAnnouncementCoordinatorService {
   private announcementGeneration = 0;
 
   /** The pending restore timer from `writeAnnouncement` below, or null. */
-  private pendingAnnouncerTimeoutId: ReturnType<typeof setTimeout> | null = null;
+  private pendingAnnouncerTimeoutId: ReturnType<typeof setTimeout> | null =
+    null;
 
   private readonly quizService = inject(QuizService);
   private readonly explanationTextService = inject(ExplanationTextService);
@@ -86,7 +90,9 @@ export class AnswerAnnouncementCoordinatorService {
   private readonly selectedOptionService = inject(SelectedOptionService);
   private readonly quizStateService = inject(QuizStateService);
   private readonly quizNavigationService = inject(QuizNavigationService);
-  private readonly quizQuestionManagerService = inject(QuizQuestionManagerService);
+  private readonly quizQuestionManagerService = inject(
+    QuizQuestionManagerService
+  );
   private readonly feedbackPolicyService = inject(FeedbackPolicyService);
   private readonly questionVerdictService = inject(QuestionVerdictService);
   private readonly topicQuizTypeRegistry = inject(TopicQuizTypeRegistry);
@@ -170,12 +176,17 @@ export class AnswerAnnouncementCoordinatorService {
     if (!text) return;
     // The same plain text is what the heading's ONE exposed Narrator text node carries (see quiz.component.html), keyed by question
     // so a later question never shows the previous question's explanation.
-    this.timeoutExplanation.set({ index: questionIndex ?? this.quizService.currentQuestionIndex ?? 0, text });
+    this.timeoutExplanation.set({
+      index: questionIndex ?? this.quizService.currentQuestionIndex ?? 0,
+      text
+    });
     this.writeAnnouncement(text);
   }
 
   /** Plain text of the explanation a LIVE timer expiry revealed, and which question it belongs to; null until one does. */
-  readonly timeoutExplanation = signal<{ index: number; text: string } | null>(null);
+  readonly timeoutExplanation = signal<{ index: number; text: string } | null>(
+    null
+  );
 
   /**
    * Called from QuizComponent's route-focus effect on every Next/Previous

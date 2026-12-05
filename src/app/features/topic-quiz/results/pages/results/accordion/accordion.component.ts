@@ -17,11 +17,20 @@ import { ActivatedRoute } from '@angular/router';
 import { FocusKeyManager } from '@angular/cdk/a11y';
 import { CdkAccordion, CdkAccordionItem } from '@angular/cdk/accordion';
 import { MatIconModule } from '@angular/material/icon';
-import { Toolbar, ToolbarWidget, ToolbarWidgetGroup } from '@angular/aria/toolbar';
+import {
+  Toolbar,
+  ToolbarWidget,
+  ToolbarWidgetGroup
+} from '@angular/aria/toolbar';
 
 import { SK_USER_ANSWERS } from '@shared/constants/session-keys';
 
-import { Option, QuizQuestion, Result, ScoreAnalysisItem } from '@shared/models';
+import {
+  Option,
+  QuizQuestion,
+  Result,
+  ScoreAnalysisItem
+} from '@shared/models';
 
 import { ExplanationTextService } from '@features/topic-quiz/play/services/explanation/explanation-text.service';
 import { QuizDataService } from '@features/topic-quiz/play/data/quizdata.service';
@@ -45,11 +54,13 @@ const oneLine = (text: string): string => text.replace(/\s+/g, ' ').trim();
 
 // True when the text already ends a sentence: a period, question mark, exclamation mark or ellipsis ("…" or "..."),
 // optionally followed by closing quotes or brackets (for example `...end."` or `(see above.)`).
-const endsWithTerminalPunctuation = (text: string): boolean => /[.?!…]["'”’)\]]*$/.test(text);
+const endsWithTerminalPunctuation = (text: string): boolean =>
+  /[.?!…]["'”’)\]]*$/.test(text);
 
 // The explanation as the end of a sentence: unchanged when it is already punctuated, otherwise with one period.
 // (Only the displayed row is affected: the stored/backend explanation is never modified.)
-const asSentenceEnd = (text: string): string => (endsWithTerminalPunctuation(text) ? text : `${text}.`);
+const asSentenceEnd = (text: string): string =>
+  endsWithTerminalPunctuation(text) ? text : `${text}.`;
 
 @Component({
   selector: 'aqp-results-accordion',
@@ -84,12 +95,10 @@ export class AccordionComponent implements OnInit {
 
   // ── header keyboard navigation (Arrow Up/Down, Home/End; wraps like Material's accordion) ──
   private readonly headers = viewChildren(ReviewHeaderDirective);
-  private readonly headerKeyManager = new FocusKeyManager<ReviewHeaderDirective>(
-    this.headers,
-    this.injector
-  )
-    .withWrap()
-    .withHomeAndEnd();
+  private readonly headerKeyManager =
+    new FocusKeyManager<ReviewHeaderDirective>(this.headers, this.injector)
+      .withWrap()
+      .withHomeAndEnd();
 
   onHeaderKeydown(event: KeyboardEvent): void {
     this.headerKeyManager.onKeydown(event);
@@ -133,19 +142,29 @@ export class AccordionComponent implements OnInit {
     return map;
   });
 
-  readonly filteredQuestions = computed<{ question: QuizQuestion; index: number }[]>(() => {
+  readonly filteredQuestions = computed<
+    { question: QuizQuestion; index: number }[]
+  >(() => {
     const filter = this.reviewFilter();
-    const withIndex = this.questions().map((question, index) => ({ question, index }));
+    const withIndex = this.questions().map((question, index) => ({
+      question,
+      index
+    }));
     switch (filter) {
       case 'correct':
-        return withIndex.filter(({ question, index }) => this.isQuestionCorrect(question, index));
+        return withIndex.filter(({ question, index }) =>
+          this.isQuestionCorrect(question, index)
+        );
       case 'incorrect':
         return withIndex.filter(
           ({ question, index }) =>
-            !this.isQuestionCorrect(question, index) && !this.isQuestionUnanswered(question, index)
+            !this.isQuestionCorrect(question, index) &&
+            !this.isQuestionUnanswered(question, index)
         );
       case 'unanswered':
-        return withIndex.filter(({ question, index }) => this.isQuestionUnanswered(question, index));
+        return withIndex.filter(({ question, index }) =>
+          this.isQuestionUnanswered(question, index)
+        );
       default:
         return withIndex;
     }
@@ -154,12 +173,16 @@ export class AccordionComponent implements OnInit {
   // Counts shown on the filter buttons (e.g. "Correct (7)").
   readonly correctCount = computed(
     () =>
-      this.questions().filter((question, index) => this.isQuestionCorrect(question, index)).length
+      this.questions().filter((question, index) =>
+        this.isQuestionCorrect(question, index)
+      ).length
   );
   /** Skipped questions: shown as Unanswered, the same as the score breakdown, never as incorrect answers. */
   readonly unansweredCount = computed(
     () =>
-      this.questions().filter((question, index) => this.isQuestionUnanswered(question, index)).length
+      this.questions().filter((question, index) =>
+        this.isQuestionUnanswered(question, index)
+      ).length
   );
   readonly incorrectCount = computed(
     () => this.questions().length - this.correctCount() - this.unansweredCount()
@@ -171,9 +194,14 @@ export class AccordionComponent implements OnInit {
    */
   isQuestionUnanswered(question: QuizQuestion, questionIndex: number): boolean {
     if (this.isQuestionTimedOut(questionIndex)) return false;
-    if (this.yourAnswerBase(question, questionIndex).state !== 'none') return false;
+    if (this.yourAnswerBase(question, questionIndex).state !== 'none')
+      return false;
     if (this.isQuestionCorrect(question, questionIndex)) return false; // a question can only be one of correct / unanswered
-    return !wasQuestionAttempted(this.quizService, this.verdicts, questionIndex);
+    return !wasQuestionAttempted(
+      this.quizService,
+      this.verdicts,
+      questionIndex
+    );
   }
 
   /**
@@ -238,9 +266,14 @@ export class AccordionComponent implements OnInit {
     this.normalizeUserAnswers();
   }
 
-  checkIfAnswersAreCorrect(question: QuizQuestion, userAnswers: any[], index: number): boolean {
+  checkIfAnswersAreCorrect(
+    question: QuizQuestion,
+    userAnswers: any[],
+    index: number
+  ): boolean {
     const userIds = userAnswers[index];
-    if (!userIds || (Array.isArray(userIds) && userIds.length === 0)) return false;
+    if (!userIds || (Array.isArray(userIds) && userIds.length === 0))
+      return false;
 
     // Convert IDs to visual indices for comparison
     const userIndices = this.getUserAnswerIndices(question, userIds);
@@ -252,7 +285,10 @@ export class AccordionComponent implements OnInit {
     return userIndices.every((ui) => correctIndices.includes(ui));
   }
 
-  getUserAnswerIndices(question: QuizQuestion, userIds: number | number[]): number[] {
+  getUserAnswerIndices(
+    question: QuizQuestion,
+    userIds: number | number[]
+  ): number[] {
     if (!question || !question.options || !userIds) return [];
 
     const ids = Array.isArray(userIds) ? userIds : [userIds];
@@ -261,7 +297,8 @@ export class AccordionComponent implements OnInit {
       .map((id: number) => {
         // Try matching by optionId first
         let idx = question.options.findIndex(
-          (opt: Option) => opt.optionId != null && String(opt.optionId) === String(id)
+          (opt: Option) =>
+            opt.optionId != null && String(opt.optionId) === String(id)
         );
 
         // Fallback: treat id as a 0-based display index (used when options lack optionId)
@@ -276,7 +313,11 @@ export class AccordionComponent implements OnInit {
   getCorrectOptionIndices(question: QuizQuestion, index?: number): number[] {
     const revealed = this.revealedCorrectIndices(question, index);
     if (revealed.length > 0) return revealed;
-    return this.explanationTextService.getCorrectOptionIndices(question, undefined, index);
+    return this.explanationTextService.getCorrectOptionIndices(
+      question,
+      undefined,
+      index
+    );
   }
 
   /**
@@ -284,9 +325,13 @@ export class AccordionComponent implements OnInit {
    * authorized reveal, including one fetched after the quiz ended), matched by
    * option TEXT against the options as displayed.
    */
-  private revealedCorrectIndices(question: QuizQuestion, index?: number): number[] {
+  private revealedCorrectIndices(
+    question: QuizQuestion,
+    index?: number
+  ): number[] {
     if (index === undefined) return [];
-    const texts = this.analysisItemFor(question, index)?.correctOptionTexts ?? [];
+    const texts =
+      this.analysisItemFor(question, index)?.correctOptionTexts ?? [];
     if (texts.length === 0) return [];
     const wanted = new Set(texts.map((t) => norm(t)));
     return (question.options ?? [])
@@ -333,13 +378,19 @@ export class AccordionComponent implements OnInit {
       const userIndices = this.getUserAnswerIndices(question, stored);
       const texts = userIndices
         .map((item) =>
-          item > 0 && item <= question.options.length ? question.options[item - 1].text : '(Invalid Option)'
+          item > 0 && item <= question.options.length
+            ? question.options[item - 1].text
+            : '(Invalid Option)'
         )
         .join(', ');
       const value = `${this.formatOptionList(userIndices)} — ${texts}`;
       return {
         text: this.yourAnswerSentence(value, userIndices.length),
-        state: this.checkIfAnswersAreCorrect(question, this.results.userAnswers, index)
+        state: this.checkIfAnswersAreCorrect(
+          question,
+          this.results.userAnswers,
+          index
+        )
           ? 'correct'
           : 'incorrect'
       };
@@ -369,7 +420,11 @@ export class AccordionComponent implements OnInit {
   yourAnswerRow(
     question: QuizQuestion,
     index: number
-  ): { text: string; state: 'correct' | 'incorrect' | 'none' | 'unanswered'; name: string } {
+  ): {
+    text: string;
+    state: 'correct' | 'incorrect' | 'none' | 'unanswered';
+    name: string;
+  } {
     const base = this.yourAnswerBase(question, index);
     const unanswered = this.isQuestionUnanswered(question, index);
     const verdict = unanswered
@@ -387,13 +442,17 @@ export class AccordionComponent implements OnInit {
   /** Splits "<label>: <value>" at the first ": " so the label can be styled separately (bold-label variant). */
   splitRow(text: string): { label: string; value: string } {
     const i = text.indexOf(': ');
-    return i < 0 ? { label: '', value: text } : { label: text.slice(0, i + 1), value: text.slice(i + 2) };
+    return i < 0
+      ? { label: '', value: text }
+      : { label: text.slice(0, i + 1), value: text.slice(i + 2) };
   }
 
   correctAnswerRowText(question: QuizQuestion, index: number): string {
     const correctIndices = this.getCorrectOptionIndices(question, index);
     const list = this.formatOptionList(correctIndices);
-    const texts = correctIndices.map((item) => question.options[item - 1]?.text ?? '').join(', ');
+    const texts = correctIndices
+      .map((item) => question.options[item - 1]?.text ?? '')
+      .join(', ');
     if (correctIndices.length === 0) {
       // Nothing was authorized for this question (left unanswered, or a
       // multiple-answer question never completed): say so, not a bare dash.
@@ -413,7 +472,10 @@ export class AccordionComponent implements OnInit {
    * differs, the question text is the fallback. Never persisted here:
    * durable results strip it, so it is simply absent after a reload.
    */
-  private analysisItemFor(question: QuizQuestion, index: number): ScoreAnalysisItem | undefined {
+  private analysisItemFor(
+    question: QuizQuestion,
+    index: number
+  ): ScoreAnalysisItem | undefined {
     const items = this.analysisInput();
     const text = norm(question.questionText ?? '');
     const byIndex = items.find((a) => a.questionIndex === index);
@@ -477,7 +539,9 @@ export class AccordionComponent implements OnInit {
 
   // Get selected options directly from SelectedOptionService for a given question index
   // Returns visual 1-based indices (Option 1, Option 2, etc.) in SELECTION ORDER (not sorted)
-  getSelectedOptionsForQuestion(questionIndex: number): { text: string; visualIndex: number }[] {
+  getSelectedOptionsForQuestion(
+    questionIndex: number
+  ): { text: string; visualIndex: number }[] {
     const question = this.questions()[questionIndex];
     if (!question || !question.options) return [];
 
@@ -492,7 +556,9 @@ export class AccordionComponent implements OnInit {
       );
       // Match by text
       if (idx === -1 && sel.text) {
-        idx = question.options.findIndex((opt: Option) => opt.text === sel.text);
+        idx = question.options.findIndex(
+          (opt: Option) => opt.text === sel.text
+        );
       }
       // Fallback: treat optionId as display index (when options lack optionId)
       if (
@@ -507,7 +573,8 @@ export class AccordionComponent implements OnInit {
     };
 
     // Try rawSelectionsMap first (more reliable)
-    const rawSelections = this.selectedOptionService.rawSelectionsMap.get(questionIndex);
+    const rawSelections =
+      this.selectedOptionService.rawSelectionsMap.get(questionIndex);
     if (rawSelections && rawSelections.length > 0) {
       return rawSelections
         .map((sel: any) => {
@@ -524,7 +591,8 @@ export class AccordionComponent implements OnInit {
     }
 
     // Fallback to selectedOptionsMap
-    const selections = this.selectedOptionService.selectedOptionsMap.get(questionIndex);
+    const selections =
+      this.selectedOptionService.selectedOptionsMap.get(questionIndex);
     if (!selections || selections.length === 0) return [];
 
     return selections
@@ -543,20 +611,27 @@ export class AccordionComponent implements OnInit {
 
   // Check if we have any selections from the service for this question
   hasSelectionsFromService(questionIndex: number): boolean {
-    const rawSelections = this.selectedOptionService.rawSelectionsMap.get(questionIndex);
+    const rawSelections =
+      this.selectedOptionService.rawSelectionsMap.get(questionIndex);
     if (rawSelections && rawSelections.length > 0) return true;
 
-    const selections = this.selectedOptionService.selectedOptionsMap.get(questionIndex);
+    const selections =
+      this.selectedOptionService.selectedOptionsMap.get(questionIndex);
     return !!selections && selections.length > 0;
   }
 
   // Check if user selections match correct answers for a question (using service data)
   // Returns true if ALL correct answers are INCLUDED in the user's selections
-  checkIfAnswersAreCorrectFromService(question: QuizQuestion, questionIndex: number): boolean {
+  checkIfAnswersAreCorrectFromService(
+    question: QuizQuestion,
+    questionIndex: number
+  ): boolean {
     if (!question || !question.options) return false;
 
     // Get correct option texts
-    const correctTexts = question.options.filter((opt) => opt.correct).map((opt) => norm(opt.text));
+    const correctTexts = question.options
+      .filter((opt) => opt.correct)
+      .map((opt) => norm(opt.text));
 
     // Get selected option texts
     const selectedOpts = this.getSelectedOptionsForQuestion(questionIndex);
@@ -581,7 +656,9 @@ export class AccordionComponent implements OnInit {
       swallow('accordion.component#1', err);
     }
 
-    return storedAnswers.length > 0 ? storedAnswers : this.quizService.userAnswers;
+    return storedAnswers.length > 0
+      ? storedAnswers
+      : this.quizService.userAnswers;
   }
 
   private initializeResults(userAnswersData: any[]): void {

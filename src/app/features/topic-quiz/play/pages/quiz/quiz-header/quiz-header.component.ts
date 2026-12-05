@@ -1,5 +1,10 @@
 import {
-  ChangeDetectionStrategy, Component, computed, ElementRef, inject, viewChild
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  viewChild
 } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
 import { Router } from '@angular/router';
@@ -34,9 +39,8 @@ export class QuizHeaderComponent {
   private readonly quizService = inject(QuizService);
   private readonly dialog = inject(MatDialog);
   private readonly router = inject(Router);
-  private readonly logoLink = viewChild.required<ElementRef<HTMLButtonElement>>(
-    'quizLogo'
-  );
+  private readonly logoLink =
+    viewChild.required<ElementRef<HTMLButtonElement>>('quizLogo');
 
   // ── remaining variables ─────────────────────────────────────────
   // S6i: metadata-only — the only field the template reads is `.milestone`,
@@ -46,7 +50,8 @@ export class QuizHeaderComponent {
   // same existence check the S6i-migrated Introduction page uses.
   readonly currentQuiz = computed<{ milestone: string } | null>(() => {
     const quizId = this.quizService.quizId;
-    if (!quizId || !this.metadataApi.questionCountByQuiz().has(quizId)) return null;
+    if (!quizId || !this.metadataApi.questionCountByQuiz().has(quizId))
+      return null;
     return { milestone: this.metadataApi.milestoneFor(quizId) };
   });
 

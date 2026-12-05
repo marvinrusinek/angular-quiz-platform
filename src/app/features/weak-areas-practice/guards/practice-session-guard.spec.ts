@@ -11,7 +11,10 @@ import { routes } from '../../../router/quiz-routing.routes';
 
 const hasSession = signal(false);
 const hasResult = signal(false);
-const sessionStub = { hasSession, hasResult } as unknown as PracticeSessionService;
+const sessionStub = {
+  hasSession,
+  hasResult
+} as unknown as PracticeSessionService;
 
 function configure(): void {
   TestBed.resetTestingModule();

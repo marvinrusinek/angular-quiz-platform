@@ -15,13 +15,13 @@
   backdrop-filter: none;
   border: none;
   box-shadow: none;
-  
+
   margin: -75px auto 0 auto;
   width: 100%;
   max-width: 560px;
   padding: 24px;
   clear: both;
-  
+
   box-shadow: none;
   animation: fadeInUp 0.4s ease-out;
 
@@ -31,13 +31,13 @@
     font-size: 22px;
     margin-bottom: 20px;
     color: vars.$dark-blue;
-    
+
     // Add icon
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 10px;
-    
+
     &::before {
       content: '📋';
       font-size: 24px;
@@ -55,7 +55,7 @@
       background: rgba(255, 255, 255, 0.6);
       border-radius: 8px;
       transition: background 0.2s ease;
-      
+
       &:hover {
         background: rgba(255, 255, 255, 0.9);
       }
@@ -65,7 +65,7 @@
         font-weight: 600;
         color: vars.$green-angular-leaf;
       }
-      
+
       .result {
         font-family: vars.$font-stack;
         font-size: 20px;
@@ -95,7 +95,7 @@
     background: transparent;
     border-radius: 12px;
     overflow: hidden;
-    
+
     summary {
       font-family: vars.$font-stack;
       text-align: center;
@@ -105,39 +105,39 @@
       padding: 14px 16px;
       cursor: pointer;
       transition: all 0.3s ease;
-      
+
       // Custom marker
       list-style: none;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      
+
       &::-webkit-details-marker {
         display: none;
       }
-      
+
       &::before {
         content: '🏆';
         font-size: 18px;
       }
-      
+
       &::after {
         content: '▼';
         font-size: 10px;
         transition: transform 0.3s ease;
         margin-left: 8px;
       }
-      
+
       &:hover {
         background: rgba(vars.$light-sea-green, 0.1);
       }
     }
-    
+
     &[open] {
       summary {
         border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-        
+
         &::after {
           transform: rotate(180deg);
         }
@@ -204,7 +204,11 @@
       font-size: 12px;
       letter-spacing: 0.5px;
       border-bottom: 2px solid vars.$dark-green;
-      background: linear-gradient(135deg, vars.$dark-green, vars.$green-angular-leaf);
+      background: linear-gradient(
+        135deg,
+        vars.$dark-green,
+        vars.$green-angular-leaf
+      );
       color: vars.$white;
       text-align: center;
       font-weight: 700;

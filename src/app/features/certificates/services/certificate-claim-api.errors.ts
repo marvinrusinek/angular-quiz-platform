@@ -23,7 +23,8 @@ const USER_MESSAGE: Record<CertificateClaimApiErrorCode, string> = {
   TOKEN_ALREADY_USED: 'This link has already been used.',
   RETRIEVAL_INVALID: 'This certificate link is invalid or has expired.',
   FEATURE_DISABLED: 'Certificate claiming is not available right now.',
-  BACKEND_UNAVAILABLE: 'Cannot reach the server. Check your connection and try again.',
+  BACKEND_UNAVAILABLE:
+    'Cannot reach the server. Check your connection and try again.',
   UNKNOWN: 'Something went wrong. Please try again.'
 };
 
@@ -43,21 +44,30 @@ export class CertificateClaimApiError extends Error {
 
 function readBackendMessage(error: HttpErrorResponse): string {
   const body = error.error as { error?: { message?: unknown } } | string | null;
-  if (body && typeof body === 'object' && typeof body.error?.message === 'string') {
+  if (
+    body &&
+    typeof body === 'object' &&
+    typeof body.error?.message === 'string'
+  ) {
     return body.error.message;
   }
   return '';
 }
 
-export function toCertificateClaimApiError(error: unknown): CertificateClaimApiError {
+export function toCertificateClaimApiError(
+  error: unknown
+): CertificateClaimApiError {
   if (error instanceof CertificateClaimApiError) return error;
-  if (!(error instanceof HttpErrorResponse)) return new CertificateClaimApiError('UNKNOWN', 0);
-  if (error.status === 0) return new CertificateClaimApiError('BACKEND_UNAVAILABLE', 0);
+  if (!(error instanceof HttpErrorResponse))
+    return new CertificateClaimApiError('UNKNOWN', 0);
+  if (error.status === 0)
+    return new CertificateClaimApiError('BACKEND_UNAVAILABLE', 0);
 
   // The feature-disabled router answers 503 with a BAD_REQUEST body — detect
   // it by message rather than status alone, since 400 is also a genuine
   // validation failure.
-  if (error.status === 503) return new CertificateClaimApiError('FEATURE_DISABLED', 503);
+  if (error.status === 503)
+    return new CertificateClaimApiError('FEATURE_DISABLED', 503);
 
   switch (error.status) {
     case 400:
@@ -72,7 +82,10 @@ export function toCertificateClaimApiError(error: unknown): CertificateClaimApiE
       return new CertificateClaimApiError('TOKEN_EXPIRED', 410);
     default:
       if (error.status >= 500)
-        return new CertificateClaimApiError('BACKEND_UNAVAILABLE', error.status);
+        return new CertificateClaimApiError(
+          'BACKEND_UNAVAILABLE',
+          error.status
+        );
       return new CertificateClaimApiError('UNKNOWN', error.status);
   }
 }

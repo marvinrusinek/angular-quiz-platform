@@ -23,7 +23,8 @@ export class QuizScoringService {
     const canonicalClicked: SelectedOption = {
       ...clickedOption,
       questionIndex: index,
-      selected: clickedOption?.selected !== undefined ? clickedOption.selected : true
+      selected:
+        clickedOption?.selected !== undefined ? clickedOption.selected : true
     };
 
     if (isSingleAnswerQuestion) {
@@ -38,7 +39,9 @@ export class QuizScoringService {
       merged.set(key, selection);
     }
 
-    const clickedKey = String(canonicalClicked?.optionId ?? canonicalClicked?.text ?? '').trim();
+    const clickedKey = String(
+      canonicalClicked?.optionId ?? canonicalClicked?.text ?? ''
+    ).trim();
 
     if (clickedKey) {
       const wasPreviouslySelected = merged.has(clickedKey);
@@ -65,7 +68,9 @@ export class QuizScoringService {
   // HYDRATE QUESTION SET
   // ═══════════════════════════════════════════════════════════════
 
-  hydrateQuestionSet(questions: QuizQuestion[] | null | undefined): QuizQuestion[] {
+  hydrateQuestionSet(
+    questions: QuizQuestion[] | null | undefined
+  ): QuizQuestion[] {
     if (!Array.isArray(questions) || questions.length === 0) return [];
 
     return questions.map((question) => ({
@@ -73,7 +78,9 @@ export class QuizScoringService {
       options: Array.isArray(question.options)
         ? question.options.map((option) => ({
             ...option,
-            correct: (option.correct as any) === true || (option.correct as any) === 'true'
+            correct:
+              (option.correct as any) === true ||
+              (option.correct as any) === 'true'
           }))
         : []
     }));

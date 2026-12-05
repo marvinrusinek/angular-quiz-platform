@@ -11,7 +11,10 @@ import { ApiTopicQuizVerdictAdapter } from './api-verdict.adapter';
 import { QuestionVerdictService } from './question-verdict.service';
 import { TopicQuizAttemptService } from './topic-quiz-attempt.service';
 import { TOPIC_QUIZ_VERDICT_ADAPTER } from './verdict-adapter';
-import { QuestionVerdictError, type QuestionCheckResult } from './question-verdict.types';
+import {
+  QuestionVerdictError,
+  type QuestionCheckResult
+} from './question-verdict.types';
 
 /**
  * The API-backed verdict path.
@@ -48,7 +51,10 @@ beforeEach(() => {
       provideHttpClientTesting(),
       { provide: API_BASE_URL, useValue: BASE },
       // The whole point of the seam: swap the source, touch no consumer.
-      { provide: TOPIC_QUIZ_VERDICT_ADAPTER, useExisting: ApiTopicQuizVerdictAdapter }
+      {
+        provide: TOPIC_QUIZ_VERDICT_ADAPTER,
+        useExisting: ApiTopicQuizVerdictAdapter
+      }
     ]
   });
 
@@ -65,11 +71,18 @@ afterEach(() => {
 function grantReceipts(questionText: string, receipt = 'q-receipt'): void {
   http
     .expectOne({ method: 'POST', url: url.attempts })
-    .flush({ quizId: QUIZ, attemptReceipt: 'attempt-receipt', startedAt: 1, expiresAt: 2 });
+    .flush({
+      quizId: QUIZ,
+      attemptReceipt: 'attempt-receipt',
+      startedAt: 1,
+      expiresAt: 2
+    });
 
   const start = http.expectOne({ method: 'POST', url: url.start });
   expect(start.request.body).toEqual({ questionText });
-  expect(start.request.headers.get('X-Attempt-Receipt')).toBe('attempt-receipt');
+  expect(start.request.headers.get('X-Attempt-Receipt')).toBe(
+    'attempt-receipt'
+  );
   start.flush({
     quizId: QUIZ,
     questionText,
@@ -194,7 +207,9 @@ describe('attempt and question lifecycle', () => {
     http.expectNone({ method: 'POST', url: url.start });
     const req = http.expectOne({ method: 'POST', url: url.check });
     // The ORIGINAL deadline still applies — a revisit must not buy more time.
-    expect(req.request.headers.get('X-Question-Receipt')).toBe('original-receipt');
+    expect(req.request.headers.get('X-Question-Receipt')).toBe(
+      'original-receipt'
+    );
     req.flush(RESOLVED);
   });
 
@@ -202,7 +217,9 @@ describe('attempt and question lifecycle', () => {
     attempts.startQuestion(QUIZ, MULTI).subscribe();
     grantReceipts(MULTI);
 
-    attempts.startQuestion('signals', 'What does computed() return?').subscribe();
+    attempts
+      .startQuestion('signals', 'What does computed() return?')
+      .subscribe();
 
     // Switching quizzes discards the old attempt and starts a fresh one.
     http
@@ -212,7 +229,9 @@ describe('attempt and question lifecycle', () => {
       method: 'POST',
       url: `${BASE}/quizzes/signals/questions/start`
     });
-    expect(start.request.headers.get('X-Attempt-Receipt')).toBe('signals-attempt');
+    expect(start.request.headers.get('X-Attempt-Receipt')).toBe(
+      'signals-attempt'
+    );
     start.flush({ questionReceipt: 'signals-q' });
 
     expect(attempts.hasStarted(QUIZ, MULTI)).toBe(false);
@@ -248,7 +267,9 @@ describe('attempt and question lifecycle', () => {
 describe('stale responses', () => {
   /** Issue a check and hand back its pending HTTP request. */
   function issue(texts: string[]): TestRequest {
-    verdicts.checkAnswer(QUIZ, MULTI, texts).subscribe({ error: () => undefined });
+    verdicts
+      .checkAnswer(QUIZ, MULTI, texts)
+      .subscribe({ error: () => undefined });
     return http.expectOne({ method: 'POST', url: url.check });
   }
 
@@ -271,7 +292,9 @@ describe('stale responses', () => {
   });
 
   it('a stale FAILURE does not clobber a newer success', () => {
-    verdicts.checkAnswer(QUIZ, MULTI, ['map']).subscribe({ error: () => undefined });
+    verdicts
+      .checkAnswer(QUIZ, MULTI, ['map'])
+      .subscribe({ error: () => undefined });
     grantReceipts(MULTI);
     const first = http.expectOne({ method: 'POST', url: url.check });
 
@@ -290,7 +313,11 @@ describe('stale responses', () => {
 
     // The user deselects everything before the first response returns.
     const second = issue([]);
-    second.flush({ status: 'incomplete', selectedVerdicts: [], remainingCorrectCount: 2 });
+    second.flush({
+      status: 'incomplete',
+      selectedVerdicts: [],
+      remainingCorrectCount: 2
+    });
 
     first.flush(RESOLVED);
 
@@ -328,13 +355,18 @@ describe('failure is closed', () => {
     });
 
     grantReceipts(MULTI);
-    http.expectOne({ method: 'POST', url: url.check }).error(new ProgressEvent('network error'));
+    http
+      .expectOne({ method: 'POST', url: url.check })
+      .error(new ProgressEvent('network error'));
   });
 
   it("keeps the user's selection after a failure", (done) => {
     verdicts.checkAnswer(QUIZ, MULTI, ['map', 'filter']).subscribe({
       error: () => {
-        expect(verdicts.verdictFor(QUIZ, MULTI).selectedOptionTexts).toEqual(['map', 'filter']);
+        expect(verdicts.verdictFor(QUIZ, MULTI).selectedOptionTexts).toEqual([
+          'map',
+          'filter'
+        ]);
         done();
       }
     });
@@ -357,20 +389,29 @@ describe('failure is closed', () => {
     grantReceipts(MULTI);
     http
       .expectOne({ method: 'POST', url: url.check })
-      .flush({ message: 'stack trace from server' }, { status: 400, statusText: 'Bad Request' });
+      .flush(
+        { message: 'stack trace from server' },
+        { status: 400, statusText: 'Bad Request' }
+      );
   });
 
   it('a failed question START can be retried', () => {
     attempts.startQuestion(QUIZ, MULTI).subscribe({ error: () => undefined });
 
-    http.expectOne({ method: 'POST', url: url.attempts }).flush({ attemptReceipt: 'a' });
-    http.expectOne({ method: 'POST', url: url.start }).error(new ProgressEvent('network error'));
+    http
+      .expectOne({ method: 'POST', url: url.attempts })
+      .flush({ attemptReceipt: 'a' });
+    http
+      .expectOne({ method: 'POST', url: url.start })
+      .error(new ProgressEvent('network error'));
 
     expect(attempts.hasStarted(QUIZ, MULTI)).toBe(false);
 
     // The cache was not poisoned — activating again really retries.
     attempts.startQuestion(QUIZ, MULTI).subscribe();
-    http.expectOne({ method: 'POST', url: url.start }).flush({ questionReceipt: 'q' });
+    http
+      .expectOne({ method: 'POST', url: url.start })
+      .flush({ questionReceipt: 'q' });
   });
 });
 
@@ -388,7 +429,10 @@ describe('expiry', () => {
     grantReceipts(MULTI);
     const req = http.expectOne({ method: 'POST', url: url.check });
     // Angular does not claim expiry — it sends an ordinary check.
-    expect(req.request.body).toEqual({ questionText: MULTI, selectedOptionTexts: [] });
+    expect(req.request.body).toEqual({
+      questionText: MULTI,
+      selectedOptionTexts: []
+    });
     expect(JSON.stringify(req.request.body)).not.toContain('expired');
 
     req.flush({
@@ -412,7 +456,9 @@ describe('expiry', () => {
   });
 
   it('an expiry reveal OUTRANKS an in-flight check', () => {
-    verdicts.checkAnswer(QUIZ, MULTI, ['map']).subscribe({ error: () => undefined });
+    verdicts
+      .checkAnswer(QUIZ, MULTI, ['map'])
+      .subscribe({ error: () => undefined });
     grantReceipts(MULTI);
     const check = http.expectOne({ method: 'POST', url: url.check });
 
@@ -487,7 +533,11 @@ describe('the /check boundary validator, wired through the adapter and the servi
   });
 
   it('a resolved body without a boolean `correct` is an ERROR, never an incorrect answer', () => {
-    const out = firstCheck({ ...RESOLVED, correct: 'false', finalizationProof: 'p' });
+    const out = firstCheck({
+      ...RESOLVED,
+      correct: 'false',
+      finalizationProof: 'p'
+    });
     expect(out.error).toBeInstanceOf(QuestionVerdictError);
     const state = verdicts.verdictFor(QUIZ, MULTI);
     expect(state.phase).toBe('error');
@@ -516,11 +566,18 @@ describe('the /check boundary validator, wired through the adapter and the servi
 
   it('a malformed expiry reveal is refused the same way (revealExpired)', () => {
     let error: unknown;
-    verdicts.revealExpiredQuestion(QUIZ, MULTI).subscribe({ error: (e: unknown) => (error = e) });
+    verdicts
+      .revealExpiredQuestion(QUIZ, MULTI)
+      .subscribe({ error: (e: unknown) => (error = e) });
     grantReceipts(MULTI);
     http
       .expectOne({ method: 'POST', url: url.check })
-      .flush({ status: 'expired', correctOptionTexts: 'map', explanation: 'x', finalizationProof: 'p' });
+      .flush({
+        status: 'expired',
+        correctOptionTexts: 'map',
+        explanation: 'x',
+        finalizationProof: 'p'
+      });
 
     expect(error).toBeInstanceOf(QuestionVerdictError);
     const state = verdicts.verdictFor(QUIZ, MULTI);
@@ -537,7 +594,9 @@ describe('the /check boundary validator, wired through the adapter and the servi
 
     // 2. A later check returns garbage carrying a different proof.
     let error: unknown;
-    verdicts.checkAnswer(QUIZ, MULTI, ['map', 'filter']).subscribe({ error: (e: unknown) => (error = e) });
+    verdicts
+      .checkAnswer(QUIZ, MULTI, ['map', 'filter'])
+      .subscribe({ error: (e: unknown) => (error = e) });
     http
       .expectOne({ method: 'POST', url: url.check })
       .flush({ status: 'bogus', finalizationProof: 'bad.proof' });
@@ -553,7 +612,9 @@ describe('the /check boundary validator, wired through the adapter and the servi
 
     // 3. Retrying with a good response recovers fully.
     let retried: QuestionCheckResult | undefined;
-    verdicts.checkAnswer(QUIZ, MULTI, ['map', 'filter']).subscribe((r) => (retried = r));
+    verdicts
+      .checkAnswer(QUIZ, MULTI, ['map', 'filter'])
+      .subscribe((r) => (retried = r));
     http
       .expectOne({ method: 'POST', url: url.check })
       .flush({ ...RESOLVED, finalizationProof: 'newer.proof' });
@@ -578,7 +639,11 @@ describe('the /check boundary validator, wired through the adapter and the servi
       explanation: '',
       finalizationProof: 'p2'
     });
-    expect(expired).toEqual({ status: 'expired', correctOptionTexts: ['map', 'filter'], explanation: '' });
+    expect(expired).toEqual({
+      status: 'expired',
+      correctOptionTexts: ['map', 'filter'],
+      explanation: ''
+    });
     expect(verdicts.verdictFor(QUIZ, MULTI).phase).toBe('expired');
     expect(storedProof()).toBe('p2');
   });

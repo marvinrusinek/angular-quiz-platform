@@ -16,11 +16,15 @@ import { DestroyRef, Directive, ElementRef, inject } from '@angular/core';
 })
 export class ReviewFilterVerticalKeysDirective {
   constructor() {
-    const host: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const host: HTMLElement =
+      inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     const onKeydown = (event: KeyboardEvent): void => {
-      if (event.key === 'ArrowUp' || event.key === 'ArrowDown') event.stopPropagation();
+      if (event.key === 'ArrowUp' || event.key === 'ArrowDown')
+        event.stopPropagation();
     };
     host.addEventListener('keydown', onKeydown, true);
-    inject(DestroyRef).onDestroy(() => host.removeEventListener('keydown', onKeydown, true));
+    inject(DestroyRef).onDestroy(() =>
+      host.removeEventListener('keydown', onKeydown, true)
+    );
   }
 }

@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting
+} from '@angular/common/http/testing';
 
 import { InterviewWarmupCoordinatorService } from './interview-warmup-coordinator.service';
 import { INTERVIEW_API_BASE_URL } from '@shared/tokens/api-base-url.token';
@@ -88,7 +91,10 @@ describe('InterviewWarmupCoordinatorService', () => {
     });
     http
       .expectOne(`${BASE}/health`)
-      .error(new ProgressEvent('error'), { status: 503, statusText: 'Service Unavailable' });
+      .error(new ProgressEvent('error'), {
+        status: 503,
+        statusText: 'Service Unavailable'
+      });
   });
 
   it('failure: clears in-flight state so exactly ONE later caller can retry', () => {
@@ -96,7 +102,10 @@ describe('InterviewWarmupCoordinatorService', () => {
     service.warmUp().subscribe();
     http
       .expectOne(`${BASE}/health`)
-      .error(new ProgressEvent('error'), { status: 503, statusText: 'Service Unavailable' });
+      .error(new ProgressEvent('error'), {
+        status: 503,
+        statusText: 'Service Unavailable'
+      });
 
     // A later call after the failure gets a FRESH request, not a cached one.
     service.warmUp().subscribe();
@@ -110,7 +119,10 @@ describe('InterviewWarmupCoordinatorService', () => {
     service.warmUp().subscribe();
     http
       .expectOne(`${BASE}/health`)
-      .error(new ProgressEvent('error'), { status: 503, statusText: 'Service Unavailable' });
+      .error(new ProgressEvent('error'), {
+        status: 503,
+        statusText: 'Service Unavailable'
+      });
 
     service.warmUp().subscribe();
     http.expectOne(`${BASE}/health`).flush({ status: 'UP' });
@@ -167,9 +179,12 @@ describe('InterviewWarmupCoordinatorService', () => {
 
   it('a bare .subscribe() with no error handler — the EXACT pattern both QuizSelectionComponent and BuildYourInterviewComponent use — never leaks an unhandled error, even to two concurrent bare subscribers sharing the same failing in-flight request', () => {
     setup();
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const consoleErrorSpy = jest
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
     const windowErrors: unknown[] = [];
-    const onWindowError = (e: ErrorEvent) => windowErrors.push(e.error ?? e.message);
+    const onWindowError = (e: ErrorEvent) =>
+      windowErrors.push(e.error ?? e.message);
     window.addEventListener('error', onWindowError);
 
     try {
@@ -182,7 +197,10 @@ describe('InterviewWarmupCoordinatorService', () => {
 
       const req = http.expectOne(`${BASE}/health`);
       expect(() =>
-        req.error(new ProgressEvent('error'), { status: 503, statusText: 'Service Unavailable' })
+        req.error(new ProgressEvent('error'), {
+          status: 503,
+          statusText: 'Service Unavailable'
+        })
       ).not.toThrow();
 
       expect(consoleErrorSpy).not.toHaveBeenCalled();
@@ -208,7 +226,10 @@ describe('InterviewWarmupCoordinatorService', () => {
       service.warmUp().subscribe();
       http
         .expectOne(`${BASE}/health`)
-        .error(new ProgressEvent('error'), { status: 503, statusText: 'Service Unavailable' });
+        .error(new ProgressEvent('error'), {
+          status: 503,
+          statusText: 'Service Unavailable'
+        });
 
       // Advance time well past any plausible polling interval — no automatic
       // second request may appear on its own; only an explicit caller can

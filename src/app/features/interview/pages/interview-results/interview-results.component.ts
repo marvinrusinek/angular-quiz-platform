@@ -73,9 +73,12 @@ export class InterviewResultsComponent {
   private readonly achievements = inject(AchievementService);
   private readonly injector = inject(Injector);
 
-  private readonly reviewToggleBtn = viewChild<ElementRef<HTMLButtonElement>>('reviewToggleBtn');
-  private readonly reviewHeading = viewChild<ElementRef<HTMLHeadingElement>>('reviewHeading');
-  private readonly resultsHeading = viewChild<ElementRef<HTMLHeadingElement>>('resultsHeading');
+  private readonly reviewToggleBtn =
+    viewChild<ElementRef<HTMLButtonElement>>('reviewToggleBtn');
+  private readonly reviewHeading =
+    viewChild<ElementRef<HTMLHeadingElement>>('reviewHeading');
+  private readonly resultsHeading =
+    viewChild<ElementRef<HTMLHeadingElement>>('resultsHeading');
 
   /**
    * null until the first real open/close transition — distinguishes "just
@@ -176,7 +179,9 @@ export class InterviewResultsComponent {
    * A role preset deliberately MIXES difficulties, so there is no single value
    * to show; only a custom interview has one the user chose.
    */
-  readonly difficultyLabel = computed(() => this.result()?.config.difficulty ?? '');
+  readonly difficultyLabel = computed(
+    () => this.result()?.config.difficulty ?? ''
+  );
 
   /** Client-observed only. Never scored, never sent to the backend. */
   readonly focusChanges = this.integrity.focusLossCount;
@@ -195,12 +200,18 @@ export class InterviewResultsComponent {
    * "Label, value" convention.
    */
   /** The label of the Review Answers toggle: one text node, "Review Answers" or "Hide Review". */
-  readonly reviewToggleLabel = computed(() => (this.showReview() ? $localize`Hide Review` : $localize`Review Answers`));
+  readonly reviewToggleLabel = computed(() =>
+    this.showReview() ? $localize`Hide Review` : $localize`Review Answers`
+  );
 
-  readonly focusChangesAccessibleLabel = computed(() => $localize`Focus changes, ${this.focusChanges()}`);
+  readonly focusChangesAccessibleLabel = computed(
+    () => $localize`Focus changes, ${this.focusChanges()}`
+  );
 
   readonly reviewQuestions = computed(() => this.result()?.review ?? []);
-  readonly timeUsed = computed(() => formatMMSS(this.result()?.timeUsedSeconds ?? 0));
+  readonly timeUsed = computed(() =>
+    formatMMSS(this.result()?.timeUsedSeconds ?? 0)
+  );
 
   /**
    * CONFIRMED (manual Narrator Scan Mode report, 2026-10-18): the score
@@ -244,19 +255,21 @@ export class InterviewResultsComponent {
     return $localize`${r.percentage}%, ${r.correct} out of ${r.total} correct`;
   });
 
-  readonly answeredAccessibleLabel = computed(() =>
-    $localize`Answered, ${this.result()?.answered ?? 0}`
+  readonly answeredAccessibleLabel = computed(
+    () => $localize`Answered, ${this.result()?.answered ?? 0}`
   );
-  readonly unansweredAccessibleLabel = computed(() =>
-    $localize`Unanswered, ${this.result()?.unanswered ?? 0}`
+  readonly unansweredAccessibleLabel = computed(
+    () => $localize`Unanswered, ${this.result()?.unanswered ?? 0}`
   );
-  readonly correctAccessibleLabel = computed(() =>
-    $localize`Correct, ${this.result()?.correct ?? 0}`
+  readonly correctAccessibleLabel = computed(
+    () => $localize`Correct, ${this.result()?.correct ?? 0}`
   );
-  readonly incorrectAccessibleLabel = computed(() =>
-    $localize`Incorrect, ${this.result()?.incorrect ?? 0}`
+  readonly incorrectAccessibleLabel = computed(
+    () => $localize`Incorrect, ${this.result()?.incorrect ?? 0}`
   );
-  readonly timeUsedAccessibleLabel = computed(() => $localize`Time used, ${this.spokenTimeUsed()}`);
+  readonly timeUsedAccessibleLabel = computed(
+    () => $localize`Time used, ${this.spokenTimeUsed()}`
+  );
   readonly difficultyAccessibleLabel = computed(() => {
     const difficulty = this.difficultyLabel();
     if (!difficulty) return '';
@@ -275,8 +288,13 @@ export class InterviewResultsComponent {
     const minutes = Math.floor(total / 60);
     const seconds = total % 60;
     const minutesPart =
-      minutes > 0 ? (minutes === 1 ? $localize`1 minute` : $localize`${minutes} minutes`) : '';
-    const secondsPart = seconds === 1 ? $localize`1 second` : $localize`${seconds} seconds`;
+      minutes > 0
+        ? minutes === 1
+          ? $localize`1 minute`
+          : $localize`${minutes} minutes`
+        : '';
+    const secondsPart =
+      seconds === 1 ? $localize`1 second` : $localize`${seconds} seconds`;
     return minutesPart ? `${minutesPart} ${secondsPart}` : secondsPart;
   });
 
@@ -324,7 +342,9 @@ export class InterviewResultsComponent {
 
   // The just-recorded attempt (last in history) — supplies Review's header meta
   // (attempt number + date). Read-only; never mutated.
-  readonly latestAttempt = computed(() => this.history.history().at(-1) ?? null);
+  readonly latestAttempt = computed(
+    () => this.history.history().at(-1) ?? null
+  );
   readonly showReview = signal(false);
 
   toggleReview(): void {

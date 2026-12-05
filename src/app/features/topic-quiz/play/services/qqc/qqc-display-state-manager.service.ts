@@ -1,7 +1,12 @@
 import { Service } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 
-import { Option, OptionBindings, QuestionPayload, QuizQuestion } from '@shared/models';
+import {
+  Option,
+  OptionBindings,
+  QuestionPayload,
+  QuizQuestion
+} from '@shared/models';
 
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 
@@ -19,7 +24,9 @@ export class QqcDisplayStateManagerService {
    * Returns null if the question has no valid options.
    * Extracted from setOptionsToDisplay().
    */
-  buildOptionsToDisplay(sourceQuestion: QuizQuestion | null | undefined): Option[] | null {
+  buildOptionsToDisplay(
+    sourceQuestion: QuizQuestion | null | undefined
+  ): Option[] | null {
     if (!sourceQuestion || !Array.isArray(sourceQuestion.options)) return null;
 
     const validOptions = (sourceQuestion.options ?? []).filter(
@@ -45,7 +52,10 @@ export class QqcDisplayStateManagerService {
    * Returns null if no change is needed.
    * Extracted from updateOptionsSafely().
    */
-  prepareOptionSwap(params: { newOptions: Option[]; currentOptionsJson: string }): {
+  prepareOptionSwap(params: {
+    newOptions: Option[];
+    currentOptionsJson: string;
+  }): {
     needsSwap: boolean;
     cleanedOptions: Option[];
     formGroup: FormGroup;
@@ -153,7 +163,10 @@ export class QqcDisplayStateManagerService {
 
     const answerValues = (question.answer ?? [])
       .map((answer: any) => answer?.value)
-      .filter((value: any): value is Option['value'] => value !== undefined && value !== null);
+      .filter(
+        (value: any): value is Option['value'] =>
+          value !== undefined && value !== null
+      );
 
     // ABSENT CORRECTNESS IS PRESERVED AS ABSENT.
     //
@@ -213,7 +226,8 @@ export class QqcDisplayStateManagerService {
     suppressDisplayStateUntil: number;
   }): boolean {
     return (
-      params.visibilityRestoreInProgress || performance.now() < params.suppressDisplayStateUntil
+      params.visibilityRestoreInProgress ||
+      performance.now() < params.suppressDisplayStateUntil
     );
   }
 
@@ -237,6 +251,9 @@ export class QqcDisplayStateManagerService {
       ...option,
       active: false
     }));
-    return { optionBindings: disabledBindings, optionsToDisplay: disabledOptions };
+    return {
+      optionBindings: disabledBindings,
+      optionsToDisplay: disabledOptions
+    };
   }
 }

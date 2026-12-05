@@ -58,13 +58,17 @@ describe('QuizHeaderComponent', () => {
 
   it('tracks quizService.quizId as the current quiz id', () => {
     configure('typescript');
-    metadataApi.questionCountByQuiz.mockReturnValue(new Map([['typescript', 5]]));
+    metadataApi.questionCountByQuiz.mockReturnValue(
+      new Map([['typescript', 5]])
+    );
     metadataApi.milestoneFor.mockReturnValue('TypeScript');
 
     const fixture = TestBed.createComponent(QuizHeaderComponent);
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.currentQuiz()?.milestone).toBe('TypeScript');
+    expect(fixture.componentInstance.currentQuiz()?.milestone).toBe(
+      'TypeScript'
+    );
   });
 
   it('focuses the existing logo button without adding another focus stop', () => {
@@ -72,10 +76,13 @@ describe('QuizHeaderComponent', () => {
     const fixture = TestBed.createComponent(QuizHeaderComponent);
     fixture.detectChanges();
     fixture.componentInstance.focusLogo();
-    const link = fixture.nativeElement.querySelector('button.quiz-header__logo');
+    const link = fixture.nativeElement.querySelector(
+      'button.quiz-header__logo'
+    );
     expect(document.activeElement).toBe(link);
-    expect(link.querySelector('img')?.getAttribute('alt'))
-      .toBe('Angular Quiz Platform');
+    expect(link.querySelector('img')?.getAttribute('alt')).toBe(
+      'Angular Quiz Platform'
+    );
     expect(link.hasAttribute('tabindex')).toBe(false);
   });
 
@@ -120,14 +127,18 @@ describe('QuizHeaderComponent', () => {
     metadataApi.milestoneFor.mockReturnValue('Signals');
     const signalsFixture = TestBed.createComponent(QuizHeaderComponent);
     signalsFixture.detectChanges();
-    expect(signalsFixture.componentInstance.currentQuiz()?.milestone).toBe('Signals');
+    expect(signalsFixture.componentInstance.currentQuiz()?.milestone).toBe(
+      'Signals'
+    );
   });
 
   // The title and subtitle are native headings that keep the Material card styling classes, each holding ONE complete text node.
   // Narrator speech for the headings is verified by hand.
   it('renders the title as a native h1 and the subtitle as a native h2, each one complete text node', () => {
     configure('typescript');
-    metadataApi.questionCountByQuiz.mockReturnValue(new Map([['typescript', 5]]));
+    metadataApi.questionCountByQuiz.mockReturnValue(
+      new Map([['typescript', 5]])
+    );
     metadataApi.milestoneFor.mockReturnValue('TypeScript');
 
     const fixture = TestBed.createComponent(QuizHeaderComponent);
@@ -147,20 +158,28 @@ describe('QuizHeaderComponent', () => {
       expect(el.firstChild!.nodeType).toBe(Node.TEXT_NODE);
       expect(el.children).toHaveLength(0);
       expect(el.textContent).toBe(text);
-      expect(el.hasAttribute('aria-label') || el.hasAttribute('role') || el.hasAttribute('aria-hidden')).toBe(false);
+      expect(
+        el.hasAttribute('aria-label') ||
+          el.hasAttribute('role') ||
+          el.hasAttribute('aria-hidden')
+      ).toBe(false);
     }
   });
 
   // The logo is a native button carrying its own class (it owns the logo's spacing); it wraps the unchanged image and returns to /select.
   it('keeps the logo button, route, image, alt text and dimensions, with the button marked quiz-header__logo', () => {
     configure('typescript');
-    metadataApi.questionCountByQuiz.mockReturnValue(new Map([['typescript', 5]]));
+    metadataApi.questionCountByQuiz.mockReturnValue(
+      new Map([['typescript', 5]])
+    );
     metadataApi.milestoneFor.mockReturnValue('TypeScript');
 
     const fixture = TestBed.createComponent(QuizHeaderComponent);
     fixture.detectChanges();
 
-    const link = (fixture.nativeElement as HTMLElement).querySelector('mat-card-header > button') as HTMLButtonElement;
+    const link = (fixture.nativeElement as HTMLElement).querySelector(
+      'mat-card-header > button'
+    ) as HTMLButtonElement;
     expect(link.classList.contains('quiz-header__logo')).toBe(true);
     expect(link.getAttribute('type')).toBe('button');
     expect(link.hasAttribute('href')).toBe(false);
@@ -168,8 +187,14 @@ describe('QuizHeaderComponent', () => {
     expect(link.getAttribute('aria-label')).toBe('Angular Quiz Platform');
     expect(link.hasAttribute('role')).toBe(false);
     expect(link.hasAttribute('aria-hidden')).toBe(false);
-    expect((link.querySelector('img') as HTMLImageElement).getAttribute('aria-hidden')).toBe('true');
-    const navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    expect(
+      (link.querySelector('img') as HTMLImageElement).getAttribute(
+        'aria-hidden'
+      )
+    ).toBe('true');
+    const navigate = jest
+      .spyOn(TestBed.inject(Router), 'navigate')
+      .mockResolvedValue(true);
     link.click();
     expect(navigate).toHaveBeenCalledWith(['/select']);
     const img = link.querySelector('img') as HTMLImageElement;
@@ -177,8 +202,12 @@ describe('QuizHeaderComponent', () => {
     expect(img.getAttribute('alt')).toBe('Angular Quiz Platform');
     expect(img.getAttribute('width')).toBe('495');
     expect(img.getAttribute('height')).toBe('144');
-    expect(img.getAttribute('src') ?? '').toContain('angular-quiz-platform-logo.webp');
-    expect(link.hasAttribute('role') || link.hasAttribute('tabindex')).toBe(false);
+    expect(img.getAttribute('src') ?? '').toContain(
+      'angular-quiz-platform-logo.webp'
+    );
+    expect(link.hasAttribute('role') || link.hasAttribute('tabindex')).toBe(
+      false
+    );
   });
 
   it('renders nothing (null) on a cold quiz — metadata not yet loaded', () => {

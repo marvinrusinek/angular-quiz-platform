@@ -29,12 +29,15 @@ import type { Option } from '@shared/models';
 
 // jsdom lacks structuredClone; rebuildOptionBindings deep-clones with it.
 if (typeof (globalThis as any).structuredClone !== 'function') {
-  (globalThis as any).structuredClone = (v: unknown) => JSON.parse(JSON.stringify(v));
+  (globalThis as any).structuredClone = (v: unknown) =>
+    JSON.parse(JSON.stringify(v));
 }
 
 const bare = (): Option => ({ optionId: 9, text: 'Bare option' }) as Option;
-const lyingTrue = (): Option => ({ optionId: 1, text: 'Claims correct', correct: true }) as Option;
-const lyingFalse = (): Option => ({ optionId: 2, text: 'Claims wrong', correct: false }) as Option;
+const lyingTrue = (): Option =>
+  ({ optionId: 1, text: 'Claims correct', correct: true }) as Option;
+const lyingFalse = (): Option =>
+  ({ optionId: 2, text: 'Claims wrong', correct: false }) as Option;
 
 let answerBindings: AnswerBindingsService;
 let optionBuild: QqcQlOptionBuildService;
@@ -46,7 +49,10 @@ beforeEach(() => {
       provideHttpClientTesting(),
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
       },
       AnswerBindingsService,
       AnswerOptionsService,
@@ -97,13 +103,22 @@ describe('answer-bindings.buildFallbackBinding', () => {
   });
 
   it('still preserves feedback the option genuinely carries', () => {
-    const withText = { ...lyingTrue(), feedback: '  Authored explanation.  ' } as Option;
+    const withText = {
+      ...lyingTrue(),
+      feedback: '  Authored explanation.  '
+    } as Option;
 
-    expect(answerBindings.buildFallbackBinding(withText, 0).feedback).toBe('Authored explanation.');
+    expect(answerBindings.buildFallbackBinding(withText, 0).feedback).toBe(
+      'Authored explanation.'
+    );
   });
 
   it('rebuilds a whole array without consulting correctness', () => {
-    const rebuilt = answerBindings.rebuildOptionBindings([bare(), lyingTrue(), lyingFalse()]);
+    const rebuilt = answerBindings.rebuildOptionBindings([
+      bare(),
+      lyingTrue(),
+      lyingFalse()
+    ]);
 
     expect(rebuilt).toHaveLength(3);
     expect(rebuilt.every((b) => b.isCorrect === null)).toBe(true);
@@ -125,7 +140,10 @@ describe('qqc-ql-option-build.buildOptionBindings', () => {
   });
 
   it('ignores lying local flags in both directions', () => {
-    const bindings = optionBuild.buildOptionBindings([lyingTrue(), lyingFalse()], true);
+    const bindings = optionBuild.buildOptionBindings(
+      [lyingTrue(), lyingFalse()],
+      true
+    );
 
     expect(bindings[0].isCorrect).toBeNull();
     expect(bindings[1].isCorrect).toBeNull();
@@ -135,16 +153,21 @@ describe('qqc-ql-option-build.buildOptionBindings', () => {
   // from counting correct options — a count would collapse every question to a
   // radio group once options arrive without correctness.
   it('renders radio for a single-answer question even with several correct flags', () => {
-    const lyingMulti = [lyingTrue(), { ...lyingFalse(), correct: true } as Option];
+    const lyingMulti = [
+      lyingTrue(),
+      { ...lyingFalse(), correct: true } as Option
+    ];
 
-    expect(optionBuild.buildOptionBindings(lyingMulti, false)[0].appHighlightInputType).toBe(
-      'radio'
-    );
+    expect(
+      optionBuild.buildOptionBindings(lyingMulti, false)[0]
+        .appHighlightInputType
+    ).toBe('radio');
   });
 
   it('renders checkbox for a multiple-answer question with only one correct flag', () => {
     expect(
-      optionBuild.buildOptionBindings([lyingTrue(), lyingFalse()], true)[0].appHighlightInputType
+      optionBuild.buildOptionBindings([lyingTrue(), lyingFalse()], true)[0]
+        .appHighlightInputType
     ).toBe('checkbox');
   });
 

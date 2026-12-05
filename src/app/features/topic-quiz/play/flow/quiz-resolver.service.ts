@@ -54,7 +54,9 @@ export class QuizResolverService implements Resolve<Quiz | UrlTree | null> {
           milestone: entry.milestone ?? quizId,
           summary: '',
           image: entry.image ?? '',
-          difficulty: (entry.difficulty ?? undefined) as QuizDifficulty | undefined,
+          difficulty: (entry.difficulty ?? undefined) as
+            | QuizDifficulty
+            | undefined,
           facts: entry.facts ? [...entry.facts] : [],
           questions: []
         };

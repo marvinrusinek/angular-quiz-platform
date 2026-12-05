@@ -38,7 +38,9 @@ export class QuizDataLoaderService {
   resources: Resource[] = [];
 
   readonly currentQuizSig = signal<Quiz | null>(null);
-  readonly currentQuiz$: Observable<Quiz | null> = toObservable(this.currentQuizSig);
+  readonly currentQuiz$: Observable<Quiz | null> = toObservable(
+    this.currentQuizSig
+  );
 
   private canonicalQuestionsByQuiz = new Map<string, QuizQuestion[]>();
   private canonicalQuestionIndexByText = new Map<string, Map<string, number>>();
@@ -105,7 +107,9 @@ export class QuizDataLoaderService {
     this.currentQuizSig.set(quiz);
   }
 
-  async ensureQuizIdExists(quizId: string): Promise<{ exists: boolean; resolvedId: string }> {
+  async ensureQuizIdExists(
+    quizId: string
+  ): Promise<{ exists: boolean; resolvedId: string }> {
     let resolved = quizId;
     if (!resolved) {
       resolved = this.activatedRoute.snapshot.paramMap.get('quizId') || quizId;
@@ -114,7 +118,10 @@ export class QuizDataLoaderService {
     return { exists: !!resolved, resolvedId: resolved };
   }
 
-  getTotalQuestionsCount(quizId: string, questions: QuizQuestion[]): Observable<number> {
+  getTotalQuestionsCount(
+    quizId: string,
+    questions: QuizQuestion[]
+  ): Observable<number> {
     return this.currentQuiz$.pipe(
       map((quiz) => {
         if (quiz && quiz.quizId === quizId) return quiz.questions?.length ?? 0;
@@ -140,21 +147,34 @@ export class QuizDataLoaderService {
   ): Promise<QuizQuestion[]> {
     this.restorePersistedShuffle(quizId);
 
-    const cached = this.tryReturnCachedShuffled(quizId, questionsSig, setInternalQuestions);
+    const cached = this.tryReturnCachedShuffled(
+      quizId,
+      questionsSig,
+      setInternalQuestions
+    );
     if (cached) return cached;
 
     if (this.fetchPromise) return this.fetchPromise;
 
-    this.fetchPromise = this.performFetch(quizId, questionsSig, setInternalQuestions);
+    this.fetchPromise = this.performFetch(
+      quizId,
+      questionsSig,
+      setInternalQuestions
+    );
     return this.fetchPromise;
   }
 
   // Restore persisted shuffled order from localStorage when shuffle is on
   // and we don't already have a shuffled set in memory.
   private restorePersistedShuffle(quizId: string): void {
-    if (this.shouldShuffle() && (!this.shuffledQuestions || this.shuffledQuestions.length === 0)) {
+    if (
+      this.shouldShuffle() &&
+      (!this.shuffledQuestions || this.shuffledQuestions.length === 0)
+    ) {
       try {
-        const persistedQuizId = localStorage.getItem(SK_SHUFFLED_QUESTIONS_QUIZ_ID);
+        const persistedQuizId = localStorage.getItem(
+          SK_SHUFFLED_QUESTIONS_QUIZ_ID
+        );
         const persisted = localStorage.getItem(SK_SHUFFLED_QUESTIONS);
         if (persistedQuizId === quizId && persisted) {
           const parsed = JSON.parse(persisted);
@@ -164,7 +184,10 @@ export class QuizDataLoaderService {
           }
         }
       } catch (err: unknown) {
-        console.error('Failed to load shuffled questions from localStorage:', err);
+        console.error(
+          'Failed to load shuffled questions from localStorage:',
+          err
+        );
       }
     }
   }
@@ -192,13 +215,19 @@ export class QuizDataLoaderService {
           localStorage.removeItem(SK_SHUFFLED_QUESTIONS);
           localStorage.removeItem(SK_SHUFFLED_QUESTIONS_QUIZ_ID);
         } catch (err: unknown) {
-          console.error('Failed to clear bad shuffled questions from localStorage:', err);
+          console.error(
+            'Failed to clear bad shuffled questions from localStorage:',
+            err
+          );
         }
       } else {
         const isSameQuiz = quizId && this.questionsQuizId === quizId;
 
         if (isSameQuiz) {
-          if (Array.isArray(this.shuffledQuestions) && this.shuffledQuestions.length > 0) {
+          if (
+            Array.isArray(this.shuffledQuestions) &&
+            this.shuffledQuestions.length > 0
+          ) {
             questionsSig.set(this.shuffledQuestions);
             return this.shuffledQuestions;
           }
@@ -241,7 +270,9 @@ export class QuizDataLoaderService {
       // the catch below turns that into no questions — never a read of the
       // local bank. The request is shared with TopicQuizTypeRegistry, so this
       // rides the response that was already in flight.
-      const views = await firstValueFrom(this.topicQuizQuestions.loadQuestions(quizId));
+      const views = await firstValueFrom(
+        this.topicQuizQuestions.loadQuestions(quizId)
+      );
 
       const isSameQuiz = quizId && this.questionsQuizId === quizId;
       const cachedLen = this.shuffledQuestions?.length || 0;
@@ -261,7 +292,10 @@ export class QuizDataLoaderService {
       // there is no answer key to align.
       const normalized = questionsFromApiViews(views);
 
-      this.canonicalQuestionsByQuiz.set(quizId, JSON.parse(JSON.stringify(normalized)));
+      this.canonicalQuestionsByQuiz.set(
+        quizId,
+        JSON.parse(JSON.stringify(normalized))
+      );
       setInternalQuestions(JSON.parse(JSON.stringify(normalized)));
 
       if (this.shouldShuffle()) {
@@ -271,7 +305,10 @@ export class QuizDataLoaderService {
       questionsSig.set(normalized);
       return normalized;
     } catch (err: unknown) {
-      console.error('QuizDataLoaderService.getShuffledQuestions quiz data fetch failed:', err);
+      console.error(
+        'QuizDataLoaderService.getShuffledQuestions quiz data fetch failed:',
+        err
+      );
       return [];
     } finally {
       this.fetchPromise = null;
@@ -281,8 +318,14 @@ export class QuizDataLoaderService {
   // Normalize raw quiz questions: assign option ids, align answers, stamp correct flags.
   private normalizeQuizQuestions(quiz: Quiz): QuizQuestion[] {
     return (quiz.questions ?? []).map((q, qIdx) => {
-      const optsWithIds = this.quizShuffleService.assignOptionIds(q.options ?? [], qIdx);
-      const alignedAnswers = this.quizShuffleService.alignAnswersWithOptions(q.answer, optsWithIds);
+      const optsWithIds = this.quizShuffleService.assignOptionIds(
+        q.options ?? [],
+        qIdx
+      );
+      const alignedAnswers = this.quizShuffleService.alignAnswersWithOptions(
+        q.answer,
+        optsWithIds
+      );
 
       const correctIds = new Set(alignedAnswers.map((a) => Number(a.optionId)));
       const finalOpts = optsWithIds.map((o) => ({
@@ -305,7 +348,10 @@ export class QuizDataLoaderService {
     questionsSig: WritableSignal<QuizQuestion[]>
   ): QuizQuestion[] {
     this.quizShuffleService.prepareShuffle(quizId, normalized);
-    const shuffled = this.quizShuffleService.buildShuffledQuestions(quizId, normalized);
+    const shuffled = this.quizShuffleService.buildShuffledQuestions(
+      quizId,
+      normalized
+    );
 
     this.shuffledQuestions = shuffled;
     try {
@@ -382,7 +428,10 @@ export class QuizDataLoaderService {
   setCanonicalQuestions(
     quizId: string,
     questions: QuizQuestion[] | null | undefined,
-    cloneQuestionForSession: (q: QuizQuestion, idx?: number) => QuizQuestion | null,
+    cloneQuestionForSession: (
+      q: QuizQuestion,
+      idx?: number
+    ) => QuizQuestion | null,
     normalizeQuestionText: (text: string | null | undefined) => string
   ): void {
     if (!quizId) return;
@@ -445,7 +494,11 @@ export class QuizDataLoaderService {
     if (!quiz || quiz.quizId !== quizId) return false;
 
     const questions = quiz.questions ?? [];
-    if (!Array.isArray(questions) || questionIndex < 0 || questionIndex >= questions.length) {
+    if (
+      !Array.isArray(questions) ||
+      questionIndex < 0 ||
+      questionIndex >= questions.length
+    ) {
       return false;
     }
 
@@ -453,7 +506,8 @@ export class QuizDataLoaderService {
     if (!q) return false;
 
     const hasOptions = Array.isArray(q.options) && q.options.length > 0;
-    const hasText = typeof q.questionText === 'string' && q.questionText.trim().length > 0;
+    const hasText =
+      typeof q.questionText === 'string' && q.questionText.trim().length > 0;
 
     return hasOptions && hasText;
   }
@@ -465,7 +519,10 @@ export class QuizDataLoaderService {
   getPristineQuestion(
     quizId: string,
     index: number,
-    cloneQuestionForSession: (q: QuizQuestion, idx?: number) => QuizQuestion | null
+    cloneQuestionForSession: (
+      q: QuizQuestion,
+      idx?: number
+    ) => QuizQuestion | null
   ): QuizQuestion | null {
     if (!quizId) return null;
 

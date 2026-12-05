@@ -120,7 +120,8 @@ export class QqcResetManagerService {
   // confirmed (revisit on Previous: in-memory selections may be pruned but
   // questionCorrectness / SK_DOT_CONFIRMED persist across nav).
   private resolveHasSelections(i0: number): boolean {
-    const existingSelections = this.selectedOptionService.getSelectedOptionsForQuestion(i0) ?? [];
+    const existingSelections =
+      this.selectedOptionService.getSelectedOptionsForQuestion(i0) ?? [];
     const questionCorrectnessMap: Map<number, boolean> | undefined =
       this.quizService?.questionCorrectness;
     const scoredCorrect = !!questionCorrectnessMap?.get?.(i0);
@@ -138,7 +139,10 @@ export class QqcResetManagerService {
   // enabled (revisited answered questions must not leave Next stuck disabled).
   private applyAnsweredResetState(i0: number): void {
     this.explanationTextService.setShouldDisplayExplanation(true);
-    this.quizStateService.setDisplayState({ mode: 'explanation', answered: true });
+    this.quizStateService.setDisplayState({
+      mode: 'explanation',
+      answered: true
+    });
     this.quizStateService.setAnswered(true);
     this.quizStateService.setAnswerSelected(true);
     // Also flip SelectedOptionService.isAnsweredSig and force-enable the
@@ -179,7 +183,10 @@ export class QqcResetManagerService {
     this.explanationTextService.unlockExplanation?.();
     this.explanationTextService.resetExplanationText();
     this.explanationTextService.setShouldDisplayExplanation(false);
-    this.quizStateService.setDisplayState({ mode: 'question', answered: false });
+    this.quizStateService.setDisplayState({
+      mode: 'question',
+      answered: false
+    });
     this.quizStateService.setAnswered(false);
     this.quizStateService.setAnswerSelected(false);
     // A question that already timed out (but was never genuinely selected) is
@@ -261,7 +268,10 @@ export class QqcResetManagerService {
   /**
    * Clears selection state for all options in a question.
    */
-  clearSelection(correctAnswers: number[] | undefined, currentQuestion: QuizQuestion | null): void {
+  clearSelection(
+    correctAnswers: number[] | undefined,
+    currentQuestion: QuizQuestion | null
+  ): void {
     if (correctAnswers && correctAnswers.length === 1) {
       if (currentQuestion && currentQuestion.options) {
         for (const option of currentQuestion.options) {
@@ -282,10 +292,17 @@ export class QqcResetManagerService {
    *   - Otherwise (incorrect, partial, or timer-expired with no selection):
    *     clear all option marks so nothing is highlighted/selected on revisit.
    */
-  restoreSelectionsAndIcons(index: number, optionsToDisplay: Option[]): Option[] {
-    const selectedOptions = this.selectedOptionService.getSelectedOptionsForQuestion(index) ?? [];
+  restoreSelectionsAndIcons(
+    index: number,
+    optionsToDisplay: Option[]
+  ): Option[] {
+    const selectedOptions =
+      this.selectedOptionService.getSelectedOptionsForQuestion(index) ?? [];
 
-    const wasPerfect = this.wasAnsweredPerfectly(optionsToDisplay, selectedOptions);
+    const wasPerfect = this.wasAnsweredPerfectly(
+      optionsToDisplay,
+      selectedOptions
+    );
 
     if (!wasPerfect) {
       // No persisted marks for imperfect/none.
@@ -301,7 +318,9 @@ export class QqcResetManagerService {
 
     return (
       optionsToDisplay?.map((opt) => {
-        const match = selectedOptions.find((sel) => sel.optionId === opt.optionId);
+        const match = selectedOptions.find(
+          (sel) => sel.optionId === opt.optionId
+        );
         const isSelectedAndCorrect = !!match && isOptionCorrect(opt);
         return {
           ...opt,
@@ -321,15 +340,19 @@ export class QqcResetManagerService {
     optionsToDisplay: Option[],
     selectedOptions: { optionId?: number | string }[]
   ): boolean {
-    if (!Array.isArray(optionsToDisplay) || optionsToDisplay.length === 0) return false;
-    if (!Array.isArray(selectedOptions) || selectedOptions.length === 0) return false;
+    if (!Array.isArray(optionsToDisplay) || optionsToDisplay.length === 0)
+      return false;
+    if (!Array.isArray(selectedOptions) || selectedOptions.length === 0)
+      return false;
 
     const correctIds = new Set<string>(
       optionsToDisplay.filter(isOptionCorrect).map((o) => String(o.optionId))
     );
     if (correctIds.size === 0) return false;
 
-    const selectedIds = new Set<string>(selectedOptions.map((s) => String(s?.optionId)));
+    const selectedIds = new Set<string>(
+      selectedOptions.map((s) => String(s?.optionId))
+    );
 
     // Every correct id must be selected
     for (const id of correctIds) {

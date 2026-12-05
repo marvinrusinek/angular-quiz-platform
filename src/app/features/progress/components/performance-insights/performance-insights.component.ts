@@ -1,8 +1,21 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  signal
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { InsightSource, PerformanceInsights, SourceSummary } from '@shared/models';
-import { WEAK_AREA_MIN_ANSWERED, WEAK_AREA_THRESHOLD } from '@shared/utils/weak-areas';
+import {
+  InsightSource,
+  PerformanceInsights,
+  SourceSummary
+} from '@shared/models';
+import {
+  WEAK_AREA_MIN_ANSWERED,
+  WEAK_AREA_THRESHOLD
+} from '@shared/utils/weak-areas';
 import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
 
 /** What each source measures, shown next to its numbers so they are never read as one thing. */
@@ -64,7 +77,9 @@ export class PerformanceInsightsComponent {
   protected readonly sources = computed<readonly SourceSummary[]>(() => {
     const i = this.insights();
     if (!i) return [];
-    return [i.topicQuiz, i.interview, i.practice].filter((s): s is SourceSummary => s !== null);
+    return [i.topicQuiz, i.interview, i.practice].filter(
+      (s): s is SourceSummary => s !== null
+    );
   });
 
   /**
@@ -74,7 +89,9 @@ export class PerformanceInsightsComponent {
    * unavailable-comparison line for it would just be noise.
    */
   protected readonly recentRows = computed<readonly SourceSummary[]>(() =>
-    this.sources().filter((s) => s.source !== 'weak-areas-practice' || s.comparison !== null)
+    this.sources().filter(
+      (s) => s.source !== 'weak-areas-practice' || s.comparison !== null
+    )
   );
 
   protected readonly topics = computed(() => this.insights()?.topics ?? []);
@@ -90,7 +107,9 @@ export class PerformanceInsightsComponent {
     () => this.topics().length > TOPICS_COLLAPSED_COUNT
   );
 
-  protected readonly strongest = computed(() => this.insights()?.strongest ?? []);
+  protected readonly strongest = computed(
+    () => this.insights()?.strongest ?? []
+  );
 
   /** Needs Review as WeakAreasService returned it; percentage rounded for display only. */
   protected readonly needsReview = computed(() =>
@@ -100,7 +119,9 @@ export class PerformanceInsightsComponent {
     }))
   );
 
-  protected readonly hasInterview = computed(() => this.insights()?.interview != null);
+  protected readonly hasInterview = computed(
+    () => this.insights()?.interview != null
+  );
 
   /**
    * One quiet disclosure for the whole section, built only from the sources that
@@ -145,7 +166,12 @@ export class PerformanceInsightsComponent {
   }
 
   /** One topic as ONE stop: "RxJS, 50%," then "7 out of 14 questions" (one line per visible line). */
-  protected topicSpoken(t: { topicName: string; percentage: number; correct: number; total: number }): string {
+  protected topicSpoken(t: {
+    topicName: string;
+    percentage: number;
+    correct: number;
+    total: number;
+  }): string {
     return `${t.topicName}, ${t.percentage}%,
 ${this.questionsSpoken(t.correct, t.total)}`;
   }
@@ -164,7 +190,11 @@ ${this.questionsSpoken(t.correct, t.total)}`;
   }
 
   /** An under-sampled topic: no percentage is invented. */
-  protected underSampledTopicSpoken(t: { topicName: string; correct: number; total: number }): string {
+  protected underSampledTopicSpoken(t: {
+    topicName: string;
+    correct: number;
+    total: number;
+  }): string {
     return `${t.topicName},
 ${this.underSampledSpoken(t.correct, t.total)}`;
   }
@@ -191,7 +221,6 @@ ${this.underSampledSpoken(t.correct, t.total)}`;
   protected underSampledSpoken(correct: number, total: number): string {
     return `${this.questionsSpoken(correct, total)}, too few answers to rate yet`;
   }
-
 
   protected readonly noStrongestSpoken = `No topic qualifies yet. A topic needs at least ${this.minAnswered} answered questions and ${this.threshold}% or better.`;
 }

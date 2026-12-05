@@ -26,7 +26,8 @@ export interface ReviewReveal {
 }
 
 const hasReveal = (item: ScoreAnalysisItem): boolean =>
-  (item.explanation ?? '').trim().length > 0 || (item.correctOptionTexts?.length ?? 0) > 0;
+  (item.explanation ?? '').trim().length > 0 ||
+  (item.correctOptionTexts?.length ?? 0) > 0;
 
 /**
  * Fetches the correct answers and explanation still missing from the Quiz
@@ -78,7 +79,10 @@ export class ReviewRevealService {
   }
 
   /** The post-attempt review for the skipped questions: one request, display only, never an error. */
-  private reviewSkipped(quizId: string, analysis: readonly ScoreAnalysisItem[]): Observable<ReviewReveal> {
+  private reviewSkipped(
+    quizId: string,
+    analysis: readonly ScoreAnalysisItem[]
+  ): Observable<ReviewReveal> {
     const wanted = this.skipped(quizId, analysis);
     if (wanted.size === 0 || !this.attempts.canReview(quizId)) return EMPTY;
     return defer(() => this.attempts.review(quizId)).pipe(
@@ -95,11 +99,20 @@ export class ReviewRevealService {
   }
 
   /** Emits one reveal per question as it becomes available; never errors. */
-  reveals(quizId: string, analysis: readonly ScoreAnalysisItem[]): Observable<ReviewReveal> {
-    return merge(this.revealsWithReceipts(quizId, analysis), this.reviewSkipped(quizId, analysis));
+  reveals(
+    quizId: string,
+    analysis: readonly ScoreAnalysisItem[]
+  ): Observable<ReviewReveal> {
+    return merge(
+      this.revealsWithReceipts(quizId, analysis),
+      this.reviewSkipped(quizId, analysis)
+    );
   }
 
-  private revealsWithReceipts(quizId: string, analysis: readonly ScoreAnalysisItem[]): Observable<ReviewReveal> {
+  private revealsWithReceipts(
+    quizId: string,
+    analysis: readonly ScoreAnalysisItem[]
+  ): Observable<ReviewReveal> {
     return from(this.pending(quizId, analysis)).pipe(
       mergeMap(
         (p) =>
@@ -113,7 +126,10 @@ export class ReviewRevealService {
   }
 
   /** One question, tied to its own request; any failure just yields nothing. */
-  private fetchOne(quizId: string, questionText: string): Observable<ReviewReveal> {
+  private fetchOne(
+    quizId: string,
+    questionText: string
+  ): Observable<ReviewReveal> {
     return defer(() => this.attempts.revealIssued(quizId, questionText)).pipe(
       retry({
         count: REVIEW_REVEAL_MAX_RETRIES,

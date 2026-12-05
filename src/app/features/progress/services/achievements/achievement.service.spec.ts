@@ -7,7 +7,10 @@ import {
   InterviewReadiness,
   InterviewReadinessBand
 } from '@shared/models';
-import { SK_QUIZ_ACHIEVEMENTS, SK_QUIZ_BEST_SCORES } from '@shared/constants/session-keys';
+import {
+  SK_QUIZ_ACHIEVEMENTS,
+  SK_QUIZ_BEST_SCORES
+} from '@shared/constants/session-keys';
 import { InterviewReadinessService } from '@features/interview/services/interview-readiness.service';
 import { InterviewHistoryService } from '@features/interview/services/interview-history.service';
 
@@ -24,7 +27,11 @@ function quiz(quizId: string, difficulty?: string): AchievementCatalogEntry {
 const BEGINNER = [quiz('b1', 'beginner'), quiz('b2', 'beginner')];
 const INTERMEDIATE = [quiz('i1', 'intermediate')];
 const ADVANCED = [quiz('a1', 'advanced')];
-const ALL: AchievementCatalogEntry[] = [...BEGINNER, ...INTERMEDIATE, ...ADVANCED];
+const ALL: AchievementCatalogEntry[] = [
+  ...BEGINNER,
+  ...INTERMEDIATE,
+  ...ADVANCED
+];
 
 // ── signal-backed interview stubs (Interview Master reuses these services) ──
 const readinessSig = signal<InterviewReadiness | null>(null);
@@ -187,7 +194,9 @@ describe('AchievementService', () => {
   it('keeps the BEST score — a lower later attempt does not lower it', () => {
     service.recordQuizResult('b1', 100);
     service.recordQuizResult('b1', 40);
-    expect(JSON.parse(localStorage.getItem(SK_QUIZ_BEST_SCORES) ?? '{}').b1).toBe(100);
+    expect(
+      JSON.parse(localStorage.getItem(SK_QUIZ_BEST_SCORES) ?? '{}').b1
+    ).toBe(100);
   });
 
   // 12
@@ -234,7 +243,10 @@ describe('AchievementService', () => {
 
   // 16
   it('seeds best scores from legacy highScoresLocal when none stored yet', () => {
-    localStorage.setItem('highScoresLocal', JSON.stringify([{ quizId: 'b1', score: 100 }]));
+    localStorage.setItem(
+      'highScoresLocal',
+      JSON.stringify([{ quizId: 'b1', score: 100 }])
+    );
     expect(ids(service.evaluate(ALL))).toContain('perfect-score');
   });
 
@@ -244,13 +256,18 @@ describe('AchievementService', () => {
   // stale value until some unrelated signal happened to invalidate it — which
   // silently blocked the certificate unlock. Any revert breaks this test.
   it('earnedIds is reactive: a downstream computed sees newly earned achievements', () => {
-    const explorerEarned = computed(() => service.earnedIds().has('angular-explorer'));
+    const explorerEarned = computed(() =>
+      service.earnedIds().has('angular-explorer')
+    );
 
     // Read FIRST, while nothing is earned — this caches the computed.
     expect(explorerEarned()).toBe(false);
 
     // Earn everything (including the meta Explorer) via a normal evaluation.
-    localStorage.setItem(SK_QUIZ_BEST_SCORES, JSON.stringify({ b1: 100, b2: 90, i1: 90, a1: 90 }));
+    localStorage.setItem(
+      SK_QUIZ_BEST_SCORES,
+      JSON.stringify({ b1: 100, b2: 90, i1: 90, a1: 90 })
+    );
     setInterviewMastery(true);
     expect(ids(service.evaluate(ALL))).toContain('angular-explorer');
 

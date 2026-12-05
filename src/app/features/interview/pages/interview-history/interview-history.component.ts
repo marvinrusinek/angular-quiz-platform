@@ -10,11 +10,18 @@ import {
 } from '@angular/core';
 import { TitleCasePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { Toolbar, ToolbarWidget, ToolbarWidgetGroup } from '@angular/aria/toolbar';
+import {
+  Toolbar,
+  ToolbarWidget,
+  ToolbarWidgetGroup
+} from '@angular/aria/toolbar';
 
 import { formatDuration } from '@shared/utils/format-time';
 import { scrollToTopOnEntry } from '@shared/utils/scroll-to-top-on-entry';
-import { InterviewAttemptHistoryEntry, interviewConfigLabel } from '@shared/models';
+import {
+  InterviewAttemptHistoryEntry,
+  interviewConfigLabel
+} from '@shared/models';
 import {
   InterviewHistoryFilter,
   InterviewHistoryService
@@ -61,7 +68,8 @@ export class InterviewHistoryComponent {
 
   // This page's own heading — the normal-entry focus target (see
   // focusEntryTarget()'s own comment).
-  private readonly historyHeading = viewChild<ElementRef<HTMLElement>>('historyHeading');
+  private readonly historyHeading =
+    viewChild<ElementRef<HTMLElement>>('historyHeading');
 
   constructor() {
     // Open at the TOP: arriving from a long Interview Results page (or a history detail) otherwise inherits the previous scroll
@@ -98,11 +106,16 @@ export class InterviewHistoryComponent {
    */
   readonly lifetimeCount = computed(() => {
     const all = this.history.history();
-    return all.reduce((max, e) => Math.max(max, e.attemptNumber ?? 0), 0) || all.length;
+    return (
+      all.reduce((max, e) => Math.max(max, e.attemptNumber ?? 0), 0) ||
+      all.length
+    );
   });
 
   /** True once older attempts have aged out, i.e. the two numbers differ. */
-  readonly hasAgedOut = computed(() => this.lifetimeCount() > this.history.history().length);
+  readonly hasAgedOut = computed(
+    () => this.lifetimeCount() > this.history.history().length
+  );
 
   readonly retainedCount = computed(() => this.history.history().length);
 
@@ -137,7 +150,11 @@ export class InterviewHistoryComponent {
 
   /** Role preset name, or "Custom Interview" for custom and legacy entries. */
   interviewKindLabel(entry: InterviewAttemptHistoryEntry): string {
-    return interviewConfigLabel(entry.configKind, entry.presetId, entry.presetName);
+    return interviewConfigLabel(
+      entry.configKind,
+      entry.presetId,
+      entry.presetName
+    );
   }
 
   completionLabel(entry: InterviewAttemptHistoryEntry): string {
@@ -156,9 +173,15 @@ export class InterviewHistoryComponent {
       ? $localize`Completed Interviews, ${this.lifetimeCount()}, last ${this.retainedCount()} shown`
       : $localize`Completed Interviews, ${this.lifetimeCount()}`
   );
-  readonly bestPhrase = computed(() => $localize`Best Score, ${this.trends().best}%`);
-  readonly averagePhrase = computed(() => $localize`Average Score, ${this.trends().average}%`);
-  readonly latestPhrase = computed(() => $localize`Latest Score, ${this.trends().latest}%`);
+  readonly bestPhrase = computed(
+    () => $localize`Best Score, ${this.trends().best}%`
+  );
+  readonly averagePhrase = computed(
+    () => $localize`Average Score, ${this.trends().average}%`
+  );
+  readonly latestPhrase = computed(
+    () => $localize`Latest Score, ${this.trends().latest}%`
+  );
 
   scorePhrase(entry: InterviewAttemptHistoryEntry): string {
     return $localize`Score: ${entry.score} out of ${entry.totalQuestions}, ${entry.percentage}%`;
@@ -169,7 +192,9 @@ export class InterviewHistoryComponent {
   }
 
   difficultyPhrase(entry: InterviewAttemptHistoryEntry): string {
-    const difficulty = new TitleCasePipe().transform(entry.configuredDifficulty || 'mixed');
+    const difficulty = new TitleCasePipe().transform(
+      entry.configuredDifficulty || 'mixed'
+    );
     return $localize`Difficulty: ${difficulty}`;
   }
 
@@ -199,9 +224,12 @@ export class InterviewHistoryComponent {
     const minutes = Math.floor((total % 3600) / 60);
     const secs = total % 60;
     const parts: string[] = [];
-    if (hours > 0) parts.push(hours === 1 ? $localize`1 hour` : $localize`${hours} hours`);
+    if (hours > 0)
+      parts.push(hours === 1 ? $localize`1 hour` : $localize`${hours} hours`);
     if (minutes > 0) {
-      parts.push(minutes === 1 ? $localize`1 minute` : $localize`${minutes} minutes`);
+      parts.push(
+        minutes === 1 ? $localize`1 minute` : $localize`${minutes} minutes`
+      );
     }
     if (secs > 0 || parts.length === 0) {
       parts.push(secs === 1 ? $localize`1 second` : $localize`${secs} seconds`);
@@ -219,7 +247,11 @@ export class InterviewHistoryComponent {
     try {
       const d = new Date(iso);
       if (Number.isNaN(d.getTime())) return iso;
-      return d.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+      return d.toLocaleDateString(undefined, {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
     } catch {
       return iso;
     }
@@ -235,6 +267,8 @@ export class InterviewHistoryComponent {
    * never promises data that cannot be fetched.
    */
   canReview(entry: InterviewAttemptHistoryEntry): boolean {
-    return !!entry.sessionId && this.sessionRef.read()?.sessionId === entry.sessionId;
+    return (
+      !!entry.sessionId && this.sessionRef.read()?.sessionId === entry.sessionId
+    );
   }
 }

@@ -1,13 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, provideRouter } from '@angular/router';
-import { InterviewAttemptHistoryEntry, InterviewCompletionReason } from '@shared/models';
+import {
+  InterviewAttemptHistoryEntry,
+  InterviewCompletionReason
+} from '@shared/models';
 import { SK_INTERVIEW_HISTORY } from '@shared/constants/session-keys';
 import { InterviewReadinessService } from '@features/interview/services/interview-readiness.service';
 import { InterviewHistoryComponent } from './interview-history.component';
 
 // Stub readiness so the list spec doesn't pull in the QuizDataService chain
 // (its own service spec covers readiness). The component only reads `readiness()`.
-const readinessStub = { readiness: () => null } as unknown as InterviewReadinessService;
+const readinessStub = {
+  readiness: () => null
+} as unknown as InterviewReadinessService;
 
 function entry(
   pct: number,
@@ -25,24 +30,44 @@ function entry(
     configuredDifficulty: 'mixed',
     selectedTopicIds: ['forms', 'http'],
     topicPerformance: [
-      { topicId: 'forms', topicName: 'Forms', correct: pct, total: 100, percentage: pct },
-      { topicId: 'http', topicName: 'HTTP', correct: pct, total: 100, percentage: pct }
+      {
+        topicId: 'forms',
+        topicName: 'Forms',
+        correct: pct,
+        total: 100,
+        percentage: pct
+      },
+      {
+        topicId: 'http',
+        topicName: 'HTTP',
+        correct: pct,
+        total: 100,
+        percentage: pct
+      }
     ]
   };
 }
 
 function seed(attempts: InterviewAttemptHistoryEntry[]): void {
-  localStorage.setItem(SK_INTERVIEW_HISTORY, JSON.stringify({ version: 2, attempts }));
+  localStorage.setItem(
+    SK_INTERVIEW_HISTORY,
+    JSON.stringify({ version: 2, attempts })
+  );
 }
 
-function render(fragment?: string): ComponentFixture<InterviewHistoryComponent> {
+function render(
+  fragment?: string
+): ComponentFixture<InterviewHistoryComponent> {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     imports: [InterviewHistoryComponent],
     providers: [
       provideRouter([]),
       { provide: InterviewReadinessService, useValue: readinessStub },
-      { provide: ActivatedRoute, useValue: { snapshot: { fragment: fragment ?? null } } }
+      {
+        provide: ActivatedRoute,
+        useValue: { snapshot: { fragment: fragment ?? null } }
+      }
     ]
   });
   const fixture = TestBed.createComponent(InterviewHistoryComponent);
@@ -56,9 +81,9 @@ describe('InterviewHistoryComponent', () => {
 
   it('2. shows the empty state when there is no history', () => {
     const el = render().nativeElement as HTMLElement;
-    expect(el.querySelector('.interview-history__empty')?.textContent).toContain(
-      'No completed interviews yet'
-    );
+    expect(
+      el.querySelector('.interview-history__empty')?.textContent
+    ).toContain('No completed interviews yet');
     expect(el.querySelector('.ih-card')).toBeNull();
   });
 
@@ -83,7 +108,11 @@ describe('InterviewHistoryComponent', () => {
   });
 
   it('6/7/8. filters by completion reason (client-side)', () => {
-    seed([entry(70, 1, 'submitted'), entry(50, 2, 'time-expired'), entry(90, 3, 'submitted')]);
+    seed([
+      entry(70, 1, 'submitted'),
+      entry(50, 2, 'time-expired'),
+      entry(90, 3, 'submitted')
+    ]);
     const fixture = render();
     const el = fixture.nativeElement as HTMLElement;
 
@@ -98,21 +127,27 @@ describe('InterviewHistoryComponent', () => {
     filters[2].click();
     fixture.detectChanges();
     expect(el.querySelectorAll('.ih-card')).toHaveLength(1); // Time Expired
-    expect(el.querySelector('.ih-card__badge')?.textContent).toContain('Time expired');
+    expect(el.querySelector('.ih-card__badge')?.textContent).toContain(
+      'Time expired'
+    );
   });
 
   it("9. each card opens that attempt's read-only summary", () => {
     seed([entry(70, 1)]);
     const fixture = render();
     const router = TestBed.inject(Router);
-    const navigate = jest.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
-    const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
-      '.ih-card__actions button'
-    );
+    const navigate = jest
+      .spyOn(router, 'navigateByUrl')
+      .mockResolvedValue(true);
+    const button = (
+      fixture.nativeElement as HTMLElement
+    ).querySelector<HTMLButtonElement>('.ih-card__actions button');
     expect(button?.textContent).toContain('View Summary');
     expect(button?.type).toBe('button');
     button?.click();
-    expect(String(navigate.mock.calls[0]?.[0])).toBe('/interview/history/att-1');
+    expect(String(navigate.mock.calls[0]?.[0])).toBe(
+      '/interview/history/att-1'
+    );
   });
 
   it('offers NO Review Answers shortcut — history keeps analytics, not answers', () => {
@@ -120,10 +155,14 @@ describe('InterviewHistoryComponent', () => {
     // is no longer retained, so advertising the action would promise data the
     // browser does not have.
     seed([entry(70, 1), entry(80, 2)]);
-    const cards = Array.from((render().nativeElement as HTMLElement).querySelectorAll('.ih-card'));
+    const cards = Array.from(
+      (render().nativeElement as HTMLElement).querySelectorAll('.ih-card')
+    );
     for (const card of cards) {
       const labels = Array.from(
-        card.querySelectorAll<HTMLElement>('.ih-card__actions a, .ih-card__actions button')
+        card.querySelectorAll<HTMLElement>(
+          '.ih-card__actions a, .ih-card__actions button'
+        )
       ).map((el) => el.textContent?.trim());
       expect(labels).toEqual(['View Summary']);
     }
@@ -132,27 +171,42 @@ describe('InterviewHistoryComponent', () => {
   it('orders the page summary → interviews → page links, with no embedded Readiness or Topic Trends', () => {
     seed([entry(70, 1)]);
     const el = render().nativeElement as HTMLElement;
-    const nodes = ['.ih-summary', '.interview-history__interviews', '.interview-history__footer'].map(
-      (sel) => el.querySelector(sel)
-    );
+    const nodes = [
+      '.ih-summary',
+      '.interview-history__interviews',
+      '.interview-history__footer'
+    ].map((sel) => el.querySelector(sel));
     for (const n of nodes) expect(n).not.toBeNull();
-    expect(el.querySelector('.interview-history__interviews .ih-card')).not.toBeNull();
+    expect(
+      el.querySelector('.interview-history__interviews .ih-card')
+    ).not.toBeNull();
     for (let i = 0; i < nodes.length - 1; i++) {
       const rel = nodes[i]!.compareDocumentPosition(nodes[i + 1]!);
       expect(rel & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
     // They live on their own pages now.
     expect(el.querySelector('aqp-interview-readiness, .readiness')).toBeNull();
-    expect(el.querySelector('aqp-interview-topic-trends, .topic-trends, #topic-trends')).toBeNull();
+    expect(
+      el.querySelector(
+        'aqp-interview-topic-trends, .topic-trends, #topic-trends'
+      )
+    ).toBeNull();
   });
 
   it('links to the dedicated Interview Readiness and Topic Trends pages with real anchors', () => {
     seed([entry(70, 1)]);
     const el = render().nativeElement as HTMLElement;
-    const links = Array.from(el.querySelectorAll<HTMLAnchorElement>('.interview-history__footer a'));
-    const byText = (t: string) => links.find((a) => a.textContent?.trim() === t);
-    expect(byText('Interview Readiness')?.getAttribute('href')).toBe('/interview/readiness');
-    expect(byText('Topic Trends')?.getAttribute('href')).toBe('/interview/trends');
+    const links = Array.from(
+      el.querySelectorAll<HTMLAnchorElement>('.interview-history__footer a')
+    );
+    const byText = (t: string) =>
+      links.find((a) => a.textContent?.trim() === t);
+    expect(byText('Interview Readiness')?.getAttribute('href')).toBe(
+      '/interview/readiness'
+    );
+    expect(byText('Topic Trends')?.getAttribute('href')).toBe(
+      '/interview/trends'
+    );
     expect(el.querySelectorAll('main, [role="main"]').length).toBe(0); // the single <main> is the app shell's
     expect(el.querySelectorAll('h1').length).toBe(1);
   });
@@ -160,7 +214,9 @@ describe('InterviewHistoryComponent', () => {
   it('has no "Jump to Interviews" link or button, however long the page is', () => {
     seed([entry(70, 1), entry(80, 2), entry(90, 3)]);
     const el = render().nativeElement as HTMLElement;
-    expect(el.querySelector('.ih-jump-link, .interview-history__jump')).toBeNull();
+    expect(
+      el.querySelector('.ih-jump-link, .interview-history__jump')
+    ).toBeNull();
     expect(el.textContent).not.toContain('Jump to Interviews');
   });
 
@@ -168,8 +224,12 @@ describe('InterviewHistoryComponent', () => {
     seed([entry(70, 1)]);
     const el = render().nativeElement as HTMLElement;
     expect(el.querySelector('.ih-filter')?.tagName).toBe('BUTTON');
-    expect(el.querySelector('.ih-filter')?.getAttribute('aria-pressed')).toBe('true'); // All active by default
-    expect(el.querySelector('.ih-card__actions button')?.tagName).toBe('BUTTON');
+    expect(el.querySelector('.ih-filter')?.getAttribute('aria-pressed')).toBe(
+      'true'
+    ); // All active by default
+    expect(el.querySelector('.ih-card__actions button')?.tagName).toBe(
+      'BUTTON'
+    );
   });
 
   it('shows "Not recorded" instead of 0s when a duration was never retained', () => {
@@ -177,10 +237,12 @@ describe('InterviewHistoryComponent', () => {
     delete noDuration.durationSeconds;
     seed([noDuration]);
     const el = render().nativeElement as HTMLElement;
-    const durationDd = Array.from(el.querySelectorAll('.ih-card__stats div')).find((d) =>
-      d.querySelector('dt')?.textContent?.includes('Duration')
+    const durationDd = Array.from(
+      el.querySelectorAll('.ih-card__stats div')
+    ).find((d) => d.querySelector('dt')?.textContent?.includes('Duration'));
+    expect(durationDd?.querySelector('dd')?.textContent?.trim()).toBe(
+      'Not recorded'
     );
-    expect(durationDd?.querySelector('dd')?.textContent?.trim()).toBe('Not recorded');
   });
 
   it('numbers cards by persisted attemptNumber when present', () => {
@@ -190,7 +252,9 @@ describe('InterviewHistoryComponent', () => {
       { ...entry(80, 2), attemptNumber: 7 }
     ]);
     const titles = Array.from(
-      (render().nativeElement as HTMLElement).querySelectorAll('.ih-card__title')
+      (render().nativeElement as HTMLElement).querySelectorAll(
+        '.ih-card__title'
+      )
     ).map((n) => n.textContent?.trim());
     expect(titles).toEqual(['Interview #7', 'Interview #6']);
   });
@@ -230,13 +294,20 @@ describe('InterviewHistoryComponent — lifetime vs retained counts', () => {
     expect(comp.hasAgedOut()).toBe(true);
 
     const summary =
-      (fixture.nativeElement as HTMLElement).querySelector('.ih-summary')?.textContent ?? '';
+      (fixture.nativeElement as HTMLElement).querySelector('.ih-summary')
+        ?.textContent ?? '';
     expect(summary).toContain('25');
     expect(summary).toContain('last 20 shown');
   });
 
   it('shows a bare count with no qualifier when nothing has aged out', () => {
-    seed([1, 2, 3].map((n) => ({ ...entry(70, n), id: `att-${n}`, attemptNumber: n })));
+    seed(
+      [1, 2, 3].map((n) => ({
+        ...entry(70, n),
+        id: `att-${n}`,
+        attemptNumber: n
+      }))
+    );
 
     const fixture = render();
     const comp = fixture.componentInstance;
@@ -264,7 +335,9 @@ describe('InterviewHistoryComponent — lifetime vs retained counts', () => {
  * `(valueChange)="onFilterToolbarChange($event)"`.
  */
 describe('InterviewHistoryComponent — filter Angular Aria Toolbar prototype', () => {
-  async function renderAsync(): Promise<ComponentFixture<InterviewHistoryComponent>> {
+  async function renderAsync(): Promise<
+    ComponentFixture<InterviewHistoryComponent>
+  > {
     const fixture = render();
     // ngToolbar establishes its default active/roving-tabindex item via
     // afterRenderEffect, which flushes on the next render pass rather than
@@ -277,7 +350,9 @@ describe('InterviewHistoryComponent — filter Angular Aria Toolbar prototype', 
   function filterButtons(
     fixture: ComponentFixture<InterviewHistoryComponent>
   ): HTMLButtonElement[] {
-    return [...fixture.nativeElement.querySelectorAll('.ih-filter')] as HTMLButtonElement[];
+    return [
+      ...fixture.nativeElement.querySelectorAll('.ih-filter')
+    ] as HTMLButtonElement[];
   }
 
   it('only ONE filter button participates in the initial Tab order (native roving tabindex)', async () => {
@@ -293,7 +368,9 @@ describe('InterviewHistoryComponent — filter Angular Aria Toolbar prototype', 
     const fixture = await renderAsync();
     const comp = fixture.componentInstance;
 
-    const submittedBtn = filterButtons(fixture).find((b) => b.textContent?.includes('Submitted'))!;
+    const submittedBtn = filterButtons(fixture).find((b) =>
+      b.textContent?.includes('Submitted')
+    )!;
     submittedBtn.click();
     fixture.detectChanges();
 
@@ -326,7 +403,9 @@ describe('InterviewHistoryComponent — entry focus', () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => localStorage.clear());
 
-  async function renderEntry(): Promise<ComponentFixture<InterviewHistoryComponent>> {
+  async function renderEntry(): Promise<
+    ComponentFixture<InterviewHistoryComponent>
+  > {
     const fixture = render();
     await fixture.whenStable();
     fixture.detectChanges();
@@ -335,9 +414,13 @@ describe('InterviewHistoryComponent — entry focus', () => {
 
   it("focuses this page's own heading once, without adding a Tab stop, and scrolls to top", async () => {
     seed([entry(70, 1), entry(80, 2)]);
-    const scrollSpy = jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    const scrollSpy = jest
+      .spyOn(window, 'scrollTo')
+      .mockImplementation(() => {});
     const fixture = await renderEntry();
-    const pageHeading = fixture.nativeElement.querySelector('.interview-history__title') as HTMLElement;
+    const pageHeading = fixture.nativeElement.querySelector(
+      '.interview-history__title'
+    ) as HTMLElement;
     expect(document.activeElement).toBe(pageHeading);
     expect(pageHeading.getAttribute('tabindex')).toBe('-1');
     expect(scrollSpy).toHaveBeenCalledWith({ top: 0, left: 0 });

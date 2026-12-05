@@ -23,8 +23,12 @@
   flex-direction: column;
   justify-content: center;
 }
-:fullscreen .interview-results { @include ir-fs-center; }
-:-webkit-full-screen .interview-results { @include ir-fs-center; }
+:fullscreen .interview-results {
+  @include ir-fs-center;
+}
+:-webkit-full-screen .interview-results {
+  @include ir-fs-center;
+}
 
 .interview-results {
   --ir-surface: #fff;
@@ -127,7 +131,10 @@
       font-weight: 600;
       text-decoration: none;
 
-      &:focus-visible { outline: 2px solid var(--ir-accent); outline-offset: 2px; }
+      &:focus-visible {
+        outline: 2px solid var(--ir-accent);
+        outline-offset: 2px;
+      }
     }
   }
 
@@ -324,7 +331,9 @@
 // (same as the History list / detail pages), which carries its own styles.
 
 @media (max-width: 600px) {
-  .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 [data-theme='dark'] .interview-results {

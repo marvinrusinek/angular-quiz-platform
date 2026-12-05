@@ -84,9 +84,15 @@
     font-variant-numeric: tabular-nums;
   }
 
-  &__correct { color: var(--rv-correct); }
-  &__incorrect { color: var(--rv-wrong); }
-  &__unanswered { color: var(--rv-muted); }
+  &__correct {
+    color: var(--rv-correct);
+  }
+  &__incorrect {
+    color: var(--rv-wrong);
+  }
+  &__unanswered {
+    color: var(--rv-muted);
+  }
 }
 
 // Angular Aria prototype: wraps .rv-filters's ngToolbarWidgetGroup in an
@@ -104,7 +110,7 @@
 }
 
 .rv-filter {
-  min-height: 40px;   // comfortable touch target
+  min-height: 40px; // comfortable touch target
   padding: 8px 14px;
   border: 1px solid var(--rv-border);
   border-radius: 999px;
@@ -113,7 +119,10 @@
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 
   &__text {
     display: inline-flex;
@@ -166,9 +175,15 @@
   margin: 0 0 12px;
   background: var(--rv-surface);
 
-  &.rv-status-correct { border-left-color: var(--rv-correct); }
-  &.rv-status-incorrect { border-left-color: var(--rv-wrong); }
-  &.rv-status-unanswered { border-left-color: var(--rv-muted); }
+  &.rv-status-correct {
+    border-left-color: var(--rv-correct);
+  }
+  &.rv-status-incorrect {
+    border-left-color: var(--rv-wrong);
+  }
+  &.rv-status-unanswered {
+    border-left-color: var(--rv-muted);
+  }
 
   &__head {
     display: flex;
@@ -188,7 +203,9 @@
   font-size: 12px;
   color: var(--rv-muted);
 
-  .rv-topic { font-weight: 600; }
+  .rv-topic {
+    font-weight: 600;
+  }
 }
 
 .rv-num {
@@ -207,8 +224,8 @@
 
 .rv-question {
   margin: 0;
-  min-width: 0;              // allow the flex item to shrink so long text wraps
-  overflow-wrap: anywhere;  // break long unbreakable strings instead of overflowing
+  min-width: 0; // allow the flex item to shrink so long text wraps
+  overflow-wrap: anywhere; // break long unbreakable strings instead of overflowing
   word-break: break-word;
   font-size: 15px;
   font-weight: 600;
@@ -229,11 +246,20 @@
   color: #fff;
   white-space: nowrap;
 
-  &__mark { font-size: 12px; line-height: 1; }
+  &__mark {
+    font-size: 12px;
+    line-height: 1;
+  }
 
-  &--correct { background: var(--rv-correct); }
-  &--incorrect { background: var(--rv-wrong); }
-  &--unanswered { background: var(--rv-muted); }
+  &--correct {
+    background: var(--rv-correct);
+  }
+  &--incorrect {
+    background: var(--rv-wrong);
+  }
+  &--unanswered {
+    background: var(--rv-muted);
+  }
 }
 
 // A neutral amber note — never the green/red of correctness, and separate
@@ -308,8 +334,12 @@
     text-align: right;
   }
 
-  &.rv-correct .rv-option__label { color: var(--rv-correct); }
-  &.rv-wrong .rv-option__label { color: var(--rv-wrong); }
+  &.rv-correct .rv-option__label {
+    color: var(--rv-correct);
+  }
+  &.rv-wrong .rv-option__label {
+    color: var(--rv-wrong);
+  }
 }
 
 // Distinct green-tinted callout so the correct answer(s) stand apart from the
@@ -376,14 +406,18 @@
 // Mobile: 2-column summary; stack option label under its text so long labels /
 // long option text never force horizontal overflow.
 @media (max-width: 600px) {
-  .rv-summary { grid-template-columns: repeat(2, 1fr); }
+  .rv-summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
 
   .rv-option {
     flex-direction: column;
     align-items: flex-start;
     gap: 4px;
 
-    &__label { text-align: left; }
+    &__label {
+      text-align: left;
+    }
   }
 }
 
@@ -399,13 +433,19 @@
   --rv-hover: rgba(255, 255, 255, 0.06);
   --rv-count-bg: rgba(255, 255, 255, 0.12);
 
-  .rv-unanswered { background: rgba(255, 255, 255, 0.08); }
-  .rv-explanation { background: rgba(255, 255, 255, 0.05); }
+  .rv-unanswered {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .rv-explanation {
+    background: rgba(255, 255, 255, 0.05);
+  }
 }
 
 // Respect users who prefer reduced motion — no chip transitions.
 @media (prefers-reduced-motion: reduce) {
-  .rv-filter { transition: none; }
+  .rv-filter {
+    transition: none;
+  }
 }
 
 // ── Narrator-grouped variant (Interview Report; see `grouped`) ─────────────────────────────

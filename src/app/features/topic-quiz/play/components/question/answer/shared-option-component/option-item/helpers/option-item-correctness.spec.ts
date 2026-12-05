@@ -33,7 +33,10 @@ const BANK = [
       {
         questionText: SINGLE,
         explanation: 'Because a Subject multicasts.',
-        options: [{ text: 'A multicast observable', correct: true }, { text: 'A pipe' }]
+        options: [
+          { text: 'A multicast observable', correct: true },
+          { text: 'A pipe' }
+        ]
       },
       {
         questionText: MULTI,
@@ -83,7 +86,10 @@ const check = (questionText: string, selected: readonly string[]) =>
  * unreachable through it — and those two phases are exactly where the deleted
  * fallback used to run. This lets the test sit in them deliberately.
  */
-function withPendingAdapter(): { verdicts: QuestionVerdictService; fail: () => void } {
+function withPendingAdapter(): {
+  verdicts: QuestionVerdictService;
+  fail: () => void;
+} {
   const pending = new Subject<never>();
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
@@ -114,14 +120,26 @@ afterEach(() => setQuizDataCache([], []));
 describe('multiple-answer, INCOMPLETE', () => {
   it('a SELECTED CORRECT option shows correct', async () => {
     await check(MULTI, ['map']);
-    expect(isCurrentOptionCorrect(binding('map'), quizServiceStub(MULTI), 0, verdicts)).toBe(true);
+    expect(
+      isCurrentOptionCorrect(
+        binding('map'),
+        quizServiceStub(MULTI),
+        0,
+        verdicts
+      )
+    ).toBe(true);
   });
 
   it('a SELECTED INCORRECT option shows incorrect', async () => {
     await check(MULTI, ['Observable']);
-    expect(isCurrentOptionCorrect(binding('Observable'), quizServiceStub(MULTI), 0, verdicts)).toBe(
-      false
-    );
+    expect(
+      isCurrentOptionCorrect(
+        binding('Observable'),
+        quizServiceStub(MULTI),
+        0,
+        verdicts
+      )
+    ).toBe(false);
   });
 
   it('an UNSELECTED CORRECT option reveals NOTHING', async () => {
@@ -130,16 +148,26 @@ describe('multiple-answer, INCOMPLETE', () => {
     // `filter` is correct, but the user has not selected it and the question
     // has not resolved. Returning true here would leak the answer key one
     // click at a time.
-    expect(isCurrentOptionCorrect(binding('filter'), quizServiceStub(MULTI), 0, verdicts)).toBe(
-      false
-    );
+    expect(
+      isCurrentOptionCorrect(
+        binding('filter'),
+        quizServiceStub(MULTI),
+        0,
+        verdicts
+      )
+    ).toBe(false);
   });
 
   it('an UNSELECTED INCORRECT option stays neutral', async () => {
     await check(MULTI, ['map']);
-    expect(isCurrentOptionCorrect(binding('Subject'), quizServiceStub(MULTI), 0, verdicts)).toBe(
-      false
-    );
+    expect(
+      isCurrentOptionCorrect(
+        binding('Subject'),
+        quizServiceStub(MULTI),
+        0,
+        verdicts
+      )
+    ).toBe(false);
   });
 
   it('the local fallback CANNOT run for an unselected option while incomplete', async () => {
@@ -152,7 +180,9 @@ describe('multiple-answer, INCOMPLETE', () => {
       isCorrect: true
     } as unknown as OptionBindings;
 
-    expect(isCurrentOptionCorrect(flagged, quizServiceStub(MULTI), 0, verdicts)).toBe(false);
+    expect(
+      isCurrentOptionCorrect(flagged, quizServiceStub(MULTI), 0, verdicts)
+    ).toBe(false);
   });
 });
 
@@ -162,11 +192,19 @@ describe('multiple-answer, RESOLVED', () => {
     await check(MULTI, ['map', 'filter', 'Observable']);
     const service = quizServiceStub(MULTI);
 
-    expect(isCurrentOptionCorrect(binding('map'), service, 0, verdicts)).toBe(true);
-    expect(isCurrentOptionCorrect(binding('filter'), service, 0, verdicts)).toBe(true);
-    expect(isCurrentOptionCorrect(binding('Observable'), service, 0, verdicts)).toBe(false);
+    expect(isCurrentOptionCorrect(binding('map'), service, 0, verdicts)).toBe(
+      true
+    );
+    expect(
+      isCurrentOptionCorrect(binding('filter'), service, 0, verdicts)
+    ).toBe(true);
+    expect(
+      isCurrentOptionCorrect(binding('Observable'), service, 0, verdicts)
+    ).toBe(false);
     // Never selected, never revealed until now.
-    expect(isCurrentOptionCorrect(binding('Subject'), service, 0, verdicts)).toBe(false);
+    expect(
+      isCurrentOptionCorrect(binding('Subject'), service, 0, verdicts)
+    ).toBe(false);
   });
 });
 
@@ -175,9 +213,15 @@ describe('multiple-answer, EXPIRED', () => {
     await firstValueFrom(verdicts.revealExpiredQuestion('rxjs', MULTI));
     const service = quizServiceStub(MULTI);
 
-    expect(isCurrentOptionCorrect(binding('map'), service, 0, verdicts)).toBe(true);
-    expect(isCurrentOptionCorrect(binding('filter'), service, 0, verdicts)).toBe(true);
-    expect(isCurrentOptionCorrect(binding('Observable'), service, 0, verdicts)).toBe(false);
+    expect(isCurrentOptionCorrect(binding('map'), service, 0, verdicts)).toBe(
+      true
+    );
+    expect(
+      isCurrentOptionCorrect(binding('filter'), service, 0, verdicts)
+    ).toBe(true);
+    expect(
+      isCurrentOptionCorrect(binding('Observable'), service, 0, verdicts)
+    ).toBe(false);
   });
 });
 
@@ -186,10 +230,17 @@ describe('single-answer', () => {
     await check(SINGLE, ['A multicast observable']);
     const service = quizServiceStub(SINGLE);
 
-    expect(isCurrentOptionCorrect(binding('A multicast observable'), service, 0, verdicts)).toBe(
-      true
-    );
-    expect(isCurrentOptionCorrect(binding('A pipe'), service, 0, verdicts)).toBe(false);
+    expect(
+      isCurrentOptionCorrect(
+        binding('A multicast observable'),
+        service,
+        0,
+        verdicts
+      )
+    ).toBe(true);
+    expect(
+      isCurrentOptionCorrect(binding('A pipe'), service, 0, verdicts)
+    ).toBe(false);
   });
 
   it('a WRONG pick still resolves, and the correct option is then revealed', async () => {
@@ -198,10 +249,17 @@ describe('single-answer', () => {
     await check(SINGLE, ['A pipe']);
     const service = quizServiceStub(SINGLE);
 
-    expect(isCurrentOptionCorrect(binding('A pipe'), service, 0, verdicts)).toBe(false);
-    expect(isCurrentOptionCorrect(binding('A multicast observable'), service, 0, verdicts)).toBe(
-      true
-    );
+    expect(
+      isCurrentOptionCorrect(binding('A pipe'), service, 0, verdicts)
+    ).toBe(false);
+    expect(
+      isCurrentOptionCorrect(
+        binding('A multicast observable'),
+        service,
+        0,
+        verdicts
+      )
+    ).toBe(true);
   });
 });
 
@@ -218,10 +276,13 @@ describe('single-answer', () => {
  * authoritative again, these fail.
  */
 describe('local correct flags are never consulted', () => {
-  const lyingTrue = () => ({ option: { text: 'map', correct: true } }) as unknown as OptionBindings;
+  const lyingTrue = () =>
+    ({ option: { text: 'map', correct: true } }) as unknown as OptionBindings;
 
   it('stays neutral while idle, despite a local correct=true', () => {
-    expect(isCurrentOptionCorrect(lyingTrue(), quizServiceStub(MULTI), 0, verdicts)).toBe(false);
+    expect(
+      isCurrentOptionCorrect(lyingTrue(), quizServiceStub(MULTI), 0, verdicts)
+    ).toBe(false);
   });
 
   it('stays neutral while checking, despite a local correct=true', () => {
@@ -231,7 +292,9 @@ describe('local correct flags are never consulted', () => {
     v.checkAnswer('rxjs', MULTI, ['map']).subscribe({ error: () => undefined });
 
     expect(v.verdictFor('rxjs', MULTI).phase).toBe('checking');
-    expect(isCurrentOptionCorrect(lyingTrue(), quizServiceStub(MULTI), 0, v)).toBe(false);
+    expect(
+      isCurrentOptionCorrect(lyingTrue(), quizServiceStub(MULTI), 0, v)
+    ).toBe(false);
   });
 
   it('stays neutral after an error, despite a local correct=true', () => {
@@ -240,11 +303,15 @@ describe('local correct flags are never consulted', () => {
     fail();
 
     expect(v.verdictFor('rxjs', MULTI).phase).toBe('error');
-    expect(isCurrentOptionCorrect(lyingTrue(), quizServiceStub(MULTI), 0, v)).toBe(false);
+    expect(
+      isCurrentOptionCorrect(lyingTrue(), quizServiceStub(MULTI), 0, v)
+    ).toBe(false);
   });
 
   it('stays neutral when no verdict service is supplied at all', () => {
-    expect(isCurrentOptionCorrect(lyingTrue(), quizServiceStub(MULTI), 0)).toBe(false);
+    expect(isCurrentOptionCorrect(lyingTrue(), quizServiceStub(MULTI), 0)).toBe(
+      false
+    );
   });
 
   it('works on options that have no `correct` property at all', async () => {
@@ -252,10 +319,16 @@ describe('local correct flags are never consulted', () => {
     // for correctness — the verdict is the only source.
     await check(MULTI, ['map', 'filter']);
     const bare = { option: { text: 'map' } } as unknown as OptionBindings;
-    const bareWrong = { option: { text: 'Observable' } } as unknown as OptionBindings;
+    const bareWrong = {
+      option: { text: 'Observable' }
+    } as unknown as OptionBindings;
 
-    expect(isCurrentOptionCorrect(bare, quizServiceStub(MULTI), 0, verdicts)).toBe(true);
-    expect(isCurrentOptionCorrect(bareWrong, quizServiceStub(MULTI), 0, verdicts)).toBe(false);
+    expect(
+      isCurrentOptionCorrect(bare, quizServiceStub(MULTI), 0, verdicts)
+    ).toBe(true);
+    expect(
+      isCurrentOptionCorrect(bareWrong, quizServiceStub(MULTI), 0, verdicts)
+    ).toBe(false);
   });
 });
 
@@ -280,12 +353,16 @@ describe('local correct flags are never consulted', () => {
  */
 describe('the single-answer lock follows the verdict on the user own picks', () => {
   it('does not lock before anything has been selected', () => {
-    expect(hasAuthorizedCorrectSelection(quizServiceStub(SINGLE), 0, verdicts)).toBe(false);
+    expect(
+      hasAuthorizedCorrectSelection(quizServiceStub(SINGLE), 0, verdicts)
+    ).toBe(false);
   });
 
   it('locks once a pick is confirmed correct', async () => {
     await check(SINGLE, ['A multicast observable']);
-    expect(hasAuthorizedCorrectSelection(quizServiceStub(SINGLE), 0, verdicts)).toBe(true);
+    expect(
+      hasAuthorizedCorrectSelection(quizServiceStub(SINGLE), 0, verdicts)
+    ).toBe(true);
   });
 
   it('does NOT lock on a pick the verdict calls wrong', async () => {
@@ -295,7 +372,9 @@ describe('the single-answer lock follows the verdict on the user own picks', () 
     await check(SINGLE, ['A pipe']);
 
     expect(verdicts.verdictFor('rxjs', SINGLE).phase).toBe('resolved');
-    expect(hasAuthorizedCorrectSelection(quizServiceStub(SINGLE), 0, verdicts)).toBe(false);
+    expect(
+      hasAuthorizedCorrectSelection(quizServiceStub(SINGLE), 0, verdicts)
+    ).toBe(false);
   });
 
   it('does not lock on the REVEALED correct option the user never picked', async () => {
@@ -312,7 +391,9 @@ describe('the single-answer lock follows the verdict on the user own picks', () 
         verdicts
       )
     ).toBe(true);
-    expect(hasAuthorizedCorrectSelection(quizServiceStub(SINGLE), 0, verdicts)).toBe(false);
+    expect(
+      hasAuthorizedCorrectSelection(quizServiceStub(SINGLE), 0, verdicts)
+    ).toBe(false);
   });
 
   it('does not lock while a check is still in flight', () => {
@@ -320,23 +401,33 @@ describe('the single-answer lock follows the verdict on the user own picks', () 
     // adapter this is the state EVERY click-time reader sees, so a lock decided
     // here would be decided without authority.
     const { verdicts: v } = withPendingAdapter();
-    v.checkAnswer('rxjs', SINGLE, ['A multicast observable']).subscribe({ error: () => undefined });
+    v.checkAnswer('rxjs', SINGLE, ['A multicast observable']).subscribe({
+      error: () => undefined
+    });
 
     expect(v.verdictFor('rxjs', SINGLE).phase).toBe('checking');
-    expect(hasAuthorizedCorrectSelection(quizServiceStub(SINGLE), 0, v)).toBe(false);
+    expect(hasAuthorizedCorrectSelection(quizServiceStub(SINGLE), 0, v)).toBe(
+      false
+    );
   });
 
   it('does not lock after a failed check', () => {
     const { verdicts: v, fail } = withPendingAdapter();
-    v.checkAnswer('rxjs', SINGLE, ['A multicast observable']).subscribe({ error: () => undefined });
+    v.checkAnswer('rxjs', SINGLE, ['A multicast observable']).subscribe({
+      error: () => undefined
+    });
     fail();
 
     expect(v.verdictFor('rxjs', SINGLE).phase).toBe('error');
-    expect(hasAuthorizedCorrectSelection(quizServiceStub(SINGLE), 0, v)).toBe(false);
+    expect(hasAuthorizedCorrectSelection(quizServiceStub(SINGLE), 0, v)).toBe(
+      false
+    );
   });
 
   it('does not lock with no verdict service at all', () => {
-    expect(hasAuthorizedCorrectSelection(quizServiceStub(SINGLE), 0)).toBe(false);
+    expect(hasAuthorizedCorrectSelection(quizServiceStub(SINGLE), 0)).toBe(
+      false
+    );
   });
 
   it('does not lock when the question cannot be identified', async () => {
@@ -352,7 +443,9 @@ describe('the single-answer lock follows the verdict on the user own picks', () 
       shuffledQuestions: []
     } as unknown as QuizService;
 
-    expect(hasAuthorizedCorrectSelection(unknownQuestion, 0, verdicts)).toBe(false);
+    expect(hasAuthorizedCorrectSelection(unknownQuestion, 0, verdicts)).toBe(
+      false
+    );
   });
 
   it('locks a partially-correct multi-answer question, before it is complete', async () => {
@@ -363,7 +456,9 @@ describe('the single-answer lock follows the verdict on the user own picks', () 
     await check(MULTI, ['map']);
 
     expect(verdicts.verdictFor('rxjs', MULTI).phase).toBe('incomplete');
-    expect(hasAuthorizedCorrectSelection(quizServiceStub(MULTI), 0, verdicts)).toBe(true);
+    expect(
+      hasAuthorizedCorrectSelection(quizServiceStub(MULTI), 0, verdicts)
+    ).toBe(true);
   });
 });
 
@@ -386,7 +481,9 @@ describe(`pending correctness is UNDEFINED, not false`, () => {
   const bare = () => ({ option: { text: `map` } }) as unknown as OptionBindings;
 
   it(`is undefined while idle`, () => {
-    expect(currentOptionCorrectness(bare(), quizServiceStub(MULTI), 0, verdicts)).toBeUndefined();
+    expect(
+      currentOptionCorrectness(bare(), quizServiceStub(MULTI), 0, verdicts)
+    ).toBeUndefined();
   });
 
   it(`is undefined while a check is still in flight`, () => {
@@ -396,7 +493,9 @@ describe(`pending correctness is UNDEFINED, not false`, () => {
     expect(v.verdictFor(`rxjs`, MULTI).phase).toBe(`checking`);
     // THE REGRESSION: false here painted the user own correct pick red for the
     // entire duration of the round trip.
-    expect(currentOptionCorrectness(bare(), quizServiceStub(MULTI), 0, v)).toBeUndefined();
+    expect(
+      currentOptionCorrectness(bare(), quizServiceStub(MULTI), 0, v)
+    ).toBeUndefined();
   });
 
   it(`is undefined after an error`, () => {
@@ -404,22 +503,32 @@ describe(`pending correctness is UNDEFINED, not false`, () => {
     v.checkAnswer(`rxjs`, MULTI, [`map`]).subscribe({ error: () => undefined });
     fail();
 
-    expect(currentOptionCorrectness(bare(), quizServiceStub(MULTI), 0, v)).toBeUndefined();
+    expect(
+      currentOptionCorrectness(bare(), quizServiceStub(MULTI), 0, v)
+    ).toBeUndefined();
   });
 
   it(`is undefined when no verdict service is supplied`, () => {
-    expect(currentOptionCorrectness(bare(), quizServiceStub(MULTI), 0)).toBeUndefined();
+    expect(
+      currentOptionCorrectness(bare(), quizServiceStub(MULTI), 0)
+    ).toBeUndefined();
   });
 
   it(`is TRUE once the server authorizes the player own pick`, async () => {
     await check(MULTI, [`map`]);
-    expect(currentOptionCorrectness(bare(), quizServiceStub(MULTI), 0, verdicts)).toBe(true);
+    expect(
+      currentOptionCorrectness(bare(), quizServiceStub(MULTI), 0, verdicts)
+    ).toBe(true);
   });
 
   it(`is FALSE once the server calls the player own pick wrong`, async () => {
     await check(MULTI, [`Observable`]);
-    const wrong = { option: { text: `Observable` } } as unknown as OptionBindings;
-    expect(currentOptionCorrectness(wrong, quizServiceStub(MULTI), 0, verdicts)).toBe(false);
+    const wrong = {
+      option: { text: `Observable` }
+    } as unknown as OptionBindings;
+    expect(
+      currentOptionCorrectness(wrong, quizServiceStub(MULTI), 0, verdicts)
+    ).toBe(false);
   });
 });
 
@@ -473,7 +582,10 @@ describe('every paint path treats unknown as unknown', () => {
   const INCORRECT_COLOR = `#ff0000`;
 
   /** option-item getOptionBackgroundColor, live branch. */
-  const background = (correctness: boolean | undefined, wasSelected: boolean) => {
+  const background = (
+    correctness: boolean | undefined,
+    wasSelected: boolean
+  ) => {
     if (correctness === true) return CORRECT_COLOR;
     return wasSelected && correctness === false ? INCORRECT_COLOR : null;
   };
@@ -486,8 +598,10 @@ describe('every paint path treats unknown as unknown', () => {
   };
 
   /** option-item timerColor, expired-but-unrevealed branch. */
-  const timerColour = (correctness: boolean | undefined, wasSelected: boolean) =>
-    wasSelected && correctness === false ? INCORRECT_COLOR : null;
+  const timerColour = (
+    correctness: boolean | undefined,
+    wasSelected: boolean
+  ) => (wasSelected && correctness === false ? INCORRECT_COLOR : null);
 
   it('paints NO background while the verdict is pending, even on the click', () => {
     expect(background(undefined, true)).toBeNull();

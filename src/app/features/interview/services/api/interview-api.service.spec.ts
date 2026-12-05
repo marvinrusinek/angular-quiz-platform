@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting
+} from '@angular/common/http/testing';
 
 import { of } from 'rxjs';
 
@@ -31,7 +34,10 @@ beforeEach(() => {
       provideHttpClient(),
       provideHttpClientTesting(),
       { provide: INTERVIEW_API_BASE_URL, useValue: BASE },
-      { provide: TopicQuizMetadataService, useValue: { load: topicQuizMetadataLoad } },
+      {
+        provide: TopicQuizMetadataService,
+        useValue: { load: topicQuizMetadataLoad }
+      },
       InterviewApiService
     ]
   });
@@ -40,7 +46,9 @@ beforeEach(() => {
 });
 afterEach(() => http.verify());
 
-function activeDto(overrides: Partial<ActiveInterviewSessionDto> = {}): ActiveInterviewSessionDto {
+function activeDto(
+  overrides: Partial<ActiveInterviewSessionDto> = {}
+): ActiveInterviewSessionDto {
   return {
     sessionId: SESSION,
     sessionToken: TOKEN,
@@ -49,7 +57,12 @@ function activeDto(overrides: Partial<ActiveInterviewSessionDto> = {}): ActiveIn
     expiresAt: '2026-08-02T10:15:00.000Z',
     durationSeconds: 900,
     remainingSeconds: 900,
-    config: { mode: 'custom', difficulty: 'mixed', topicIds: ['rxjs'], questionCount: 2 },
+    config: {
+      mode: 'custom',
+      difficulty: 'mixed',
+      topicIds: ['rxjs'],
+      questionCount: 2
+    },
     questions: [
       {
         questionId: 'rxjs:q:0',
@@ -84,7 +97,12 @@ describe('getQuizMetadata delegates to TopicQuizMetadataService', () => {
   it('returns the adapted entries, and issues NO request against the Spring base', () => {
     topicQuizMetadataLoad.mockReturnValue(
       of([
-        { quizId: 'rxjs', milestone: 'RxJS', difficulty: 'intermediate', questionCount: 12 },
+        {
+          quizId: 'rxjs',
+          milestone: 'RxJS',
+          difficulty: 'intermediate',
+          questionCount: 12
+        },
         { quizId: 'signals' } // only quizId — every other field is optional upstream
       ])
     );
@@ -135,7 +153,10 @@ describe('createSession', () => {
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({ mode: 'preset', presetId: 'junior' });
     // No topics, count, duration or quotas — the preset owns those.
-    expect(Object.keys(req.request.body as object).sort()).toEqual(['mode', 'presetId']);
+    expect(Object.keys(req.request.body as object).sort()).toEqual([
+      'mode',
+      'presetId'
+    ]);
     req.flush(activeDto());
   });
 
@@ -169,17 +190,21 @@ describe('createSession', () => {
   });
 
   it('returns the session and the token separately', (done) => {
-    api.createSession({ mode: 'preset', presetId: 'junior' }).subscribe((created) => {
-      expect(created.sessionToken).toBe(TOKEN);
-      expect(created.session.sessionId).toBe(SESSION);
-      expect(created.session.questions).toHaveLength(2);
-      done();
-    });
+    api
+      .createSession({ mode: 'preset', presetId: 'junior' })
+      .subscribe((created) => {
+        expect(created.sessionToken).toBe(TOKEN);
+        expect(created.session.sessionId).toBe(SESSION);
+        expect(created.session.questions).toHaveLength(2);
+        done();
+      });
     http.expectOne(`${BASE}/interview-sessions`).flush(activeDto());
   });
 
   it('attaches the Idempotency-Key header when a key is supplied', () => {
-    api.createSession({ mode: 'preset', presetId: 'junior' }, 'idem-key-123').subscribe();
+    api
+      .createSession({ mode: 'preset', presetId: 'junior' }, 'idem-key-123')
+      .subscribe();
     const req = http.expectOne(`${BASE}/interview-sessions`);
     expect(req.request.headers.get('Idempotency-Key')).toBe('idem-key-123');
     req.flush(activeDto());
@@ -236,7 +261,10 @@ describe('warmUp', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: INTERVIEW_API_BASE_URL, useValue: '' },
-        { provide: TopicQuizMetadataService, useValue: { load: jest.fn(() => of([])) } },
+        {
+          provide: TopicQuizMetadataService,
+          useValue: { load: jest.fn(() => of([])) }
+        },
         InterviewApiService
       ]
     });
@@ -262,7 +290,9 @@ describe('session-scoped calls attach the bearer token', () => {
 
   it('saveAnswer', () => {
     api.saveAnswer(SESSION, TOKEN, 'rxjs:q:1', [203, 201]).subscribe();
-    const req = http.expectOne(`${BASE}/interview-sessions/${SESSION}/answers/rxjs%3Aq%3A1`);
+    const req = http.expectOne(
+      `${BASE}/interview-sessions/${SESSION}/answers/rxjs%3Aq%3A1`
+    );
     expect(req.request.method).toBe('PUT');
     expect(req.request.headers.get('Authorization')).toBe(`Bearer ${TOKEN}`);
     expect(req.request.body).toEqual({ selectedOptionIds: [203, 201] });
@@ -355,7 +385,11 @@ describe('error mapping', () => {
     [401, {}, 'UNAUTHORIZED'],
     [400, {}, 'BAD_REQUEST'],
     [409, { error: { code: 'CONFLICT', message: 'x' } }, 'CONFLICT'],
-    [409, { error: { code: 'SESSION_EXPIRED', message: 'x' } }, 'SESSION_EXPIRED'],
+    [
+      409,
+      { error: { code: 'SESSION_EXPIRED', message: 'x' } },
+      'SESSION_EXPIRED'
+    ],
     [404, {}, 'UNAUTHORIZED'],
     [500, {}, 'BACKEND_UNAVAILABLE'],
     [418, {}, 'UNKNOWN']
@@ -419,7 +453,12 @@ function resultDto(): InterviewResultDto {
     durationSeconds: 900,
     timeUsedSeconds: 300,
     timeRemainingSeconds: 600,
-    config: { mode: 'custom', difficulty: 'mixed', topicIds: ['rxjs'], questionCount: 2 },
+    config: {
+      mode: 'custom',
+      difficulty: 'mixed',
+      topicIds: ['rxjs'],
+      questionCount: 2
+    },
     performance: {
       byTopic: [
         {

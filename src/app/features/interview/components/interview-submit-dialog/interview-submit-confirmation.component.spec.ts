@@ -5,7 +5,12 @@ import type { InterviewSubmitDialogData } from './interview-submit-dialog.compon
 import { InterviewSubmitConfirmationComponent } from './interview-submit-confirmation.component';
 import { spokenTimeRemaining } from './interview-submit-spoken';
 
-const DATA: InterviewSubmitDialogData = { answered: 7, unanswered: 3, timeRemaining: '12:30', markedCount: 0 };
+const DATA: InterviewSubmitDialogData = {
+  answered: 7,
+  unanswered: 3,
+  timeRemaining: '12:30',
+  markedCount: 0
+};
 
 @Component({
   standalone: true,
@@ -14,8 +19,12 @@ const DATA: InterviewSubmitDialogData = { answered: 7, unanswered: 3, timeRemain
 })
 class HostComponent {
   readonly results: boolean[] = [];
-  readonly confirmation = viewChild.required(InterviewSubmitConfirmationComponent);
-  readonly ref = viewChild.required(InterviewSubmitConfirmationComponent, { read: ElementRef });
+  readonly confirmation = viewChild.required(
+    InterviewSubmitConfirmationComponent
+  );
+  readonly ref = viewChild.required(InterviewSubmitConfirmationComponent, {
+    read: ElementRef
+  });
 }
 
 describe('InterviewSubmitConfirmationComponent (W3C-style plain-div modal)', () => {
@@ -23,12 +32,15 @@ describe('InterviewSubmitConfirmationComponent (W3C-style plain-div modal)', () 
   let host: HostComponent;
   let el: HTMLElement;
 
-  const q = <T extends HTMLElement>(sel: string): T => el.querySelector(sel) as T;
+  const q = <T extends HTMLElement>(sel: string): T =>
+    el.querySelector(sel) as T;
   const card = (): HTMLElement => q('.isc-card');
   const isOpen = (): boolean => !card().classList.contains('closed');
 
   /** Opens the dialog and lets the render hook that focuses the heading run. */
-  async function open(data: Partial<InterviewSubmitDialogData> = {}): Promise<void> {
+  async function open(
+    data: Partial<InterviewSubmitDialogData> = {}
+  ): Promise<void> {
     q<HTMLButtonElement>('#opener').focus();
     host.confirmation().open({ ...DATA, ...data });
     for (let i = 0; i < 3; i++) {
@@ -68,7 +80,9 @@ describe('InterviewSubmitConfirmationComponent (W3C-style plain-div modal)', () 
       expect(h.getAttribute('tabindex')).toBe('-1');
       expect(h.hasAttribute('aria-label')).toBe(false);
       expect(q('#submit-dialog-content').firstElementChild).toBe(h);
-      expect(h.querySelector('[data-intro-visible]')?.getAttribute('aria-hidden')).toBe('true');
+      expect(
+        h.querySelector('[data-intro-visible]')?.getAttribute('aria-hidden')
+      ).toBe('true');
       const exposed = h.querySelectorAll('.intro-exposed-text');
       expect(exposed.length).toBe(1);
       expect(exposed[0].textContent).toBe('Submit Assessment?');
@@ -78,7 +92,9 @@ describe('InterviewSubmitConfirmationComponent (W3C-style plain-div modal)', () 
 
     it('is mounted and fitted while closed, but inert and invisible, and becomes accessible when opened', async () => {
       expect(isOpen()).toBe(false);
-      expect(q('h2 .intro-exposed-text').textContent).toBe('Submit Assessment?');
+      expect(q('h2 .intro-exposed-text').textContent).toBe(
+        'Submit Assessment?'
+      );
       expect(q('.isc-backdrop').classList.contains('active')).toBe(false);
       expect(card().hasAttribute('inert')).toBe(true);
       await open();
@@ -90,14 +106,24 @@ describe('InterviewSubmitConfirmationComponent (W3C-style plain-div modal)', () 
     it('shows the confirmation message directly above the buttons, outside the statistics groups', async () => {
       await open();
       const msg = q('.isc-message');
-      expect(msg.textContent?.trim()).toBe('Are you sure you want to submit your assessment? You cannot change your answers after submitting.');
+      expect(msg.textContent?.trim()).toBe(
+        'Are you sure you want to submit your assessment? You cannot change your answers after submitting.'
+      );
       expect(msg.closest('[role="group"]')).toBeNull();
-      expect(msg.closest('#submit-dialog-content')?.nextElementSibling?.classList.contains('isc-actions')).toBe(true);
+      expect(
+        msg
+          .closest('#submit-dialog-content')
+          ?.nextElementSibling?.classList.contains('isc-actions')
+      ).toBe(true);
     });
 
     it('has two native buttons', async () => {
-      const buttons = [...el.querySelectorAll<HTMLButtonElement>('.isc-actions button')];
-      expect(buttons.map((b) => [b.tagName, b.type, b.textContent?.trim()])).toEqual([
+      const buttons = [
+        ...el.querySelectorAll<HTMLButtonElement>('.isc-actions button')
+      ];
+      expect(
+        buttons.map((b) => [b.tagName, b.type, b.textContent?.trim()])
+      ).toEqual([
         ['BUTTON', 'button', 'Continue Assessment'],
         ['BUTTON', 'button', 'Submit Assessment']
       ]);
@@ -107,28 +133,54 @@ describe('InterviewSubmitConfirmationComponent (W3C-style plain-div modal)', () 
   describe('statistics', () => {
     it('reads each statistic as ONE group with one exposed text node; Time remaining uses justify mode', async () => {
       await open();
-      const groups = [...el.querySelectorAll<HTMLElement>('.submit-summary > [role="group"]')];
-      expect(groups.map((g) => [...g.querySelectorAll('.intro-exposed-text')].map((n) => n.textContent))).toEqual([
+      const groups = [
+        ...el.querySelectorAll<HTMLElement>('.submit-summary > [role="group"]')
+      ];
+      expect(
+        groups.map((g) =>
+          [...g.querySelectorAll('.intro-exposed-text')].map(
+            (n) => n.textContent
+          )
+        )
+      ).toEqual([
         ['Answered, 7'],
         ['Unanswered, 3'],
         ['Time remaining, 12 minutes and 30 seconds']
       ]);
-      expect(groups.map((g) => g.querySelector('.intro-exposed-text')?.getAttribute('exposedtextmode'))).toEqual(['cover', 'cover', 'justify']);
-      for (const g of groups) expect(g.querySelector('[data-intro-visible]')?.getAttribute('aria-hidden')).toBe('true');
+      expect(
+        groups.map((g) =>
+          g
+            .querySelector('.intro-exposed-text')
+            ?.getAttribute('exposedtextmode')
+        )
+      ).toEqual(['cover', 'cover', 'justify']);
+      for (const g of groups)
+        expect(
+          g.querySelector('[data-intro-visible]')?.getAttribute('aria-hidden')
+        ).toBe('true');
       expect(q('.submit-summary').getAttribute('role')).toBe('none');
     });
 
     it('keeps the visible label and the MM:SS value, and takes a fresh snapshot each time', async () => {
       await open({ answered: 1, unanswered: 9, timeRemaining: '01:01' });
-      expect([...el.querySelectorAll('.submit-summary > div')].map((r) => [r.querySelector('dt')?.textContent?.trim(), r.querySelector('dd')?.textContent?.trim()])).toEqual([
+      expect(
+        [...el.querySelectorAll('.submit-summary > div')].map((r) => [
+          r.querySelector('dt')?.textContent?.trim(),
+          r.querySelector('dd')?.textContent?.trim()
+        ])
+      ).toEqual([
         ['Answered', '1'],
         ['Unanswered', '9'],
         ['Time remaining', '01:01']
       ]);
-      expect(el.querySelectorAll('.intro-exposed-text')[3].textContent).toBe('Time remaining, 1 minute and 1 second');
+      expect(el.querySelectorAll('.intro-exposed-text')[3].textContent).toBe(
+        'Time remaining, 1 minute and 1 second'
+      );
       q<HTMLButtonElement>('.isc-continue').click();
       await open({ answered: 4, unanswered: 6, timeRemaining: '00:30' });
-      expect(el.querySelectorAll('.intro-exposed-text')[3].textContent).toBe('Time remaining, 30 seconds');
+      expect(el.querySelectorAll('.intro-exposed-text')[3].textContent).toBe(
+        'Time remaining, 30 seconds'
+      );
     });
 
     it('shows the marked-for-review note only when questions are marked, and never disables Submit', async () => {
@@ -153,7 +205,9 @@ describe('InterviewSubmitConfirmationComponent (W3C-style plain-div modal)', () 
       expect(spokenTimeRemaining('00:30')).toBe('30 seconds');
       expect(spokenTimeRemaining('00:01')).toBe('1 second');
       expect(spokenTimeRemaining('00:00')).toBe('0 seconds');
-      expect(spokenTimeRemaining('1:05:09')).toBe('1 hour, 5 minutes and 9 seconds');
+      expect(spokenTimeRemaining('1:05:09')).toBe(
+        '1 hour, 5 minutes and 9 seconds'
+      );
       expect(spokenTimeRemaining('soon')).toBe('soon');
     });
   });
@@ -168,7 +222,11 @@ describe('InterviewSubmitConfirmationComponent (W3C-style plain-div modal)', () 
       expect(document.activeElement).toBe(q('h2'));
       expect(card().hasAttribute('aria-activedescendant')).toBe(false);
       expect(card().hasAttribute('tabindex')).toBe(false);
-      expect((spy.mock.instances as unknown as HTMLElement[]).filter((i) => i === q('h2')).length).toBe(1);
+      expect(
+        (spy.mock.instances as unknown as HTMLElement[]).filter(
+          (i) => i === q('h2')
+        ).length
+      ).toBe(1);
       spy.mockRestore();
     });
 
@@ -199,14 +257,18 @@ describe('InterviewSubmitConfirmationComponent (W3C-style plain-div modal)', () 
 
     it('Escape (keyup) resumes (false) and restores focus', async () => {
       await open();
-      document.dispatchEvent(new KeyboardEvent('keyup', { key: 'Escape', bubbles: true }));
+      document.dispatchEvent(
+        new KeyboardEvent('keyup', { key: 'Escape', bubbles: true })
+      );
       expect(host.results).toEqual([false]);
       expect(document.activeElement).toBe(q('#opener'));
     });
 
     it('ignores other keys', async () => {
       await open();
-      document.dispatchEvent(new KeyboardEvent('keyup', { key: 'a', bubbles: true }));
+      document.dispatchEvent(
+        new KeyboardEvent('keyup', { key: 'a', bubbles: true })
+      );
       expect(host.results).toEqual([]);
       expect(isOpen()).toBe(true);
     });
@@ -230,7 +292,9 @@ describe('InterviewSubmitConfirmationComponent (W3C-style plain-div modal)', () 
 
   describe('background (hidden from assistive technology while open)', () => {
     it('hides the page behind the dialog with aria-hidden while open, never the dialog itself, and restores it on close', async () => {
-      expect(el.querySelector('#opener')?.getAttribute('aria-hidden')).toBeNull();
+      expect(
+        el.querySelector('#opener')?.getAttribute('aria-hidden')
+      ).toBeNull();
       await open();
       expect(q('#opener').getAttribute('aria-hidden')).toBe('true');
       expect(card().closest('[aria-hidden="true"]')).toBeNull();

@@ -18,11 +18,18 @@ export interface AggregatedTopic {
 export function aggregateTopicPercentages(
   attempts: readonly InterviewAttemptHistoryEntry[]
 ): AggregatedTopic[] {
-  const map = new Map<string, { topicName: string; correct: number; total: number }>();
+  const map = new Map<
+    string,
+    { topicName: string; correct: number; total: number }
+  >();
   for (const a of attempts) {
     for (const t of a.topicPerformance) {
       if (!(t.total > 0)) continue; // skip empty/invalid topic samples
-      const cur = map.get(t.topicId) ?? { topicName: t.topicName, correct: 0, total: 0 };
+      const cur = map.get(t.topicId) ?? {
+        topicName: t.topicName,
+        correct: 0,
+        total: 0
+      };
       cur.correct += t.correct;
       cur.total += t.total;
       cur.topicName = t.topicName || cur.topicName;

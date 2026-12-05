@@ -34,12 +34,18 @@ export class QqcOrchDisplayService {
         soc.initializeOptionBindings();
       }
       setTimeout(() => {
-        if (host.displayStateManager.computeRenderReadiness(host.optionsToDisplay())) {
+        if (
+          host.displayStateManager.computeRenderReadiness(
+            host.optionsToDisplay()
+          )
+        ) {
           host.markRenderReady();
         }
       }, 0);
     } else if (
-      host.displayStateManager.computeRenderReadiness(host.optionsToDisplay()) &&
+      host.displayStateManager.computeRenderReadiness(
+        host.optionsToDisplay()
+      ) &&
       !host.finalRenderReady
     ) {
       host.markRenderReady();
@@ -89,7 +95,9 @@ export class QqcOrchDisplayService {
         soc!.optionBindings.length > 0 &&
         soc!.optionBindings.every((b: any) => !!b.option);
       if (
-        host.displayStateManager.computeRenderReadiness(host.optionsToDisplay()) &&
+        host.displayStateManager.computeRenderReadiness(
+          host.optionsToDisplay()
+        ) &&
         bindingsReady
       ) {
         soc?.markRenderReady('Hydrated from new payload');
@@ -104,18 +112,28 @@ export class QqcOrchDisplayService {
       .subscribe((currentQuestion: QuizQuestion | null) => {
         if (!currentQuestion) return;
         host.currentQuestion.set(currentQuestion);
-        host.currentOptions = host.displayStateManager.buildOptionsWithCorrectness(currentQuestion);
+        host.currentOptions =
+          host.displayStateManager.buildOptionsWithCorrectness(currentQuestion);
         if (host.currentOptions.length === 0) return;
         if (host.shuffleOptions) ArrayUtils.shuffleArray(host.currentOptions);
-        host.currentOptions = host.displayStateManager.applyDisplayOrder(host.currentOptions);
-        host.optionsToDisplay.set(host.currentOptions.map((o: any) => ({ ...o })));
+        host.currentOptions = host.displayStateManager.applyDisplayOrder(
+          host.currentOptions
+        );
+        host.optionsToDisplay.set(
+          host.currentOptions.map((o: any) => ({ ...o }))
+        );
         host.updateShouldRenderOptions(host.optionsToDisplay());
-        host.quizService.nextOptionsSig.set(host.optionsToDisplay().map((o: any) => ({ ...o })));
+        host.quizService.nextOptionsSig.set(
+          host.optionsToDisplay().map((o: any) => ({ ...o }))
+        );
         host.cdRef.markForCheck();
       });
   }
 
-  runUpdateOptionHighlighting(host: Host, selectedKeys: Set<string | number>): void {
+  runUpdateOptionHighlighting(
+    host: Host,
+    selectedKeys: Set<string | number>
+  ): void {
     host.optionsToDisplay.set(
       host.feedbackManager.updateOptionHighlighting(
         host.optionsToDisplay(),
@@ -153,7 +171,10 @@ export class QqcOrchDisplayService {
   }
 
   runInitializeForm(host: Host): void {
-    const form = host.initializer.buildFormFromOptions(host.currentQuestion(), host.fb);
+    const form = host.initializer.buildFormFromOptions(
+      host.currentQuestion(),
+      host.fb
+    );
     if (form) {
       host.questionForm = form;
     }
@@ -207,7 +228,10 @@ export class QqcOrchDisplayService {
     host.cdRef.markForCheck();
   }
 
-  runUpdateShouldRenderOptions(host: Host, options: Option[] | null | undefined): void {
+  runUpdateShouldRenderOptions(
+    host: Host,
+    options: Option[] | null | undefined
+  ): void {
     const v = host.displayStateManager.computeRenderReadiness(options);
     if (host.shouldRenderOptions() !== v) {
       host.shouldRenderOptions.set(v);

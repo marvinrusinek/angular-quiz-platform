@@ -19,10 +19,14 @@
 
 .ic-sr {
   position: absolute;
-  width: 1px; height: 1px;
-  padding: 0; margin: -1px;
-  overflow: hidden; clip: rect(0, 0, 0, 0);
-  white-space: nowrap; border: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .ic-bar {
@@ -47,16 +51,25 @@
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 
-  &:hover { border-color: var(--ir-accent); }
-  &:focus-visible { outline: 2px solid var(--ir-accent); outline-offset: 2px; }
+  &:hover {
+    border-color: var(--ir-accent);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--ir-accent);
+    outline-offset: 2px;
+  }
 
   &--primary {
     background: var(--ir-accent);
     border-color: var(--ir-accent);
     color: #fff;
-    &:hover { filter: brightness(1.05); }
+    &:hover {
+      filter: brightness(1.05);
+    }
   }
 }
 
@@ -80,7 +93,7 @@
     var(--ic-parchment);
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
   text-align: center;
-  color: #1a1a1a;   // the artifact reads on parchment in both themes
+  color: #1a1a1a; // the artifact reads on parchment in both themes
 
   &__brand {
     display: flex;
@@ -90,9 +103,20 @@
     margin-bottom: 18px;
   }
 
-  &__logo { height: 40px; width: auto; border-radius: 6px; }
-  &__angular { height: 40px; width: auto; }
-  &__seal { color: var(--ic-gold); font-size: 22px; line-height: 1; }
+  &__logo {
+    height: 40px;
+    width: auto;
+    border-radius: 6px;
+  }
+  &__angular {
+    height: 40px;
+    width: auto;
+  }
+  &__seal {
+    color: var(--ic-gold);
+    font-size: 22px;
+    line-height: 1;
+  }
 
   &__eyebrow {
     margin: 0 0 6px;
@@ -119,7 +143,9 @@
     font-style: italic;
   }
 
-  &__recipient { margin: 0 0 18px; }
+  &__recipient {
+    margin: 0 0 18px;
+  }
 
   &__name {
     margin: 0;
@@ -134,7 +160,10 @@
     // rather than widen the certificate past the screen.
     overflow-wrap: anywhere;
 
-    &--placeholder { color: #8a8578; font-style: italic; }
+    &--placeholder {
+      color: #8a8578;
+      font-style: italic;
+    }
   }
 
   &__statement {
@@ -144,7 +173,9 @@
     line-height: 1.6;
     color: #33312c;
 
-    strong { color: #14213d; }
+    strong {
+      color: #14213d;
+    }
   }
 
   &__facts {
@@ -161,7 +192,10 @@
     // the template's own comment on why). One item spread across three
     // fixed columns leaves two empty trailing columns, so this switches to
     // a single, centered column instead of a lonely fact pinned to the left.
-    &--one { grid-template-columns: 1fr; text-align: center; }
+    &--one {
+      grid-template-columns: 1fr;
+      text-align: center;
+    }
   }
 
   &__foot {
@@ -188,7 +222,11 @@
     padding-bottom: 2px;
   }
 
-  &__signature-role { font-size: 11px; color: #77736a; margin-top: 3px; }
+  &__signature-role {
+    font-size: 11px;
+    color: #77736a;
+    margin-top: 3px;
+  }
 
   &__id {
     display: flex;
@@ -245,7 +283,10 @@
   font-family: Georgia, 'Times New Roman', serif;
   text-align: center;
 
-  &:focus-visible { outline: 2px solid var(--ir-accent); outline-offset: 1px; }
+  &:focus-visible {
+    outline: 2px solid var(--ir-accent);
+    outline-offset: 1px;
+  }
 }
 
 .ic-name-btn {
@@ -259,8 +300,14 @@
   font-weight: 600;
   cursor: pointer;
 
-  &:hover { color: var(--ir-accent); border-color: var(--ir-accent); }
-  &:focus-visible { outline: 2px solid var(--ir-accent); outline-offset: 2px; }
+  &:hover {
+    color: var(--ir-accent);
+    border-color: var(--ir-accent);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--ir-accent);
+    outline-offset: 2px;
+  }
 }
 
 // ── actions ───────────────────────────────────────────────────────────
@@ -282,9 +329,19 @@
   background: var(--ir-surface);
   text-align: center;
 
-  &__icon { font-size: 34px; }
-  &__title { margin: 12px 0 8px; font-size: 22px; font-weight: 800; }
-  &__text { margin: 0 0 20px; color: var(--ir-muted); line-height: 1.55; }
+  &__icon {
+    font-size: 34px;
+  }
+  &__title {
+    margin: 12px 0 8px;
+    font-size: 22px;
+    font-weight: 800;
+  }
+  &__text {
+    margin: 0 0 20px;
+    color: var(--ir-muted);
+    line-height: 1.55;
+  }
 }
 
 // ── dark theme (page chrome only; the artifact stays parchment) ────────
@@ -295,7 +352,9 @@
   --ir-muted: #a0a0a0;
   --ir-accent: #4c9dff;
 
-  .ic-cert { box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); }
+  .ic-cert {
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+  }
 }
 
 // ── responsive ────────────────────────────────────────────────────────
@@ -307,13 +366,33 @@
   // styles.scss sets `img { height: auto !important }` on small screens, which
   // would let these logos grow to their natural size. Keep them at 40px.
   .ic-cert__logo,
-  .ic-cert__angular { height: 40px !important; }
-  .ic-cert__title { font-size: 30px; }
-  .ic-cert__name { font-size: 24px; padding: 2px 12px 6px; }
-  .ic-cert__facts { grid-template-columns: 1fr; gap: 10px; text-align: center; }
-  .ic-cert__foot { flex-direction: column; align-items: center; gap: 14px; text-align: center; }
-  .ic-cert__signature { align-items: center; }
-  .ic-cert__id { align-items: center; }
+  .ic-cert__angular {
+    height: 40px !important;
+  }
+  .ic-cert__title {
+    font-size: 30px;
+  }
+  .ic-cert__name {
+    font-size: 24px;
+    padding: 2px 12px 6px;
+  }
+  .ic-cert__facts {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    text-align: center;
+  }
+  .ic-cert__foot {
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    text-align: center;
+  }
+  .ic-cert__signature {
+    align-items: center;
+  }
+  .ic-cert__id {
+    align-items: center;
+  }
 }
 
 // ── print: ONLY the certificate, black-on-white, no chrome ─────────────
@@ -353,9 +432,15 @@
 }
 
 @media print {
-  .ic-noprint { display: none !important; }
-  .ic-warning { display: none !important; }
-  .ic-legacy-badge { display: none !important; }
+  .ic-noprint {
+    display: none !important;
+  }
+  .ic-warning {
+    display: none !important;
+  }
+  .ic-legacy-badge {
+    display: none !important;
+  }
 
   .interview-certificate {
     max-width: none;
@@ -375,5 +460,7 @@
     break-inside: avoid;
   }
 
-  @page { margin: 12mm; }
+  @page {
+    margin: 12mm;
+  }
 }

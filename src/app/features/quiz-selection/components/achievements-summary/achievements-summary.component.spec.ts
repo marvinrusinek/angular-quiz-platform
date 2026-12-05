@@ -38,7 +38,11 @@ describe('AchievementsSummaryComponent', () => {
     expect(el.tagName).toBe('DIV');
     expect(el.className).toBe('achievements-summary');
     expect(el.getAttributeNames()).toEqual(['class']);
-    expect(fixture.nativeElement.querySelector('section, [role], [aria-label], [aria-labelledby], [aria-live], [tabindex]')).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector(
+        'section, [role], [aria-label], [aria-labelledby], [aria-live], [tabindex]'
+      )
+    ).toBeNull();
   });
 
   // Visible text keeps the slash and is aria-hidden; ONE screen-reader-only text node carries the spoken phrase ("of"). Both are single
@@ -46,11 +50,15 @@ describe('AchievementsSummaryComponent', () => {
   it('renders the visible phrase with the slash as exactly one text node, aria-hidden, and no child elements', () => {
     setCounts(6, 6);
     const el = root() as HTMLElement;
-    const visible = el.querySelector(':scope > .achievements-summary__visible') as HTMLElement;
+    const visible = el.querySelector(
+      ':scope > .achievements-summary__visible'
+    ) as HTMLElement;
     expect(visible.getAttribute('aria-hidden')).toBe('true');
     expect(visible.hasAttribute('data-intro-visible')).toBe(true);
     expect(visible.querySelector('.achievements-summary__icon')).not.toBeNull();
-    const text = visible.querySelector('.achievements-summary__text') as HTMLElement;
+    const text = visible.querySelector(
+      '.achievements-summary__text'
+    ) as HTMLElement;
     expect(text.tagName).toBe('SPAN');
     expect(text.getAttribute('aria-hidden')).toBe('true');
     expect(text.hasAttribute('data-intro-font-ref')).toBe(true);
@@ -64,7 +72,9 @@ describe('AchievementsSummaryComponent', () => {
   it('exposes ONE complete spoken phrase fitted to the whole pill as one row', () => {
     setCounts(6, 6);
     const el = root() as HTMLElement;
-    const sr = el.querySelector(':scope > .achievements-summary__sr') as HTMLElement;
+    const sr = el.querySelector(
+      ':scope > .achievements-summary__sr'
+    ) as HTMLElement;
     expect(sr.tagName).toBe('SPAN');
     expect(el.querySelectorAll('.intro-exposed-text')).toHaveLength(1);
     const exposed = fixture.debugElement
@@ -86,22 +96,39 @@ describe('AchievementsSummaryComponent', () => {
   it('hides the visible content without hiding the spoken phrase or adding focus behavior', () => {
     setCounts(2, 6);
     const el = root() as HTMLElement;
-    const hidden = Array.from(el.querySelectorAll('[aria-hidden]')).map((e) => e.className);
+    const hidden = Array.from(el.querySelectorAll('[aria-hidden]')).map(
+      (e) => e.className
+    );
     expect(hidden).toEqual([
       'achievements-summary__visible',
       'achievements-summary__icon',
       'achievements-summary__text'
     ]);
-    expect(el.querySelector('.achievements-summary__sr')?.closest('[aria-hidden]')).toBeNull();
-    expect(el.querySelector('[role], [aria-label], [aria-labelledby], [aria-live], [tabindex], section')).toBeNull();
+    expect(
+      el.querySelector('.achievements-summary__sr')?.closest('[aria-hidden]')
+    ).toBeNull();
+    expect(
+      el.querySelector(
+        '[role], [aria-label], [aria-labelledby], [aria-live], [tabindex], section'
+      )
+    ).toBeNull();
     expect(el.tagName).toBe('DIV');
   });
 
   it('follows the real counts: slash visible and "of" spoken for every count, including zero earned', () => {
-    for (const [e, n] of [[0, 6], [1, 6], [6, 6], [12, 30]]) {
+    for (const [e, n] of [
+      [0, 6],
+      [1, 6],
+      [6, 6],
+      [12, 30]
+    ]) {
       setCounts(e, n);
-      const text = root()?.querySelector('.achievements-summary__text') as HTMLElement;
-      const sr = root()?.querySelector('.achievements-summary__sr') as HTMLElement;
+      const text = root()?.querySelector(
+        '.achievements-summary__text'
+      ) as HTMLElement;
+      const sr = root()?.querySelector(
+        '.achievements-summary__sr'
+      ) as HTMLElement;
       expect(text.textContent).toBe('Achievements ' + e + ' / ' + n);
       expect(sr.textContent).toBe('Achievements ' + e + ' of ' + n);
       expect(text.childNodes).toHaveLength(1);

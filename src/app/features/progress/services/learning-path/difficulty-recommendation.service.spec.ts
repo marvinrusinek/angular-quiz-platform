@@ -29,7 +29,8 @@ describe('DifficultyRecommendationService', () => {
     service = new DifficultyRecommendationService();
   });
 
-  const rec = (scores: Record<string, number>) => service.recommend(CATALOG, scores);
+  const rec = (scores: Record<string, number>) =>
+    service.recommend(CATALOG, scores);
 
   it('recommends Beginner for a brand-new user (no progress)', () => {
     const r = rec({})!;
@@ -47,7 +48,9 @@ describe('DifficultyRecommendationService', () => {
   it('stays in Beginner when completion is high but the average score is low', () => {
     const r = rec({ b1: 70, b2: 70, b3: 70 })!; // 75% complete but avg 70 < 80
     expect(r.level).toBe('beginner');
-    expect(r.message).toBe('Continue strengthening your Beginner fundamentals.');
+    expect(r.message).toBe(
+      'Continue strengthening your Beginner fundamentals.'
+    );
   });
 
   it('recommends Intermediate once ~75% of Beginner is done with a strong average', () => {
@@ -107,8 +110,13 @@ describe('DifficultyRecommendationService', () => {
     expect(r.level).toBe('complete');
     expect(r.heading).toBe('Ready for Interview Mode?');
     // Its own interview-focused prompt — NOT the banner's completion sentence.
-    expect(r.message).toBe('Build a mixed-topic interview and earn Interview Master.');
-    expect(r.action).toEqual({ label: 'Build an Interview', kind: 'interview' });
+    expect(r.message).toBe(
+      'Build a mixed-topic interview and earn Interview Master.'
+    );
+    expect(r.action).toEqual({
+      label: 'Build an Interview',
+      kind: 'interview'
+    });
   });
 
   it('handles mixed progress (advanced ready, one advanced done well) → ready for Advanced', () => {
@@ -138,9 +146,11 @@ describe('DifficultyRecommendationService', () => {
 
   it('never returns an action that locks/hides quizzes (advisory only)', () => {
     const r = rec({ b1: 90, b2: 90, b3: 90 })!;
-    expect(r.action?.kind === 'browse' || r.action?.kind === 'interview' || r.action === null).toBe(
-      true
-    );
+    expect(
+      r.action?.kind === 'browse' ||
+        r.action?.kind === 'interview' ||
+        r.action === null
+    ).toBe(true);
   });
 
   it('returns null for an empty catalog (nothing to advise on)', () => {
@@ -148,7 +158,13 @@ describe('DifficultyRecommendationService', () => {
   });
 
   it('ignores non-numeric / non-catalog best-score entries', () => {
-    const r = rec({ b1: 90, b2: 90, b3: 90, ghost: 100, bad: 'x' as unknown as number })!;
+    const r = rec({
+      b1: 90,
+      b2: 90,
+      b3: 90,
+      ghost: 100,
+      bad: 'x' as unknown as number
+    })!;
     expect(r.level).toBe('intermediate'); // only b1..b3 count → beginner passed
   });
 });

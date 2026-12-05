@@ -4,7 +4,10 @@ import {
   saveEarnedVerdict,
   toEarnedEntry
 } from './earned-verdict-storage';
-import { IDLE_VERDICT_STATE, type QuestionVerdictState } from './question-verdict.types';
+import {
+  IDLE_VERDICT_STATE,
+  type QuestionVerdictState
+} from './question-verdict.types';
 
 /**
  * WHAT MAY SURVIVE A RELOAD, AND WHAT MAY NOT.
@@ -60,7 +63,11 @@ describe('only earned state is persisted', () => {
   it.each([['idle'], ['checking'], ['incomplete'], ['error']] as const)(
     'a %s question earns nothing and is not stored',
     (phase) => {
-      saveEarnedVerdict(QUIZ, Q, state({ phase, selectedVerdicts: new Map([[':', true]]) }));
+      saveEarnedVerdict(
+        QUIZ,
+        Q,
+        state({ phase, selectedVerdicts: new Map([[':', true]]) })
+      );
       expect(readPayload(QUIZ)).toEqual([]);
     }
   );
@@ -103,13 +110,17 @@ describe('restore round-trips the facts the user already saw', () => {
   it('a correct pick round-trips as correct', () => {
     saveEarnedVerdict(QUIZ, Q, resolvedCorrect());
     const [entry] = readPayload(QUIZ);
-    expect(new Map(entry.selectedVerdicts as [string, boolean][]).get(':')).toBe(true);
+    expect(
+      new Map(entry.selectedVerdicts as [string, boolean][]).get(':')
+    ).toBe(true);
   });
 
   it('a wrong pick round-trips as wrong', () => {
     saveEarnedVerdict(QUIZ, Q, resolvedWrong());
     const [entry] = readPayload(QUIZ);
-    expect(new Map(entry.selectedVerdicts as [string, boolean][]).get(';')).toBe(false);
+    expect(
+      new Map(entry.selectedVerdicts as [string, boolean][]).get(';')
+    ).toBe(false);
     expect(entry.isResolvedCorrect).toBe(false);
   });
 
@@ -136,7 +147,12 @@ describe('fail closed', () => {
         v: 99,
         quizId: QUIZ,
         entries: [
-          { questionText: Q, phase: 'resolved', selectedVerdicts: [], isResolvedCorrect: true }
+          {
+            questionText: Q,
+            phase: 'resolved',
+            selectedVerdicts: [],
+            isResolvedCorrect: true
+          }
         ]
       })
     );
@@ -151,7 +167,12 @@ describe('fail closed', () => {
         v: 1,
         quizId: 'some-other-quiz',
         entries: [
-          { questionText: Q, phase: 'resolved', selectedVerdicts: [], isResolvedCorrect: true }
+          {
+            questionText: Q,
+            phase: 'resolved',
+            selectedVerdicts: [],
+            isResolvedCorrect: true
+          }
         ]
       })
     );
@@ -205,7 +226,12 @@ describe('fail closed', () => {
         v: 1,
         quizId: QUIZ,
         entries: [
-          { questionText: Q, phase: 'incomplete', selectedVerdicts: [], isResolvedCorrect: null }
+          {
+            questionText: Q,
+            phase: 'incomplete',
+            selectedVerdicts: [],
+            isResolvedCorrect: null
+          }
         ]
       })
     );
@@ -261,14 +287,25 @@ describe('a backend-verified PARTIAL attempt survives a reload', () => {
   });
 
   it('an incorrect-only partial response is stored as an attempt (nothing is credited)', () => {
-    saveEarnedVerdict(QUIZ, Q, partial({ selectedVerdicts: new Map([['x', false]]), remainingCorrectCount: 3 }));
+    saveEarnedVerdict(
+      QUIZ,
+      Q,
+      partial({
+        selectedVerdicts: new Map([['x', false]]),
+        remainingCorrectCount: 3
+      })
+    );
     expect(readPayload(QUIZ)[0].selectedVerdicts).toEqual([['x', false]]);
   });
 
   it('a partial response with nothing selected is no attempt, and clears a stored one', () => {
     saveEarnedVerdict(QUIZ, Q, partial());
     expect(readPayload(QUIZ)).toHaveLength(1);
-    saveEarnedVerdict(QUIZ, Q, partial({ selectedOptionTexts: [], selectedVerdicts: new Map() }));
+    saveEarnedVerdict(
+      QUIZ,
+      Q,
+      partial({ selectedOptionTexts: [], selectedVerdicts: new Map() })
+    );
     expect(readPayload(QUIZ)).toEqual([]);
   });
 
@@ -293,9 +330,26 @@ describe('a backend-verified PARTIAL attempt survives a reload', () => {
         v: 1,
         quizId: QUIZ,
         entries: [
-          { questionText: Q, phase: 'incomplete', selectedVerdicts: [['a', true]], isResolvedCorrect: null },
-          { questionText: Q + '2', phase: 'incomplete', selectedVerdicts: [['a', true]], isResolvedCorrect: null, remainingCorrectCount: 0 },
-          { questionText: Q + '3', phase: 'resolved', selectedVerdicts: [['a', true]], isResolvedCorrect: true, remainingCorrectCount: 1 }
+          {
+            questionText: Q,
+            phase: 'incomplete',
+            selectedVerdicts: [['a', true]],
+            isResolvedCorrect: null
+          },
+          {
+            questionText: Q + '2',
+            phase: 'incomplete',
+            selectedVerdicts: [['a', true]],
+            isResolvedCorrect: null,
+            remainingCorrectCount: 0
+          },
+          {
+            questionText: Q + '3',
+            phase: 'resolved',
+            selectedVerdicts: [['a', true]],
+            isResolvedCorrect: true,
+            remainingCorrectCount: 1
+          }
         ]
       })
     );

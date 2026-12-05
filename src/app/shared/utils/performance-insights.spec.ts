@@ -14,11 +14,16 @@ import {
   tallyInterviewAttempts,
   TopicRecordLike
 } from './performance-insights';
-import { calculateWeakTopics, TopicAttemptLike, WEAK_AREA_MIN_ANSWERED } from './weak-areas';
+import {
+  calculateWeakTopics,
+  TopicAttemptLike,
+  WEAK_AREA_MIN_ANSWERED
+} from './weak-areas';
 
 // ── factories ───────────────────────────────────────────────────────
 
-const day = (n: number): string => new Date(Date.UTC(2026, 6, n, 10, 0, 0)).toISOString();
+const day = (n: number): string =>
+  new Date(Date.UTC(2026, 6, n, 10, 0, 0)).toISOString();
 
 const rec = (
   attemptId: string,
@@ -41,7 +46,12 @@ const att = (completedAt: string, topics: TopicSpec[]): TopicAttemptLike => ({
   }))
 });
 
-const tally = (id: string, n: number, correct: number, total: number): AttemptTally => ({
+const tally = (
+  id: string,
+  n: number,
+  correct: number,
+  total: number
+): AttemptTally => ({
   id,
   completedAt: day(n),
   correct,
@@ -49,10 +59,18 @@ const tally = (id: string, n: number, correct: number, total: number): AttemptTa
 });
 
 /** n attempts, oldest first, each `correct/total`. */
-const run = (n: number, correct: number, total: number, from = 1): AttemptTally[] =>
-  Array.from({ length: n }, (_, i) => tally(`t${from + i}`, from + i, correct, total));
+const run = (
+  n: number,
+  correct: number,
+  total: number,
+  from = 1
+): AttemptTally[] =>
+  Array.from({ length: n }, (_, i) =>
+    tally(`t${from + i}`, from + i, correct, total)
+  );
 
-const ids = (xs: readonly { topicId: string }[]): string[] => xs.map((x) => x.topicId);
+const ids = (xs: readonly { topicId: string }[]): string[] =>
+  xs.map((x) => x.topicId);
 
 // ── accuracy ────────────────────────────────────────────────────────
 
@@ -102,8 +120,13 @@ describe('groupIntoLogicalAttempts', () => {
   });
 
   it('separates attempts by attemptId', () => {
-    const rows = [rec('a', 'topic-quiz', day(1), 1, 2), rec('b', 'topic-quiz', day(2), 2, 2)];
-    expect(groupIntoLogicalAttempts(rows, 'topic-quiz').map((t) => t.id)).toEqual(['a', 'b']);
+    const rows = [
+      rec('a', 'topic-quiz', day(1), 1, 2),
+      rec('b', 'topic-quiz', day(2), 2, 2)
+    ];
+    expect(
+      groupIntoLogicalAttempts(rows, 'topic-quiz').map((t) => t.id)
+    ).toEqual(['a', 'b']);
   });
 
   it('only returns the requested source', () => {
@@ -111,8 +134,12 @@ describe('groupIntoLogicalAttempts', () => {
       rec('q1', 'topic-quiz', day(1), 1, 2),
       rec('p1', 'weak-areas-practice', day(2), 2, 2)
     ];
-    expect(groupIntoLogicalAttempts(rows, 'topic-quiz').map((t) => t.id)).toEqual(['q1']);
-    expect(groupIntoLogicalAttempts(rows, 'weak-areas-practice').map((t) => t.id)).toEqual(['p1']);
+    expect(
+      groupIntoLogicalAttempts(rows, 'topic-quiz').map((t) => t.id)
+    ).toEqual(['q1']);
+    expect(
+      groupIntoLogicalAttempts(rows, 'weak-areas-practice').map((t) => t.id)
+    ).toEqual(['p1']);
   });
 
   it('sorts chronologically whatever order the rows arrive in', () => {
@@ -121,12 +148,19 @@ describe('groupIntoLogicalAttempts', () => {
       rec('a', 'topic-quiz', day(1), 1, 2),
       rec('b', 'topic-quiz', day(5), 1, 2)
     ];
-    expect(groupIntoLogicalAttempts(rows, 'topic-quiz').map((t) => t.id)).toEqual(['a', 'b', 'c']);
+    expect(
+      groupIntoLogicalAttempts(rows, 'topic-quiz').map((t) => t.id)
+    ).toEqual(['a', 'b', 'c']);
   });
 
   it('breaks an identical-timestamp tie by id, deterministically', () => {
-    const rows = [rec('zz', 'topic-quiz', day(1), 1, 2), rec('aa', 'topic-quiz', day(1), 1, 2)];
-    expect(groupIntoLogicalAttempts(rows, 'topic-quiz').map((t) => t.id)).toEqual(['aa', 'zz']);
+    const rows = [
+      rec('zz', 'topic-quiz', day(1), 1, 2),
+      rec('aa', 'topic-quiz', day(1), 1, 2)
+    ];
+    expect(
+      groupIntoLogicalAttempts(rows, 'topic-quiz').map((t) => t.id)
+    ).toEqual(['aa', 'zz']);
   });
 
   it('keeps a partially-retained attempt as ONE smaller attempt', () => {
@@ -149,10 +183,15 @@ describe('groupIntoLogicalAttempts', () => {
       rec('good', 'topic-quiz', day(2), 1, 2)
     ] as unknown as TopicRecordLike[];
     expect(() => groupIntoLogicalAttempts(junk, 'topic-quiz')).not.toThrow();
-    expect(groupIntoLogicalAttempts(junk, 'topic-quiz').map((t) => t.id)).toEqual(['good']);
-    expect(groupIntoLogicalAttempts(null as unknown as TopicRecordLike[], 'topic-quiz')).toEqual(
-      []
-    );
+    expect(
+      groupIntoLogicalAttempts(junk, 'topic-quiz').map((t) => t.id)
+    ).toEqual(['good']);
+    expect(
+      groupIntoLogicalAttempts(
+        null as unknown as TopicRecordLike[],
+        'topic-quiz'
+      )
+    ).toEqual([]);
   });
 
   it('returns nothing for no history', () => {
@@ -205,7 +244,10 @@ describe('summarizeSource', () => {
 
   it('is QUESTION-WEIGHTED: sum(correct)/sum(total), not the mean of percentages', () => {
     // 1/1 = 100% and 15/20 = 75%. Mean of percentages = 87.5. Raw = 16/21 = 76.19.
-    const s = summarizeSource('topic-quiz', [tally('a', 1, 1, 1), tally('b', 2, 15, 20)])!;
+    const s = summarizeSource('topic-quiz', [
+      tally('a', 1, 1, 1),
+      tally('b', 2, 15, 20)
+    ])!;
     expect(s.correct).toBe(16);
     expect(s.total).toBe(21);
     expect(s.accuracyPct).toBe(76);
@@ -234,28 +276,38 @@ describe('summarizeSource', () => {
       forward[2],
       forward[4]
     ] as AttemptTally[];
-    expect(summarizeSource('topic-quiz', shuffled)).toEqual(summarizeSource('topic-quiz', forward));
+    expect(summarizeSource('topic-quiz', shuffled)).toEqual(
+      summarizeSource('topic-quiz', forward)
+    );
   });
 
   it('discloses the retention window per source, never "lifetime"', () => {
-    expect(summarizeSource('interview', [tally('a', 1, 1, 2)])!.retentionLabel).toBe(
-      '20 most recent interviews'
-    );
-    expect(summarizeSource('topic-quiz', [tally('a', 1, 1, 2)])!.retentionLabel).toBe(
-      '200 most recent topic results'
-    );
-    expect(summarizeSource('weak-areas-practice', [tally('a', 1, 1, 2)])!.retentionLabel).toBe(
-      '200 most recent topic results'
-    );
-    for (const source of ['interview', 'topic-quiz', 'weak-areas-practice'] as const) {
-      expect(summarizeSource(source, [tally('a', 1, 1, 2)])!.retentionLabel).not.toMatch(
-        /lifetime|all.?time/i
-      );
+    expect(
+      summarizeSource('interview', [tally('a', 1, 1, 2)])!.retentionLabel
+    ).toBe('20 most recent interviews');
+    expect(
+      summarizeSource('topic-quiz', [tally('a', 1, 1, 2)])!.retentionLabel
+    ).toBe('200 most recent topic results');
+    expect(
+      summarizeSource('weak-areas-practice', [tally('a', 1, 1, 2)])!
+        .retentionLabel
+    ).toBe('200 most recent topic results');
+    for (const source of [
+      'interview',
+      'topic-quiz',
+      'weak-areas-practice'
+    ] as const) {
+      expect(
+        summarizeSource(source, [tally('a', 1, 1, 2)])!.retentionLabel
+      ).not.toMatch(/lifetime|all.?time/i);
     }
   });
 
   it('skips an attempt with a zero denominator rather than diluting the total', () => {
-    const s = summarizeSource('topic-quiz', [tally('a', 1, 5, 10), tally('zero', 2, 0, 0)])!;
+    const s = summarizeSource('topic-quiz', [
+      tally('a', 1, 5, 10),
+      tally('zero', 2, 0, 0)
+    ])!;
     expect(s.attempts).toBe(1);
     expect(s.total).toBe(10);
   });
@@ -269,9 +321,12 @@ describe('compareWindows — minimum-data rule', () => {
     expect(COMPARISON_MIN_WINDOW).toBe(2);
   });
 
-  it.each([0, 1, 2, 3])('is unavailable with %i attempt(s) — nothing is fabricated', (n) => {
-    expect(compareWindows(run(n, 6, 10))).toBeNull();
-  });
+  it.each([0, 1, 2, 3])(
+    'is unavailable with %i attempt(s) — nothing is fabricated',
+    (n) => {
+      expect(compareWindows(run(n, 6, 10))).toBeNull();
+    }
+  );
 
   it('becomes available at 4 attempts: latest 2 vs the 2 before', () => {
     const c = compareWindows(run(4, 6, 10))!;
@@ -290,18 +345,31 @@ describe('compareWindows — minimum-data rule', () => {
     [10, 5],
     [11, 5],
     [25, 5]
-  ])('with %i attempts each window holds %i (equal-sized, capped at 5)', (n, size) => {
-    const c = compareWindows(run(n, 6, 10))!;
-    expect(c.recent.attempts).toBe(size);
-    expect(c.previous.attempts).toBe(size);
-  });
+  ])(
+    'with %i attempts each window holds %i (equal-sized, capped at 5)',
+    (n, size) => {
+      const c = compareWindows(run(n, 6, 10))!;
+      expect(c.recent.attempts).toBe(size);
+      expect(c.previous.attempts).toBe(size);
+    }
+  );
 
   it('from 10 attempts it is exactly the latest 5 vs the 5 before', () => {
     // t1-t5 previous (all 2/10), t6-t10 recent (all 9/10)
     const all = [...run(5, 2, 10, 1), ...run(5, 9, 10, 6)];
     const c = compareWindows(all)!;
-    expect(c.previous).toMatchObject({ attempts: 5, correct: 10, total: 50, accuracyPct: 20 });
-    expect(c.recent).toMatchObject({ attempts: 5, correct: 45, total: 50, accuracyPct: 90 });
+    expect(c.previous).toMatchObject({
+      attempts: 5,
+      correct: 10,
+      total: 50,
+      accuracyPct: 20
+    });
+    expect(c.recent).toMatchObject({
+      attempts: 5,
+      correct: 45,
+      total: 50,
+      accuracyPct: 90
+    });
     expect(c.deltaPts).toBe(70);
   });
 
@@ -407,13 +475,17 @@ describe('compareWindows — minimum sample', () => {
 describe('summarizeSource — comparison wiring', () => {
   it('attaches a comparison only when the rule allows it', () => {
     expect(summarizeSource('topic-quiz', run(3, 6, 10))!.comparison).toBeNull();
-    expect(summarizeSource('topic-quiz', run(4, 6, 10))!.comparison).not.toBeNull();
+    expect(
+      summarizeSource('topic-quiz', run(4, 6, 10))!.comparison
+    ).not.toBeNull();
   });
 
   it('never labels the change — it exposes numbers only', () => {
     const c = summarizeSource('topic-quiz', run(6, 6, 10))!.comparison!;
     expect(Object.keys(c).sort()).toEqual(['deltaPts', 'previous', 'recent']);
-    expect(JSON.stringify(c)).not.toMatch(/improv|declin|good|bad|better|worse/i);
+    expect(JSON.stringify(c)).not.toMatch(
+      /improv|declin|good|bad|better|worse/i
+    );
   });
 });
 
@@ -470,7 +542,12 @@ describe('summarizeTopics', () => {
 
   it('keeps under-sampled topics visible but flagged, so a percentage is never bare', () => {
     const [t] = summarizeTopics([att(day(1), [['http', 2, 2]])]);
-    expect(t).toMatchObject({ correct: 2, total: 2, percentage: 100, hasEnoughData: false });
+    expect(t).toMatchObject({
+      correct: 2,
+      total: 2,
+      percentage: 100,
+      hasEnoughData: false
+    });
   });
 
   it('orders by most evidence first, then topicId', () => {
@@ -525,7 +602,9 @@ describe('selectStrongestTopics', () => {
   });
 
   it('includes a topic at exactly the minimum sample', () => {
-    expect(ids(selectStrongestTopics([att(day(1), [['edge', 3, 3]])], []))).toEqual(['edge']);
+    expect(
+      ids(selectStrongestTopics([att(day(1), [['edge', 3, 3]])], []))
+    ).toEqual(['edge']);
   });
 
   it('excludes every topic Weak Areas would call weak', () => {
@@ -537,7 +616,9 @@ describe('selectStrongestTopics', () => {
     ];
     const needsReview = calculateWeakTopics(attempts);
     expect(ids(needsReview)).toEqual(['weak']);
-    expect(ids(selectStrongestTopics(attempts, needsReview))).toEqual(['strong']);
+    expect(ids(selectStrongestTopics(attempts, needsReview))).toEqual([
+      'strong'
+    ]);
   });
 
   it('treats exactly 80% as NOT weak, so it is eligible', () => {
@@ -593,11 +674,17 @@ describe('selectStrongestTopics', () => {
         ['large', 18, 20]
       ])
     ];
-    expect(ids(selectStrongestTopics(attempts, []))).toEqual(['large', 'small']);
+    expect(ids(selectStrongestTopics(attempts, []))).toEqual([
+      'large',
+      'small'
+    ]);
   });
 
   it('breaks a remaining tie by most recent activity, then topicId', () => {
-    const recency = [att(day(1), [['older', 9, 10]]), att(day(9), [['newer', 9, 10]])];
+    const recency = [
+      att(day(1), [['older', 9, 10]]),
+      att(day(9), [['newer', 9, 10]])
+    ];
     expect(ids(selectStrongestTopics(recency, []))).toEqual(['newer', 'older']);
 
     const same = [
@@ -617,7 +704,9 @@ describe('selectStrongestTopics', () => {
         ['z', 9, 10]
       ])
     ];
-    expect(selectStrongestTopics(attempts, [])).toEqual(selectStrongestTopics(attempts, []));
+    expect(selectStrongestTopics(attempts, [])).toEqual(
+      selectStrongestTopics(attempts, [])
+    );
   });
 
   it('lists at most three', () => {
@@ -687,7 +776,12 @@ describe('selectStrongestTopics', () => {
 // ── assembly ────────────────────────────────────────────────────────
 
 describe('buildPerformanceInsights', () => {
-  const empty = { topicRecords: [], interviewAttempts: [], attempts: [], needsReview: [] };
+  const empty = {
+    topicRecords: [],
+    interviewAttempts: [],
+    attempts: [],
+    needsReview: []
+  };
 
   it('reports no data at all for empty history', () => {
     expect(buildPerformanceInsights(empty)).toEqual({
@@ -713,9 +807,16 @@ describe('buildPerformanceInsights', () => {
   it('with ONLY Interview history: no fake Topic Quiz or Practice zeros', () => {
     const out = buildPerformanceInsights({
       ...empty,
-      interviewAttempts: [{ id: 'i1', completedAt: day(1), score: 7, totalQuestions: 10 }]
+      interviewAttempts: [
+        { id: 'i1', completedAt: day(1), score: 7, totalQuestions: 10 }
+      ]
     });
-    expect(out.interview).toMatchObject({ attempts: 1, correct: 7, total: 10, accuracyPct: 70 });
+    expect(out.interview).toMatchObject({
+      attempts: 1,
+      correct: 7,
+      total: 10,
+      accuracyPct: 70
+    });
     expect(out.topicQuiz).toBeNull();
     expect(out.practice).toBeNull();
   });
@@ -742,7 +843,9 @@ describe('buildPerformanceInsights', () => {
         rec('q1', 'topic-quiz', day(1), 10, 10),
         rec('p1', 'weak-areas-practice', day(2), 1, 10)
       ],
-      interviewAttempts: [{ id: 'i1', completedAt: day(3), score: 5, totalQuestions: 10 }]
+      interviewAttempts: [
+        { id: 'i1', completedAt: day(3), score: 5, totalQuestions: 10 }
+      ]
     });
 
     expect(out.topicQuiz!.accuracyPct).toBe(100);
@@ -759,7 +862,14 @@ describe('buildPerformanceInsights', () => {
       'topicQuiz',
       'topics'
     ]);
-    for (const banned of ['overall', 'combined', 'total', 'accuracyPct', 'skill', 'score']) {
+    for (const banned of [
+      'overall',
+      'combined',
+      'total',
+      'accuracyPct',
+      'skill',
+      'score'
+    ]) {
       expect(Object.keys(out)).not.toContain(banned);
     }
   });
@@ -799,7 +909,12 @@ describe('buildPerformanceInsights', () => {
       attempts: [att(day(1), [['rxjs', 3, 5]]), att(day(2), [['rxjs', 2, 5]])]
     });
     expect(out.topics).toHaveLength(1);
-    expect(out.topics[0]).toMatchObject({ topicId: 'rxjs', correct: 5, total: 10, percentage: 50 });
+    expect(out.topics[0]).toMatchObject({
+      topicId: 'rxjs',
+      correct: 5,
+      total: 10,
+      percentage: 50
+    });
     expect(out.hasData).toBe(true);
   });
 
@@ -815,7 +930,9 @@ describe('buildPerformanceInsights', () => {
   it('does not mutate its input', () => {
     const input = {
       topicRecords: [rec('q1', 'topic-quiz', day(1), 1, 2)],
-      interviewAttempts: [{ id: 'i1', completedAt: day(2), score: 1, totalQuestions: 2 }],
+      interviewAttempts: [
+        { id: 'i1', completedAt: day(2), score: 1, totalQuestions: 2 }
+      ],
       attempts: [att(day(1), [['rxjs', 1, 4]])],
       needsReview: calculateWeakTopics([att(day(1), [['rxjs', 1, 4]])])
     };
@@ -826,8 +943,13 @@ describe('buildPerformanceInsights', () => {
 
   it('is deterministic', () => {
     const input = {
-      topicRecords: [rec('q1', 'topic-quiz', day(1), 1, 2), rec('q2', 'topic-quiz', day(2), 2, 2)],
-      interviewAttempts: [{ id: 'i1', completedAt: day(2), score: 1, totalQuestions: 2 }],
+      topicRecords: [
+        rec('q1', 'topic-quiz', day(1), 1, 2),
+        rec('q2', 'topic-quiz', day(2), 2, 2)
+      ],
+      interviewAttempts: [
+        { id: 'i1', completedAt: day(2), score: 1, totalQuestions: 2 }
+      ],
       attempts: [
         att(day(1), [
           ['rxjs', 1, 4],
@@ -836,7 +958,9 @@ describe('buildPerformanceInsights', () => {
       ],
       needsReview: []
     };
-    expect(buildPerformanceInsights(input)).toEqual(buildPerformanceInsights(input));
+    expect(buildPerformanceInsights(input)).toEqual(
+      buildPerformanceInsights(input)
+    );
   });
 
   it('tolerates non-array inputs', () => {

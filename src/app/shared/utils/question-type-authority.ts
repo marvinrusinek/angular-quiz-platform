@@ -29,7 +29,9 @@ import type { QuizQuestion } from '@shared/models';
  * request is in flight, which is worse than the count-based fallback it would
  * be replacing.
  */
-export function declaredIsMultiAnswer(question: QuizQuestion | null | undefined): boolean | null {
+export function declaredIsMultiAnswer(
+  question: QuizQuestion | null | undefined
+): boolean | null {
   switch (question?.type) {
     case QuestionType.MultipleAnswer:
       return true;
@@ -77,12 +79,15 @@ export function selectionForSubmission(
   picked: readonly string[],
   revisitSnapshot: Iterable<string> | null | undefined
 ): string[] {
-  if (declaredMulti === false) return picked.length > 0 ? [picked[picked.length - 1]!] : [];
+  if (declaredMulti === false)
+    return picked.length > 0 ? [picked[picked.length - 1]!] : [];
   return revisitSnapshot ? [...picked, ...revisitSnapshot] : [...picked];
 }
 
 /** True only for an explicitly declared true/false question. */
-export function isDeclaredTrueFalse(question: QuizQuestion | null | undefined): boolean {
+export function isDeclaredTrueFalse(
+  question: QuizQuestion | null | undefined
+): boolean {
   return question?.type === QuestionType.TrueFalse;
 }
 

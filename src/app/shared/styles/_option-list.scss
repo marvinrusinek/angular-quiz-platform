@@ -38,7 +38,9 @@
   border-radius: 8px;
   background-color: var(--bg-option, #f5f5f5);
   cursor: pointer;
-  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
 
   &:hover {
     background-color: var(--bg-option-hover, #f0f0f0);
@@ -80,21 +82,23 @@
 
 .io-text {
   flex: 1 1 auto;
-  min-width: 0;              // let the flex item shrink so long text wraps
+  min-width: 0; // let the flex item shrink so long text wraps
   font-size: 16px;
   line-height: 1.4;
-  overflow-wrap: anywhere;  // break long unbreakable strings instead of overflowing
+  overflow-wrap: anywhere; // break long unbreakable strings instead of overflowing
   word-break: break-word;
 }
 
 // Neutral selected marker — NO correctness color (no green/red).
 .io-option.io-selected {
-  background-color: rgba(0, 122, 255, 0.10);
+  background-color: rgba(0, 122, 255, 0.1);
   box-shadow: inset 3px 0 0 0 var(--io-accent, #007aff);
 }
 
 [data-theme='dark'] {
-  .io-hint { color: var(--io-muted, #a8a8a8); }
+  .io-hint {
+    color: var(--io-muted, #a8a8a8);
+  }
 
   .io-option {
     --io-border: #3a3a3a;
@@ -102,7 +106,7 @@
   }
 
   .io-option.io-selected {
-    background-color: rgba(76, 157, 255, 0.20);
+    background-color: rgba(76, 157, 255, 0.2);
     box-shadow: inset 3px 0 0 0 #4c9dff;
   }
 

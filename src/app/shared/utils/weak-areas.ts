@@ -1,4 +1,7 @@
-import { AggregatedTopic, aggregateTopicPercentages } from './interview-topic-history';
+import {
+  AggregatedTopic,
+  aggregateTopicPercentages
+} from './interview-topic-history';
 import { InterviewAttemptHistoryEntry } from '@shared/models/interview-history.model';
 
 /**
@@ -77,7 +80,9 @@ export function calculateWeakTopics(
   if (safe.length === 0) return [];
 
   // Reuse the shared aggregation rather than re-deriving accuracy.
-  const aggregated = aggregateTopicPercentages(safe as InterviewAttemptHistoryEntry[]);
+  const aggregated = aggregateTopicPercentages(
+    safe as InterviewAttemptHistoryEntry[]
+  );
 
   // Most recent activity per topic, for tie-break 3.
   const lastSeen = new Map<string, string>();

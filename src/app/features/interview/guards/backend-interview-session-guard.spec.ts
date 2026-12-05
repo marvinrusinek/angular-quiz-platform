@@ -59,7 +59,9 @@ const SESSION: InterviewSessionViewModel = {
 };
 
 /** A valid frozen result (the shared pipeline records history from it, so it must be complete). */
-function result(over: Partial<InterviewResultViewModel> = {}): InterviewResultViewModel {
+function result(
+  over: Partial<InterviewResultViewModel> = {}
+): InterviewResultViewModel {
   return {
     sessionId: 'is_1',
     submittedAtMs: Date.parse('2026-08-01T12:00:00.000Z'),
@@ -72,7 +74,12 @@ function result(over: Partial<InterviewResultViewModel> = {}): InterviewResultVi
     percentage: 70,
     durationSeconds: 900,
     timeUsedSeconds: 540,
-    config: { mode: 'custom', difficulty: 'beginner', topicIds: ['rxjs'], questionCount: 10 },
+    config: {
+      mode: 'custom',
+      difficulty: 'beginner',
+      topicIds: ['rxjs'],
+      questionCount: 10
+    },
     byTopic: [
       {
         topicId: 'rxjs',
@@ -112,17 +119,24 @@ let router: Router;
 let api: { resumeSession: jest.Mock; getResult: jest.Mock };
 
 const snapshot = (sessionId: string) =>
-  ({ paramMap: convertToParamMap({ sessionId }) }) as unknown as ActivatedRouteSnapshot;
+  ({
+    paramMap: convertToParamMap({ sessionId })
+  }) as unknown as ActivatedRouteSnapshot;
 
 const run = (sessionId = 'is_1') => guard.canActivate(snapshot(sessionId));
 
 const fails = (code: InterviewApiErrorCode, status: number) =>
-  api.resumeSession.mockReturnValue(throwError(() => new InterviewApiError(code, status)));
+  api.resumeSession.mockReturnValue(
+    throwError(() => new InterviewApiError(code, status))
+  );
 
 /** The authenticated result endpoint's answer for the session under test. */
-const resultIs = (value: InterviewResultViewModel) => api.getResult.mockReturnValue(of(value));
+const resultIs = (value: InterviewResultViewModel) =>
+  api.getResult.mockReturnValue(of(value));
 const resultFails = (code: InterviewApiErrorCode, status: number) =>
-  api.getResult.mockReturnValue(throwError(() => new InterviewApiError(code, status)));
+  api.getResult.mockReturnValue(
+    throwError(() => new InterviewApiError(code, status))
+  );
 
 beforeEach(() => {
   sessionStorage.clear();
@@ -175,7 +189,10 @@ it('restores the stored question position', async () => {
   api.resumeSession.mockReturnValue(
     of({
       ...SESSION,
-      questions: [SESSION.questions[0]!, { ...SESSION.questions[0]!, questionId: 'rxjs:q:1' }]
+      questions: [
+        SESSION.questions[0]!,
+        { ...SESSION.questions[0]!, questionId: 'rxjs:q:1' }
+      ]
     })
   );
   storage.write('is_1', TOKEN, 1);
@@ -239,7 +256,9 @@ describe.each([
     resultIs(result());
     await run();
 
-    expect(TestBed.inject(BackendInterviewSessionService).loading()).toBe(false);
+    expect(TestBed.inject(BackendInterviewSessionService).loading()).toBe(
+      false
+    );
   });
 
   it('the token stays in memory/storage only — never in the redirect URL', async () => {
@@ -299,7 +318,9 @@ describe.each([
 
     it('a response that is not a result at all (malformed) is not rendered as one', async () => {
       fails(resumeCode, 409);
-      api.getResult.mockReturnValue(of({ sessionId: '' } as unknown as InterviewResultViewModel));
+      api.getResult.mockReturnValue(
+        of({ sessionId: '' } as unknown as InterviewResultViewModel)
+      );
 
       expect(await run()).toBe(true);
       const session = TestBed.inject(BackendInterviewSessionService);

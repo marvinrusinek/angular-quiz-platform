@@ -77,7 +77,10 @@ beforeEach(() => {
       provideHttpClientTesting(),
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
       },
       { provide: API_BASE_URL, useValue: 'https://api.test/api' },
       {
@@ -92,14 +95,19 @@ beforeEach(() => {
       },
       {
         provide: NextButtonStateService,
-        useValue: { setNextButtonState: () => undefined, forceEnable: () => undefined }
+        useValue: {
+          setNextButtonState: () => undefined,
+          forceEnable: () => undefined
+        }
       },
       {
         provide: QuizService,
         useValue: {
           quizId: 'rxjs',
           questions: [{ questionText: QUESTION, options: [] }],
-          getQuestionsInDisplayOrder: () => [{ questionText: QUESTION, options: [] }],
+          getQuestionsInDisplayOrder: () => [
+            { questionText: QUESTION, options: [] }
+          ],
           getCurrentQuestionIndex: () => 0,
           isShuffleEnabled: () => false,
           shuffledQuestions: [],
@@ -126,7 +134,10 @@ beforeEach(() => {
         useValue: { stopTimer: () => undefined, resetTimer: () => undefined }
       },
       { provide: FeedbackService, useValue: { setCorrectMessage: () => '' } },
-      { provide: QuestionVerdictService, useValue: { verdictFor: () => IDLE_VERDICT_STATE } }
+      {
+        provide: QuestionVerdictService,
+        useValue: { verdictFor: () => IDLE_VERDICT_STATE }
+      }
     ]
   });
 

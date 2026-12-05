@@ -49,7 +49,12 @@ export class QqcComponentOrchestratorService {
 
   async runOnOptionClicked(
     host: Host,
-    event: { option: any; index: number; checked: boolean; wasReselected?: boolean }
+    event: {
+      option: any;
+      index: number;
+      checked: boolean;
+      wasReselected?: boolean;
+    }
   ): Promise<void> {
     return this.orchClick.runOnOptionClicked(host, event);
   }
@@ -61,7 +66,11 @@ export class QqcComponentOrchestratorService {
     question: QuizQuestion,
     options: Option[]
   ): Promise<void> {
-    return this.orchQuestionLoad.runLoadDynamicComponent(host, question, options);
+    return this.orchQuestionLoad.runLoadDynamicComponent(
+      host,
+      question,
+      options
+    );
   }
 
   async runLoadQuestion(host: Host, signal?: AbortSignal): Promise<boolean> {
@@ -86,7 +95,10 @@ export class QqcComponentOrchestratorService {
     this.orchTimer.runOnQuestionTimedOut(host, targetIndex);
   }
 
-  runHandleTimerStoppedForActiveQuestion(host: Host, reason: 'timeout' | 'stopped'): void {
+  runHandleTimerStoppedForActiveQuestion(
+    host: Host,
+    reason: 'timeout' | 'stopped'
+  ): void {
     this.orchTimer.runHandleTimerStoppedForActiveQuestion(host, reason);
   }
 
@@ -100,16 +112,36 @@ export class QqcComponentOrchestratorService {
     return this.orchExplanation.runOnVisibilityChange(host);
   }
 
-  async runUpdateExplanationDisplay(host: Host, shouldDisplay: boolean): Promise<void> {
-    return this.orchExplanation.runUpdateExplanationDisplay(host, shouldDisplay);
+  async runUpdateExplanationDisplay(
+    host: Host,
+    shouldDisplay: boolean
+  ): Promise<void> {
+    return this.orchExplanation.runUpdateExplanationDisplay(
+      host,
+      shouldDisplay
+    );
   }
 
-  async runFetchAndSetExplanationText(host: Host, questionIndex: number): Promise<void> {
-    return this.orchExplanation.runFetchAndSetExplanationText(host, questionIndex);
+  async runFetchAndSetExplanationText(
+    host: Host,
+    questionIndex: number
+  ): Promise<void> {
+    return this.orchExplanation.runFetchAndSetExplanationText(
+      host,
+      questionIndex
+    );
   }
 
-  runUpdateExplanationUI(host: Host, questionIndex: number, explanationText: string): void {
-    this.orchExplanation.runUpdateExplanationUI(host, questionIndex, explanationText);
+  runUpdateExplanationUI(
+    host: Host,
+    questionIndex: number,
+    explanationText: string
+  ): void {
+    this.orchExplanation.runUpdateExplanationUI(
+      host,
+      questionIndex,
+      explanationText
+    );
   }
 
   async runUpdateExplanationIfAnswered(
@@ -117,7 +149,11 @@ export class QqcComponentOrchestratorService {
     index: number,
     question: QuizQuestion
   ): Promise<void> {
-    return this.orchExplanation.runUpdateExplanationIfAnswered(host, index, question);
+    return this.orchExplanation.runUpdateExplanationIfAnswered(
+      host,
+      index,
+      question
+    );
   }
 
   runHandlePageVisibilityChange(host: Host, isHidden: boolean): void {
@@ -136,8 +172,14 @@ export class QqcComponentOrchestratorService {
     this.orchExplanation.runResetExplanation(host, force);
   }
 
-  async runPrepareAndSetExplanationText(host: Host, questionIndex: number): Promise<string> {
-    return this.orchExplanation.runPrepareAndSetExplanationText(host, questionIndex);
+  async runPrepareAndSetExplanationText(
+    host: Host,
+    questionIndex: number
+  ): Promise<string> {
+    return this.orchExplanation.runPrepareAndSetExplanationText(
+      host,
+      questionIndex
+    );
   }
 
   async runUpdateExplanationText(host: Host, index: number): Promise<string> {
@@ -152,10 +194,18 @@ export class QqcComponentOrchestratorService {
     optionIndex: number,
     currentQuestion: QuizQuestion
   ): Promise<void> {
-    return this.orchSelection.runHandleOptionSelection(host, option, optionIndex, currentQuestion);
+    return this.orchSelection.runHandleOptionSelection(
+      host,
+      option,
+      optionIndex,
+      currentQuestion
+    );
   }
 
-  async runIsAnyOptionSelected(host: Host, questionIndex: number): Promise<boolean> {
+  async runIsAnyOptionSelected(
+    host: Host,
+    questionIndex: number
+  ): Promise<boolean> {
     return this.orchSelection.runIsAnyOptionSelected(host, questionIndex);
   }
 
@@ -186,14 +236,24 @@ export class QqcComponentOrchestratorService {
     event: any,
     option: SelectedOption
   ): Promise<void> {
-    return this.orchSelection.runPerformInitialSelectionFlow(host, event, option);
+    return this.orchSelection.runPerformInitialSelectionFlow(
+      host,
+      event,
+      option
+    );
   }
 
-  async runApplyFeedbackIfNeeded(host: Host, option: SelectedOption): Promise<void> {
+  async runApplyFeedbackIfNeeded(
+    host: Host,
+    option: SelectedOption
+  ): Promise<void> {
     return this.orchSelection.runApplyFeedbackIfNeeded(host, option);
   }
 
-  async runApplyOptionFeedback(host: Host, selectedOption: Option): Promise<void> {
+  async runApplyOptionFeedback(
+    host: Host,
+    selectedOption: Option
+  ): Promise<void> {
     return this.orchSelection.runApplyOptionFeedback(host, selectedOption);
   }
 
@@ -203,10 +263,17 @@ export class QqcComponentOrchestratorService {
     index: number,
     wasPreviouslySelected: boolean
   ): Promise<void> {
-    return this.orchSelection.runFinalizeSelection(host, option, index, wasPreviouslySelected);
+    return this.orchSelection.runFinalizeSelection(
+      host,
+      option,
+      index,
+      wasPreviouslySelected
+    );
   }
 
-  async runFetchAndProcessCurrentQuestion(host: Host): Promise<QuizQuestion | null> {
+  async runFetchAndProcessCurrentQuestion(
+    host: Host
+  ): Promise<QuizQuestion | null> {
     return this.orchSelection.runFetchAndProcessCurrentQuestion(host);
   }
 
@@ -216,7 +283,12 @@ export class QqcComponentOrchestratorService {
     option: SelectedOption,
     optionIndex: number
   ): Promise<void> {
-    return this.orchSelection.runSelectOption(host, currentQuestion, option, optionIndex);
+    return this.orchSelection.runSelectOption(
+      host,
+      currentQuestion,
+      option,
+      optionIndex
+    );
   }
 
   runUnselectOption(host: Host): void {
@@ -270,7 +342,10 @@ export class QqcComponentOrchestratorService {
     this.orchDisplay.runSetQuestionOptions(host);
   }
 
-  runUpdateOptionHighlighting(host: Host, selectedKeys: Set<string | number>): void {
+  runUpdateOptionHighlighting(
+    host: Host,
+    selectedKeys: Set<string | number>
+  ): void {
     this.orchDisplay.runUpdateOptionHighlighting(host, selectedKeys);
   }
 
@@ -305,7 +380,10 @@ export class QqcComponentOrchestratorService {
     this.orchDisplay.runRevealFeedbackForAllOptions(host, canonicalOpts);
   }
 
-  runUpdateShouldRenderOptions(host: Host, options: Option[] | null | undefined): void {
+  runUpdateShouldRenderOptions(
+    host: Host,
+    options: Option[] | null | undefined
+  ): void {
     this.orchDisplay.runUpdateShouldRenderOptions(host, options);
   }
 

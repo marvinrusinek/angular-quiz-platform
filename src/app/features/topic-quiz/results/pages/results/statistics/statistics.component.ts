@@ -31,7 +31,11 @@ import { QuizResourcesComponent } from './quiz-resources/quiz-resources.componen
 @Component({
   selector: 'aqp-results-statistics',
   standalone: true,
-  imports: [IntroExposedTextDirective, QuizResourcesComponent, ScoreVisualComponent],
+  imports: [
+    IntroExposedTextDirective,
+    QuizResourcesComponent,
+    ScoreVisualComponent
+  ],
   templateUrl: './statistics.component.html',
   styleUrls: ['./statistics.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -62,7 +66,9 @@ export class StatisticsComponent implements OnInit {
   // to the id itself if the metadata call is still in flight or fails.
   readonly selectedQuiz = computed(() => !!this.quizId());
 
-  readonly milestoneName = computed(() => this.metadataApi.milestoneFor(this.quizId()));
+  readonly milestoneName = computed(() =>
+    this.metadataApi.milestoneFor(this.quizId())
+  );
 
   readonly quizMetadata = signal<Partial<QuizMetadata>>({});
   /**
@@ -73,9 +79,13 @@ export class StatisticsComponent implements OnInit {
    *  - A new quiz id: the request for the previous one is cancelled, and its late response is never applied.
    *  - `reload()` (Try again) is the retry. The installed runtime refuses it while a load is already running.
    */
-  private readonly resourcesLoad = rxResource<ResourcesResult, string | undefined>({
+  private readonly resourcesLoad = rxResource<
+    ResourcesResult,
+    string | undefined
+  >({
     params: () => this.quizId() || undefined,
-    stream: ({ params }) => this.resourcesApi.loadResourcesResult(params as string)
+    stream: ({ params }) =>
+      this.resourcesApi.loadResourcesResult(params as string)
   });
 
   /** What the Resources view says: loading, ready (links or none) or could-not-load. */
@@ -102,13 +112,17 @@ export class StatisticsComponent implements OnInit {
   });
 
   readonly completionTimeSig = signal(0);
-  readonly elapsedMinutes = computed(() => Math.floor(this.completionTimeSig() / 60));
+  readonly elapsedMinutes = computed(() =>
+    Math.floor(this.completionTimeSig() / 60)
+  );
   readonly elapsedSeconds = computed(() => this.completionTimeSig() % 60);
   readonly percentage = computed(() => this.quizMetadata().percentage ?? 0);
 
   // ── score breakdown (Correct / Incorrect / Timed Out) ───────────
   readonly totalCount = computed(() => this.quizMetadata().totalQuestions ?? 0);
-  readonly correctCount = computed(() => this.quizMetadata().correctAnswersCount?.() ?? 0);
+  readonly correctCount = computed(
+    () => this.quizMetadata().correctAnswersCount?.() ?? 0
+  );
   readonly timedOutCount = computed(() => this.countTimedOutQuestions());
   /**
    * Questions the player never attempted. A skipped question (a quiz finished from the last question, jumping past earlier ones)
@@ -128,7 +142,10 @@ export class StatisticsComponent implements OnInit {
     return count;
   });
   readonly incorrectCount = computed(() =>
-    Math.max(0, this.totalCount() - this.correctCount() - this.unansweredCount())
+    Math.max(
+      0,
+      this.totalCount() - this.correctCount() - this.unansweredCount()
+    )
   );
 
   readonly feedbackLevel = computed<'excellent' | 'good' | 'poor'>(() => {
@@ -151,8 +168,12 @@ export class StatisticsComponent implements OnInit {
     this.quizMetadata().totalQuestions === 1 ? 'question' : 'questions'
   );
 
-  readonly minuteLabel = computed(() => (this.elapsedMinutes() === 1 ? 'minute' : 'minutes'));
-  readonly secondLabel = computed(() => (this.elapsedSeconds() === 1 ? 'second' : 'seconds'));
+  readonly minuteLabel = computed(() =>
+    this.elapsedMinutes() === 1 ? 'minute' : 'minutes'
+  );
+  readonly secondLabel = computed(() =>
+    this.elapsedSeconds() === 1 ? 'second' : 'seconds'
+  );
 
   /** Congratulations / Not Bad / Try Again — matches the feedback image's wording. */
   readonly feedbackTitle = computed(() => {
@@ -190,7 +211,6 @@ export class StatisticsComponent implements OnInit {
       $localize`Completed in ${this.elapsedMinutes()} ${this.minuteLabel()} and ${this.elapsedSeconds()} ${this.secondLabel()}.`
   );
 
-
   CONGRATULATIONS =
     'https://raw.githubusercontent.com/marvinrusinek/angular-9-quiz-app/master/src/assets/images/congratulations.jpg';
   NOT_BAD =
@@ -224,18 +244,25 @@ export class StatisticsComponent implements OnInit {
     const total = this.quizService.totalQuestions();
     if (total === 0) return 0; // Prevent NaN
 
-    return Math.round((100 * this.quizService.correctAnswersCountSig()) / total);
+    return Math.round(
+      (100 * this.quizService.correctAnswersCountSig()) / total
+    );
   }
 
   private initComponent(): void {
     // Priority: Input quizId > Service quizId > Stored quizId
     if (!this.quizId()) {
-      this.quizId.set(this.quizService.quizId || localStorage.getItem('quizId') || '');
+      this.quizId.set(
+        this.quizService.quizId || localStorage.getItem('quizId') || ''
+      );
     }
 
     // Populate milestoneFor()'s backing signal. Shared, at-most-once-per-page
     // request — safe to call from every consumer.
-    this.metadataApi.load().pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
+    this.metadataApi
+      .load()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe();
 
     // Elapsed time from the LIVE timer (valid on fresh completion).
     let totalElapsedTime = this.timerService.calculateTotalElapsedTime(
@@ -301,7 +328,8 @@ export class StatisticsComponent implements OnInit {
     const duration = this.timerService.timePerQuestion;
     if (duration <= 0) return set;
     const elapsed = this.timerService.elapsedTimes ?? [];
-    for (let i = 0; i < this.totalCount(); i++) if ((elapsed[i] ?? 0) >= duration) set.add(i);
+    for (let i = 0; i < this.totalCount(); i++)
+      if ((elapsed[i] ?? 0) >= duration) set.add(i);
     return set;
   }
 

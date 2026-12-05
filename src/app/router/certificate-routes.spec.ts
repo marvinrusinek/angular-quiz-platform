@@ -6,8 +6,14 @@ import { routes } from './quiz-routing.routes';
  */
 const CERTIFICATE = [
   { path: 'interview/certificate', component: 'InterviewCertificateComponent' },
-  { path: 'interview/certificate/claim', component: 'InterviewCertificateClaimComponent' },
-  { path: 'interview/certificate/verify', component: 'InterviewCertificateVerifyComponent' }
+  {
+    path: 'interview/certificate/claim',
+    component: 'InterviewCertificateClaimComponent'
+  },
+  {
+    path: 'interview/certificate/verify',
+    component: 'InterviewCertificateVerifyComponent'
+  }
 ] as const;
 
 describe('Certificate routes', () => {
@@ -15,26 +21,37 @@ describe('Certificate routes', () => {
     expect(routes.filter((r) => r.path === path)).toHaveLength(1);
   });
 
-  it.each(CERTIFICATE)('$path is lazy-loaded: loadComponent, no eager component', ({ path }) => {
-    const route = routes.find((r) => r.path === path)!;
-    expect(route.component).toBeUndefined();
-    expect(typeof route.loadComponent).toBe('function');
-  });
+  it.each(CERTIFICATE)(
+    '$path is lazy-loaded: loadComponent, no eager component',
+    ({ path }) => {
+      const route = routes.find((r) => r.path === path)!;
+      expect(route.component).toBeUndefined();
+      expect(typeof route.loadComponent).toBe('function');
+    }
+  );
 
-  it.each(CERTIFICATE)('$path loads $component through its own dynamic import', async ({ path, component }) => {
-    const route = routes.find((r) => r.path === path)!;
-    const loaded = (await (route.loadComponent as () => Promise<{ name: string }>)()) as { name: string };
-    expect(loaded.name).toBe(component);
-  });
+  it.each(CERTIFICATE)(
+    '$path loads $component through its own dynamic import',
+    async ({ path, component }) => {
+      const route = routes.find((r) => r.path === path)!;
+      const loaded = (await (
+        route.loadComponent as () => Promise<{ name: string }>
+      )()) as { name: string };
+      expect(loaded.name).toBe(component);
+    }
+  );
 
-  it.each(CERTIFICATE)('$path stays unguarded with no resolver or matcher', ({ path }) => {
-    const route = routes.find((r) => r.path === path)!;
-    expect(route.canActivate).toBeUndefined();
-    expect(route.canMatch).toBeUndefined();
-    expect(route.canDeactivate).toBeUndefined();
-    expect(route.resolve).toBeUndefined();
-    expect(route.data).toBeUndefined();
-  });
+  it.each(CERTIFICATE)(
+    '$path stays unguarded with no resolver or matcher',
+    ({ path }) => {
+      const route = routes.find((r) => r.path === path)!;
+      expect(route.canActivate).toBeUndefined();
+      expect(route.canMatch).toBeUndefined();
+      expect(route.canDeactivate).toBeUndefined();
+      expect(route.resolve).toBeUndefined();
+      expect(route.data).toBeUndefined();
+    }
+  );
 
   it('keeps the order: view, then claim, then verify', () => {
     const paths = routes.map((r) => r.path);
@@ -45,7 +62,11 @@ describe('Certificate routes', () => {
   });
 
   it('leaves Your Progress lazy and the Interview History list eager', () => {
-    expect(typeof routes.find((r) => r.path === 'progress')!.loadComponent).toBe('function');
-    expect(typeof routes.find((r) => r.path === 'interview/history')!.loadComponent).toBe('function');
+    expect(
+      typeof routes.find((r) => r.path === 'progress')!.loadComponent
+    ).toBe('function');
+    expect(
+      typeof routes.find((r) => r.path === 'interview/history')!.loadComponent
+    ).toBe('function');
   });
 });

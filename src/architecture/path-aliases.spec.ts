@@ -9,7 +9,10 @@ import ts from 'typescript';
  */
 describe('path aliases', () => {
   const root = process.cwd();
-  const tsconfig = ts.readConfigFile(join(root, 'tsconfig.json'), ts.sys.readFile).config;
+  const tsconfig = ts.readConfigFile(
+    join(root, 'tsconfig.json'),
+    ts.sys.readFile
+  ).config;
   const paths = tsconfig.compilerOptions.paths as Record<string, string[]>;
 
   it('defines @core, @features and the existing @shared alias', () => {
@@ -24,23 +27,40 @@ describe('path aliases', () => {
 
   it('is the one source for the app build, the spec build and Jest', () => {
     for (const file of ['tsconfig.app.json', 'tsconfig.spec.json']) {
-      expect(ts.readConfigFile(join(root, file), ts.sys.readFile).config.extends).toBe('./tsconfig.json');
+      expect(
+        ts.readConfigFile(join(root, file), ts.sys.readFile).config.extends
+      ).toBe('./tsconfig.json');
     }
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const mapper = require(join(root, 'jest.config.js')).moduleNameMapper as Record<string, string>;
+    const mapper = require(join(root, 'jest.config.js'))
+      .moduleNameMapper as Record<string, string>;
     expect(mapper['^@core/(.*)$']).toBe('<rootDir>/src/app/core/$1');
     expect(mapper['^@features/(.*)$']).toBe('<rootDir>/src/app/features/$1');
     expect(mapper['^@shared/(.*)$']).toBe('<rootDir>/src/app/shared/$1');
   });
 
   it('the Angular build reads tsconfig.app.json (and so these aliases)', () => {
-    const angular = JSON.parse(readFileSync(join(root, 'angular.json'), 'utf8'));
-    expect(angular.projects.demo.architect.build.options.tsConfig).toBe('tsconfig.app.json');
+    const angular = JSON.parse(
+      readFileSync(join(root, 'angular.json'), 'utf8')
+    );
+    expect(angular.projects.demo.architect.build.options.tsConfig).toBe(
+      'tsconfig.app.json'
+    );
   });
 
   it('keeps the TypeScript resolver and the Jest mapper in agreement for an existing @shared module', () => {
-    const { options } = ts.convertCompilerOptionsFromJson(tsconfig.compilerOptions, root);
-    const resolved = ts.resolveModuleName('@shared/utils/focus-ring', join(root, 'src/app/x.ts'), { ...options, pathsBasePath: root }, ts.sys);
-    expect(resolved.resolvedModule?.resolvedFileName.split('\\').join('/')).toMatch(/src\/app\/shared\/utils\/focus-ring\.ts$/);
+    const { options } = ts.convertCompilerOptionsFromJson(
+      tsconfig.compilerOptions,
+      root
+    );
+    const resolved = ts.resolveModuleName(
+      '@shared/utils/focus-ring',
+      join(root, 'src/app/x.ts'),
+      { ...options, pathsBasePath: root },
+      ts.sys
+    );
+    expect(
+      resolved.resolvedModule?.resolvedFileName.split('\\').join('/')
+    ).toMatch(/src\/app\/shared\/utils\/focus-ring\.ts$/);
   });
 });

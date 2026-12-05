@@ -61,7 +61,10 @@ beforeEach(() => {
       provideHttpClientTesting(),
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
       },
       { provide: API_BASE_URL, useValue: 'https://api.test/api' },
       {
@@ -76,7 +79,10 @@ beforeEach(() => {
           shuffledQuestions: []
         }
       },
-      { provide: QuestionVerdictService, useValue: { verdictFor: () => verdictState } }
+      {
+        provide: QuestionVerdictService,
+        useValue: { verdictFor: () => verdictState }
+      }
     ]
   });
 
@@ -84,17 +90,27 @@ beforeEach(() => {
 });
 
 const indices = (idx = 0) =>
-  formatter.getCorrectOptionIndices(displayed[idx]!, displayed[idx]!.options, idx);
+  formatter.getCorrectOptionIndices(
+    displayed[idx]!,
+    displayed[idx]!.options,
+    idx
+  );
 
 describe('identity comes from the authorized verdict', () => {
   it('derives displayed indices from correctOptionTexts', () => {
-    verdictState = state({ phase: 'expired', correctOptionTexts: ['map', 'filter'] });
+    verdictState = state({
+      phase: 'expired',
+      correctOptionTexts: ['map', 'filter']
+    });
     expect(indices()).toEqual([1, 2]);
   });
 
   it('WINS over local `correct` flags that disagree', () => {
     // The bank flags only 'Observable' (index 3). The verdict says map+filter.
-    verdictState = state({ phase: 'resolved', correctOptionTexts: ['map', 'filter'] });
+    verdictState = state({
+      phase: 'resolved',
+      correctOptionTexts: ['map', 'filter']
+    });
 
     const result = indices();
     expect(result).toEqual([1, 2]);
@@ -110,7 +126,10 @@ describe('identity comes from the authorized verdict', () => {
   it('SHUFFLE: numbers by the DISPLAYED position, not a canonical one', () => {
     // Same question, options reordered. 'filter' is now first.
     displayed = [question(['filter', 'Observable', 'map'], false)];
-    verdictState = state({ phase: 'resolved', correctOptionTexts: ['map', 'filter'] });
+    verdictState = state({
+      phase: 'resolved',
+      correctOptionTexts: ['map', 'filter']
+    });
 
     // filter -> 1, map -> 3
     expect(indices()).toEqual([1, 3]);
@@ -118,7 +137,10 @@ describe('identity comes from the authorized verdict', () => {
 
   it('multi-answer yields every authorized index, in ascending order', () => {
     displayed = [question(['a', 'b', 'c', 'd'], false)];
-    verdictState = state({ phase: 'resolved', correctOptionTexts: ['d', 'a', 'c'] });
+    verdictState = state({
+      phase: 'resolved',
+      correctOptionTexts: ['d', 'a', 'c']
+    });
     expect(indices()).toEqual([1, 3, 4]);
   });
 
@@ -164,14 +186,20 @@ describe('nothing authorized means nothing fabricated', () => {
     // previous reveal: re-entering an answered question re-submits, the server
     // answers incomplete, and the store carries the earned reveal forward.
     // Identity must survive that, or the FET prefix vanishes on revisit.
-    verdictState = state({ phase: 'incomplete', correctOptionTexts: ['map', 'filter'] });
+    verdictState = state({
+      phase: 'incomplete',
+      correctOptionTexts: ['map', 'filter']
+    });
 
     expect(indices()).toEqual([1, 2]);
   });
 
   it('invents no index when a terminal verdict names nothing on screen', () => {
     displayed = [question(['x', 'y', 'z'], false)];
-    verdictState = state({ phase: 'resolved', correctOptionTexts: ['not-on-screen'] });
+    verdictState = state({
+      phase: 'resolved',
+      correctOptionTexts: ['not-on-screen']
+    });
 
     // No authorized match and no local flags — an empty prefix is right, and
     // a fabricated index would be worse than none.

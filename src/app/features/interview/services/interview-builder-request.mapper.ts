@@ -48,7 +48,9 @@ export function buildInterviewSessionRequest(
     throw new InterviewBuilderRequestError('difficulty is required');
   }
 
-  const topicIds = state.topicIds.map((id) => id.trim()).filter((id) => id.length > 0);
+  const topicIds = state.topicIds
+    .map((id) => id.trim())
+    .filter((id) => id.length > 0);
   if (topicIds.length === 0) {
     throw new InterviewBuilderRequestError('at least one topic is required');
   }

@@ -11,6 +11,8 @@ export const PROGRESS_ROUTES: Routes = [
   {
     path: 'progress',
     loadComponent: () =>
-      import('./pages/progress-page/progress-page.component').then((m) => m.ProgressPageComponent)
+      import('./pages/progress-page/progress-page.component').then(
+        (m) => m.ProgressPageComponent
+      )
   }
 ];

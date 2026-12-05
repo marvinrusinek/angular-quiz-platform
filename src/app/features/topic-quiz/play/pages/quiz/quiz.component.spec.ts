@@ -1,6 +1,11 @@
 import { NgClass } from '@angular/common';
 import {
-  Component, ElementRef, forwardRef, inject, NO_ERRORS_SCHEMA, signal
+  Component,
+  ElementRef,
+  forwardRef,
+  inject,
+  NO_ERRORS_SCHEMA,
+  signal
 } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
@@ -32,11 +37,14 @@ import { QuizHeaderComponent } from './quiz-header/quiz-header.component';
 @Component({
   selector: 'aqp-quiz-header',
   standalone: true,
-  template: '<button type="button" class="quiz-header__logo">Angular Quiz Platform</button>',
-  providers: [{
-    provide: QuizHeaderComponent,
-    useExisting: forwardRef(() => QuizHeaderFocusStub)
-  }]
+  template:
+    '<button type="button" class="quiz-header__logo">Angular Quiz Platform</button>',
+  providers: [
+    {
+      provide: QuizHeaderComponent,
+      useExisting: forwardRef(() => QuizHeaderFocusStub)
+    }
+  ]
 })
 class QuizHeaderFocusStub {
   private readonly element = inject(ElementRef<HTMLElement>);
@@ -51,7 +59,9 @@ class QuizHeaderFocusStub {
       QuizHeaderFocusStub.failFocusAttempts--;
       return false;
     }
-    const logo = this.element.nativeElement.querySelector('button.quiz-header__logo') as HTMLButtonElement;
+    const logo = this.element.nativeElement.querySelector(
+      'button.quiz-header__logo'
+    ) as HTMLButtonElement;
     logo.focus();
     return document.activeElement === logo;
   }
@@ -77,7 +87,10 @@ const OPTIONS = [
 /** A second, MULTI-answer question, addressed by text only (never rendered via
  *  combinedQuestionData in these tests, which drive the verdict service directly). */
 const MULTI_QUESTION = 'Select every operator that maps values';
-const QUESTIONS = [{ questionText: QUESTION }, { questionText: MULTI_QUESTION }];
+const QUESTIONS = [
+  { questionText: QUESTION },
+  { questionText: MULTI_QUESTION }
+];
 
 const RESOLVED_CORRECT = {
   status: 'resolved',
@@ -127,7 +140,11 @@ let verdicts: QuestionVerdictService;
 let selected: SelectedOptionService;
 let timer: TimerService;
 let retrySpy: jest.SpyInstance;
-let progression: { getFurthestUnlocked: jest.Mock; unlockThrough: jest.Mock; clear: jest.Mock };
+let progression: {
+  getFurthestUnlocked: jest.Mock;
+  unlockThrough: jest.Mock;
+  clear: jest.Mock;
+};
 /** What the mocked restart confirm dialog resolves with — set per-test. */
 let dialogConfirmResult: boolean;
 
@@ -135,7 +152,11 @@ let dialogConfirmResult: boolean;
 function channel(sink: Ch[]) {
   return (texts: readonly string[] = []): Observable<QuestionCheckResult> =>
     new Observable<QuestionCheckResult>((subscriber) => {
-      const entry: Ch = { texts, subject: new Subject<QuestionCheckResult>(), unsubscribed: false };
+      const entry: Ch = {
+        texts,
+        subject: new Subject<QuestionCheckResult>(),
+        unsubscribed: false
+      };
       sink.push(entry);
       const inner = entry.subject.subscribe(subscriber);
       return () => {
@@ -156,7 +177,8 @@ async function mountQuiz(): Promise<void> {
   dialogConfirmResult = true;
 
   const adapter = {
-    check: (_quiz: string, _q: string, texts: readonly string[]) => channel(checks)(texts),
+    check: (_quiz: string, _q: string, texts: readonly string[]) =>
+      channel(checks)(texts),
     revealExpired: (_quiz: string, _q: string) => channel(expiries)([])
   };
 
@@ -247,7 +269,10 @@ async function mountQuiz(): Promise<void> {
   TestBed.overrideComponent(QuizComponent, {
     set: {
       imports: [
-        NgClass, MatTooltipModule, VerdictNoticeComponent, QuizHeaderFocusStub
+        NgClass,
+        MatTooltipModule,
+        VerdictNoticeComponent,
+        QuizHeaderFocusStub
       ],
       schemas: [NO_ERRORS_SCHEMA]
     }
@@ -259,7 +284,9 @@ async function mountQuiz(): Promise<void> {
   selected = TestBed.inject(SelectedOptionService);
   timer = TestBed.inject(TimerService);
   retrySpy = jest.spyOn(selected, 'retryVerdict');
-  progression = TestBed.inject(QuizProgressionService) as unknown as typeof progression;
+  progression = TestBed.inject(
+    QuizProgressionService
+  ) as unknown as typeof progression;
 
   // A one-question quiz, on its (last) question, with the question rendered.
   component.totalQuestions.set(1);
@@ -274,9 +301,12 @@ async function mountQuiz(): Promise<void> {
 }
 
 const host = (): HTMLElement => fixture.nativeElement as HTMLElement;
-const notice = (): HTMLElement | null => host().querySelector('.verdict-notice');
-const retryButton = (): HTMLButtonElement | null => host().querySelector('.verdict-notice__retry');
-const resultsButton = (): HTMLElement | null => host().querySelector('.show-results-btn');
+const notice = (): HTMLElement | null =>
+  host().querySelector('.verdict-notice');
+const retryButton = (): HTMLButtonElement | null =>
+  host().querySelector('.verdict-notice__retry');
+const resultsButton = (): HTMLElement | null =>
+  host().querySelector('.show-results-btn');
 const nextButton = (): HTMLButtonElement | null =>
   host().querySelector('.nav-btn[aria-label="Next Question"]');
 const phase = (q = QUESTION): string => verdicts.verdictFor(QUIZ, q).phase;
@@ -317,7 +347,9 @@ describe('QuizComponent — entry and question focus', () => {
   it('does not mark an arrival handled when the logo could not be focused, and succeeds on the next run without reclaiming focus after', () => {
     TestBed.tick(); // initial entry (question 1) is handled normally
     component.totalQuestions.set(2);
-    const logo = host().querySelector('aqp-quiz-header button.quiz-header__logo') as HTMLElement;
+    const logo = host().querySelector(
+      'aqp-quiz-header button.quiz-header__logo'
+    ) as HTMLElement;
     const answer = document.createElement('button');
     host().appendChild(answer);
     answer.focus();
@@ -334,7 +366,9 @@ describe('QuizComponent — entry and question focus', () => {
       expect(document.activeElement).toBe(answer);
 
       // the next change of the effect's inputs (a payload refresh) retries and now succeeds
-      component.combinedQuestionData.update(payload => (payload ? { ...payload } : payload));
+      component.combinedQuestionData.update((payload) =>
+        payload ? { ...payload } : payload
+      );
       fixture.detectChanges();
       TestBed.tick();
       expect(QuizHeaderFocusStub.focusAttempts).toBe(2);
@@ -342,7 +376,9 @@ describe('QuizComponent — entry and question focus', () => {
 
       // once handled, answer / feedback / timer updates never reclaim focus
       answer.focus();
-      component.combinedQuestionData.update(payload => (payload ? { ...payload } : payload));
+      component.combinedQuestionData.update((payload) =>
+        payload ? { ...payload } : payload
+      );
       timer.elapsedTimeSig.set(1);
       fixture.detectChanges();
       TestBed.tick();
@@ -359,7 +395,7 @@ describe('QuizComponent — entry and question focus', () => {
     answer.textContent = 'Answer';
     host().appendChild(answer);
     answer.focus();
-    component.combinedQuestionData.update(payload =>
+    component.combinedQuestionData.update((payload) =>
       payload ? { ...payload } : payload
     );
     timer.elapsedTimeSig.set(1);
@@ -369,12 +405,16 @@ describe('QuizComponent — entry and question focus', () => {
   });
 
   it('returns to the logo on Next and Previous, preserving announcements', () => {
-    const announce = jest.spyOn(
-      TestBed.inject(AnswerAnnouncementCoordinatorService),
-      'announceQuestionArrival'
-    ).mockImplementation(() => undefined);
+    const announce = jest
+      .spyOn(
+        TestBed.inject(AnswerAnnouncementCoordinatorService),
+        'announceQuestionArrival'
+      )
+      .mockImplementation(() => undefined);
     TestBed.tick();
-    const logo = host().querySelector('aqp-quiz-header button.quiz-header__logo') as HTMLElement;
+    const logo = host().querySelector(
+      'aqp-quiz-header button.quiz-header__logo'
+    ) as HTMLElement;
     const answer = document.createElement('button');
     host().appendChild(answer);
     component.totalQuestions.set(2);
@@ -587,7 +627,11 @@ describe('QuizComponent — progression gate (single-answer)', () => {
     expect(nextButton()!.disabled).toBe(false);
 
     pick([]); // the user deselects the only selected option
-    resolve(1, { status: 'incomplete', selectedVerdicts: [], remainingCorrectCount: 1 } as QuestionCheckResult);
+    resolve(1, {
+      status: 'incomplete',
+      selectedVerdicts: [],
+      remainingCorrectCount: 1
+    } as QuestionCheckResult);
     expect(verdicts.verdictFor(QUIZ, QUESTION).selectedOptionTexts).toEqual([]);
     expect(nextButton()!.disabled).toBe(true);
     expect(component.nextButtonEnabled()).toBe(false);
@@ -700,10 +744,14 @@ describe('QuizComponent — progression gate (multi-answer)', () => {
     expect(component.nextButtonEnabled()).toBe(true);
 
     await component.advanceToNextQuestion();
-    expect(TestBed.inject(QuizSetupService).advanceQuestion as unknown as jest.Mock).toHaveBeenCalledWith(component, 'next');
+    expect(
+      TestBed.inject(QuizSetupService).advanceQuestion as unknown as jest.Mock
+    ).toHaveBeenCalledWith(component, 'next');
     // Not completed by leaving: still incomplete, with correct answers outstanding.
     expect(verdicts.verdictFor(QUIZ, MULTI_QUESTION).phase).toBe('incomplete');
-    expect(verdicts.verdictFor(QUIZ, MULTI_QUESTION).remainingCorrectCount).toBeGreaterThan(0);
+    expect(
+      verdicts.verdictFor(QUIZ, MULTI_QUESTION).remainingCorrectCount
+    ).toBeGreaterThan(0);
   });
 
   it('13b. deselecting every option of a multiple-answer question blocks Next', () => {
@@ -711,7 +759,11 @@ describe('QuizComponent — progression gate (multi-answer)', () => {
     resolve(0, INCOMPLETE_MULTI);
     expect(nextButton()!.disabled).toBe(false);
     pickMulti([]);
-    resolve(1, { status: 'incomplete', selectedVerdicts: [], remainingCorrectCount: 2 } as QuestionCheckResult);
+    resolve(1, {
+      status: 'incomplete',
+      selectedVerdicts: [],
+      remainingCorrectCount: 2
+    } as QuestionCheckResult);
     expect(nextButton()!.disabled).toBe(true);
   });
 
@@ -830,8 +882,14 @@ describe('QuizComponent — final question submission policy (Results)', () => {
     expireCurrentQuestion(); // the local countdown ran out; the server has not confirmed
     expect(resultsButton()).toBeNull();
 
-    verdicts.revealExpiredQuestion(QUIZ, QUESTION).subscribe({ error: () => undefined });
-    expiries[expiries.length - 1]!.subject.next({ status: 'expired', correctOptionTexts: ['map'], explanation: 'e' } as QuestionCheckResult);
+    verdicts
+      .revealExpiredQuestion(QUIZ, QUESTION)
+      .subscribe({ error: () => undefined });
+    expiries[expiries.length - 1]!.subject.next({
+      status: 'expired',
+      correctOptionTexts: ['map'],
+      explanation: 'e'
+    } as QuestionCheckResult);
     expect(phase()).toBe('expired');
     fixture.detectChanges();
     expect(resultsButton()).not.toBeNull();
@@ -986,24 +1044,33 @@ describe('QuizComponent — progression unlock call sites', () => {
 
     beforeEach(() => {
       component.totalQuestions.set(5);
-      clearForIndex = jest.spyOn(TestBed.inject(QuizDotStatusService), 'clearForIndex');
-      clearPersisted = jest.spyOn(TestBed.inject(QuizPersistenceService), 'clearPersistedDotStatus');
+      clearForIndex = jest.spyOn(
+        TestBed.inject(QuizDotStatusService),
+        'clearForIndex'
+      );
+      clearPersisted = jest.spyOn(
+        TestBed.inject(QuizPersistenceService),
+        'clearPersistedDotStatus'
+      );
       resetLocks = jest.spyOn(selected, 'resetLocksForQuestion');
       pick();
       resolve(0, RESOLVED_CORRECT); // Q1 passed, so a forward dot is clickable
     });
 
-    it.each([3, 4])('a forward dot to index %i resets exactly that question and no skipped one in between', (target) => {
-      component.navigateToDot(target);
+    it.each([3, 4])(
+      'a forward dot to index %i resets exactly that question and no skipped one in between',
+      (target) => {
+        component.navigateToDot(target);
 
-      expect(clearForIndex).toHaveBeenCalledWith(target);
-      expect(resetLocks).toHaveBeenCalledWith(target);
-      expect(clearPersisted).toHaveBeenCalledWith(expect.anything(), target);
-      for (const skipped of [1, 2, 3].filter((i) => i < target)) {
-        expect(clearForIndex).not.toHaveBeenCalledWith(skipped);
-        expect(resetLocks).not.toHaveBeenCalledWith(skipped);
+        expect(clearForIndex).toHaveBeenCalledWith(target);
+        expect(resetLocks).toHaveBeenCalledWith(target);
+        expect(clearPersisted).toHaveBeenCalledWith(expect.anything(), target);
+        for (const skipped of [1, 2, 3].filter((i) => i < target)) {
+          expect(clearForIndex).not.toHaveBeenCalledWith(skipped);
+          expect(resetLocks).not.toHaveBeenCalledWith(skipped);
+        }
       }
-    });
+    );
 
     it('a backward dot resets the earlier question that was clicked (established revisit policy)', () => {
       component.currentQuestionIndex.set(2);
@@ -1136,12 +1203,18 @@ describe('QuizComponent — browser tab title (document-title fix)', () => {
 
   it('sets the tab title to "<milestone> Quiz | Angular Quiz Platform" once selectedQuizSig resolves', () => {
     mountWithSelectedQuiz({ milestone: 'Dependency Injection' });
-    expect(document.title).toBe('Dependency Injection Quiz | Angular Quiz Platform');
+    expect(document.title).toBe(
+      'Dependency Injection Quiz | Angular Quiz Platform'
+    );
   });
 
   it('restores the original title on destroy, if this instance ever changed it', () => {
-    const { fixture: f } = mountWithSelectedQuiz({ milestone: 'Dependency Injection' });
-    expect(document.title).toBe('Dependency Injection Quiz | Angular Quiz Platform');
+    const { fixture: f } = mountWithSelectedQuiz({
+      milestone: 'Dependency Injection'
+    });
+    expect(document.title).toBe(
+      'Dependency Injection Quiz | Angular Quiz Platform'
+    );
 
     f.destroy();
     expect(document.title).toBe(ORIGINAL_TITLE);
@@ -1159,7 +1232,9 @@ describe('QuizComponent — browser tab title (document-title fix)', () => {
     const { fixture: f, selectedQuizSig } = mountWithSelectedQuiz({
       milestone: 'Dependency Injection'
     });
-    expect(document.title).toBe('Dependency Injection Quiz | Angular Quiz Platform');
+    expect(document.title).toBe(
+      'Dependency Injection Quiz | Angular Quiz Platform'
+    );
 
     selectedQuizSig.set({ milestone: 'TypeScript' });
     f.detectChanges();
@@ -1193,7 +1268,11 @@ describe('QuizComponent — last question: ANY selected option (backend-verified
     lastMulti();
     pick(['filter'], MULTI_QUESTION);
     expect(results()).toBe(false); // verification still in flight
-    resolve(checks.length - 1, { status: 'incomplete', selectedVerdicts: [{ text: 'filter', correct: false }], remainingCorrectCount: 2 } as QuestionCheckResult);
+    resolve(checks.length - 1, {
+      status: 'incomplete',
+      selectedVerdicts: [{ text: 'filter', correct: false }],
+      remainingCorrectCount: 2
+    } as QuestionCheckResult);
     expect(phase(MULTI_QUESTION)).toBe('incomplete');
     expect(results()).toBe(true);
     component.advanceToResults();
@@ -1208,17 +1287,29 @@ describe('QuizComponent — last question: ANY selected option (backend-verified
     expect(results()).toBe(false); // failed check
     selected.retryVerdict(1);
     expect(results()).toBe(false); // retry pending
-    resolve(checks.length - 1, { status: 'incomplete', selectedVerdicts: [{ text: 'map', correct: true }], remainingCorrectCount: 1 } as QuestionCheckResult);
+    resolve(checks.length - 1, {
+      status: 'incomplete',
+      selectedVerdicts: [{ text: 'map', correct: true }],
+      remainingCorrectCount: 1
+    } as QuestionCheckResult);
     expect(results()).toBe(true);
   });
 
   it('selecting an option and then deselecting everything blocks Results again', () => {
     lastMulti();
     pick(['filter'], MULTI_QUESTION);
-    resolve(checks.length - 1, { status: 'incomplete', selectedVerdicts: [{ text: 'filter', correct: false }], remainingCorrectCount: 2 } as QuestionCheckResult);
+    resolve(checks.length - 1, {
+      status: 'incomplete',
+      selectedVerdicts: [{ text: 'filter', correct: false }],
+      remainingCorrectCount: 2
+    } as QuestionCheckResult);
     expect(results()).toBe(true);
     pick([], MULTI_QUESTION);
-    resolve(checks.length - 1, { status: 'incomplete', selectedVerdicts: [], remainingCorrectCount: 2 } as QuestionCheckResult);
+    resolve(checks.length - 1, {
+      status: 'incomplete',
+      selectedVerdicts: [],
+      remainingCorrectCount: 2
+    } as QuestionCheckResult);
     expect(results()).toBe(false);
   });
 });
@@ -1234,12 +1325,23 @@ describe('QuizComponent — Results after jumping ahead by URL', () => {
     component.currentQuestionIndex.set(1); // the last question, opened directly
     fixture.detectChanges();
   };
-  const verifyLast = (result: QuestionCheckResult, texts: string[] = ['map']): void => {
+  const verifyLast = (
+    result: QuestionCheckResult,
+    texts: string[] = ['map']
+  ): void => {
     pick(texts, MULTI_QUESTION);
     resolve(checks.length - 1, result);
   };
-  const INCORRECT_LAST = { status: 'incomplete', selectedVerdicts: [{ text: 'filter', correct: false }], remainingCorrectCount: 2 } as QuestionCheckResult;
-  const PARTIAL_LAST = { status: 'incomplete', selectedVerdicts: [{ text: 'map', correct: true }], remainingCorrectCount: 1 } as QuestionCheckResult;
+  const INCORRECT_LAST = {
+    status: 'incomplete',
+    selectedVerdicts: [{ text: 'filter', correct: false }],
+    remainingCorrectCount: 2
+  } as QuestionCheckResult;
+  const PARTIAL_LAST = {
+    status: 'incomplete',
+    selectedVerdicts: [{ text: 'map', correct: true }],
+    remainingCorrectCount: 1
+  } as QuestionCheckResult;
 
   /** Visible AND enabled, and the handler proceeds: the button and the handler agree. */
   const expectResults = (enabled: boolean): void => {
@@ -1252,25 +1354,43 @@ describe('QuizComponent — Results after jumping ahead by URL', () => {
   };
 
   it.each([
-    ['URL', (): void => { component.currentQuestionIndex.set(1); }],
-    ['progress dot', (): void => { void component.navigateToDot(1); component.currentQuestionIndex.set(1); }]
-  ])('reaching the last question by %s with earlier questions untouched: an incorrect, partial or correct verified selection shows AND enables Show Results', (_route, arrive) => {
-    for (const result of [INCORRECT_LAST, PARTIAL_LAST, RESOLVED_CORRECT_MULTI]) {
-      TestBed.resetTestingModule();
-      void mountQuiz();
-      component.totalQuestions.set(2);
-      arrive();
-      fixture.detectChanges();
-      expect(phase()).toBe('idle'); // the earlier question was never touched
-      expect(resultsButton()).toBeNull(); // nothing selected on the last question yet
+    [
+      'URL',
+      (): void => {
+        component.currentQuestionIndex.set(1);
+      }
+    ],
+    [
+      'progress dot',
+      (): void => {
+        void component.navigateToDot(1);
+        component.currentQuestionIndex.set(1);
+      }
+    ]
+  ])(
+    'reaching the last question by %s with earlier questions untouched: an incorrect, partial or correct verified selection shows AND enables Show Results',
+    (_route, arrive) => {
+      for (const result of [
+        INCORRECT_LAST,
+        PARTIAL_LAST,
+        RESOLVED_CORRECT_MULTI
+      ]) {
+        TestBed.resetTestingModule();
+        void mountQuiz();
+        component.totalQuestions.set(2);
+        arrive();
+        fixture.detectChanges();
+        expect(phase()).toBe('idle'); // the earlier question was never touched
+        expect(resultsButton()).toBeNull(); // nothing selected on the last question yet
 
-      pick(['x'], MULTI_QUESTION);
-      expect(resultsButton()).toBeNull(); // verification still in flight
-      resolve(checks.length - 1, result);
-      expectResults(true);
-      expect(phase()).toBe('idle'); // still untouched: nothing was fabricated for the skipped question
+        pick(['x'], MULTI_QUESTION);
+        expect(resultsButton()).toBeNull(); // verification still in flight
+        resolve(checks.length - 1, result);
+        expectResults(true);
+        expect(phase()).toBe('idle'); // still untouched: nothing was fabricated for the skipped question
+      }
     }
-  });
+  );
 
   it('visible AND enabled while the earlier question is unanswered; nothing is fabricated for it', () => {
     onLastOfTwo();
@@ -1314,7 +1434,11 @@ describe('QuizComponent — Results after jumping ahead by URL', () => {
     fixture.detectChanges();
     expect((resultsButton() as HTMLButtonElement).disabled).toBe(false);
     pick([], MULTI_QUESTION);
-    resolve(checks.length - 1, { status: 'incomplete', selectedVerdicts: [], remainingCorrectCount: 2 } as QuestionCheckResult);
+    resolve(checks.length - 1, {
+      status: 'incomplete',
+      selectedVerdicts: [],
+      remainingCorrectCount: 2
+    } as QuestionCheckResult);
     fixture.detectChanges();
     expect(resultsButton()).toBeNull();
   });
@@ -1324,8 +1448,14 @@ describe('QuizComponent — Results after jumping ahead by URL', () => {
     expireCurrentQuestion(); // local countdown only
     fixture.detectChanges();
     expect(resultsButton()).toBeNull();
-    verdicts.revealExpiredQuestion(QUIZ, MULTI_QUESTION).subscribe({ error: () => undefined });
-    expiries[expiries.length - 1]!.subject.next({ status: 'expired', correctOptionTexts: ['map'], explanation: 'e' } as QuestionCheckResult);
+    verdicts
+      .revealExpiredQuestion(QUIZ, MULTI_QUESTION)
+      .subscribe({ error: () => undefined });
+    expiries[expiries.length - 1]!.subject.next({
+      status: 'expired',
+      correctOptionTexts: ['map'],
+      explanation: 'e'
+    } as QuestionCheckResult);
     expectResults(true);
   });
 
@@ -1343,7 +1473,10 @@ describe('QuizComponent — Show Results finalizes the attempt through the serve
     component.currentQuestionIndex.set(1); // the last question, earlier one skipped
     fixture.detectChanges();
   };
-  const finalize = () => jest.spyOn(TestBed.inject(TopicQuizAttemptService), 'finalizeAttempt').mockReturnValue(of('final'));
+  const finalize = () =>
+    jest
+      .spyOn(TestBed.inject(TopicQuizAttemptService), 'finalizeAttempt')
+      .mockReturnValue(of('final'));
 
   it('finalizes exactly once when Show Results is eligible and used, even with an earlier question skipped', () => {
     const spy = finalize();
@@ -1365,9 +1498,9 @@ describe('QuizComponent — Show Results finalizes the attempt through the serve
   });
 
   it('a failed finalization never blocks or changes Results', () => {
-    jest.spyOn(TestBed.inject(TopicQuizAttemptService), 'finalizeAttempt').mockReturnValue(
-      throwError(() => new Error('refused'))
-    );
+    jest
+      .spyOn(TestBed.inject(TopicQuizAttemptService), 'finalizeAttempt')
+      .mockReturnValue(throwError(() => new Error('refused')));
     lastOfTwo();
     pick(['map'], MULTI_QUESTION);
     resolve(checks.length - 1, RESOLVED_CORRECT_MULTI);

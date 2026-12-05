@@ -47,10 +47,13 @@ const QUESTIONS = [
   }
 ];
 
-const BANK = [{ quizId: QUIZ, milestone: 'RxJS', questions: QUESTIONS }] as unknown as Quiz[];
+const BANK = [
+  { quizId: QUIZ, milestone: 'RxJS', questions: QUESTIONS }
+] as unknown as Quiz[];
 
 if (typeof (globalThis as any).structuredClone !== 'function') {
-  (globalThis as any).structuredClone = (value: unknown) => JSON.parse(JSON.stringify(value));
+  (globalThis as any).structuredClone = (value: unknown) =>
+    JSON.parse(JSON.stringify(value));
 }
 
 /** The genuine correct set — deliberately NOT what the bank's flags say. */
@@ -88,7 +91,11 @@ function stubAdapter(): TopicQuizVerdictAdapter {
 
   return {
     check: (_quizId, _questionText, texts) => {
-      if (texts.some((t) => !QUESTIONS[0]!.options.some((o) => canon(o.text) === canon(t)))) {
+      if (
+        texts.some(
+          (t) => !QUESTIONS[0]!.options.some((o) => canon(o.text) === canon(t))
+        )
+      ) {
         return throwError(() => new QuestionVerdictError('Invalid submission'));
       }
       return of(evaluate(texts));
@@ -108,10 +115,12 @@ let quizService: QuizService;
 let selectedOptionService: SelectedOptionService;
 
 /** The gate under test, reached through its public entry point. */
-const creditable = (extra?: Set<string>) => scoring.isLeavingQuestionCreditable(0, QUIZ, 0, extra);
+const creditable = (extra?: Set<string>) =>
+  scoring.isLeavingQuestionCreditable(0, QUIZ, 0, extra);
 
 /** Record a verdict the way the live click path does. */
-const submit = (texts: string[]) => selectedOptionService.setUiSelectedTextsForQuestion(0, texts);
+const submit = (texts: string[]) =>
+  selectedOptionService.setUiSelectedTextsForQuestion(0, texts);
 
 beforeEach(() => {
   setQuizDataCache(JSON.parse(JSON.stringify(BANK)) as Quiz[], []);
@@ -128,7 +137,10 @@ beforeEach(() => {
       { provide: TOPIC_QUIZ_VERDICT_ADAPTER, useValue: stubAdapter() },
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
       }
     ]
   });
@@ -230,12 +242,20 @@ describe('shuffle-aware question resolution', () => {
     const other = {
       questionText: 'Which answer is correct?',
       explanation: 'e',
-      options: [{ text: 'A multicast observable', correct: true }, { text: 'A pipe' }]
+      options: [
+        { text: 'A multicast observable', correct: true },
+        { text: 'A pipe' }
+      ]
     };
     // Shuffled: the multi question is displayed at index 0 but is second in
     // the source bank. A source-order lookup would resolve the wrong question.
-    (quizService as any).getQuestionsInDisplayOrder = () => [QUESTIONS[0], other];
-    quizService.questionsSig.set(JSON.parse(JSON.stringify([other, QUESTIONS[0]])) as never);
+    (quizService as any).getQuestionsInDisplayOrder = () => [
+      QUESTIONS[0],
+      other
+    ];
+    quizService.questionsSig.set(
+      JSON.parse(JSON.stringify([other, QUESTIONS[0]])) as never
+    );
 
     // Recorded directly against the question TEXT, which is how the verdict is
     // keyed — the point of the test is that the scoring gate resolves display

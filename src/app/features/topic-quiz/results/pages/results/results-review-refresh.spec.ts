@@ -1,14 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting
+} from '@angular/common/http/testing';
 import { ChangeDetectorRef, signal } from '@angular/core';
 import { of, Subject } from 'rxjs';
 
 import { ResultsComponent } from './results.component';
 import { AccordionComponent } from './accordion/accordion.component';
 import { toDurableFinalResult } from '@shared/models';
-import type { FinalResult, QuizQuestion, ScoreAnalysisItem } from '@shared/models';
+import type {
+  FinalResult,
+  QuizQuestion,
+  ScoreAnalysisItem
+} from '@shared/models';
 import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
 import { QuizDotStatusService } from '@features/topic-quiz/play/flow/quiz-dot-status.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
@@ -138,7 +145,9 @@ describe('Results: Quiz Review survives a refresh', () => {
       quizId: QUIZ,
       totalQuestions: signal(3),
       correctAnswersCountSig: signal(2),
-      getQuestionsInDisplayOrder: jest.fn().mockReturnValue(known ? QUESTIONS : []),
+      getQuestionsInDisplayOrder: jest
+        .fn()
+        .mockReturnValue(known ? QUESTIONS : []),
       questionsSig: () => QUESTIONS,
       userAnswers: [],
       questions: [],
@@ -154,8 +163,14 @@ describe('Results: Quiz Review survives a refresh', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: API_BASE_URL, useValue: BASE },
-        { provide: TOPIC_QUIZ_VERDICT_ADAPTER, useExisting: ApiTopicQuizVerdictAdapter },
-        { provide: ReviewRevealService, useValue: { reveals: () => late$.asObservable() } },
+        {
+          provide: TOPIC_QUIZ_VERDICT_ADAPTER,
+          useExisting: ApiTopicQuizVerdictAdapter
+        },
+        {
+          provide: ReviewRevealService,
+          useValue: { reveals: () => late$.asObservable() }
+        },
         { provide: QuizDotStatusService, useValue: lenient({}) },
         { provide: QuizService, useValue: quizService },
         { provide: QuizDataService, useValue: lenient({}) },
@@ -170,9 +185,17 @@ describe('Results: Quiz Review survives a refresh', () => {
         },
         {
           provide: TimerService,
-          useValue: lenient({ elapsedTimes: [4, 8, 0], completionTime: 12, isCountdown: () => false, timePerQuestion: 0 })
+          useValue: lenient({
+            elapsedTimes: [4, 8, 0],
+            completionTime: 12,
+            isCountdown: () => false,
+            timePerQuestion: 0
+          })
         },
-        { provide: ScoreAnalysisService, useValue: lenient({ buildAnalysis: jest.fn() }) },
+        {
+          provide: ScoreAnalysisService,
+          useValue: lenient({ buildAnalysis: jest.fn() })
+        },
         {
           provide: AchievementService,
           useValue: lenient({
@@ -181,7 +204,10 @@ describe('Results: Quiz Review survives a refresh', () => {
             catalog: jest.fn().mockReturnValue([])
           })
         },
-        { provide: TopicPerformanceHistoryService, useValue: lenient({ record: jest.fn() }) },
+        {
+          provide: TopicPerformanceHistoryService,
+          useValue: lenient({ record: jest.fn() })
+        },
         { provide: ThemeService, useValue: lenient({}) },
         {
           provide: ActivatedRoute,
@@ -192,7 +218,10 @@ describe('Results: Quiz Review survives a refresh', () => {
           }
         },
         { provide: Router, useValue: lenient({}) },
-        { provide: ChangeDetectorRef, useValue: lenient({ markForCheck: jest.fn() }) },
+        {
+          provide: ChangeDetectorRef,
+          useValue: lenient({ markForCheck: jest.fn() })
+        },
         {
           provide: TopicQuizMetadataService,
           useValue: lenient({
@@ -219,19 +248,26 @@ describe('Results: Quiz Review survives a refresh', () => {
   }
 
   /** The Quiz Review rows for each question, exactly as the accordion renders them. */
-  async function reviewRows(): Promise<Array<{ correct: string; expl: string }>> {
-    const f: ComponentFixture<AccordionComponent> = TestBed.createComponent(AccordionComponent);
+  async function reviewRows(): Promise<
+    Array<{ correct: string; expl: string }>
+  > {
+    const f: ComponentFixture<AccordionComponent> =
+      TestBed.createComponent(AccordionComponent);
     f.componentRef.setInput('questions', QUESTIONS);
     f.componentRef.setInput('analysis', results.scoreAnalysis());
     f.detectChanges();
     await Promise.resolve();
     f.detectChanges();
-    for (const h of [...f.nativeElement.querySelectorAll('.qr-header')] as HTMLElement[]) {
+    for (const h of [
+      ...f.nativeElement.querySelectorAll('.qr-header')
+    ] as HTMLElement[]) {
       h.click();
       f.detectChanges();
     }
     return QUESTIONS.map((_, i) => {
-      const rows = [...f.nativeElement.querySelectorAll(`#qr-body-${i} .quiz-summary-text`)].map((e) => {
+      const rows = [
+        ...f.nativeElement.querySelectorAll(`#qr-body-${i} .quiz-summary-text`)
+      ].map((e) => {
         const c = (e as HTMLElement).cloneNode(true) as HTMLElement;
         c.querySelectorAll('i').forEach((x) => x.remove());
         return (c.textContent ?? '').replace(/\s+/g, ' ').trim();
@@ -253,9 +289,18 @@ describe('Results: Quiz Review survives a refresh', () => {
   });
 
   const EXPECTED = [
-    { correct: 'Correct Answer: Option 2 — right one', expl: 'Explanation: Option 2 was correct because it is the one that fits.' },
-    { correct: 'Correct Answers: Options 1 and 3 — right x, right y', expl: 'Explanation: Options 1 and 3 were correct because both of them hold.' },
-    { correct: 'Correct Answers: (not available)', expl: 'Explanation: (no explanation available)' }
+    {
+      correct: 'Correct Answer: Option 2 — right one',
+      expl: 'Explanation: Option 2 was correct because it is the one that fits.'
+    },
+    {
+      correct: 'Correct Answers: Options 1 and 3 — right x, right y',
+      expl: 'Explanation: Options 1 and 3 were correct because both of them hold.'
+    },
+    {
+      correct: 'Correct Answers: (not available)',
+      expl: 'Explanation: (no explanation available)'
+    }
   ];
 
   it('shows answers and explanations on arrival, and STILL shows them after a refresh', async () => {
@@ -278,8 +323,14 @@ describe('Results: Quiz Review survives a refresh', () => {
   });
 
   it.each([
-    ['questions known to Results (shuffled options are restored with the page)', true],
-    ['questions NOT known to Results (a real full-page reload, options not shuffled)', false]
+    [
+      'questions known to Results (shuffled options are restored with the page)',
+      true
+    ],
+    [
+      'questions NOT known to Results (a real full-page reload, options not shuffled)',
+      false
+    ]
   ])('after a refresh, with %s', async (_label, resultsKnowsQuestions) => {
     live = result();
     bootPage();
@@ -306,7 +357,9 @@ describe('Results: Quiz Review survives a refresh', () => {
     http.expectNone(() => true);
 
     // the durable saved result still carries no answer key and no explanation (the user's OWN picks stay)
-    const saved = JSON.parse(sessionStorage.getItem('finalResult') ?? '{}') as FinalResult;
+    const saved = JSON.parse(
+      sessionStorage.getItem('finalResult') ?? '{}'
+    ) as FinalResult;
     for (const item of saved.analysis) {
       expect(item.correctOptionTexts).toBeUndefined();
       expect(item.explanation).toBeUndefined();
@@ -334,13 +387,19 @@ describe('Results: Quiz Review survives a refresh', () => {
     await reviewRows();
 
     // a NEW attempt of the same quiz: new completedAt, no reveals yet
-    const stripped = toDurableFinalResult({ ...result(), completedAt: T0 + 60_000 });
+    const stripped = toDurableFinalResult({
+      ...result(),
+      completedAt: T0 + 60_000
+    });
     sessionStorage.setItem('finalResult', JSON.stringify(stripped));
     live = null;
     bootPage();
     openResults();
     const rows = await reviewRows();
-    expect(rows[0]).toEqual({ correct: 'Correct Answers: (not available)', expl: 'Explanation: (no explanation available)' });
+    expect(rows[0]).toEqual({
+      correct: 'Correct Answers: (not available)',
+      expl: 'Explanation: (no explanation available)'
+    });
     expect(rows[1].correct).toBe('Correct Answers: (not available)');
   });
 
@@ -348,7 +407,9 @@ describe('Results: Quiz Review survives a refresh', () => {
     live = result();
     bootPage();
     openResults();
-    const key = Object.keys(sessionStorage).find((k) => /review/i.test(k) && k !== 'finalResult');
+    const key = Object.keys(sessionStorage).find(
+      (k) => /review/i.test(k) && k !== 'finalResult'
+    );
     expect(key).toBeDefined();
     sessionStorage.setItem(key!, '{"not":"valid"');
     live = null;
@@ -364,25 +425,45 @@ describe('Results: Quiz Review survives a refresh', () => {
         v: 1,
         quizId: QUIZ,
         completedAt: T0,
-        reveals: [{ questionText: Q_SINGLE, correctOptionTexts: ['not an option'], explanation: 'x' }]
+        reveals: [
+          {
+            questionText: Q_SINGLE,
+            correctOptionTexts: ['not an option'],
+            explanation: 'x'
+          }
+        ]
       })
     );
     bootPage();
     openResults();
-    expect((await reviewRows())[0].correct).toBe('Correct Answers: (not available)');
+    expect((await reviewRows())[0].correct).toBe(
+      'Correct Answers: (not available)'
+    );
   });
 
   it('keeps a reveal that arrived LATE (after the quiz ended) through a refresh', async () => {
     // Q_MULTI was left partially answered: no reveal when Results opens
     const partial = result();
-    partial.analysis[1] = { ...partial.analysis[1], correctOptionTexts: undefined, correctOptionIds: [], explanation: null };
+    partial.analysis[1] = {
+      ...partial.analysis[1],
+      correctOptionTexts: undefined,
+      correctOptionIds: [],
+      explanation: null
+    };
     live = partial;
     bootPage();
     openResults();
-    expect((await reviewRows())[1]).toEqual({ correct: 'Correct Answers: (not available)', expl: 'Explanation: (no explanation available)' });
+    expect((await reviewRows())[1]).toEqual({
+      correct: 'Correct Answers: (not available)',
+      expl: 'Explanation: (no explanation available)'
+    });
 
     // its signed deadline passes and the authorized reveal arrives by itself
-    late$.next({ questionText: Q_MULTI, correctOptionTexts: ['right x', 'right y'], explanation: 'both of them hold' });
+    late$.next({
+      questionText: Q_MULTI,
+      correctOptionTexts: ['right x', 'right y'],
+      explanation: 'both of them hold'
+    });
     expect((await reviewRows())[1]).toEqual(EXPECTED[1]);
 
     // refresh: still there, and still no request

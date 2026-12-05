@@ -1,5 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
+import {
+  ActivatedRouteSnapshot,
+  Router,
+  RouterStateSnapshot,
+  UrlTree
+} from '@angular/router';
 import { of } from 'rxjs';
 
 import { QuizGuard } from './quiz-guard';
@@ -32,7 +37,9 @@ describe('QuizGuard', () => {
   }
 
   function setCounts(counts: Record<string, number | null>): void {
-    metadataApi.questionCountByQuiz.mockReturnValue(new Map(Object.entries(counts)));
+    metadataApi.questionCountByQuiz.mockReturnValue(
+      new Map(Object.entries(counts))
+    );
   }
 
   beforeEach(() => {
@@ -67,17 +74,28 @@ describe('QuizGuard', () => {
   });
 
   it('redirects to /quiz when quizId is missing — no metadata call made', (done) => {
-    (guard.canActivate(makeRoute({}), mockRouterState) as any).subscribe((result: unknown) => {
-      expect(router.createUrlTree).toHaveBeenCalledWith(['/quiz']);
-      expect(result).toBeInstanceOf(UrlTree);
-      expect(metadataApi.load).not.toHaveBeenCalled();
-      done();
-    });
+    (guard.canActivate(makeRoute({}), mockRouterState) as any).subscribe(
+      (result: unknown) => {
+        expect(router.createUrlTree).toHaveBeenCalledWith(['/quiz']);
+        expect(result).toBeInstanceOf(UrlTree);
+        expect(metadataApi.load).not.toHaveBeenCalled();
+        done();
+      }
+    );
   });
 
   it('redirects to question 1 when questionIndex is missing — no metadata call made', (done) => {
-    (guard.canActivate(makeRoute({ quizId: 'angular' }), mockRouterState) as any).subscribe(() => {
-      expect(router.createUrlTree).toHaveBeenCalledWith(['/quiz/question', 'angular', 1]);
+    (
+      guard.canActivate(
+        makeRoute({ quizId: 'angular' }),
+        mockRouterState
+      ) as any
+    ).subscribe(() => {
+      expect(router.createUrlTree).toHaveBeenCalledWith([
+        '/quiz/question',
+        'angular',
+        1
+      ]);
       expect(metadataApi.load).not.toHaveBeenCalled();
       done();
     });
@@ -90,7 +108,10 @@ describe('QuizGuard', () => {
         mockRouterState
       ) as any
     ).subscribe(() => {
-      expect(router.createUrlTree).toHaveBeenCalledWith(['/quiz/intro', 'angular']);
+      expect(router.createUrlTree).toHaveBeenCalledWith([
+        '/quiz/intro',
+        'angular'
+      ]);
       done();
     });
   });
@@ -102,7 +123,11 @@ describe('QuizGuard', () => {
         mockRouterState
       ) as any
     ).subscribe(() => {
-      expect(router.createUrlTree).toHaveBeenCalledWith(['/quiz/question', 'angular', 1]);
+      expect(router.createUrlTree).toHaveBeenCalledWith([
+        '/quiz/question',
+        'angular',
+        1
+      ]);
       done();
     });
   });
@@ -167,7 +192,11 @@ describe('QuizGuard', () => {
         mockRouterState
       ) as any
     ).subscribe(() => {
-      expect(router.createUrlTree).toHaveBeenCalledWith(['/quiz/question', 'angular', 2]);
+      expect(router.createUrlTree).toHaveBeenCalledWith([
+        '/quiz/question',
+        'angular',
+        2
+      ]);
       done();
     });
   });
@@ -230,7 +259,12 @@ describe('QuizGuard', () => {
   describe('direct entry to any valid question index', () => {
     const open = (quizId: string, questionIndex: string): Promise<unknown> =>
       new Promise((resolve) =>
-        (guard.canActivate(makeRoute({ quizId, questionIndex }), mockRouterState) as any).subscribe(resolve)
+        (
+          guard.canActivate(
+            makeRoute({ quizId, questionIndex }),
+            mockRouterState
+          ) as any
+        ).subscribe(resolve)
       );
 
     it('a brand-new attempt (nothing answered) may open question 3 directly, and 5 of 6', async () => {
@@ -258,11 +292,22 @@ describe('QuizGuard', () => {
     it('index validation is kept: out-of-range still redirects, malformed still goes to intro, < 1 to question 1', async () => {
       setCounts({ angular: 6 });
       await open('angular', '99');
-      expect(router.createUrlTree).toHaveBeenLastCalledWith(['/quiz/question', 'angular', 6]);
+      expect(router.createUrlTree).toHaveBeenLastCalledWith([
+        '/quiz/question',
+        'angular',
+        6
+      ]);
       await open('angular', 'abc');
-      expect(router.createUrlTree).toHaveBeenLastCalledWith(['/quiz/intro', 'angular']);
+      expect(router.createUrlTree).toHaveBeenLastCalledWith([
+        '/quiz/intro',
+        'angular'
+      ]);
       await open('angular', '0');
-      expect(router.createUrlTree).toHaveBeenLastCalledWith(['/quiz/question', 'angular', 1]);
+      expect(router.createUrlTree).toHaveBeenLastCalledWith([
+        '/quiz/question',
+        'angular',
+        1
+      ]);
     });
   });
 });

@@ -14,7 +14,9 @@ beforeEach(() => {
   sessionStorage.clear();
   localStorage.clear();
   TestBed.resetTestingModule();
-  TestBed.configureTestingModule({ providers: [InterviewSessionReferenceStorage] });
+  TestBed.configureTestingModule({
+    providers: [InterviewSessionReferenceStorage]
+  });
   storage = TestBed.inject(InterviewSessionReferenceStorage);
 });
 afterEach(() => {
@@ -22,7 +24,8 @@ afterEach(() => {
   localStorage.clear();
 });
 
-const stored = () => JSON.parse(sessionStorage.getItem(SK_INTERVIEW_SESSION_REF) ?? 'null');
+const stored = () =>
+  JSON.parse(sessionStorage.getItem(SK_INTERVIEW_SESSION_REF) ?? 'null');
 
 describe('round trip', () => {
   it('writes and reads the minimal reference', () => {
@@ -98,7 +101,8 @@ describe('round trip', () => {
 });
 
 describe('untrusted storage is validated', () => {
-  const put = (value: string) => sessionStorage.setItem(SK_INTERVIEW_SESSION_REF, value);
+  const put = (value: string) =>
+    sessionStorage.setItem(SK_INTERVIEW_SESSION_REF, value);
 
   it.each([
     ['malformed JSON', '{ not json'],
@@ -106,21 +110,47 @@ describe('untrusted storage is validated', () => {
     ['null', 'null'],
     [
       'wrong version',
-      JSON.stringify({ version: 1, sessionId: 'x', sessionToken: TOKEN, currentIndex: 0 })
+      JSON.stringify({
+        version: 1,
+        sessionId: 'x',
+        sessionToken: TOKEN,
+        currentIndex: 0
+      })
     ],
-    ['missing sessionId', JSON.stringify({ version: 2, sessionToken: TOKEN, currentIndex: 0 })],
+    [
+      'missing sessionId',
+      JSON.stringify({ version: 2, sessionToken: TOKEN, currentIndex: 0 })
+    ],
     [
       'blank sessionId',
-      JSON.stringify({ version: 2, sessionId: '  ', sessionToken: TOKEN, currentIndex: 0 })
+      JSON.stringify({
+        version: 2,
+        sessionId: '  ',
+        sessionToken: TOKEN,
+        currentIndex: 0
+      })
     ],
-    ['missing token', JSON.stringify({ version: 2, sessionId: 'x', currentIndex: 0 })],
+    [
+      'missing token',
+      JSON.stringify({ version: 2, sessionId: 'x', currentIndex: 0 })
+    ],
     [
       'negative index',
-      JSON.stringify({ version: 2, sessionId: 'x', sessionToken: TOKEN, currentIndex: -1 })
+      JSON.stringify({
+        version: 2,
+        sessionId: 'x',
+        sessionToken: TOKEN,
+        currentIndex: -1
+      })
     ],
     [
       'float index',
-      JSON.stringify({ version: 2, sessionId: 'x', sessionToken: TOKEN, currentIndex: 1.5 })
+      JSON.stringify({
+        version: 2,
+        sessionId: 'x',
+        sessionToken: TOKEN,
+        currentIndex: 1.5
+      })
     ]
   ])('rejects and removes %s', (_label, value) => {
     put(value);
@@ -229,7 +259,10 @@ describe('legacy cleanup', () => {
   });
 
   it('does NOT sanitize interviewAttemptHistory:v1 — that is Stage 9E', () => {
-    localStorage.setItem('interviewAttemptHistory:v1', '{"version":1,"attempts":[{"correct":3}]}');
+    localStorage.setItem(
+      'interviewAttemptHistory:v1',
+      '{"version":1,"attempts":[{"correct":3}]}'
+    );
     storage.purgeLegacyKeys();
     expect(localStorage.getItem('interviewAttemptHistory:v1')).toBe(
       '{"version":1,"attempts":[{"correct":3}]}'

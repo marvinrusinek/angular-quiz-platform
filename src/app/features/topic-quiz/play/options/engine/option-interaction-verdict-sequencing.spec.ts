@@ -49,7 +49,8 @@ const BANK = [
 
 // jsdom here has no structuredClone; QuizService uses it at construction.
 if (typeof (globalThis as any).structuredClone !== 'function') {
-  (globalThis as any).structuredClone = (value: unknown) => JSON.parse(JSON.stringify(value));
+  (globalThis as any).structuredClone = (value: unknown) =>
+    JSON.parse(JSON.stringify(value));
 }
 
 let selectedOptionService: SelectedOptionService;
@@ -65,7 +66,10 @@ beforeEach(() => {
       provideHttpClientTesting(),
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
       }
     ]
   });
@@ -76,7 +80,9 @@ beforeEach(() => {
   // mocked bank. S4 removed that constructor-time seed (it was handing every
   // session the FIRST quiz in the bank regardless of route), so a spec that
   // needs questions now has to say so.
-  quizService.questions = JSON.parse(JSON.stringify(BANK[0]!.questions)) as never;
+  quizService.questions = JSON.parse(
+    JSON.stringify(BANK[0]!.questions)
+  ) as never;
 
   selectedOptionService = TestBed.inject(SelectedOptionService);
   verdicts = TestBed.inject(QuestionVerdictService);
@@ -89,7 +95,8 @@ afterEach(() => {
 });
 
 /** What the click path and the later ngDoCheck sync both call. */
-const publish = (texts: string[]) => selectedOptionService.setUiSelectedTextsForQuestion(0, texts);
+const publish = (texts: string[]) =>
+  selectedOptionService.setUiSelectedTextsForQuestion(0, texts);
 
 describe('one submission per real selection change', () => {
   it('a selection submits exactly once', () => {
@@ -161,7 +168,11 @@ describe('identity used for submission', () => {
   it('submits with quizId + exact questionText, and option TEXTS only', () => {
     publish(['map']);
 
-    expect(checkSpy).toHaveBeenCalledWith('rxjs', MULTI, expect.arrayContaining(['map']));
+    expect(checkSpy).toHaveBeenCalledWith(
+      'rxjs',
+      MULTI,
+      expect.arrayContaining(['map'])
+    );
 
     // No id, index or opaque reference anywhere in the call.
     const [, , texts] = checkSpy.mock.calls[0]!;

@@ -62,13 +62,16 @@ export class ScoreAnalysisService {
       // The bank scan that used to sit here is gone. It was the last place
       // Results could rebuild the answer key at exactly the moment it is meant
       // to be unnecessary.
-      const correctTexts = authorized ? authorized.correctOptionTexts.map((t) => norm(t)) : [];
+      const correctTexts = authorized
+        ? authorized.correctOptionTexts.map((t) => norm(t))
+        : [];
 
       // Mirror the accordion exactly: ALL correct answers must be selected.
       // With no authorized reveal `correctTexts` is empty, so this is false —
       // an unanswered question contributes zero rather than being judged.
       const wasCorrect =
-        correctTexts.length > 0 && correctTexts.every((ct) => selectedTexts.includes(ct));
+        correctTexts.length > 0 &&
+        correctTexts.every((ct) => selectedTexts.includes(ct));
 
       // Ids are resolved FROM the authorized texts, not by re-reading
       // correctness — kept only so snapshots persisted by earlier builds and
@@ -82,10 +85,14 @@ export class ScoreAnalysisService {
         questionIndex: i,
         questionText,
         wasCorrect,
-        selectedOptionIds: selected.map((s) => s.optionId).filter((id) => id.length > 0),
+        selectedOptionIds: selected
+          .map((s) => s.optionId)
+          .filter((id) => id.length > 0),
         correctOptionIds,
         selectedOptionTexts: selected.map((s) => s.text),
-        correctOptionTexts: authorized ? [...authorized.correctOptionTexts] : correctTexts,
+        correctOptionTexts: authorized
+          ? [...authorized.correctOptionTexts]
+          : correctTexts,
         explanation: authorized ? authorized.explanation : null
       };
     });
@@ -104,27 +111,40 @@ export class ScoreAnalysisService {
    * Distinct from "no verdict": `incomplete` is an answer, `idle` is silence.
    * Only the former may veto credit on its own.
    */
-  private isIncomplete(quizId: string | undefined, questionText: string): boolean {
+  private isIncomplete(
+    quizId: string | undefined,
+    questionText: string
+  ): boolean {
     if (!quizId || !questionText) return false;
 
-    const verdicts = this.tryGet<QuestionVerdictService>(QuestionVerdictService);
+    const verdicts = this.tryGet<QuestionVerdictService>(
+      QuestionVerdictService
+    );
     return verdicts?.verdictFor(quizId, questionText).phase === 'incomplete';
   }
 
   private authorizedReveal(
     quizId: string | undefined,
     questionText: string
-  ): { correctOptionTexts: readonly string[]; explanation: string | null } | null {
+  ): {
+    correctOptionTexts: readonly string[];
+    explanation: string | null;
+  } | null {
     if (!quizId || !questionText) return null;
 
-    const verdicts = this.tryGet<QuestionVerdictService>(QuestionVerdictService);
+    const verdicts = this.tryGet<QuestionVerdictService>(
+      QuestionVerdictService
+    );
     if (!verdicts) return null;
 
     const state = verdicts.verdictFor(quizId, questionText);
     if (state.phase !== 'resolved' && state.phase !== 'expired') return null;
     if (state.correctOptionTexts.length === 0) return null;
 
-    return { correctOptionTexts: state.correctOptionTexts, explanation: state.explanation };
+    return {
+      correctOptionTexts: state.correctOptionTexts,
+      explanation: state.explanation
+    };
   }
 
   /**
@@ -175,7 +195,10 @@ export class ScoreAnalysisService {
       .filter((o) => o.text.length > 0);
   }
 
-  private matchOption(options: Option[], sel: { optionId?: number; text?: string }): number {
+  private matchOption(
+    options: Option[],
+    sel: { optionId?: number; text?: string }
+  ): number {
     let idx = options.findIndex(
       (o) =>
         o.optionId != null &&

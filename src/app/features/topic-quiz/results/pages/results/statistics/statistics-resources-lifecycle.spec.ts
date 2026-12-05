@@ -1,6 +1,9 @@
 import { signal } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting
+} from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 
@@ -25,7 +28,11 @@ const BASE = 'https://api.test/api';
 const url = (id: string): string => `${BASE}/quizzes/${id}/resources`;
 const LINKS = [
   { title: 'Router guide', url: 'https://angular.dev/router', host: 'Angular' },
-  { title: 'Router API', url: 'https://angular.dev/api/router', host: 'Angular' }
+  {
+    title: 'Router API',
+    url: 'https://angular.dev/api/router',
+    host: 'Angular'
+  }
 ];
 
 let http: HttpTestingController;
@@ -69,7 +76,8 @@ function build(opts: { inputId?: string; serviceId?: string } = {}): void {
   });
   http = TestBed.inject(HttpTestingController);
   fixture = TestBed.createComponent(StatisticsComponent);
-  if (opts.inputId !== undefined) fixture.componentRef.setInput('quizId', opts.inputId);
+  if (opts.inputId !== undefined)
+    fixture.componentRef.setInput('quizId', opts.inputId);
   fixture.componentRef.setInput('viewMode', 'resources');
   fixture.detectChanges();
 }
@@ -86,10 +94,16 @@ const settle = async (): Promise<void> => {
   }
 };
 const el = (): HTMLElement => fixture.nativeElement as HTMLElement;
-const status = (): string => (el().querySelector('.resources-status')?.textContent ?? '').replace(/\s+/g, ' ').trim();
+const status = (): string =>
+  (el().querySelector('.resources-status')?.textContent ?? '')
+    .replace(/\s+/g, ' ')
+    .trim();
 const titles = (): string[] =>
-  Array.from(el().querySelectorAll('.resources-rows .resource-visible')).map((n) => n.textContent!.replace(/\s+/g, ' ').trim());
-const retryButton = (): HTMLButtonElement | null => el().querySelector<HTMLButtonElement>('button.resources-retry');
+  Array.from(el().querySelectorAll('.resources-rows .resource-visible')).map(
+    (n) => n.textContent!.replace(/\s+/g, ' ').trim()
+  );
+const retryButton = (): HTMLButtonElement | null =>
+  el().querySelector<HTMLButtonElement>('button.resources-retry');
 const comp = (): StatisticsComponent => fixture.componentInstance;
 
 afterEach(() => {
@@ -117,7 +131,10 @@ describe('the quiz id lifecycle', () => {
     await settle();
     http.expectOne(url('router')).flush({ quizId: 'router', resources: LINKS });
     await settle();
-    expect(titles()).toEqual(['Router guide — Angular', 'Router API — Angular']);
+    expect(titles()).toEqual([
+      'Router guide — Angular',
+      'Router API — Angular'
+    ]);
   });
 
   it('requests for an id given ONLY as the input (the service has none)', async () => {
@@ -160,7 +177,16 @@ describe('the quiz id lifecycle', () => {
     expect(titles()).toEqual([]);
     expect(comp().resources()).toEqual([]);
 
-    second.flush({ quizId: 'signals', resources: [{ title: 'Signals guide', url: 'https://angular.dev/signals', host: 'Angular' }] });
+    second.flush({
+      quizId: 'signals',
+      resources: [
+        {
+          title: 'Signals guide',
+          url: 'https://angular.dev/signals',
+          host: 'Angular'
+        }
+      ]
+    });
     await settle();
     expect(titles()).toEqual(['Signals guide — Angular']);
   });
@@ -197,11 +223,15 @@ describe('existing result contracts', () => {
   it('a FAILED request is the alert with a Try again button, never the empty message', async () => {
     build({ inputId: 'router' });
     await settle();
-    http.expectOne(url('router')).flush('boom', { status: 500, statusText: 'Server Error' });
+    http
+      .expectOne(url('router'))
+      .flush('boom', { status: 500, statusText: 'Server Error' });
     await settle();
 
     expect(comp().resourcesStatus()).toBe('failed');
-    expect(el().querySelector('.resources-status')!.getAttribute('role')).toBe('alert');
+    expect(el().querySelector('.resources-status')!.getAttribute('role')).toBe(
+      'alert'
+    );
     expect(status()).toContain("couldn't be loaded");
     expect(status()).not.toContain('no learning resources');
     expect(retryButton()).not.toBeNull();
@@ -233,7 +263,12 @@ describe('existing result contracts', () => {
     build({ inputId: 'router' });
     await settle();
     http.expectOne(url('router')).flush({
-      resources: [{ title: 'Good', url: 'https://a.test', host: 'A' }, { title: '', url: 'https://b.test' }, null, { title: 'No url' }]
+      resources: [
+        { title: 'Good', url: 'https://a.test', host: 'A' },
+        { title: '', url: 'https://b.test' },
+        null,
+        { title: 'No url' }
+      ]
     });
     await settle();
     expect(titles()).toEqual(['Good — A']);
@@ -244,7 +279,9 @@ describe('Try again', () => {
   async function failFirst(): Promise<void> {
     build({ inputId: 'router' });
     await settle();
-    http.expectOne(url('router')).flush('boom', { status: 503, statusText: 'Unavailable' });
+    http
+      .expectOne(url('router'))
+      .flush('boom', { status: 503, statusText: 'Unavailable' });
     await settle();
   }
 
@@ -254,7 +291,9 @@ describe('Try again', () => {
     await settle();
 
     expect(status()).toContain('Loading learning resources');
-    expect(el().querySelector('.resources-status')!.getAttribute('role')).toBe('status');
+    expect(el().querySelector('.resources-status')!.getAttribute('role')).toBe(
+      'status'
+    );
     expect(retryButton()).toBeNull();
     http.expectOne(url('router')).flush({ quizId: 'router', resources: LINKS });
     await settle();
@@ -266,7 +305,9 @@ describe('Try again', () => {
     await failFirst();
     retryButton()!.click();
     await settle();
-    http.expectOne(url('router')).flush('boom', { status: 500, statusText: 'x' });
+    http
+      .expectOne(url('router'))
+      .flush('boom', { status: 500, statusText: 'x' });
     await settle();
     expect(comp().resourcesStatus()).toBe('failed');
 

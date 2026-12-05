@@ -82,6 +82,8 @@ export function questionFromApiView(
 }
 
 /** A whole quiz's questions, in the order the server returned them. */
-export function questionsFromApiViews(views: readonly TopicQuizQuestionView[]): QuizQuestion[] {
+export function questionsFromApiViews(
+  views: readonly TopicQuizQuestionView[]
+): QuizQuestion[] {
   return views.map((view, index) => questionFromApiView(view, index));
 }

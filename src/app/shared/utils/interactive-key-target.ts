@@ -32,7 +32,9 @@ const INTERACTIVE_SELECTOR = [
   '[role="treeitem"]'
 ].join(',');
 
-export function isInteractiveKeyTarget(target: EventTarget | null | undefined): boolean {
+export function isInteractiveKeyTarget(
+  target: EventTarget | null | undefined
+): boolean {
   const el = target as Element | null | undefined;
   if (!el || typeof el.closest !== 'function') return false;
   try {

@@ -1,4 +1,8 @@
-import { deriveHeadingHtml, shouldShowFet, HeadingInputs } from './heading-model';
+import {
+  deriveHeadingHtml,
+  shouldShowFet,
+  HeadingInputs
+} from './heading-model';
 
 /**
  * Stage 1 of the heading/FET refactor: lock the heading-derivation rules as an
@@ -19,7 +23,10 @@ const base: HeadingInputs = {
   interactedThisVisit: false
 };
 
-const inputs = (over: Partial<HeadingInputs>): HeadingInputs => ({ ...base, ...over });
+const inputs = (over: Partial<HeadingInputs>): HeadingInputs => ({
+  ...base,
+  ...over
+});
 
 describe('heading-model: shouldShowFet', () => {
   it('single-answer, unanswered → question (no FET)', () => {
@@ -27,37 +34,59 @@ describe('heading-model: shouldShowFet', () => {
   });
 
   it('single-answer, answered correctly → FET', () => {
-    expect(shouldShowFet(inputs({ hasInteracted: true, isSingleAnswered: true }))).toBe(true);
+    expect(
+      shouldShowFet(inputs({ hasInteracted: true, isSingleAnswered: true }))
+    ).toBe(true);
   });
 
   it('multi-answer, in progress (interacted, not complete) → question + banner (no FET)', () => {
-    expect(shouldShowFet(inputs({ isMultiAnswer: true, hasInteracted: true }))).toBe(false);
+    expect(
+      shouldShowFet(inputs({ isMultiAnswer: true, hasInteracted: true }))
+    ).toBe(false);
   });
 
   it('multi-answer, complete → FET', () => {
     expect(
       shouldShowFet(
-        inputs({ isMultiAnswer: true, hasInteracted: true, isMultiAnswerComplete: true })
+        inputs({
+          isMultiAnswer: true,
+          hasInteracted: true,
+          isMultiAnswerComplete: true
+        })
       )
     ).toBe(true);
   });
 
   it('timeout reveals the FET even without interaction', () => {
     expect(shouldShowFet(inputs({ isTimedOut: true }))).toBe(true);
-    expect(shouldShowFet(inputs({ isMultiAnswer: true, isTimedOut: true }))).toBe(true);
+    expect(
+      shouldShowFet(inputs({ isMultiAnswer: true, isTimedOut: true }))
+    ).toBe(true);
   });
 
   it('no interaction and no timeout → never FET', () => {
     expect(shouldShowFet(inputs({ isSingleAnswered: true }))).toBe(false);
-    expect(shouldShowFet(inputs({ isMultiAnswer: true, isMultiAnswerComplete: true }))).toBe(false);
+    expect(
+      shouldShowFet(
+        inputs({ isMultiAnswer: true, isMultiAnswerComplete: true })
+      )
+    ).toBe(false);
   });
 
   // §5.3 — cold load / options not ready never shows a (stale) FET.
   it('cold load (options not ready) → never FET, even when otherwise resolved', () => {
     expect(
-      shouldShowFet(inputs({ optionsReady: false, hasInteracted: true, isSingleAnswered: true }))
+      shouldShowFet(
+        inputs({
+          optionsReady: false,
+          hasInteracted: true,
+          isSingleAnswered: true
+        })
+      )
     ).toBe(false);
-    expect(shouldShowFet(inputs({ optionsReady: false, isTimedOut: true }))).toBe(false);
+    expect(
+      shouldShowFet(inputs({ optionsReady: false, isTimedOut: true }))
+    ).toBe(false);
   });
 
   // §5.2 / §5.11 — on a revisit the FET is suppressed for a RESOLVED (answered)
@@ -67,7 +96,11 @@ describe('heading-model: shouldShowFet', () => {
   it('revisit (navigated here, not re-answered) → never FET when resolved by answering', () => {
     expect(
       shouldShowFet(
-        inputs({ isNavigatingToPrevious: true, hasInteracted: true, isSingleAnswered: true })
+        inputs({
+          isNavigatingToPrevious: true,
+          hasInteracted: true,
+          isSingleAnswered: true
+        })
       )
     ).toBe(false);
     expect(
@@ -85,7 +118,9 @@ describe('heading-model: shouldShowFet', () => {
   // §5.6 — a first-time timeout on the live view (not a revisit) reveals the FET.
   it('live first-time timeout (not a revisit) → FET', () => {
     expect(shouldShowFet(inputs({ isTimedOut: true }))).toBe(true);
-    expect(shouldShowFet(inputs({ isTimedOut: true, isNavigatingToPrevious: false }))).toBe(true);
+    expect(
+      shouldShowFet(inputs({ isTimedOut: true, isNavigatingToPrevious: false }))
+    ).toBe(true);
   });
 
   // §5.7 — completing a question REACHED BY NAVIGATION still shows the FET, even
@@ -136,10 +171,16 @@ describe('heading-model: shouldShowFet', () => {
   // isNavigatingToPrevious is stale-true and interactedThisVisit is false (no
   // click). The FET must STILL show — isTimedOut overrides the revisit guard.
   it('live timeout with stale isNavigatingToPrevious + no interaction → FET', () => {
-    expect(shouldShowFet(inputs({ isTimedOut: true, isNavigatingToPrevious: true }))).toBe(true);
+    expect(
+      shouldShowFet(inputs({ isTimedOut: true, isNavigatingToPrevious: true }))
+    ).toBe(true);
     expect(
       shouldShowFet(
-        inputs({ isTimedOut: true, isNavigatingToPrevious: true, interactedThisVisit: false })
+        inputs({
+          isTimedOut: true,
+          isNavigatingToPrevious: true,
+          interactedThisVisit: false
+        })
       )
     ).toBe(true);
   });
@@ -151,12 +192,20 @@ describe('heading-model: shouldShowFet', () => {
 describe('heading-model: deferred feedback (Interview Mode)', () => {
   it('forces the question text even when single-answered', () => {
     expect(
-      shouldShowFet(inputs({ deferFeedback: true, hasInteracted: true, isSingleAnswered: true }))
+      shouldShowFet(
+        inputs({
+          deferFeedback: true,
+          hasInteracted: true,
+          isSingleAnswered: true
+        })
+      )
     ).toBe(false);
   });
 
   it('forces the question text even on a timeout', () => {
-    expect(shouldShowFet(inputs({ deferFeedback: true, isTimedOut: true }))).toBe(false);
+    expect(
+      shouldShowFet(inputs({ deferFeedback: true, isTimedOut: true }))
+    ).toBe(false);
   });
 
   it('forces the question text even when a multi-answer is complete', () => {
@@ -173,14 +222,26 @@ describe('heading-model: deferred feedback (Interview Mode)', () => {
   });
 
   it('deriveHeadingHtml returns the question text while deferred', () => {
-    const i = inputs({ deferFeedback: true, hasInteracted: true, isSingleAnswered: true });
+    const i = inputs({
+      deferFeedback: true,
+      hasInteracted: true,
+      isSingleAnswered: true
+    });
     expect(deriveHeadingHtml(i)).toBe(i.questionHtml);
   });
 
   it('immediate feedback (deferFeedback absent) is unchanged', () => {
-    expect(shouldShowFet(inputs({ hasInteracted: true, isSingleAnswered: true }))).toBe(true);
     expect(
-      shouldShowFet(inputs({ deferFeedback: false, hasInteracted: true, isSingleAnswered: true }))
+      shouldShowFet(inputs({ hasInteracted: true, isSingleAnswered: true }))
+    ).toBe(true);
+    expect(
+      shouldShowFet(
+        inputs({
+          deferFeedback: false,
+          hasInteracted: true,
+          isSingleAnswered: true
+        })
+      )
     ).toBe(true);
   });
 });
@@ -206,7 +267,8 @@ describe('heading-model: deriveHeadingHtml', () => {
   });
 
   it('a genuine timeout with explanation text renders through the ordinary FET path — no special wrapper', () => {
-    const FET = 'Option 1 is correct because change detection keeps the view in sync.';
+    const FET =
+      'Option 1 is correct because change detection keeps the view in sync.';
     const html = deriveHeadingHtml(inputs({ isTimedOut: true, fetHtml: FET }));
     expect(html).toBe(FET);
     expect(html).not.toContain('Time&#39;s up');
@@ -217,7 +279,11 @@ describe('heading-model: deriveHeadingHtml', () => {
 
   it('still falls back to the question when the FET is due for a NON-timeout reason', () => {
     // Unchanged: an answered question with no explanation shows the question.
-    const i = inputs({ hasInteracted: true, isSingleAnswered: true, fetHtml: '   ' });
+    const i = inputs({
+      hasInteracted: true,
+      isSingleAnswered: true,
+      fetHtml: '   '
+    });
     expect(deriveHeadingHtml(i)).toBe(i.questionHtml);
   });
 
@@ -245,7 +311,9 @@ describe('heading-model: genuine timeout uses the ordinary FET presentation, not
   const FET = 'Option 1 is correct because TS uses structural typing.';
 
   it('a timeout with explanation text renders IDENTICALLY to a normal answered reveal', () => {
-    const timedOutHtml = deriveHeadingHtml(inputs({ isTimedOut: true, fetHtml: FET }));
+    const timedOutHtml = deriveHeadingHtml(
+      inputs({ isTimedOut: true, fetHtml: FET })
+    );
     const answeredHtml = deriveHeadingHtml(
       inputs({ hasInteracted: true, isSingleAnswered: true, fetHtml: FET })
     );
@@ -264,7 +332,9 @@ describe('heading-model: genuine timeout uses the ordinary FET presentation, not
   });
 
   it('shows the QUESTION, not any notice, when nothing may be revealed yet', () => {
-    const html = deriveHeadingHtml(inputs({ hasInteracted: true, fetHtml: FET }));
+    const html = deriveHeadingHtml(
+      inputs({ hasInteracted: true, fetHtml: FET })
+    );
     expect(html).toBe(base.questionHtml);
   });
 });
@@ -293,24 +363,71 @@ describe('heading-model: genuine timeout uses the ordinary FET presentation, not
  */
 describe('heading-model: direct URL entry shows the question text first', () => {
   it('suppresses the explanation even for an earned, answered-correctly or expired verdict', () => {
-    expect(shouldShowFet(inputs({ directEntry: true, verdictEarnedReveal: true }))).toBe(false);
-    expect(shouldShowFet(inputs({ directEntry: true, verdictEarnedReveal: true, verdictAnsweredCorrectly: true }))).toBe(false);
-    expect(shouldShowFet(inputs({ directEntry: true, verdictEarnedReveal: true, verdictExpired: true }))).toBe(false);
+    expect(
+      shouldShowFet(inputs({ directEntry: true, verdictEarnedReveal: true }))
+    ).toBe(false);
+    expect(
+      shouldShowFet(
+        inputs({
+          directEntry: true,
+          verdictEarnedReveal: true,
+          verdictAnsweredCorrectly: true
+        })
+      )
+    ).toBe(false);
+    expect(
+      shouldShowFet(
+        inputs({
+          directEntry: true,
+          verdictEarnedReveal: true,
+          verdictExpired: true
+        })
+      )
+    ).toBe(false);
   });
 
   it('yields to a genuine interaction or a live timeout during this visit', () => {
-    expect(shouldShowFet(inputs({ directEntry: true, interactedThisVisit: true, hasInteracted: true, isSingleAnswered: true }))).toBe(true);
-    expect(shouldShowFet(inputs({ directEntry: true, isTimedOut: true }))).toBe(true);
+    expect(
+      shouldShowFet(
+        inputs({
+          directEntry: true,
+          interactedThisVisit: true,
+          hasInteracted: true,
+          isSingleAnswered: true
+        })
+      )
+    ).toBe(true);
+    expect(shouldShowFet(inputs({ directEntry: true, isTimedOut: true }))).toBe(
+      true
+    );
   });
 
   it('does nothing when it is not a direct entry (absent behaves as false)', () => {
     expect(shouldShowFet(inputs({ verdictEarnedReveal: true }))).toBe(true);
-    expect(shouldShowFet(inputs({ directEntry: false, verdictEarnedReveal: true }))).toBe(true);
+    expect(
+      shouldShowFet(inputs({ directEntry: false, verdictEarnedReveal: true }))
+    ).toBe(true);
   });
 
   it('Interview Mode and cold load still win', () => {
-    expect(shouldShowFet(inputs({ directEntry: false, verdictEarnedReveal: true, deferFeedback: true }))).toBe(false);
-    expect(shouldShowFet(inputs({ directEntry: false, verdictEarnedReveal: true, optionsReady: false }))).toBe(false);
+    expect(
+      shouldShowFet(
+        inputs({
+          directEntry: false,
+          verdictEarnedReveal: true,
+          deferFeedback: true
+        })
+      )
+    ).toBe(false);
+    expect(
+      shouldShowFet(
+        inputs({
+          directEntry: false,
+          verdictEarnedReveal: true,
+          optionsReady: false
+        })
+      )
+    ).toBe(false);
   });
 });
 
@@ -386,13 +503,18 @@ describe('heading-model: verdictEarnedReveal restores the FET across a reload', 
   });
 
   it('deriveHeadingHtml renders the restored FET text on a cold reload', () => {
-    const FET = 'Option 1 is correct because change detection keeps the view in sync.';
-    const html = deriveHeadingHtml(inputs({ verdictEarnedReveal: true, fetHtml: FET }));
+    const FET =
+      'Option 1 is correct because change detection keeps the view in sync.';
+    const html = deriveHeadingHtml(
+      inputs({ verdictEarnedReveal: true, fetHtml: FET })
+    );
     expect(html).toBe(FET);
   });
 
   it('cold reload with an earned verdict but no FET text yet falls back to the question', () => {
-    const html = deriveHeadingHtml(inputs({ verdictEarnedReveal: true, fetHtml: '   ' }));
+    const html = deriveHeadingHtml(
+      inputs({ verdictEarnedReveal: true, fetHtml: '   ' })
+    );
     expect(html).toBe(base.questionHtml);
   });
 
@@ -439,23 +561,57 @@ describe('heading-model: verdictEarnedReveal restores the FET across a reload', 
 
 describe('heading-model: RELOAD of a correctly answered question keeps showing its explanation', () => {
   const reloaded = (over: Partial<HeadingInputs> = {}): HeadingInputs =>
-    inputs({ directEntry: true, directEntryIsReload: true, verdictEarnedReveal: true, verdictAnsweredCorrectly: true, ...over });
+    inputs({
+      directEntry: true,
+      directEntryIsReload: true,
+      verdictEarnedReveal: true,
+      verdictAnsweredCorrectly: true,
+      ...over
+    });
 
   it('a refresh of a question the verdict says was answered correctly shows the explanation (the answer survived the reload, so does its reveal)', () => {
     expect(shouldShowFet(reloaded())).toBe(true);
-    expect(deriveHeadingHtml(reloaded())).toBe('Option 1 is correct because ...');
+    expect(deriveHeadingHtml(reloaded())).toBe(
+      'Option 1 is correct because ...'
+    );
   });
 
   it('a typed / bookmarked / history entry of the same question STILL opens on the question text (the Nov 22 rule is kept)', () => {
     expect(shouldShowFet(reloaded({ directEntryIsReload: false }))).toBe(false);
-    expect(shouldShowFet(reloaded({ directEntryIsReload: undefined }))).toBe(false);
-    expect(deriveHeadingHtml(reloaded({ directEntryIsReload: false }))).toBe('<span>Question?</span>');
+    expect(shouldShowFet(reloaded({ directEntryIsReload: undefined }))).toBe(
+      false
+    );
+    expect(deriveHeadingHtml(reloaded({ directEntryIsReload: false }))).toBe(
+      '<span>Question?</span>'
+    );
   });
 
   it('a refresh of a question that was NOT answered correctly shows the question text: unanswered, wrong, partial or server-expired', () => {
-    expect(shouldShowFet(reloaded({ verdictEarnedReveal: false, verdictAnsweredCorrectly: false }))).toBe(false); // wrong single pick
-    expect(shouldShowFet(reloaded({ verdictEarnedReveal: false, verdictAnsweredCorrectly: undefined }))).toBe(false); // unanswered / partial
-    expect(shouldShowFet(reloaded({ verdictEarnedReveal: true, verdictAnsweredCorrectly: false, verdictExpired: true }))).toBe(false); // expired
+    expect(
+      shouldShowFet(
+        reloaded({
+          verdictEarnedReveal: false,
+          verdictAnsweredCorrectly: false
+        })
+      )
+    ).toBe(false); // wrong single pick
+    expect(
+      shouldShowFet(
+        reloaded({
+          verdictEarnedReveal: false,
+          verdictAnsweredCorrectly: undefined
+        })
+      )
+    ).toBe(false); // unanswered / partial
+    expect(
+      shouldShowFet(
+        reloaded({
+          verdictEarnedReveal: true,
+          verdictAnsweredCorrectly: false,
+          verdictExpired: true
+        })
+      )
+    ).toBe(false); // expired
   });
 
   it('a refresh never reveals anything the verdict has not earned: no earned reveal, no explanation', () => {
@@ -468,12 +624,31 @@ describe('heading-model: RELOAD of a correctly answered question keeps showing i
   });
 
   it('in-app revisits are unchanged: a Previous revisit of a correctly answered question still shows the stored explanation, an unanswered one does not', () => {
-    expect(shouldShowFet(inputs({ isNavigatingToPrevious: true, verdictEarnedReveal: true, verdictAnsweredCorrectly: true }))).toBe(true);
+    expect(
+      shouldShowFet(
+        inputs({
+          isNavigatingToPrevious: true,
+          verdictEarnedReveal: true,
+          verdictAnsweredCorrectly: true
+        })
+      )
+    ).toBe(true);
     expect(shouldShowFet(inputs({ isNavigatingToPrevious: true }))).toBe(false);
   });
 
   it('a live timeout and a live answer on a direct entry still reveal, as before', () => {
-    expect(shouldShowFet(inputs({ directEntry: true, isTimedOut: true }))).toBe(true);
-    expect(shouldShowFet(inputs({ directEntry: true, interactedThisVisit: true, hasInteracted: true, isSingleAnswered: true }))).toBe(true);
+    expect(shouldShowFet(inputs({ directEntry: true, isTimedOut: true }))).toBe(
+      true
+    );
+    expect(
+      shouldShowFet(
+        inputs({
+          directEntry: true,
+          interactedThisVisit: true,
+          hasInteracted: true,
+          isSingleAnswered: true
+        })
+      )
+    ).toBe(true);
   });
 });

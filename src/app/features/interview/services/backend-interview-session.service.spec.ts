@@ -47,7 +47,9 @@ const trueFalse: InterviewQuestionViewModel = {
   ]
 };
 
-function session(overrides: Partial<InterviewSessionViewModel> = {}): InterviewSessionViewModel {
+function session(
+  overrides: Partial<InterviewSessionViewModel> = {}
+): InterviewSessionViewModel {
   return {
     sessionId: 'is_1',
     status: 'active',
@@ -55,7 +57,12 @@ function session(overrides: Partial<InterviewSessionViewModel> = {}): InterviewS
     expiresAtMs: 1_700_000_900_000,
     durationSeconds: 900,
     remainingSeconds: 900,
-    config: { mode: 'custom', difficulty: 'mixed', topicIds: ['rxjs'], questionCount: 3 },
+    config: {
+      mode: 'custom',
+      difficulty: 'mixed',
+      topicIds: ['rxjs'],
+      questionCount: 3
+    },
     questions: [single, multi, trueFalse],
     answers: new Map(),
     ...overrides,
@@ -68,7 +75,13 @@ function saveResponse(
   ids: number[],
   answeredCount = 1
 ): SaveInterviewAnswerResponse {
-  return { saved: true, questionId, selectedOptionIds: ids, answeredCount, questionCount: 3 };
+  return {
+    saved: true,
+    questionId,
+    selectedOptionIds: ids,
+    answeredCount,
+    questionCount: 3
+  };
 }
 
 function flagResponse(questionId: string, flagged: boolean) {
@@ -76,11 +89,19 @@ function flagResponse(questionId: string, flagged: boolean) {
 }
 
 let service: BackendInterviewSessionService;
-let api: { resumeSession: jest.Mock; saveAnswer: jest.Mock; setReviewFlag: jest.Mock };
+let api: {
+  resumeSession: jest.Mock;
+  saveAnswer: jest.Mock;
+  setReviewFlag: jest.Mock;
+};
 
 beforeEach(() => {
   sessionStorage.clear();
-  api = { resumeSession: jest.fn(), saveAnswer: jest.fn(), setReviewFlag: jest.fn() };
+  api = {
+    resumeSession: jest.fn(),
+    saveAnswer: jest.fn(),
+    setReviewFlag: jest.fn()
+  };
 
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
@@ -158,30 +179,50 @@ describe('hydration', () => {
 
   it('never writes the monotonic stamp to storage (it means nothing after a reload)', () => {
     service.activateCreatedSession(session(), TOKEN);
-    const dump = JSON.stringify({ ...sessionStorage }) + JSON.stringify({ ...localStorage });
+    const dump =
+      JSON.stringify({ ...sessionStorage }) +
+      JSON.stringify({ ...localStorage });
     expect(dump).not.toMatch(/ReceivedAt|receivedAt/);
-    expect(JSON.stringify(TestBed.inject(InterviewSessionReferenceStorage).read())).not.toMatch(/received/i);
+    expect(
+      JSON.stringify(TestBed.inject(InterviewSessionReferenceStorage).read())
+    ).not.toMatch(/received/i);
   });
 
   it('preserves question and option ORDER exactly', () => {
     service.activateCreatedSession(session(), TOKEN);
-    expect(service.questions().map((q) => q.questionId)).toEqual(['q:single', 'q:multi', 'q:tf']);
-    expect(service.questions()[1]!.options.map((o) => o.optionId)).toEqual([401, 402, 403]);
+    expect(service.questions().map((q) => q.questionId)).toEqual([
+      'q:single',
+      'q:multi',
+      'q:tf'
+    ]);
+    expect(service.questions()[1]!.options.map((o) => o.optionId)).toEqual([
+      401, 402, 403
+    ]);
   });
 
   it('preserves explicit types', () => {
     service.activateCreatedSession(session(), TOKEN);
-    expect(service.questions().map((q) => q.type)).toEqual(['single', 'multiple', 'trueFalse']);
+    expect(service.questions().map((q) => q.type)).toEqual([
+      'single',
+      'multiple',
+      'trueFalse'
+    ]);
   });
 
   it('restores saved answers and the answered count', () => {
-    service.activateCreatedSession(session({ answers: new Map([['q:multi', [401, 403]]]) }), TOKEN);
+    service.activateCreatedSession(
+      session({ answers: new Map([['q:multi', [401, 403]]]) }),
+      TOKEN
+    );
     expect(service.selectionFor('q:multi')).toEqual([401, 403]);
     expect(service.answeredCount()).toBe(1);
   });
 
   it('state contains NO correctness or explanation', () => {
-    service.activateCreatedSession(session({ answers: new Map([['q:multi', [401]]]) }), TOKEN);
+    service.activateCreatedSession(
+      session({ answers: new Map([['q:multi', [401]]]) }),
+      TOKEN
+    );
     const snapshot = JSON.stringify({
       questions: service.questions(),
       answers: [...service.displayedAnswers()],
@@ -203,7 +244,9 @@ describe('hydration', () => {
     TestBed.inject(InterviewSessionReferenceStorage).write('is_1', TOKEN, 99);
     api.resumeSession.mockReturnValue(of(session()));
 
-    expect(await service.resumeFromStoredReference()).toEqual({ kind: 'active' });
+    expect(await service.resumeFromStoredReference()).toEqual({
+      kind: 'active'
+    });
     expect(service.currentIndex()).toBe(2); // clamped to last question
   });
 
@@ -218,7 +261,9 @@ describe('hydration', () => {
     service.activateCreatedSession(session(), TOKEN);
     service.setCurrentIndex(50);
     expect(service.currentIndex()).toBe(2);
-    expect(TestBed.inject(InterviewSessionReferenceStorage).read()?.currentIndex).toBe(2);
+    expect(
+      TestBed.inject(InterviewSessionReferenceStorage).read()?.currentIndex
+    ).toBe(2);
   });
 });
 
@@ -243,9 +288,13 @@ describe('resume outcomes', () => {
   it('UNAUTHORIZED clears the dead reference', async () => {
     const storage = TestBed.inject(InterviewSessionReferenceStorage);
     storage.write('is_1', TOKEN, 0);
-    api.resumeSession.mockReturnValue(throwError(() => new InterviewApiError('UNAUTHORIZED', 401)));
+    api.resumeSession.mockReturnValue(
+      throwError(() => new InterviewApiError('UNAUTHORIZED', 401))
+    );
 
-    expect(await service.resumeFromStoredReference()).toEqual({ kind: 'unauthorized' });
+    expect(await service.resumeFromStoredReference()).toEqual({
+      kind: 'unauthorized'
+    });
     expect(storage.read()).toBeNull();
   });
 
@@ -269,7 +318,11 @@ describe('resume outcomes', () => {
     ]);
 
     expect(api.resumeSession).toHaveBeenCalledTimes(1);
-    expect([a, b, c]).toEqual([{ kind: 'expired' }, { kind: 'expired' }, { kind: 'expired' }]);
+    expect([a, b, c]).toEqual([
+      { kind: 'expired' },
+      { kind: 'expired' },
+      { kind: 'expired' }
+    ]);
   });
 
   it('a call AFTER the previous one settled is a fresh request (coalescing never caches an outcome)', async () => {
@@ -277,30 +330,44 @@ describe('resume outcomes', () => {
     api.resumeSession.mockReturnValueOnce(
       throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 0))
     );
-    expect(await service.resumeFromStoredReference()).toEqual({ kind: 'unavailable' });
+    expect(await service.resumeFromStoredReference()).toEqual({
+      kind: 'unavailable'
+    });
 
     api.resumeSession.mockReturnValueOnce(of(session()));
-    expect(await service.resumeFromStoredReference()).toEqual({ kind: 'active' });
+    expect(await service.resumeFromStoredReference()).toEqual({
+      kind: 'active'
+    });
     expect(api.resumeSession).toHaveBeenCalledTimes(2);
   });
 
   describe('error reason (which message the retry card shows)', () => {
     const storage = () => TestBed.inject(InterviewSessionReferenceStorage);
-    const resumeFails = (code: 'BACKEND_UNAVAILABLE' | 'UNKNOWN' | 'CONFLICT', status: number) =>
-      api.resumeSession.mockReturnValue(throwError(() => new InterviewApiError(code, status)));
+    const resumeFails = (
+      code: 'BACKEND_UNAVAILABLE' | 'UNKNOWN' | 'CONFLICT',
+      status: number
+    ) =>
+      api.resumeSession.mockReturnValue(
+        throwError(() => new InterviewApiError(code, status))
+      );
 
     it.each([
       ['unreachable (network)', 'BACKEND_UNAVAILABLE', 0],
       ['unreachable (5xx)', 'BACKEND_UNAVAILABLE', 500],
       ['an unrecognised failure', 'UNKNOWN', 0]
-    ] as const)('a failed resume — %s — is "unreachable"', async (_label, code, status) => {
-      storage().write('is_1', TOKEN, 0);
-      resumeFails(code, status);
+    ] as const)(
+      'a failed resume — %s — is "unreachable"',
+      async (_label, code, status) => {
+        storage().write('is_1', TOKEN, 0);
+        resumeFails(code, status);
 
-      expect(await service.resumeFromStoredReference()).toEqual({ kind: 'unavailable' });
-      expect(service.status()).toBe('error');
-      expect(service.errorReason()).toBe('unreachable');
-    });
+        expect(await service.resumeFromStoredReference()).toEqual({
+          kind: 'unavailable'
+        });
+        expect(service.status()).toBe('error');
+        expect(service.errorReason()).toBe('unreachable');
+      }
+    );
 
     it('markResumeUnresolved is "unconfirmed" — the service answered, the state is unknown', async () => {
       storage().write('is_1', TOKEN, 0);
@@ -349,8 +416,12 @@ describe('resume outcomes', () => {
   it('markResumeUnresolved lands in the retry (error) state and KEEPS the reference', async () => {
     const storage = TestBed.inject(InterviewSessionReferenceStorage);
     storage.write('is_1', TOKEN, 0);
-    api.resumeSession.mockReturnValue(throwError(() => new InterviewApiError('CONFLICT', 409)));
-    expect(await service.resumeFromStoredReference()).toEqual({ kind: 'submitted' });
+    api.resumeSession.mockReturnValue(
+      throwError(() => new InterviewApiError('CONFLICT', 409))
+    );
+    expect(await service.resumeFromStoredReference()).toEqual({
+      kind: 'submitted'
+    });
     expect(service.status()).toBe('submitted');
 
     service.markResumeUnresolved();
@@ -370,7 +441,10 @@ describe('optimistic saving', () => {
     const promise = service.updateAnswer('q:multi', [403, 401]);
     expect(service.selectionFor('q:multi')).toEqual([401, 403]); // optimistic, canonicalized
 
-    expect(await promise).toEqual({ kind: 'saved', selectedOptionIds: [401, 403] });
+    expect(await promise).toEqual({
+      kind: 'saved',
+      selectedOptionIds: [401, 403]
+    });
     expect(service.selectionFor('q:multi')).toEqual([401, 403]);
     expect(service.answeredCount()).toBe(1); // from the SERVER
   });
@@ -378,7 +452,12 @@ describe('optimistic saving', () => {
   it('sends the COMPLETE replacement selection', async () => {
     api.saveAnswer.mockReturnValue(of(saveResponse('q:multi', [401, 402])));
     await service.updateAnswer('q:multi', [402, 401]);
-    expect(api.saveAnswer).toHaveBeenCalledWith('is_1', TOKEN, 'q:multi', [401, 402]);
+    expect(api.saveAnswer).toHaveBeenCalledWith(
+      'is_1',
+      TOKEN,
+      'q:multi',
+      [401, 402]
+    );
   });
 
   it('clearing sends an empty array', async () => {
@@ -413,7 +492,10 @@ describe('optimistic saving', () => {
   });
 
   it('hydrated answers are NOT marked pending', () => {
-    service.activateCreatedSession(session({ answers: new Map([['q:single', [101]]]) }), TOKEN);
+    service.activateCreatedSession(
+      session({ answers: new Map([['q:single', [101]]]) }),
+      TOKEN
+    );
     expect(service.hasPendingSaves()).toBe(false);
     expect(service.isQuestionSaving('q:single')).toBe(false);
   });
@@ -421,7 +503,10 @@ describe('optimistic saving', () => {
 
 describe('failed saves', () => {
   beforeEach(() =>
-    service.activateCreatedSession(session({ answers: new Map([['q:single', [101]]]) }), TOKEN)
+    service.activateCreatedSession(
+      session({ answers: new Map([['q:single', [101]]]) }),
+      TOKEN
+    )
   );
 
   /**
@@ -466,7 +551,12 @@ describe('failed saves', () => {
     const outcome = await service.retryFailedSave('q:single');
 
     // [102] — the value the user chose, recovered from internal retry state.
-    expect(api.saveAnswer).toHaveBeenCalledWith(expect.anything(), TOKEN, 'q:single', [102]);
+    expect(api.saveAnswer).toHaveBeenCalledWith(
+      expect.anything(),
+      TOKEN,
+      'q:single',
+      [102]
+    );
     expect(outcome?.kind).toBe('saved');
     expect(service.selectionFor('q:single')).toEqual([102]);
     expect(service.confirmedAnswers().get('q:single')).toEqual([102]);
@@ -649,7 +739,9 @@ describe('awaitPendingSaves', () => {
       throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 0))
     );
     await service.updateAnswer('q:single', [101]);
-    await expect(service.awaitPendingSaves()).rejects.toBeInstanceOf(InterviewApiError);
+    await expect(service.awaitPendingSaves()).rejects.toBeInstanceOf(
+      InterviewApiError
+    );
   });
 
   it('resolves when a later save repaired an earlier failure', async () => {
@@ -725,13 +817,19 @@ describe('Mark for Review', () => {
   });
 
   it('hydrating a session with a persisted flag restores it', () => {
-    service.activateCreatedSession(session({ flags: new Map([['q:multi', true]]) }), TOKEN);
+    service.activateCreatedSession(
+      session({ flags: new Map([['q:multi', true]]) }),
+      TOKEN
+    );
     expect(service.isFlagged('q:multi')).toBe(true);
     expect(service.confirmedFlagged().has('q:multi')).toBe(true);
   });
 
   it('does not answer or reveal correctness through the flag state', () => {
-    service.activateCreatedSession(session({ flags: new Map([['q:multi', true]]) }), TOKEN);
+    service.activateCreatedSession(
+      session({ flags: new Map([['q:multi', true]]) }),
+      TOKEN
+    );
     const snapshot = JSON.stringify([...service.confirmedFlagged()]);
     expect(snapshot).not.toMatch(/correct|isCorrect|explanation/i);
   });
@@ -772,7 +870,10 @@ describe('clearSession', () => {
   });
 
   it('also wipes Mark-for-Review state', async () => {
-    service.activateCreatedSession(session({ flags: new Map([['q:single', true]]) }), TOKEN);
+    service.activateCreatedSession(
+      session({ flags: new Map([['q:single', true]]) }),
+      TOKEN
+    );
     expect(service.isFlagged('q:single')).toBe(true);
 
     service.clearSession();

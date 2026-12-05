@@ -93,11 +93,21 @@
   }
 
   // Band colours (muted, AA). Also drive the score number for a subtle cue.
-  &--early-preparation { --rd-band: #b0521f; }
-  &--developing { --rd-band: #b07d16; }
-  &--progressing { --rd-band: #1f7fb0; }
-  &--strong { --rd-band: #2f8f4a; }
-  &--interview-ready { --rd-band: #2f8f6a; }
+  &--early-preparation {
+    --rd-band: #b0521f;
+  }
+  &--developing {
+    --rd-band: #b07d16;
+  }
+  &--progressing {
+    --rd-band: #1f7fb0;
+  }
+  &--strong {
+    --rd-band: #2f8f4a;
+  }
+  &--interview-ready {
+    --rd-band: #2f8f6a;
+  }
 
   &__explanation {
     margin: 12px 0 0;
@@ -238,8 +248,12 @@
     padding-top: 0;
     border-top: 0;
 
-    .readiness__score { font-size: 32px; }
-    .readiness__explanation { font-size: 13px; }
+    .readiness__score {
+      font-size: 32px;
+    }
+    .readiness__explanation {
+      font-size: 13px;
+    }
   }
 }
 
@@ -273,14 +287,26 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .readiness__bar-fill { transition: none; }
+  .readiness__bar-fill {
+    transition: none;
+  }
 }
 
 // Dark theme: brighter band/accent shades for the dark surface.
 [data-theme='dark'] .readiness {
-  &--early-preparation { --rd-band: #d1794a; }
-  &--developing { --rd-band: #e0a94a; }
-  &--progressing { --rd-band: #4c9dff; }
-  &--strong { --rd-band: #57c877; }
-  &--interview-ready { --rd-band: #5fd0a0; }
+  &--early-preparation {
+    --rd-band: #d1794a;
+  }
+  &--developing {
+    --rd-band: #e0a94a;
+  }
+  &--progressing {
+    --rd-band: #4c9dff;
+  }
+  &--strong {
+    --rd-band: #57c877;
+  }
+  &--interview-ready {
+    --rd-band: #5fd0a0;
+  }
 }

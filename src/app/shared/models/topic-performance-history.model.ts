@@ -49,13 +49,16 @@ export interface TopicPerformanceHistoryState {
  * Validate one untrusted persisted record. Returns a clean record or null —
  * never throws. Storage is user-modifiable and may hold legacy or partial data.
  */
-export function validateTopicPerformanceRecord(raw: unknown): TopicPerformanceRecord | null {
+export function validateTopicPerformanceRecord(
+  raw: unknown
+): TopicPerformanceRecord | null {
   if (!raw || typeof raw !== 'object') return null;
   const r = raw as Record<string, unknown>;
 
   const attemptId = typeof r['attemptId'] === 'string' ? r['attemptId'] : '';
   const topicId = typeof r['topicId'] === 'string' ? r['topicId'] : '';
-  const completedAt = typeof r['completedAt'] === 'string' ? r['completedAt'] : '';
+  const completedAt =
+    typeof r['completedAt'] === 'string' ? r['completedAt'] : '';
   if (!attemptId || !topicId || !completedAt) return null;
   if (Number.isNaN(Date.parse(completedAt))) return null;
 
@@ -72,7 +75,10 @@ export function validateTopicPerformanceRecord(raw: unknown): TopicPerformanceRe
     source,
     completedAt,
     topicId,
-    topicName: typeof r['topicName'] === 'string' && r['topicName'] ? r['topicName'] : topicId,
+    topicName:
+      typeof r['topicName'] === 'string' && r['topicName']
+        ? r['topicName']
+        : topicId,
     // Clamp rather than reject: a stored correct > total is nonsense but the
     // rest of the record is still usable signal.
     correct: Math.min(correct, total),

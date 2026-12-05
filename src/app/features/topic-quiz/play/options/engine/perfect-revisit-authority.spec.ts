@@ -29,7 +29,8 @@ import type { OptionBindings } from '@shared/models';
 
 // jsdom lacks structuredClone; the binding service clones options with it.
 if (typeof (globalThis as any).structuredClone !== 'function') {
-  (globalThis as any).structuredClone = (v: unknown) => JSON.parse(JSON.stringify(v));
+  (globalThis as any).structuredClone = (v: unknown) =>
+    JSON.parse(JSON.stringify(v));
 }
 
 let service: SharedOptionBindingService;
@@ -41,7 +42,10 @@ beforeEach(() => {
       provideHttpClientTesting(),
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
       },
       { provide: API_BASE_URL, useValue: 'https://api.test/api' }
     ]
@@ -50,12 +54,19 @@ beforeEach(() => {
 });
 
 /** Reach the private restore helper without loosening its visibility. */
-const applyResolved = (b: OptionBindings, match: any, authorized: ReadonlySet<string> | null) =>
-  (service as any).applyResolvedBindingState(b, match, authorized);
+const applyResolved = (
+  b: OptionBindings,
+  match: any,
+  authorized: ReadonlySet<string> | null
+) => (service as any).applyResolvedBindingState(b, match, authorized);
 
 const binding = (text: string, correct?: boolean): OptionBindings =>
   ({
-    option: { optionId: 1, text, ...(correct === undefined ? {} : { correct }) },
+    option: {
+      optionId: 1,
+      text,
+      ...(correct === undefined ? {} : { correct })
+    },
     isSelected: false,
     isCorrect: null
   }) as unknown as OptionBindings;

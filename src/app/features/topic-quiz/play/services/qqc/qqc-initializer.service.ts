@@ -77,7 +77,10 @@ export class QqcInitializerService {
     }
 
     // Clamp index to valid range
-    const questionIndex = Math.max(0, Math.min(index, questionsArray.length - 1));
+    const questionIndex = Math.max(
+      0,
+      Math.min(index, questionsArray.length - 1)
+    );
 
     if (questionIndex >= questionsArray.length) {
       return null; // invalid question index
@@ -115,7 +118,12 @@ export class QqcInitializerService {
     questionsArray: QuizQuestion[];
     questions: QuizQuestion[];
   } | null> {
-    const { quizId, currentQuestionIndex, questionsArray, fetchAndProcessQuizQuestions } = params;
+    const {
+      quizId,
+      currentQuestionIndex,
+      questionsArray,
+      fetchAndProcessQuizQuestions
+    } = params;
 
     try {
       if (!quizId) return null; // quiz ID is empty after initialization
@@ -132,7 +140,10 @@ export class QqcInitializerService {
       }
 
       // Now safe to run post-fetch logic
-      await this.quizDataService.asyncOperationToSetQuestion(quizId, currentQuestionIndex);
+      await this.quizDataService.asyncOperationToSetQuestion(
+        quizId,
+        currentQuestionIndex
+      );
 
       return {
         questionsArray: result,
@@ -161,7 +172,10 @@ export class QqcInitializerService {
     const { quizId, questionIndex, getExplanationText } = params;
 
     try {
-      const state = this.quizStateService.getQuestionState(quizId, questionIndex);
+      const state = this.quizStateService.getQuestionState(
+        quizId,
+        questionIndex
+      );
 
       if (state?.isAnswered) {
         try {
@@ -203,7 +217,10 @@ export class QqcInitializerService {
    * clamping to valid bounds.
    * Returns the 0-based index.
    */
-  handleRouteChangeParsing(params: { rawParam: string | null; totalQuestions: number }): number {
+  handleRouteChangeParsing(params: {
+    rawParam: string | null;
+    totalQuestions: number;
+  }): number {
     const { rawParam, totalQuestions } = params;
     const parsedParam = Number(rawParam);
     let questionIndex = isNaN(parsedParam) ? 1 : parsedParam;
@@ -249,7 +266,10 @@ export class QqcInitializerService {
    * Builds a FormGroup from question options, each keyed by optionId.
    * Returns null if the question or options are not ready.
    */
-  buildFormFromOptions(currentQuestion: QuizQuestion | null, fb: FormBuilder): FormGroup | null {
+  buildFormFromOptions(
+    currentQuestion: QuizQuestion | null,
+    fb: FormBuilder
+  ): FormGroup | null {
     if (!currentQuestion?.options?.length) return null;
 
     const controls = currentQuestion.options.reduce(
@@ -293,11 +313,14 @@ export class QqcInitializerService {
     currentQuestionIndex: number;
     answers: any[];
   }): Promise<boolean> {
-    const { selectedOption, currentQuestion, currentQuestionIndex, answers } = params;
+    const { selectedOption, currentQuestion, currentQuestionIndex, answers } =
+      params;
 
     if (
       !selectedOption ||
-      !currentQuestion?.options?.find((opt) => opt.optionId === selectedOption.optionId)
+      !currentQuestion?.options?.find(
+        (opt) => opt.optionId === selectedOption.optionId
+      )
     )
       return false; // invalid or unselected option
 
@@ -320,7 +343,9 @@ export class QqcInitializerService {
     // Update the state to include the selected option and adjust the number of correct answers
     const selectedOptions = currentQuestion?.selectedOptions || [];
     selectedOptions.push(selectedOption); // add the newly selected option
-    const numberOfCorrectAnswers = selectedOptions.filter((opt) => opt.correct).length;
+    const numberOfCorrectAnswers = selectedOptions.filter(
+      (opt) => opt.correct
+    ).length;
 
     this.quizStateService.setQuestionState(quizId, currentQuestionIndex, {
       isAnswered: true,
@@ -356,10 +381,12 @@ export class QqcInitializerService {
             quizQuestion.selectedOptions = [];
 
             if (Array.isArray(quizQuestion.options)) {
-              quizQuestion.options = quizQuestion.options.map((option, index) => ({
-                ...option,
-                optionId: index
-              }));
+              quizQuestion.options = quizQuestion.options.map(
+                (option, index) => ({
+                  ...option,
+                  optionId: index
+                })
+              );
             } else {
               // Options are not properly defined for this question
               quizQuestion.options = [];
@@ -372,8 +399,10 @@ export class QqcInitializerService {
       .subscribe({
         next: (questions: QuizQuestion[]) => {
           if (questions && questions.length > 0) {
-            const selectedOptions = this.selectedOptionService.getSelectedOptions();
-            const hasAnswered = Array.isArray(selectedOptions) && selectedOptions.length > 0;
+            const selectedOptions =
+              this.selectedOptionService.getSelectedOptions();
+            const hasAnswered =
+              Array.isArray(selectedOptions) && selectedOptions.length > 0;
             if (hasAnswered) this.selectedOptionService.setAnsweredState(true);
 
             params.onQuestionsLoaded(questions);
@@ -388,7 +417,9 @@ export class QqcInitializerService {
    * Returns the subscription for cleanup.
    * Extracted from initializeSelectedQuiz().
    */
-  initializeSelectedQuiz(params: { onQuizSelected: (quiz: Quiz) => void }): Subscription | null {
+  initializeSelectedQuiz(params: {
+    onQuizSelected: (quiz: Quiz) => void;
+  }): Subscription | null {
     if (!this.quizDataService.selectedQuiz$) return null;
 
     return this.quizDataService.selectedQuiz$.subscribe((quiz: Quiz | null) => {
@@ -410,7 +441,11 @@ export class QqcInitializerService {
     questionLoader: {
       fetchAndProcessQuizQuestions: (p: {
         quizId: string;
-        prepareQuestion: (id: string, question: QuizQuestion, index: number) => Promise<void>;
+        prepareQuestion: (
+          id: string,
+          question: QuizQuestion,
+          index: number
+        ) => Promise<void>;
       }) => Promise<QuizQuestion[]>;
     };
     prepareExplanationForQuestion: (p: {
@@ -438,16 +473,17 @@ export class QqcInitializerService {
       currentQuestionIndex: params.currentQuestionIndex,
       questionsArray: params.questionsArray,
       fetchAndProcessQuizQuestions: async (id: string) => {
-        const questions = await params.questionLoader.fetchAndProcessQuizQuestions({
-          quizId: id,
-          prepareQuestion: async (qId, question, index) =>
-            params.prepareExplanationForQuestion({
-              quizId: qId,
-              questionIndex: index,
-              question,
-              getExplanationText: params.getExplanationText
-            })
-        });
+        const questions =
+          await params.questionLoader.fetchAndProcessQuizQuestions({
+            quizId: id,
+            prepareQuestion: async (qId, question, index) =>
+              params.prepareExplanationForQuestion({
+                quizId: qId,
+                questionIndex: index,
+                question,
+                getExplanationText: params.getExplanationText
+              })
+          });
         return questions;
       }
     });

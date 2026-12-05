@@ -122,13 +122,18 @@
   font-weight: 600;
   cursor: pointer;
 
-  &__count { color: var(--ir-muted, #6a6a6a); font-variant-numeric: tabular-nums; }
+  &__count {
+    color: var(--ir-muted, #6a6a6a);
+    font-variant-numeric: tabular-nums;
+  }
 
   &--active {
     background: var(--ir-accent, #007aff);
     border-color: var(--ir-accent, #007aff);
     color: #fff;
-    .tt-filter__count { color: rgba(255, 255, 255, 0.85); }
+    .tt-filter__count {
+      color: rgba(255, 255, 255, 0.85);
+    }
   }
 
   &:focus-visible {
@@ -223,8 +228,12 @@
   }
 }
 
-.tt-up { color: var(--ir-band-strong-text, #2f8f4a); }
-.tt-down { color: var(--ir-band-weak-text, #c0392b); }
+.tt-up {
+  color: var(--ir-band-strong-text, #2f8f4a);
+}
+.tt-down {
+  color: var(--ir-band-weak-text, #c0392b);
+}
 
 // Text badges (labels carry the meaning; colour is supplemental).
 .tt-badge {
@@ -235,14 +244,35 @@
   letter-spacing: 0.2px;
   border: 1px solid transparent;
 
-  &--band-strong { background: rgba(58, 165, 100, 0.15); color: var(--ir-band-strong-text, #2f8f4a); }
-  &--band-moderate { background: rgba(207, 144, 22, 0.16); color: #9a6a10; }
-  &--band-weak { background: rgba(215, 90, 84, 0.15); color: var(--ir-band-weak-text, #c0392b); }
+  &--band-strong {
+    background: rgba(58, 165, 100, 0.15);
+    color: var(--ir-band-strong-text, #2f8f4a);
+  }
+  &--band-moderate {
+    background: rgba(207, 144, 22, 0.16);
+    color: #9a6a10;
+  }
+  &--band-weak {
+    background: rgba(215, 90, 84, 0.15);
+    color: var(--ir-band-weak-text, #c0392b);
+  }
 
-  &--dir-improving { border-color: var(--ir-band-strong-text, #2f8f4a); color: var(--ir-band-strong-text, #2f8f4a); }
-  &--dir-declining { border-color: var(--ir-band-weak-text, #c0392b); color: var(--ir-band-weak-text, #c0392b); }
-  &--dir-steady { border-color: var(--ir-border, #b8b8b8); color: var(--ir-muted, #6a6a6a); }
-  &--dir-insufficient { border-color: var(--ir-border, #d0d0d0); color: var(--ir-muted, #6a6a6a); }
+  &--dir-improving {
+    border-color: var(--ir-band-strong-text, #2f8f4a);
+    color: var(--ir-band-strong-text, #2f8f4a);
+  }
+  &--dir-declining {
+    border-color: var(--ir-band-weak-text, #c0392b);
+    color: var(--ir-band-weak-text, #c0392b);
+  }
+  &--dir-steady {
+    border-color: var(--ir-border, #b8b8b8);
+    color: var(--ir-muted, #6a6a6a);
+  }
+  &--dir-insufficient {
+    border-color: var(--ir-border, #d0d0d0);
+    color: var(--ir-muted, #6a6a6a);
+  }
 }
 
 .tt-spark {
@@ -266,13 +296,15 @@
     stroke: var(--ir-accent, #007aff);
     stroke-width: 1.5;
 
-    &--latest { fill: var(--ir-accent, #007aff); }
+    &--latest {
+      fill: var(--ir-accent, #007aff);
+    }
   }
 }
 
 .tt-history {
   margin-top: 12px;
-  overflow-x: auto;   // table scrolls inside its own box, never the page
+  overflow-x: auto; // table scrolls inside its own box, never the page
 
   &__table {
     width: 100%;
@@ -308,21 +340,34 @@
 }
 
 @media (max-width: 600px) {
-  .tt-summary { grid-template-columns: repeat(2, 1fr); }
+  .tt-summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
   // minmax(0, 1fr): the nowrap hidden labels in each tile must not set the
   // track width, or the whole page grows wider than the screen.
-  .tt-card__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tt-card__metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   // The history table scrolls inside its own box. Without size containment
   // its minimum width still widens the page (min-width: 0 does not stop it).
-  .tt-history { contain: inline-size; }
+  .tt-history {
+    contain: inline-size;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tt-spark__line,
-  .tt-spark__dot { transition: none; }
+  .tt-spark__dot {
+    transition: none;
+  }
 }
 
 [data-theme='dark'] {
-  .topic-trends__note { background: rgba(255, 255, 255, 0.06); }
-  .tt-badge--band-moderate { background: rgba(224, 169, 74, 0.18); color: #e0a94a; }
+  .topic-trends__note {
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .tt-badge--band-moderate {
+    background: rgba(224, 169, 74, 0.18);
+    color: #e0a94a;
+  }
 }

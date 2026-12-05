@@ -67,12 +67,16 @@ export class QuizContentComponent implements OnInit {
   private readonly orchestrator = inject(CqcOrchestratorService);
   public readonly quizDataService = inject(QuizDataService);
   private readonly quizNavigationService = inject(QuizNavigationService);
-  public readonly quizQuestionManagerService = inject(QuizQuestionManagerService);
+  public readonly quizQuestionManagerService = inject(
+    QuizQuestionManagerService
+  );
   public readonly quizService = inject(QuizService);
   public readonly quizStateService = inject(QuizStateService);
   public readonly selectedOptionService = inject(SelectedOptionService);
   public readonly timerService = inject(TimerService);
-  private readonly answerAnnouncementCoordinator = inject(AnswerAnnouncementCoordinatorService);
+  private readonly answerAnnouncementCoordinator = inject(
+    AnswerAnnouncementCoordinatorService
+  );
   /** The question whose LIVE timeout explanation has already been spoken (once per expiry). */
   private timeoutAnnouncedForIndex: number | null = null;
   public readonly feedbackPolicyService = inject(FeedbackPolicyService);
@@ -108,13 +112,17 @@ export class QuizContentComponent implements OnInit {
     mode: 'question' | 'explanation';
     answered: boolean;
   }> | null>(null);
-  readonly displayVariables = input<{ question: string; explanation: string } | null>(null);
+  readonly displayVariables = input<{
+    question: string;
+    explanation: string;
+  } | null>(null);
   readonly localExplanationText = input<string>('');
   readonly showLocalExplanation = input<boolean>(false);
   readonly questionIndex = input<number>(0);
 
   // ── remaining variables ─────────────────────────────────────────
-  private _combinedQuestionDataSig = signal<Observable<CombinedQuestionDataType> | null>(null);
+  private _combinedQuestionDataSig =
+    signal<Observable<CombinedQuestionDataType> | null>(null);
   readonly combinedQuestionData$ = this._combinedQuestionDataSig.asReadonly();
   readonly currentQuestionSig = signal<QuizQuestion | null>(null);
   readonly currentQuestion$ = toObservable(this.currentQuestionSig);
@@ -125,7 +133,8 @@ export class QuizContentComponent implements OnInit {
   currentQuestionIndex$!: Observable<number>;
 
   // Aliased directly from the navigation service signal — no wrapper getter needed.
-  readonly isNavigatingToPrevious = this.quizNavigationService.isNavigatingToPreviousSig;
+  readonly isNavigatingToPrevious =
+    this.quizNavigationService.isNavigatingToPreviousSig;
 
   currentIndex = -1;
   // Signal source of truth + sync BS mirror so .asObservable() consumers
@@ -233,12 +242,14 @@ export class QuizContentComponent implements OnInit {
   explanationTexts: string[] = [];
 
   constructor() {
-    this.formattedExplanation$ = this.displayService.createFormattedExplanation$(
+    this.formattedExplanation$ =
+      this.displayService.createFormattedExplanation$(this.currentIndex$);
+    this.activeFetText$ = this.displayService.createActiveFetText$(
       this.currentIndex$
     );
-    this.activeFetText$ = this.displayService.createActiveFetText$(this.currentIndex$);
 
-    this.isExplanationTextDisplayed$ = this.explanationTextService.isExplanationTextDisplayed$;
+    this.isExplanationTextDisplayed$ =
+      this.explanationTextService.isExplanationTextDisplayed$;
 
     let effectFiredOnce = false;
     effect(() => {
@@ -280,7 +291,8 @@ export class QuizContentComponent implements OnInit {
       // Sanitize before the innerHTML write — never trust the raw string. The
       // sanitizer keeps ordinary formatting (<code>/<strong>/<span>/<em>) and
       // strips only unsafe constructs (scripts, dangerous URLs, event handlers).
-      const sanitizedHtml = this.sanitizer.sanitize(SecurityContext.HTML, this.headingHtml()) ?? '';
+      const sanitizedHtml =
+        this.sanitizer.sanitize(SecurityContext.HTML, this.headingHtml()) ?? '';
       if ((el.innerHTML ?? '') === sanitizedHtml) return;
       this.renderer.setProperty(el, 'innerHTML', sanitizedHtml);
     });
@@ -294,7 +306,11 @@ export class QuizContentComponent implements OnInit {
       const efi = this.timerService.expiredForQuestionIndexSig?.();
       const eoa = this.timerService.expiredOnArrivalSig?.();
       if (efi !== idx || eoa === idx) {
-        if (this.timeoutAnnouncedForIndex !== null && this.timeoutAnnouncedForIndex !== idx) this.timeoutAnnouncedForIndex = null;
+        if (
+          this.timeoutAnnouncedForIndex !== null &&
+          this.timeoutAnnouncedForIndex !== idx
+        )
+          this.timeoutAnnouncedForIndex = null;
         return;
       }
       if (this.timeoutAnnouncedForIndex === idx) return;
@@ -311,7 +327,10 @@ export class QuizContentComponent implements OnInit {
         questionVerdictService: this.questionVerdictService,
         topicQuizTypeRegistry: this.topicQuizTypeRegistry
       });
-      const fet = inputs && shouldShowFet(inputs) ? (inputs.fetHtml || this._lastGoodFetByIndex.get(idx) || '') : '';
+      const fet =
+        inputs && shouldShowFet(inputs)
+          ? inputs.fetHtml || this._lastGoodFetByIndex.get(idx) || ''
+          : '';
       if (!fet.trim()) return; // not available yet: the effect re-runs when the heading changes
       this.timeoutAnnouncedForIndex = idx;
       this.answerAnnouncementCoordinator.announceTimeoutExplanation(fet, idx);
@@ -329,7 +348,9 @@ export class QuizContentComponent implements OnInit {
     return result;
   }
 
-  setCombinedQuestionData$(v: Observable<CombinedQuestionDataType> | null): void {
+  setCombinedQuestionData$(
+    v: Observable<CombinedQuestionDataType> | null
+  ): void {
     this._combinedQuestionDataSig.set(v);
   }
 
@@ -413,7 +434,8 @@ export class QuizContentComponent implements OnInit {
     this.questionIndexSig.set(idx);
     this.questionIndexSubject.next(idx);
     this.currentIndex = idx;
-    this.currentQuestionIndex$ = this.quizService.getCurrentQuestionIndexObservable();
+    this.currentQuestionIndex$ =
+      this.quizService.getCurrentQuestionIndexObservable();
   }
 
   updateCorrectAnswersDisplay(question: QuizQuestion | null): Observable<void> {

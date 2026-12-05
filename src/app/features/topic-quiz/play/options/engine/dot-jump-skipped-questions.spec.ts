@@ -31,17 +31,27 @@ const BANK = [
       questionText,
       type: QuestionType.SingleAnswer,
       explanation: 'e' + i,
-      options: [{ text: 'a' + i, correct: true }, { text: 'b' + i }, { text: 'c' + i }]
+      options: [
+        { text: 'a' + i, correct: true },
+        { text: 'b' + i },
+        { text: 'c' + i }
+      ]
     }))
   }
 ] as unknown as Quiz[];
 
 if (typeof (globalThis as any).structuredClone !== 'function') {
-  (globalThis as any).structuredClone = (value: unknown) => JSON.parse(JSON.stringify(value));
+  (globalThis as any).structuredClone = (value: unknown) =>
+    JSON.parse(JSON.stringify(value));
 }
 
 const resolved = (correct: boolean) =>
-  ({ status: 'resolved', correct, correctOptionTexts: ['a'], explanation: 'e' }) as QuestionCheckResult;
+  ({
+    status: 'resolved',
+    correct,
+    correctOptionTexts: ['a'],
+    explanation: 'e'
+  }) as QuestionCheckResult;
 
 let service: OptionInteractionService;
 let selected: SelectedOptionService;
@@ -56,13 +66,24 @@ beforeEach(() => {
     providers: [
       provideHttpClient(),
       provideHttpClientTesting(),
-      { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) } },
-      { provide: TOPIC_QUIZ_VERDICT_ADAPTER, useValue: { check: adapterCheck, revealExpired: jest.fn() } }
+      {
+        provide: ActivatedRoute,
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
+      },
+      {
+        provide: TOPIC_QUIZ_VERDICT_ADAPTER,
+        useValue: { check: adapterCheck, revealExpired: jest.fn() }
+      }
     ]
   });
   quizService = TestBed.inject(QuizService);
   (quizService as any).quizId = QUIZ;
-  quizService.questions = JSON.parse(JSON.stringify(BANK[0]!.questions)) as never;
+  quizService.questions = JSON.parse(
+    JSON.stringify(BANK[0]!.questions)
+  ) as never;
   service = TestBed.inject(OptionInteractionService);
   selected = TestBed.inject(SelectedOptionService);
   verdicts = TestBed.inject(QuestionVerdictService);
@@ -82,18 +103,23 @@ const submittedQuestions = () => adapterCheck.mock.calls.map((c) => c[1]);
 const phase = (i: number) => verdicts.verdictFor(QUIZ, TEXTS[i]!).phase;
 
 describe('direct dot jumps leave skipped questions unanswered', () => {
-  it.each([3, 4])('answering Q1 then jumping to question index %i submits only the answered questions', (target) => {
-    adapterCheck.mockReturnValue(of(resolved(true)));
-    click(0, ['a0']);
-    click(target, ['a' + target]);
+  it.each([3, 4])(
+    'answering Q1 then jumping to question index %i submits only the answered questions',
+    (target) => {
+      adapterCheck.mockReturnValue(of(resolved(true)));
+      click(0, ['a0']);
+      click(target, ['a' + target]);
 
-    expect(submittedQuestions()).toEqual([TEXTS[0], TEXTS[target]]); // never the questions in between
-    for (let skipped = 1; skipped < target; skipped++) {
-      expect(phase(skipped)).toBe('idle');
-      expect(verdicts.verdictFor(QUIZ, TEXTS[skipped]!).selectedOptionTexts).toEqual([]);
+      expect(submittedQuestions()).toEqual([TEXTS[0], TEXTS[target]]); // never the questions in between
+      for (let skipped = 1; skipped < target; skipped++) {
+        expect(phase(skipped)).toBe('idle');
+        expect(
+          verdicts.verdictFor(QUIZ, TEXTS[skipped]!).selectedOptionTexts
+        ).toEqual([]);
+      }
+      expect(phase(target)).toBe('resolved');
     }
-    expect(phase(target)).toBe('resolved');
-  });
+  );
 
   it('answering after a jump sends that question own text and exactly one selection', () => {
     adapterCheck.mockReturnValue(of(resolved(false)));
@@ -113,7 +139,9 @@ describe('direct dot jumps leave skipped questions unanswered', () => {
   });
 
   it('a genuine verification failure after a jump is still recorded and still blocks', () => {
-    adapterCheck.mockReturnValueOnce(new Observable<never>((s) => s.error(new Error('network down'))));
+    adapterCheck.mockReturnValueOnce(
+      new Observable<never>((s) => s.error(new Error('network down')))
+    );
     click(3, ['a3']);
 
     expect(phase(3)).toBe('error');
@@ -144,7 +172,9 @@ describe('a pending verification stays with its original question across a jump'
 
   it('a pending check that FAILS after the jump marks its own question, not the one jumped to', () => {
     const q2 = new Subject<QuestionCheckResult>();
-    adapterCheck.mockReturnValueOnce(q2).mockReturnValueOnce(of(resolved(true)));
+    adapterCheck
+      .mockReturnValueOnce(q2)
+      .mockReturnValueOnce(of(resolved(true)));
     click(1, ['b1']);
     click(3, ['a3']);
 

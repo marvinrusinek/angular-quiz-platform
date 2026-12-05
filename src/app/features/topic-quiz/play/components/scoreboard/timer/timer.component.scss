@@ -63,8 +63,13 @@
 
 /* Keep the timer warning visible in both themes. */
 @keyframes timer-low-pulse {
-  0%, 100% { opacity: 1; }
-  50%      { opacity: 0.3; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
 }
 
 span.scoreboard.low-time {

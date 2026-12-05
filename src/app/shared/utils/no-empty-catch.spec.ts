@@ -35,7 +35,8 @@ const GUARDED_DIRS = [
 ];
 
 // Matches `catch (e?) { }` whose body is ONLY whitespace and/or comments.
-const EMPTY_CATCH = /catch\s*(?:\([^)]*\))?\s*\{\s*(?:\/\*[\s\S]*?\*\/\s*|\/\/[^\n]*\r?\n\s*)*\}/g;
+const EMPTY_CATCH =
+  /catch\s*(?:\([^)]*\))?\s*\{\s*(?:\/\*[\s\S]*?\*\/\s*|\/\/[^\n]*\r?\n\s*)*\}/g;
 
 function tsFiles(dir: string): string[] {
   if (!existsSync(dir)) return [];
@@ -61,8 +62,12 @@ describe('error visibility — no new silent catches in already-clean dirs', () 
     expect(emptyCatchCount('try { x(); } catch {}')).toBe(1);
     expect(emptyCatchCount('try { x(); } catch (e) { /* ignore */ }')).toBe(1);
     expect(emptyCatchCount('try { x(); } catch {\n  // nope\n}')).toBe(1);
-    expect(emptyCatchCount("try { x(); } catch (e) { swallow('ctx', e); }")).toBe(0);
-    expect(emptyCatchCount("try { x(); } catch (e) { reportError('ctx', e); }")).toBe(0);
+    expect(
+      emptyCatchCount("try { x(); } catch (e) { swallow('ctx', e); }")
+    ).toBe(0);
+    expect(
+      emptyCatchCount("try { x(); } catch (e) { reportError('ctx', e); }")
+    ).toBe(0);
   });
 
   it('every guarded directory exists (a moved or renamed folder must not silently shrink the guard)', () => {

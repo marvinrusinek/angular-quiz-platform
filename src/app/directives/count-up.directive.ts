@@ -1,4 +1,10 @@
-import { afterNextRender, Directive, ElementRef, inject, input } from '@angular/core';
+import {
+  afterNextRender,
+  Directive,
+  ElementRef,
+  inject,
+  input
+} from '@angular/core';
 
 /**
  * Animates the host element's text from 0 up to a target number, once, on first

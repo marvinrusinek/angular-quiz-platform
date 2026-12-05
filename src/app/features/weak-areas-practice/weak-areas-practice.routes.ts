@@ -13,7 +13,9 @@ export const WEAK_AREAS_PRACTICE_ROUTES: Routes = [
   {
     path: 'practice/weak-areas',
     loadComponent: () =>
-      import('./pages/weak-areas-practice/weak-areas-practice.component').then((m) => m.WeakAreasPracticeComponent),
+      import('./pages/weak-areas-practice/weak-areas-practice.component').then(
+        (m) => m.WeakAreasPracticeComponent
+      ),
     canActivate: [PracticeSessionGuard]
   },
   // Practice Results. Guarded: requires a SUBMITTED session with a scored

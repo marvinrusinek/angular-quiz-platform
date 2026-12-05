@@ -30,7 +30,8 @@ import { Quiz, QuizQuestion } from '@shared/models';
 // are real public catalog metadata.
 import quizData from '@shared/testing/quiz-catalog-fixture.json';
 
-const SYNTHETIC_CATALOG = ((quizData as { quizzes?: unknown[] }).quizzes ?? quizData) as Quiz[];
+const SYNTHETIC_CATALOG = ((quizData as { quizzes?: unknown[] }).quizzes ??
+  quizData) as Quiz[];
 
 const weakIds = signal<string[]>(['rxjs', 'signals']);
 const weakAreasStub = { weakTopicIds: weakIds } as unknown as WeakAreasService;
@@ -42,7 +43,10 @@ const weakAreasStub = { weakTopicIds: weakIds } as unknown as WeakAreasService;
  * topicPerformanceHistory:v1.
  */
 const UNTOUCHABLE: Record<string, string> = {
-  [SK_INTERVIEW_HISTORY]: JSON.stringify({ version: 1, attempts: [{ id: 'interview-1' }] }),
+  [SK_INTERVIEW_HISTORY]: JSON.stringify({
+    version: 1,
+    attempts: [{ id: 'interview-1' }]
+  }),
   [SK_INTERVIEW_CERTIFICATE]: JSON.stringify({ unlocked: true, id: 'cert-1' }),
   [SK_INTERVIEW_CERTIFICATE_QUAL]: '2026-01-01T00:00:00.000Z',
   [SK_QUIZ_BEST_SCORES]: JSON.stringify({ rxjs: 80 }),
@@ -50,17 +54,23 @@ const UNTOUCHABLE: Record<string, string> = {
   [SK_COMPLETED_QUIZ_IDS]: JSON.stringify(['rxjs']),
   [SK_STARTED_QUIZ_IDS]: JSON.stringify(['rxjs']),
   [SK_CORRECT_ANSWERS_COUNT]: '4',
-  highScoresLocal: JSON.stringify([{ quizId: 'rxjs', score: 80, attemptId: 'att_1' }]),
+  highScoresLocal: JSON.stringify([
+    { quizId: 'rxjs', score: 80, attemptId: 'att_1' }
+  ]),
   questionCorrectness: JSON.stringify({ 0: true })
 };
 
 /** Stands in for GET /questions: text + declared type + option TEXTS only. */
 const questionsApiStub = {
   loadQuestions: (quizId: string) => {
-    const quiz = SYNTHETIC_CATALOG.find((q) => (q.quizId ?? (q as { id?: string }).id) === quizId);
+    const quiz = SYNTHETIC_CATALOG.find(
+      (q) => (q.quizId ?? (q as { id?: string }).id) === quizId
+    );
     return of(
       (quiz?.questions ?? []).map((q) => {
-        const correctCount = (q.options ?? []).filter((o) => o.correct === true).length;
+        const correctCount = (q.options ?? []).filter(
+          (o) => o.correct === true
+        ).length;
         return {
           questionText: q.questionText,
           type: correctCount > 1 ? 'multiple' : 'single',
@@ -129,7 +139,9 @@ function correctIdsFor(question: QuizQuestion): number[] {
   const quiz = SYNTHETIC_CATALOG.find(
     (q) => (q.quizId ?? (q as { id?: string }).id) === question.sourceQuizId
   );
-  const source = (quiz?.questions ?? []).find((q) => q.questionText === question.questionText);
+  const source = (quiz?.questions ?? []).find(
+    (q) => q.questionText === question.questionText
+  );
   const wanted = new Set(
     (source?.options ?? []).filter((o) => o.correct === true).map((o) => o.text)
   );
@@ -157,7 +169,8 @@ describe('Weak Areas Practice — regression boundaries', () => {
     localStorage.clear();
     setQuizDataCache(SYNTHETIC_CATALOG, []);
     weakIds.set(['rxjs', 'signals']);
-    for (const [key, value] of Object.entries(UNTOUCHABLE)) localStorage.setItem(key, value);
+    for (const [key, value] of Object.entries(UNTOUCHABLE))
+      localStorage.setItem(key, value);
   });
   afterEach(() => {
     sessionStorage.clear();
@@ -201,9 +214,15 @@ describe('Weak Areas Practice — regression boundaries', () => {
     const svc = service();
     await runFullPractice(svc);
 
-    expect(JSON.parse(localStorage.getItem(SK_QUIZ_BEST_SCORES)!)).toEqual({ rxjs: 80 });
-    expect(JSON.parse(localStorage.getItem(SK_QUIZ_ACHIEVEMENTS)!)).toEqual(['first-quiz']);
-    expect(JSON.parse(localStorage.getItem(SK_COMPLETED_QUIZ_IDS)!)).toEqual(['rxjs']);
+    expect(JSON.parse(localStorage.getItem(SK_QUIZ_BEST_SCORES)!)).toEqual({
+      rxjs: 80
+    });
+    expect(JSON.parse(localStorage.getItem(SK_QUIZ_ACHIEVEMENTS)!)).toEqual([
+      'first-quiz'
+    ]);
+    expect(JSON.parse(localStorage.getItem(SK_COMPLETED_QUIZ_IDS)!)).toEqual([
+      'rxjs'
+    ]);
   });
 
   it('does not disturb the topic quiz score state', async () => {
@@ -211,7 +230,9 @@ describe('Weak Areas Practice — regression boundaries', () => {
     await runFullPractice(svc);
 
     expect(localStorage.getItem(SK_CORRECT_ANSWERS_COUNT)).toBe('4');
-    expect(JSON.parse(localStorage.getItem('questionCorrectness')!)).toEqual({ 0: true });
+    expect(JSON.parse(localStorage.getItem('questionCorrectness')!)).toEqual({
+      0: true
+    });
   });
 
   it('records ONLY weak-areas-practice rows, never topic-quiz ones', async () => {
@@ -221,12 +242,16 @@ describe('Weak Areas Practice — regression boundaries', () => {
     const records = TestBed.inject(TopicPerformanceHistoryService).records();
     expect(records.length).toBeGreaterThan(0);
     expect(records.every((r) => r.source === 'weak-areas-practice')).toBe(true);
-    expect(records.every((r) => r.attemptId.startsWith('practice:'))).toBe(true);
+    expect(records.every((r) => r.attemptId.startsWith('practice:'))).toBe(
+      true
+    );
   });
 
   it('leaves the practice session confined to its OWN sessionStorage key', async () => {
     const svc = service();
     await svc.start();
-    expect(Object.keys(sessionStorage)).toEqual(['weakAreasPracticeSession:v1']);
+    expect(Object.keys(sessionStorage)).toEqual([
+      'weakAreasPracticeSession:v1'
+    ]);
   });
 });

@@ -17,7 +17,11 @@ import {
   TOPIC_TREND_THRESHOLD
 } from './interview-topic-trends.service';
 
-function tp(topicId: string, correct: number, total: number): InterviewTopicHistoryEntry {
+function tp(
+  topicId: string,
+  correct: number,
+  total: number
+): InterviewTopicHistoryEntry {
   return {
     topicId,
     topicName: topicId.toUpperCase(),
@@ -46,15 +50,23 @@ function att(
 }
 
 // Build a single-topic trend directly from raw appearance percentages.
-function trendFor(topicId: string, samples: { correct: number; total: number }[]): TopicTrend {
-  const attempts = samples.map((s, i) => att(i, [tp(topicId, s.correct, s.total)]));
+function trendFor(
+  topicId: string,
+  samples: { correct: number; total: number }[]
+): TopicTrend {
+  const attempts = samples.map((s, i) =>
+    att(i, [tp(topicId, s.correct, s.total)])
+  );
   const points = buildTopicTrendPoints(attempts).get(topicId)!;
   return buildTopicTrend(topicId, topicId, points);
 }
 
 describe('Topic point construction', () => {
   it('1/2/3. groups by topic id, preserves chronological order + fields', () => {
-    const attempts = [att(0, [tp('forms', 2, 4), tp('http', 1, 2)]), att(1, [tp('forms', 3, 4)])];
+    const attempts = [
+      att(0, [tp('forms', 2, 4), tp('http', 1, 2)]),
+      att(1, [tp('forms', 3, 4)])
+    ];
     const map = buildTopicTrendPoints(attempts);
     expect([...map.keys()].sort()).toEqual(['forms', 'http']);
     const forms = map.get('forms')!;
@@ -69,20 +81,31 @@ describe('Topic point construction', () => {
   });
 
   it('4. handles an attempt with no topic performance', () => {
-    const map = buildTopicTrendPoints([att(0, []), att(1, [tp('forms', 2, 2)])]);
+    const map = buildTopicTrendPoints([
+      att(0, []),
+      att(1, [tp('forms', 2, 2)])
+    ]);
     expect(map.get('forms')!).toHaveLength(1);
   });
 
   it('5. handles empty / malformed input safely', () => {
     expect(buildTopicTrendPoints([]).size).toBe(0);
-    const bad = [att(0, [{ topicId: 'z', topicName: 'Z', correct: 0, total: 0, percentage: 0 }])];
+    const bad = [
+      att(0, [
+        { topicId: 'z', topicName: 'Z', correct: 0, total: 0, percentage: 0 }
+      ])
+    ];
     expect(buildTopicTrendPoints(bad).size).toBe(0); // zero-total skipped
   });
 
   it('recomputes each point percentage from raw values (ignores an inconsistent retained %)', () => {
     const attempts = [
-      att(0, [{ topicId: 'x', topicName: 'X', correct: 1, total: 2, percentage: 99 }]), // bogus 99
-      att(1, [{ topicId: 'x', topicName: 'X', correct: 2, total: 2, percentage: 5 }]) // bogus 5
+      att(0, [
+        { topicId: 'x', topicName: 'X', correct: 1, total: 2, percentage: 99 }
+      ]), // bogus 99
+      att(1, [
+        { topicId: 'x', topicName: 'X', correct: 2, total: 2, percentage: 5 }
+      ]) // bogus 5
     ];
     expect(
       buildTopicTrendPoints(attempts)
@@ -120,8 +143,15 @@ describe('Direction', () => {
   });
   it('11. does not compare unrelated overall interview scores', () => {
     // Overall attempt percentages rise, but the topic itself declines.
-    const attempts = [att(0, [tp('forms', 8, 10)], 20), att(1, [tp('forms', 5, 10)], 95)];
-    const t = buildTopicTrend('forms', 'forms', buildTopicTrendPoints(attempts).get('forms')!);
+    const attempts = [
+      att(0, [tp('forms', 8, 10)], 20),
+      att(1, [tp('forms', 5, 10)], 95)
+    ];
+    const t = buildTopicTrend(
+      'forms',
+      'forms',
+      buildTopicTrendPoints(attempts).get('forms')!
+    );
     expect(t.direction).toBe('declining');
   });
 });
@@ -209,7 +239,13 @@ describe('Sorting', () => {
       otherPriority,
       decliningPriority
     ]);
-    expect(sorted.map((t) => t.topicId)).toEqual(['decl', 'low', 'imp', 'std', 'ins']);
+    expect(sorted.map((t) => t.topicId)).toEqual([
+      'decl',
+      'low',
+      'imp',
+      'std',
+      'ins'
+    ]);
   });
 
   it('29. tie-break is deterministic (name)', () => {
@@ -221,14 +257,22 @@ describe('Sorting', () => {
       { correct: 8, total: 10 },
       { correct: 8, total: 10 }
     ]);
-    expect(sortTopicTrends([a, b]).map((t) => t.topicId)).toEqual(['alpha', 'bravo']);
+    expect(sortTopicTrends([a, b]).map((t) => t.topicId)).toEqual([
+      'alpha',
+      'bravo'
+    ]);
   });
 });
 
 describe('Summary', () => {
   it('30-35. counts each category (a topic counts once per category)', () => {
     const result = calculateTopicTrends([
-      att(0, [tp('imp', 5, 10), tp('decl', 9, 10), tp('std', 8, 10), tp('ins', 3, 10)]),
+      att(0, [
+        tp('imp', 5, 10),
+        tp('decl', 9, 10),
+        tp('std', 8, 10),
+        tp('ins', 3, 10)
+      ]),
       att(1, [tp('imp', 9, 10), tp('decl', 4, 10), tp('std', 8, 10)]) // 'ins' only once
     ]);
     expect(result.trackedCount).toBe(4);
@@ -250,16 +294,24 @@ describe('Filtering', () => {
     expect(filterTopicTrends(topics, 'all')).toHaveLength(3);
   });
   it('37. improving returns only improving', () => {
-    expect(filterTopicTrends(topics, 'improving').map((t) => t.topicId)).toEqual(['imp']);
+    expect(
+      filterTopicTrends(topics, 'improving').map((t) => t.topicId)
+    ).toEqual(['imp']);
   });
   it('38. steady returns only steady', () => {
-    expect(filterTopicTrends(topics, 'steady').map((t) => t.topicId)).toEqual(['std']);
+    expect(filterTopicTrends(topics, 'steady').map((t) => t.topicId)).toEqual([
+      'std'
+    ]);
   });
   it('39. needs-attention returns priority topics', () => {
-    expect(filterTopicTrends(topics, 'needs-attention').every((t) => t.isPriority)).toBe(true);
+    expect(
+      filterTopicTrends(topics, 'needs-attention').every((t) => t.isPriority)
+    ).toBe(true);
   });
   it('40. more-data-needed returns insufficient topics', () => {
-    expect(filterTopicTrends(topics, 'insufficient').map((t) => t.topicId)).toEqual(['ins']);
+    expect(
+      filterTopicTrends(topics, 'insufficient').map((t) => t.topicId)
+    ).toEqual(['ins']);
   });
 });
 

@@ -20,7 +20,9 @@ export function formatMMSS(totalSeconds: number): string {
  * formatMMSS (a clock display) — this reads as prose in the history cards.
  */
 export function formatDuration(totalSeconds: number): string {
-  const s = Number.isFinite(totalSeconds) ? Math.max(0, Math.floor(totalSeconds)) : 0;
+  const s = Number.isFinite(totalSeconds)
+    ? Math.max(0, Math.floor(totalSeconds))
+    : 0;
   const hours = Math.floor(s / 3600);
   const minutes = Math.floor((s % 3600) / 60);
   const seconds = s % 60;

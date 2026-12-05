@@ -4,7 +4,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;   // safety net: on a very narrow screen the two buttons stack rather than overflow
+  flex-wrap: wrap; // safety net: on a very narrow screen the two buttons stack rather than overflow
   gap: 10px;
   max-width: 100%;
 

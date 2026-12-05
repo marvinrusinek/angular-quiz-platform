@@ -57,7 +57,12 @@ describe('LearningPathService', () => {
   it('never recommends a quiz that is already completed', () => {
     // Complete the whole beginner chain except the last; the recommendation must
     // be an incomplete quiz, never a completed one.
-    const completed = set('create-first-app', 'templates', 'directives', 'pipes');
+    const completed = set(
+      'create-first-app',
+      'templates',
+      'directives',
+      'pipes'
+    );
     const s = service.recommend(CATALOG, completed, none);
     expect(completed.has(s.recommendation!.quizId)).toBe(false);
   });
@@ -65,7 +70,11 @@ describe('LearningPathService', () => {
   // 4
   it('recommends the mapped follow-up of a completed quiz', () => {
     // Completed templates → its follow-up is directives.
-    const s = service.recommend(CATALOG, set('create-first-app', 'templates'), none);
+    const s = service.recommend(
+      CATALOG,
+      set('create-first-app', 'templates'),
+      none
+    );
     expect(s.recommendation?.quizId).toBe('directives');
     expect(s.recommendation?.reason).toContain('Templates');
   });
@@ -92,8 +101,16 @@ describe('LearningPathService', () => {
   // 7
   it('is unaffected by duplicate/repeated score records (a set already dedupes)', () => {
     // completedIds is a Set — the same quiz completed many times is one entry.
-    const a = service.recommend(CATALOG, set('create-first-app', 'templates'), none);
-    const b = service.recommend(CATALOG, set('templates', 'create-first-app', 'templates'), none);
+    const a = service.recommend(
+      CATALOG,
+      set('create-first-app', 'templates'),
+      none
+    );
+    const b = service.recommend(
+      CATALOG,
+      set('templates', 'create-first-app', 'templates'),
+      none
+    );
     expect(a.recommendation?.quizId).toBe(b.recommendation?.quizId);
     expect(b.recommendation?.quizId).toBe('directives');
   });
@@ -125,11 +142,19 @@ describe('LearningPathService', () => {
     // Catalog WITHOUT 'directives' (the mapped follow-up of templates). Completing
     // templates must not crash or recommend nothing — it falls through to another
     // incomplete quiz.
-    const catalogNoDirectives = CATALOG.filter((q) => q.quizId !== 'directives');
-    const s = service.recommend(catalogNoDirectives, set('create-first-app', 'templates'), none);
+    const catalogNoDirectives = CATALOG.filter(
+      (q) => q.quizId !== 'directives'
+    );
+    const s = service.recommend(
+      catalogNoDirectives,
+      set('create-first-app', 'templates'),
+      none
+    );
     expect(s.recommendation).not.toBeNull();
     expect(s.recommendation!.quizId).not.toBe('directives');
-    expect(['create-first-app', 'templates']).not.toContain(s.recommendation!.quizId);
+    expect(['create-first-app', 'templates']).not.toContain(
+      s.recommendation!.quizId
+    );
   });
 
   // extras — behaviour + edge safety
@@ -145,8 +170,15 @@ describe('LearningPathService', () => {
     // component-tree, but it is not in this catalog; the mapped branch then finds
     // nothing, so difficulty logic takes over. Add component-tree to verify the
     // chain walk explicitly.
-    const withTree = [...CATALOG, quiz('component-tree', 'Component Trees', 'intermediate')];
-    const s = service.recommend(withTree, set('create-first-app', 'templates', 'directives'), none);
+    const withTree = [
+      ...CATALOG,
+      quiz('component-tree', 'Component Trees', 'intermediate')
+    ];
+    const s = service.recommend(
+      withTree,
+      set('create-first-app', 'templates', 'directives'),
+      none
+    );
     expect(s.recommendation?.quizId).toBe('component-tree');
   });
 });

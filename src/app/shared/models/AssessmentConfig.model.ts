@@ -15,7 +15,9 @@ export type AssessmentQuestionCount = 10 | 20 | 30;
 export type PresetQuestionCount = 15 | 25;
 
 // Any count the engine can be asked for (Custom's three, plus preset-only sizes).
-export type BuildableQuestionCount = AssessmentQuestionCount | PresetQuestionCount;
+export type BuildableQuestionCount =
+  | AssessmentQuestionCount
+  | PresetQuestionCount;
 
 // A reusable, UI-agnostic description of the assessment to build. The
 // AssessmentBuilder answers "given this config, which questions?" — nothing
@@ -35,7 +37,10 @@ export interface AssessmentConfig {
 }
 
 // question count → total interview seconds (10→15m, 20→30m, 30→45m).
-export const DURATION_SECONDS_BY_COUNT: Record<AssessmentQuestionCount, number> = {
+export const DURATION_SECONDS_BY_COUNT: Record<
+  AssessmentQuestionCount,
+  number
+> = {
   10: 15 * 60,
   20: 30 * 60,
   30: 45 * 60

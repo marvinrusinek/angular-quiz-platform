@@ -31,19 +31,27 @@ const ROUTED_PAGES = [
 describe('routed pages open at the top through the one shared helper', () => {
   const source = (rel: string): string => readFileSync(join(ROOT, rel), 'utf8');
 
-  it.each(ROUTED_PAGES)('%s calls scrollToTopOnEntry() from its constructor', (rel) => {
-    const src = source(rel);
-    expect(src).toMatch(/import \{ scrollToTopOnEntry \} from '@shared\/utils\/scroll-to-top-on-entry';/);
-    const ctor = src.indexOf('constructor()');
-    expect(ctor).toBeGreaterThan(-1);
-    expect(src.indexOf('scrollToTopOnEntry();', ctor)).toBeGreaterThan(ctor);
-  });
+  it.each(ROUTED_PAGES)(
+    '%s calls scrollToTopOnEntry() from its constructor',
+    (rel) => {
+      const src = source(rel);
+      expect(src).toMatch(
+        /import \{ scrollToTopOnEntry \} from '@shared\/utils\/scroll-to-top-on-entry';/
+      );
+      const ctor = src.indexOf('constructor()');
+      expect(ctor).toBeGreaterThan(-1);
+      expect(src.indexOf('scrollToTopOnEntry();', ctor)).toBeGreaterThan(ctor);
+    }
+  );
 
-  it.each(ROUTED_PAGES)('%s has no inline window.scrollTo copy (the helper owns it)', (rel) => {
-    const code = source(rel)
-      .split('\n')
-      .filter((l) => !l.trim().startsWith('//') && !l.trim().startsWith('*'))
-      .join('\n');
-    expect(code).not.toMatch(/window\.scrollTo\(\{ top: 0, left: 0/);
-  });
+  it.each(ROUTED_PAGES)(
+    '%s has no inline window.scrollTo copy (the helper owns it)',
+    (rel) => {
+      const code = source(rel)
+        .split('\n')
+        .filter((l) => !l.trim().startsWith('//') && !l.trim().startsWith('*'))
+        .join('\n');
+      expect(code).not.toMatch(/window\.scrollTo\(\{ top: 0, left: 0/);
+    }
+  );
 });

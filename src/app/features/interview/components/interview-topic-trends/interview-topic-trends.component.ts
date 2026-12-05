@@ -66,7 +66,11 @@ export class InterviewTopicTrendsComponent {
   readonly hasTopics = computed(() => (this.trends()?.topics.length ?? 0) > 0);
   readonly allInsufficient = computed(() => {
     const t = this.trends();
-    return !!t && t.topics.length > 0 && t.topics.every((x) => x.direction === 'insufficient');
+    return (
+      !!t &&
+      t.topics.length > 0 &&
+      t.topics.every((x) => x.direction === 'insufficient')
+    );
   });
 
   /**
@@ -78,28 +82,38 @@ export class InterviewTopicTrendsComponent {
    * already used for Interview Results' and Performance Trends' own
    * grouped statistics.
    */
-  readonly trackedAccessibleLabel = computed(() =>
-    $localize`Topics Tracked, ${this.trends()?.trackedCount ?? 0}`
+  readonly trackedAccessibleLabel = computed(
+    () => $localize`Topics Tracked, ${this.trends()?.trackedCount ?? 0}`
   );
-  readonly improvingAccessibleLabel = computed(() =>
-    $localize`Improving, ${this.trends()?.improvingCount ?? 0}`
+  readonly improvingAccessibleLabel = computed(
+    () => $localize`Improving, ${this.trends()?.improvingCount ?? 0}`
   );
-  readonly steadyAccessibleLabel = computed(() =>
-    $localize`Holding Steady, ${this.trends()?.steadyCount ?? 0}`
+  readonly steadyAccessibleLabel = computed(
+    () => $localize`Holding Steady, ${this.trends()?.steadyCount ?? 0}`
   );
-  readonly needsAttentionAccessibleLabel = computed(() =>
-    $localize`Needs Attention, ${this.trends()?.needsAttentionCount ?? 0}`
+  readonly needsAttentionAccessibleLabel = computed(
+    () => $localize`Needs Attention, ${this.trends()?.needsAttentionCount ?? 0}`
   );
 
-  readonly filters = computed<{ id: TopicTrendFilter; label: string; count: number }[]>(() => {
+  readonly filters = computed<
+    { id: TopicTrendFilter; label: string; count: number }[]
+  >(() => {
     const t = this.trends();
     if (!t) return [];
     return [
       { id: 'all', label: $localize`All`, count: t.trackedCount },
       { id: 'improving', label: $localize`Improving`, count: t.improvingCount },
       { id: 'steady', label: $localize`Steady`, count: t.steadyCount },
-      { id: 'needs-attention', label: $localize`Needs Attention`, count: t.needsAttentionCount },
-      { id: 'insufficient', label: $localize`More Data Needed`, count: t.insufficientCount }
+      {
+        id: 'needs-attention',
+        label: $localize`Needs Attention`,
+        count: t.needsAttentionCount
+      },
+      {
+        id: 'insufficient',
+        label: $localize`More Data Needed`,
+        count: t.insufficientCount
+      }
     ];
   });
 
@@ -183,7 +197,11 @@ export class InterviewTopicTrendsComponent {
     try {
       const d = new Date(iso);
       if (Number.isNaN(d.getTime())) return iso;
-      return d.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+      return d.toLocaleDateString(undefined, {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
     } catch {
       return iso;
     }
@@ -206,7 +224,9 @@ export class InterviewTopicTrendsComponent {
       cy: r1(y(p.percentage)),
       latest: i === n - 1
     }));
-    const line = plotted.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.cx} ${p.cy}`).join(' ');
+    const line = plotted
+      .map((p, i) => `${i === 0 ? 'M' : 'L'}${p.cx} ${p.cy}`)
+      .join(' ');
     return { vb: `0 0 ${W} ${H}`, line, points: plotted };
   }
 }

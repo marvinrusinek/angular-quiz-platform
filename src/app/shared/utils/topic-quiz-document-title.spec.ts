@@ -1,4 +1,7 @@
-import { DEFAULT_DOCUMENT_TITLE, topicQuizDocumentTitle } from './topic-quiz-document-title';
+import {
+  DEFAULT_DOCUMENT_TITLE,
+  topicQuizDocumentTitle
+} from './topic-quiz-document-title';
 
 describe('topicQuizDocumentTitle', () => {
   it('composes "<milestone> Quiz | Angular Quiz Platform" for a plain milestone', () => {
@@ -14,11 +17,15 @@ describe('topicQuizDocumentTitle', () => {
   });
 
   it('is case-insensitive when checking for a trailing "Quiz"', () => {
-    expect(topicQuizDocumentTitle('Some Topic QUIZ')).toBe('Some Topic QUIZ | Angular Quiz Platform');
+    expect(topicQuizDocumentTitle('Some Topic QUIZ')).toBe(
+      'Some Topic QUIZ | Angular Quiz Platform'
+    );
   });
 
   it('trims surrounding whitespace before composing', () => {
-    expect(topicQuizDocumentTitle('  TypeScript  ')).toBe('TypeScript Quiz | Angular Quiz Platform');
+    expect(topicQuizDocumentTitle('  TypeScript  ')).toBe(
+      'TypeScript Quiz | Angular Quiz Platform'
+    );
   });
 
   it('falls back to the bare default title for an empty or whitespace-only milestone', () => {

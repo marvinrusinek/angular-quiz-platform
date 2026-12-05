@@ -1,6 +1,11 @@
 import { inject, Service, signal } from '@angular/core';
 import { combineLatest, Observable } from 'rxjs';
-import { distinctUntilChanged, map, shareReplay, startWith } from 'rxjs/operators';
+import {
+  distinctUntilChanged,
+  map,
+  shareReplay,
+  startWith
+} from 'rxjs/operators';
 
 import {
   ExplanationTextService,
@@ -33,8 +38,13 @@ export class QuizContentDisplayService {
    * Creates the reactive FET observable that combines the current index
    * with service cache updates to guarantee latest data.
    */
-  createFormattedExplanation$(currentIndex$: Observable<number>): Observable<FETPayload> {
-    return combineLatest([currentIndex$, this.explanationTextService.explanationsUpdated]).pipe(
+  createFormattedExplanation$(
+    currentIndex$: Observable<number>
+  ): Observable<FETPayload> {
+    return combineLatest([
+      currentIndex$,
+      this.explanationTextService.explanationsUpdated
+    ]).pipe(
       map(([idx, explanations]) => {
         const explanation = explanations[idx]?.explanation || '';
         return { idx, text: explanation, token: 0 } as FETPayload;
@@ -55,9 +65,12 @@ export class QuizContentDisplayService {
     ]).pipe(
       map(([idx]) => {
         const safeIdx = Number.isFinite(idx) ? Number(idx) : 0;
-        const fromMap = this.explanationTextService.fetByIndex?.get(safeIdx)?.trim() || '';
+        const fromMap =
+          this.explanationTextService.fetByIndex?.get(safeIdx)?.trim() || '';
         const fromRecord =
-          this.explanationTextService.formattedExplanations?.[safeIdx]?.explanation?.trim() || '';
+          this.explanationTextService.formattedExplanations?.[
+            safeIdx
+          ]?.explanation?.trim() || '';
         return fromMap || fromRecord;
       }),
       distinctUntilChanged(),

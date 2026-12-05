@@ -54,7 +54,8 @@ function findQuiz(quizId: unknown) {
 }
 
 function findQuestion(quizId: unknown, questionText: unknown): QuizQuestion {
-  if (typeof questionText !== 'string' || questionText.trim().length === 0) reject();
+  if (typeof questionText !== 'string' || questionText.trim().length === 0)
+    reject();
 
   const quiz = findQuiz(quizId);
   const key = canonicalize(questionText);
@@ -74,7 +75,9 @@ function findQuestion(quizId: unknown, questionText: unknown): QuizQuestion {
  * agreeing rather than depending on a field that may be absent.
  */
 function isSingleSelect(question: QuizQuestion): boolean {
-  return question.options.filter((option) => isOptionCorrect(option)).length <= 1;
+  return (
+    question.options.filter((option) => isOptionCorrect(option)).length <= 1
+  );
 }
 
 const correctOptionsOf = (question: QuizQuestion): readonly Option[] =>
@@ -98,12 +101,17 @@ function revealOf(question: QuizQuestion): {
  * options — the same validation the backend performs, so a submission accepted
  * locally will be accepted remotely.
  */
-function resolveSelected(question: QuizQuestion, selectedOptionTexts: unknown): readonly Option[] {
+function resolveSelected(
+  question: QuizQuestion,
+  selectedOptionTexts: unknown
+): readonly Option[] {
   if (!Array.isArray(selectedOptionTexts)) reject();
   const texts = selectedOptionTexts as readonly unknown[];
   if (texts.length > question.options.length) reject();
 
-  const byKey = new Map(question.options.map((option) => [canonicalize(option.text), option]));
+  const byKey = new Map(
+    question.options.map((option) => [canonicalize(option.text), option])
+  );
   const seen = new Set<string>();
   const resolved: Option[] = [];
 
@@ -153,8 +161,12 @@ export function evaluateLocally(
   }
 
   // ── multiple: the audited SUPERSET rule ──────────────────────────
-  const selectedKeys = new Set(selected.map((option) => canonicalize(option.text)));
-  const missing = correctOptions.filter((option) => !selectedKeys.has(canonicalize(option.text)));
+  const selectedKeys = new Set(
+    selected.map((option) => canonicalize(option.text))
+  );
+  const missing = correctOptions.filter(
+    (option) => !selectedKeys.has(canonicalize(option.text))
+  );
 
   if (missing.length === 0 && selected.length > 0) {
     // correctSet ⊆ selectedSet. Extra incorrect picks are tolerated and the
@@ -179,6 +191,9 @@ export function evaluateLocally(
  * server-authoritative version arrives with the API flip, where the signed
  * receipt's deadline decides instead of anything the client asserts.
  */
-export function revealExpiredLocally(quizId: string, questionText: string): QuestionExpiredResult {
+export function revealExpiredLocally(
+  quizId: string,
+  questionText: string
+): QuestionExpiredResult {
   return { status: 'expired', ...revealOf(findQuestion(quizId, questionText)) };
 }

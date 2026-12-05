@@ -7,57 +7,75 @@ import { join } from 'node:path';
  * every guard that keeps focus from moving when it should not, and the ring that makes the hand-off visible in both themes.
  */
 describe('QuizComponent: focus follows a correct answer to Next / Show Results', () => {
-  const dir = join(process.cwd(), 'src/app/features/topic-quiz/play/pages/quiz');
-  const ts = readFileSync(join(dir, 'quiz.component.ts'), 'utf8').replace(/\r\n/g, '\n');
+  const dir = join(
+    process.cwd(),
+    'src/app/features/topic-quiz/play/pages/quiz'
+  );
+  const ts = readFileSync(join(dir, 'quiz.component.ts'), 'utf8').replace(
+    /\r\n/g,
+    '\n'
+  );
   const html = readFileSync(join(dir, 'quiz.component.html'), 'utf8');
-  const scss = readFileSync(join(dir, 'quiz.component.scss'), 'utf8').replace(/\r\n/g, '\n');
-  const effect = /private readonly focusAdvanceOnCorrectResolution = effect\(\(\) => \{[\s\S]*?\n  \}\);/.exec(ts)![0];
+  const scss = readFileSync(join(dir, 'quiz.component.scss'), 'utf8').replace(
+    /\r\n/g,
+    '\n'
+  );
+  const effect =
+    /private readonly focusAdvanceOnCorrectResolution = effect\(\(\) => \{[\s\S]*?\n  \}\);/.exec(
+      ts
+    )![0];
+  const squash = (x: string): string => x.replace(/\s+/g, '');
+  const flat = squash(effect);
 
   it('fires only on a backend-confirmed CORRECT resolution (a partial selection or a wrong answer is not one)', () => {
-    expect(effect).toContain("state?.phase === 'resolved' && state.isResolvedCorrect === true");
+    expect(flat).toContain(squash("state?.phase === 'resolved' && state.isResolvedCorrect === true"));
   });
 
   it('never fires after a timer expiry', () => {
-    expect(effect).toMatch(/if \(this\.currentQuestionTimerExpired\(\)\) return;/);
+    expect(flat).toContain(squash("if (this.currentQuestionTimerExpired()) return;"));
   });
 
   it('a revisit or a typed URL never moves focus: only an answer given on THIS visit, or a RELOAD of this very question, counts', () => {
-    expect(effect).toContain('const answeredNow = this.quizStateService.wasInteractedThisVisit(idx);');
-    expect(effect).toMatch(/if \(!answeredNow && !restoredByReload\) return;/);
+    expect(flat).toContain(squash('const answeredNow = this.quizStateService.wasInteractedThisVisit(idx);'));
+    expect(flat).toContain(squash("if (!answeredNow && !restoredByReload) return;"));
   });
 
   it('restores focus after a refresh ONLY for the reloaded direct-entry question, once the arrival focus is in place', () => {
-    expect(effect).toContain("loadedNavigationType() === 'reload'");
-    expect(effect).toContain('this.quizNavigationService.directEntryIndexSig() === idx');
-    expect(effect).toContain('this.arrivalFocusedIndex() === idx');
+    expect(flat).toContain(squash("loadedNavigationType() === 'reload'"));
+    expect(flat).toContain(squash('this.quizNavigationService.directEntryIndexSig() === idx'));
+    expect(flat).toContain(squash('this.arrivalFocusedIndex() === idx'));
   });
 
   it('the arrival focus signals when it has been placed, so the restore runs AFTER the header logo focus instead of being stolen by it', () => {
-    expect(ts).toMatch(/this\.lastFocusedQuestionIndex = idx;\n\s*this\.arrivalFocusedIndex\.set\(idx\);/);
+    expect(ts).toMatch(
+      /this\.lastFocusedQuestionIndex = idx;\n\s*this\.arrivalFocusedIndex\.set\(idx\);/
+    );
   });
 
   it('for an answer given now, waits until the outcome has been ANNOUNCED (a reload has no new outcome to announce)', () => {
-    expect(effect).toContain('announcementSeq()');
-    expect(effect).toMatch(/if \(answeredNow && announced <= this\.seqWhenResolved\) return;/);
+    expect(flat).toContain(squash('announcementSeq()'));
+    expect(flat).toContain(squash("if (answeredNow && announced <= this.seqWhenResolved) return;"));
   });
 
   it('needs the destination enabled: Next must be enabled, Show Results must be shown and allowed', () => {
-    expect(effect).toContain('this.shouldShowResultsButton && this.resultsButtonEnabled : this.nextButtonEnabled()');
-    expect(effect).toMatch(/if \(!enabled\) return;/);
-    expect(effect).toMatch(/if \(!button \|\| button\.disabled\) return;/);
+    expect(flat).toContain(squash('this.shouldShowResultsButton && this.resultsButtonEnabled : this.nextButtonEnabled()'));
+    expect(flat).toContain(squash("if (!enabled) return;"));
+    expect(flat).toContain(squash("if (!button || button.disabled) return;"));
   });
 
   it('focuses ONCE per resolution: a latch, released when the question is no longer resolved-correct', () => {
-    expect(effect).toMatch(/if \(this\.focusedForResolutionIndex === idx\) return;/);
-    expect(effect).toMatch(/this\.focusedForResolutionIndex = idx;/);
-    expect(effect).toMatch(/if \(this\.focusedForResolutionIndex === idx\) this\.focusedForResolutionIndex = null;/);
+    expect(flat).toContain(squash("if (this.focusedForResolutionIndex === idx) return;"));
+    expect(flat).toContain(squash("this.focusedForResolutionIndex = idx;"));
+    expect(flat).toContain(squash("if (this.focusedForResolutionIndex === idx) this.focusedForResolutionIndex = null;"));
   });
 
   it('uses the render lifecycle (no timers), focuses the right button, and NEVER advances the question', () => {
-    expect(effect).toContain('afterNextRender(');
+    expect(flat).toContain(squash('afterNextRender('));
     expect(effect).not.toMatch(/setTimeout|setInterval|requestAnimationFrame/);
-    expect(effect).toContain('isLast ? this.showResultsButtonEl() : this.nextButtonEl()');
-    expect(effect).not.toMatch(/advanceToNextQuestion|advanceToResults|router\.navigate|\.click\(\)/);
+    expect(flat).toContain(squash('isLast ? this.showResultsButtonEl() : this.nextButtonEl()'));
+    expect(effect).not.toMatch(
+      /advanceToNextQuestion|advanceToResults|router\.navigate|\.click\(\)/
+    );
   });
 
   it('the template exposes both buttons to the effect', () => {
@@ -66,57 +84,98 @@ describe('QuizComponent: focus follows a correct answer to Next / Show Results',
   });
 
   it('gives the programmatic focus a prominent ring in BOTH themes (a mouse-driven programmatic focus does not match :focus-visible)', () => {
-    expect(effect).toContain("focusWithRing(button, 'auto-focus-ring')"); // the ring stays for as long as the button really holds focus
+    expect(flat).toContain(squash("focusWithRing(button, 'auto-focus-ring')")); // the ring stays for as long as the button really holds focus
     expect(effect).not.toMatch(/addEventListener\('blur'/); // no ad-hoc blur handler that a window blur could trigger
-    expect(scss).toMatch(/\.nav-btn\.auto-focus-ring,\s*\n\.show-results-btn\.auto-focus-ring \{[^}]*outline: 3px solid #0b57d0 !important;/);
-    expect(scss).toMatch(/\[data-theme='dark'\] \.nav-btn\.auto-focus-ring,[\s\S]*?outline-color: #8ab4ff !important;/);
+    expect(scss).toMatch(
+      /\.nav-btn\.auto-focus-ring,\s*\n\.show-results-btn\.auto-focus-ring \{[^}]*outline: 3px solid #0b57d0 !important;/
+    );
+    expect(scss).toMatch(
+      /\[data-theme='dark'\] \.nav-btn\.auto-focus-ring,[\s\S]*?outline-color: #8ab4ff !important;/
+    );
   });
 });
 
 describe('QuizComponent: persistent pulsing cue on Next / Show Results after a confirmed correct answer', () => {
-  const dir = join(process.cwd(), 'src/app/features/topic-quiz/play/pages/quiz');
-  const ts = readFileSync(join(dir, 'quiz.component.ts'), 'utf8').replace(/\r\n/g, '\n');
+  const dir = join(
+    process.cwd(),
+    'src/app/features/topic-quiz/play/pages/quiz'
+  );
+  const ts = readFileSync(join(dir, 'quiz.component.ts'), 'utf8').replace(
+    /\r\n/g,
+    '\n'
+  );
   const html = readFileSync(join(dir, 'quiz.component.html'), 'utf8');
-  const scss = readFileSync(join(dir, 'quiz.component.scss'), 'utf8').replace(/\r\n/g, '\n');
+  const scss = readFileSync(join(dir, 'quiz.component.scss'), 'utf8').replace(
+    /\r\n/g,
+    '\n'
+  );
   const method = /\n  advanceCue\(\): boolean \{[\s\S]*?\n  \}/.exec(ts)![0];
+  const squash = (x: string): string => x.replace(/\s+/g, '');
+  const flatMethod = squash(method);
 
   it('is DERIVED from the existing verdict, never stored: a backend-confirmed correct resolution, not expired, destination open', () => {
-    expect(method).toContain("state?.phase === 'resolved' && state.isResolvedCorrect === true");
-    expect(method).toContain('this.currentQuestionTimerExpired()');
-    expect(method).toContain('this.shouldShowNextButton() ? this.nextButtonEnabled() : this.shouldShowResultsButton && this.resultsButtonEnabled');
+    expect(flatMethod).toContain(
+      squash("state?.phase === 'resolved' && state.isResolvedCorrect === true")
+    );
+    expect(flatMethod).toContain(squash('this.currentQuestionTimerExpired()'));
+    expect(flatMethod).toContain(
+      squash(
+        'this.shouldShowNextButton() ? this.nextButtonEnabled() : this.shouldShowResultsButton && this.resultsButtonEnabled'
+      )
+    );
     expect(method).not.toMatch(/sessionStorage|localStorage|\.set\(|signal\(/); // no new state, no new persistence
   });
 
   it('is independent of keyboard focus and of the focus effect (it reads no focus state)', () => {
-    expect(method).not.toMatch(/activeElement|focus|wasInteractedThisVisit|announcementSeq/);
+    expect(method).not.toMatch(
+      /activeElement|focus|wasInteractedThisVisit|announcementSeq/
+    );
   });
 
   it('is bound to BOTH buttons through one class', () => {
-    expect(html).toMatch(/#nextBtnEl\s*\n\s*\[class\.advance-cue\]="advanceCue\(\)"/);
-    expect(html).toMatch(/#showResultsBtn\s*\n\s*\[class\.advance-cue\]="advanceCue\(\)"/);
+    expect(html).toMatch(
+      /#nextBtnEl\s*\n\s*\[class\.advance-cue\]="advanceCue\(\)"/
+    );
+    expect(html).toMatch(
+      /#showResultsBtn\s*\n\s*\[class\.advance-cue\]="advanceCue\(\)"/
+    );
   });
 
   it('pulses with a CSS animation only: slow, box-shadow based (no layout shift), infinite, no JavaScript timers', () => {
-    expect(scss).toMatch(/animation: advance-cue-pulse 2\.2s ease-in-out infinite;/);
+    expect(scss).toMatch(
+      /animation: advance-cue-pulse 2\.2s ease-in-out infinite;/
+    );
     const frames = /@keyframes advance-cue-pulse \{[\s\S]*?\n\}/.exec(scss)![0];
     expect(frames).toContain('box-shadow');
-    expect(frames).not.toMatch(/transform|width|height|margin|padding|top|left|opacity/);
+    expect(frames).not.toMatch(
+      /transform|width|height|margin|padding|top|left|opacity/
+    );
     expect(method).not.toMatch(/setTimeout|setInterval|requestAnimationFrame/);
   });
 
   it('supports light and dark themes', () => {
     expect(scss).toContain('--advance-cue-rgb: 11, 87, 208;');
-    expect(scss).toMatch(/\[data-theme='dark'\] \.nav-btn\.advance-cue,[\s\S]*?--advance-cue-rgb: 138, 180, 255;/);
+    expect(scss).toMatch(
+      /\[data-theme='dark'\] \.nav-btn\.advance-cue,[\s\S]*?--advance-cue-rgb: 138, 180, 255;/
+    );
   });
 
   it('respects prefers-reduced-motion with a persistent STATIC highlight that also wins over the focused-button shadow', () => {
-    const block = /@media \(prefers-reduced-motion: reduce\) \{\s*\n\s*\.nav-btn\.advance-cue,[\s\S]*?\n\}/.exec(scss)![0];
+    const block =
+      /@media \(prefers-reduced-motion: reduce\) \{\s*\n\s*\.nav-btn\.advance-cue,[\s\S]*?\n\}/.exec(
+        scss
+      )![0];
     expect(block).toContain('animation: none;');
-    expect(block).toMatch(/box-shadow: 0 0 0 6px rgba\(var\(--advance-cue-rgb\), 0\.4\) !important;/);
+    expect(block).toMatch(
+      /box-shadow: 0 0 0 6px rgba\(var\(--advance-cue-rgb\), 0\.4\) !important;/
+    );
   });
 
   it('keeps the focus ring (outline) and the pulse (glow) from fighting: the focus ring no longer sets a box-shadow', () => {
-    const ring = /\.nav-btn\.auto-focus-ring,\s*\n\.show-results-btn\.auto-focus-ring \{[^}]*\}/.exec(scss)![0];
+    const ring =
+      /\.nav-btn\.auto-focus-ring,\s*\n\.show-results-btn\.auto-focus-ring \{[^}]*\}/.exec(
+        scss
+      )![0];
     expect(ring).toContain('outline: 3px solid #0b57d0 !important;');
     expect(ring).not.toContain('box-shadow');
   });

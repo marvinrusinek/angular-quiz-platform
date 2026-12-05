@@ -13,21 +13,45 @@ import { OptionItemComponent } from './option-item.component';
  * binds the name explicitly (`[aria-label]`, forwarded to the native input by Material) and hides the
  * visible label wrapper from assistive tech. These tests pin that structure for both control types.
  */
-function mount(type: 'single' | 'multiple'): ComponentFixture<OptionItemComponent> {
+function mount(
+  type: 'single' | 'multiple'
+): ComponentFixture<OptionItemComponent> {
   TestBed.resetTestingModule();
-  TestBed.configureTestingModule({ imports: [OptionItemComponent], providers: [provideNoopAnimations(), provideRouter([])] });
+  TestBed.configureTestingModule({
+    imports: [OptionItemComponent],
+    providers: [provideNoopAnimations(), provideRouter([])]
+  });
   const fixture = TestBed.createComponent(OptionItemComponent);
-  const option = { optionId: 11, questionIndex: 0, text: 'A design pattern where a class receives its dependencies', correct: true };
-  fixture.componentRef.setInput('binding', { option, index: 0, isSelected: false } as never);
+  const option = {
+    optionId: 11,
+    questionIndex: 0,
+    text: 'A design pattern where a class receives its dependencies',
+    correct: true
+  };
+  fixture.componentRef.setInput('binding', {
+    option,
+    index: 0,
+    isSelected: false
+  } as never);
   fixture.componentRef.setInput('displayIndex', 0);
   fixture.componentRef.setInput('type', type);
-  fixture.componentRef.setInput('form', new FormBuilder().group({ selectedOptionId: [null] }));
-  fixture.componentRef.setInput('sharedOptionConfig', { type, option, optionsToDisplay: [option] } as never);
+  fixture.componentRef.setInput(
+    'form',
+    new FormBuilder().group({ selectedOptionId: [null] })
+  );
+  fixture.componentRef.setInput('sharedOptionConfig', {
+    type,
+    option,
+    optionsToDisplay: [option]
+  } as never);
   fixture.detectChanges();
   return fixture;
 }
 
-describe.each([['single', 'input[type="radio"]'], ['multiple', 'input[type="checkbox"]']] as const)(
+describe.each([
+  ['single', 'input[type="radio"]'],
+  ['multiple', 'input[type="checkbox"]']
+] as const)(
   'OptionItemComponent — %s option accessible name',
   (type, inputSelector) => {
     it('the NATIVE input carries the accessible name, equal to the visible option text', () => {
@@ -41,17 +65,23 @@ describe.each([['single', 'input[type="radio"]'], ['multiple', 'input[type="chec
 
     it('the visible label wrapper is hidden from assistive tech, so the text is exposed once', () => {
       const root: HTMLElement = mount(type).nativeElement;
-      expect(root.querySelector('.option-wrapper')!.getAttribute('aria-hidden')).toBe('true');
+      expect(
+        root.querySelector('.option-wrapper')!.getAttribute('aria-hidden')
+      ).toBe('true');
       // the control itself, its label and the host stay exposed
       const input = root.querySelector(inputSelector)!;
       expect(input.closest('[aria-hidden="true"]')).toBeNull();
-      expect(root.querySelector('label')!.getAttribute('aria-hidden')).toBeNull();
+      expect(
+        root.querySelector('label')!.getAttribute('aria-hidden')
+      ).toBeNull();
     });
 
     it('adds no extra focusable element: exactly one native input per option, and no tabindex overrides', () => {
       const root: HTMLElement = mount(type).nativeElement;
       expect(root.querySelectorAll('input')).toHaveLength(1);
-      expect(root.querySelector('.option-wrapper')!.hasAttribute('tabindex')).toBe(false);
+      expect(
+        root.querySelector('.option-wrapper')!.hasAttribute('tabindex')
+      ).toBe(false);
     });
   }
 );

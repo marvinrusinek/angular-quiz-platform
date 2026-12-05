@@ -2,7 +2,13 @@ import { Service, inject } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 
-import { Option, QuestionPayload, QuestionType, Quiz, QuizQuestion } from '@shared/models';
+import {
+  Option,
+  QuestionPayload,
+  QuestionType,
+  Quiz,
+  QuizQuestion
+} from '@shared/models';
 
 import { SK_DOT_CONFIRMED } from '@shared/constants/session-keys';
 
@@ -114,7 +120,11 @@ export class QuizContentLoaderService {
     getCurrentIndex: () => number,
     markForCheck: () => void
   ): void {
-    this.fetGate.unlockFetGateAfterRender(adjustedIndex, getCurrentIndex, markForCheck);
+    this.fetGate.unlockFetGateAfterRender(
+      adjustedIndex,
+      getCurrentIndex,
+      markForCheck
+    );
   }
 
   prepareExplanationForQuestion(params: {
@@ -147,7 +157,11 @@ export class QuizContentLoaderService {
     index: number | undefined,
     currentExplanation: string
   ): { text: string; index: number | undefined } | null {
-    return this.fetGate.resolveExplanationChange(explanation, index, currentExplanation);
+    return this.fetGate.resolveExplanationChange(
+      explanation,
+      index,
+      currentExplanation
+    );
   }
 
   // ─── Question Fetch (delegated) ───
@@ -178,7 +192,10 @@ export class QuizContentLoaderService {
     return this.questionFetch.loadQuestionByRoute(params);
   }
 
-  async fetchQuestionFromAPI(quizId: string, questionIndex: number): Promise<QuizQuestion | null> {
+  async fetchQuestionFromAPI(
+    quizId: string,
+    questionIndex: number
+  ): Promise<QuizQuestion | null> {
     return this.questionFetch.fetchQuestionFromAPI(quizId, questionIndex);
   }
 
@@ -189,8 +206,14 @@ export class QuizContentLoaderService {
     return this.questionFetch.loadQuizDataFromService(quizId);
   }
 
-  fetchAndSubscribeQuestionAndOptions(quizId: string, questionIndex: number): void {
-    this.questionFetch.fetchAndSubscribeQuestionAndOptions(quizId, questionIndex);
+  fetchAndSubscribeQuestionAndOptions(
+    quizId: string,
+    questionIndex: number
+  ): void {
+    this.questionFetch.fetchAndSubscribeQuestionAndOptions(
+      quizId,
+      questionIndex
+    );
   }
 
   // ─── Session Restore (delegated) ───
@@ -250,7 +273,9 @@ export class QuizContentLoaderService {
 
   enableAllOptionPointerEvents(): void {
     for (const btn of Array.from(
-      document.querySelectorAll('.option-button,.mat-radio-button,.mat-checkbox')
+      document.querySelectorAll(
+        '.option-button,.mat-radio-button,.mat-checkbox'
+      )
     )) {
       (btn as HTMLElement).style.pointerEvents = 'auto';
     }
@@ -276,7 +301,9 @@ export class QuizContentLoaderService {
     }
 
     const qState =
-      quizId && Number.isFinite(idx) ? this.quizStateService.getQuestionState?.(quizId, idx) : null;
+      quizId && Number.isFinite(idx)
+        ? this.quizStateService.getQuestionState?.(quizId, idx)
+        : null;
     if (qState) {
       qState.explanationDisplayed = false;
       qState.explanationText = '';
@@ -286,7 +313,8 @@ export class QuizContentLoaderService {
     ets.latestExplanationIndex = idx;
     ets._fetLocked = false;
 
-    const question = this.quizService.questions?.[idx] ?? params.questionsArray[idx] ?? null;
+    const question =
+      this.quizService.questions?.[idx] ?? params.questionsArray[idx] ?? null;
     if (question) {
       this.quizStateService.updateCurrentQuestion(question);
       this.quizService.updateCurrentQuestion(question);
@@ -305,7 +333,10 @@ export class QuizContentLoaderService {
 
   emitCorrectAnswersBanner(
     index: number,
-    getNumberOfCorrectAnswersText: (numCorrect: number, totalOpts: number) => string
+    getNumberOfCorrectAnswersText: (
+      numCorrect: number,
+      totalOpts: number
+    ) => string
   ): void {
     const fresh = this.quizService.questions?.[index];
     if (!fresh || !Array.isArray(fresh.options)) return;
@@ -318,10 +349,16 @@ export class QuizContentLoaderService {
     // THE COUNT IS DECLARED, NOT TALLIED. Counting the local `correct` flags
     // here made the banner an answer-key read. `GET /questions` declares it;
     // null means nobody has, and the banner is then omitted rather than guessed.
-    const bannerCount = bannerCorrectCount(isMulti, this.topicQuizTypeRegistry, fresh.questionText);
+    const bannerCount = bannerCorrectCount(
+      isMulti,
+      this.topicQuizTypeRegistry,
+      fresh.questionText
+    );
     const totalOpts = fresh.options.length;
     const banner =
-      bannerCount !== null ? getNumberOfCorrectAnswersText(bannerCount, totalOpts) : '';
+      bannerCount !== null
+        ? getNumberOfCorrectAnswersText(bannerCount, totalOpts)
+        : '';
 
     this.quizService.updateCorrectAnswersText(banner);
   }
@@ -333,7 +370,9 @@ export class QuizContentLoaderService {
     getScoringKey: (idx: number) => number;
   }): void {
     const { leavingIdx, leavingDotClass, quizId } = params;
-    const leavingStatus: 'correct' | 'wrong' | null = leavingDotClass.includes('correct')
+    const leavingStatus: 'correct' | 'wrong' | null = leavingDotClass.includes(
+      'correct'
+    )
       ? 'correct'
       : leavingDotClass.includes('wrong')
         ? 'wrong'
@@ -352,7 +391,10 @@ export class QuizContentLoaderService {
       } catch (err: unknown) {
         swallow('quiz-content-loader.service.ts', err);
       }
-      this.selectedOptionService.clickConfirmedDotStatus.set(leavingIdx, leavingStatus);
+      this.selectedOptionService.clickConfirmedDotStatus.set(
+        leavingIdx,
+        leavingStatus
+      );
       try {
         sessionStorage.setItem(SK_DOT_CONFIRMED + leavingIdx, leavingStatus);
       } catch (err: unknown) {
@@ -385,7 +427,11 @@ export class QuizContentLoaderService {
             }))
           : [];
 
-        const explanation = (payload?.explanation ?? baseQuestion.explanation ?? '').trim();
+        const explanation = (
+          payload?.explanation ??
+          baseQuestion.explanation ??
+          ''
+        ).trim();
 
         const normalizedQuestion: QuizQuestion = {
           ...baseQuestion,
@@ -419,9 +465,11 @@ export class QuizContentLoaderService {
     const option =
       params.question?.options?.[params.optionIndex] ??
       params.optionsToDisplay?.[params.optionIndex];
-    if (!option) return { option: null, answers: params.answers, answerIds: [] };
+    if (!option)
+      return { option: null, answers: params.answers, answerIds: [] };
 
-    const correctAnswers = params.question?.options.filter((opt: Option) => opt.correct) ?? [];
+    const correctAnswers =
+      params.question?.options.filter((opt: Option) => opt.correct) ?? [];
     let answers = [...params.answers];
 
     if (correctAnswers.length > 1) {
@@ -437,7 +485,10 @@ export class QuizContentLoaderService {
       .filter((id): id is number => typeof id === 'number');
     this.quizService.answers = [...answers];
     this.quizService.updateUserAnswer(params.currentQuestionIndex, answerIds);
-    void this.quizService.checkIfAnsweredCorrectly(params.currentQuestionIndex, false);
+    void this.quizService.checkIfAnsweredCorrectly(
+      params.currentQuestionIndex,
+      false
+    );
 
     return { option, answers, answerIds };
   }

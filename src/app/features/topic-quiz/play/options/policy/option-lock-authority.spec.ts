@@ -42,7 +42,10 @@ const state = (over: Partial<QuestionVerdictState>): QuestionVerdictState => ({
 });
 
 /** Bindings whose `correct` flags are INVERTED relative to the truth. */
-function makeBindings(selected: string[] = [], mode: 'lying' | 'bare' = 'lying'): OptionBindings[] {
+function makeBindings(
+  selected: string[] = [],
+  mode: 'lying' | 'bare' = 'lying'
+): OptionBindings[] {
   return TEXTS.map((text, i) => {
     const option: any = { optionId: i + 1, text, active: true };
     if (mode === 'lying') option.correct = !TRULY_CORRECT.includes(text);
@@ -112,7 +115,10 @@ beforeEach(() => {
           ]
         }
       },
-      { provide: QuestionVerdictService, useValue: { verdictFor: () => verdictState } }
+      {
+        provide: QuestionVerdictService,
+        useValue: { verdictFor: () => verdictState }
+      }
     ]
   });
   service = TestBed.inject(OptionLockPolicyService);
@@ -229,7 +235,9 @@ describe('the verdict decides locking', () => {
     const res = run(bindings);
 
     expect(res.allCorrectSelectedForLock).toBe(false);
-    expect(bindings.filter((b) => !b.isSelected).every((b) => !b.disabled)).toBe(true);
+    expect(
+      bindings.filter((b) => !b.isSelected).every((b) => !b.disabled)
+    ).toBe(true);
   });
 });
 
@@ -249,7 +257,12 @@ describe('terminal phases authorize the full reveal', () => {
     const res = run(bindings);
 
     expect(res.allCorrectSelectedForLock).toBe(true);
-    expect(lockedTexts(bindings)).toEqual(['Observable', 'Subject', 'filter', 'map']);
+    expect(lockedTexts(bindings)).toEqual([
+      'Observable',
+      'Subject',
+      'filter',
+      'map'
+    ]);
   });
 
   it('leaves the picked options unlocked when resolved but imperfect', () => {
@@ -300,7 +313,8 @@ describe('terminal phases authorize the full reveal', () => {
 
     run(bindings);
 
-    const byText = (t: string) => bindings.find((b) => (b.option as any).text === t)!;
+    const byText = (t: string) =>
+      bindings.find((b) => (b.option as any).text === t)!;
     expect(byText('map').isCorrect).toBe(true);
     expect(byText('filter').isCorrect).toBe(true);
     // The lying bank marks these correct; the verdict does not.
@@ -325,7 +339,12 @@ describe('single-answer', () => {
 
     run(bindings, QuestionType.SingleAnswer);
 
-    expect(lockedTexts(bindings)).toEqual(['Observable', 'Subject', 'filter', 'map']);
+    expect(lockedTexts(bindings)).toEqual([
+      'Observable',
+      'Subject',
+      'filter',
+      'map'
+    ]);
   });
 
   it('does not lock while the single-answer check is still in flight', () => {
@@ -350,6 +369,11 @@ describe('force-disable is unaffected', () => {
     });
 
     expect(res.shouldLockIncorrectOptions).toBe(true);
-    expect(lockedTexts(bindings)).toEqual(['Observable', 'Subject', 'filter', 'map']);
+    expect(lockedTexts(bindings)).toEqual([
+      'Observable',
+      'Subject',
+      'filter',
+      'map'
+    ]);
   });
 });

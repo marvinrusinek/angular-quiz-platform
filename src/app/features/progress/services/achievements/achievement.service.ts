@@ -12,7 +12,10 @@ import {
 import { ACHIEVEMENT_DEFINITIONS } from '@shared/constants/achievements';
 import { SK_QUIZ_ACHIEVEMENTS } from '@shared/constants/session-keys';
 import { readLocalJson, writeLocalJson } from '@shared/utils/local-storage';
-import { BestScores, BestScoreService } from '@features/progress/services/best-score.service';
+import {
+  BestScores,
+  BestScoreService
+} from '@features/progress/services/best-score.service';
 import { InterviewReadinessService } from '@features/interview/services/interview-readiness.service';
 import { InterviewHistoryService } from '@features/interview/services/interview-history.service';
 
@@ -27,7 +30,8 @@ import { InterviewHistoryService } from '@features/interview/services/interview-
  */
 @Service()
 export class AchievementService {
-  readonly definitions: readonly AchievementDefinition[] = ACHIEVEMENT_DEFINITIONS;
+  readonly definitions: readonly AchievementDefinition[] =
+    ACHIEVEMENT_DEFINITIONS;
 
   private readonly bestScoreService = inject(BestScoreService);
   // Interview Master reuses these two services (no re-derivation of readiness or
@@ -101,7 +105,9 @@ export class AchievementService {
     return this.evaluate([]);
   }
 
-  evaluate(quizzes: readonly AchievementCatalogEntry[]): AchievementDefinition[] {
+  evaluate(
+    quizzes: readonly AchievementCatalogEntry[]
+  ): AchievementDefinition[] {
     const best = this.bestScoreService.getBestScores();
     const earned = this.readEarned();
     const earnedIds = new Set<AchievementId>(earned.map((e) => e.id));
@@ -120,8 +126,13 @@ export class AchievementService {
     // final milestone and Explorer can unlock together.
     const explorer = this.definitions.find((d) => d.id === 'angular-explorer');
     if (explorer && !earnedIds.has('angular-explorer')) {
-      const earnedAfter = new Set<AchievementId>([...earnedIds, ...newly.map((d) => d.id)]);
-      const others = this.definitions.filter((d) => d.id !== 'angular-explorer');
+      const earnedAfter = new Set<AchievementId>([
+        ...earnedIds,
+        ...newly.map((d) => d.id)
+      ]);
+      const others = this.definitions.filter(
+        (d) => d.id !== 'angular-explorer'
+      );
       if (others.every((d) => earnedAfter.has(d.id))) newly.push(explorer);
     }
 
@@ -155,7 +166,10 @@ export class AchievementService {
   /** Every achievement paired with its earned/locked state, for catalog display. */
   catalog(): AchievementView[] {
     const earned = this.earnedIds();
-    return this.definitions.map((def) => ({ ...def, earned: earned.has(def.id) }));
+    return this.definitions.map((def) => ({
+      ...def,
+      earned: earned.has(def.id)
+    }));
   }
 
   // ── rules ──────────────────────────────────────────────────────
@@ -164,8 +178,10 @@ export class AchievementService {
     quizzes: readonly AchievementCatalogEntry[],
     best: BestScores
   ): boolean {
-    const isCompleted = (q: AchievementCatalogEntry): boolean => best[q.quizId] != null; // any score counts
-    const isPerfect = (q: AchievementCatalogEntry): boolean => best[q.quizId] === 100;
+    const isCompleted = (q: AchievementCatalogEntry): boolean =>
+      best[q.quizId] != null; // any score counts
+    const isPerfect = (q: AchievementCatalogEntry): boolean =>
+      best[q.quizId] === 100;
     const inDifficulty = (d: string): AchievementCatalogEntry[] =>
       quizzes.filter((q) => (q.difficulty ?? '').toLowerCase() === d);
 
@@ -237,12 +253,18 @@ export class AchievementService {
     const out: EarnedAchievement[] = [];
     for (const entry of raw) {
       const id = (entry as EarnedAchievement)?.id;
-      if (typeof id !== 'string' || !valid.has(id as AchievementId) || seen.has(id)) continue;
+      if (
+        typeof id !== 'string' ||
+        !valid.has(id as AchievementId) ||
+        seen.has(id)
+      )
+        continue;
       seen.add(id);
       const earnedAt = (entry as EarnedAchievement)?.earnedAt;
       out.push({
         id: id as AchievementId,
-        earnedAt: typeof earnedAt === 'string' ? earnedAt : new Date().toISOString()
+        earnedAt:
+          typeof earnedAt === 'string' ? earnedAt : new Date().toISOString()
       });
     }
     return out;

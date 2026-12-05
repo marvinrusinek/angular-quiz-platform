@@ -37,7 +37,8 @@ import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
 
 // jsdom has no structuredClone; QuizService clones the bank at construction.
 if (typeof (globalThis as any).structuredClone !== 'function') {
-  (globalThis as any).structuredClone = (v: unknown) => JSON.parse(JSON.stringify(v));
+  (globalThis as any).structuredClone = (v: unknown) =>
+    JSON.parse(JSON.stringify(v));
 }
 
 /** A question whose `correct` flags deliberately contradict its declared type. */
@@ -73,7 +74,10 @@ describe('determineQuestionType: interaction mode follows the DECLARED type', ()
         { provide: API_BASE_URL, useValue: 'https://api.test/api' },
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+          useValue: {
+            snapshot: { paramMap: { get: () => null } },
+            params: of({})
+          }
         }
       ]
     });
@@ -82,22 +86,30 @@ describe('determineQuestionType: interaction mode follows the DECLARED type', ()
 
   it('stays single when declared single but the bank flags 3 correct', () => {
     // THE REGRESSION THIS PINS — the old OR returned 'multiple' from the count.
-    expect(handler.determineQuestionType(q(QuestionType.SingleAnswer, 3))).toBe('single');
+    expect(handler.determineQuestionType(q(QuestionType.SingleAnswer, 3))).toBe(
+      'single'
+    );
   });
 
   it('stays multiple when declared multiple but the bank flags only 1 correct', () => {
-    expect(handler.determineQuestionType(q(QuestionType.MultipleAnswer, 1))).toBe('multiple');
+    expect(
+      handler.determineQuestionType(q(QuestionType.MultipleAnswer, 1))
+    ).toBe('multiple');
   });
 
   it('stays multiple when declared multiple and the bank flags NONE correct', () => {
     // The shape the API returns once the answer key stops shipping entirely.
-    expect(handler.determineQuestionType(q(QuestionType.MultipleAnswer, 0))).toBe('multiple');
+    expect(
+      handler.determineQuestionType(q(QuestionType.MultipleAnswer, 0))
+    ).toBe('multiple');
   });
 
   it('gives a declared trueFalse question single-SELECTION interaction', () => {
     // The DECLARED type stays trueFalse on the question; this method returns an
     // interaction mode, and true/false is answered with one pick.
-    expect(handler.determineQuestionType(q(QuestionType.TrueFalse, 2))).toBe('single');
+    expect(handler.determineQuestionType(q(QuestionType.TrueFalse, 2))).toBe(
+      'single'
+    );
   });
 
   it('falls back to the count when the type is UNDECLARED', () => {
@@ -114,7 +126,10 @@ describe('determineQuestionType: interaction mode follows the DECLARED type', ()
   });
 
   it('a declared single BEATS the legacy multipleAnswer flag', () => {
-    const legacy = { ...q(QuestionType.SingleAnswer, 1), multipleAnswer: true } as any;
+    const legacy = {
+      ...q(QuestionType.SingleAnswer, 1),
+      multipleAnswer: true
+    } as any;
     expect(handler.determineQuestionType(legacy)).toBe('single');
   });
 });
@@ -127,7 +142,8 @@ describe('quiz-dot-status: the completeness rule follows the DECLARED type', () 
   let service: QuizDotStatusService;
   let quizService: any;
 
-  const sel = (o: Partial<SelectedOption>): SelectedOption => o as SelectedOption;
+  const sel = (o: Partial<SelectedOption>): SelectedOption =>
+    o as SelectedOption;
 
   const evaluate = (question: QuizQuestion, selections: SelectedOption[]) =>
     service.evaluateSelectionCorrectness({
@@ -156,10 +172,16 @@ describe('quiz-dot-status: the completeness rule follows the DECLARED type', () 
       providers: [
         QuizDotStatusService,
         { provide: QuizService, useValue: quizService },
-        { provide: QuizShuffleService, useValue: { toOriginalIndex: jest.fn() } },
+        {
+          provide: QuizShuffleService,
+          useValue: { toOriginalIndex: jest.fn() }
+        },
         {
           provide: QuizPersistenceService,
-          useValue: { getPersistedDotStatus: jest.fn(() => null), setPersistedDotStatus: jest.fn() }
+          useValue: {
+            getPersistedDotStatus: jest.fn(() => null),
+            setPersistedDotStatus: jest.fn()
+          }
         },
         {
           provide: QuizStateService,
@@ -189,7 +211,9 @@ describe('quiz-dot-status: the completeness rule follows the DECLARED type', () 
     const question = q(QuestionType.SingleAnswer, 3);
     quizService.questions = [question];
 
-    expect(evaluate(question, [sel({ optionId: 1, text: 'opt1', correct: true })])).toBe(true);
+    expect(
+      evaluate(question, [sel({ optionId: 1, text: 'opt1', correct: true })])
+    ).toBe(true);
   });
 
   it('still demands ALL correct picks on a declared multiple flagged 1 correct', () => {
@@ -197,7 +221,9 @@ describe('quiz-dot-status: the completeness rule follows the DECLARED type', () 
     quizService.questions = [question];
 
     // Only one of the two correct options selected — incomplete, not correct.
-    expect(evaluate(question, [sel({ optionId: 1, text: 'opt1', correct: true })])).toBe(false);
+    expect(
+      evaluate(question, [sel({ optionId: 1, text: 'opt1', correct: true })])
+    ).toBe(false);
     expect(
       evaluate(question, [
         sel({ optionId: 1, text: 'opt1', correct: true }),
@@ -210,7 +236,9 @@ describe('quiz-dot-status: the completeness rule follows the DECLARED type', () 
     const question = q(QuestionType.TrueFalse, 2);
     quizService.questions = [question];
 
-    expect(evaluate(question, [sel({ optionId: 1, text: 'opt1', correct: true })])).toBe(true);
+    expect(
+      evaluate(question, [sel({ optionId: 1, text: 'opt1', correct: true })])
+    ).toBe(true);
   });
 
   it('falls back to the count when the type is UNDECLARED', () => {
@@ -218,7 +246,9 @@ describe('quiz-dot-status: the completeness rule follows the DECLARED type', () 
     quizService.questions = [question];
 
     // Counted as multiple: one of two correct options is not complete.
-    expect(evaluate(question, [sel({ optionId: 1, text: 'opt1', correct: true })])).toBe(false);
+    expect(
+      evaluate(question, [sel({ optionId: 1, text: 'opt1', correct: true })])
+    ).toBe(false);
   });
 
   it('reads the type of the DISPLAYED question under shuffle', () => {
@@ -232,7 +262,8 @@ describe('quiz-dot-status: the completeness rule follows the DECLARED type', () 
     quizService.questions = [canonicalFirst, displayedFirst];
     quizService.shuffledQuestions = [displayedFirst, canonicalFirst];
     quizService.isShuffleEnabled = jest.fn(() => true);
-    quizService.getDisplayedQuestion = (i: number) => quizService.shuffledQuestions[i];
+    quizService.getDisplayedQuestion = (i: number) =>
+      quizService.shuffledQuestions[i];
 
     // One correct pick on the DISPLAYED single-answer question is correct.
     // Resolved as multiple (the canonical slot's type) this would be false.
@@ -257,8 +288,10 @@ describe('selection-message: the message type follows the DECLARED type', () => 
   let service: SelectionMessageService;
 
   /** The one private resolver all four migrated call sites now share. */
-  const resolve = (declared: QuestionType | undefined, correctCount: number): QuestionType =>
-    (service as any).resolveQType(declared, correctCount);
+  const resolve = (
+    declared: QuestionType | undefined,
+    correctCount: number
+  ): QuestionType => (service as any).resolveQType(declared, correctCount);
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -280,11 +313,20 @@ describe('selection-message: the message type follows the DECLARED type', () => 
             getCurrentQuestionIndex: () => 0
           }
         },
-        { provide: SelectedOptionService, useValue: { selectedOptionsMap: new Map() } },
-        { provide: QuizDotStatusService, useValue: { timedOutFetForced: new Set<number>() } },
+        {
+          provide: SelectedOptionService,
+          useValue: { selectedOptionsMap: new Map() }
+        },
+        {
+          provide: QuizDotStatusService,
+          useValue: { timedOutFetForced: new Set<number>() }
+        },
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+          useValue: {
+            snapshot: { paramMap: { get: () => null } },
+            params: of({})
+          }
         }
       ]
     });
@@ -294,11 +336,15 @@ describe('selection-message: the message type follows the DECLARED type', () => 
   it('keeps a declared single single when the bank flags 3 correct', () => {
     // Promoted, the message kept telling the user to select more options on a
     // question that only ever had one answer.
-    expect(resolve(QuestionType.SingleAnswer, 3)).toBe(QuestionType.SingleAnswer);
+    expect(resolve(QuestionType.SingleAnswer, 3)).toBe(
+      QuestionType.SingleAnswer
+    );
   });
 
   it('keeps a declared multiple multiple when the bank flags 1 correct', () => {
-    expect(resolve(QuestionType.MultipleAnswer, 1)).toBe(QuestionType.MultipleAnswer);
+    expect(resolve(QuestionType.MultipleAnswer, 1)).toBe(
+      QuestionType.MultipleAnswer
+    );
   });
 
   it('PRESERVES trueFalse rather than collapsing it to SingleAnswer', () => {

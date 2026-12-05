@@ -4,7 +4,10 @@ import { Observable, Subject } from 'rxjs';
 import { QuestionVerdictService } from './question-verdict.service';
 import type { QuestionCheckResult } from './question-verdict.types';
 import { TOPIC_QUIZ_VERDICT_ADAPTER } from './verdict-adapter';
-import { blocksIntermediateProgression, questionBlocksResults } from './progression-gate';
+import {
+  blocksIntermediateProgression,
+  questionBlocksResults
+} from './progression-gate';
 import { allCorrectSelectedFromVerdict } from './authorized-correctness';
 
 /**
@@ -25,7 +28,11 @@ const INCORRECT_ONLY: QuestionCheckResult = {
   selectedVerdicts: [{ text: 'turbo', correct: false }],
   remainingCorrectCount: 3
 } as QuestionCheckResult;
-const EMPTY: QuestionCheckResult = { status: 'incomplete', selectedVerdicts: [], remainingCorrectCount: 3 } as QuestionCheckResult;
+const EMPTY: QuestionCheckResult = {
+  status: 'incomplete',
+  selectedVerdicts: [],
+  remainingCorrectCount: 3
+} as QuestionCheckResult;
 
 let responses: Subject<QuestionCheckResult>[];
 
@@ -39,12 +46,21 @@ function adapter(): Observable<QuestionCheckResult> {
 function freshService(): QuestionVerdictService {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
-    providers: [{ provide: TOPIC_QUIZ_VERDICT_ADAPTER, useValue: { check: adapter, revealExpired: adapter } }]
+    providers: [
+      {
+        provide: TOPIC_QUIZ_VERDICT_ADAPTER,
+        useValue: { check: adapter, revealExpired: adapter }
+      }
+    ]
   });
   return TestBed.inject(QuestionVerdictService);
 }
 
-function answer(service: QuestionVerdictService, texts: string[], result: QuestionCheckResult): void {
+function answer(
+  service: QuestionVerdictService,
+  texts: string[],
+  result: QuestionCheckResult
+): void {
   service.checkAnswer(QUIZ, Q, texts).subscribe({ error: () => undefined });
   responses[responses.length - 1]!.next(result);
 }
@@ -94,8 +110,20 @@ describe('partial attempts across a reload', () => {
     const reloaded = freshService();
     reloaded.rehydrateEarnedVerdicts(QUIZ, KNOWN);
     const s = reloaded.verdictFor(QUIZ, Q);
-    expect(blocksIntermediateProgression(s.phase, s.selectedOptionTexts.length > 0, s.isResolvedCorrect)).toBe(false);
-    expect(questionBlocksResults(s.phase, s.selectedOptionTexts.length > 0, s.isResolvedCorrect)).toBe(false);
+    expect(
+      blocksIntermediateProgression(
+        s.phase,
+        s.selectedOptionTexts.length > 0,
+        s.isResolvedCorrect
+      )
+    ).toBe(false);
+    expect(
+      questionBlocksResults(
+        s.phase,
+        s.selectedOptionTexts.length > 0,
+        s.isResolvedCorrect
+      )
+    ).toBe(false);
   });
 
   it('a partial attempt deselected back to nothing is not restored', () => {
@@ -109,6 +137,8 @@ describe('partial attempts across a reload', () => {
 
   it('a question the API no longer serves is not restored', () => {
     answer(freshService(), ['sleep'], PARTIAL);
-    expect(freshService().rehydrateEarnedVerdicts(QUIZ, ['some other question'])).toBe(0);
+    expect(
+      freshService().rehydrateEarnedVerdicts(QUIZ, ['some other question'])
+    ).toBe(0);
   });
 });

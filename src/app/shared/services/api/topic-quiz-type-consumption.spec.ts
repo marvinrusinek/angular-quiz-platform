@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting
+} from '@angular/common/http/testing';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 
@@ -52,7 +55,9 @@ const QUESTIONS = [
   }
 ];
 
-const BANK = [{ quizId: QUIZ, milestone: 'RxJS', questions: QUESTIONS }] as unknown as Quiz[];
+const BANK = [
+  { quizId: QUIZ, milestone: 'RxJS', questions: QUESTIONS }
+] as unknown as Quiz[];
 
 const API_RESPONSE = {
   quizId: QUIZ,
@@ -73,7 +78,8 @@ const API_RESPONSE = {
 };
 
 if (typeof (globalThis as any).structuredClone !== 'function') {
-  (globalThis as any).structuredClone = (value: unknown) => JSON.parse(JSON.stringify(value));
+  (globalThis as any).structuredClone = (value: unknown) =>
+    JSON.parse(JSON.stringify(value));
 }
 
 let http: HttpTestingController;
@@ -81,10 +87,15 @@ let registry: TopicQuizTypeRegistry;
 let quizService: QuizService;
 
 /** The exact rule answer.component applies. */
-const resolveType = (questionText: string, options: readonly { correct?: boolean }[]) => {
+const resolveType = (
+  questionText: string,
+  options: readonly { correct?: boolean }[]
+) => {
   const declared = registry.isMultiAnswer(questionText);
   if (declared !== null) return declared ? 'multiple' : 'single';
-  return options.filter((o) => o.correct === true).length > 1 ? 'multiple' : 'single';
+  return options.filter((o) => o.correct === true).length > 1
+    ? 'multiple'
+    : 'single';
 };
 
 beforeEach(() => {
@@ -97,7 +108,10 @@ beforeEach(() => {
       { provide: API_BASE_URL, useValue: BASE },
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
       }
     ]
   });
@@ -109,7 +123,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  for (const req of http.match((r) => r.url.endsWith('/questions'))) req.flush(API_RESPONSE);
+  for (const req of http.match((r) => r.url.endsWith('/questions')))
+    req.flush(API_RESPONSE);
   http.verify();
   setQuizDataCache([], []);
 });
@@ -145,7 +160,10 @@ describe('the declared type OVERRULES the local correct-option count', () => {
   it('a question the bank makes look SINGLE resolves as multiple', () => {
     const q = QUESTIONS[0]!;
     // A count-based rule would say 'single' here — one correct option.
-    expect(q.options.filter((o) => (o as { correct?: boolean }).correct === true).length).toBe(1);
+    expect(
+      q.options.filter((o) => (o as { correct?: boolean }).correct === true)
+        .length
+    ).toBe(1);
 
     expect(resolveType(q.questionText, q.options)).toBe('multiple');
   });
@@ -153,7 +171,10 @@ describe('the declared type OVERRULES the local correct-option count', () => {
   it('a question the bank makes look MULTIPLE resolves as single', () => {
     const q = QUESTIONS[1]!;
     // A count-based rule would say 'multiple' here — two correct options.
-    expect(q.options.filter((o) => (o as { correct?: boolean }).correct === true).length).toBe(2);
+    expect(
+      q.options.filter((o) => (o as { correct?: boolean }).correct === true)
+        .length
+    ).toBe(2);
 
     expect(resolveType(q.questionText, q.options)).toBe('single');
   });
@@ -161,7 +182,8 @@ describe('the declared type OVERRULES the local correct-option count', () => {
   it('resolves correctly regardless of question ORDER (shuffle-safe)', () => {
     // Identity is question TEXT, so a shuffled display order changes nothing.
     for (const q of [...QUESTIONS].reverse()) {
-      const expected = q.questionText === LOOKS_SINGLE_IS_MULTI ? 'multiple' : 'single';
+      const expected =
+        q.questionText === LOOKS_SINGLE_IS_MULTI ? 'multiple' : 'single';
       expect(resolveType(q.questionText, q.options)).toBe(expected);
     }
   });
@@ -174,26 +196,36 @@ describe('a registry MISS falls back rather than defaulting', () => {
     // Mid-flight: the registry knows nothing yet.
     expect(registry.isMultiAnswer(LOOKS_MULTI_IS_SINGLE)).toBeNull();
     // …so the existing count-based rule applies, NOT a silent 'single'.
-    expect(resolveType(LOOKS_MULTI_IS_SINGLE, QUESTIONS[1]!.options)).toBe('multiple');
+    expect(resolveType(LOOKS_MULTI_IS_SINGLE, QUESTIONS[1]!.options)).toBe(
+      'multiple'
+    );
 
     http.expectOne({ method: 'GET', url: URL }).flush(API_RESPONSE);
   });
 
   it('falls back for a question the API never mentioned', () => {
     quizService.initializeData();
-    http.expectOne({ method: 'GET', url: URL }).flush({ quizId: QUIZ, questions: [] });
+    http
+      .expectOne({ method: 'GET', url: URL })
+      .flush({ quizId: QUIZ, questions: [] });
 
-    expect(resolveType(LOOKS_MULTI_IS_SINGLE, QUESTIONS[1]!.options)).toBe('multiple');
+    expect(resolveType(LOOKS_MULTI_IS_SINGLE, QUESTIONS[1]!.options)).toBe(
+      'multiple'
+    );
   });
 
   it('a FAILED load falls back instead of breaking the quiz', () => {
     quizService.initializeData();
-    http.expectOne({ method: 'GET', url: URL }).error(new ProgressEvent('network error'));
+    http
+      .expectOne({ method: 'GET', url: URL })
+      .error(new ProgressEvent('network error'));
 
     // Type is not correctness — an unavailable API must not break rendering
     // during this transitional slice.
     expect(registry.ready()).toBe(false);
-    expect(resolveType(LOOKS_SINGLE_IS_MULTI, QUESTIONS[0]!.options)).toBe('single');
+    expect(resolveType(LOOKS_SINGLE_IS_MULTI, QUESTIONS[0]!.options)).toBe(
+      'single'
+    );
   });
 });
 
@@ -213,7 +245,11 @@ describe('trueFalse', () => {
     });
 
     // `type` here drives radio-vs-checkbox, which is a selection concern.
-    expect(registry.typeOf('Is a Subject also an Observable?')).toBe('trueFalse');
-    expect(registry.isMultiAnswer('Is a Subject also an Observable?')).toBe(false);
+    expect(registry.typeOf('Is a Subject also an Observable?')).toBe(
+      'trueFalse'
+    );
+    expect(registry.isMultiAnswer('Is a Subject also an Observable?')).toBe(
+      false
+    );
   });
 });

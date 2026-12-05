@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input
+} from '@angular/core';
 import { TitleCasePipe } from '@angular/common';
 import { Router } from '@angular/router';
 
@@ -37,7 +43,9 @@ export class ProgressSummaryComponent {
    * uses. Percentage is pre-rounded for display (templates can't call Math).
    */
   readonly weakTopics = computed(() =>
-    this.weakAreas.weakTopics().map((t) => ({ ...t, percentage: Math.round(t.percentage) }))
+    this.weakAreas
+      .weakTopics()
+      .map((t) => ({ ...t, percentage: Math.round(t.percentage) }))
   );
 
   /** True when no topic yet has enough answered questions to be judged. */
@@ -77,7 +85,8 @@ export class ProgressSummaryComponent {
 
   /** "Beginner, 6 out of 6", from the row's own numbers. */
   difficultySpoken(level: ProgressSummary['byDifficulty'][number]): string {
-    const name = level.difficulty.charAt(0).toUpperCase() + level.difficulty.slice(1);
+    const name =
+      level.difficulty.charAt(0).toUpperCase() + level.difficulty.slice(1);
     return $localize`${name}, ${level.completed} out of ${level.total}`;
   }
 
@@ -87,8 +96,13 @@ export class ProgressSummaryComponent {
   }
 
   /** "Strongest," then "<quiz>, <score>%" (one line per visible line). */
-  strongestSpoken(strong: NonNullable<ProgressSummary['strongestQuiz']>): string {
-    return [$localize`Strongest,`, $localize`${strong.milestone}, ${strong.bestScore}%`].join('\n');
+  strongestSpoken(
+    strong: NonNullable<ProgressSummary['strongestQuiz']>
+  ): string {
+    return [
+      $localize`Strongest,`,
+      $localize`${strong.milestone}, ${strong.bestScore}%`
+    ].join('\n');
   }
 
   /**
@@ -104,7 +118,11 @@ export class ProgressSummaryComponent {
         : $localize`No weak areas detected.`;
       return [head, message].join('\n');
     }
-    const lines = topics.map((t, i) => $localize`${t.topicName}, ${t.percentage}%` + (i < topics.length - 1 ? ';' : ''));
+    const lines = topics.map(
+      (t, i) =>
+        $localize`${t.topicName}, ${t.percentage}%` +
+        (i < topics.length - 1 ? ';' : '')
+    );
     return [head, ...lines].join('\n');
   });
 

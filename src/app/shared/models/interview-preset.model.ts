@@ -1,4 +1,7 @@
-import { DifficultyDistribution, isValidDistribution } from '@shared/utils/difficulty-quota';
+import {
+  DifficultyDistribution,
+  isValidDistribution
+} from '@shared/utils/difficulty-quota';
 
 /**
  * Role-Based Interview Presets — the SINGLE authoritative definition.
@@ -50,10 +53,15 @@ export const INTERVIEW_PRESETS: readonly InterviewPreset[] = Object.freeze([
     id: 'junior',
     name: 'Junior Angular Developer',
     shortLabel: 'Junior',
-    description: 'Fundamentals-focused practice for entry-level Angular interviews.',
+    description:
+      'Fundamentals-focused practice for entry-level Angular interviews.',
     questionCount: 15,
     durationMinutes: 20,
-    difficultyDistribution: Object.freeze({ beginner: 60, intermediate: 40, advanced: 0 }),
+    difficultyDistribution: Object.freeze({
+      beginner: 60,
+      intermediate: 40,
+      advanced: 0
+    }),
     topicIds: Object.freeze([
       // beginner
       'typescript',
@@ -73,10 +81,15 @@ export const INTERVIEW_PRESETS: readonly InterviewPreset[] = Object.freeze([
     id: 'mid-level',
     name: 'Mid-Level Angular Developer',
     shortLabel: 'Mid-Level',
-    description: 'Balanced practice covering day-to-day Angular application development.',
+    description:
+      'Balanced practice covering day-to-day Angular application development.',
     questionCount: 20,
     durationMinutes: 30,
-    difficultyDistribution: Object.freeze({ beginner: 20, intermediate: 60, advanced: 20 }),
+    difficultyDistribution: Object.freeze({
+      beginner: 20,
+      intermediate: 60,
+      advanced: 20
+    }),
     topicIds: Object.freeze([
       // beginner
       'typescript',
@@ -103,7 +116,11 @@ export const INTERVIEW_PRESETS: readonly InterviewPreset[] = Object.freeze([
       'Advanced practice emphasizing architecture, performance, and technical decision-making.',
     questionCount: 25,
     durationMinutes: 40,
-    difficultyDistribution: Object.freeze({ beginner: 10, intermediate: 40, advanced: 50 }),
+    difficultyDistribution: Object.freeze({
+      beginner: 10,
+      intermediate: 40,
+      advanced: 50
+    }),
     topicIds: Object.freeze([
       // intermediate
       'performance',
@@ -121,7 +138,9 @@ export const INTERVIEW_PRESETS: readonly InterviewPreset[] = Object.freeze([
 ] as const);
 
 /** Lookup by stable id. Returns undefined for an unknown/legacy id. */
-export function findInterviewPreset(id: string | null | undefined): InterviewPreset | undefined {
+export function findInterviewPreset(
+  id: string | null | undefined
+): InterviewPreset | undefined {
   return INTERVIEW_PRESETS.find((preset) => preset.id === id);
 }
 
@@ -135,7 +154,11 @@ export function interviewConfigLabel(
   // Prefer the snapshot taken at completion so a historical entry keeps the name
   // it was earned under even if a preset is later renamed; fall back to the live
   // definition, and finally to Custom for an unrecognisable record.
-  return presetNameSnapshot || findInterviewPreset(presetId)?.name || CUSTOM_INTERVIEW_LABEL;
+  return (
+    presetNameSnapshot ||
+    findInterviewPreset(presetId)?.name ||
+    CUSTOM_INTERVIEW_LABEL
+  );
 }
 
 export interface PresetValidationIssue {
@@ -161,7 +184,8 @@ export function validateInterviewPresets(
   const difficultyById = new Map(catalog.map((q) => [q.quizId, q.difficulty]));
 
   for (const preset of presets) {
-    if (seen.has(preset.id)) issues.push({ presetId: preset.id, problem: 'duplicate preset id' });
+    if (seen.has(preset.id))
+      issues.push({ presetId: preset.id, problem: 'duplicate preset id' });
     seen.add(preset.id);
 
     if (!isValidDistribution(preset.difficultyDistribution)) {
@@ -171,26 +195,45 @@ export function validateInterviewPresets(
       });
     }
     if (!Number.isInteger(preset.questionCount) || preset.questionCount <= 0) {
-      issues.push({ presetId: preset.id, problem: 'questionCount must be a positive integer' });
+      issues.push({
+        presetId: preset.id,
+        problem: 'questionCount must be a positive integer'
+      });
     }
-    if (!Number.isFinite(preset.durationMinutes) || preset.durationMinutes <= 0) {
-      issues.push({ presetId: preset.id, problem: 'durationMinutes must be positive' });
+    if (
+      !Number.isFinite(preset.durationMinutes) ||
+      preset.durationMinutes <= 0
+    ) {
+      issues.push({
+        presetId: preset.id,
+        problem: 'durationMinutes must be positive'
+      });
     }
     if (preset.topicIds.length === 0) {
-      issues.push({ presetId: preset.id, problem: 'at least one topic is required' });
+      issues.push({
+        presetId: preset.id,
+        problem: 'at least one topic is required'
+      });
     }
 
     for (const topicId of preset.topicIds) {
       if (!difficultyById.has(topicId)) {
-        issues.push({ presetId: preset.id, problem: `unknown topic id "${topicId}"` });
+        issues.push({
+          presetId: preset.id,
+          problem: `unknown topic id "${topicId}"`
+        });
       }
     }
 
     // A nonzero weight with no topic of that difficulty can never be filled from
     // the preset's own topics; the builder redistributes it, so surface it here.
-    for (const [difficulty, share] of Object.entries(preset.difficultyDistribution)) {
+    for (const [difficulty, share] of Object.entries(
+      preset.difficultyDistribution
+    )) {
       if (share <= 0) continue;
-      const hasTopic = preset.topicIds.some((id) => difficultyById.get(id) === difficulty);
+      const hasTopic = preset.topicIds.some(
+        (id) => difficultyById.get(id) === difficulty
+      );
       if (!hasTopic) {
         issues.push({
           presetId: preset.id,

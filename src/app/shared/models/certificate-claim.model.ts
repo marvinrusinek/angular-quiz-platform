@@ -40,7 +40,9 @@ export const EMPTY_CERTIFICATE_CLAIM_STATE: CertificateClaimState = {
  * empty one (never throws) — same discipline as
  * validateCertificateRecord() in interview-certificate.service.ts.
  */
-export function validateCertificateClaimState(raw: unknown): CertificateClaimState {
+export function validateCertificateClaimState(
+  raw: unknown
+): CertificateClaimState {
   if (!raw || typeof raw !== 'object') return EMPTY_CERTIFICATE_CLAIM_STATE;
   const r = raw as Record<string, unknown>;
   const status = r['status'];
@@ -52,13 +54,21 @@ export function validateCertificateClaimState(raw: unknown): CertificateClaimSta
   }
 
   const cert = r['certificate'] as Record<string, unknown> | undefined;
-  if (!cert || typeof cert['certificateId'] !== 'string' || cert['certificateId'].length === 0) {
+  if (
+    !cert ||
+    typeof cert['certificateId'] !== 'string' ||
+    cert['certificateId'].length === 0
+  ) {
     return EMPTY_CERTIFICATE_CLAIM_STATE;
   }
-  if (typeof cert['recipientName'] !== 'string' || typeof cert['issuedAt'] !== 'string') {
+  if (
+    typeof cert['recipientName'] !== 'string' ||
+    typeof cert['issuedAt'] !== 'string'
+  ) {
     return EMPTY_CERTIFICATE_CLAIM_STATE;
   }
-  const retrievalToken = typeof r['retrievalToken'] === 'string' ? r['retrievalToken'] : undefined;
+  const retrievalToken =
+    typeof r['retrievalToken'] === 'string' ? r['retrievalToken'] : undefined;
 
   return {
     version: CERTIFICATE_CLAIM_STATE_VERSION,

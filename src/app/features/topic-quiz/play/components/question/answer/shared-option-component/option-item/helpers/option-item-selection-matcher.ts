@@ -28,7 +28,8 @@ export function getSelectionsForBinding(
   qIndex: number
 ): any[] {
   const idx = resolveQIndexFromUrl(qIndex);
-  const selections = selectedOptionService.getSelectedOptionsForQuestion(idx) ?? [];
+  const selections =
+    selectedOptionService.getSelectedOptionsForQuestion(idx) ?? [];
   if (selections.length > 0) return selections;
   return selectedOptionService.getRefreshBackup(idx);
 }
@@ -41,7 +42,8 @@ export function matchesBindingSelection(
 ): boolean {
   const activeQIdx = resolveQIndexFromUrl(qIndex);
 
-  const selQIdx = sel.questionIndex ?? (sel as any).qIdx ?? (sel as any).questionIdx;
+  const selQIdx =
+    sel.questionIndex ?? (sel as any).qIdx ?? (sel as any).questionIdx;
 
   if (selQIdx !== undefined && selQIdx !== null && selQIdx !== -1) {
     if (Number(selQIdx) !== activeQIdx) return false;

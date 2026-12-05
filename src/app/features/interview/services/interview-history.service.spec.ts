@@ -17,7 +17,9 @@ import {
 import type { SanitizedAttemptInput } from '@features/interview/services/interview-result-history.adapter';
 
 /** A sanitized attempt as the adapter would produce it. */
-function sanitized(over: Partial<SanitizedAttemptInput> = {}): SanitizedAttemptInput {
+function sanitized(
+  over: Partial<SanitizedAttemptInput> = {}
+): SanitizedAttemptInput {
   return {
     sessionId: 'is_1',
     completedAt: '2026-08-01T12:00:00.000Z',
@@ -36,14 +38,24 @@ function sanitized(over: Partial<SanitizedAttemptInput> = {}): SanitizedAttemptI
     configuredDifficulty: 'beginner',
     selectedTopicIds: ['rxjs'],
     topicPerformance: [
-      { topicId: 'rxjs', topicName: 'RxJS', correct: 4, total: 5, percentage: 80 }
+      {
+        topicId: 'rxjs',
+        topicName: 'RxJS',
+        correct: 4,
+        total: 5,
+        percentage: 80
+      }
     ],
     ...over
   };
 }
 
 // ── factories ─────────────────────────────────────────────────────────
-function topic(quizId: string, correct: number, total: number): InterviewTopicScore {
+function topic(
+  quizId: string,
+  correct: number,
+  total: number
+): InterviewTopicScore {
   return {
     quizId,
     title: quizId.toUpperCase(),
@@ -55,7 +67,10 @@ function topic(quizId: string, correct: number, total: number): InterviewTopicSc
 
 // A distinct InterviewResult with a given percentage/score (new object each call
 // so the dedup-by-reference guard never collapses two genuine attempts).
-function makeResult(pct: number, over: Partial<InterviewResult> = {}): InterviewResult {
+function makeResult(
+  pct: number,
+  over: Partial<InterviewResult> = {}
+): InterviewResult {
   return {
     total: 100,
     answered: 100,
@@ -88,13 +103,27 @@ function entry(
     durationSeconds: 120,
     configuredDifficulty: 'mixed',
     selectedTopicIds: ['a'],
-    topicPerformance: [{ topicId: 'a', topicName: 'A', correct: pct, total: 100, percentage: pct }],
+    topicPerformance: [
+      {
+        topicId: 'a',
+        topicName: 'A',
+        correct: pct,
+        total: 100,
+        percentage: pct
+      }
+    ],
     ...over
   };
 }
 
-function seed(attempts: InterviewAttemptHistoryEntry[], version: unknown = 2): void {
-  localStorage.setItem(SK_INTERVIEW_HISTORY, JSON.stringify({ version, attempts }));
+function seed(
+  attempts: InterviewAttemptHistoryEntry[],
+  version: unknown = 2
+): void {
+  localStorage.setItem(
+    SK_INTERVIEW_HISTORY,
+    JSON.stringify({ version, attempts })
+  );
 }
 
 function freshService(): InterviewHistoryService {
@@ -112,7 +141,11 @@ describe('InterviewHistoryService — persistence', () => {
     expect(svc.history()).toHaveLength(0);
     svc.record(makeResult(70));
     expect(svc.history()).toHaveLength(1);
-    expect(svc.history()[0]).toMatchObject({ score: 70, percentage: 70, totalQuestions: 100 });
+    expect(svc.history()[0]).toMatchObject({
+      score: 70,
+      percentage: 70,
+      totalQuestions: 100
+    });
   });
 
   it('2. submitted interviews are saved as "submitted"', () => {
@@ -157,7 +190,8 @@ describe('InterviewHistoryService — persistence', () => {
 
   it('7. the oldest entry is removed once 20 attempts are exceeded', () => {
     const svc = freshService();
-    for (let i = 1; i <= INTERVIEW_HISTORY_MAX + 1; i++) svc.record(makeResult(i));
+    for (let i = 1; i <= INTERVIEW_HISTORY_MAX + 1; i++)
+      svc.record(makeResult(i));
     const hist = svc.history();
     expect(hist).toHaveLength(INTERVIEW_HISTORY_MAX);
     // 21 recorded (scores 1..21); oldest (1) dropped → window is 2..21.
@@ -189,7 +223,8 @@ describe('InterviewHistoryService — persistence', () => {
 
   it('keeps attempt numbers monotonic as older entries age out', () => {
     const svc = freshService();
-    for (let i = 1; i <= INTERVIEW_HISTORY_MAX + 2; i++) svc.record(makeResult(i));
+    for (let i = 1; i <= INTERVIEW_HISTORY_MAX + 2; i++)
+      svc.record(makeResult(i));
     const nums = svc.history().map((e) => e.attemptNumber);
     // 22 recorded; retained window is numbers 3..22 (not renumbered to 1..20).
     expect(nums[0]).toBe(3);
@@ -222,7 +257,12 @@ describe('InterviewHistoryService — persistence', () => {
   it('clamps a stored score that would exceed the question count', () => {
     const svc = freshService();
     svc.record(
-      makeResult(80, { correct: 999, total: 10, percentage: 100, perTopic: [topic('a', 10, 10)] })
+      makeResult(80, {
+        correct: 999,
+        total: 10,
+        percentage: 100,
+        perTopic: [topic('a', 10, 10)]
+      })
     );
     const e = svc.history()[0];
     expect(e.score).toBeLessThanOrEqual(e.totalQuestions);
@@ -257,7 +297,10 @@ describe('sanitized v2 storage', () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => localStorage.clear());
 
-  function readStore(): { version: number; attempts: InterviewAttemptHistoryEntry[] } {
+  function readStore(): {
+    version: number;
+    attempts: InterviewAttemptHistoryEntry[];
+  } {
     return JSON.parse(localStorage.getItem(SK_INTERVIEW_HISTORY) ?? '{}');
   }
 
@@ -285,7 +328,12 @@ describe('sanitized v2 storage', () => {
   it('recordAttempt stores the backend summary and per-topic tallies', () => {
     const svc = freshService();
     svc.recordAttempt(
-      sanitized({ sessionId: 'is_1', score: 8, totalQuestions: 10, percentage: 80 })
+      sanitized({
+        sessionId: 'is_1',
+        score: 8,
+        totalQuestions: 10,
+        percentage: 80
+      })
     );
 
     const [entry] = svc.history();
@@ -297,7 +345,10 @@ describe('sanitized v2 storage', () => {
       completionReason: 'submitted',
       focusChanges: 2
     });
-    expect(entry!.topicPerformance[0]).toMatchObject({ topicId: 'rxjs', topicName: 'RxJS' });
+    expect(entry!.topicPerformance[0]).toMatchObject({
+      topicId: 'rxjs',
+      topicName: 'RxJS'
+    });
     expect('review' in entry!).toBe(false);
   });
 
@@ -362,7 +413,13 @@ describe('v1 → v2 migration', () => {
     configuredDifficulty: 'beginner',
     selectedTopicIds: ['rxjs', 'signals'],
     topicPerformance: [
-      { topicId: 'rxjs', topicName: 'RxJS', correct: 4, total: 5, percentage: 80 }
+      {
+        topicId: 'rxjs',
+        topicName: 'RxJS',
+        correct: 4,
+        total: 5,
+        percentage: 80
+      }
     ],
     review: [
       {
@@ -380,7 +437,10 @@ describe('v1 → v2 migration', () => {
   };
 
   function seedV1(attempts: unknown[]): void {
-    localStorage.setItem('interviewAttemptHistory:v1', JSON.stringify({ version: 1, attempts }));
+    localStorage.setItem(
+      'interviewAttemptHistory:v1',
+      JSON.stringify({ version: 1, attempts })
+    );
   }
 
   it('preserves analytics, drops the retained Q&A, and removes v1', () => {
@@ -396,7 +456,10 @@ describe('v1 → v2 migration', () => {
       percentage: 70,
       configuredDifficulty: 'beginner'
     });
-    expect(entry!.topicPerformance[0]).toMatchObject({ topicId: 'rxjs', topicName: 'RxJS' });
+    expect(entry!.topicPerformance[0]).toMatchObject({
+      topicId: 'rxjs',
+      topicName: 'RxJS'
+    });
 
     // The answer key is gone from the record AND from storage.
     expect('review' in entry!).toBe(false);
@@ -414,7 +477,13 @@ describe('v1 → v2 migration', () => {
     seedV1([
       v1Entry,
       { ...v1Entry, id: 'att_old_2', review: 'not-an-array' }, // recoverable
-      { id: 'att_bad', completedAt: 'nonsense', score: 1, totalQuestions: 2, percentage: 50 },
+      {
+        id: 'att_bad',
+        completedAt: 'nonsense',
+        score: 1,
+        totalQuestions: 2,
+        percentage: 50
+      },
       { review: [{ questionText: 'orphan' }] } // no id → dropped
     ]);
     const svc = freshService();
@@ -458,8 +527,12 @@ describe('validateHistoryStore / validateAttemptEntry', () => {
 
   it('10. unsupported storage version fails safely', () => {
     // v1 is not read directly any more — it goes through the migration.
-    expect(validateHistoryStore({ version: 1, attempts: [entry(70)] })).toEqual([]);
-    expect(validateHistoryStore({ version: 'x', attempts: [entry(70)] })).toEqual([]);
+    expect(validateHistoryStore({ version: 1, attempts: [entry(70)] })).toEqual(
+      []
+    );
+    expect(
+      validateHistoryStore({ version: 'x', attempts: [entry(70)] })
+    ).toEqual([]);
   });
 
   it('11. malformed entries are ignored, valid ones kept, without crashing', () => {
@@ -469,7 +542,13 @@ describe('validateHistoryStore / validateAttemptEntry', () => {
         entry(70),
         null,
         42,
-        { id: '', completedAt: 'x', score: 1, totalQuestions: 1, percentage: 1 },
+        {
+          id: '',
+          completedAt: 'x',
+          score: 1,
+          totalQuestions: 1,
+          percentage: 1
+        },
         entry(90)
       ]
     });
@@ -483,26 +562,44 @@ describe('validateHistoryStore / validateAttemptEntry', () => {
   });
 
   it('12. numeric fields are validated and impossible percentages clamped', () => {
-    expect(validateAttemptEntry(entry(70, { percentage: 175 }))?.percentage).toBe(100);
-    expect(validateAttemptEntry(entry(70, { percentage: -20 }))?.percentage).toBe(0);
-    expect(validateAttemptEntry(entry(70, { score: Number.NaN as unknown as number }))).toBeNull();
+    expect(
+      validateAttemptEntry(entry(70, { percentage: 175 }))?.percentage
+    ).toBe(100);
+    expect(
+      validateAttemptEntry(entry(70, { percentage: -20 }))?.percentage
+    ).toBe(0);
+    expect(
+      validateAttemptEntry(
+        entry(70, { score: Number.NaN as unknown as number })
+      )
+    ).toBeNull();
     expect(validateAttemptEntry(entry(70, { totalQuestions: 0 }))).toBeNull();
-    expect(validateAttemptEntry(entry(70, { percentage: 'nope' as unknown as number }))).toBeNull();
+    expect(
+      validateAttemptEntry(
+        entry(70, { percentage: 'nope' as unknown as number })
+      )
+    ).toBeNull();
   });
 
   it('honours the retention window when loading an over-long store', () => {
-    const many = Array.from({ length: 30 }, (_, i) => entry(i + 1, { id: `e${i}` }));
+    const many = Array.from({ length: 30 }, (_, i) =>
+      entry(i + 1, { id: `e${i}` })
+    );
     expect(validateHistoryStore({ version: 2, attempts: many })).toHaveLength(
       INTERVIEW_HISTORY_MAX
     );
   });
 
   it('rejects internally-inconsistent records (score > totalQuestions)', () => {
-    expect(validateAttemptEntry(entry(70, { score: 150, totalQuestions: 100 }))).toBeNull();
+    expect(
+      validateAttemptEntry(entry(70, { score: 150, totalQuestions: 100 }))
+    ).toBeNull();
   });
 
   it('rejects an unparseable completedAt', () => {
-    expect(validateAttemptEntry(entry(70, { completedAt: 'not a date' }))).toBeNull();
+    expect(
+      validateAttemptEntry(entry(70, { completedAt: 'not a date' }))
+    ).toBeNull();
     expect(validateAttemptEntry(entry(70, { completedAt: '' }))).toBeNull();
   });
 
@@ -510,16 +607,36 @@ describe('validateHistoryStore / validateAttemptEntry', () => {
     expect(
       validateAttemptEntry(entry(70, { durationSeconds: -5 }))?.durationSeconds
     ).toBeUndefined();
-    expect(validateAttemptEntry(entry(70, { durationSeconds: 120 }))?.durationSeconds).toBe(120);
+    expect(
+      validateAttemptEntry(entry(70, { durationSeconds: 120 }))?.durationSeconds
+    ).toBe(120);
   });
 
   it('drops topics with non-positive total or out-of-range correct', () => {
     const out = validateAttemptEntry(
       entry(70, {
         topicPerformance: [
-          { topicId: 'ok', topicName: 'OK', correct: 2, total: 4, percentage: 50 },
-          { topicId: 'zero', topicName: 'Z', correct: 0, total: 0, percentage: 0 },
-          { topicId: 'over', topicName: 'O', correct: 5, total: 3, percentage: 100 }
+          {
+            topicId: 'ok',
+            topicName: 'OK',
+            correct: 2,
+            total: 4,
+            percentage: 50
+          },
+          {
+            topicId: 'zero',
+            topicName: 'Z',
+            correct: 0,
+            total: 0,
+            percentage: 0
+          },
+          {
+            topicId: 'over',
+            topicName: 'O',
+            correct: 5,
+            total: 3,
+            percentage: 100
+          }
         ]
       })
     );
@@ -540,15 +657,23 @@ describe('validateHistoryStore / validateAttemptEntry', () => {
   it('de-duplicates entries by id on load (keeps the first)', () => {
     const out = validateHistoryStore({
       version: 2,
-      attempts: [entry(70, { id: 'same' }), entry(90, { id: 'same' }), entry(60, { id: 'other' })]
+      attempts: [
+        entry(70, { id: 'same' }),
+        entry(90, { id: 'same' }),
+        entry(60, { id: 'other' })
+      ]
     });
     expect(out.map((e) => e.id)).toEqual(['same', 'other']);
     expect(out[0].percentage).toBe(70);
   });
 
   it('preserves a valid persisted attemptNumber', () => {
-    expect(validateAttemptEntry(entry(70, { attemptNumber: 7 }))?.attemptNumber).toBe(7);
-    expect(validateAttemptEntry(entry(70, { attemptNumber: -1 }))?.attemptNumber).toBeUndefined();
+    expect(
+      validateAttemptEntry(entry(70, { attemptNumber: 7 }))?.attemptNumber
+    ).toBe(7);
+    expect(
+      validateAttemptEntry(entry(70, { attemptNumber: -1 }))?.attemptNumber
+    ).toBeUndefined();
   });
 });
 
@@ -558,13 +683,19 @@ describe('InterviewHistoryService — attemptNumber migration', () => {
 
   it('migrates legacy records (no attemptNumber) by chronological position and persists', () => {
     // Seed legacy entries WITHOUT attemptNumber.
-    seed([entry(70, { id: 'a' }), entry(80, { id: 'b' }), entry(90, { id: 'c' })]);
+    seed([
+      entry(70, { id: 'a' }),
+      entry(80, { id: 'b' }),
+      entry(90, { id: 'c' })
+    ]);
     const svc = freshService();
     expect(svc.history().map((e) => e.attemptNumber)).toEqual([1, 2, 3]);
     // Persisted back so numbering is stable on the next load.
     const stored = JSON.parse(localStorage.getItem(SK_INTERVIEW_HISTORY)!);
     expect(
-      stored.attempts.every((a: { attemptNumber?: number }) => typeof a.attemptNumber === 'number')
+      stored.attempts.every(
+        (a: { attemptNumber?: number }) => typeof a.attemptNumber === 'number'
+      )
     ).toBe(true);
   });
 
@@ -583,15 +714,24 @@ describe('filterAttempts (client-side)', () => {
   const list = [submitted1, expired, submitted2];
 
   it('6. submitted only', () => {
-    expect(filterAttempts(list, 'submitted').map((a) => a.id)).toEqual(['s1', 's2']);
+    expect(filterAttempts(list, 'submitted').map((a) => a.id)).toEqual([
+      's1',
+      's2'
+    ]);
   });
 
   it('7. time expired only', () => {
-    expect(filterAttempts(list, 'time-expired').map((a) => a.id)).toEqual(['e1']);
+    expect(filterAttempts(list, 'time-expired').map((a) => a.id)).toEqual([
+      'e1'
+    ]);
   });
 
   it('8. all interviews (order preserved)', () => {
-    expect(filterAttempts(list, 'all').map((a) => a.id)).toEqual(['s1', 'e1', 's2']);
+    expect(filterAttempts(list, 'all').map((a) => a.id)).toEqual([
+      's1',
+      'e1',
+      's2'
+    ]);
   });
 
   it('returns a copy (does not mutate input)', () => {
@@ -650,15 +790,21 @@ describe('summarizeTrends — calculations', () => {
 
   describe('isPersonalBest', () => {
     it('is true when the latest strictly beats every previous attempt', () => {
-      expect(summarizeTrends([entry(70), entry(80), entry(92)]).isPersonalBest).toBe(true);
+      expect(
+        summarizeTrends([entry(70), entry(80), entry(92)]).isPersonalBest
+      ).toBe(true);
     });
 
     it('is false when the latest merely ties the previous best', () => {
-      expect(summarizeTrends([entry(90), entry(70), entry(90)]).isPersonalBest).toBe(false);
+      expect(
+        summarizeTrends([entry(90), entry(70), entry(90)]).isPersonalBest
+      ).toBe(false);
     });
 
     it('is false when the latest is not the highest', () => {
-      expect(summarizeTrends([entry(95), entry(80)]).isPersonalBest).toBe(false);
+      expect(summarizeTrends([entry(95), entry(80)]).isPersonalBest).toBe(
+        false
+      );
     });
 
     it('is false for a first attempt (nothing to beat)', () => {

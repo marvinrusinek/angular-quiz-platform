@@ -47,7 +47,9 @@ export class QuizSetupDataService {
 
   async loadQuestions(host: Host): Promise<void> {
     try {
-      const questions = await this.quizService.fetchQuizQuestions(host.quizId());
+      const questions = await this.quizService.fetchQuizQuestions(
+        host.quizId()
+      );
       if (!questions?.length) return;
       host.questionsArray.set([...questions]);
       host.totalQuestions.set(questions.length);
@@ -62,7 +64,8 @@ export class QuizSetupDataService {
   private pushInitialQuestionPayload(host: Host): void {
     const initialIdx = host.currentQuestionIndex() || 0;
     const initialQuestion =
-      this.quizService.questions?.[initialIdx] ?? host.questionsArray()?.[initialIdx];
+      this.quizService.questions?.[initialIdx] ??
+      host.questionsArray()?.[initialIdx];
     if (!initialQuestion?.options?.length) return;
 
     host.currentQuestion.set(initialQuestion);
@@ -89,7 +92,10 @@ export class QuizSetupDataService {
     if (!host.quizId()) return false;
 
     try {
-      const result = await this.quizContentLoaderService.loadQuizDataFromService(host.quizId());
+      const result =
+        await this.quizContentLoaderService.loadQuizDataFromService(
+          host.quizId()
+        );
       if (!result) return false;
 
       host.quiz.set(result.quiz);
@@ -122,8 +128,14 @@ export class QuizSetupDataService {
           this.quizService.getOptions(host.currentQuestionIndex()).subscribe({
             next: (options: Option[]) => {
               host.optionsToDisplaySig.set(options || []);
-              if (!this.selectedOptionService.isQuestionAnswered(host.currentQuestionIndex())) {
-                this.timerService.restartForQuestion(host.currentQuestionIndex());
+              if (
+                !this.selectedOptionService.isQuestionAnswered(
+                  host.currentQuestionIndex()
+                )
+              ) {
+                this.timerService.restartForQuestion(
+                  host.currentQuestionIndex()
+                );
               }
             },
             error: () => {
@@ -145,7 +157,9 @@ export class QuizSetupDataService {
         this.quizService.setCurrentQuestion(question);
         this.loadCurrentQuestion(host);
       })
-      .catch((err: unknown) => reportError('quiz-setup-data: load first question', err));
+      .catch((err: unknown) =>
+        reportError('quiz-setup-data: load first question', err)
+      );
   }
 
   async getQuestion(host: Host): Promise<void | null> {
@@ -174,13 +188,19 @@ export class QuizSetupDataService {
     }
     const currentSelectedQuiz = host.selectedQuiz();
     if (result.selectedQuizQuestions && currentSelectedQuiz) {
-      host.selectedQuiz.set({ ...currentSelectedQuiz, questions: result.selectedQuizQuestions });
+      host.selectedQuiz.set({
+        ...currentSelectedQuiz,
+        questions: result.selectedQuizQuestions
+      });
     }
 
     this.syncQuestionSnapshotFromSession(host, result.hydratedQuestions);
   }
 
-  private syncQuestionSnapshotFromSession(host: Host, hydratedQuestions: QuizQuestion[]): void {
+  private syncQuestionSnapshotFromSession(
+    host: Host,
+    hydratedQuestions: QuizQuestion[]
+  ): void {
     const result = this.quizContentLoaderService.syncQuestionSnapshot({
       hydratedQuestions,
       currentQuestionIndex: host.currentQuestionIndex(),
@@ -252,14 +272,22 @@ export class QuizSetupDataService {
           : 0;
 
     if (targetIdx >= 0) {
-      this.quizContentLoaderService.fetchAndSubscribeQuestionAndOptions(host.quizId(), targetIdx);
+      this.quizContentLoaderService.fetchAndSubscribeQuestionAndOptions(
+        host.quizId(),
+        targetIdx
+      );
     }
     this.quizService.setCurrentQuestionIndex(targetIdx);
 
-    const targetQuestion = await firstValueFrom(this.quizService.getQuestionByIndex(targetIdx));
+    const targetQuestion = await firstValueFrom(
+      this.quizService.getQuestionByIndex(targetIdx)
+    );
     if (targetQuestion) {
       this.quizService.setCurrentQuestion(targetQuestion);
-      this.quizQuestionDataService.forceRegenerateExplanation(targetQuestion, targetIdx);
+      this.quizQuestionDataService.forceRegenerateExplanation(
+        targetQuestion,
+        targetIdx
+      );
     }
   }
 
@@ -294,7 +322,9 @@ export class QuizSetupDataService {
         })
       )
       .subscribe(() => {
-        const trimmed = (this.quizService.questions?.[0]?.questionText ?? '').trim();
+        const trimmed = (
+          this.quizService.questions?.[0]?.questionText ?? ''
+        ).trim();
         if (trimmed) host.questionToDisplaySig.set(trimmed);
         this.quizContentLoaderService.seedFirstQuestionText();
         host.cdRef.markForCheck();
@@ -310,7 +340,8 @@ export class QuizSetupDataService {
       // overwrote it on direct URL navigation to /question/.../3,
       // making Q3's view start with Q1's question and options.
       const currentIdx = host.currentQuestionIndex();
-      const idx = Number.isFinite(currentIdx) && currentIdx >= 0 ? currentIdx : 0;
+      const idx =
+        Number.isFinite(currentIdx) && currentIdx >= 0 ? currentIdx : 0;
       const safeIdx = idx < questions.length ? idx : 0;
       for (const [index] of questions.entries()) {
         this.quizStateService.setQuestionState(
@@ -356,11 +387,17 @@ export class QuizSetupDataService {
 
   // â”€â”€ Question state + answer handling â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-  async handleNavigationToQuestion(host: Host, questionIndex: number): Promise<void> {
+  async handleNavigationToQuestion(
+    host: Host,
+    questionIndex: number
+  ): Promise<void> {
     this.quizService.getCurrentQuestion(questionIndex).subscribe({
       next: (question: QuizQuestion | null) => {
-        if (question?.type != null) this.quizDataService.setQuestionType(question);
-        this.quizContentLoaderService.restoreSelectionState(host.currentQuestionIndex());
+        if (question?.type != null)
+          this.quizDataService.setQuestionType(question);
+        this.quizContentLoaderService.restoreSelectionState(
+          host.currentQuestionIndex()
+        );
         this.nextButtonStateService.evaluateNextButtonState(
           this.selectedOptionService.isAnsweredSig(),
           this.quizStateService.isLoadingSig(),
@@ -371,11 +408,15 @@ export class QuizSetupDataService {
     });
   }
 
-  async updateQuestionStateAndExplanation(host: Host, questionIndex: number): Promise<void> {
-    const result = await this.quizContentLoaderService.evaluateQuestionStateAndExplanation({
-      quizId: host.quizId(),
-      questionIndex
-    });
+  async updateQuestionStateAndExplanation(
+    host: Host,
+    questionIndex: number
+  ): Promise<void> {
+    const result =
+      await this.quizContentLoaderService.evaluateQuestionStateAndExplanation({
+        quizId: host.quizId(),
+        questionIndex
+      });
     if (!result.handled) return;
     host.explanationToDisplay.set(result.explanationText);
     if (result.showExplanation) host.cdRef.markForCheck();

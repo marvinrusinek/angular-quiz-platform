@@ -33,5 +33,7 @@ export class TopicPerformanceListComponent {
   readonly topics = computed(() => this.analytics()?.topics ?? []);
   readonly strongest = computed(() => this.analytics()?.strongestTopics ?? []);
   readonly weakest = computed(() => this.analytics()?.weakestTopics ?? []);
-  readonly hasHighlights = computed(() => this.strongest().length > 0 || this.weakest().length > 0);
+  readonly hasHighlights = computed(
+    () => this.strongest().length > 0 || this.weakest().length > 0
+  );
 }

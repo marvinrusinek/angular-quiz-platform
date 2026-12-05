@@ -90,14 +90,14 @@ export class PerformanceTrendsComponent {
    * replaced is removed, not left dead, since nothing reads it in
    * isolation any more.
    */
-  readonly latestAccessibleLabel = computed(() =>
-    $localize`Latest, ${this.trends()?.latest ?? 0} percent`
+  readonly latestAccessibleLabel = computed(
+    () => $localize`Latest, ${this.trends()?.latest ?? 0} percent`
   );
-  readonly bestAccessibleLabel = computed(() =>
-    $localize`Best, ${this.trends()?.best ?? 0} percent`
+  readonly bestAccessibleLabel = computed(
+    () => $localize`Best, ${this.trends()?.best ?? 0} percent`
   );
-  readonly averageAccessibleLabel = computed(() =>
-    $localize`Average, ${this.trends()?.average ?? 0} percent`
+  readonly averageAccessibleLabel = computed(
+    () => $localize`Average, ${this.trends()?.average ?? 0} percent`
   );
   readonly changeAccessibleLabel = computed(() => {
     const c = this.trends()?.change;
@@ -126,11 +126,14 @@ export class PerformanceTrendsComponent {
       cy: r1(y(p.percentage))
     }));
 
-    const line = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.cx} ${p.cy}`).join(' ');
+    const line = points
+      .map((p, i) => `${i === 0 ? 'M' : 'L'}${p.cx} ${p.cy}`)
+      .join(' ');
 
     const baselineY = r1(y(0));
     const area =
-      `${line} L${points[points.length - 1].cx} ${baselineY} ` + `L${points[0].cx} ${baselineY} Z`;
+      `${line} L${points[points.length - 1].cx} ${baselineY} ` +
+      `L${points[0].cx} ${baselineY} Z`;
 
     const grid = [0, 25, 50, 75, 100].map((value) => ({
       value,
@@ -163,7 +166,11 @@ export class PerformanceTrendsComponent {
     try {
       const d = new Date(iso);
       if (Number.isNaN(d.getTime())) return iso;
-      return d.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+      return d.toLocaleDateString(undefined, {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
     } catch {
       return iso;
     }
@@ -172,7 +179,9 @@ export class PerformanceTrendsComponent {
   /** Accessible sentence per attempt, e.g. "July 22, 2026: 17 out of 20, 85%." */
   srLine(p: InterviewTrendPoint): string {
     const base = `${this.formatDate(p.completedAt)}: ${p.score} out of ${p.totalQuestions}, ${p.percentage}%`;
-    return p.completionReason === 'time-expired' ? `${base} (time expired).` : `${base}.`;
+    return p.completionReason === 'time-expired'
+      ? `${base} (time expired).`
+      : `${base}.`;
   }
 
   /** SVG point tooltip (native <title>). */

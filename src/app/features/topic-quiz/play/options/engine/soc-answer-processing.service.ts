@@ -2,7 +2,12 @@ import { Service, inject } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { filter, take } from 'rxjs/operators';
 
-import { FeedbackProps, Option, OptionBindings, QuestionType } from '@shared/models';
+import {
+  FeedbackProps,
+  Option,
+  OptionBindings,
+  QuestionType
+} from '@shared/models';
 
 import { SK_MULTI_PERFECT, SK_SEL_Q } from '@shared/constants/session-keys';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
@@ -14,7 +19,10 @@ import { NextButtonStateService } from '@features/topic-quiz/play/state/next-but
 import { OptionClickHandlerService } from './option-click-handler.service';
 import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
 import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
-import { declaredCorrectCount, declaredIsMultiAnswer } from '@shared/utils/question-type-authority';
+import {
+  declaredCorrectCount,
+  declaredIsMultiAnswer
+} from '@shared/utils/question-type-authority';
 import type { QuestionVerdictState } from '@features/topic-quiz/play/services/verdict/question-verdict.types';
 import {
   allCorrectSelectedFromVerdict,
@@ -46,7 +54,9 @@ export class SocAnswerProcessingService {
   private quizStateService = inject(QuizStateService);
   private selectedOptionService = inject(SelectedOptionService);
   private selectionMessageService = inject(SelectionMessageService);
-  private sharedOptionExplanationService = inject(SharedOptionExplanationService);
+  private sharedOptionExplanationService = inject(
+    SharedOptionExplanationService
+  );
   private timerService = inject(TimerService);
   private verdicts = inject(QuestionVerdictService);
   private typeRegistry = inject(TopicQuizTypeRegistry);
@@ -102,7 +112,8 @@ export class SocAnswerProcessingService {
     let fetText = '';
     try {
       const fetQText = isShuffled
-        ? (this.quizService?.getQuestionsInDisplayOrder?.()?.[displayIdx]?.questionText ??
+        ? (this.quizService?.getQuestionsInDisplayOrder?.()?.[displayIdx]
+            ?.questionText ??
           this.quizService?.shuffledQuestions?.[displayIdx]?.questionText)
         : (comp.currentQuestion()?.questionText ??
           this.quizService?.questions?.[qIdx]?.questionText);
@@ -199,13 +210,15 @@ export class SocAnswerProcessingService {
         const candidates = isShuffled
           ? [
               comp.currentQuestion()?.questionText,
-              this.quizService?.getQuestionsInDisplayOrder?.()?.[displayIdx]?.questionText,
+              this.quizService?.getQuestionsInDisplayOrder?.()?.[displayIdx]
+                ?.questionText,
               this.quizService?.shuffledQuestions?.[displayIdx]?.questionText,
               this.quizService?.questions?.[qIdx]?.questionText
             ]
           : [
               this.quizService?.questions?.[qIdx]?.questionText,
-              this.quizService?.getQuestionsInDisplayOrder?.()?.[qIdx]?.questionText,
+              this.quizService?.getQuestionsInDisplayOrder?.()?.[qIdx]
+                ?.questionText,
               comp.currentQuestion()?.questionText
             ];
         // AUTHORIZED, PER-OPTION (S5-pre). The candidate list stays: it exists
@@ -214,13 +227,21 @@ export class SocAnswerProcessingService {
         // never the client answer key. `null` (unknown) is not `true`.
         for (const qText of candidates) {
           if (!qText) continue;
-          if (this.quizService.authorizedCorrectnessForOption(qText, clickedText) === true) {
+          if (
+            this.quizService.authorizedCorrectnessForOption(
+              qText,
+              clickedText
+            ) === true
+          ) {
             return true;
           }
         }
       }
     } catch (err: unknown) {
-      console.error('processSingleAnswerClick pristine-correct check failed:', err);
+      console.error(
+        'processSingleAnswerClick pristine-correct check failed:',
+        err
+      );
     }
     return false;
   }
@@ -230,7 +251,11 @@ export class SocAnswerProcessingService {
    * (via writeResolvedFet) plus a backup emit through the shared-option
    * explanation service (falling back to the component path). Extracted verbatim.
    */
-  private emitSingleAnswerFet(comp: any, displayIdx: number, singleFetQuestion: any): void {
+  private emitSingleAnswerFet(
+    comp: any,
+    displayIdx: number,
+    singleFetQuestion: any
+  ): void {
     // Synchronous FET write
     try {
       const singleFetCtxSync = {
@@ -267,7 +292,10 @@ export class SocAnswerProcessingService {
     };
     setTimeout(() => {
       try {
-        this.sharedOptionExplanationService.emitExplanation(singleFetCtx as any, true);
+        this.sharedOptionExplanationService.emitExplanation(
+          singleFetCtx as any,
+          true
+        );
       } catch (err: unknown) {
         console.error(
           'SocAnswerProcessingService.processSingleAnswerClick FET-backup emission failed:',
@@ -307,7 +335,8 @@ export class SocAnswerProcessingService {
     const newBindings = currentBindings.map((ob: any, bi: number) => {
       const isCorrectBinding = correctSet.has(bi);
       const isClicked = bi === index;
-      const wasPreviouslyClicked = historySet.has(bi) && !isClicked && !isCorrectBinding;
+      const wasPreviouslyClicked =
+        historySet.has(bi) && !isClicked && !isCorrectBinding;
       return {
         ...ob,
         disabled: !isCorrectBinding,
@@ -324,7 +353,13 @@ export class SocAnswerProcessingService {
     });
     comp.optionBindings.set(newBindings);
 
-    this.persistSingleAnswerSelections(qIdx, index, newBindings, historySet, correctSet);
+    this.persistSingleAnswerSelections(
+      qIdx,
+      index,
+      newBindings,
+      historySet,
+      correctSet
+    );
   }
 
   /** Persist the single-answer correct selections to sessionStorage + history. */
@@ -342,7 +377,8 @@ export class SocAnswerProcessingService {
         if (!nb?.option) continue;
         const isCorrectBinding = correctSet.has(bi);
         const isClicked = bi === index;
-        const wasPreviouslyClicked = historySet.has(bi) && !isClicked && !isCorrectBinding;
+        const wasPreviouslyClicked =
+          historySet.has(bi) && !isClicked && !isCorrectBinding;
         if (isClicked || wasPreviouslyClicked) {
           toSave.push({
             optionId: nb.option.optionId,
@@ -365,9 +401,17 @@ export class SocAnswerProcessingService {
     }
   }
 
-  private scoreAndOpenFet(comp: any, qIdx: number, displayIdx: number, isMulti: boolean): void {
+  private scoreAndOpenFet(
+    comp: any,
+    qIdx: number,
+    displayIdx: number,
+    isMulti: boolean
+  ): void {
     try {
-      this.timerService.stopTimer?.(undefined, { force: true, bypassAntiThrash: true });
+      this.timerService.stopTimer?.(undefined, {
+        force: true,
+        bypassAntiThrash: true
+      });
     } catch {}
     this.explanationTextService.fetBypassForQuestion.set(displayIdx, true);
     // NO SCORE HERE. The caller decided "all correct" from the local answer
@@ -384,7 +428,11 @@ export class SocAnswerProcessingService {
    * sessionStorage), clear the FET lock and unlock the explanation, then emit
    * the show-explanation change. Identical in both process*AnswerClick paths.
    */
-  private markPerfectAndUnlockFet(comp: any, displayIdx: number, isMulti: boolean): void {
+  private markPerfectAndUnlockFet(
+    comp: any,
+    displayIdx: number,
+    isMulti: boolean
+  ): void {
     // On the MULTI path this is the all-correct branch, so it is completion.
     // On the SINGLE path it means "this one pick resolved correctly", which is
     // not a multi-answer fact at all and belongs to neither map — the legacy
@@ -408,7 +456,11 @@ export class SocAnswerProcessingService {
     return comp.disabledOptionsPerQuestion.get(qIdx)!;
   }
 
-  private writeResolvedFet(displayIdx: number, fetHtml: string, question: any): void {
+  private writeResolvedFet(
+    displayIdx: number,
+    fetHtml: string,
+    question: any
+  ): void {
     this.explanationTextService._activeIndex = displayIdx;
     this.explanationTextService.latestExplanation = fetHtml;
     this.explanationTextService.latestExplanationIndex = displayIdx;
@@ -424,7 +476,9 @@ export class SocAnswerProcessingService {
       context: `question:${displayIdx}`,
       index: displayIdx
     });
-    this.explanationTextService.emitFormatted(displayIdx, fetHtml, { bypassGuard: true });
+    this.explanationTextService.emitFormatted(displayIdx, fetHtml, {
+      bypassGuard: true
+    });
     this.explanationTextService.setShouldDisplayExplanation(true, {
       context: `question:${displayIdx}`,
       force: true
@@ -434,7 +488,10 @@ export class SocAnswerProcessingService {
       force: true
     } as any);
     this.explanationTextService.lockExplanation();
-    this.quizStateService.setDisplayState({ mode: 'explanation', answered: true });
+    this.quizStateService.setDisplayState({
+      mode: 'explanation',
+      answered: true
+    });
     // Heading is rendered by the single-source headingHtml computed, which reads
     // the FET text stored above (storeFormattedExplanation/setExplanationText).
     // No direct setHtml needed.
@@ -454,7 +511,11 @@ export class SocAnswerProcessingService {
     comp.optionBindings.set(
       comp.optionBindings().map((ob: OptionBindings, bi: number) => {
         let disabledFinal = bindingUpdates[bi].disabled;
-        if (suppressDisableForUnselected && disabledFinal && !durableSet.has(bi)) {
+        if (
+          suppressDisableForUnselected &&
+          disabledFinal &&
+          !durableSet.has(bi)
+        ) {
           disabledFinal = false;
         }
         return {
@@ -486,10 +547,13 @@ export class SocAnswerProcessingService {
     feedbackText: string
   ): void {
     const correctMessage = this.feedbackService.setCorrectMessage(
-      (comp.optionsToDisplay ?? []).filter((o: Option) => o && typeof o === 'object'),
+      (comp.optionsToDisplay ?? []).filter(
+        (o: Option) => o && typeof o === 'object'
+      ),
       comp.currentQuestion()!
     );
-    const freshOption = comp.optionBindings()?.[index]?.option ?? binding.option;
+    const freshOption =
+      comp.optionBindings()?.[index]?.option ?? binding.option;
 
     // Only ever asks about the option the user just clicked, which is exactly
     // what a verdict discloses for a selection. Membership of a full
@@ -529,7 +593,9 @@ export class SocAnswerProcessingService {
   private resolveVerdictStateForComp(comp: any): QuestionVerdictState | null {
     try {
       const quizId = (this.quizService as any)?.quizId as string | undefined;
-      const questionText = comp?.currentQuestion?.()?.questionText as string | undefined;
+      const questionText = comp?.currentQuestion?.()?.questionText as
+        | string
+        | undefined;
       if (!quizId || !questionText) return null;
       return this.verdicts.verdictFor(quizId, questionText);
     } catch {
@@ -544,11 +610,13 @@ export class SocAnswerProcessingService {
     effectiveCorrectIndices: number[],
     durableSet: Set<number>
   ): void {
-    const optsForMsg: Option[] = comp.optionBindings().map((ob: OptionBindings, bi: number) => ({
-      ...ob.option,
-      correct: new Set(effectiveCorrectIndices).has(bi),
-      selected: durableSet.has(bi)
-    })) as Option[];
+    const optsForMsg: Option[] = comp
+      .optionBindings()
+      .map((ob: OptionBindings, bi: number) => ({
+        ...ob.option,
+        correct: new Set(effectiveCorrectIndices).has(bi),
+        selected: durableSet.has(bi)
+      })) as Option[];
     const selMsg = this.selectionMessageService.computeFinalMessage({
       index: qIdx,
       total: this.quizService?.totalQuestions() ?? 0,
@@ -563,7 +631,11 @@ export class SocAnswerProcessingService {
    * question, then the display-order question at primaryIdx, then the canonical
    * question at qIdx. Shared by the multi-answer pristine helpers.
    */
-  private resolveLiveQuestion(comp: any, primaryIdx: number, qIdx: number): any {
+  private resolveLiveQuestion(
+    comp: any,
+    primaryIdx: number,
+    qIdx: number
+  ): any {
     return (
       comp.currentQuestion() ??
       this.quizService?.getQuestionsInDisplayOrder?.()?.[primaryIdx] ??
@@ -604,7 +676,9 @@ export class SocAnswerProcessingService {
           const txt = norm(bindingsAC[selIdx]?.option?.text);
           if (txt) selectedTexts.add(txt);
         }
-        for (const t of this.selectedOptionService.uiSelectedTextsForQuestion(displayIdx) ?? []) {
+        for (const t of this.selectedOptionService.uiSelectedTextsForQuestion(
+          displayIdx
+        ) ?? []) {
           const n = norm(t);
           if (n) selectedTexts.add(n);
         }
@@ -622,7 +696,9 @@ export class SocAnswerProcessingService {
         const quizId = (this.quizService as any)?.quizId as string | undefined;
         const questionText = liveQAC?.questionText as string | undefined;
         const state =
-          quizId && questionText ? this.verdicts.verdictFor(quizId, questionText) : null;
+          quizId && questionText
+            ? this.verdicts.verdictFor(quizId, questionText)
+            : null;
 
         const authorizedAll = allCorrectSelectedFromVerdict(state);
         if (authorizedAll !== null) {
@@ -648,7 +724,10 @@ export class SocAnswerProcessingService {
         }
       }
     } catch (err: unknown) {
-      console.error('processMultiAnswerClick allCorrectInDurable check failed:', err);
+      console.error(
+        'processMultiAnswerClick allCorrectInDurable check failed:',
+        err
+      );
     }
     return allCorrectInDurable;
   }
@@ -669,11 +748,16 @@ export class SocAnswerProcessingService {
    * the authorized reveal. Correct options are matched by TEXT, so shuffling or
    * any reordering of the display cannot misplace the repaint.
    */
-  private respreadBindingsOnAllCorrect(comp: any, correctTexts: ReadonlySet<string>): void {
+  private respreadBindingsOnAllCorrect(
+    comp: any,
+    correctTexts: ReadonlySet<string>
+  ): void {
     queueMicrotask(() => {
       comp.optionBindings.set(
         (comp.optionBindings() ?? []).map((b: OptionBindings) => {
-          const isCorrectOption = correctTexts.has(norm((b.option as any)?.text));
+          const isCorrectOption = correctTexts.has(
+            norm((b.option as any)?.text)
+          );
           return {
             ...b,
             disabled: !isCorrectOption,
@@ -702,7 +786,9 @@ export class SocAnswerProcessingService {
    */
   private scheduleTerminalRespread(comp: any): void {
     const quizId = (this.quizService as any)?.quizId as string | undefined;
-    const questionText = comp?.currentQuestion?.()?.questionText as string | undefined;
+    const questionText = comp?.currentQuestion?.()?.questionText as
+      | string
+      | undefined;
     if (!quizId || !questionText) return;
 
     const already = this.verdicts.verdictFor(quizId, questionText);
@@ -719,7 +805,10 @@ export class SocAnswerProcessingService {
 
     const sub = this.verdicts.terminalVerdicts$
       .pipe(
-        filter((e) => e.quizId === quizId && norm(e.questionText) === norm(questionText)),
+        filter(
+          (e) =>
+            e.quizId === quizId && norm(e.questionText) === norm(questionText)
+        ),
         take(1)
       )
       .subscribe((e) => {
@@ -741,7 +830,9 @@ export class SocAnswerProcessingService {
    * pick must keep its red repaint instead of being greyed out with the losers.
    * That distinction is preserved here deliberately.
    */
-  private shouldRespreadForVerdict(state: QuestionVerdictState | null): boolean {
+  private shouldRespreadForVerdict(
+    state: QuestionVerdictState | null
+  ): boolean {
     if (!state || state.phase !== 'resolved') return false;
     if (state.isResolvedCorrect !== true) return false;
 
@@ -752,15 +843,24 @@ export class SocAnswerProcessingService {
   }
 
   /** Repaint, unless the component has moved on to another question. */
-  private respreadFromVerdict(comp: any, questionText: string, state: QuestionVerdictState): void {
+  private respreadFromVerdict(
+    comp: any,
+    questionText: string,
+    state: QuestionVerdictState
+  ): void {
     // STALE GUARD, second layer. The verdict service already drops a response
     // that lost its generation race; this covers the other direction — a
     // response still current for ITS question arriving after the user has
     // navigated to a different one.
-    const showing = comp?.currentQuestion?.()?.questionText as string | undefined;
+    const showing = comp?.currentQuestion?.()?.questionText as
+      | string
+      | undefined;
     if (!showing || norm(showing) !== norm(questionText)) return;
 
-    this.respreadBindingsOnAllCorrect(comp, new Set(state.correctOptionTexts.map((t) => norm(t))));
+    this.respreadBindingsOnAllCorrect(
+      comp,
+      new Set(state.correctOptionTexts.map((t) => norm(t)))
+    );
   }
 
   /**
@@ -783,9 +883,10 @@ export class SocAnswerProcessingService {
       if (bindings.length) {
         // AUTHORIZED REVEAL ONLY (S5-pre): empty until terminal, so the
         // existing indices survive untouched before the reveal.
-        const pristineCorrectTexts = this.quizService.getAuthorizedCorrectTextsForQuestion(
-          liveQ?.questionText
-        );
+        const pristineCorrectTexts =
+          this.quizService.getAuthorizedCorrectTextsForQuestion(
+            liveQ?.questionText
+          );
         if (pristineCorrectTexts.size > 0) {
           const rebuilt: number[] = [];
           for (let i = 0; i < bindings.length; i++) {
@@ -793,7 +894,10 @@ export class SocAnswerProcessingService {
               rebuilt.push(i);
             }
           }
-          if (rebuilt.length >= effectiveCorrectIndices.length && rebuilt.length > 0) {
+          if (
+            rebuilt.length >= effectiveCorrectIndices.length &&
+            rebuilt.length > 0
+          ) {
             return rebuilt;
           }
         }
@@ -832,11 +936,15 @@ export class SocAnswerProcessingService {
       // Only a DECLARED multi-answer question can have answers outstanding.
       if (declaredIsMultiAnswer(liveQS) !== true) return false;
 
-      const remaining = this.resolveVerdictStateForComp(comp)?.remainingCorrectCount ?? null;
+      const remaining =
+        this.resolveVerdictStateForComp(comp)?.remainingCorrectCount ?? null;
       if (remaining === null) return true; // unknown, not "none left"
       return remaining > 0;
     } catch (err: unknown) {
-      console.error('processMultiAnswerClick suppressDisable-guard failed:', err);
+      console.error(
+        'processMultiAnswerClick suppressDisable-guard failed:',
+        err
+      );
     }
     return false;
   }
@@ -852,7 +960,8 @@ export class SocAnswerProcessingService {
     effectiveCorrectCount: number;
     isShuffled: boolean;
   }): void {
-    const { comp, index, binding, qIdx, displayIdx, durableSet, isShuffled } = params;
+    const { comp, index, binding, qIdx, displayIdx, durableSet, isShuffled } =
+      params;
     let { effectiveCorrectIndices } = params;
 
     effectiveCorrectIndices = this.recomputeEffectiveCorrectIndices(
@@ -870,12 +979,13 @@ export class SocAnswerProcessingService {
       effectiveCorrectIndices
     );
 
-    const suppressDisableForUnselected = this.computeSuppressDisableForUnselected(
-      comp,
-      qIdx,
-      displayIdx,
-      durableSet
-    );
+    const suppressDisableForUnselected =
+      this.computeSuppressDisableForUnselected(
+        comp,
+        qIdx,
+        displayIdx,
+        durableSet
+      );
     this.applyMultiAnswerBindingUpdates(
       comp,
       bindingUpdates,
@@ -883,7 +993,8 @@ export class SocAnswerProcessingService {
       durableSet
     );
 
-    const feedbackText = this.clickHandler.generateMultiAnswerFeedbackText(clickState);
+    const feedbackText =
+      this.clickHandler.generateMultiAnswerFeedbackText(clickState);
     this.buildMultiAnswerFeedbackDisplay(
       comp,
       index,
@@ -891,7 +1002,12 @@ export class SocAnswerProcessingService {
       effectiveCorrectIndices,
       feedbackText
     );
-    this.pushMultiAnswerSelectionMessage(comp, qIdx, effectiveCorrectIndices, durableSet);
+    this.pushMultiAnswerSelectionMessage(
+      comp,
+      qIdx,
+      effectiveCorrectIndices,
+      durableSet
+    );
 
     // All correct selected? (pristine TEXT-match count, not index-based.)
     const allCorrectInDurable = this.computeAllCorrectInDurable(
@@ -964,8 +1080,14 @@ export class SocAnswerProcessingService {
     // the fallback is all-or-nothing: facts are never mixed across authorities.
     const clickState =
       authorized?.clickState ??
-      this.clickHandler.computeMultiAnswerClickState(index, durableSet, effectiveCorrectIndices);
-    const correctIdxs = authorized ? authorized.correctIndices : effectiveCorrectIndices;
+      this.clickHandler.computeMultiAnswerClickState(
+        index,
+        durableSet,
+        effectiveCorrectIndices
+      );
+    const correctIdxs = authorized
+      ? authorized.correctIndices
+      : effectiveCorrectIndices;
 
     const disabledSetRef = this.ensureDisabledSet(comp, qIdx);
     this.clickHandler.updateDisabledSet(
@@ -1049,7 +1171,10 @@ export class SocAnswerProcessingService {
     let remaining: number;
     if (completed) {
       remaining = 0;
-    } else if (typeof state.remainingCorrectCount === 'number' && state.remainingCorrectCount > 0) {
+    } else if (
+      typeof state.remainingCorrectCount === 'number' &&
+      state.remainingCorrectCount > 0
+    ) {
       remaining = state.remainingCorrectCount;
     } else {
       return null; // not complete, yet cannot say what is outstanding
@@ -1152,7 +1277,9 @@ export class SocAnswerProcessingService {
     // locking the remaining options before the 2nd correct is picked).
     if (this.routeToMultiIfPristineMulti(params)) return;
 
-    if (this.isSingleAnswerClickCorrect(comp, index, qIdx, displayIdx, isShuffled)) {
+    if (
+      this.isSingleAnswerClickCorrect(comp, index, qIdx, displayIdx, isShuffled)
+    ) {
       // THE CORRECT SET IS THE CLICK.
       //
       // A single-answer question has exactly one correct option — a
@@ -1164,7 +1291,13 @@ export class SocAnswerProcessingService {
       // (the shape /questions returns) the scan produced an EMPTY set, and
       // `disabled: !isCorrectBinding` would then have disabled every option
       // including the user's correct pick.
-      this.handleSingleAnswerCorrect(comp, index, qIdx, displayIdx, new Set([index]));
+      this.handleSingleAnswerCorrect(
+        comp,
+        index,
+        qIdx,
+        displayIdx,
+        new Set([index])
+      );
       return;
     }
 
@@ -1186,12 +1319,20 @@ export class SocAnswerProcessingService {
     effectiveCorrectIndices: number[];
     isShuffled: boolean;
   }): boolean {
-    const { comp, index, qIdx, displayIdx, durableSet, effectiveCorrectIndices, isShuffled } =
-      params;
+    const {
+      comp,
+      index,
+      qIdx,
+      displayIdx,
+      durableSet,
+      effectiveCorrectIndices,
+      isShuffled
+    } = params;
     try {
       const liveQText =
         comp.currentQuestion()?.questionText ??
-        this.quizService?.getQuestionsInDisplayOrder?.()?.[displayIdx]?.questionText ??
+        this.quizService?.getQuestionsInDisplayOrder?.()?.[displayIdx]
+          ?.questionText ??
         this.quizService?.questions?.[qIdx]?.questionText;
       // TYPE IS DECLARED, NOT COUNTED.
       //
@@ -1212,7 +1353,10 @@ export class SocAnswerProcessingService {
         // needed the answer key, and the caller already passes the set it
         // resolved; the count comes from the declared cardinality the API
         // publishes (never WHICH options, only how many).
-        const declaredCount = declaredCorrectCount(this.typeRegistry, liveQText);
+        const declaredCount = declaredCorrectCount(
+          this.typeRegistry,
+          liveQText
+        );
 
         this.processMultiAnswerClick({
           comp,
@@ -1222,7 +1366,8 @@ export class SocAnswerProcessingService {
           displayIdx,
           durableSet,
           effectiveCorrectIndices,
-          effectiveCorrectCount: declaredCount ?? effectiveCorrectIndices.length,
+          effectiveCorrectCount:
+            declaredCount ?? effectiveCorrectIndices.length,
           isShuffled
         });
         return true;
@@ -1275,7 +1420,12 @@ export class SocAnswerProcessingService {
     try {
       const ctxAR = this.computeAutoRevealContext(comp, index, qIdx);
       if (!ctxAR) return;
-      const { bindingsAR, bindingNormsAR, pristineCorrectTextsAR, isMultiModeAR } = ctxAR;
+      const {
+        bindingsAR,
+        bindingNormsAR,
+        pristineCorrectTextsAR,
+        isMultiModeAR
+      } = ctxAR;
 
       // ── COMPLETE, BUT NOT REVEALABLE ─────────────────────────────────
       //
@@ -1286,7 +1436,10 @@ export class SocAnswerProcessingService {
       // against an empty one. Neutral until the reveal is authorized.
       if (ctxAR.revealable === false) {
         try {
-          this.timerService.stopTimer?.(undefined, { force: true, bypassAntiThrash: true });
+          this.timerService.stopTimer?.(undefined, {
+            force: true,
+            bypassAntiThrash: true
+          });
         } catch {
           /* a stopped clock must not break the flow */
         }
@@ -1320,22 +1473,24 @@ export class SocAnswerProcessingService {
       // ordinary case here, not an edge one.
       if (
         isMultiModeAR &&
-        allCorrectSelectedFromVerdict(this.resolveVerdictStateForComp(comp)) !== true
+        allCorrectSelectedFromVerdict(this.resolveVerdictStateForComp(comp)) !==
+          true
       ) {
         return;
       }
 
       // All incorrects exhausted — auto-reveal the correct answer(s).
-      const { correctIdxsAR, correctSetAR, historySetAR } = this.enterAutoRevealState(
-        comp,
-        index,
-        qIdx,
-        displayIdx,
-        bindingsAR,
-        bindingNormsAR,
-        pristineCorrectTextsAR,
-        isMultiModeAR
-      );
+      const { correctIdxsAR, correctSetAR, historySetAR } =
+        this.enterAutoRevealState(
+          comp,
+          index,
+          qIdx,
+          displayIdx,
+          bindingsAR,
+          bindingNormsAR,
+          pristineCorrectTextsAR,
+          isMultiModeAR
+        );
 
       // Resolve and emit the FET text FIRST while bindings are still
       // stable. The binding rebuild below must be synchronous (not
@@ -1415,7 +1570,9 @@ export class SocAnswerProcessingService {
 
     // Pre-compute normalized texts for all bindings (avoids repeated
     // norm() calls in the multiple loops below).
-    const bindingNormsAR: string[] = bindingsAR.map((b: any) => norm(b?.option?.text));
+    const bindingNormsAR: string[] = bindingsAR.map((b: any) =>
+      norm(b?.option?.text)
+    );
 
     // AUTHORIZED REVEAL (S5-pre).
     //
@@ -1432,9 +1589,10 @@ export class SocAnswerProcessingService {
     // exhausted" reveal working with nothing else authorized: if every option
     // but one has been picked and judged wrong, the survivor is the answer by
     // deduction from the user's own verdicts — not by reading a key.
-    const authorizedCorrectAR = this.quizService.getAuthorizedCorrectTextsForQuestion(
-      liveQAR?.questionText
-    );
+    const authorizedCorrectAR =
+      this.quizService.getAuthorizedCorrectTextsForQuestion(
+        liveQAR?.questionText
+      );
     // TRI-STATE, deliberately not collapsed: a null declared type means it has
     // not loaded, which is neither single nor multi. Route 2 below demands a
     // KNOWN single, so unknown declines the reveal instead of guessing.
@@ -1447,7 +1605,8 @@ export class SocAnswerProcessingService {
     // the previous), so we MUST read from comp._multiSelectByQuestion —
     // a Set<number> of every clicked binding index for this qIdx.
     const selectedTextsAR = new Set<string>();
-    const durableClicksAR0: Set<number> | undefined = comp._multiSelectByQuestion?.get(qIdx);
+    const durableClicksAR0: Set<number> | undefined =
+      comp._multiSelectByQuestion?.get(qIdx);
     if (durableClicksAR0) {
       for (const ci of durableClicksAR0) {
         const tx = bindingNormsAR[ci];
@@ -1457,10 +1616,12 @@ export class SocAnswerProcessingService {
     // Belt-and-suspenders: also include the just-clicked option in case
     // the durable set hasn't been populated yet on this CD cycle.
     const clickedTextAR =
-      bindingNormsAR[index] ?? norm(comp.optionBindings()?.[index]?.option?.text);
+      bindingNormsAR[index] ??
+      norm(comp.optionBindings()?.[index]?.option?.text);
     if (clickedTextAR) selectedTextsAR.add(clickedTextAR);
     // And merge any in-memory map entries.
-    const selectionsAR = this.selectedOptionService.getSelectedOptionsForQuestion(qIdx) ?? [];
+    const selectionsAR =
+      this.selectedOptionService.getSelectedOptionsForQuestion(qIdx) ?? [];
     for (const s of selectionsAR) {
       const tx = norm(s?.text);
       if (tx) selectedTextsAR.add(tx);
@@ -1477,7 +1638,9 @@ export class SocAnswerProcessingService {
         if (tx && !authorizedCorrectAR.has(tx)) incorrectTextsAR.add(tx);
       }
       if (incorrectTextsAR.size === 0) return null;
-      const allIncorrectSelected = [...incorrectTextsAR].every((t) => selectedTextsAR.has(t));
+      const allIncorrectSelected = [...incorrectTextsAR].every((t) =>
+        selectedTextsAR.has(t)
+      );
       if (!allIncorrectSelected) return null;
 
       return {
@@ -1500,7 +1663,10 @@ export class SocAnswerProcessingService {
     // PAINTING must not, because there is no authorized set to paint and an
     // empty one would grey out every option. `revealable: false` says exactly
     // that, and the caller honours it.
-    if (allCorrectSelectedFromVerdict(this.resolveVerdictStateForComp(comp)) === true) {
+    if (
+      allCorrectSelectedFromVerdict(this.resolveVerdictStateForComp(comp)) ===
+      true
+    ) {
       return {
         bindingsAR,
         bindingNormsAR,
@@ -1528,7 +1694,10 @@ export class SocAnswerProcessingService {
     if (unpickedAR.length !== 1) return null;
     for (const picked of selectedTextsAR) {
       if (
-        this.quizService.authorizedCorrectnessForOption(liveQAR?.questionText, picked) !== false
+        this.quizService.authorizedCorrectnessForOption(
+          liveQAR?.questionText,
+          picked
+        ) !== false
       ) {
         return null;
       }
@@ -1557,9 +1726,16 @@ export class SocAnswerProcessingService {
     bindingNormsAR: string[],
     pristineCorrectTextsAR: Set<string>,
     isMultiModeAR = false
-  ): { correctIdxsAR: number[]; correctSetAR: Set<number>; historySetAR: Set<number> } {
+  ): {
+    correctIdxsAR: number[];
+    correctSetAR: Set<number>;
+    historySetAR: Set<number>;
+  } {
     try {
-      this.timerService.stopTimer?.(undefined, { force: true, bypassAntiThrash: true });
+      this.timerService.stopTimer?.(undefined, {
+        force: true,
+        bypassAntiThrash: true
+      });
     } catch {}
     this.nextButtonStateService.setNextButtonState(true);
     this.selectionMessageService.forceNextButtonMessage(qIdx);
@@ -1604,7 +1780,9 @@ export class SocAnswerProcessingService {
       //   single-answer -> the reveal stays live, everything else locks
       //   multi-answer  -> the user's own picks stay live, everything else
       //                    locks (including a correct option they never found)
-      const staysLive = isMultiModeAR ? historySetAR.has(i) : correctSetAR.has(i);
+      const staysLive = isMultiModeAR
+        ? historySetAR.has(i)
+        : correctSetAR.has(i);
       if (!staysLive) disabledSetAR.add(i);
     }
 
@@ -1639,7 +1817,9 @@ export class SocAnswerProcessingService {
     let fetTextAR = '';
     try {
       fetTextAR =
-        this.sharedOptionExplanationService.resolveExplanationText(fetCtxAR as any)?.trim() ?? '';
+        this.sharedOptionExplanationService
+          .resolveExplanationText(fetCtxAR as any)
+          ?.trim() ?? '';
     } catch {
       /* ignore */
     }
@@ -1657,7 +1837,10 @@ export class SocAnswerProcessingService {
           );
         }
       } catch (err: unknown) {
-        console.error('triggerAllIncorrectsExhausted FET formatting failed:', err);
+        console.error(
+          'triggerAllIncorrectsExhausted FET formatting failed:',
+          err
+        );
       }
     }
     return fetTextAR;
@@ -1679,7 +1862,13 @@ export class SocAnswerProcessingService {
     isMultiModeAR = false
   ): void {
     if (isMultiModeAR) {
-      this.applyMultiAnswerLockBindings(comp, bindingsAR, correctSetAR, historySetAR, index);
+      this.applyMultiAnswerLockBindings(
+        comp,
+        bindingsAR,
+        correctSetAR,
+        historySetAR,
+        index
+      );
       return;
     }
 
@@ -1687,7 +1876,8 @@ export class SocAnswerProcessingService {
       bindingsAR.map((ob: any, bi: number) => {
         const isCorrectBinding = correctSetAR.has(bi);
         const isClicked = bi === index;
-        const wasPreviouslyClicked = historySetAR.has(bi) && !isClicked && !isCorrectBinding;
+        const wasPreviouslyClicked =
+          historySetAR.has(bi) && !isClicked && !isCorrectBinding;
         return {
           ...ob,
           disabled: !isCorrectBinding && !isClicked,
@@ -1698,7 +1888,8 @@ export class SocAnswerProcessingService {
             ? {
                 ...ob.option,
                 selected: isClicked,
-                highlight: isClicked || wasPreviouslyClicked || isCorrectBinding,
+                highlight:
+                  isClicked || wasPreviouslyClicked || isCorrectBinding,
                 showIcon: isClicked || wasPreviouslyClicked || isCorrectBinding,
                 active: isCorrectBinding,
                 _autoRevealedCorrect: isCorrectBinding
@@ -1707,7 +1898,8 @@ export class SocAnswerProcessingService {
           cssClasses: {
             ...(ob?.cssClasses || {}),
             'correct-option': isCorrectBinding,
-            'incorrect-option': !isCorrectBinding && (isClicked || wasPreviouslyClicked)
+            'incorrect-option':
+              !isCorrectBinding && (isClicked || wasPreviouslyClicked)
           }
         };
       })

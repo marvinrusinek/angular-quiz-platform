@@ -12,7 +12,9 @@ describe('ThemeService', () => {
   beforeEach(() => {
     localStorage.removeItem(STORAGE_KEY);
     TestBed.resetTestingModule();
-    window.matchMedia = jest.fn().mockReturnValue({ matches: false } as MediaQueryList);
+    window.matchMedia = jest
+      .fn()
+      .mockReturnValue({ matches: false } as MediaQueryList);
   });
 
   function create(): ThemeService {
@@ -32,7 +34,9 @@ describe('ThemeService', () => {
   });
 
   it('falls back to prefers-color-scheme when nothing is stored', () => {
-    window.matchMedia = jest.fn().mockReturnValue({ matches: true } as MediaQueryList);
+    window.matchMedia = jest
+      .fn()
+      .mockReturnValue({ matches: true } as MediaQueryList);
     const service = create();
     expect(service.theme()).toBe('dark');
   });

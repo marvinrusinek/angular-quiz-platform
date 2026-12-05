@@ -8,14 +8,19 @@ import { QUESTION_ROUTE_REGEX } from '@shared/constants/route-patterns';
  * so it is never a direct entry. Returns null when the first navigation is not a question route, or when there is no
  * navigation to read.
  */
-export function questionIndexFromUrl(url: string | null | undefined): number | null {
+export function questionIndexFromUrl(
+  url: string | null | undefined
+): number | null {
   const match = String(url ?? '').match(QUESTION_ROUTE_REGEX);
   if (!match?.[1]) return null;
   const oneBased = parseInt(match[1], 10);
   return Number.isFinite(oneBased) && oneBased >= 1 ? oneBased - 1 : null;
 }
 
-type NavigationLike = { readonly id: number; readonly extractedUrl?: { toString(): string } };
+type NavigationLike = {
+  readonly id: number;
+  readonly extractedUrl?: { toString(): string };
+};
 
 /**
  * A guard may REDIRECT the typed URL (a locked question sends the user to the furthest unlocked one). The redirect is a
@@ -32,14 +37,17 @@ export function directEntryIndexFromNavigation(
   if (!navigation) return null;
   const landed = questionIndexFromUrl(navigation.extractedUrl?.toString());
   if (navigation.id === 1) return landed;
-  if (navigation.id === 2 && questionIndexFromUrl(documentUrl) !== null) return landed;
+  if (navigation.id === 2 && questionIndexFromUrl(documentUrl) !== null)
+    return landed;
   return null;
 }
 
 /** How the browser loaded this document: 'reload' for a refresh (F5 / reload button), 'navigate' for a typed or followed URL, 'back_forward', ...; '' when unavailable. */
 export function loadedNavigationType(): string {
   try {
-    const entry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    const entry = performance.getEntriesByType('navigation')[0] as
+      | PerformanceNavigationTiming
+      | undefined;
     return entry?.type ?? '';
   } catch {
     return '';
@@ -49,7 +57,9 @@ export function loadedNavigationType(): string {
 /** The URL the browser loaded this document with (typed, bookmarked or reloaded); '' when unavailable. */
 export function loadedDocumentUrl(): string {
   try {
-    const entry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    const entry = performance.getEntriesByType('navigation')[0] as
+      | PerformanceNavigationTiming
+      | undefined;
     return entry?.name ?? '';
   } catch {
     return '';

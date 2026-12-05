@@ -31,11 +31,12 @@ describe('KeyboardShortcutsDialogComponent', () => {
     fixture.detectChanges();
   }
 
-  const text = () => (fixture.nativeElement as HTMLElement).textContent!.replace(/\s+/g, ' ');
+  const text = () =>
+    (fixture.nativeElement as HTMLElement).textContent!.replace(/\s+/g, ' ');
   const kbds = () =>
-    Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('kbd')).map((k) =>
-      k.textContent!.trim()
-    );
+    Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('kbd')
+    ).map((k) => k.textContent!.trim());
 
   describe('topic quiz mode (default)', () => {
     it('defaults to quiz mode when no data is supplied', async () => {
@@ -103,7 +104,9 @@ describe('KeyboardShortcutsDialogComponent', () => {
 
     it('gives arrow keycaps screen-reader labels', () => {
       const labelled = Array.from(
-        (fixture.nativeElement as HTMLElement).querySelectorAll('kbd[aria-label]')
+        (fixture.nativeElement as HTMLElement).querySelectorAll(
+          'kbd[aria-label]'
+        )
       ).map((k) => k.getAttribute('aria-label'));
       expect(labelled).toContain('Left arrow key');
       expect(labelled).toContain('Right arrow key');

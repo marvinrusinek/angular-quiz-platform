@@ -43,60 +43,71 @@ export class SharedOptionBindingService {
   // ── public methods ──────────────────────────────────────────────
 
   synchronizeOptionBindings(comp: any): void {
-    if (!Array.isArray(comp.optionsToDisplay) || comp.optionsToDisplay.length === 0) {
-      const hasSelection = comp.optionBindings()?.some((opt: OptionBindings) => opt.isSelected);
-      if (!hasSelection && !comp.freezeOptionBindings()) comp.optionBindings.set([]);
+    if (
+      !Array.isArray(comp.optionsToDisplay) ||
+      comp.optionsToDisplay.length === 0
+    ) {
+      const hasSelection = comp
+        .optionBindings()
+        ?.some((opt: OptionBindings) => opt.isSelected);
+      if (!hasSelection && !comp.freezeOptionBindings())
+        comp.optionBindings.set([]);
       return;
     }
 
     if (comp.freezeOptionBindings() || comp.hasUserClicked()) return;
 
-    const bindings = comp.optionsToDisplay.map((option: Option, idx: number) => {
-      // Unknown until a verdict authorizes it — see OptionBindings.isCorrect.
-      const isCorrect = null;
-      return {
-        option: {
-          ...option,
-          // Force visual flags OFF for the initial pass. The real
-          // visual state is applied by rehydrateUiFromState AFTER
-          // authoritative selections are resolved. Using stale
-          // option.selected here causes a brief flash of incorrect
-          // highlights on refresh.
-          highlight: false,
-          showIcon: false
-        },
-        index: idx,
-        isSelected: false,
-        isCorrect,
-        showFeedback: false,
-        feedback: option.feedback ?? 'No feedback available',
-        showFeedbackForOption: { [idx]: false },
-        highlightCorrectAfterIncorrect: false,
-        highlightIncorrect: false,
-        highlightCorrect: false,
-        disabled: comp.computeDisabledState(option, idx),
-        type: comp.resolveInteractionType(),
-        aqpHighlightOption: false,
-        appHighlightInputType: (comp.type === 'multiple' ? 'checkbox' : 'radio') as
-          | 'checkbox'
-          | 'radio',
-        allOptions: [...comp.optionsToDisplay],
-        appHighlightReset: false,
-        ariaLabel: `Option ${idx + 1}`,
-        appResetBackground: false,
-        optionsToDisplay: [...comp.optionsToDisplay],
-        checked: false,
-        change: () => {},
-        active: true
-      };
-    });
+    const bindings = comp.optionsToDisplay.map(
+      (option: Option, idx: number) => {
+        // Unknown until a verdict authorizes it — see OptionBindings.isCorrect.
+        const isCorrect = null;
+        return {
+          option: {
+            ...option,
+            // Force visual flags OFF for the initial pass. The real
+            // visual state is applied by rehydrateUiFromState AFTER
+            // authoritative selections are resolved. Using stale
+            // option.selected here causes a brief flash of incorrect
+            // highlights on refresh.
+            highlight: false,
+            showIcon: false
+          },
+          index: idx,
+          isSelected: false,
+          isCorrect,
+          showFeedback: false,
+          feedback: option.feedback ?? 'No feedback available',
+          showFeedbackForOption: { [idx]: false },
+          highlightCorrectAfterIncorrect: false,
+          highlightIncorrect: false,
+          highlightCorrect: false,
+          disabled: comp.computeDisabledState(option, idx),
+          type: comp.resolveInteractionType(),
+          aqpHighlightOption: false,
+          appHighlightInputType: (comp.type === 'multiple'
+            ? 'checkbox'
+            : 'radio') as 'checkbox' | 'radio',
+          allOptions: [...comp.optionsToDisplay],
+          appHighlightReset: false,
+          ariaLabel: `Option ${idx + 1}`,
+          appResetBackground: false,
+          optionsToDisplay: [...comp.optionsToDisplay],
+          checked: false,
+          change: () => {},
+          active: true
+        };
+      }
+    );
 
     queueMicrotask(() => {
       // If processOptionBindings already built correct bindings (with
       // rehydrated state), skip this overwrite - the microtask would
       // replace them with stale option.selected data, causing a flash
       // of incorrect highlights before the next CD cycle corrects them.
-      if (comp.optionBindingsInitialized() && comp.optionBindings()?.length > 0) {
+      if (
+        comp.optionBindingsInitialized() &&
+        comp.optionBindings()?.length > 0
+      ) {
         comp.showOptions.set(true);
         comp.renderReady.set(true);
         comp.cdRef.markForCheck();
@@ -182,7 +193,8 @@ export class SharedOptionBindingService {
         // to fall back to (`authQ?.options` never carries `.correct` from the
         // API) is gone; `resolveIsMultiAnswer` still defaults to `false` when
         // a type is somehow undeclared, same as the count-based fallback did.
-        const authQ = this.quizService.questions?.[currentIdx] ?? comp.currentQuestion();
+        const authQ =
+          this.quizService.questions?.[currentIdx] ?? comp.currentQuestion();
         const isMulti = comp.isMultiMode || resolveIsMultiAnswer(authQ, false);
         if (!isMulti) {
           comp.deferHighlightUpdate(() => comp.emitExplanation(currentIdx));
@@ -215,10 +227,15 @@ export class SharedOptionBindingService {
   // SHUFFLE GUARD: when shuffle is active, ensure we use options from
   // the authoritative shuffledQuestions array for this display index.
   private applyBindingShuffleGuard(comp: any, currentIndex: number): void {
-    if (this.quizService.isShuffleEnabled() && this.quizService.shuffledQuestions?.length > 0) {
+    if (
+      this.quizService.isShuffleEnabled() &&
+      this.quizService.shuffledQuestions?.length > 0
+    ) {
       const correctQ = this.quizService.shuffledQuestions[currentIndex];
       if (correctQ?.options?.length > 0) {
-        const correctTexts = new Set(correctQ.options.map((o: Option) => norm(o?.text)));
+        const correctTexts = new Set(
+          correctQ.options.map((o: Option) => norm(o?.text))
+        );
         const currentTexts = new Set(
           (comp.optionsToDisplay ?? []).map((o: Option) => norm(o?.text))
         );
@@ -226,7 +243,9 @@ export class SharedOptionBindingService {
           correctTexts.size === currentTexts.size &&
           [...correctTexts].every((t: string) => currentTexts.has(t));
         if (!match && comp.optionsToDisplay?.length > 0) {
-          comp.optionsToDisplay = correctQ.options.map((o: Option) => ({ ...o }));
+          comp.optionsToDisplay = correctQ.options.map((o: Option) => ({
+            ...o
+          }));
         }
       }
     }
@@ -281,9 +300,11 @@ export class SharedOptionBindingService {
         highlightCorrectAfterIncorrect: comp.highlightCorrectAfterIncorrect(),
         shouldResetBackground: comp.shouldResetBackground(),
         ariaLabelPrefix: 'Option',
-        onChange: (opt: Option, idx: number) => comp.handleOptionClick(opt, idx),
+        onChange: (opt: Option, idx: number) =>
+          comp.handleOptionClick(opt, idx),
         isSelected: () => false,
-        isDisabled: (opt: Option, idx: number) => comp.computeDisabledState(opt, idx)
+        isDisabled: (opt: Option, idx: number) =>
+          comp.computeDisabledState(opt, idx)
       })
     );
   }
@@ -305,7 +326,9 @@ export class SharedOptionBindingService {
       const isCorrectOpt = (o: any): boolean => isOptionCorrect(o);
       const current = comp.optionBindings?.();
 
-      const _res = this.questionResolution.resolveQuestionState(qIdx, { includeSelections: false });
+      const _res = this.questionResolution.resolveQuestionState(qIdx, {
+        includeSelections: false
+      });
       const dotStatus = _res.dot;
 
       // Decide override mode:
@@ -318,7 +341,8 @@ export class SharedOptionBindingService {
       // entries (dot/multiPerfect) from a previous shuffle order pre-paint
       // a fresh-visit question - the option appears already highlighted, so
       // clicking it is a visual no-op and the click never reaches interaction.
-      const _hasClickedThis = !!comp.quizStateService?.hasClickedInSession?.(qIdx);
+      const _hasClickedThis =
+        !!comp.quizStateService?.hasClickedInSession?.(qIdx);
       if (_hasClickedThis) {
         if (_res.fullyResolvedCorrect) overrideMode = 'correct';
         else if (dotStatus === 'wrong') overrideMode = 'wrong';
@@ -343,7 +367,9 @@ export class SharedOptionBindingService {
             showIcon: showHighlight,
             active: !greyOut,
             // Stamp so option-item.shouldHighlightOption picks the green branch
-            ...(showHighlight ? { _autoRevealedCorrect: true } : { _autoRevealedCorrect: false })
+            ...(showHighlight
+              ? { _autoRevealedCorrect: true }
+              : { _autoRevealedCorrect: false })
           };
 
           // Mirror correct-class into cssClasses so getOptionClasses sees it
@@ -387,7 +413,10 @@ export class SharedOptionBindingService {
   }
 
   processOptionBindings(comp: any): void {
-    const pIdx = comp.currentQuestionIndex ?? this.quizService.getCurrentQuestionIndex() ?? 0;
+    const pIdx =
+      comp.currentQuestionIndex ??
+      this.quizService.getCurrentQuestionIndex() ??
+      0;
     this.applyProcessShuffleGuard(comp, pIdx);
 
     const options = comp.optionsToDisplay ?? [];
@@ -400,7 +429,8 @@ export class SharedOptionBindingService {
     const cqForFeedback = comp.currentQuestion();
     if (!cqForFeedback) return;
 
-    const currentIdx = comp.currentQuestionIndex ?? this.quizService.getCurrentQuestionIndex();
+    const currentIdx =
+      comp.currentQuestionIndex ?? this.quizService.getCurrentQuestionIndex();
 
     const ctx = this.buildSelectionContext(comp, currentIdx, cqForFeedback);
     this.buildProcessedBindings(comp, options, ctx);
@@ -409,16 +439,25 @@ export class SharedOptionBindingService {
 
   // SHUFFLE GUARD: same as generateOptionBindings
   private applyProcessShuffleGuard(comp: any, pIdx: number): void {
-    if (this.quizService.isShuffleEnabled() && this.quizService.shuffledQuestions?.length > 0) {
+    if (
+      this.quizService.isShuffleEnabled() &&
+      this.quizService.shuffledQuestions?.length > 0
+    ) {
       const correctQ = this.quizService.shuffledQuestions[pIdx];
       if (correctQ?.options?.length > 0 && comp.optionsToDisplay?.length > 0) {
-        const correctTexts = new Set(correctQ.options.map((o: Option) => norm(o?.text)));
-        const currentTexts = new Set(comp.optionsToDisplay.map((o: Option) => norm(o?.text)));
+        const correctTexts = new Set(
+          correctQ.options.map((o: Option) => norm(o?.text))
+        );
+        const currentTexts = new Set(
+          comp.optionsToDisplay.map((o: Option) => norm(o?.text))
+        );
         const match =
           correctTexts.size === currentTexts.size &&
           [...correctTexts].every((t: string) => currentTexts.has(t));
         if (!match) {
-          comp.optionsToDisplay = correctQ.options.map((o: Option) => ({ ...o }));
+          comp.optionsToDisplay = correctQ.options.map((o: Option) => ({
+            ...o
+          }));
         }
       }
     }
@@ -437,7 +476,8 @@ export class SharedOptionBindingService {
     feedbackSentence: string;
   } {
     const rawSavedSelections =
-      this.selectedOptionService.getSelectedOptionsForQuestion(currentIdx) || [];
+      this.selectedOptionService.getSelectedOptionsForQuestion(currentIdx) ||
+      [];
     // Strict question-context filter: drop any selection whose stored
     // questionIndex doesn't match currentIdx, so a previous question's
     // selections can never stamp highlights onto a new question's options.
@@ -462,7 +502,8 @@ export class SharedOptionBindingService {
     // display index collides with another option's optionId.
     const savedByDisplayIdx = new Set<number>();
     for (const s of savedSelections) {
-      const sIdx = (s as any).displayIndex ?? (s as any).index ?? (s as any).idx;
+      const sIdx =
+        (s as any).displayIndex ?? (s as any).index ?? (s as any).idx;
       if (sIdx != null && Number.isFinite(Number(sIdx))) {
         savedByDisplayIdx.add(Number(sIdx));
       }
@@ -498,7 +539,8 @@ export class SharedOptionBindingService {
         // effectiveId is a fallback (= their array index), also require a
         // display-index match to prevent false positives when the fallback
         // index collides with another option's real optionId.
-        const idMatch = savedIds.has(effectiveId) || savedIds.has(String(effectiveId));
+        const idMatch =
+          savedIds.has(effectiveId) || savedIds.has(String(effectiveId));
         const hasRealId = !isNaN(oIdNum) && oIdNum > -1;
         const posMatch = savedByDisplayIdx.has(idx);
         const isSelected = hasRealId ? idMatch : idMatch && posMatch;
@@ -510,7 +552,8 @@ export class SharedOptionBindingService {
         // options the user never selected. rehydrateUiFromState (called
         // immediately after this loop) handles refresh highlighting
         // authoritatively with its own clean-slate + match logic.
-        const useHighlightSet = comp.hasUserClicked() && highlightSet.has(effectiveId);
+        const useHighlightSet =
+          comp.hasUserClicked() && highlightSet.has(effectiveId);
         const useSelected = comp.hasUserClicked() ? isSelected : false;
         opt.highlight = useSelected || useHighlightSet;
 
@@ -547,36 +590,45 @@ export class SharedOptionBindingService {
   }
 
   hydrateOptionsFromSelectionState(comp: any): void {
-    if (!Array.isArray(comp.optionsToDisplay) || comp.optionsToDisplay.length === 0) {
+    if (
+      !Array.isArray(comp.optionsToDisplay) ||
+      comp.optionsToDisplay.length === 0
+    ) {
       return;
     }
 
     const currentIndex =
-      comp.getActiveQuestionIndex() ?? comp.currentQuestionIndex ?? comp.questionIndex() ?? 0;
+      comp.getActiveQuestionIndex() ??
+      comp.currentQuestionIndex ??
+      comp.questionIndex() ??
+      0;
 
     const storedSelections =
-      this.selectedOptionService.getSelectedOptionsForQuestion(currentIndex) ?? [];
+      this.selectedOptionService.getSelectedOptionsForQuestion(currentIndex) ??
+      [];
 
-    comp.optionsToDisplay = comp.optionsToDisplay.map((opt: Option, i: number) => {
-      const match = storedSelections.find(
-        (s: SelectedOption) =>
-          Number(s.optionId) === Number(opt.optionId) &&
-          Number(s.questionIndex) === Number(currentIndex)
-      );
+    comp.optionsToDisplay = comp.optionsToDisplay.map(
+      (opt: Option, i: number) => {
+        const match = storedSelections.find(
+          (s: SelectedOption) =>
+            Number(s.optionId) === Number(opt.optionId) &&
+            Number(s.questionIndex) === Number(currentIndex)
+        );
 
-      return {
-        ...opt,
-        optionId:
-          typeof opt.optionId === 'number' && Number.isFinite(opt.optionId)
-            ? opt.optionId
-            : (currentIndex + 1) * 100 + (i + 1),
-        selected: !!match?.selected,
-        highlight: !!match?.highlight,
-        showIcon: !!match?.showIcon,
-        active: opt.active ?? true,
-        disabled: comp.computeDisabledState(opt, i)
-      };
-    });
+        return {
+          ...opt,
+          optionId:
+            typeof opt.optionId === 'number' && Number.isFinite(opt.optionId)
+              ? opt.optionId
+              : (currentIndex + 1) * 100 + (i + 1),
+          selected: !!match?.selected,
+          highlight: !!match?.highlight,
+          showIcon: !!match?.showIcon,
+          active: opt.active ?? true,
+          disabled: comp.computeDisabledState(opt, i)
+        };
+      }
+    );
 
     comp.cdRef.markForCheck();
   }
@@ -608,17 +660,30 @@ export class SharedOptionBindingService {
         ? authorizedCorrectTexts(this.quizService, qIndex, this.verdicts)
         : null;
 
-      this.restoreOptionsToDisplay(comp, savedByIndex, wasPerfect, authorizedCorrect);
+      this.restoreOptionsToDisplay(
+        comp,
+        savedByIndex,
+        wasPerfect,
+        authorizedCorrect
+      );
       if (!wasPerfect) this.unlockQuestionOptions(qIndex);
-      this.restoreOptionBindings(comp, savedByIndex, wasPerfect, authorizedCorrect);
+      this.restoreOptionBindings(
+        comp,
+        savedByIndex,
+        wasPerfect,
+        authorizedCorrect
+      );
       this.applyFeedbackDisplay(comp, saved, savedByIndex, qIndex);
 
       if (comp.optionBindings()?.length) {
         comp.optionBindings.set(
-          comp.optionBindings().map((b: OptionBindings) => ({ ...b, option: { ...b.option } }))
+          comp
+            .optionBindings()
+            .map((b: OptionBindings) => ({ ...b, option: { ...b.option } }))
         );
       }
-      if (comp.rebuildShowFeedbackMapFromBindings) comp.rebuildShowFeedbackMapFromBindings();
+      if (comp.rebuildShowFeedbackMapFromBindings)
+        comp.rebuildShowFeedbackMapFromBindings();
       comp.cdRef?.markForCheck?.();
     } catch (err: unknown) {
       console.error('rehydrateUiFromState failed:', err);
@@ -667,7 +732,8 @@ export class SharedOptionBindingService {
       /* ignore */
     }
     if (saved.length === 0) {
-      saved = this.selectedOptionService.getSelectedOptionsForQuestion(qIndex) ?? [];
+      saved =
+        this.selectedOptionService.getSelectedOptionsForQuestion(qIndex) ?? [];
     }
     return saved;
   }
@@ -677,12 +743,21 @@ export class SharedOptionBindingService {
    * index fallback), keeping the sel:true entry when several records resolve to
    * the same position. Extracted verbatim.
    */
-  private buildSavedByIndex(comp: any, saved: any[], qIndex: number): Map<number, any> {
+  private buildSavedByIndex(
+    comp: any,
+    saved: any[],
+    qIndex: number
+  ): Map<number, any> {
     const savedByIndex = new Map<number, any>();
     for (const s of saved) {
-      const sQIdx = (s as any).questionIndex ?? (s as any).qIdx ?? (s as any).questionIdx;
+      const sQIdx =
+        (s as any).questionIndex ?? (s as any).qIdx ?? (s as any).questionIdx;
       if (sQIdx != null && Number(sQIdx) !== qIndex) continue;
-      if ((s as any)?.selected === false && !(s as any)?.showIcon && !(s as any)?.highlight)
+      if (
+        (s as any)?.selected === false &&
+        !(s as any)?.showIcon &&
+        !(s as any)?.highlight
+      )
         continue;
 
       const sText = norm((s as any).text);
@@ -695,7 +770,10 @@ export class SharedOptionBindingService {
         const existing = savedByIndex.get(pos);
         if (!existing) {
           savedByIndex.set(pos, s);
-        } else if ((s as any)?.selected === true && (existing as any)?.selected !== true) {
+        } else if (
+          (s as any)?.selected === true &&
+          (existing as any)?.selected !== true
+        ) {
           savedByIndex.set(pos, s);
         }
       }
@@ -708,7 +786,11 @@ export class SharedOptionBindingService {
    * shuffled-ID/position drift), then real-ID, then displayIndex when the entry
    * has no text (legacy data). Extracted verbatim.
    */
-  private resolveSavedBindingPosition(comp: any, s: any, sText: string): number {
+  private resolveSavedBindingPosition(
+    comp: any,
+    s: any,
+    sText: string
+  ): number {
     let pos = -1;
     if (sText && comp.optionBindings()?.length) {
       pos = comp.optionBindings().findIndex((b: OptionBindings) => {
@@ -728,7 +810,8 @@ export class SharedOptionBindingService {
         });
       }
       if (pos === -1) {
-        const sIdx = (s as any).displayIndex ?? (s as any).index ?? (s as any).idx;
+        const sIdx =
+          (s as any).displayIndex ?? (s as any).index ?? (s as any).idx;
         if (sIdx != null && Number.isFinite(Number(sIdx))) {
           pos = Number(sIdx);
         }
@@ -759,7 +842,11 @@ export class SharedOptionBindingService {
         continue;
       }
 
-      const isCorrect = this.wasCorrectOnPerfectRevisit(opt, match, authorizedCorrect);
+      const isCorrect = this.wasCorrectOnPerfectRevisit(
+        opt,
+        match,
+        authorizedCorrect
+      );
       if (isCorrect) {
         const isSelected = !!match?.selected;
         const isPreviouslyClicked = !isSelected && !!match?.showIcon;
@@ -815,7 +902,11 @@ export class SharedOptionBindingService {
    * Imperfect-revisit binding reset: clear selection flags + stale cssClasses,
    * restore interactivity, recompute disabled. Extracted verbatim.
    */
-  private resetBindingToInteractive(comp: any, b: OptionBindings, idx: number): void {
+  private resetBindingToInteractive(
+    comp: any,
+    b: OptionBindings,
+    idx: number
+  ): void {
     b.isSelected = false;
     b.option.selected = false;
     b.option.highlight = false;
@@ -862,7 +953,8 @@ export class SharedOptionBindingService {
     match: any,
     authorizedCorrect: ReadonlySet<string> | null
   ): boolean {
-    if (authorizedCorrect) return authorizedCorrect.has(norm(option?.text ?? ''));
+    if (authorizedCorrect)
+      return authorizedCorrect.has(norm(option?.text ?? ''));
     return !!match?.selected || !!match?.showIcon;
   }
 
@@ -871,7 +963,11 @@ export class SharedOptionBindingService {
     match: any,
     authorizedCorrect: ReadonlySet<string> | null
   ): void {
-    const isCorrect = this.wasCorrectOnPerfectRevisit(b.option, match, authorizedCorrect);
+    const isCorrect = this.wasCorrectOnPerfectRevisit(
+      b.option,
+      match,
+      authorizedCorrect
+    );
     if (isCorrect) {
       const isSelected = !!match?.selected;
       const isPreviouslyClicked = !isSelected && !!match?.showIcon;
@@ -914,7 +1010,9 @@ export class SharedOptionBindingService {
       (activeSelection as any).index ??
       (activeSelection as any).idx;
     const activeIdx =
-      activeIdxRaw != null && Number.isFinite(Number(activeIdxRaw)) ? Number(activeIdxRaw) : -1;
+      activeIdxRaw != null && Number.isFinite(Number(activeIdxRaw))
+        ? Number(activeIdxRaw)
+        : -1;
 
     if (activeIdx >= 0) {
       comp.lastFeedbackOptionId = activeIdx;
@@ -922,7 +1020,13 @@ export class SharedOptionBindingService {
     }
 
     if (!comp._feedbackDisplay) {
-      this.buildFeedbackDisplay(comp, activeSelection, activeIdx, savedByIndex, qIndex);
+      this.buildFeedbackDisplay(
+        comp,
+        activeSelection,
+        activeIdx,
+        savedByIndex,
+        qIndex
+      );
     }
   }
 
@@ -944,7 +1048,8 @@ export class SharedOptionBindingService {
         if (k > targetIdx) targetIdx = k;
       }
     }
-    const targetBinding = targetIdx >= 0 ? comp.optionBindings()?.[targetIdx] : null;
+    const targetBinding =
+      targetIdx >= 0 ? comp.optionBindings()?.[targetIdx] : null;
     const cqForTarget = comp.currentQuestion();
     if (targetBinding && cqForTarget) {
       try {
@@ -961,7 +1066,9 @@ export class SharedOptionBindingService {
         let correctMessage = '';
         try {
           correctMessage = this.feedbackService.setCorrectMessage(
-            (comp.optionsToDisplay ?? []).filter((o: any) => o && typeof o === 'object'),
+            (comp.optionsToDisplay ?? []).filter(
+              (o: any) => o && typeof o === 'object'
+            ),
             cqForTarget
           );
         } catch (err: unknown) {
@@ -989,7 +1096,11 @@ export class SharedOptionBindingService {
     }
   }
 
-  buildSharedOptionConfig(comp: any, b: OptionBindings, i: number): SharedOptionConfig {
+  buildSharedOptionConfig(
+    comp: any,
+    b: OptionBindings,
+    i: number
+  ): SharedOptionConfig {
     const qIndex = comp.resolveCurrentQuestionIndex();
     const isMulti = this.resolveBuildIsMulti(comp, qIndex);
 
@@ -1003,7 +1114,8 @@ export class SharedOptionBindingService {
     // correctOptionTexts, so an empty set means "the reveal has not arrived" —
     // and painting nothing is the correct render for that moment.
     const showCorrectOnTimeout =
-      comp.timerExpiredForQuestion() && comp.timeoutCorrectOptionKeys?.has(optionKey) === true;
+      comp.timerExpiredForQuestion() &&
+      comp.timeoutCorrectOptionKeys?.has(optionKey) === true;
 
     const shouldHighlight = this.resolveShouldHighlight(
       comp,
@@ -1015,7 +1127,14 @@ export class SharedOptionBindingService {
       showCorrectOnTimeout
     );
 
-    return this.buildConfigObject(comp, b, i, qIndex, isActuallySelected, shouldHighlight);
+    return this.buildConfigObject(
+      comp,
+      b,
+      i,
+      qIndex,
+      isActuallySelected,
+      shouldHighlight
+    );
   }
 
   // Determine multi-answer from AUTHORITATIVE question data, not just
@@ -1032,7 +1151,9 @@ export class SharedOptionBindingService {
   // checked first, same as before.
   private resolveBuildIsMulti(comp: any, qIndex: number): boolean {
     const authQ = this.quizService.questions?.[qIndex];
-    const authCorrectCount = (authQ?.options ?? []).filter((o: any) => isOptionCorrect(o)).length;
+    const authCorrectCount = (authQ?.options ?? []).filter((o: any) =>
+      isOptionCorrect(o)
+    ).length;
     return (
       comp.isMultiMode ||
       this.quizService.multipleAnswer ||
@@ -1053,7 +1174,8 @@ export class SharedOptionBindingService {
       // Hard Guard: For multi-answer live interaction, the durable click set
       // is the only authority for which options should highlight.
       const qIdx = comp.getActiveQuestionIndex?.() ?? qIndex;
-      const durableSet: Set<number> | undefined = comp._multiSelectByQuestion?.get(qIdx);
+      const durableSet: Set<number> | undefined =
+        comp._multiSelectByQuestion?.get(qIdx);
       const isInDurableSet = durableSet ? durableSet.has(i) : false;
       return isInDurableSet || showCorrectOnTimeout;
     }
@@ -1086,7 +1208,11 @@ export class SharedOptionBindingService {
   // Read persisted sel_Q* sessionStorage FIRST (the cleanest source), falling
   // back to getSelectedOptionsForQuestion only if empty, then text-match the
   // binding (ID/index fallbacks only when the saved entry has no text).
-  private findSavedSelectionMatch(qIndex: number, b: OptionBindings, i: number): any {
+  private findSavedSelectionMatch(
+    qIndex: number,
+    b: OptionBindings,
+    i: number
+  ): any {
     let saved: any[] = [];
     try {
       const raw = sessionStorage.getItem(SK_SEL_Q + qIndex);
@@ -1100,7 +1226,8 @@ export class SharedOptionBindingService {
       /* ignore */
     }
     if (saved.length === 0) {
-      saved = this.selectedOptionService.getSelectedOptionsForQuestion(qIndex) ?? [];
+      saved =
+        this.selectedOptionService.getSelectedOptionsForQuestion(qIndex) ?? [];
     }
     const bText = norm(b.option?.text);
     return saved.find((s: any) => {
@@ -1108,7 +1235,8 @@ export class SharedOptionBindingService {
       // If saved entry has text, ONLY match by text
       if (sText) return bText && sText === bText;
       // Legacy fallback (no text on saved entry): displayIndex then optionId
-      const sIdx = (s as any).displayIndex ?? (s as any).index ?? (s as any).idx;
+      const sIdx =
+        (s as any).displayIndex ?? (s as any).index ?? (s as any).idx;
       if (sIdx != null && Number(sIdx) === i) return true;
       const sId = (s as any).optionId;
       const bId = b.option?.optionId;
@@ -1202,7 +1330,8 @@ export class SharedOptionBindingService {
       // options, which made a rendering decision depend on the answer key and
       // would turn every question into a radio group once options arrive
       // without correctness.
-      appHighlightInputType: comp.resolveInteractionType() === 'multiple' ? 'checkbox' : 'radio',
+      appHighlightInputType:
+        comp.resolveInteractionType() === 'multiple' ? 'checkbox' : 'radio',
       appHighlightReset: comp.shouldResetBackground(),
       appResetBackground: comp.shouldResetBackground(),
       optionsToDisplay: comp.optionsToDisplay,
@@ -1215,7 +1344,11 @@ export class SharedOptionBindingService {
     };
   }
 
-  getInlineFeedbackConfig(comp: any, b: OptionBindings, i: number): FeedbackProps | null {
+  getInlineFeedbackConfig(
+    comp: any,
+    b: OptionBindings,
+    i: number
+  ): FeedbackProps | null {
     let config: FeedbackProps | null = null;
 
     if (
@@ -1234,9 +1367,11 @@ export class SharedOptionBindingService {
 
     const qIdx = comp.getActiveQuestionIndex();
 
-    const feedbackQ = comp.currentQuestion() ?? comp.getQuestionAtDisplayIndex(qIdx);
+    const feedbackQ =
+      comp.currentQuestion() ?? comp.getQuestionAtDisplayIndex(qIdx);
 
-    let correctIndicesArr: number[] = comp._correctIndicesByQuestion?.get(qIdx) ?? [];
+    let correctIndicesArr: number[] =
+      comp._correctIndicesByQuestion?.get(qIdx) ?? [];
     if (correctIndicesArr.length === 0) {
       const result = this.clickHandler.resolveCorrectIndices(
         feedbackQ,
@@ -1251,7 +1386,9 @@ export class SharedOptionBindingService {
     // REMOVE THE COUNT IN /questions CONTENT CUTOVER.
     const effectiveMultiMode = resolveIsMultiAnswer(
       feedbackQ,
-      comp.isMultiMode || comp.type === 'multiple' || correctIndicesArr.length > 1
+      comp.isMultiMode ||
+        comp.type === 'multiple' ||
+        correctIndicesArr.length > 1
     );
     const durableSelected = comp._multiSelectByQuestion?.get(qIdx);
 
@@ -1266,7 +1403,8 @@ export class SharedOptionBindingService {
         durableSelected,
         correctIndicesArr
       );
-      const newFeedback = this.clickHandler.generateMultiAnswerFeedbackText(clickState);
+      const newFeedback =
+        this.clickHandler.generateMultiAnswerFeedbackText(clickState);
 
       if (newFeedback !== config.feedback) {
         config = { ...config, feedback: newFeedback };
@@ -1292,13 +1430,18 @@ export class SharedOptionBindingService {
       const numericId = id != null && id !== -1 ? Number(id) : i;
       const hasRealId = id != null && id !== -1;
       const isCollision =
-        !hasRealId && realIdOwner.has(numericId) && realIdOwner.get(numericId) !== i;
+        !hasRealId &&
+        realIdOwner.has(numericId) &&
+        realIdOwner.get(numericId) !== i;
 
       let chosen = false;
       if (!isCollision) {
-        chosen = Number.isFinite(numericId) && comp.selectedOptionMap.has(numericId);
+        chosen =
+          Number.isFinite(numericId) && comp.selectedOptionMap.has(numericId);
         if (!chosen) {
-          chosen = comp.selectedOptionHistory.some((h: any) => Number(h) === numericId);
+          chosen = comp.selectedOptionHistory.some(
+            (h: any) => Number(h) === numericId
+          );
         }
       }
 
@@ -1345,9 +1488,11 @@ export class SharedOptionBindingService {
   }
 
   markRenderReady(comp: any, _reason: string = ''): void {
-    const bindingsReady = Array.isArray(comp.optionBindings()) && comp.optionBindings().length > 0;
+    const bindingsReady =
+      Array.isArray(comp.optionBindings()) && comp.optionBindings().length > 0;
 
-    const optionsReady = Array.isArray(comp.optionsToDisplay) && comp.optionsToDisplay.length > 0;
+    const optionsReady =
+      Array.isArray(comp.optionsToDisplay) && comp.optionsToDisplay.length > 0;
 
     if (bindingsReady && optionsReady) {
       comp.renderReady.set(true);
@@ -1358,7 +1503,10 @@ export class SharedOptionBindingService {
   // -- Inlined from OptionHydrationService --------------------------
 
   private toIdSet(
-    saved: Array<{ optionId?: number | string; selected?: boolean }> | null | undefined
+    saved:
+      | Array<{ optionId?: number | string; selected?: boolean }>
+      | null
+      | undefined
   ): Set<number | string> {
     const set = new Set<number | string>();
     if (!saved?.length) return set;

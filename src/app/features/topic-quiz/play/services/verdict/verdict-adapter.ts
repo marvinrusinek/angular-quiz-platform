@@ -3,7 +3,10 @@ import type { Observable } from 'rxjs';
 
 import { ApiTopicQuizVerdictAdapter } from './api-verdict.adapter';
 import { LocalTopicQuizVerdictAdapter } from './local-verdict.adapter.service';
-import type { QuestionCheckResult, QuestionExpiredResult } from './question-verdict.types';
+import type {
+  QuestionCheckResult,
+  QuestionExpiredResult
+} from './question-verdict.types';
 
 /**
  * Where a Topic Quiz verdict comes from.
@@ -38,7 +41,10 @@ export interface TopicQuizVerdictAdapter {
    * from the signed per-question deadline. A client that could claim expiry
    * could harvest the whole bank.
    */
-  revealExpired(quizId: string, questionText: string): Observable<QuestionExpiredResult>;
+  revealExpired(
+    quizId: string,
+    questionText: string
+  ): Observable<QuestionExpiredResult>;
 }
 
 /**
@@ -53,10 +59,11 @@ export interface TopicQuizVerdictAdapter {
  * becomes provider-only — at which point a missing provider is a startup
  * failure rather than a silent fallback to data that no longer exists.
  */
-export const TOPIC_QUIZ_VERDICT_ADAPTER = new InjectionToken<TopicQuizVerdictAdapter>(
-  'TOPIC_QUIZ_VERDICT_ADAPTER',
-  { providedIn: 'root', factory: () => inject(LocalTopicQuizVerdictAdapter) }
-);
+export const TOPIC_QUIZ_VERDICT_ADAPTER =
+  new InjectionToken<TopicQuizVerdictAdapter>('TOPIC_QUIZ_VERDICT_ADAPTER', {
+    providedIn: 'root',
+    factory: () => inject(LocalTopicQuizVerdictAdapter)
+  });
 
 /**
  * Select the API adapter for the running application.
@@ -72,5 +79,8 @@ export const TOPIC_QUIZ_VERDICT_ADAPTER = new InjectionToken<TopicQuizVerdictAda
  * the asset is deleted. An error state is the honest outcome.
  */
 export function provideApiTopicQuizVerdictAdapter(): Provider {
-  return { provide: TOPIC_QUIZ_VERDICT_ADAPTER, useExisting: ApiTopicQuizVerdictAdapter };
+  return {
+    provide: TOPIC_QUIZ_VERDICT_ADAPTER,
+    useExisting: ApiTopicQuizVerdictAdapter
+  };
 }

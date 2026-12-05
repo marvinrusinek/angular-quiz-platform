@@ -5,7 +5,11 @@ import { fromEvent, Subject } from 'rxjs';
 import { AssessmentIntegrityState } from '@shared/models';
 import { SK_ASSESSMENT_INTEGRITY } from '@shared/constants/session-keys';
 import { swallow } from '@shared/utils/error-logging';
-import { readSessionJson, removeSessionKey, writeSessionJson } from '@shared/utils/session-storage';
+import {
+  readSessionJson,
+  removeSessionKey,
+  writeSessionJson
+} from '@shared/utils/session-storage';
 
 /**
  * Assessment Integrity Mode — a browser-based DETERRENT for Interview/Assessment
@@ -72,7 +76,9 @@ export class AssessmentIntegrityService {
     fromEvent(document, 'visibilitychange')
       .pipe(takeUntilDestroyed(destroyRef))
       .subscribe(() =>
-        document.visibilityState === 'hidden' ? this.registerLeave() : this.registerReturn()
+        document.visibilityState === 'hidden'
+          ? this.registerLeave()
+          : this.registerReturn()
       );
 
     fromEvent(window, 'blur')
@@ -121,7 +127,8 @@ export class AssessmentIntegrityService {
     if (
       fromWindowBlur &&
       document.visibilityState === 'visible' &&
-      Date.now() - this.recentFullscreenExitAt < AssessmentIntegrityService.COALESCE_MS
+      Date.now() - this.recentFullscreenExitAt <
+        AssessmentIntegrityService.COALESCE_MS
     ) {
       return;
     }
@@ -153,7 +160,8 @@ export class AssessmentIntegrityService {
   /** Request fullscreen on the given element. Resolves false if unsupported/denied. */
   enterFullscreen(el: Element): Promise<boolean> {
     const req =
-      (el as any).requestFullscreen?.bind(el) ?? (el as any).webkitRequestFullscreen?.bind(el);
+      (el as any).requestFullscreen?.bind(el) ??
+      (el as any).webkitRequestFullscreen?.bind(el);
     if (!req) return Promise.resolve(false);
     return Promise.resolve(req())
       .then(() => {
@@ -171,7 +179,8 @@ export class AssessmentIntegrityService {
   exitFullscreen(): Promise<boolean> {
     if (!this.fullscreenElement()) return Promise.resolve(false);
     const exit =
-      (document as any).exitFullscreen?.bind(document) ?? (document as any).webkitExitFullscreen?.bind(document);
+      (document as any).exitFullscreen?.bind(document) ??
+      (document as any).webkitExitFullscreen?.bind(document);
     if (!exit) return Promise.resolve(false);
     return new Promise<void>((resolve) => resolve(exit())) // a synchronous throw becomes a rejection
       .then(() => true)
@@ -186,7 +195,11 @@ export class AssessmentIntegrityService {
   }
 
   private fullscreenElement(): Element | null {
-    return document.fullscreenElement ?? (document as any).webkitFullscreenElement ?? null;
+    return (
+      document.fullscreenElement ??
+      (document as any).webkitFullscreenElement ??
+      null
+    );
   }
 
   // ── warning ─────────────────────────────────────────────────────
@@ -222,7 +235,10 @@ export class AssessmentIntegrityService {
 
   private restore(): void {
     try {
-      const saved = readSessionJson<AssessmentIntegrityState | null>(SK_ASSESSMENT_INTEGRITY, null);
+      const saved = readSessionJson<AssessmentIntegrityState | null>(
+        SK_ASSESSMENT_INTEGRITY,
+        null
+      );
       if (!saved) return;
       this._focusLossCount.set(Math.max(0, saved.focusLossCount ?? 0));
       this._lastFocusLossAt = saved.lastFocusLossAt;

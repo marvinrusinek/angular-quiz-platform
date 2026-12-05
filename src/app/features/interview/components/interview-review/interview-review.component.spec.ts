@@ -75,7 +75,9 @@ const QUESTIONS: InterviewReviewQuestionViewModel[] = [
   }
 ];
 
-function result(over: Partial<InterviewResultViewModel> = {}): InterviewResultViewModel {
+function result(
+  over: Partial<InterviewResultViewModel> = {}
+): InterviewResultViewModel {
   return {
     sessionId: 'is_1',
     submittedAtMs: 1_700_000_000_000,
@@ -88,7 +90,12 @@ function result(over: Partial<InterviewResultViewModel> = {}): InterviewResultVi
     percentage: 33,
     durationSeconds: 900,
     timeUsedSeconds: 300,
-    config: { mode: 'custom', difficulty: 'mixed', topicIds: ['rxjs'], questionCount: 3 },
+    config: {
+      mode: 'custom',
+      difficulty: 'mixed',
+      topicIds: ['rxjs'],
+      questionCount: 3
+    },
     byTopic: [
       {
         topicId: 'rxjs',
@@ -138,13 +145,21 @@ describe('interview-review-status helpers', () => {
   });
 
   it('status counts sum to total', () => {
-    const c = countReviewStatuses(['correct', 'incorrect', 'unanswered', 'correct']);
+    const c = countReviewStatuses([
+      'correct',
+      'incorrect',
+      'unanswered',
+      'correct'
+    ]);
     expect(c).toEqual({ correct: 2, incorrect: 1, unanswered: 1, total: 4 });
     expect(c.correct + c.incorrect + c.unanswered).toBe(c.total);
   });
 
   it('no helper reads a per-option correctness flag any more', () => {
-    const status = jest.requireActual('./interview-review-status') as Record<string, unknown>;
+    const status = jest.requireActual('./interview-review-status') as Record<
+      string,
+      unknown
+    >;
     expect(status['getReviewQuestionStatus']).toBeUndefined();
     expect(status['getCorrectAnswerLabels']).toBeUndefined();
     expect(status['getReviewQuestionType']).toBeUndefined();
@@ -170,7 +185,8 @@ describe('InterviewReviewComponent', () => {
   }
 
   const el = () => fixture.nativeElement as HTMLElement;
-  const itemEls = () => Array.from(el().querySelectorAll('.rv-item')) as HTMLElement[];
+  const itemEls = () =>
+    Array.from(el().querySelectorAll('.rv-item')) as HTMLElement[];
   const chipIds = () =>
     Array.from(el().querySelectorAll('.rv-filter')).map((b) =>
       (b as HTMLElement).getAttribute('aria-label')!.split(',')[0].toLowerCase()
@@ -184,14 +200,22 @@ describe('InterviewReviewComponent', () => {
 
   it('takes status from the SERVER, not from local scoring', () => {
     setup();
-    expect(component.items().map((i) => i.status)).toEqual(['correct', 'incorrect', 'unanswered']);
+    expect(component.items().map((i) => i.status)).toEqual([
+      'correct',
+      'incorrect',
+      'unanswered'
+    ]);
   });
 
   it('derives option display state from selectedOptionIds vs correctOptionIds', () => {
     setup();
     const q2 = component.items()[1]!;
-    expect(q2.options.find((o) => o.text === 'C')!.state).toBe('correct-selected');
-    expect(q2.options.find((o) => o.text === 'E')!.state).toBe('correct-missed');
+    expect(q2.options.find((o) => o.text === 'C')!.state).toBe(
+      'correct-selected'
+    );
+    expect(q2.options.find((o) => o.text === 'E')!.state).toBe(
+      'correct-missed'
+    );
     expect(q2.options.find((o) => o.text === 'D')!.state).toBe('neutral');
     expect(q2.correctSummary).toBe('C and E');
   });
@@ -199,14 +223,22 @@ describe('InterviewReviewComponent', () => {
   it('renders question text, explanation, type and the unanswered message', () => {
     setup();
     expect(el().textContent).toContain('Multiple answer');
-    expect(el().querySelector('.rv-explanation__heading')?.textContent).toContain('Explanation');
+    expect(
+      el().querySelector('.rv-explanation__heading')?.textContent
+    ).toContain('Explanation');
     expect(el().textContent).toContain('E2');
-    expect(el().querySelector('.rv-unanswered')?.textContent).toContain('did not answer');
+    expect(el().querySelector('.rv-unanswered')?.textContent).toContain(
+      'did not answer'
+    );
   });
 
   it('uses the FROZEN backend topic titles', () => {
     setup();
-    expect(component.items().map((i) => i.topicName)).toEqual(['RxJS', 'Signals', 'RxJS']);
+    expect(component.items().map((i) => i.topicName)).toEqual([
+      'RxJS',
+      'Signals',
+      'RxJS'
+    ]);
   });
 
   it('preserves the server question and option order — no re-sort, no AOTA re-pin', () => {
@@ -229,7 +261,10 @@ describe('InterviewReviewComponent', () => {
   });
 
   it('summary uses the backend result as the source of truth', () => {
-    setup(QUESTIONS, result({ correct: 5, incorrect: 4, unanswered: 2, total: 11 }));
+    setup(
+      QUESTIONS,
+      result({ correct: 5, incorrect: 4, unanswered: 2, total: 11 })
+    );
     expect(component.summary()).toMatchObject({
       correct: 5,
       incorrect: 4,
@@ -244,7 +279,12 @@ describe('InterviewReviewComponent', () => {
 
   it('summary falls back to the per-question tally when no result is supplied', () => {
     setup(QUESTIONS, null);
-    expect(component.summary()).toEqual({ correct: 1, incorrect: 1, unanswered: 1, total: 3 });
+    expect(component.summary()).toEqual({
+      correct: 1,
+      incorrect: 1,
+      unanswered: 1,
+      total: 3
+    });
   });
 
   it('shows the difficulty chip only for a CUSTOM interview', () => {
@@ -255,7 +295,12 @@ describe('InterviewReviewComponent', () => {
     setup(
       QUESTIONS,
       result({
-        config: { mode: 'preset', presetId: 'junior', topicIds: ['rxjs'], questionCount: 3 }
+        config: {
+          mode: 'preset',
+          presetId: 'junior',
+          topicIds: ['rxjs'],
+          questionCount: 3
+        }
       })
     );
     expect(el().querySelector('.rv-meta')?.textContent).not.toContain('Mixed');
@@ -265,7 +310,13 @@ describe('InterviewReviewComponent', () => {
   it('filter counts + order (All / Incorrect / Unanswered / Correct / Flagged)', () => {
     setup();
     // QUESTIONS includes q2 with flagged: true, so Flagged is already visible.
-    expect(chipIds()).toEqual(['all', 'incorrect', 'unanswered', 'correct', 'flagged']);
+    expect(chipIds()).toEqual([
+      'all',
+      'incorrect',
+      'unanswered',
+      'correct',
+      'flagged'
+    ]);
     expect(component.counts()).toEqual({
       all: 3,
       incorrect: 1,
@@ -279,7 +330,12 @@ describe('InterviewReviewComponent', () => {
     const allIncorrect = QUESTIONS.map((q, i) =>
       i === 0
         ? q
-        : { ...q, isCorrect: false, isAnswered: true, selectedOptionIds: [q.options[1]!.optionId] }
+        : {
+            ...q,
+            isCorrect: false,
+            isAnswered: true,
+            selectedOptionIds: [q.options[1]!.optionId]
+          }
     );
     setup(allIncorrect);
     component.setFilter('incorrect');
@@ -301,7 +357,9 @@ describe('InterviewReviewComponent', () => {
     component.setFilter('incorrect');
     fixture.detectChanges();
     expect(itemEls().length).toBe(0);
-    expect(el().querySelector('.rv-empty')?.textContent).toContain('No incorrect answers.');
+    expect(el().querySelector('.rv-empty')?.textContent).toContain(
+      'No incorrect answers.'
+    );
   });
 
   it('switching filters never mutates the input data', () => {
@@ -317,9 +375,13 @@ describe('InterviewReviewComponent', () => {
   // ── accessibility ───────────────────────────────────────────────────
   it('filters use role=radio + aria-checked + singular/plural accessible names', () => {
     setup();
-    const chips = Array.from(el().querySelectorAll('.rv-filter')) as HTMLElement[];
+    const chips = Array.from(
+      el().querySelectorAll('.rv-filter')
+    ) as HTMLElement[];
     expect(chips.every((c) => c.getAttribute('role') === 'radio')).toBe(true);
-    expect(chips.filter((c) => c.getAttribute('aria-checked') === 'true')).toHaveLength(1);
+    expect(
+      chips.filter((c) => c.getAttribute('aria-checked') === 'true')
+    ).toHaveLength(1);
     expect(
       chips
         .find((c) => c.getAttribute('aria-label')?.startsWith('Correct'))!
@@ -341,7 +403,9 @@ describe('InterviewReviewComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    const chips = Array.from(el().querySelectorAll('.rv-filter')) as HTMLButtonElement[];
+    const chips = Array.from(
+      el().querySelectorAll('.rv-filter')
+    ) as HTMLButtonElement[];
     expect(chips.filter((c) => c.tabIndex === 0)).toHaveLength(1);
   });
 
@@ -350,8 +414,8 @@ describe('InterviewReviewComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    const correctChip = Array.from(el().querySelectorAll('.rv-filter')).find((c) =>
-      c.getAttribute('aria-label')?.startsWith('Correct')
+    const correctChip = Array.from(el().querySelectorAll('.rv-filter')).find(
+      (c) => c.getAttribute('aria-label')?.startsWith('Correct')
     ) as HTMLButtonElement;
     correctChip.click();
     fixture.detectChanges();
@@ -374,12 +438,16 @@ describe('InterviewReviewComponent', () => {
   it('read-only options are list items, not buttons/radios/checkboxes', () => {
     setup();
     expect(el().querySelector('.rv-option')?.tagName).toBe('LI');
-    expect(el().querySelectorAll('.rv-option button, .rv-option input')).toHaveLength(0);
+    expect(
+      el().querySelectorAll('.rv-option button, .rv-option input')
+    ).toHaveLength(0);
   });
 
   it('decorative marks are hidden from assistive tech', () => {
     setup();
-    for (const mark of Array.from(el().querySelectorAll('.rv-badge__mark, .rv-option__mark'))) {
+    for (const mark of Array.from(
+      el().querySelectorAll('.rv-badge__mark, .rv-option__mark')
+    )) {
       expect(mark.getAttribute('aria-hidden')).toBe('true');
     }
   });
@@ -391,7 +459,13 @@ describe('InterviewReviewComponent', () => {
 
   it('reveals the Flagged chip once ANY question was actually marked — no flaggingEnabled needed', () => {
     setup(); // QUESTIONS includes q2 with flagged: true
-    expect(chipIds()).toEqual(['all', 'incorrect', 'unanswered', 'correct', 'flagged']);
+    expect(chipIds()).toEqual([
+      'all',
+      'incorrect',
+      'unanswered',
+      'correct',
+      'flagged'
+    ]);
   });
 
   it('shows a "Marked for review" badge only on flagged questions', () => {
@@ -416,7 +490,15 @@ describe('InterviewReviewComponent', () => {
     expect(el().querySelectorAll('aqp-code-snippet')).toHaveLength(0);
 
     const withSnippet = QUESTIONS.map((q, i) =>
-      i === 0 ? { ...q, codeSnippet: { language: 'typescript' as const, code: 'const x = 1;' } } : q
+      i === 0
+        ? {
+            ...q,
+            codeSnippet: {
+              language: 'typescript' as const,
+              code: 'const x = 1;'
+            }
+          }
+        : q
     );
     setup(withSnippet);
     const snippetEls = el().querySelectorAll('aqp-code-snippet');

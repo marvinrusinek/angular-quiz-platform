@@ -11,7 +11,9 @@ import type { InterviewSessionConfigViewModel } from '@shared/models/interview/i
 export const INTERVIEW_REPORT_TITLE_PREFIX = 'Angular-Interview-Report';
 
 /** "Mid-Level Angular Developer" or "Custom Interview" — the same label Results shows. */
-export function reportAssessmentLabel(config: InterviewSessionConfigViewModel): string {
+export function reportAssessmentLabel(
+  config: InterviewSessionConfigViewModel
+): string {
   return interviewConfigLabel(
     config.mode === 'preset' ? 'preset' : 'custom',
     config.presetId,
@@ -23,7 +25,9 @@ export function reportAssessmentLabel(config: InterviewSessionConfigViewModel): 
  * The difficulty a user CHOSE. A role preset deliberately mixes difficulties, so
  * only a custom interview has one; a preset yields ''. Title-cased for display.
  */
-export function reportDifficulty(config: InterviewSessionConfigViewModel): string {
+export function reportDifficulty(
+  config: InterviewSessionConfigViewModel
+): string {
   if (config.mode === 'preset' || !config.difficulty) return '';
   return config.difficulty.charAt(0).toUpperCase() + config.difficulty.slice(1);
 }
@@ -34,7 +38,9 @@ export function reportDifficulty(config: InterviewSessionConfigViewModel): strin
  * "Preset" if a preset is not one this build knows. Derived from the NAME, so the
  * internal preset id never reaches the title.
  */
-export function reportKindSlug(config: InterviewSessionConfigViewModel): string {
+export function reportKindSlug(
+  config: InterviewSessionConfigViewModel
+): string {
   if (config.mode !== 'preset') return 'Custom';
   const name = findInterviewPreset(config.presetId)?.name ?? '';
   const first = name.split(/[\s-]+/)[0]?.replace(/[^A-Za-z0-9]/g, '') ?? '';

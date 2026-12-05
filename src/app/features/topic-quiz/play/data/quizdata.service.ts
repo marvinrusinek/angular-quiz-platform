@@ -1,7 +1,14 @@
 import { inject, Service, signal } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { firstValueFrom, Observable, of, throwError } from 'rxjs';
-import { catchError, distinctUntilChanged, filter, map, switchMap, take } from 'rxjs/operators';
+import {
+  catchError,
+  distinctUntilChanged,
+  filter,
+  map,
+  switchMap,
+  take
+} from 'rxjs/operators';
 
 import { Option, QuestionType, Quiz, QuizQuestion } from '@shared/models';
 import { resolveIsMultiAnswer } from '@shared/utils/question-type-authority';
@@ -36,7 +43,9 @@ export class QuizDataService {
   private readonly currentQuizSig = signal<Quiz | null>(null);
 
   readonly isContentAvailableSig = signal<boolean>(false);
-  public isContentAvailable$: Observable<boolean> = toObservable(this.isContentAvailableSig);
+  public isContentAvailable$: Observable<boolean> = toObservable(
+    this.isContentAvailableSig
+  );
 
   // Clear the question cache for a quiz to force fresh shuffle on next load.
   // Call this when starting a quiz to ensure shuffle flag is applied correctly.
@@ -85,7 +94,8 @@ export class QuizDataService {
     // This ensures ONE consistent shuffle regardless of which code path calls this
     if (this.quizService.isShuffleEnabled()) {
       const hasShuffled =
-        this.quizService.shuffledQuestions?.length > 0 && this.quizService.quizId === quizId;
+        this.quizService.shuffledQuestions?.length > 0 &&
+        this.quizService.quizId === quizId;
       const baseCached = this.baseQuizQuestionCache.get(quizId);
 
       if (hasShuffled && baseCached && baseCached.length > 0) {
@@ -97,7 +107,9 @@ export class QuizDataService {
         // API-sourced, like every other content path since S4.
         return this.topicQuizQuestions.loadQuestions(quizId).pipe(
           map((views) => {
-            const base = questionsFromApiViews(views).map((q, i) => this.normalizeQuestion(q, i));
+            const base = questionsFromApiViews(views).map((q, i) =>
+              this.normalizeQuestion(q, i)
+            );
             this.baseQuizQuestionCache.set(quizId, base);
             this.quizService.setCanonicalQuestions(quizId, base);
             return this.cloneQuestions(this.quizService.shuffledQuestions!);
@@ -127,25 +139,41 @@ export class QuizDataService {
         }
 
         // Build normalized base questions (clone options per question)
-        const baseQuestions: QuizQuestion[] = questionsFromApiViews(views).map((question, index) =>
-          this.normalizeQuestion(question, index)
+        const baseQuestions: QuizQuestion[] = questionsFromApiViews(views).map(
+          (question, index) => this.normalizeQuestion(question, index)
         );
 
-        this.baseQuizQuestionCache.set(quizId, this.cloneQuestions(baseQuestions));
+        this.baseQuizQuestionCache.set(
+          quizId,
+          this.cloneQuestions(baseQuestions)
+        );
         this.quizService.setCanonicalQuestions(quizId, baseQuestions);
 
         const shouldShuffle = this.quizService.isShuffleEnabled();
-        const sessionQuestions = this.buildSessionQuestions(quizId, baseQuestions, shouldShuffle);
+        const sessionQuestions = this.buildSessionQuestions(
+          quizId,
+          baseQuestions,
+          shouldShuffle
+        );
 
-        this.quizQuestionCache.set(quizId, this.cloneQuestions(sessionQuestions));
-        this.quizService.applySessionQuestions(quizId, this.cloneQuestions(sessionQuestions));
+        this.quizQuestionCache.set(
+          quizId,
+          this.cloneQuestions(sessionQuestions)
+        );
+        this.quizService.applySessionQuestions(
+          quizId,
+          this.cloneQuestions(sessionQuestions)
+        );
         this.syncSelectedQuizState(quizId, sessionQuestions);
 
         // Assign questions to QuizService so UI can access them
         this.quizService.questions = this.cloneQuestions(sessionQuestions);
 
         // Stamp multi-answer flag for each question
-        for (const [_qIndex, question] of this.quizService.questions.entries()) {
+        for (const [
+          _qIndex,
+          question
+        ] of this.quizService.questions.entries()) {
           // DECLARED TYPE WINS. The count used to be an equal arm of the OR, so
           // this stamped isMulti=true onto a declared single-answer question the
           // moment the local bank carried a second `correct` flag — and every
@@ -153,7 +181,8 @@ export class QuizDataService {
           (question as any).isMulti = resolveIsMultiAnswer(
             question,
             Array.isArray(question.options) &&
-              question.options.filter((o: Option) => isOptionCorrect(o)).length > 1
+              question.options.filter((o: Option) => isOptionCorrect(o))
+                .length > 1
           );
         }
 
@@ -198,7 +227,11 @@ export class QuizDataService {
     const baseQuestions = this.baseQuizQuestionCache.get(quizId);
 
     if (Array.isArray(baseQuestions) && baseQuestions.length > 0) {
-      const sessionQuestions = this.buildSessionQuestions(quizId, baseQuestions, shouldShuffle);
+      const sessionQuestions = this.buildSessionQuestions(
+        quizId,
+        baseQuestions,
+        shouldShuffle
+      );
 
       this.quizQuestionCache.set(quizId, this.cloneQuestions(sessionQuestions));
       const sessionClone = this.cloneQuestions(sessionQuestions);
@@ -212,9 +245,16 @@ export class QuizDataService {
     // CONTENT FROM THE API — the third and last of the bank reads on this path.
     return this.apiBaseQuestions$(quizId).pipe(
       map((base) => {
-        const sessionQuestions = this.buildSessionQuestions(quizId, base, shouldShuffle);
+        const sessionQuestions = this.buildSessionQuestions(
+          quizId,
+          base,
+          shouldShuffle
+        );
 
-        this.quizQuestionCache.set(quizId, this.cloneQuestions(sessionQuestions));
+        this.quizQuestionCache.set(
+          quizId,
+          this.cloneQuestions(sessionQuestions)
+        );
 
         const sessionClone = this.cloneQuestions(sessionQuestions);
         this.quizService.setCanonicalQuestions(quizId, base);
@@ -238,7 +278,10 @@ export class QuizDataService {
 
     if (shouldShuffle) {
       this.quizShuffleService.prepareShuffle(quizId, workingSet);
-      const shuffled = this.quizShuffleService.buildShuffledQuestions(quizId, workingSet);
+      const shuffled = this.quizShuffleService.buildShuffledQuestions(
+        quizId,
+        workingSet
+      );
 
       return this.cloneQuestions(shuffled);
     }
@@ -247,9 +290,15 @@ export class QuizDataService {
     return workingSet;
   }
 
-  private sanitizeOptions(options: Option[] = [], questionIndex: number): Option[] {
+  private sanitizeOptions(
+    options: Option[] = [],
+    questionIndex: number
+  ): Option[] {
     // Ensure numeric IDs (idempotent)
-    const withIds = this.quizShuffleService.assignOptionIds(options, questionIndex);
+    const withIds = this.quizShuffleService.assignOptionIds(
+      options,
+      questionIndex
+    );
 
     const toNum = (v: unknown): number | null => {
       if (typeof v === 'number' && Number.isFinite(v)) return v;
@@ -271,7 +320,9 @@ export class QuizDataService {
         // carries no `correct` field, so restating it unconditionally turned
         // "nobody has said" into "this option is wrong" for every API-sourced
         // option. Only re-derive a flag that is actually present.
-        ...(option.correct === undefined ? {} : { correct: isOptionCorrect(option) }),
+        ...(option.correct === undefined
+          ? {}
+          : { correct: isOptionCorrect(option) }),
         selected: option.selected === true,
         highlight: option.highlight ?? false,
         showIcon: option.showIcon ?? false
@@ -279,8 +330,14 @@ export class QuizDataService {
     });
   }
 
-  private normalizeQuestion(question: QuizQuestion, questionIndex: number): QuizQuestion {
-    const sanitizedOptions = this.sanitizeOptions(question.options ?? [], questionIndex);
+  private normalizeQuestion(
+    question: QuizQuestion,
+    questionIndex: number
+  ): QuizQuestion {
+    const sanitizedOptions = this.sanitizeOptions(
+      question.options ?? [],
+      questionIndex
+    );
     const alignedAnswers = this.quizShuffleService.alignAnswersWithOptions(
       question.answer,
       sanitizedOptions
@@ -297,7 +354,8 @@ export class QuizDataService {
     // `false` is not "unknown", and the distinction is the whole point of the
     // migration: absence is the only honest representation, and correctness
     // comes from the verdict.
-    const hasAnswerKey = Array.isArray(question.answer) && question.answer.length > 0;
+    const hasAnswerKey =
+      Array.isArray(question.answer) && question.answer.length > 0;
     const correctIds = new Set(alignedAnswers.map((a) => Number(a.optionId)));
     const finalOptions = hasAnswerKey
       ? sanitizedOptions.map((o) => ({
@@ -311,7 +369,9 @@ export class QuizDataService {
       options: finalOptions.map((option) => ({ ...option })),
       // Same rule: an empty `answer` array reads as "this question has no
       // correct options", which is a claim. Undefined says nobody has said.
-      answer: hasAnswerKey ? alignedAnswers.map((option) => ({ ...option })) : undefined,
+      answer: hasAnswerKey
+        ? alignedAnswers.map((option) => ({ ...option }))
+        : undefined,
       selectedOptions: Array.isArray(question.selectedOptions)
         ? question.selectedOptions.map((option) => ({ ...option }))
         : undefined,
@@ -339,7 +399,9 @@ export class QuizDataService {
     }));
   }
 
-  private cloneQuestion(question: QuizQuestion | undefined | null): QuizQuestion | null {
+  private cloneQuestion(
+    question: QuizQuestion | undefined | null
+  ): QuizQuestion | null {
     if (!question) return null;
 
     return this.cloneQuestions([question])[0] ?? null;
@@ -370,10 +432,17 @@ export class QuizDataService {
 
     return this.topicQuizQuestions
       .loadQuestions(quizId)
-      .pipe(map((views) => this.ensureBaseQuestions(quizId, questionsFromApiViews(views))));
+      .pipe(
+        map((views) =>
+          this.ensureBaseQuestions(quizId, questionsFromApiViews(views))
+        )
+      );
   }
 
-  private ensureBaseQuestions(quizId: string, apiQuestions: QuizQuestion[]): QuizQuestion[] {
+  private ensureBaseQuestions(
+    quizId: string,
+    apiQuestions: QuizQuestion[]
+  ): QuizQuestion[] {
     const cached = this.baseQuizQuestionCache.get(quizId);
     if (Array.isArray(cached) && cached.length > 0) {
       this.quizService.setCanonicalQuestions(quizId, cached);
@@ -388,7 +457,10 @@ export class QuizDataService {
     );
 
     const normalizedClone = this.cloneQuestions(normalized);
-    this.baseQuizQuestionCache.set(quizId, this.cloneQuestions(normalizedClone));
+    this.baseQuizQuestionCache.set(
+      quizId,
+      this.cloneQuestions(normalizedClone)
+    );
     this.quizService.setCanonicalQuestions(quizId, normalizedClone);
 
     return normalizedClone;
@@ -417,7 +489,10 @@ export class QuizDataService {
             this.quizService.isShuffleEnabled()
           );
 
-          this.quizQuestionCache.set(quizId, this.cloneQuestions(sessionQuestions));
+          this.quizQuestionCache.set(
+            quizId,
+            this.cloneQuestions(sessionQuestions)
+          );
           questionsToUse = sessionQuestions;
         }
 
@@ -497,7 +572,10 @@ export class QuizDataService {
       // Unchanged operators
       distinctUntilChanged(),
       catchError((err) => {
-        return throwError(() => new Error('An error occurred while fetching data: ' + err.message));
+        return throwError(
+          () =>
+            new Error('An error occurred while fetching data: ' + err.message)
+        );
       })
     );
   }
@@ -528,11 +606,17 @@ export class QuizDataService {
   // called only by QuizContentComponent#fetchQuestionsAndExplanationTexts,
   // which has zero callers of its own.
 
-  async asyncOperationToSetQuestion(quizId: string, currentQuestionIndex: number): Promise<void> {
+  async asyncOperationToSetQuestion(
+    quizId: string,
+    currentQuestionIndex: number
+  ): Promise<void> {
     try {
       if (!quizId || currentQuestionIndex < 0) return;
 
-      const observable = this.fetchQuizQuestionByIdAndIndex(quizId, currentQuestionIndex);
+      const observable = this.fetchQuizQuestionByIdAndIndex(
+        quizId,
+        currentQuestionIndex
+      );
       if (!observable) return;
 
       const question = await firstValueFrom(observable);
@@ -568,15 +652,22 @@ export class QuizDataService {
     if (!Array.isArray(question.options)) return;
     if (question.options.length === 0) return;
 
-    const declared = this.topicQuizTypeRegistry.questionTypeOf(question.questionText);
+    const declared = this.topicQuizTypeRegistry.questionTypeOf(
+      question.questionText
+    );
     if (declared !== null) {
       question.type = declared;
       this.questionType = declared;
       return;
     }
 
-    const numCorrectAnswers = question.options.filter((option) => option?.correct ?? false).length;
-    question.type = numCorrectAnswers > 1 ? QuestionType.MultipleAnswer : QuestionType.SingleAnswer;
+    const numCorrectAnswers = question.options.filter(
+      (option) => option?.correct ?? false
+    ).length;
+    question.type =
+      numCorrectAnswers > 1
+        ? QuestionType.MultipleAnswer
+        : QuestionType.SingleAnswer;
     this.questionType = question.type;
   }
 
@@ -598,7 +689,8 @@ export class QuizDataService {
     // removed along with the client-bank catalog it read from
     // (quizzesSig) — it could only ever contribute a value when the bank
     // was loaded, which no production path does anymore.
-    const baseQuiz = sourceQuiz ?? this.selectedQuizSig() ?? this.quizService.selectedQuiz;
+    const baseQuiz =
+      sourceQuiz ?? this.selectedQuizSig() ?? this.quizService.selectedQuiz;
 
     if (!baseQuiz) return;
 

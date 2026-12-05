@@ -15,9 +15,12 @@ export class OptionSelectionUiService {
   ): void {
     // RESOLVE: optionBindings may be a signal (-clean) or plain array (-main)
     const _rawOb = optionBindings as any;
-    optionBindings = typeof _rawOb === 'function' ? (_rawOb() ?? []) : (_rawOb ?? []);
+    optionBindings =
+      typeof _rawOb === 'function' ? (_rawOb() ?? []) : (_rawOb ?? []);
     const parsedId =
-      typeof rawSelectedId === 'string' ? Number.parseInt(rawSelectedId, 10) : rawSelectedId;
+      typeof rawSelectedId === 'string'
+        ? Number.parseInt(rawSelectedId, 10)
+        : rawSelectedId;
 
     if (!Number.isFinite(parsedId)) return;
 

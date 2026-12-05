@@ -8,7 +8,10 @@ import {
   SelectedOption
 } from '@shared/models';
 
-import { SK_DOT_CONFIRMED, SK_MULTI_PERFECT } from '@shared/constants/session-keys';
+import {
+  SK_DOT_CONFIRMED,
+  SK_MULTI_PERFECT
+} from '@shared/constants/session-keys';
 import { writeSessionString } from '@shared/utils/session-storage';
 import { swallow } from '@shared/utils/error-logging';
 
@@ -33,12 +36,16 @@ export class AnswerSelectionService {
     const rawOption = payload.option;
     const wasChecked = payload.checked ?? true;
 
-    const targetKey = this.answerOptionsService.getEffectiveOptionId(rawOption, payload.index);
+    const targetKey = this.answerOptionsService.getEffectiveOptionId(
+      rawOption,
+      payload.index
+    );
 
     const canonical =
       optionsToDisplay?.find(
         (option: Option, index: number) =>
-          this.answerOptionsService.getEffectiveOptionId(option, index) === targetKey
+          this.answerOptionsService.getEffectiveOptionId(option, index) ===
+          targetKey
       ) ?? rawOption;
 
     return {
@@ -97,9 +104,10 @@ export class AnswerSelectionService {
       : QuestionType.MultipleAnswer;
 
     if (!isMultiAnswer) {
-      this.selectedOptionService.setSelectedOptionsForQuestion(activeQuestionIndex, [
-        enrichedOption
-      ]);
+      this.selectedOptionService.setSelectedOptionsForQuestion(
+        activeQuestionIndex,
+        [enrichedOption]
+      );
 
       return;
     }
@@ -107,10 +115,14 @@ export class AnswerSelectionService {
     this.selectedOptionService.addOption(activeQuestionIndex, enrichedOption);
   }
 
-  updateQuestionCompletionState(questionIndex: number | null, question: QuizQuestion): boolean {
+  updateQuestionCompletionState(
+    questionIndex: number | null,
+    question: QuizQuestion
+  ): boolean {
     if (questionIndex == null) return false;
 
-    const allSelected = this.selectedOptionService.getSelectedOptionsForQuestion(questionIndex);
+    const allSelected =
+      this.selectedOptionService.getSelectedOptionsForQuestion(questionIndex);
 
     return this.selectedOptionService.isQuestionComplete(question, allSelected);
   }
@@ -131,7 +143,10 @@ export class AnswerSelectionService {
         this.answerOptionsService.isCorrectOptionValue(option)
       ).length;
 
-      if (correctSelectedCount === totalCorrectInQuestion && totalCorrectInQuestion > 0) {
+      if (
+        correctSelectedCount === totalCorrectInQuestion &&
+        totalCorrectInQuestion > 0
+      ) {
         // NO SCORE HERE, for the same reason as completion below: the gate
         // counts correct options from the local answer key, so crediting from
         // it would let the bank decide the score. The point is applied by
@@ -159,12 +174,18 @@ export class AnswerSelectionService {
     this.quizStateService.setAnswerSelected(complete);
   }
 
-  updateDotStatus(activeQuestionIndex: number, enrichedOption: SelectedOption): void {
+  updateDotStatus(
+    activeQuestionIndex: number,
+    enrichedOption: SelectedOption
+  ): void {
     if (enrichedOption.selected !== true || activeQuestionIndex == null) return;
 
     const dotStatus = enrichedOption.correct ? 'correct' : 'wrong';
 
-    this.selectedOptionService.clickConfirmedDotStatus.set(activeQuestionIndex, dotStatus);
+    this.selectedOptionService.clickConfirmedDotStatus.set(
+      activeQuestionIndex,
+      dotStatus
+    );
 
     this.selectedOptionService.lastClickedCorrectByQuestion.set(
       activeQuestionIndex,

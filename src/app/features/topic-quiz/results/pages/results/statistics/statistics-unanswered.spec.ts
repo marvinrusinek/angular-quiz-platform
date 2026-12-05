@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting
+} from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { of } from 'rxjs';
 
@@ -19,7 +22,11 @@ const QUIZ_ID = 'router';
 const TEXTS = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7'];
 
 type Phase = 'idle' | 'resolved' | 'incomplete' | 'expired';
-function build(correct: number, phases: Record<number, { phase: Phase; selected?: string[] }>, userAnswers: unknown[] = []) {
+function build(
+  correct: number,
+  phases: Record<number, { phase: Phase; selected?: string[] }>,
+  userAnswers: unknown[] = []
+) {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     imports: [StatisticsComponent],
@@ -36,7 +43,8 @@ function build(correct: number, phases: Record<number, { phase: Phase; selected?
           getFinalResultSnapshot: () => null,
           patchFinalResultCompletionTime: () => undefined,
           setQuizStatus: () => undefined,
-          getQuestionsInDisplayOrder: () => TEXTS.map((questionText) => ({ questionText })),
+          getQuestionsInDisplayOrder: () =>
+            TEXTS.map((questionText) => ({ questionText })),
           questions: TEXTS.map((questionText) => ({ questionText })),
           userAnswers
         }
@@ -48,7 +56,15 @@ function build(correct: number, phases: Record<number, { phase: Phase; selected?
           verdictFor: (_quiz: string, text: string) => {
             const i = TEXTS.indexOf(text);
             const p = phases[i] ?? { phase: 'idle' as Phase };
-            return { phase: p.phase, selectedOptionTexts: p.selected ?? [], selectedVerdicts: new Map(), correctOptionTexts: [], explanation: null, isResolvedCorrect: null, remainingCorrectCount: null };
+            return {
+              phase: p.phase,
+              selectedOptionTexts: p.selected ?? [],
+              selectedVerdicts: new Map(),
+              correctOptionTexts: [],
+              explanation: null,
+              isResolvedCorrect: null,
+              remainingCorrectCount: null
+            };
           }
         }
       },
@@ -64,7 +80,10 @@ function build(correct: number, phases: Record<number, { phase: Phase; selected?
           timePerQuestion: 30
         }
       },
-      { provide: TopicQuizMetadataService, useValue: { load: () => of([]), milestoneFor: (id: string) => id } }
+      {
+        provide: TopicQuizMetadataService,
+        useValue: { load: () => of([]), milestoneFor: (id: string) => id }
+      }
     ]
   });
   const fixture = TestBed.createComponent(StatisticsComponent);
@@ -72,7 +91,9 @@ function build(correct: number, phases: Record<number, { phase: Phase; selected?
   fixture.componentRef.setInput('viewMode', 'score');
   fixture.detectChanges();
   TestBed.tick();
-  TestBed.inject(HttpTestingController).match(() => true).forEach((r) => r.flush({ quizId: QUIZ_ID, resources: [] }));
+  TestBed.inject(HttpTestingController)
+    .match(() => true)
+    .forEach((r) => r.flush({ quizId: QUIZ_ID, resources: [] }));
   fixture.detectChanges();
   return fixture.componentInstance;
 }
@@ -92,17 +113,23 @@ describe('Results: skipped questions are Unanswered, not Incorrect', () => {
   });
 
   it('attempted questions (partial, incorrect, expired, or a recorded answer) are not Unanswered', () => {
-    const c = build(1, {
-      0: { phase: 'resolved', selected: ['a'] },
-      1: { phase: 'incomplete', selected: ['b'] },
-      2: { phase: 'expired' }
-    }, [undefined, undefined, undefined, [3]]);
+    const c = build(
+      1,
+      {
+        0: { phase: 'resolved', selected: ['a'] },
+        1: { phase: 'incomplete', selected: ['b'] },
+        2: { phase: 'expired' }
+      },
+      [undefined, undefined, undefined, [3]]
+    );
     expect(c.unansweredCount()).toBe(3); // questions 5, 6 and 7
     expect(c.incorrectCount()).toBe(3);
   });
 
   it('a fully played quiz has no Unanswered and keeps Incorrect = total - correct', () => {
-    const all = Object.fromEntries(TEXTS.map((_, i) => [i, { phase: 'resolved' as Phase, selected: ['a'] }]));
+    const all = Object.fromEntries(
+      TEXTS.map((_, i) => [i, { phase: 'resolved' as Phase, selected: ['a'] }])
+    );
     const c = build(4, all);
     expect(c.unansweredCount()).toBe(0);
     expect(c.incorrectCount()).toBe(3);

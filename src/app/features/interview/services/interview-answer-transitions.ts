@@ -21,7 +21,10 @@ export function isMultiSelect(question: InterviewQuestionViewModel): boolean {
   return question.type === 'multiple';
 }
 
-export function ownsOption(question: InterviewQuestionViewModel, optionId: number): boolean {
+export function ownsOption(
+  question: InterviewQuestionViewModel,
+  optionId: number
+): boolean {
   return question.options.some((option) => option.optionId === optionId);
 }
 
@@ -54,7 +57,10 @@ export function toggleOption(
 }
 
 /** True when two selections are equivalent as sets. */
-export function sameSelection(a: readonly number[], b: readonly number[]): boolean {
+export function sameSelection(
+  a: readonly number[],
+  b: readonly number[]
+): boolean {
   if (a.length !== b.length) return false;
   const set = new Set(b);
   return a.every((value) => set.has(value));

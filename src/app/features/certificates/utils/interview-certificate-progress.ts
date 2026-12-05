@@ -18,7 +18,9 @@ function interviewsWord(n: number): string {
  * progress reading like `18 / 5`. This is a progress indicator, not a tally —
  * the uncapped figure stays available on `qualifyingInterviewsCompleted`.
  */
-export function certificateInterviewsShown(p: InterviewCertificateProgress): number {
+export function certificateInterviewsShown(
+  p: InterviewCertificateProgress
+): number {
   return Math.min(p.qualifyingInterviewsCompleted, p.requiredInterviews);
 }
 
@@ -36,7 +38,8 @@ export function certificateNextAction(p: InterviewCertificateProgress): string {
   if (p.isEligible) return $localize`Claim your certificate now.`;
 
   const explorer = p.angularExplorerEarned;
-  const interviewsDone = p.qualifyingInterviewsCompleted >= p.requiredInterviews;
+  const interviewsDone =
+    p.qualifyingInterviewsCompleted >= p.requiredInterviews;
 
   if (explorer && !interviewsDone) {
     const n = p.interviewsRemaining;
@@ -53,7 +56,9 @@ export function certificateNextAction(p: InterviewCertificateProgress): string {
  * A single screen-reader sentence summarising certificate progress. Used in an
  * sr-only element (static content — NOT a live region).
  */
-export function certificateAccessibleSummary(p: InterviewCertificateProgress): string {
+export function certificateAccessibleSummary(
+  p: InterviewCertificateProgress
+): string {
   if (p.isUnlocked) {
     return $localize`Angular Interview Master certificate unlocked.`;
   }
@@ -65,5 +70,7 @@ export function certificateAccessibleSummary(p: InterviewCertificateProgress): s
     p.interviewsRemaining > 0
       ? $localize`${p.interviewsRemaining} ${interviewsWord(p.interviewsRemaining)} remaining.`
       : '';
-  return [$localize`Certificate progress:`, explorer, counts, remaining].filter(Boolean).join(' ');
+  return [$localize`Certificate progress:`, explorer, counts, remaining]
+    .filter(Boolean)
+    .join(' ');
 }

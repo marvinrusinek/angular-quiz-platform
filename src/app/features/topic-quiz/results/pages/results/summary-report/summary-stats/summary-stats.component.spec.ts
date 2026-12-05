@@ -31,11 +31,18 @@ describe('SummaryStatsComponent', () => {
     fixture.componentRef.setInput('elapsedSeconds', opts.seconds ?? 17);
     fixture.componentRef.setInput('isShuffled', opts.shuffled ?? false);
     const when =
-      opts.attemptDateTime === undefined ? new Date(2026, 9, 26, 18, 23, 26) : opts.attemptDateTime;
+      opts.attemptDateTime === undefined
+        ? new Date(2026, 9, 26, 18, 23, 26)
+        : opts.attemptDateTime;
     fixture.componentRef.setInput(
       'score',
       when
-        ? ({ quizId: 'q', attemptDateTime: when, score: 7, totalQuestions: 7 } as QuizScore)
+        ? ({
+            quizId: 'q',
+            attemptDateTime: when,
+            score: 7,
+            totalQuestions: 7
+          } as QuizScore)
         : null
     );
     fixture.detectChanges();
@@ -47,9 +54,12 @@ describe('SummaryStatsComponent', () => {
   });
 
   const items = (): HTMLElement[] => [
-    ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('ul.summary-stats > li')
+    ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>(
+      'ul.summary-stats > li'
+    )
   ];
-  const text = (el: HTMLElement): string => (el.textContent ?? '').replace(/\s+/g, ' ').trim();
+  const text = (el: HTMLElement): string =>
+    (el.textContent ?? '').replace(/\s+/g, ' ').trim();
   const rows = (): string[] => items().map(text);
 
   it('renders every row as complete "label: value" text using the real dynamic values', () => {
@@ -122,10 +132,19 @@ describe('SummaryStatsComponent', () => {
     });
 
     it('stays ONE text node, so the label and value are read together', () => {
-      for (const [minutes, seconds] of [[0, 0], [0, 1], [1, 0], [1, 1], [2, 30]]) {
+      for (const [minutes, seconds] of [
+        [0, 0],
+        [0, 1],
+        [1, 0],
+        [1, 1],
+        [2, 30]
+      ]) {
         setUp({ minutes, seconds });
         const textNodes: Node[] = [];
-        const walker = document.createTreeWalker(timeRow(), NodeFilter.SHOW_TEXT);
+        const walker = document.createTreeWalker(
+          timeRow(),
+          NodeFilter.SHOW_TEXT
+        );
         for (let n = walker.nextNode(); n; n = walker.nextNode()) {
           if ((n.textContent ?? '').trim()) textNodes.push(n);
         }
@@ -138,7 +157,9 @@ describe('SummaryStatsComponent', () => {
       expect(timeRow().getAttribute('role')).toBe('none');
       const leader = timeRow().querySelector('span.summary-stats-leader');
       expect(leader).not.toBeNull();
-      expect(timeRow().querySelectorAll('span, [aria-label], [aria-live]')).toHaveLength(1);
+      expect(
+        timeRow().querySelectorAll('span, [aria-label], [aria-live]')
+      ).toHaveLength(1);
     });
 
     it('updates when the inputs change', () => {
@@ -160,7 +181,9 @@ describe('SummaryStatsComponent', () => {
 
   it('is not exposed as a list, so no "N of 9" list position is announced', () => {
     setUp();
-    const ul = (fixture.nativeElement as HTMLElement).querySelector('ul.summary-stats')!;
+    const ul = (fixture.nativeElement as HTMLElement).querySelector(
+      'ul.summary-stats'
+    )!;
     expect(ul.getAttribute('role')).toBe('none');
     expect(items()).toHaveLength(9);
     for (const li of items()) {
@@ -170,8 +193,12 @@ describe('SummaryStatsComponent', () => {
 
   it('adds no aria-label, live region or interactive content', () => {
     setUp();
-    const ul = (fixture.nativeElement as HTMLElement).querySelector('ul.summary-stats')!;
+    const ul = (fixture.nativeElement as HTMLElement).querySelector(
+      'ul.summary-stats'
+    )!;
     expect(ul.querySelector('[aria-label],[aria-live]')).toBeNull();
-    expect(ul.querySelector('a,button,input,select,textarea,[tabindex]')).toBeNull();
+    expect(
+      ul.querySelector('a,button,input,select,textarea,[tabindex]')
+    ).toBeNull();
   });
 });

@@ -297,7 +297,12 @@ export class InterviewSubmitConfirmationComponent implements OnDestroy {
   readonly closed = output<boolean>();
 
   /** Snapshot of the statistics, replaced each time the dialog is opened. */
-  readonly data = signal<InterviewSubmitDialogData>({ answered: 0, unanswered: 0, timeRemaining: '00:00', markedCount: 0 });
+  readonly data = signal<InterviewSubmitDialogData>({
+    answered: 0,
+    unanswered: 0,
+    timeRemaining: '00:00',
+    markedCount: 0
+  });
 
   readonly headingText = $localize`Submit Assessment?`;
   readonly labels = {
@@ -306,17 +311,24 @@ export class InterviewSubmitConfirmationComponent implements OnDestroy {
     timeRemaining: $localize`Time remaining`
   };
 
-  private readonly backdrop = viewChild.required<ElementRef<HTMLElement>>('backdrop');
+  private readonly backdrop =
+    viewChild.required<ElementRef<HTMLElement>>('backdrop');
   private readonly card = viewChild.required<ElementRef<HTMLElement>>('card');
-  private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
-  private readonly preSentinel = viewChild.required<ElementRef<HTMLElement>>('preSentinel');
-  private readonly postSentinel = viewChild.required<ElementRef<HTMLElement>>('postSentinel');
+  private readonly heading =
+    viewChild.required<ElementRef<HTMLElement>>('heading');
+  private readonly preSentinel =
+    viewChild.required<ElementRef<HTMLElement>>('preSentinel');
+  private readonly postSentinel =
+    viewChild.required<ElementRef<HTMLElement>>('postSentinel');
   private readonly appRef = inject(ApplicationRef);
   private readonly injector = inject(Injector);
 
   private isOpen = false;
   /** Background elements this dialog hid from assistive technology, with their previous aria-hidden value. */
-  private readonly hiddenBackground: { el: HTMLElement; prev: string | null }[] = [];
+  private readonly hiddenBackground: {
+    el: HTMLElement;
+    prev: string | null;
+  }[] = [];
   private opener: HTMLElement | null = null;
   private lastFocus: Element | null = null;
 
@@ -383,11 +395,22 @@ export class InterviewSubmitConfirmationComponent implements OnDestroy {
    * reading position moves into the dialog instead of staying in the page behind it. Previous values are restored on close.
    */
   private hideBackground(): void {
-    const host = this.card().nativeElement.closest('aqp-interview-submit-confirmation') as HTMLElement | null;
-    for (let node: HTMLElement | null = host; node && node !== document.body; node = node.parentElement) {
-      for (const sibling of Array.from(node.parentElement?.children ?? []) as HTMLElement[]) {
+    const host = this.card().nativeElement.closest(
+      'aqp-interview-submit-confirmation'
+    ) as HTMLElement | null;
+    for (
+      let node: HTMLElement | null = host;
+      node && node !== document.body;
+      node = node.parentElement
+    ) {
+      for (const sibling of Array.from(
+        node.parentElement?.children ?? []
+      ) as HTMLElement[]) {
         if (sibling === node || sibling.tagName === 'SCRIPT') continue;
-        this.hiddenBackground.push({ el: sibling, prev: sibling.getAttribute('aria-hidden') });
+        this.hiddenBackground.push({
+          el: sibling,
+          prev: sibling.getAttribute('aria-hidden')
+        });
         sibling.setAttribute('aria-hidden', 'true');
       }
     }
@@ -413,10 +436,15 @@ export class InterviewSubmitConfirmationComponent implements OnDestroy {
       this.lastFocus = event.target as Element;
       return;
     }
-    const focusables = Array.from(card.querySelectorAll<HTMLElement>('button, [href], input, select, textarea'));
+    const focusables = Array.from(
+      card.querySelectorAll<HTMLElement>(
+        'button, [href], input, select, textarea'
+      )
+    );
     const first = focusables[0];
     first?.focus();
-    if (this.lastFocus === document.activeElement) focusables[focusables.length - 1]?.focus();
+    if (this.lastFocus === document.activeElement)
+      focusables[focusables.length - 1]?.focus();
     this.lastFocus = document.activeElement;
   };
 

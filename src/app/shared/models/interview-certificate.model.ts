@@ -24,7 +24,8 @@ export const CERTIFICATE_TITLE = 'Angular Interview Master';
  * are NOT duplicated in the certificate eligibility rule.
  */
 export const CERTIFICATE_MIN_SCORE = 90;
-export const CERTIFICATE_REQUIRED_BAND: InterviewReadinessBand = 'interview-ready';
+export const CERTIFICATE_REQUIRED_BAND: InterviewReadinessBand =
+  'interview-ready';
 
 /** Completed interviews required for the certificate. Centralized (no magic numbers). */
 export const REQUIRED_CERTIFICATE_INTERVIEWS = 5;

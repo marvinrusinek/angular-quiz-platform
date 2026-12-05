@@ -16,7 +16,10 @@ describe('scrollToTopOnEntry', () => {
     TestBed.configureTestingModule({
       imports: [ProbeComponent],
       providers: [
-        { provide: Router, useValue: { currentNavigation: () => (trigger ? { trigger } : null) } }
+        {
+          provide: Router,
+          useValue: { currentNavigation: () => (trigger ? { trigger } : null) }
+        }
       ]
     });
     const fixture = TestBed.createComponent(ProbeComponent);
@@ -25,7 +28,9 @@ describe('scrollToTopOnEntry', () => {
 
   let scrollTo: jest.SpyInstance;
   beforeEach(() => {
-    scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    scrollTo = jest
+      .spyOn(window, 'scrollTo')
+      .mockImplementation(() => undefined);
   });
   afterEach(() => scrollTo.mockRestore());
 

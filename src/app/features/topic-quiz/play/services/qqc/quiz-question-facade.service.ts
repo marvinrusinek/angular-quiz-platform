@@ -26,7 +26,9 @@ import { QqcTimerEffectService } from './qqc-timer-effect.service';
 export class QuizQuestionFacadeService {
   // ── injects ─────────────────────────────────────────────────────
   public readonly clickOrchestrator = inject(QqcOptionClickOrchestratorService);
-  public readonly componentOrchestrator = inject(QqcComponentOrchestratorService);
+  public readonly componentOrchestrator = inject(
+    QqcComponentOrchestratorService
+  );
   public readonly displayStateManager = inject(QqcDisplayStateManagerService);
   public readonly explanationDisplay = inject(QqcExplanationDisplayService);
   public readonly explanationFlow = inject(QqcExplanationFlowService);

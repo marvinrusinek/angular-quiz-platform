@@ -27,12 +27,31 @@ function sanitize(raw: unknown): ReviewReveal | null {
   const questionText = r['questionText'];
   const texts = r['correctOptionTexts'];
   const explanation = r['explanation'];
-  if (typeof questionText !== 'string' || !questionText.trim() || questionText.length > MAX_QUESTION_CHARS) {
+  if (
+    typeof questionText !== 'string' ||
+    !questionText.trim() ||
+    questionText.length > MAX_QUESTION_CHARS
+  ) {
     return null;
   }
-  if (!Array.isArray(texts) || texts.length === 0 || texts.length > MAX_OPTIONS_PER_REVEAL) return null;
-  if (!texts.every((t) => typeof t === 'string' && t.trim() !== '' && t.length <= MAX_OPTION_CHARS)) return null;
-  if (explanation != null && (typeof explanation !== 'string' || explanation.length > MAX_EXPLANATION_CHARS)) {
+  if (
+    !Array.isArray(texts) ||
+    texts.length === 0 ||
+    texts.length > MAX_OPTIONS_PER_REVEAL
+  )
+    return null;
+  if (
+    !texts.every(
+      (t) =>
+        typeof t === 'string' && t.trim() !== '' && t.length <= MAX_OPTION_CHARS
+    )
+  )
+    return null;
+  if (
+    explanation != null &&
+    (typeof explanation !== 'string' ||
+      explanation.length > MAX_EXPLANATION_CHARS)
+  ) {
     return null;
   }
   return {
@@ -57,7 +76,10 @@ function sanitize(raw: unknown): ReviewReveal | null {
 @Service()
 export class CompletedReviewStoreService {
   /** Add the given reveals to this result's record (existing ones are kept; a later duplicate wins). */
-  save(result: Pick<FinalResult, 'quizId' | 'completedAt'>, reveals: Iterable<ReviewReveal>): void {
+  save(
+    result: Pick<FinalResult, 'quizId' | 'completedAt'>,
+    reveals: Iterable<ReviewReveal>
+  ): void {
     if (!result.quizId || typeof result.completedAt !== 'number') return;
     const merged = this.load(result);
     let added = false;
@@ -82,14 +104,20 @@ export class CompletedReviewStoreService {
   }
 
   /** The reveals saved for exactly this result, keyed by normalized question text; empty if none/other/invalid. */
-  load(result: Pick<FinalResult, 'quizId' | 'completedAt'>): Map<string, ReviewReveal> {
+  load(
+    result: Pick<FinalResult, 'quizId' | 'completedAt'>
+  ): Map<string, ReviewReveal> {
     const out = new Map<string, ReviewReveal>();
     try {
       const raw = sessionStorage.getItem(SK_COMPLETED_REVIEW);
       if (!raw) return out;
       const parsed = JSON.parse(raw) as Partial<StoredCompletedReview> | null;
       if (!parsed || parsed.v !== 1) return out;
-      if (parsed.quizId !== result.quizId || parsed.completedAt !== result.completedAt) return out;
+      if (
+        parsed.quizId !== result.quizId ||
+        parsed.completedAt !== result.completedAt
+      )
+        return out;
       if (!Array.isArray(parsed.reveals)) return out;
       for (const item of parsed.reveals.slice(0, MAX_REVEALS)) {
         const clean = sanitize(item);

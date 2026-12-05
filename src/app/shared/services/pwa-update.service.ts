@@ -55,7 +55,9 @@ export class PwaUpdateService {
       .subscribe(() => {
         this.swUpdate
           .checkForUpdate()
-          .catch((err: unknown) => reportError('PwaUpdateService.checkForUpdate', err));
+          .catch((err: unknown) =>
+            reportError('PwaUpdateService.checkForUpdate', err)
+          );
       });
   }
 
@@ -66,6 +68,8 @@ export class PwaUpdateService {
     this.swUpdate
       .activateUpdate()
       .then(() => document.location.reload())
-      .catch((err: unknown) => reportError('PwaUpdateService.activateUpdate', err));
+      .catch((err: unknown) =>
+        reportError('PwaUpdateService.activateUpdate', err)
+      );
   }
 }

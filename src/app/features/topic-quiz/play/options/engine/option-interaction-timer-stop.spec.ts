@@ -35,7 +35,11 @@ const QUESTIONS = [
   {
     questionText: SINGLE,
     explanation: 'map transforms each emitted value.',
-    options: [{ text: 'map', correct: true }, { text: 'Observable' }, { text: 'Subject' }]
+    options: [
+      { text: 'map', correct: true },
+      { text: 'Observable' },
+      { text: 'Subject' }
+    ]
   },
   {
     questionText: MULTI,
@@ -58,7 +62,8 @@ const BANK = [
 
 // jsdom has no structuredClone; QuizService uses it at construction.
 if (typeof (globalThis as any).structuredClone !== 'function') {
-  (globalThis as any).structuredClone = (value: unknown) => JSON.parse(JSON.stringify(value));
+  (globalThis as any).structuredClone = (value: unknown) =>
+    JSON.parse(JSON.stringify(value));
 }
 
 let service: OptionInteractionService;
@@ -115,7 +120,10 @@ beforeEach(() => {
       provideHttpClientTesting(),
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) }
+        useValue: {
+          snapshot: { paramMap: { get: () => null } },
+          params: of({})
+        }
       }
     ]
   });

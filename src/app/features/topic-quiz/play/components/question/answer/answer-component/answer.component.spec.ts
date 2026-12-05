@@ -42,31 +42,56 @@ describe('AnswerComponent.syncOptionsWithSelections', () => {
 
     (AnswerComponent.prototype as any)['syncOptionsWithSelections'].call(fake);
 
-    return { patchValue, setBindings, hydrate, fake, selected: () => config.options.map((o) => o.selected) };
+    return {
+      patchValue,
+      setBindings,
+      hydrate,
+      fake,
+      selected: () => config.options.map((o) => o.selected)
+    };
   }
 
   const abc = () => [opt(1, 'Alpha'), opt(2, 'Beta'), opt(3, 'Gamma')];
 
   describe('single-answer', () => {
     it('restores the selection by option ID and records its POSITION', () => {
-      const r = run({ options: abc(), saved: [{ optionId: 2, text: 'no text match' }] });
+      const r = run({
+        options: abc(),
+        saved: [{ optionId: 2, text: 'no text match' }]
+      });
       expect(r.selected()).toEqual([false, true, false]);
       expect(r.patchValue).toHaveBeenCalledTimes(1);
-      expect(r.patchValue).toHaveBeenCalledWith({ selectedOptionId: 1 }, { emitEvent: false });
+      expect(r.patchValue).toHaveBeenCalledWith(
+        { selectedOptionId: 1 },
+        { emitEvent: false }
+      );
     });
 
     it('records the position, not the optionId, when they differ', () => {
       const options = [opt(10, 'A'), opt(20, 'B'), opt(30, 'C')];
       const r = run({ options, saved: [{ optionId: 30 }] });
       expect(r.selected()).toEqual([false, false, true]);
-      expect(r.patchValue).toHaveBeenCalledWith({ selectedOptionId: 2 }, { emitEvent: false });
+      expect(r.patchValue).toHaveBeenCalledWith(
+        { selectedOptionId: 2 },
+        { emitEvent: false }
+      );
     });
 
     it('restores by normalized text (trim + case-insensitive) when IDs do not match', () => {
-      const options = [opt(null, 'Alpha'), opt(undefined, 'Beta Option'), opt(null, 'Gamma')];
-      const r = run({ options, saved: [{ optionId: 999, text: '  bEtA oPtIoN ' }] });
+      const options = [
+        opt(null, 'Alpha'),
+        opt(undefined, 'Beta Option'),
+        opt(null, 'Gamma')
+      ];
+      const r = run({
+        options,
+        saved: [{ optionId: 999, text: '  bEtA oPtIoN ' }]
+      });
       expect(r.selected()).toEqual([false, true, false]);
-      expect(r.patchValue).toHaveBeenCalledWith({ selectedOptionId: 1 }, { emitEvent: false });
+      expect(r.patchValue).toHaveBeenCalledWith(
+        { selectedOptionId: 1 },
+        { emitEvent: false }
+      );
     });
 
     it('matches by ID given as a string or number', () => {
@@ -80,14 +105,20 @@ describe('AnswerComponent.syncOptionsWithSelections', () => {
       const r = run({ options, saved: [{ optionId: 5, text: 'third' }] });
       expect(r.selected()).toEqual([true, false, true]);
       expect(r.patchValue).toHaveBeenCalledTimes(1);
-      expect(r.patchValue).toHaveBeenCalledWith({ selectedOptionId: 0 }, { emitEvent: false });
+      expect(r.patchValue).toHaveBeenCalledWith(
+        { selectedOptionId: 0 },
+        { emitEvent: false }
+      );
     });
 
     it('records the first match even when an earlier option does not match', () => {
       const options = [opt(1, 'a'), opt(2, 'b'), opt(3, 'c'), opt(4, 'd')];
       const r = run({ options, saved: [{ optionId: 3 }, { optionId: 4 }] });
       expect(r.selected()).toEqual([false, false, true, true]);
-      expect(r.patchValue).toHaveBeenCalledWith({ selectedOptionId: 2 }, { emitEvent: false });
+      expect(r.patchValue).toHaveBeenCalledWith(
+        { selectedOptionId: 2 },
+        { emitEvent: false }
+      );
     });
 
     it('clears a stale selected flag on options that do not match', () => {
@@ -98,13 +129,20 @@ describe('AnswerComponent.syncOptionsWithSelections', () => {
     });
 
     it('no matching saved selection: nothing selected and the radio group is untouched', () => {
-      const r = run({ options: abc(), saved: [{ optionId: 99, text: 'Nothing' }] });
+      const r = run({
+        options: abc(),
+        saved: [{ optionId: 99, text: 'Nothing' }]
+      });
       expect(r.selected()).toEqual([false, false, false]);
       expect(r.patchValue).not.toHaveBeenCalled();
     });
 
     it('does not patch when there is no form', () => {
-      const r = run({ options: abc(), saved: [{ optionId: 1 }], withForm: false });
+      const r = run({
+        options: abc(),
+        saved: [{ optionId: 1 }],
+        withForm: false
+      });
       expect(r.selected()).toEqual([true, false, false]);
       expect(r.patchValue).not.toHaveBeenCalled();
     });
@@ -143,9 +181,18 @@ describe('AnswerComponent.syncOptionsWithSelections', () => {
       ['no saved selections', { saved: [] as Saved[] }],
       ['saved selections are null', { saved: null }],
       ['no options', { saved: [{ optionId: 1 }], options: [] as Option[] }],
-      ['question index is null', { saved: [{ optionId: 1 }], questionIndex: null }],
-      ['question index is undefined', { saved: [{ optionId: 1 }], questionIndex: undefined }],
-      ['question index is negative', { saved: [{ optionId: 1 }], questionIndex: -1 }]
+      [
+        'question index is null',
+        { saved: [{ optionId: 1 }], questionIndex: null }
+      ],
+      [
+        'question index is undefined',
+        { saved: [{ optionId: 1 }], questionIndex: undefined }
+      ],
+      [
+        'question index is negative',
+        { saved: [{ optionId: 1 }], questionIndex: -1 }
+      ]
     ] as [string, Partial<Parameters<typeof run>[0]>][])(
       'does nothing when %s',
       (_name, over) => {
@@ -161,8 +208,14 @@ describe('AnswerComponent.syncOptionsWithSelections', () => {
     );
 
     it('asks the service for the saved selections of the CURRENT question', () => {
-      const r = run({ options: abc(), saved: [{ optionId: 1 }], questionIndex: 4 });
-      expect(r.fake.selectedOptionService.getSelectedOptionsForQuestion).toHaveBeenCalledWith(4);
+      const r = run({
+        options: abc(),
+        saved: [{ optionId: 1 }],
+        questionIndex: 4
+      });
+      expect(
+        r.fake.selectedOptionService.getSelectedOptionsForQuestion
+      ).toHaveBeenCalledWith(4);
     });
   });
 });

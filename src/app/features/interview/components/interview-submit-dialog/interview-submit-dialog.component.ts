@@ -1,6 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import {
+  MAT_DIALOG_DATA,
+  MatDialogModule,
+  MatDialogRef
+} from '@angular/material/dialog';
 
 import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
 
@@ -130,7 +134,9 @@ export interface InterviewSubmitDialogData {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class InterviewSubmitDialogComponent {
-  readonly dialogRef = inject(MatDialogRef<InterviewSubmitDialogComponent, boolean>);
+  readonly dialogRef = inject(
+    MatDialogRef<InterviewSubmitDialogComponent, boolean>
+  );
   readonly data = inject<InterviewSubmitDialogData>(MAT_DIALOG_DATA);
 
   // What Narrator reads: the same values as the visible rows, one phrase per statistic.

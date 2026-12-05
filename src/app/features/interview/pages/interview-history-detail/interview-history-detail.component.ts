@@ -15,7 +15,11 @@ import { firstValueFrom } from 'rxjs';
 
 import { formatDuration } from '@shared/utils/format-time';
 import { swallow } from '@shared/utils/error-logging';
-import { InterviewAttemptHistoryEntry, InterviewDifficulty, InterviewResult } from '@shared/models';
+import {
+  InterviewAttemptHistoryEntry,
+  InterviewDifficulty,
+  InterviewResult
+} from '@shared/models';
 import { InterviewHistoryService } from '@features/interview/services/interview-history.service';
 import { InterviewAnalyticsService } from '@features/interview/services/interview-analytics.service';
 import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
@@ -89,7 +93,9 @@ export class InterviewHistoryDetailComponent {
     });
   }
 
-  private readonly params = toSignal(this.route.paramMap, { initialValue: null });
+  private readonly params = toSignal(this.route.paramMap, {
+    initialValue: null
+  });
   readonly id = computed(() => this.params()?.get('id') ?? null);
 
   // The requested attempt + its lifetime attempt number, or null if not found.
@@ -101,11 +107,16 @@ export class InterviewHistoryDetailComponent {
     const entry = all[index];
     // "of M" uses the highest lifetime attempt number (the newest retained entry
     // always holds it), so it stays correct even after older attempts age out.
-    const total = all.reduce((m, e, i) => Math.max(m, e.attemptNumber ?? i + 1), all.length);
+    const total = all.reduce(
+      (m, e, i) => Math.max(m, e.attemptNumber ?? i + 1),
+      all.length
+    );
     return { entry, number: entry.attemptNumber ?? index + 1, total };
   });
 
-  readonly entry = computed<InterviewAttemptHistoryEntry | null>(() => this.found()?.entry ?? null);
+  readonly entry = computed<InterviewAttemptHistoryEntry | null>(
+    () => this.found()?.entry ?? null
+  );
 
   // Reconstruct an InterviewResult once — reused for both the analytics pipeline
   // (topic bands, highlights) and the Review Answers summary/topic-name lookup.
@@ -156,7 +167,9 @@ export class InterviewHistoryDetailComponent {
     this._reviewLoading.set(true);
     try {
       this._pastResult.set(
-        await firstValueFrom(this.api.getResult(sessionId, reference.sessionToken))
+        await firstValueFrom(
+          this.api.getResult(sessionId, reference.sessionToken)
+        )
       );
     } catch (err: unknown) {
       this._pastResult.set(null);
@@ -232,9 +245,12 @@ export class InterviewHistoryDetailComponent {
     const minutes = Math.floor((total % 3600) / 60);
     const secs = total % 60;
     const parts: string[] = [];
-    if (hours > 0) parts.push(hours === 1 ? $localize`1 hour` : $localize`${hours} hours`);
+    if (hours > 0)
+      parts.push(hours === 1 ? $localize`1 hour` : $localize`${hours} hours`);
     if (minutes > 0) {
-      parts.push(minutes === 1 ? $localize`1 minute` : $localize`${minutes} minutes`);
+      parts.push(
+        minutes === 1 ? $localize`1 minute` : $localize`${minutes} minutes`
+      );
     }
     if (secs > 0 || parts.length === 0) {
       parts.push(secs === 1 ? $localize`1 second` : $localize`${secs} seconds`);
@@ -246,7 +262,11 @@ export class InterviewHistoryDetailComponent {
     try {
       const d = new Date(iso);
       if (Number.isNaN(d.getTime())) return iso;
-      return d.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+      return d.toLocaleDateString(undefined, {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
     } catch {
       return iso;
     }

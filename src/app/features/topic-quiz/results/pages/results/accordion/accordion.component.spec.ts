@@ -66,7 +66,11 @@ async function render(): Promise<{
       },
       {
         provide: QuizDataService,
-        useValue: { getQuestionsForQuiz: () => ({ pipe: () => ({ subscribe: () => undefined }) }) }
+        useValue: {
+          getQuestionsForQuiz: () => ({
+            pipe: () => ({ subscribe: () => undefined })
+          })
+        }
       },
       {
         provide: SelectedOptionService,
@@ -76,7 +80,10 @@ async function render(): Promise<{
           selectedOptionsMap: new Map()
         }
       },
-      { provide: TimerService, useValue: { elapsedTimes: [], isCountdown: () => false } }
+      {
+        provide: TimerService,
+        useValue: { elapsedTimes: [], isCountdown: () => false }
+      }
     ]
   });
 
@@ -91,8 +98,12 @@ async function render(): Promise<{
   return { fixture, comp: fixture.componentInstance };
 }
 
-function filterButtons(fixture: ComponentFixture<AccordionComponent>): HTMLButtonElement[] {
-  return [...fixture.nativeElement.querySelectorAll('.review-filter-btn')] as HTMLButtonElement[];
+function filterButtons(
+  fixture: ComponentFixture<AccordionComponent>
+): HTMLButtonElement[] {
+  return [
+    ...fixture.nativeElement.querySelectorAll('.review-filter-btn')
+  ] as HTMLButtonElement[];
 }
 
 const visibleText = (el: Element): string => {
@@ -111,7 +122,9 @@ describe('AccordionComponent — Review filter Angular Aria Toolbar prototype', 
   it('initial selected filter is "all", correctly reflected as the pressed button', async () => {
     const { fixture } = await render();
     const buttons = filterButtons(fixture);
-    const checked = buttons.filter((b) => b.getAttribute('aria-pressed') === 'true');
+    const checked = buttons.filter(
+      (b) => b.getAttribute('aria-pressed') === 'true'
+    );
     expect(checked).toHaveLength(1);
     expect(checked[0].textContent).toContain('All');
   });
@@ -135,14 +148,21 @@ describe('AccordionComponent — Review filter Angular Aria Toolbar prototype', 
 
   it('mouse click on "Correct" updates reviewFilter AND the filtered/checked state, without touching correctCount/incorrectCount', async () => {
     const { fixture, comp } = await render();
-    const before = { correct: comp.correctCount(), incorrect: comp.incorrectCount() };
+    const before = {
+      correct: comp.correctCount(),
+      incorrect: comp.incorrectCount()
+    };
 
-    const correctBtn = filterButtons(fixture).find((b) => b.textContent?.includes('Correct'))!;
+    const correctBtn = filterButtons(fixture).find((b) =>
+      b.textContent?.includes('Correct')
+    )!;
     correctBtn.click();
     fixture.detectChanges();
 
     expect(comp.reviewFilter()).toBe('correct');
-    expect(comp.filteredQuestions().map((q) => q.question.questionText)).toEqual(['Q2']);
+    expect(
+      comp.filteredQuestions().map((q) => q.question.questionText)
+    ).toEqual(['Q2']);
     expect(correctBtn.getAttribute('aria-pressed')).toBe('true');
     // The counts themselves are untouched by which filter is active.
     expect(comp.correctCount()).toBe(before.correct);
@@ -151,7 +171,10 @@ describe('AccordionComponent — Review filter Angular Aria Toolbar prototype', 
 
   it('renders aqp-code-snippet in the expanded panel only for a question that has one', async () => {
     const withSnippet: QuizQuestion[] = [
-      { ...QUESTIONS[0]!, codeSnippet: { language: 'typescript', code: 'const x = 1;' } },
+      {
+        ...QUESTIONS[0]!,
+        codeSnippet: { language: 'typescript', code: 'const x = 1;' }
+      },
       QUESTIONS[1]!
     ];
     TestBed.configureTestingModule({
@@ -160,7 +183,10 @@ describe('AccordionComponent — Review filter Angular Aria Toolbar prototype', 
         provideRouter([]),
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: { get: () => null } }, parent: null }
+          useValue: {
+            snapshot: { paramMap: { get: () => null } },
+            parent: null
+          }
         },
         {
           provide: QuizService,
@@ -176,7 +202,9 @@ describe('AccordionComponent — Review filter Angular Aria Toolbar prototype', 
         {
           provide: QuizDataService,
           useValue: {
-            getQuestionsForQuiz: () => ({ pipe: () => ({ subscribe: () => undefined }) })
+            getQuestionsForQuiz: () => ({
+              pipe: () => ({ subscribe: () => undefined })
+            })
           }
         },
         {
@@ -187,7 +215,10 @@ describe('AccordionComponent — Review filter Angular Aria Toolbar prototype', 
             selectedOptionsMap: new Map()
           }
         },
-        { provide: TimerService, useValue: { elapsedTimes: [], isCountdown: () => false } }
+        {
+          provide: TimerService,
+          useValue: { elapsedTimes: [], isCountdown: () => false }
+        }
       ]
     });
     const fixture = TestBed.createComponent(AccordionComponent);
@@ -204,19 +235,24 @@ describe('AccordionComponent — Review filter Angular Aria Toolbar prototype', 
     await fixture.whenStable();
     fixture.detectChanges();
 
-    const snippetEls = fixture.nativeElement.querySelectorAll('aqp-code-snippet');
+    const snippetEls =
+      fixture.nativeElement.querySelectorAll('aqp-code-snippet');
     expect(snippetEls.length).toBe(1);
     expect(snippetEls[0].textContent).toContain('const x = 1;');
   });
 
   it('mouse click on "Incorrect" filters to Q1 only', async () => {
     const { fixture, comp } = await render();
-    const incorrectBtn = filterButtons(fixture).find((b) => b.textContent?.includes('Incorrect'))!;
+    const incorrectBtn = filterButtons(fixture).find((b) =>
+      b.textContent?.includes('Incorrect')
+    )!;
     incorrectBtn.click();
     fixture.detectChanges();
 
     expect(comp.reviewFilter()).toBe('incorrect');
-    expect(comp.filteredQuestions().map((q) => q.question.questionText)).toEqual(['Q1']);
+    expect(
+      comp.filteredQuestions().map((q) => q.question.questionText)
+    ).toEqual(['Q1']);
   });
 
   it('the ngToolbar valueChange path drives the SAME setReviewFilter() a click always has', async () => {
@@ -238,9 +274,21 @@ describe('AccordionComponent — Review filter Angular Aria Toolbar prototype', 
  */
 describe('AccordionComponent — Explanation was/were and Elapsed Time second/seconds', () => {
   const opts = (correctCount: number) =>
-    ['A', 'B', 'C', 'D'].map((text, i) => ({ optionId: i + 1, text, ...(i < correctCount ? { correct: true } : {}) }));
-  const question = (text: string, correctCount: number, explanation: string): QuizQuestion =>
-    ({ questionText: text, explanation, options: opts(correctCount) }) as unknown as QuizQuestion;
+    ['A', 'B', 'C', 'D'].map((text, i) => ({
+      optionId: i + 1,
+      text,
+      ...(i < correctCount ? { correct: true } : {})
+    }));
+  const question = (
+    text: string,
+    correctCount: number,
+    explanation: string
+  ): QuizQuestion =>
+    ({
+      questionText: text,
+      explanation,
+      options: opts(correctCount)
+    }) as unknown as QuizQuestion;
 
   async function mountExpanded(
     questions: QuizQuestion[],
@@ -251,7 +299,13 @@ describe('AccordionComponent — Explanation was/were and Elapsed Time second/se
       imports: [AccordionComponent],
       providers: [
         provideRouter([]),
-        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => null } }, parent: null } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { paramMap: { get: () => null } },
+            parent: null
+          }
+        },
         {
           provide: QuizService,
           useValue: {
@@ -265,13 +319,24 @@ describe('AccordionComponent — Explanation was/were and Elapsed Time second/se
         },
         {
           provide: QuizDataService,
-          useValue: { getQuestionsForQuiz: () => ({ pipe: () => ({ subscribe: () => undefined }) }) }
+          useValue: {
+            getQuestionsForQuiz: () => ({
+              pipe: () => ({ subscribe: () => undefined })
+            })
+          }
         },
         {
           provide: SelectedOptionService,
-          useValue: { recoverAnswersForResults: jest.fn(), rawSelectionsMap: new Map(), selectedOptionsMap: new Map() }
+          useValue: {
+            recoverAnswersForResults: jest.fn(),
+            rawSelectionsMap: new Map(),
+            selectedOptionsMap: new Map()
+          }
         },
-        { provide: TimerService, useValue: { elapsedTimes, isCountdown: () => false } }
+        {
+          provide: TimerService,
+          useValue: { elapsedTimes, isCountdown: () => false }
+        }
       ]
     });
     const fixture = TestBed.createComponent(AccordionComponent);
@@ -279,7 +344,9 @@ describe('AccordionComponent — Explanation was/were and Elapsed Time second/se
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    for (const header of [...fixture.nativeElement.querySelectorAll('.qr-header')] as HTMLElement[]) {
+    for (const header of [
+      ...fixture.nativeElement.querySelectorAll('.qr-header')
+    ] as HTMLElement[]) {
       header.click();
       fixture.detectChanges();
     }
@@ -289,19 +356,35 @@ describe('AccordionComponent — Explanation was/were and Elapsed Time second/se
   }
 
   /** The detail rows whose single text node starts with `label`, for each question, in order. */
-  const rowsFor = (fixture: ComponentFixture<AccordionComponent>, label: string): HTMLElement[] =>
-    ([...fixture.nativeElement.querySelectorAll('.quiz-summary-row')] as HTMLElement[]).filter((row) =>
-      (row.querySelector('.quiz-summary-text')?.textContent ?? '').startsWith(label)
+  const rowsFor = (
+    fixture: ComponentFixture<AccordionComponent>,
+    label: string
+  ): HTMLElement[] =>
+    (
+      [
+        ...fixture.nativeElement.querySelectorAll('.quiz-summary-row')
+      ] as HTMLElement[]
+    ).filter((row) =>
+      (row.querySelector('.quiz-summary-text')?.textContent ?? '').startsWith(
+        label
+      )
     );
   /** The row's VISIBLE text (the exposed, spoken text node is excluded). */
   const norm = (el: HTMLElement): string => visibleText(el);
   /** The row value: its text after the "<label>: " prefix (label and value are ONE text node now). */
   const valueOf = (row: HTMLElement): string =>
-    norm(row.querySelector('.quiz-summary-text') as HTMLElement).replace(/^[^:]+:\s*/, '');
+    norm(row.querySelector('.quiz-summary-text') as HTMLElement).replace(
+      /^[^:]+:\s*/,
+      ''
+    );
 
   it('Explanation: "was" for exactly one correct option, "were" for two or more', async () => {
     const fixture = await mountExpanded(
-      [question('Q1', 1, 'one is right'), question('Q2', 2, 'two are right'), question('Q3', 3, 'three are right')],
+      [
+        question('Q1', 1, 'one is right'),
+        question('Q2', 2, 'two are right'),
+        question('Q3', 3, 'three are right')
+      ],
       [0, 0, 0]
     );
     const rows = rowsFor(fixture, 'Explanation:');
@@ -314,11 +397,21 @@ describe('AccordionComponent — Explanation was/were and Elapsed Time second/se
 
   it('Elapsed Time: "0 seconds", "1 second", "2 seconds", "30 seconds"', async () => {
     const fixture = await mountExpanded(
-      [question('Q1', 1, 'a'), question('Q2', 1, 'b'), question('Q3', 1, 'c'), question('Q4', 1, 'd')],
+      [
+        question('Q1', 1, 'a'),
+        question('Q2', 1, 'b'),
+        question('Q3', 1, 'c'),
+        question('Q4', 1, 'd')
+      ],
       [0, 1, 2, 30]
     );
     const rows = rowsFor(fixture, 'Elapsed Time:');
-    expect(rows.map(valueOf)).toEqual(['0 seconds', '1 second', '2 seconds', '30 seconds']);
+    expect(rows.map(valueOf)).toEqual([
+      '0 seconds',
+      '1 second',
+      '2 seconds',
+      '30 seconds'
+    ]);
     expect(rows.map(norm)).toEqual([
       'Elapsed Time: 0 seconds',
       'Elapsed Time: 1 second',
@@ -328,12 +421,21 @@ describe('AccordionComponent — Explanation was/were and Elapsed Time second/se
   });
 
   it('a question with no recorded time still reads "0 seconds"', async () => {
-    const fixture = await mountExpanded([question('Q1', 1, 'a'), question('Q2', 1, 'b')], [5]);
-    expect(rowsFor(fixture, 'Elapsed Time:').map(valueOf)).toEqual(['5 seconds', '0 seconds']);
+    const fixture = await mountExpanded(
+      [question('Q1', 1, 'a'), question('Q2', 1, 'b')],
+      [5]
+    );
+    expect(rowsFor(fixture, 'Elapsed Time:').map(valueOf)).toEqual([
+      '5 seconds',
+      '0 seconds'
+    ]);
   });
 
   it('spacing and punctuation: single spaces only, and the full stop follows the explanation directly', async () => {
-    const fixture = await mountExpanded([question('Q1', 1, 'one is right'), question('Q2', 2, 'two are right')], [1, 30]);
+    const fixture = await mountExpanded(
+      [question('Q1', 1, 'one is right'), question('Q2', 2, 'two are right')],
+      [1, 30]
+    );
     for (const row of rowsFor(fixture, 'Explanation:')) {
       const raw = (row.textContent ?? '').trim();
       expect(raw).not.toMatch(/ {2,}|[\r\n\t]/); // no doubled or non-space whitespace in the exposed text
@@ -349,7 +451,10 @@ describe('AccordionComponent — Explanation was/were and Elapsed Time second/se
   });
 
   it('no duplicated or missing text: each sentence part appears exactly once, labels are preserved', async () => {
-    const fixture = await mountExpanded([question('Q1', 2, 'unique-explanation-text')], [1]);
+    const fixture = await mountExpanded(
+      [question('Q1', 2, 'unique-explanation-text')],
+      [1]
+    );
     const [exp] = rowsFor(fixture, 'Explanation:');
     const [elapsed] = rowsFor(fixture, 'Elapsed Time:');
     const text = norm(exp!);
@@ -374,10 +479,20 @@ describe('AccordionComponent — Explanation was/were and Elapsed Time second/se
  * same answer rows, multi-open, and Material's header keyboard navigation (Arrow Up/Down wrap, Home/End).
  */
 describe('AccordionComponent — CDK accordion semantics (Variant D)', () => {
-  const headersOf = (f: ComponentFixture<AccordionComponent>): HTMLButtonElement[] =>
+  const headersOf = (
+    f: ComponentFixture<AccordionComponent>
+  ): HTMLButtonElement[] =>
     [...f.nativeElement.querySelectorAll('.qr-header')] as HTMLButtonElement[];
   const key = (el: HTMLElement, name: string, keyCode: number): void => {
-    el.dispatchEvent(new KeyboardEvent('keydown', { key: name, code: name, keyCode, bubbles: true, cancelable: true } as KeyboardEventInit));
+    el.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: name,
+        code: name,
+        keyCode,
+        bubbles: true,
+        cancelable: true
+      } as KeyboardEventInit)
+    );
   };
 
   it('each header is a native button: aria-expanded=false and aria-controls initially, no body rendered', async () => {
@@ -399,7 +514,9 @@ describe('AccordionComponent — CDK accordion semantics (Variant D)', () => {
     h0.click();
     fixture.detectChanges();
     expect(h0.getAttribute('aria-expanded')).toBe('true');
-    const body = fixture.nativeElement.querySelector('#qr-body-0') as HTMLElement;
+    const body = fixture.nativeElement.querySelector(
+      '#qr-body-0'
+    ) as HTMLElement;
     expect(body).not.toBeNull();
     expect(body.id).toBe(h0.getAttribute('aria-controls'));
     expect(body.hasAttribute('role')).toBe(false);
@@ -415,8 +532,13 @@ describe('AccordionComponent — CDK accordion semantics (Variant D)', () => {
     const { fixture } = await render();
     headersOf(fixture)[0].click();
     fixture.detectChanges();
-    const rows = [...fixture.nativeElement.querySelectorAll('#qr-body-0 .quiz-summary-row')] as HTMLElement[];
-    const labels = rows.map((r) => (r.querySelector('.quiz-summary-text')!.textContent ?? '').split(':')[0]);
+    const rows = [
+      ...fixture.nativeElement.querySelectorAll('#qr-body-0 .quiz-summary-row')
+    ] as HTMLElement[];
+    const labels = rows.map(
+      (r) =>
+        (r.querySelector('.quiz-summary-text')!.textContent ?? '').split(':')[0]
+    );
     expect(labels).toEqual([
       'Your Answer',
       'Correct Answer',
@@ -428,12 +550,19 @@ describe('AccordionComponent — CDK accordion semantics (Variant D)', () => {
   it('is multi-open: expanding a second panel leaves the first open, and a click collapses again', async () => {
     const { fixture } = await render();
     const [h0, h1] = headersOf(fixture);
-    h0.click(); h1.click();
+    h0.click();
+    h1.click();
     fixture.detectChanges();
-    expect([h0, h1].map((h) => h.getAttribute('aria-expanded'))).toEqual(['true', 'true']);
+    expect([h0, h1].map((h) => h.getAttribute('aria-expanded'))).toEqual([
+      'true',
+      'true'
+    ]);
     h0.click();
     fixture.detectChanges();
-    expect([h0, h1].map((h) => h.getAttribute('aria-expanded'))).toEqual(['false', 'true']);
+    expect([h0, h1].map((h) => h.getAttribute('aria-expanded'))).toEqual([
+      'false',
+      'true'
+    ]);
     expect(fixture.nativeElement.querySelector('#qr-body-0')).toBeNull();
   });
 
@@ -485,13 +614,21 @@ describe('AccordionComponent — detail rows are not a list (Variant D)', () => 
       ]
     }) as QuizQuestion;
 
-  async function mount(selections: Map<number, { optionId: number; text: string }[]>): Promise<ComponentFixture<AccordionComponent>> {
+  async function mount(
+    selections: Map<number, { optionId: number; text: string }[]>
+  ): Promise<ComponentFixture<AccordionComponent>> {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       imports: [AccordionComponent],
       providers: [
         provideRouter([]),
-        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => null } }, parent: null } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { paramMap: { get: () => null } },
+            parent: null
+          }
+        },
         {
           provide: QuizService,
           useValue: {
@@ -503,12 +640,26 @@ describe('AccordionComponent — detail rows are not a list (Variant D)', () => 
             getFinalResultSnapshot: () => null
           }
         },
-        { provide: QuizDataService, useValue: { getQuestionsForQuiz: () => ({ pipe: () => ({ subscribe: () => undefined }) }) } },
+        {
+          provide: QuizDataService,
+          useValue: {
+            getQuestionsForQuiz: () => ({
+              pipe: () => ({ subscribe: () => undefined })
+            })
+          }
+        },
         {
           provide: SelectedOptionService,
-          useValue: { recoverAnswersForResults: jest.fn(), rawSelectionsMap: selections, selectedOptionsMap: new Map() }
+          useValue: {
+            recoverAnswersForResults: jest.fn(),
+            rawSelectionsMap: selections,
+            selectedOptionsMap: new Map()
+          }
         },
-        { provide: TimerService, useValue: { elapsedTimes: [], isCountdown: () => false } }
+        {
+          provide: TimerService,
+          useValue: { elapsedTimes: [], isCountdown: () => false }
+        }
       ]
     });
     const fixture = TestBed.createComponent(AccordionComponent);
@@ -516,7 +667,9 @@ describe('AccordionComponent — detail rows are not a list (Variant D)', () => 
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    for (const h of [...fixture.nativeElement.querySelectorAll('.qr-header')] as HTMLElement[]) {
+    for (const h of [
+      ...fixture.nativeElement.querySelectorAll('.qr-header')
+    ] as HTMLElement[]) {
       h.click();
       fixture.detectChanges();
     }
@@ -529,35 +682,62 @@ describe('AccordionComponent — detail rows are not a list (Variant D)', () => 
     [0, [{ optionId: 2, text: 'B' }]],
     [1, [{ optionId: 1, text: 'A' }]]
   ]);
-  const body = (f: ComponentFixture<AccordionComponent>, i: number): HTMLElement => f.nativeElement.querySelector(`#qr-body-${i}`) as HTMLElement;
-  const answerRow = (f: ComponentFixture<AccordionComponent>, i: number): HTMLElement => body(f, i).querySelector('.quiz-summary-row') as HTMLElement;
+  const body = (
+    f: ComponentFixture<AccordionComponent>,
+    i: number
+  ): HTMLElement =>
+    f.nativeElement.querySelector(`#qr-body-${i}`) as HTMLElement;
+  const answerRow = (
+    f: ComponentFixture<AccordionComponent>,
+    i: number
+  ): HTMLElement =>
+    body(f, i).querySelector('.quiz-summary-row') as HTMLElement;
 
   it('exposes NO list semantics: no ul/ol/li and no role=list/listitem anywhere in the expanded bodies', async () => {
     const f = await mount(SELECTIONS);
     for (const i of [0, 1, 2]) {
-      expect(body(f, i).querySelector('ul, ol, li, [role="list"], [role="listitem"]')).toBeNull();
+      expect(
+        body(f, i).querySelector('ul, ol, li, [role="list"], [role="listitem"]')
+      ).toBeNull();
     }
   });
 
   it('each body has exactly four rows, each a plain div with ONE label followed by its value, in order', async () => {
     const f = await mount(SELECTIONS);
     for (const i of [0, 1, 2]) {
-      const rows = [...body(f, i).querySelectorAll('.quiz-summary-fields > .quiz-summary-row')] as HTMLElement[];
+      const rows = [
+        ...body(f, i).querySelectorAll(
+          '.quiz-summary-fields > .quiz-summary-row'
+        )
+      ] as HTMLElement[];
       expect(rows.map((r) => r.tagName)).toEqual(['DIV', 'DIV', 'DIV', 'DIV']);
       // bold-label variant: one span per row = a label span + ONE value text node (textContent is still "<label>: <value>")
       for (const r of rows) {
         const spans = r.querySelectorAll('.quiz-summary-text');
         expect(spans).toHaveLength(1);
         expect(spans[0].getAttribute('aria-hidden')).toBe('true'); // hidden from AT; the row group exposes the one spoken text node
-        expect((spans[0].childNodes[0] as HTMLElement).classList.contains('quiz-summary-label')).toBe(true);
-        expect([...spans[0].childNodes].filter((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim())).toHaveLength(1);
+        expect(
+          (spans[0].childNodes[0] as HTMLElement).classList.contains(
+            'quiz-summary-label'
+          )
+        ).toBe(true);
+        expect(
+          [...spans[0].childNodes].filter(
+            (n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim()
+          )
+        ).toHaveLength(1);
         expect(r.querySelector('.leader')).toBeNull();
       }
       // Q1 and Q2 have one selected answer; Q3 has none (plural form)
       const yours = i === 2 ? 'Your Answers' : 'Your Answer';
-      expect(rows.map((r) => (r.querySelector('.quiz-summary-text')!.textContent ?? '').split(':')[0])).toEqual([
-        yours, 'Correct Answer', 'Explanation', 'Elapsed Time'
-      ]);
+      expect(
+        rows.map(
+          (r) =>
+            (r.querySelector('.quiz-summary-text')!.textContent ?? '').split(
+              ':'
+            )[0]
+        )
+      ).toEqual([yours, 'Correct Answer', 'Explanation', 'Elapsed Time']);
     }
     expect(norm2(rowsOf(f, 1)[1])).toContain('Option 1');
   });
@@ -567,8 +747,12 @@ describe('AccordionComponent — detail rows are not a list (Variant D)', () => 
     const row = answerRow(f, 0);
     const img = row.querySelector('.quiz-summary-text')!;
     expect(plain(img)).toBe('Your Answer: Option 2: B');
-    expect(img.parentElement!.querySelector('.intro-exposed-text')!.textContent).toBe('Your Answer: Option 2: B, Incorrect');
-    expect(img.querySelector('i.incorrect')!.getAttribute('aria-hidden')).toBe('true');
+    expect(
+      img.parentElement!.querySelector('.intro-exposed-text')!.textContent
+    ).toBe('Your Answer: Option 2: B, Incorrect');
+    expect(img.querySelector('i.incorrect')!.getAttribute('aria-hidden')).toBe(
+      'true'
+    );
     expect(row.querySelector('i.correct')).toBeNull();
   });
 
@@ -577,8 +761,12 @@ describe('AccordionComponent — detail rows are not a list (Variant D)', () => 
     const row = answerRow(f, 1);
     const img = row.querySelector('.quiz-summary-text')!;
     expect(plain(img)).toBe('Your Answer: Option 1: A');
-    expect(img.parentElement!.querySelector('.intro-exposed-text')!.textContent).toBe('Your Answer: Option 1: A, Correct');
-    expect(img.querySelector('i.correct')!.getAttribute('aria-hidden')).toBe('true');
+    expect(
+      img.parentElement!.querySelector('.intro-exposed-text')!.textContent
+    ).toBe('Your Answer: Option 1: A, Correct');
+    expect(img.querySelector('i.correct')!.getAttribute('aria-hidden')).toBe(
+      'true'
+    );
     expect(row.querySelector('i.incorrect')).toBeNull();
   });
 
@@ -586,7 +774,11 @@ describe('AccordionComponent — detail rows are not a list (Variant D)', () => 
     const f = await mount(SELECTIONS);
     const row = answerRow(f, 2);
     expect(norm2(row)).toContain('(no answer provided)');
-    expect(row.querySelector('.quiz-summary-text')!.parentElement!.querySelector('.intro-exposed-text')!.textContent).toBe('Your Answers: (no answer provided), Unanswered');
+    expect(
+      row
+        .querySelector('.quiz-summary-text')!
+        .parentElement!.querySelector('.intro-exposed-text')!.textContent
+    ).toBe('Your Answers: (no answer provided), Unanswered');
     // nothing follows "(no answer provided)": no icon and no dash of any kind.
     expect(row.querySelector('i')).toBeNull();
     expect(norm2(row)).toBe('Your Answers: (no answer provided)');
@@ -597,7 +789,11 @@ describe('AccordionComponent — detail rows are not a list (Variant D)', () => 
   it('adds no ARIA labels (other than the two icon images) or live regions to the rows', async () => {
     const f = await mount(SELECTIONS);
     for (const i of [0, 1, 2]) {
-      expect(body(f, i).querySelector('[aria-label]:not([role="img"]), [aria-labelledby], [aria-live], [role="status"], [role="alert"]')).toBeNull();
+      expect(
+        body(f, i).querySelector(
+          '[aria-label]:not([role="img"]), [aria-labelledby], [aria-live], [role="status"], [role="alert"]'
+        )
+      ).toBeNull();
     }
   });
 });
@@ -608,8 +804,13 @@ const plain = (el: Element): string => {
   return (c.textContent ?? '').replace(/\s+/g, ' ').trim();
 };
 const norm2 = (el: Element): string => visibleText(el);
-const rowsOf = (f: ComponentFixture<AccordionComponent>, i: number): HTMLElement[] =>
-  [...f.nativeElement.querySelectorAll(`#qr-body-${i} .quiz-summary-row`)] as HTMLElement[];
+const rowsOf = (
+  f: ComponentFixture<AccordionComponent>,
+  i: number
+): HTMLElement[] =>
+  [
+    ...f.nativeElement.querySelectorAll(`#qr-body-${i} .quiz-summary-row`)
+  ] as HTMLElement[];
 
 /**
  * Variant D — consolidated detail rows: the exact sentence of every row, across the answer branches.
@@ -651,7 +852,13 @@ describe('AccordionComponent — consolidated detail row sentences (Variant D)',
       imports: [AccordionComponent],
       providers: [
         provideRouter([]),
-        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => null } }, parent: null } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { paramMap: { get: () => null } },
+            parent: null
+          }
+        },
         {
           provide: QuizService,
           useValue: {
@@ -663,12 +870,26 @@ describe('AccordionComponent — consolidated detail row sentences (Variant D)',
             getFinalResultSnapshot: () => null
           }
         },
-        { provide: QuizDataService, useValue: { getQuestionsForQuiz: () => ({ pipe: () => ({ subscribe: () => undefined }) }) } },
+        {
+          provide: QuizDataService,
+          useValue: {
+            getQuestionsForQuiz: () => ({
+              pipe: () => ({ subscribe: () => undefined })
+            })
+          }
+        },
         {
           provide: SelectedOptionService,
-          useValue: { recoverAnswersForResults: jest.fn(), rawSelectionsMap: selections, selectedOptionsMap: new Map() }
+          useValue: {
+            recoverAnswersForResults: jest.fn(),
+            rawSelectionsMap: selections,
+            selectedOptionsMap: new Map()
+          }
         },
-        { provide: TimerService, useValue: { elapsedTimes, isCountdown: () => false } }
+        {
+          provide: TimerService,
+          useValue: { elapsedTimes, isCountdown: () => false }
+        }
       ]
     });
     const fixture = TestBed.createComponent(AccordionComponent);
@@ -676,7 +897,9 @@ describe('AccordionComponent — consolidated detail row sentences (Variant D)',
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    for (const h of [...fixture.nativeElement.querySelectorAll('.qr-header')] as HTMLElement[]) {
+    for (const h of [
+      ...fixture.nativeElement.querySelectorAll('.qr-header')
+    ] as HTMLElement[]) {
       h.click();
       fixture.detectChanges();
     }
@@ -685,35 +908,73 @@ describe('AccordionComponent — consolidated detail row sentences (Variant D)',
     return fixture;
   }
 
-  const rowTexts = (f: ComponentFixture<AccordionComponent>, i: number): string[] =>
-    ([...f.nativeElement.querySelectorAll(`#qr-body-${i} .quiz-summary-row .quiz-summary-text`)] as HTMLElement[]).map(
-      (e) => plain(e)
-    );
-  const answerRow = (f: ComponentFixture<AccordionComponent>, i: number): HTMLElement =>
-    f.nativeElement.querySelector(`#qr-body-${i} .quiz-summary-row`) as HTMLElement;
+  const rowTexts = (
+    f: ComponentFixture<AccordionComponent>,
+    i: number
+  ): string[] =>
+    (
+      [
+        ...f.nativeElement.querySelectorAll(
+          `#qr-body-${i} .quiz-summary-row .quiz-summary-text`
+        )
+      ] as HTMLElement[]
+    ).map((e) => plain(e));
+  const answerRow = (
+    f: ComponentFixture<AccordionComponent>,
+    i: number
+  ): HTMLElement =>
+    f.nativeElement.querySelector(
+      `#qr-body-${i} .quiz-summary-row`
+    ) as HTMLElement;
 
   it('correct single selection: four exact sentences, "was", "1 second", icon image "Correct"', async () => {
-    const f = await mount([single('Q1')], new Map([[0, [{ optionId: 1, text: 'A' }]]]), [], [1]);
+    const f = await mount(
+      [single('Q1')],
+      new Map([[0, [{ optionId: 1, text: 'A' }]]]),
+      [],
+      [1]
+    );
     expect(rowTexts(f, 0)).toEqual([
       'Your Answer: Option 1: A',
       'Correct Answer: Option 1 — A',
       'Explanation: Option 1 was correct because because.',
       'Elapsed Time: 1 second'
     ]);
-    expect(answerRow(f, 0).querySelector('.quiz-summary-text')!.parentElement!.querySelector('.intro-exposed-text')!.textContent).toBe('Your Answer: Option 1: A, Correct');
+    expect(
+      answerRow(f, 0)
+        .querySelector('.quiz-summary-text')!
+        .parentElement!.querySelector('.intro-exposed-text')!.textContent
+    ).toBe('Your Answer: Option 1: A, Correct');
   });
 
   it('incorrect selection: shows the picked option and an incorrect icon image named "Incorrect"', async () => {
-    const f = await mount([single('Q1')], new Map([[0, [{ optionId: 2, text: 'B' }]]]), [], [30]);
+    const f = await mount(
+      [single('Q1')],
+      new Map([[0, [{ optionId: 2, text: 'B' }]]]),
+      [],
+      [30]
+    );
     expect(rowTexts(f, 0)[0]).toBe('Your Answer: Option 2: B');
     expect(rowTexts(f, 0)[3]).toBe('Elapsed Time: 30 seconds');
-    expect(answerRow(f, 0).querySelector('.quiz-summary-text')!.parentElement!.querySelector('.intro-exposed-text')!.textContent).toBe('Your Answer: Option 2: B, Incorrect');
+    expect(
+      answerRow(f, 0)
+        .querySelector('.quiz-summary-text')!
+        .parentElement!.querySelector('.intro-exposed-text')!.textContent
+    ).toBe('Your Answer: Option 2: B, Incorrect');
   });
 
   it('multi-answer: lists both options, "Options 1 and 3", and "were"', async () => {
     const f = await mount(
       [multi('Q1')],
-      new Map([[0, [{ optionId: 1, text: 'A' }, { optionId: 3, text: 'C' }]]]),
+      new Map([
+        [
+          0,
+          [
+            { optionId: 1, text: 'A' },
+            { optionId: 3, text: 'C' }
+          ]
+        ]
+      ]),
       [],
       [2]
     );
@@ -723,29 +984,43 @@ describe('AccordionComponent — consolidated detail row sentences (Variant D)',
       'Explanation: Options 1 and 3 were correct because both are needed.',
       'Elapsed Time: 2 seconds'
     ]);
-    expect(answerRow(f, 0).querySelector('.quiz-summary-text')!.parentElement!.querySelector('.intro-exposed-text')!.textContent).toBe(
-      'Your Answers: Option 1: A, Option 3: C, Correct'
-    );
+    expect(
+      answerRow(f, 0)
+        .querySelector('.quiz-summary-text')!
+        .parentElement!.querySelector('.intro-exposed-text')!.textContent
+    ).toBe('Your Answers: Option 1: A, Option 3: C, Correct');
   });
 
   it('stored-answers fallback (no live selection): "Option 1 — A", marked correct', async () => {
     const f = await mount([single('Q1')], new Map(), [[1]], [0]);
     expect(rowTexts(f, 0)[0]).toBe('Your Answer: Option 1 — A');
-    expect(answerRow(f, 0).querySelector('.quiz-summary-text')!.parentElement!.querySelector('.intro-exposed-text')!.textContent).toBe('Your Answer: Option 1 — A, Correct');
+    expect(
+      answerRow(f, 0)
+        .querySelector('.quiz-summary-text')!
+        .parentElement!.querySelector('.intro-exposed-text')!.textContent
+    ).toBe('Your Answer: Option 1 — A, Correct');
     expect(rowTexts(f, 0)[3]).toBe('Elapsed Time: 0 seconds');
   });
 
   it('stored-answers fallback with a wrong answer is marked Incorrect', async () => {
     const f = await mount([single('Q1')], new Map(), [[2]], [0]);
     expect(rowTexts(f, 0)[0]).toBe('Your Answer: Option 2 — B');
-    expect(answerRow(f, 0).querySelector('.quiz-summary-text')!.parentElement!.querySelector('.intro-exposed-text')!.textContent).toBe('Your Answer: Option 2 — B, Incorrect');
+    expect(
+      answerRow(f, 0)
+        .querySelector('.quiz-summary-text')!
+        .parentElement!.querySelector('.intro-exposed-text')!.textContent
+    ).toBe('Your Answer: Option 2 — B, Incorrect');
   });
 
   it('unanswered: "(no answer provided)" and a neutral icon image named "Unanswered"', async () => {
     const f = await mount([single('Q1')], new Map(), [], []);
     expect(rowTexts(f, 0)[0]).toBe('Your Answers: (no answer provided)');
     expect(rowTexts(f, 0)[3]).toBe('Elapsed Time: 0 seconds');
-    expect(answerRow(f, 0).querySelector('.quiz-summary-text')!.parentElement!.querySelector('.intro-exposed-text')!.textContent).toBe('Your Answers: (no answer provided), Unanswered');
+    expect(
+      answerRow(f, 0)
+        .querySelector('.quiz-summary-text')!
+        .parentElement!.querySelector('.intro-exposed-text')!.textContent
+    ).toBe('Your Answers: (no answer provided), Unanswered');
   });
 
   it('empty explanation omits the "because" clause (no dangling full stop)', async () => {
@@ -761,12 +1036,22 @@ describe('AccordionComponent — consolidated detail row sentences (Variant D)',
       [0, 1, 2]
     );
     for (const i of [0, 1, 2]) {
-      const spans = [...f.nativeElement.querySelectorAll(`#qr-body-${i} .quiz-summary-text`)] as HTMLElement[];
+      const spans = [
+        ...f.nativeElement.querySelectorAll(`#qr-body-${i} .quiz-summary-text`)
+      ] as HTMLElement[];
       expect(spans).toHaveLength(4);
       for (const s of spans) {
         expect(s.getAttribute('aria-hidden')).toBe('true');
-        expect((s.childNodes[0] as HTMLElement).classList.contains('quiz-summary-label')).toBe(true);
-        expect([...s.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim())).toHaveLength(1);
+        expect(
+          (s.childNodes[0] as HTMLElement).classList.contains(
+            'quiz-summary-label'
+          )
+        ).toBe(true);
+        expect(
+          [...s.childNodes].filter(
+            (n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim()
+          )
+        ).toHaveLength(1);
       }
       expect(f.nativeElement.querySelector(`#qr-body-${i} .leader`)).toBeNull();
     }
@@ -789,13 +1074,21 @@ describe('AccordionComponent — timed-out questions (Variant D)', () => {
       ]
     }) as QuizQuestion;
 
-  async function mountCountdown(elapsedTimes: number[]): Promise<ComponentFixture<AccordionComponent>> {
+  async function mountCountdown(
+    elapsedTimes: number[]
+  ): Promise<ComponentFixture<AccordionComponent>> {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       imports: [AccordionComponent],
       providers: [
         provideRouter([]),
-        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => null } }, parent: null } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { paramMap: { get: () => null } },
+            parent: null
+          }
+        },
         {
           provide: QuizService,
           useValue: {
@@ -807,12 +1100,30 @@ describe('AccordionComponent — timed-out questions (Variant D)', () => {
             getFinalResultSnapshot: () => null
           }
         },
-        { provide: QuizDataService, useValue: { getQuestionsForQuiz: () => ({ pipe: () => ({ subscribe: () => undefined }) }) } },
+        {
+          provide: QuizDataService,
+          useValue: {
+            getQuestionsForQuiz: () => ({
+              pipe: () => ({ subscribe: () => undefined })
+            })
+          }
+        },
         {
           provide: SelectedOptionService,
-          useValue: { recoverAnswersForResults: jest.fn(), rawSelectionsMap: new Map(), selectedOptionsMap: new Map() }
+          useValue: {
+            recoverAnswersForResults: jest.fn(),
+            rawSelectionsMap: new Map(),
+            selectedOptionsMap: new Map()
+          }
         },
-        { provide: TimerService, useValue: { elapsedTimes, isCountdown: () => true, timePerQuestion: 30 } }
+        {
+          provide: TimerService,
+          useValue: {
+            elapsedTimes,
+            isCountdown: () => true,
+            timePerQuestion: 30
+          }
+        }
       ]
     });
     const fixture = TestBed.createComponent(AccordionComponent);
@@ -825,19 +1136,25 @@ describe('AccordionComponent — timed-out questions (Variant D)', () => {
 
   it('shows the "Timed out" badge inside the header button only for the question that reached the limit', async () => {
     const f = await mountCountdown([30, 10]);
-    const headers = [...f.nativeElement.querySelectorAll('.qr-header')] as HTMLElement[];
+    const headers = [
+      ...f.nativeElement.querySelectorAll('.qr-header')
+    ] as HTMLElement[];
     expect(headers[0].querySelector('.timed-out-badge')).not.toBeNull();
     expect(headers[0].textContent).toContain('Timed out');
     expect(headers[1].querySelector('.timed-out-badge')).toBeNull();
     expect(f.componentInstance.timedOutCount).toBe(1);
-    expect(f.nativeElement.querySelector('.timed-out-summary')!.textContent).toContain('1 of 2');
+    expect(
+      f.nativeElement.querySelector('.timed-out-summary')!.textContent
+    ).toContain('1 of 2');
   });
 
   it('a timed-out, unanswered question still renders its four rows with the expected sentences', async () => {
     const f = await mountCountdown([30, 10]);
     (f.nativeElement.querySelectorAll('.qr-header')[0] as HTMLElement).click();
     f.detectChanges();
-    const rows = [...f.nativeElement.querySelectorAll('#qr-body-0 .quiz-summary-text')].map((e) => plain(e));
+    const rows = [
+      ...f.nativeElement.querySelectorAll('#qr-body-0 .quiz-summary-text')
+    ].map((e) => plain(e));
     expect(rows).toEqual([
       'Your Answers: (no answer provided)',
       'Correct Answer: Option 1 — A',
@@ -889,7 +1206,10 @@ describe('AccordionComponent — singular/plural answer labels', () => {
         provideRouter([]),
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: { get: () => null } }, parent: null }
+          useValue: {
+            snapshot: { paramMap: { get: () => null } },
+            parent: null
+          }
         },
         {
           provide: QuizService,
@@ -905,7 +1225,9 @@ describe('AccordionComponent — singular/plural answer labels', () => {
         {
           provide: QuizDataService,
           useValue: {
-            getQuestionsForQuiz: () => ({ pipe: () => ({ subscribe: () => undefined }) })
+            getQuestionsForQuiz: () => ({
+              pipe: () => ({ subscribe: () => undefined })
+            })
           }
         },
         {
@@ -916,7 +1238,10 @@ describe('AccordionComponent — singular/plural answer labels', () => {
             selectedOptionsMap: new Map()
           }
         },
-        { provide: TimerService, useValue: { elapsedTimes: [], isCountdown: () => false } }
+        {
+          provide: TimerService,
+          useValue: { elapsedTimes: [], isCountdown: () => false }
+        }
       ]
     });
     const fixture = TestBed.createComponent(AccordionComponent);
@@ -924,7 +1249,9 @@ describe('AccordionComponent — singular/plural answer labels', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    for (const h of [...fixture.nativeElement.querySelectorAll('.qr-header')] as HTMLElement[]) {
+    for (const h of [
+      ...fixture.nativeElement.querySelectorAll('.qr-header')
+    ] as HTMLElement[]) {
       h.click();
       fixture.detectChanges();
     }
@@ -934,7 +1261,11 @@ describe('AccordionComponent — singular/plural answer labels', () => {
   }
 
   // The visible label (bold span), the whole visible sentence, and the aria-label.
-  const rowOf = (f: ComponentFixture<AccordionComponent>, q: number, n: number) => {
+  const rowOf = (
+    f: ComponentFixture<AccordionComponent>,
+    q: number,
+    n: number
+  ) => {
     const row = f.nativeElement.querySelectorAll(
       `#qr-body-${q} .quiz-summary-row`
     )[n] as HTMLElement;
@@ -949,12 +1280,19 @@ describe('AccordionComponent — singular/plural answer labels', () => {
   // Q2: 1 selected / 2 correct   Q3: 2 selected / 2 correct
   // Q4: 3 selected / 2 correct   Q5: none selected / 1 correct
   const QUESTIONS = [
-    oneCorrect('Q0'), oneCorrect('Q1'), twoCorrect('Q2'),
-    twoCorrect('Q3'), twoCorrect('Q4'), oneCorrect('Q5')
+    oneCorrect('Q0'),
+    oneCorrect('Q1'),
+    twoCorrect('Q2'),
+    twoCorrect('Q3'),
+    twoCorrect('Q4'),
+    oneCorrect('Q5')
   ];
   const SELECTIONS = new Map([
-    [0, pick(1)], [1, pick(1, 2)], [2, pick(1)],
-    [3, pick(1, 3)], [4, pick(1, 2, 3)]
+    [0, pick(1)],
+    [1, pick(1, 2)],
+    [2, pick(1)],
+    [3, pick(1, 3)],
+    [4, pick(1, 2, 3)]
   ]);
 
   it('one selected answer, one correct answer: both singular', async () => {
@@ -1004,15 +1342,16 @@ describe('AccordionComponent — singular/plural answer labels', () => {
         expect(r.aria.startsWith(r.label)).toBe(true);
       }
     }
-    expect(rowOf(f, 1, 0).aria.startsWith('Your Answers: Option 1: A, ')).toBe(true);
+    expect(rowOf(f, 1, 0).aria.startsWith('Your Answers: Option 1: A, ')).toBe(
+      true
+    );
   });
 
   it('the stored-answers fallback uses the same counts', async () => {
-    const f = await mount(
-      [oneCorrect('Q0'), twoCorrect('Q1')],
-      new Map(),
-      [[1], [1, 3]]
-    );
+    const f = await mount([oneCorrect('Q0'), twoCorrect('Q1')], new Map(), [
+      [1],
+      [1, 3]
+    ]);
     expect(rowOf(f, 0, 0).label).toBe('Your Answer:');
     expect(rowOf(f, 0, 1).label).toBe('Correct Answer:');
     expect(rowOf(f, 1, 0).label).toBe('Your Answers:');
@@ -1027,7 +1366,9 @@ describe('AccordionComponent — singular/plural answer labels', () => {
     expect(rows).toHaveLength(4);
     for (const row of Array.from(rows)) {
       expect(row.getAttribute('role')).toBe('group');
-      expect(row.querySelector('.quiz-summary-text')!.getAttribute('aria-hidden')).toBe('true');
+      expect(
+        row.querySelector('.quiz-summary-text')!.getAttribute('aria-hidden')
+      ).toBe('true');
       const exposed = row.querySelectorAll('.intro-exposed-text');
       expect(exposed).toHaveLength(1);
       expect(exposed[0].childNodes).toHaveLength(1);
@@ -1047,7 +1388,11 @@ describe('AccordionComponent — singular/plural answer labels', () => {
  * `analysis` input.
  */
 describe('AccordionComponent — explanation from the Results analysis', () => {
-  const q = (text: string, correct = true, explanation?: string): QuizQuestion =>
+  const q = (
+    text: string,
+    correct = true,
+    explanation?: string
+  ): QuizQuestion =>
     ({
       questionText: text,
       ...(explanation === undefined ? {} : { explanation }),
@@ -1082,7 +1427,10 @@ describe('AccordionComponent — explanation from the Results analysis', () => {
         provideRouter([]),
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: { get: () => null } }, parent: null }
+          useValue: {
+            snapshot: { paramMap: { get: () => null } },
+            parent: null
+          }
         },
         {
           provide: QuizService,
@@ -1098,7 +1446,9 @@ describe('AccordionComponent — explanation from the Results analysis', () => {
         {
           provide: QuizDataService,
           useValue: {
-            getQuestionsForQuiz: () => ({ pipe: () => ({ subscribe: () => undefined }) })
+            getQuestionsForQuiz: () => ({
+              pipe: () => ({ subscribe: () => undefined })
+            })
           }
         },
         {
@@ -1109,16 +1459,22 @@ describe('AccordionComponent — explanation from the Results analysis', () => {
             selectedOptionsMap: new Map()
           }
         },
-        { provide: TimerService, useValue: { elapsedTimes: [], isCountdown: () => false } }
+        {
+          provide: TimerService,
+          useValue: { elapsedTimes: [], isCountdown: () => false }
+        }
       ]
     });
     const fixture = TestBed.createComponent(AccordionComponent);
     fixture.componentRef.setInput('questions', questions);
-    if (analysis !== undefined) fixture.componentRef.setInput('analysis', analysis);
+    if (analysis !== undefined)
+      fixture.componentRef.setInput('analysis', analysis);
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    for (const h of [...fixture.nativeElement.querySelectorAll('.qr-header')] as HTMLElement[]) {
+    for (const h of [
+      ...fixture.nativeElement.querySelectorAll('.qr-header')
+    ] as HTMLElement[]) {
       h.click();
       fixture.detectChanges();
     }
@@ -1134,12 +1490,16 @@ describe('AccordionComponent — explanation from the Results analysis', () => {
     )[2] as HTMLElement;
     return {
       text: (span.textContent ?? '').replace(/\s+/g, ' ').trim(),
-      aria: span.parentElement!.querySelector('.intro-exposed-text')!.textContent
+      aria: span.parentElement!.querySelector('.intro-exposed-text')!
+        .textContent
     };
   };
 
   it('shows the analysis explanation for an API question that has none', async () => {
-    const f = await mount([q('Q0')], [item(0, 'Q0', 'DI injects dependencies')]);
+    const f = await mount(
+      [q('Q0')],
+      [item(0, 'Q0', 'DI injects dependencies')]
+    );
     expect(explRow(f, 0).text).toBe(
       'Explanation: Option 1 was correct because DI injects dependencies.'
     );
@@ -1210,7 +1570,11 @@ describe('AccordionComponent — explanation from the Results analysis', () => {
       clone.querySelectorAll('i').forEach((i) => i.remove());
       const visible = (clone.textContent ?? '').replace(/\s+/g, ' ').trim();
       // the answer row's name adds the verdict after the visible sentence
-      expect(s.parentElement!.querySelector('.intro-exposed-text')!.textContent.startsWith(visible)).toBe(true);
+      expect(
+        s
+          .parentElement!.querySelector('.intro-exposed-text')!
+          .textContent.startsWith(visible)
+      ).toBe(true);
     }
     expect(explRow(f, 0).aria).toBe(explRow(f, 0).text);
   });
@@ -1221,7 +1585,10 @@ describe('AccordionComponent — explanation from the Results analysis', () => {
       ...f.nativeElement.querySelectorAll('#qr-body-0 .quiz-summary-label')
     ].map((e) => (e as HTMLElement).textContent!.trim());
     expect(labels).toEqual([
-      'Your Answers:', 'Correct Answer:', 'Explanation:', 'Elapsed Time:'
+      'Your Answers:',
+      'Correct Answer:',
+      'Explanation:',
+      'Elapsed Time:'
     ]);
     expect(
       f.nativeElement.querySelectorAll('#qr-body-0 .quiz-summary-text')
@@ -1250,7 +1617,10 @@ describe('AccordionComponent — reveal by question state', () => {
       ...(correct?.includes(n) ? { correct: true } : {})
     }));
   const question = (k: number, correct: number[] | null): QuizQuestion =>
-    ({ questionText: `Q${k}`, options: opts(k, correct) }) as unknown as QuizQuestion;
+    ({
+      questionText: `Q${k}`,
+      options: opts(k, correct)
+    }) as unknown as QuizQuestion;
   const analysisItem = (k: number, explanation: string | null) =>
     ({
       questionIndex: k,
@@ -1278,7 +1648,10 @@ describe('AccordionComponent — reveal by question state', () => {
         provideRouter([]),
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: { get: () => null } }, parent: null }
+          useValue: {
+            snapshot: { paramMap: { get: () => null } },
+            parent: null
+          }
         },
         {
           provide: QuizService,
@@ -1294,7 +1667,9 @@ describe('AccordionComponent — reveal by question state', () => {
         {
           provide: QuizDataService,
           useValue: {
-            getQuestionsForQuiz: () => ({ pipe: () => ({ subscribe: () => undefined }) })
+            getQuestionsForQuiz: () => ({
+              pipe: () => ({ subscribe: () => undefined })
+            })
           }
         },
         {
@@ -1321,7 +1696,9 @@ describe('AccordionComponent — reveal by question state', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    for (const h of [...fixture.nativeElement.querySelectorAll('.qr-header')] as HTMLElement[]) {
+    for (const h of [
+      ...fixture.nativeElement.querySelectorAll('.qr-header')
+    ] as HTMLElement[]) {
       h.click();
       fixture.detectChanges();
     }
@@ -1332,21 +1709,27 @@ describe('AccordionComponent — reveal by question state', () => {
 
   // The four row sentences of question `k` (icon glyph text removed).
   const rows = (f: ComponentFixture<AccordionComponent>, k: number): string[] =>
-    [...f.nativeElement.querySelectorAll(`#qr-body-${k} .quiz-summary-text`)].map(
-      (e) => {
-        const c = (e as HTMLElement).cloneNode(true) as HTMLElement;
-        c.querySelectorAll('i').forEach((i) => i.remove());
-        return (c.textContent ?? '').replace(/\s+/g, ' ').trim();
-      }
-    );
+    [
+      ...f.nativeElement.querySelectorAll(`#qr-body-${k} .quiz-summary-text`)
+    ].map((e) => {
+      const c = (e as HTMLElement).cloneNode(true) as HTMLElement;
+      c.querySelectorAll('i').forEach((i) => i.remove());
+      return (c.textContent ?? '').replace(/\s+/g, ' ').trim();
+    });
   const aria = (f: ComponentFixture<AccordionComponent>, k: number): string[] =>
-    [...f.nativeElement.querySelectorAll(`#qr-body-${k} .quiz-summary-text`)].map(
-      (e) => (e as HTMLElement).parentElement!.querySelector('.intro-exposed-text')!.textContent
+    [
+      ...f.nativeElement.querySelectorAll(`#qr-body-${k} .quiz-summary-text`)
+    ].map(
+      (e) =>
+        (e as HTMLElement).parentElement!.querySelector('.intro-exposed-text')!
+          .textContent
     );
 
   it('answered correctly: answer, correct option and explanation', async () => {
     const f = await mount(
-      [question(0, [1])], [analysisItem(0, 'why-0')], new Map([[0, pick(0, 1)]])
+      [question(0, [1])],
+      [analysisItem(0, 'why-0')],
+      new Map([[0, pick(0, 1)]])
     );
     expect(rows(f, 0).slice(0, 3)).toEqual([
       'Your Answer: Option 1: A0',
@@ -1358,7 +1741,9 @@ describe('AccordionComponent — reveal by question state', () => {
 
   it('answered incorrectly: the revealed correct option, not the pick', async () => {
     const f = await mount(
-      [question(0, [2])], [analysisItem(0, 'why-0')], new Map([[0, pick(0, 1)]])
+      [question(0, [2])],
+      [analysisItem(0, 'why-0')],
+      new Map([[0, pick(0, 1)]])
     );
     expect(rows(f, 0).slice(0, 3)).toEqual([
       'Your Answer: Option 1: A0',
@@ -1370,7 +1755,8 @@ describe('AccordionComponent — reveal by question state', () => {
 
   it('multiple-answer, completed: plural labels, both correct options', async () => {
     const f = await mount(
-      [question(0, [1, 3])], [analysisItem(0, 'why-0')],
+      [question(0, [1, 3])],
+      [analysisItem(0, 'why-0')],
       new Map([[0, pick(0, 1, 3)]])
     );
     expect(rows(f, 0).slice(0, 3)).toEqual([
@@ -1385,35 +1771,57 @@ describe('AccordionComponent — reveal by question state', () => {
   it.each([
     ['why-0', 'Explanation: Option 1 was correct because why-0.'],
     ['why-0.', 'Explanation: Option 1 was correct because why-0.'],
-    ['Is that right?', 'Explanation: Option 1 was correct because Is that right?'],
+    [
+      'Is that right?',
+      'Explanation: Option 1 was correct because Is that right?'
+    ],
     ['Yes!', 'Explanation: Option 1 was correct because Yes!'],
     ['and so on…', 'Explanation: Option 1 was correct because and so on…'],
     ['and so on...', 'Explanation: Option 1 was correct because and so on...'],
-    ['He said "done."', 'Explanation: Option 1 was correct because He said "done."'],
-    ['(see the guide.)', 'Explanation: Option 1 was correct because (see the guide.)'],
+    [
+      'He said "done."',
+      'Explanation: Option 1 was correct because He said "done."'
+    ],
+    [
+      '(see the guide.)',
+      'Explanation: Option 1 was correct because (see the guide.)'
+    ],
     ['  padded  ', 'Explanation: Option 1 was correct because padded.']
-  ])('explanation %j: one terminal punctuation, never two', async (explanation, expected) => {
-    const analysis = [analysisItem(0, explanation)];
-    const f = await mount([question(0, [1])], analysis, new Map([[0, pick(0, 1)]]));
-    expect(rows(f, 0)[2]).toBe(expected);
-    expect(rows(f, 0)[2]).not.toMatch(/([^.]\.\.|[?!]\.)$/);
-    // the visible row and its accessible name are the same string
-    expect(aria(f, 0)[2]).toBe(rows(f, 0)[2]);
-    // the stored explanation is never modified
-    expect(analysis[0].explanation).toBe(explanation);
-  });
+  ])(
+    'explanation %j: one terminal punctuation, never two',
+    async (explanation, expected) => {
+      const analysis = [analysisItem(0, explanation)];
+      const f = await mount(
+        [question(0, [1])],
+        analysis,
+        new Map([[0, pick(0, 1)]])
+      );
+      expect(rows(f, 0)[2]).toBe(expected);
+      expect(rows(f, 0)[2]).not.toMatch(/([^.]\.\.|[?!]\.)$/);
+      // the visible row and its accessible name are the same string
+      expect(aria(f, 0)[2]).toBe(rows(f, 0)[2]);
+      // the stored explanation is never modified
+      expect(analysis[0].explanation).toBe(explanation);
+    }
+  );
 
   it('plural explanation row gets the same punctuation rule', async () => {
     const f = await mount(
-      [question(0, [1, 3])], [analysisItem(0, 'both hold.')], new Map([[0, pick(0, 1, 3)]])
+      [question(0, [1, 3])],
+      [analysisItem(0, 'both hold.')],
+      new Map([[0, pick(0, 1, 3)]])
     );
-    expect(rows(f, 0)[2]).toBe('Explanation: Options 1 and 3 were correct because both hold.');
+    expect(rows(f, 0)[2]).toBe(
+      'Explanation: Options 1 and 3 were correct because both hold.'
+    );
     expect(aria(f, 0)[2]).toBe(rows(f, 0)[2]);
   });
 
   it('partially answered multiple-answer (never completed): nothing revealed', async () => {
     const f = await mount(
-      [question(0, null)], [analysisItem(0, null)], new Map([[0, pick(0, 1)]])
+      [question(0, null)],
+      [analysisItem(0, null)],
+      new Map([[0, pick(0, 1)]])
     );
     expect(rows(f, 0).slice(0, 3)).toEqual([
       'Your Answer: Option 1: A0',
@@ -1425,9 +1833,15 @@ describe('AccordionComponent — reveal by question state', () => {
 
   it('timed out with no answer: revealed correct option and explanation', async () => {
     const f = await mount(
-      [question(0, [2])], [analysisItem(0, 'why-0')], new Map(), [30], true
+      [question(0, [2])],
+      [analysisItem(0, 'why-0')],
+      new Map(),
+      [30],
+      true
     );
-    expect(f.nativeElement.querySelector('#qr-header-0 .timed-out-badge')).not.toBeNull();
+    expect(
+      f.nativeElement.querySelector('#qr-header-0 .timed-out-badge')
+    ).not.toBeNull();
     expect(rows(f, 0)).toEqual([
       'Your Answers: (no answer provided)',
       'Correct Answer: Option 2 — B0',
@@ -1437,7 +1851,12 @@ describe('AccordionComponent — reveal by question state', () => {
   });
 
   it('left unanswered: no answer, and no reveal (nothing is made up)', async () => {
-    const f = await mount([question(0, null)], [analysisItem(0, null)], new Map(), [0]);
+    const f = await mount(
+      [question(0, null)],
+      [analysisItem(0, null)],
+      new Map(),
+      [0]
+    );
     expect(rows(f, 0)).toEqual([
       'Your Answers: (no answer provided)',
       'Correct Answers: (not available)',
@@ -1448,7 +1867,10 @@ describe('AccordionComponent — reveal by question state', () => {
 
   it('a SKIPPED question shows the server-authorized review: correct answers and Formatted Explanation, option numbers from the displayed order', async () => {
     // The review delivers texts only; the numbers come from how this question's options are DISPLAYED.
-    const reviewed = { ...analysisItem(0, 'why-0'), correctOptionTexts: ['B0'] } as ScoreAnalysisItem;
+    const reviewed = {
+      ...analysisItem(0, 'why-0'),
+      correctOptionTexts: ['B0']
+    } as ScoreAnalysisItem;
     const f = await mount([question(0, null)], [reviewed], new Map(), [0]);
     expect(rows(f, 0)).toEqual([
       'Your Answers: (no answer provided)', // no dash
@@ -1459,29 +1881,48 @@ describe('AccordionComponent — reveal by question state', () => {
   });
 
   it('a skipped multiple-answer question lists every authorized correct option in displayed order', async () => {
-    const reviewed = { ...analysisItem(0, 'because'), correctOptionTexts: ['C0', 'A0'] } as ScoreAnalysisItem;
+    const reviewed = {
+      ...analysisItem(0, 'because'),
+      correctOptionTexts: ['C0', 'A0']
+    } as ScoreAnalysisItem;
     const f = await mount([question(0, null)], [reviewed], new Map(), [0]);
     expect(rows(f, 0)[1]).toBe('Correct Answers: Options 1 and 3 — A0, C0');
-    expect(rows(f, 0)[2]).toBe('Explanation: Options 1 and 3 were correct because because.');
+    expect(rows(f, 0)[2]).toBe(
+      'Explanation: Options 1 and 3 were correct because because.'
+    );
   });
 
   it('reviewing a skipped question does not answer, credit or reclassify it: still Unanswered, zero correct', async () => {
-    const reviewed = { ...analysisItem(0, 'why-0'), correctOptionTexts: ['B0'] } as ScoreAnalysisItem;
+    const reviewed = {
+      ...analysisItem(0, 'why-0'),
+      correctOptionTexts: ['B0']
+    } as ScoreAnalysisItem;
     // (the options carry a local flag only so the display-only fallback has something to compare; nothing was selected)
     const f = await mount([question(0, [2])], [reviewed], new Map(), [0]);
     const comp = f.componentInstance;
     expect(comp.unansweredCount()).toBe(1);
     expect(comp.correctCount()).toBe(0);
     expect(comp.incorrectCount()).toBe(0);
-    expect(aria(f, 0)[0]).toBe('Your Answers: (no answer provided), Unanswered');
-    expect(f.nativeElement.querySelector('#qr-header-0 .timed-out-badge')).toBeNull(); // never marked expired
+    expect(aria(f, 0)[0]).toBe(
+      'Your Answers: (no answer provided), Unanswered'
+    );
+    expect(
+      f.nativeElement.querySelector('#qr-header-0 .timed-out-badge')
+    ).toBeNull(); // never marked expired
   });
 
-  it('an unanswered question never shows another question\'s answer or text', async () => {
+  it("an unanswered question never shows another question's answer or text", async () => {
     const f = await mount(
       [question(0, null), question(1, [2]), question(2, [3])],
-      [analysisItem(0, null), analysisItem(1, 'SECRET-1'), analysisItem(2, 'SECRET-2')],
-      new Map([[1, pick(1, 2)], [2, pick(2, 3)]])
+      [
+        analysisItem(0, null),
+        analysisItem(1, 'SECRET-1'),
+        analysisItem(2, 'SECRET-2')
+      ],
+      new Map([
+        [1, pick(1, 2)],
+        [2, pick(2, 3)]
+      ])
     );
     const q0 = rows(f, 0).join(' | ') + aria(f, 0).join(' | ');
     for (const other of ['SECRET-1', 'SECRET-2', 'B1', 'C2']) {
@@ -1496,22 +1937,33 @@ describe('AccordionComponent — reveal by question state', () => {
     // differ, so only the question text can tie them together.
     const f = await mount(
       [question(2, [3]), question(0, [1]), question(1, [2])],
-      [analysisItem(0, 'why-0'), analysisItem(1, 'why-1'), analysisItem(2, 'why-2')],
+      [
+        analysisItem(0, 'why-0'),
+        analysisItem(1, 'why-1'),
+        analysisItem(2, 'why-2')
+      ],
       new Map()
     );
     expect(rows(f, 0).slice(1, 3)).toEqual([
-      'Correct Answer: Option 3 — C2', 'Explanation: Option 3 was correct because why-2.'
+      'Correct Answer: Option 3 — C2',
+      'Explanation: Option 3 was correct because why-2.'
     ]);
     expect(rows(f, 1).slice(1, 3)).toEqual([
-      'Correct Answer: Option 1 — A0', 'Explanation: Option 1 was correct because why-0.'
+      'Correct Answer: Option 1 — A0',
+      'Explanation: Option 1 was correct because why-0.'
     ]);
     expect(rows(f, 2).slice(1, 3)).toEqual([
-      'Correct Answer: Option 2 — B1', 'Explanation: Option 2 was correct because why-1.'
+      'Correct Answer: Option 2 — B1',
+      'Explanation: Option 2 was correct because why-1.'
     ]);
   });
 
   it('revealed correct option but no explanation data: a clean sentence', async () => {
-    const f = await mount([question(0, [1])], [analysisItem(0, null)], new Map());
+    const f = await mount(
+      [question(0, [1])],
+      [analysisItem(0, null)],
+      new Map()
+    );
     expect(rows(f, 0)[2]).toBe('Explanation: Option 1 was correct.');
   });
 
@@ -1519,7 +1971,10 @@ describe('AccordionComponent — reveal by question state', () => {
     const f = await mount(
       [question(0, [1]), question(1, null), question(2, [2])],
       [analysisItem(0, 'a'), analysisItem(1, null), analysisItem(2, 'c')],
-      new Map([[0, pick(0, 1)], [2, pick(2, 1)]])
+      new Map([
+        [0, pick(0, 1)],
+        [2, pick(2, 1)]
+      ])
     );
     for (const k of [0, 1, 2]) {
       const visible = rows(f, k);
@@ -1534,7 +1989,11 @@ describe('AccordionComponent — reveal by question state', () => {
 
   it('updates reactively when a reveal arrives after the quiz ended', async () => {
     const qs = [question(0, null)]; // API question: no correctness flags
-    const f = await mount(qs, [analysisItem(0, null)], new Map([[0, pick(0, 1)]]));
+    const f = await mount(
+      qs,
+      [analysisItem(0, null)],
+      new Map([[0, pick(0, 1)]])
+    );
     expect(rows(f, 0).slice(1, 3)).toEqual([
       'Correct Answers: (not available)',
       'Explanation: (no explanation available)'
@@ -1561,13 +2020,24 @@ describe('AccordionComponent — reveal by question state', () => {
 });
 
 describe('AccordionComponent — Unanswered is distinct from Incorrect (consistent with the score breakdown)', () => {
-  async function renderWith(userAnswers: unknown[]): Promise<{ fixture: ComponentFixture<AccordionComponent>; comp: AccordionComponent }> {
+  async function renderWith(
+    userAnswers: unknown[]
+  ): Promise<{
+    fixture: ComponentFixture<AccordionComponent>;
+    comp: AccordionComponent;
+  }> {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       imports: [AccordionComponent],
       providers: [
         provideRouter([]),
-        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => null } }, parent: null } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { paramMap: { get: () => null } },
+            parent: null
+          }
+        },
         {
           provide: QuizService,
           useValue: {
@@ -1579,9 +2049,26 @@ describe('AccordionComponent — Unanswered is distinct from Incorrect (consiste
             getFinalResultSnapshot: () => null
           }
         },
-        { provide: QuizDataService, useValue: { getQuestionsForQuiz: () => ({ pipe: () => ({ subscribe: () => undefined }) }) } },
-        { provide: SelectedOptionService, useValue: { recoverAnswersForResults: jest.fn(), rawSelectionsMap: new Map(), selectedOptionsMap: new Map() } },
-        { provide: TimerService, useValue: { elapsedTimes: [], isCountdown: () => false } }
+        {
+          provide: QuizDataService,
+          useValue: {
+            getQuestionsForQuiz: () => ({
+              pipe: () => ({ subscribe: () => undefined })
+            })
+          }
+        },
+        {
+          provide: SelectedOptionService,
+          useValue: {
+            recoverAnswersForResults: jest.fn(),
+            rawSelectionsMap: new Map(),
+            selectedOptionsMap: new Map()
+          }
+        },
+        {
+          provide: TimerService,
+          useValue: { elapsedTimes: [], isCountdown: () => false }
+        }
       ]
     });
     const fixture = TestBed.createComponent(AccordionComponent);
@@ -1597,15 +2084,28 @@ describe('AccordionComponent — Unanswered is distinct from Incorrect (consiste
     expect(comp.unansweredCount()).toBe(1);
     expect(comp.incorrectCount()).toBe(0);
     expect(comp.correctCount()).toBe(1);
-    expect(comp.correctCount() + comp.incorrectCount() + comp.unansweredCount()).toBe(2);
+    expect(
+      comp.correctCount() + comp.incorrectCount() + comp.unansweredCount()
+    ).toBe(2);
 
-    const labels = filterButtons(fixture).map((b) => (b.textContent ?? '').replace(/\s+/g, ' ').trim());
-    expect(labels).toEqual(['All (2)', 'Correct (1)', 'Incorrect (0)', 'Unanswered (1)']);
+    const labels = filterButtons(fixture).map((b) =>
+      (b.textContent ?? '').replace(/\s+/g, ' ').trim()
+    );
+    expect(labels).toEqual([
+      'All (2)',
+      'Correct (1)',
+      'Incorrect (0)',
+      'Unanswered (1)'
+    ]);
 
-    filterButtons(fixture).find((b) => b.textContent?.includes('Unanswered'))!.click();
+    filterButtons(fixture)
+      .find((b) => b.textContent?.includes('Unanswered'))!
+      .click();
     fixture.detectChanges();
     expect(comp.reviewFilter()).toBe('unanswered');
-    expect(comp.filteredQuestions().map((q) => q.question.questionText)).toEqual(['Q1']);
+    expect(
+      comp.filteredQuestions().map((q) => q.question.questionText)
+    ).toEqual(['Q1']);
 
     comp.setReviewFilter('incorrect');
     expect(comp.filteredQuestions()).toEqual([]); // a skipped question is not an incorrect answer
@@ -1615,23 +2115,48 @@ describe('AccordionComponent — Unanswered is distinct from Incorrect (consiste
     const { fixture, comp } = await renderWith([[2]]); // Q1: the wrong option was selected
     expect(comp.unansweredCount()).toBe(0);
     expect(comp.incorrectCount()).toBe(1);
-    const labels = filterButtons(fixture).map((b) => (b.textContent ?? '').replace(/\s+/g, ' ').trim());
-    expect(labels).toEqual(['All (2)', 'Correct (1)', 'Incorrect (1)', 'Unanswered (0)']);
+    const labels = filterButtons(fixture).map((b) =>
+      (b.textContent ?? '').replace(/\s+/g, ' ').trim()
+    );
+    expect(labels).toEqual([
+      'All (2)',
+      'Correct (1)',
+      'Incorrect (1)',
+      'Unanswered (0)'
+    ]);
   });
 
   it('the answer row names a skipped question Unanswered and an attempted wrong one Incorrect', async () => {
     const skipped = await renderWith([]);
-    (skipped.fixture.nativeElement.querySelectorAll('.qr-header')[0] as HTMLElement).click();
+    (
+      skipped.fixture.nativeElement.querySelectorAll(
+        '.qr-header'
+      )[0] as HTMLElement
+    ).click();
     skipped.fixture.detectChanges();
-    const skippedRow = skipped.fixture.nativeElement.querySelector('#qr-body-0 .quiz-summary-text') as HTMLElement;
-    expect(skippedRow.parentElement!.querySelector('.intro-exposed-text')!.textContent).toBe('Your Answers: (no answer provided), Unanswered');
+    const skippedRow = skipped.fixture.nativeElement.querySelector(
+      '#qr-body-0 .quiz-summary-text'
+    ) as HTMLElement;
+    expect(
+      skippedRow.parentElement!.querySelector('.intro-exposed-text')!
+        .textContent
+    ).toBe('Your Answers: (no answer provided), Unanswered');
     expect(skippedRow.querySelector('i')).toBeNull(); // no icon and no dash after the text
 
     const attempted = await renderWith([[2]]);
-    (attempted.fixture.nativeElement.querySelectorAll('.qr-header')[0] as HTMLElement).click();
+    (
+      attempted.fixture.nativeElement.querySelectorAll(
+        '.qr-header'
+      )[0] as HTMLElement
+    ).click();
     attempted.fixture.detectChanges();
-    const attemptedRow = attempted.fixture.nativeElement.querySelector('#qr-body-0 .quiz-summary-text') as HTMLElement;
-    expect(attemptedRow.parentElement!.querySelector('.intro-exposed-text')!.textContent).toContain(', Incorrect');
+    const attemptedRow = attempted.fixture.nativeElement.querySelector(
+      '#qr-body-0 .quiz-summary-text'
+    ) as HTMLElement;
+    expect(
+      attemptedRow.parentElement!.querySelector('.intro-exposed-text')!
+        .textContent
+    ).toContain(', Incorrect');
     expect(attemptedRow.querySelector('i.incorrect')).not.toBeNull();
   });
 });

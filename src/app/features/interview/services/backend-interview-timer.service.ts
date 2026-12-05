@@ -36,7 +36,8 @@ export class BackendInterviewTimerService {
   readonly formatted = computed(() => formatMMSS(this._remaining()));
   readonly isLowTime = computed(
     () =>
-      this._remaining() > 0 && this._remaining() <= BackendInterviewTimerService.LOW_TIME_THRESHOLD
+      this._remaining() > 0 &&
+      this._remaining() <= BackendInterviewTimerService.LOW_TIME_THRESHOLD
   );
 
   /** Injectable for tests; never used to decide expiry authoritatively. */
@@ -65,7 +66,11 @@ export class BackendInterviewTimerService {
    * Called on creation AND on every resume, so a refresh re-anchors to the
    * server's current remaining time rather than restarting a full duration.
    */
-  syncFromServer(remainingSeconds: number, durationSeconds: number, receivedAtMs?: number | null): void {
+  syncFromServer(
+    remainingSeconds: number,
+    durationSeconds: number,
+    receivedAtMs?: number | null
+  ): void {
     const safeRemaining = Math.max(0, Math.floor(remainingSeconds));
     this._durationSeconds.set(Math.max(0, Math.floor(durationSeconds)));
     // The deadline is anchored where the server's number was TRUE: when its response arrived (`receivedAtMs`, on this
@@ -75,7 +80,10 @@ export class BackendInterviewTimerService {
     this.deadlineMonotonicMs = anchor + safeRemaining * 1000;
     this.expiredEmitted = false;
     // Clamped at zero: a stale response whose time has already run out reads 0, never negative.
-    const remainingNow = Math.max(0, Math.ceil((this.deadlineMonotonicMs - this.now()) / 1000));
+    const remainingNow = Math.max(
+      0,
+      Math.ceil((this.deadlineMonotonicMs - this.now()) / 1000)
+    );
     this._remaining.set(remainingNow);
 
     this.stop();
@@ -93,7 +101,10 @@ export class BackendInterviewTimerService {
    * slowly and granting extra time.
    */
   private tick(): void {
-    const remaining = Math.max(0, Math.ceil((this.deadlineMonotonicMs - this.now()) / 1000));
+    const remaining = Math.max(
+      0,
+      Math.ceil((this.deadlineMonotonicMs - this.now()) / 1000)
+    );
     this._remaining.set(remaining);
     if (remaining <= 0) this.emitExpired();
   }

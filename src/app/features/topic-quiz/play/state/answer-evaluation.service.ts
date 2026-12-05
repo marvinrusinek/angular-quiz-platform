@@ -1,6 +1,11 @@
 import { Injectable } from '@angular/core';
 
-import { Option, QuestionType, QuizQuestion, SelectedOption } from '@shared/models';
+import {
+  Option,
+  QuestionType,
+  QuizQuestion,
+  SelectedOption
+} from '@shared/models';
 
 import { OptionIdResolverService } from './option-id-resolver.service';
 import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
@@ -67,14 +72,21 @@ export class AnswerEvaluationService {
    * `resolved` alone would be right by luck here, but wrong the moment a caller
    * starts trusting the counts.
    */
-  isQuestionComplete(question: QuizQuestion, selected: SelectedOption[]): boolean {
+  isQuestionComplete(
+    question: QuizQuestion,
+    selected: SelectedOption[]
+  ): boolean {
     if (!question || !Array.isArray(question.options)) return false;
 
     // No selection is not completion, whatever the verdict says. Kept ahead of
     // the status call so an unanswered question never even looks it up.
     if (!selected || selected.length === 0) return false;
 
-    const status = this.getResolutionStatus(question, selected as unknown as Option[], true);
+    const status = this.getResolutionStatus(
+      question,
+      selected as unknown as Option[],
+      true
+    );
 
     // Unanswered, in flight, or failed — none of which is complete, and none
     // of which entitles this to consult `option.correct`.
@@ -89,7 +101,8 @@ export class AnswerEvaluationService {
     question: QuizQuestion,
     selected: Array<SelectedOption | Option> | null
   ): boolean {
-    return this.getResolutionStatus(question, selected as Option[], true).resolved;
+    return this.getResolutionStatus(question, selected as Option[], true)
+      .resolved;
   }
 
   getResolutionStatus(
@@ -113,10 +126,8 @@ export class AnswerEvaluationService {
       this.idResolver.coerceToBoolean(o.correct)
     ).length;
 
-    const { correctSelected, incorrectSelected } = this.countSelectedCorrectness(
-      questionOptions,
-      selected
-    );
+    const { correctSelected, incorrectSelected } =
+      this.countSelectedCorrectness(questionOptions, selected);
 
     const remainingCorrect = Math.max(correctTotal - correctSelected, 0);
     let resolved = correctTotal > 0 && remainingCorrect === 0;
@@ -141,7 +152,10 @@ export class AnswerEvaluationService {
    * actually picked — the same restriction the backend applies, so an
    * unselected option's correctness is never inferred here either.
    */
-  private statusFromVerdict(question: QuizQuestion, strict: boolean): ResolutionStatus | null {
+  private statusFromVerdict(
+    question: QuizQuestion,
+    strict: boolean
+  ): ResolutionStatus | null {
     const quizId = this.quizService?.quizId;
     const questionText = question?.questionText;
     if (!quizId || !questionText) return null;
@@ -150,7 +164,11 @@ export class AnswerEvaluationService {
 
     // Untouched, in flight, or failed. All three are "not known" — and none of
     // them is permission to consult the local bank.
-    if (state.phase === 'idle' || state.phase === 'checking' || state.phase === 'error') {
+    if (
+      state.phase === 'idle' ||
+      state.phase === 'checking' ||
+      state.phase === 'error'
+    ) {
       return UNEVALUATED;
     }
 
@@ -201,13 +219,19 @@ export class AnswerEvaluationService {
   // cross-quiz bank — the same distinction that keeps `resolveCorrectIndices`
   // Source 2 in place.
   private resolveAuthoritativeOptions(question: QuizQuestion): Option[] {
-    let questionOptions = Array.isArray(question.options) ? question.options : [];
+    let questionOptions = Array.isArray(question.options)
+      ? question.options
+      : [];
     try {
       const qText = norm(question.questionText);
       const rawQs: any[] = this.quizService?.questions ?? [];
-      const rawQ = qText ? rawQs.find((r) => norm(r?.questionText) === qText) : null;
+      const rawQ = qText
+        ? rawQs.find((r) => norm(r?.questionText) === qText)
+        : null;
       if (rawQ && Array.isArray(rawQ.options)) {
-        const rawCorrectCount = rawQ.options.filter((o: any) => isOptionCorrect(o)).length;
+        const rawCorrectCount = rawQ.options.filter((o: any) =>
+          isOptionCorrect(o)
+        ).length;
         const currentCorrectCount = questionOptions.filter((o) =>
           this.idResolver.coerceToBoolean(o.correct)
         ).length;
@@ -216,19 +240,28 @@ export class AnswerEvaluationService {
         }
       }
     } catch (err: unknown) {
-      swallow('answer-evaluation.service.ts', err); /* ignore and keep original */
+      swallow(
+        'answer-evaluation.service.ts',
+        err
+      ); /* ignore and keep original */
     }
     return questionOptions;
   }
 
   // Match a selection to its option index via text, id, synthetic-id, then index.
-  private matchSelectionIndex(sel: any, questionOptions: Option[], hasRealIds: boolean): number {
+  private matchSelectionIndex(
+    sel: any,
+    questionOptions: Option[],
+    hasRealIds: boolean
+  ): number {
     let matchedIdx = -1;
 
     // STRATEGY 1: TEXT MATCH
     if (sel.text) {
       const selText = norm(sel.text);
-      matchedIdx = questionOptions.findIndex((o) => o.text && norm(o.text) === selText);
+      matchedIdx = questionOptions.findIndex(
+        (o) => o.text && norm(o.text) === selText
+      );
     }
 
     // STRATEGY 2: ID MATCH
@@ -240,7 +273,11 @@ export class AnswerEvaluationService {
     }
 
     // STRATEGY 3: Synthetic ID Modulo
-    if (matchedIdx === -1 && typeof sel.optionId === 'number' && sel.optionId > 100) {
+    if (
+      matchedIdx === -1 &&
+      typeof sel.optionId === 'number' &&
+      sel.optionId > 100
+    ) {
       const potentialIdx = (sel.optionId % 100) - 1;
       if (potentialIdx >= 0 && potentialIdx < questionOptions.length) {
         matchedIdx = potentialIdx;
@@ -274,13 +311,19 @@ export class AnswerEvaluationService {
       if (!sel) continue;
       if ((sel as any).selected === false) continue;
 
-      const matchedIdx = this.matchSelectionIndex(sel, questionOptions, hasRealIds);
+      const matchedIdx = this.matchSelectionIndex(
+        sel,
+        questionOptions,
+        hasRealIds
+      );
 
       if (matchedIdx !== -1) {
         if (seenIndicesInQuestion.has(matchedIdx)) continue;
         seenIndicesInQuestion.add(matchedIdx);
 
-        const isCorrect = this.idResolver.coerceToBoolean(questionOptions[matchedIdx].correct);
+        const isCorrect = this.idResolver.coerceToBoolean(
+          questionOptions[matchedIdx].correct
+        );
         if (isCorrect) {
           correctSelected++;
         } else {
@@ -315,7 +358,11 @@ export class AnswerEvaluationService {
     if (!q) return false;
 
     if (q.type === QuestionType.MultipleAnswer) return true;
-    if (q.type === QuestionType.SingleAnswer || q.type === QuestionType.TrueFalse) return false;
+    if (
+      q.type === QuestionType.SingleAnswer ||
+      q.type === QuestionType.TrueFalse
+    )
+      return false;
 
     // COMPATIBILITY, REMOVE IN 10J: questions loaded from the local
     // `quiz.json` carry no `type` field at all (see the quiz-data notes), so
@@ -348,7 +395,10 @@ export class AnswerEvaluationService {
    * would turn any missed writer into a silent behaviour change rather than a
    * test failure.
    */
-  areAllCorrectAnswersSelected(question: QuizQuestion, selectedOptionIds: Set<number>): boolean {
+  areAllCorrectAnswersSelected(
+    question: QuizQuestion,
+    selectedOptionIds: Set<number>
+  ): boolean {
     const quizId = this.quizService?.quizId;
     const questionText = question?.questionText;
 
@@ -366,7 +416,9 @@ export class AnswerEvaluationService {
 
     if (correctIds.length === 0) return false;
 
-    const selectedStrings = new Set(Array.from(selectedOptionIds).map((id) => String(id)));
+    const selectedStrings = new Set(
+      Array.from(selectedOptionIds).map((id) => String(id))
+    );
 
     for (const id of correctIds) {
       if (!selectedStrings.has(String(id))) return false;

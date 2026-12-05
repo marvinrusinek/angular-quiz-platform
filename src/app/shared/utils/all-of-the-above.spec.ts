@@ -1,4 +1,8 @@
-import { isAllOfTheAbove, pinAllOfTheAboveLast, pinnedIndex1Based } from './all-of-the-above';
+import {
+  isAllOfTheAbove,
+  pinAllOfTheAboveLast,
+  pinnedIndex1Based
+} from './all-of-the-above';
 
 describe('isAllOfTheAbove', () => {
   it('matches plain text', () => {
@@ -26,8 +30,18 @@ describe('pinAllOfTheAboveLast', () => {
   const get = (o: { text: string }) => o.text;
 
   it('moves AOTA to the end, preserving other order', () => {
-    const items = [{ text: 'A' }, { text: 'All of the above' }, { text: 'B' }, { text: 'C' }];
-    expect(pinAllOfTheAboveLast(items, get).map(get)).toEqual(['A', 'B', 'C', 'All of the above']);
+    const items = [
+      { text: 'A' },
+      { text: 'All of the above' },
+      { text: 'B' },
+      { text: 'C' }
+    ];
+    expect(pinAllOfTheAboveLast(items, get).map(get)).toEqual([
+      'A',
+      'B',
+      'C',
+      'All of the above'
+    ]);
   });
 
   it('is idempotent (already-last stays put, no churn)', () => {
@@ -54,12 +68,22 @@ describe('pinnedIndex1Based', () => {
 
   it('maps a shuffled AOTA position to its pinned (last) position', () => {
     // Shuffled order: AOTA is at canonical Option 2; pinned it becomes Option 4.
-    const opts = [{ text: 'X' }, { text: 'All of the above' }, { text: 'Y' }, { text: 'Z' }];
+    const opts = [
+      { text: 'X' },
+      { text: 'All of the above' },
+      { text: 'Y' },
+      { text: 'Z' }
+    ];
     expect(pinnedIndex1Based(opts, 2, get)).toBe(4);
   });
 
   it('shifts a non-AOTA option that sat after AOTA up by one', () => {
-    const opts = [{ text: 'X' }, { text: 'All of the above' }, { text: 'Y' }, { text: 'Z' }];
+    const opts = [
+      { text: 'X' },
+      { text: 'All of the above' },
+      { text: 'Y' },
+      { text: 'Z' }
+    ];
     // Y is canonical Option 3, pinned Option 2 (AOTA moved past it to the end).
     expect(pinnedIndex1Based(opts, 3, get)).toBe(2);
   });
@@ -77,7 +101,12 @@ describe('pinnedIndex1Based', () => {
   });
 
   it('AOTA already last stays last (unshuffled case)', () => {
-    const opts = [{ text: 'X' }, { text: 'Y' }, { text: 'Z' }, { text: 'All of the above.' }];
+    const opts = [
+      { text: 'X' },
+      { text: 'Y' },
+      { text: 'Z' },
+      { text: 'All of the above.' }
+    ];
     expect(pinnedIndex1Based(opts, 4, get)).toBe(4);
   });
 });

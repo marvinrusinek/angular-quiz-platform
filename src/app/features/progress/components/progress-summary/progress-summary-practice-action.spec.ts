@@ -85,7 +85,9 @@ function mount(
   return fixture;
 }
 
-function action(fixture: ComponentFixture<ProgressSummaryComponent>): HTMLButtonElement | null {
+function action(
+  fixture: ComponentFixture<ProgressSummaryComponent>
+): HTMLButtonElement | null {
   return fixture.nativeElement.querySelector('.progress-summary__practice');
 }
 
@@ -111,7 +113,9 @@ describe('Practice Weak Areas action — activation', () => {
     insufficient.set(true);
     const fixture = mount(WITH_HIGHLIGHTS);
     expect(action(fixture)).toBeNull();
-    expect(text(fixture)).toContain('Complete a quiz or interview to identify weak areas.');
+    expect(text(fixture)).toContain(
+      'Complete a quiz or interview to identify weak areas.'
+    );
   });
 
   it('is ABSENT (not disabled) when nothing is weak', () => {
@@ -176,7 +180,9 @@ describe('Needs Review — one topic per row', () => {
     insufficient.set(false);
   });
 
-  const items = (fixture: ComponentFixture<ProgressSummaryComponent>): HTMLElement[] =>
+  const items = (
+    fixture: ComponentFixture<ProgressSummaryComponent>
+  ): HTMLElement[] =>
     Array.from(
       fixture.nativeElement.querySelectorAll(
         '.progress-summary__weak-list > .progress-summary__weak-topic'
@@ -191,7 +197,9 @@ describe('Needs Review — one topic per row', () => {
     weakTopics.set(THREE);
     const fixture = mount();
 
-    const list = fixture.nativeElement.querySelector('.progress-summary__weak-list') as HTMLElement;
+    const list = fixture.nativeElement.querySelector(
+      '.progress-summary__weak-list'
+    ) as HTMLElement;
     expect(list.tagName).toBe('UL');
     expect(items(fixture)).toHaveLength(3);
     expect(items(fixture).every((li) => li.tagName === 'LI')).toBe(true);
@@ -211,18 +219,18 @@ describe('Needs Review — one topic per row', () => {
   it('keeps the same order the Weak Areas service returned (weakest first)', () => {
     weakTopics.set(THREE);
     const fixture = mount();
-    expect(items(fixture).map((li) => li.textContent!.split(' — ')[0])).toEqual([
-      'Angular Signals',
-      'Angular HTTP',
-      'Dependency Injection'
-    ]);
+    expect(items(fixture).map((li) => li.textContent!.split(' — ')[0])).toEqual(
+      ['Angular Signals', 'Angular HTTP', 'Dependency Injection']
+    );
   });
 
   it('still renders a single weak topic as a one-item list', () => {
     weakTopics.set([THREE[0]]);
     const fixture = mount();
     expect(items(fixture)).toHaveLength(1);
-    expect((items(fixture)[0].textContent ?? '').trim()).toBe('Angular Signals — 33%');
+    expect((items(fixture)[0].textContent ?? '').trim()).toBe(
+      'Angular Signals — 33%'
+    );
   });
 
   it('names the Practice action by its visible text only (no quiz names or percentages)', () => {
@@ -247,20 +255,26 @@ describe('Practice Weak Areas action — never navigates into an empty session',
 
   it('GENERATES the session before navigating', async () => {
     const fixture = mount();
-    const navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const navigate = jest
+      .spyOn(TestBed.inject(Router), 'navigate')
+      .mockResolvedValue(true);
 
     await fixture.componentInstance.startPractice();
 
     expect(start).toHaveBeenCalled();
     expect(navigate).toHaveBeenCalledWith(['/practice/weak-areas']);
     // Generation must come first — the guard bounces a bare link.
-    expect(start.mock.invocationCallOrder[0]).toBeLessThan(navigate.mock.invocationCallOrder[0]);
+    expect(start.mock.invocationCallOrder[0]).toBeLessThan(
+      navigate.mock.invocationCallOrder[0]
+    );
   });
 
   it('does NOT navigate when generation yields nothing', async () => {
     startResult.set(false);
     const fixture = mount();
-    const navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const navigate = jest
+      .spyOn(TestBed.inject(Router), 'navigate')
+      .mockResolvedValue(true);
 
     await fixture.componentInstance.startPractice();
 
@@ -270,7 +284,9 @@ describe('Practice Weak Areas action — never navigates into an empty session',
 
   it('clicking the rendered button runs the same guarded path', async () => {
     const fixture = mount();
-    const navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const navigate = jest
+      .spyOn(TestBed.inject(Router), 'navigate')
+      .mockResolvedValue(true);
 
     action(fixture)!.click();
     await fixture.whenStable();

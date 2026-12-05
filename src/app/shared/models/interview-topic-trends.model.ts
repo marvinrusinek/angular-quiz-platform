@@ -6,7 +6,11 @@
  */
 
 /** Directional trend from a topic's latest two appearances. */
-export type TopicTrendDirection = 'improving' | 'declining' | 'steady' | 'insufficient';
+export type TopicTrendDirection =
+  | 'improving'
+  | 'declining'
+  | 'steady'
+  | 'insufficient';
 
 /** Current strength band (internal 'weak' → user-facing "Needs Review"). */
 export type TopicStrengthBand = 'strong' | 'moderate' | 'weak';
@@ -47,4 +51,9 @@ export interface InterviewTopicTrendsResult {
 }
 
 /** Client-side filter ids for the Topic Trends section. */
-export type TopicTrendFilter = 'all' | 'improving' | 'steady' | 'needs-attention' | 'insufficient';
+export type TopicTrendFilter =
+  | 'all'
+  | 'improving'
+  | 'steady'
+  | 'needs-attention'
+  | 'insufficient';

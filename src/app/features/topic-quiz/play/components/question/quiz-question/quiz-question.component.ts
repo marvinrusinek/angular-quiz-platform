@@ -40,8 +40,8 @@ import { ExplanationTextService } from '@shared/services/features/explanation/ex
 import { NextButtonStateService } from '@features/topic-quiz/play/state/next-button-state.service';
 import { QqcQuestionLoaderService } from '@shared/services/features/qqc/qqc-question-loader.service';
 import { QuizQuestionFacadeService } from '@shared/services/features/qqc/quiz-question-facade.service';
-import { QuizQuestionManagerService } from '@shared/services/flow/quizquestionmgr.service';
-import { QuizShuffleService } from '@shared/services/flow/quiz-shuffle.service';
+import { QuizQuestionManagerService } from '@features/topic-quiz/play/flow/quizquestionmgr.service';
+import { QuizShuffleService } from '@features/topic-quiz/play/flow/quiz-shuffle.service';
 import { SelectionMessageService } from '@shared/services/features/selection-message/selection-message.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';
 

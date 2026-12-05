@@ -19,8 +19,8 @@ import { CqcOrchestratorService } from '@shared/services/features/quiz-content/c
 import { QuizContentDisplayService } from '@shared/services/features/quiz-content/quiz-content-display.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';
 import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
-import { QuizNavigationService } from '@shared/services/flow/quiz-navigation.service';
-import { QuizQuestionManagerService } from '@shared/services/flow/quizquestionmgr.service';
+import { QuizNavigationService } from '@features/topic-quiz/play/flow/quiz-navigation.service';
+import { QuizQuestionManagerService } from '@features/topic-quiz/play/flow/quizquestionmgr.service';
 import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { AnswerAnnouncementCoordinatorService } from '@shared/services/features/shared-option/answer-announcement-coordinator.service';

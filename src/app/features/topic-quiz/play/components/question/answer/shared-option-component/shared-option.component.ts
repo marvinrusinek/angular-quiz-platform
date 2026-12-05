@@ -30,29 +30,29 @@ import {
 } from '@shared/models';
 
 import { AnswerAnnouncementCoordinatorService } from '@shared/services/features/shared-option/answer-announcement-coordinator.service';
-import { OptionClickHandlerService } from '@shared/services/options/engine/option-click-handler.service';
+import { OptionClickHandlerService } from '@features/topic-quiz/play/options/engine/option-click-handler.service';
 import { OptionFeedbackDisplayService } from '@shared/services/features/shared-option/option-feedback-display.service';
 import { OptionFeedbackEffectsService } from '@shared/services/features/shared-option/option-feedback-effects.service';
 import { OptionInteractionEffectsService } from '@shared/services/features/shared-option/option-interaction-effects.service';
-import { OptionLockService } from '@shared/services/options/policy/option-lock.service';
-import { OptionSelectionUiService } from '@shared/services/options/engine/option-selection-ui.service';
-import { OptionService } from '@shared/services/options/view/option.service';
-import { OptionUiContextBuilderService } from '@shared/services/options/engine/option-ui-context-builder.service';
-import { OptionUiSyncContext } from '@shared/services/options/engine/option-ui-sync.service';
+import { OptionLockService } from '@features/topic-quiz/play/options/policy/option-lock.service';
+import { OptionSelectionUiService } from '@features/topic-quiz/play/options/engine/option-selection-ui.service';
+import { OptionService } from '@features/topic-quiz/play/options/view/option.service';
+import { OptionUiContextBuilderService } from '@features/topic-quiz/play/options/engine/option-ui-context-builder.service';
+import { OptionUiSyncContext } from '@features/topic-quiz/play/options/engine/option-ui-sync.service';
 import { OptionUiSyncEffectsService } from '@shared/services/features/shared-option/option-ui-sync-effects.service';
-import { QuestionResolutionService } from '@shared/services/options/engine/question-resolution.service';
+import { QuestionResolutionService } from '@features/topic-quiz/play/options/engine/question-resolution.service';
 import { pinAllOfTheAboveLast } from '@shared/utils/all-of-the-above';
 import { declaredIsMultiAnswer, selectionForSubmission } from '@shared/utils/question-type-authority';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
-import { SharedOptionBindingService } from '@shared/services/options/engine/shared-option-binding.service';
-import { SharedOptionClickService } from '@shared/services/options/engine/shared-option-click.service';
+import { SharedOptionBindingService } from '@features/topic-quiz/play/options/engine/shared-option-binding.service';
+import { SharedOptionClickService } from '@features/topic-quiz/play/options/engine/shared-option-click.service';
 import { SharedOptionExplanationService } from '@shared/services/features/shared-option/shared-option-explanation.service';
 import {
   SharedOptionFeedbackService,
   FeedbackContext
 } from '@shared/services/features/shared-option/shared-option-feedback.service';
-import { SharedOptionInitService } from '@shared/services/options/engine/shared-option-init.service';
+import { SharedOptionInitService } from '@features/topic-quiz/play/options/engine/shared-option-init.service';
 import { SharedOptionOrchestratorService } from '@shared/services/features/shared-option/shared-option-orchestrator.service';
 import {
   SharedOptionStateAdapterService,

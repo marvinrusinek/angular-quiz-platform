@@ -32,8 +32,8 @@ import {
 } from '@shared/services/features/explanation/explanation-text.service';
 import { QuizContentDisplayService } from '@shared/services/features/quiz-content/quiz-content-display.service';
 import { QuizDataService } from '@features/topic-quiz/play/data/quizdata.service';
-import { QuizNavigationService } from '@shared/services/flow/quiz-navigation.service';
-import { QuizQuestionManagerService } from '@shared/services/flow/quizquestionmgr.service';
+import { QuizNavigationService } from '@features/topic-quiz/play/flow/quiz-navigation.service';
+import { QuizQuestionManagerService } from '@features/topic-quiz/play/flow/quizquestionmgr.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';

@@ -6,7 +6,7 @@ import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 
 import { OptionFeedbackEffectsService } from './option-feedback-effects.service';
-import { OptionBindingFactoryService } from '@shared/services/options/engine/option-binding-factory.service';
+import { OptionBindingFactoryService } from '@features/topic-quiz/play/options/engine/option-binding-factory.service';
 import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';

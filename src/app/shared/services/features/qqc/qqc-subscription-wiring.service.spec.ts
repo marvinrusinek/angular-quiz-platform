@@ -4,7 +4,7 @@ import { Subject } from 'rxjs';
 
 import { QqcSubscriptionWiringService } from './qqc-subscription-wiring.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
-import { QuizNavigationService } from '@shared/services/flow/quiz-navigation.service';
+import { QuizNavigationService } from '@features/topic-quiz/play/flow/quiz-navigation.service';
 import { ResetStateService } from '@features/topic-quiz/play/state/reset-state.service';
 import { SharedVisibilityService } from '@shared/services/ui/shared-visibility.service';
 

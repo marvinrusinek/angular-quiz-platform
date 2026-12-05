@@ -7,7 +7,7 @@ import { QuestionType } from '@shared/models';
 import type { Option, QuizQuestion } from '@shared/models';
 
 import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
-import { QuizShuffleService } from '@shared/services/flow/quiz-shuffle.service';
+import { QuizShuffleService } from '@features/topic-quiz/play/flow/quiz-shuffle.service';
 
 /**
  * A DECLARED QUESTION TYPE MUST SURVIVE THE WHOLE PIPELINE.

@@ -5,7 +5,7 @@ import { map } from 'rxjs/operators';
 import { Option } from '@shared/models';
 
 import { NextButtonStateService } from '@features/topic-quiz/play/state/next-button-state.service';
-import { QuizDotStatusService } from '@shared/services/flow/quiz-dot-status.service';
+import { QuizDotStatusService } from '@features/topic-quiz/play/flow/quiz-dot-status.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';

@@ -7,14 +7,14 @@ import { of } from 'rxjs';
 import { QuestionType } from '@shared/models';
 import type { QuizQuestion, SelectedOption } from '@shared/models';
 
-import { QuizDotStatusService } from '@shared/services/flow/quiz-dot-status.service';
+import { QuizDotStatusService } from '@features/topic-quiz/play/flow/quiz-dot-status.service';
 import { QuizPersistenceService } from '@features/topic-quiz/play/state/quiz-persistence.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
-import { QuizShuffleService } from '@shared/services/flow/quiz-shuffle.service';
+import { QuizShuffleService } from '@features/topic-quiz/play/flow/quiz-shuffle.service';
 import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { SelectionMessageService } from '@shared/services/features/selection-message/selection-message.service';
-import { OptionClickHandlerService } from '@shared/services/options/engine/option-click-handler.service';
+import { OptionClickHandlerService } from '@features/topic-quiz/play/options/engine/option-click-handler.service';
 import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
 
 /**

@@ -35,11 +35,11 @@ import { QUESTION_COUNT_ICON, registerQuestionCountIcon } from './question-count
 
 import { QuizDataService } from '@features/topic-quiz/play/data/quizdata.service';
 import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
-import { QuizDotStatusService } from '@shared/services/flow/quiz-dot-status.service';
-import { QuizNavigationService } from '@shared/services/flow/quiz-navigation.service';
+import { QuizDotStatusService } from '@features/topic-quiz/play/flow/quiz-dot-status.service';
+import { QuizNavigationService } from '@features/topic-quiz/play/flow/quiz-navigation.service';
 import { QuizPersistenceService } from '@features/topic-quiz/play/state/quiz-persistence.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
-import { QuizShuffleService } from '@shared/services/flow/quiz-shuffle.service';
+import { QuizShuffleService } from '@features/topic-quiz/play/flow/quiz-shuffle.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';
 import {

@@ -8,7 +8,7 @@ import { FormattedExplanation, QuestionState, QuestionType, QuizQuestion } from 
 import { ExplanationTextService } from '@shared/services/features/explanation/explanation-text.service';
 import { QqcExplanationDisplayService } from './qqc-explanation-display.service';
 import { QqcExplanationManagerService } from './qqc-explanation-manager.service';
-import { QuizQuestionManagerService } from '@shared/services/flow/quizquestionmgr.service';
+import { QuizQuestionManagerService } from '@features/topic-quiz/play/flow/quizquestionmgr.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
 

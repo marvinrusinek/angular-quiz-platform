@@ -2,7 +2,7 @@ import { Service } from '@angular/core';
 
 import { Option } from '@shared/models';
 
-import { OptionUiSyncContext } from '@shared/services/options/engine/option-ui-sync.service';
+import { OptionUiSyncContext } from '@features/topic-quiz/play/options/engine/option-ui-sync.service';
 
 @Service()
 export class OptionUiContextBuilderService {

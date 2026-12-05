@@ -13,7 +13,7 @@ import { ResultsComponent } from './results.component';
 import { AccordionComponent } from './accordion/accordion.component';
 import type { FinalResult, QuizQuestion, ScoreAnalysisItem } from '@shared/models';
 import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
-import { QuizDotStatusService } from '@shared/services/flow/quiz-dot-status.service';
+import { QuizDotStatusService } from '@features/topic-quiz/play/flow/quiz-dot-status.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuizDataService } from '@features/topic-quiz/play/data/quizdata.service';
 import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';

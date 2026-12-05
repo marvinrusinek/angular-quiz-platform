@@ -8,7 +8,7 @@ import type { QuizQuestion } from '@shared/models';
 
 import { questionsFromApiViews } from '@shared/utils/topic-quiz-content';
 import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
-import { QuizShuffleService } from '@shared/services/flow/quiz-shuffle.service';
+import { QuizShuffleService } from '@features/topic-quiz/play/flow/quiz-shuffle.service';
 import { QuizQuestionResolverService } from './quiz-question-resolver.service';
 
 /**

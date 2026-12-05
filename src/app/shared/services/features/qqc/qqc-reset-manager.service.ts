@@ -9,7 +9,7 @@ import { swallow } from '@shared/utils/error-logging';
 
 import { ExplanationTextService } from '@shared/services/features/explanation/explanation-text.service';
 import { NextButtonStateService } from '@features/topic-quiz/play/state/next-button-state.service';
-import { QuizDotStatusService } from '@shared/services/flow/quiz-dot-status.service';
+import { QuizDotStatusService } from '@features/topic-quiz/play/flow/quiz-dot-status.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';

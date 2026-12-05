@@ -4,7 +4,7 @@ import { Observable, Subject } from 'rxjs';
 import { QuestionVerdictService } from './question-verdict.service';
 import type { QuestionCheckResult } from './question-verdict.types';
 import { TOPIC_QUIZ_VERDICT_ADAPTER } from './verdict-adapter';
-import { QuestionResolutionService } from '@shared/services/options/engine/question-resolution.service';
+import { QuestionResolutionService } from '@features/topic-quiz/play/options/engine/question-resolution.service';
 
 /**
  * EARLIER PICKS KEEP THEIR RED (display history), WITHOUT CHANGING THE VERDICT MAP'S MEANING.

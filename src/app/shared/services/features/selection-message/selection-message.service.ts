@@ -15,7 +15,7 @@ import {
 } from '@shared/services/features/verdict/authorized-correctness';
 import { norm } from '@shared/utils/text-norm';
 
-import { QuizDotStatusService } from '@shared/services/flow/quiz-dot-status.service';
+import { QuizDotStatusService } from '@features/topic-quiz/play/flow/quiz-dot-status.service';
 import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
 import type { QuestionVerdictState } from '@shared/services/features/verdict/question-verdict.types';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';

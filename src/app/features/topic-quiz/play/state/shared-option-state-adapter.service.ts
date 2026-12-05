@@ -2,7 +2,7 @@ import { Service, WritableSignal } from '@angular/core';
 
 import { FeedbackProps, Option, OptionBindings, QuizQuestion } from '@shared/models';
 
-import { OptionInteractionState } from '@shared/services/options/engine/option-interaction.service';
+import { OptionInteractionState } from '@features/topic-quiz/play/options/engine/option-interaction.service';
 
 export interface SharedOptionUiState {
   selectedOptionHistory: (number | string)[];

@@ -6,7 +6,7 @@ import { SK_DOT_CONFIRMED } from '@shared/constants/session-keys';
 
 import { NextButtonStateService } from '@features/topic-quiz/play/state/next-button-state.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
-import { QuizShuffleService } from '@shared/services/flow/quiz-shuffle.service';
+import { QuizShuffleService } from '@features/topic-quiz/play/flow/quiz-shuffle.service';
 import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { SelectionMessageService } from '@shared/services/features/selection-message/selection-message.service';

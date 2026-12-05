@@ -27,7 +27,7 @@ import { AnswerOptionsService } from '@shared/services/features/answer/answer-op
 import { AnswerSelectionService } from '@shared/services/features/answer/answer-selection.service';
 
 import { QqcQuestionLoaderService } from '@shared/services/features/qqc/qqc-question-loader.service';
-import { QuizQuestionManagerService } from '@shared/services/flow/quizquestionmgr.service';
+import { QuizQuestionManagerService } from '@features/topic-quiz/play/flow/quizquestionmgr.service';
 import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
 
 import { SharedOptionComponent } from '../shared-option-component/shared-option.component';

@@ -10,10 +10,10 @@ import { provideRouter } from '@angular/router';
 import { NEVER, Observable, of, Subject, throwError } from 'rxjs';
 
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
-import { QuizProgressionService } from '@shared/services/flow/quiz-progression.service';
-import { QuizDotStatusService } from '@shared/services/flow/quiz-dot-status.service';
+import { QuizProgressionService } from '@features/topic-quiz/play/flow/quiz-progression.service';
+import { QuizDotStatusService } from '@features/topic-quiz/play/flow/quiz-dot-status.service';
 import { QuizPersistenceService } from '@features/topic-quiz/play/state/quiz-persistence.service';
-import { QuizSetupService } from '@shared/services/flow/quiz-setup.service';
+import { QuizSetupService } from '@features/topic-quiz/play/flow/quiz-setup.service';
 import { SelectionMessageService } from '@shared/services/features/selection-message/selection-message.service';
 import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
 import type { QuestionCheckResult } from '@shared/services/features/verdict/question-verdict.types';

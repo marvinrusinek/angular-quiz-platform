@@ -18,7 +18,7 @@ import { InterviewWarmupCoordinatorService } from '@features/interview/services/
 import { SessionEngagementService } from '@features/topic-quiz/play/state/session-engagement.service';
 import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
-import { QuizDotStatusService } from '@shared/services/flow/quiz-dot-status.service';
+import { QuizDotStatusService } from '@features/topic-quiz/play/flow/quiz-dot-status.service';
 import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';

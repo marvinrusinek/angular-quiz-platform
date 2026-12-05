@@ -17,11 +17,11 @@ import {
 import { readSessionJson, removeSessionKey, writeSessionJson } from '@shared/utils/session-storage';
 
 import { ExplanationTextService } from '@shared/services/features/explanation/explanation-text.service';
-import { QuizDotStatusService } from '@shared/services/flow/quiz-dot-status.service';
+import { QuizDotStatusService } from '@features/topic-quiz/play/flow/quiz-dot-status.service';
 import { QuizPersistenceService } from '@features/topic-quiz/play/state/quiz-persistence.service';
 import { QuestionTimingService } from '@shared/services/features/timer/question-timing.service';
 import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
-import { QuizProgressionService } from '@shared/services/flow/quiz-progression.service';
+import { QuizProgressionService } from '@features/topic-quiz/play/flow/quiz-progression.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { ThemeService } from '@shared/services/ui/theme.service';

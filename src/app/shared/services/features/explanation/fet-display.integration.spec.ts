@@ -22,7 +22,7 @@ import { Option, QuestionType, QuizQuestion } from '@shared/models';
 
 import { ExplanationFormatterService } from './explanation-formatter.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
-import { QuizShuffleService } from '@shared/services/flow/quiz-shuffle.service';
+import { QuizShuffleService } from '@features/topic-quiz/play/flow/quiz-shuffle.service';
 
 describe('FET display integration', () => {
   // ── ExplanationFormatterService ──────────────────────────────

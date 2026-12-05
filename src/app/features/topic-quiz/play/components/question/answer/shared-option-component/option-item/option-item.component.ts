@@ -26,14 +26,14 @@ import {
   SharedOptionConfig
 } from '@shared/models';
 
-import { OptionService } from '@shared/services/options/view/option.service';
-import { QuestionResolutionService } from '@shared/services/options/engine/question-resolution.service';
+import { OptionService } from '@features/topic-quiz/play/options/view/option.service';
+import { QuestionResolutionService } from '@features/topic-quiz/play/options/engine/question-resolution.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';
 import { FeedbackPolicyService } from '@core/feedback/feedback-policy.service';
 
-import { OptionItemTimerStateService } from '@shared/services/options/view/option-item-timer-state.service';
+import { OptionItemTimerStateService } from '@features/topic-quiz/play/options/view/option-item-timer-state.service';
 
 import {
   hasAuthorizedCorrectSelection as hasAuthCorrectSelection,

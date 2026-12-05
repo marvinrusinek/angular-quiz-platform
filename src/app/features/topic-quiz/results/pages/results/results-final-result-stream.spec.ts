@@ -4,7 +4,7 @@ import { of, Subject } from 'rxjs';
 import { ChangeDetectorRef, signal } from '@angular/core';
 
 import { ResultsComponent } from './results.component';
-import { QuizDotStatusService } from '@shared/services/flow/quiz-dot-status.service';
+import { QuizDotStatusService } from '@features/topic-quiz/play/flow/quiz-dot-status.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';

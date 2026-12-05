@@ -13,7 +13,7 @@ import { OptionLockStateService } from '@features/topic-quiz/play/state/option-l
 import { QqcQuestionLoaderService } from '@shared/services/features/qqc/qqc-question-loader.service';
 import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
 import { QuizDataService } from '@features/topic-quiz/play/data/quizdata.service';
-import { QuizQuestionManagerService } from '@shared/services/flow/quizquestionmgr.service';
+import { QuizQuestionManagerService } from '@features/topic-quiz/play/flow/quizquestionmgr.service';
 import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';

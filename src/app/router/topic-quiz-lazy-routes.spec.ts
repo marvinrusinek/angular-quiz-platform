@@ -7,7 +7,7 @@ import { routes } from './quiz-routing.routes';
 import { QuizGuard } from './guards/quiz-guard';
 import { QuizResultGuard } from './guards/quiz-result-guard';
 import { QUIZ_PLAY_ROUTES } from './quiz-play.routes';
-import { QuizResolverService } from '@shared/services/flow/quiz-resolver.service';
+import { QuizResolverService } from '@features/topic-quiz/play/flow/quiz-resolver.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 
 /**

@@ -4,7 +4,7 @@ import { catchError, distinctUntilChanged, filter, map, take } from 'rxjs/operat
 
 import { Option, QuestionType, QuizQuestion } from '@shared/models';
 
-import { QuizShuffleService } from '@shared/services/flow/quiz-shuffle.service';
+import { QuizShuffleService } from '@features/topic-quiz/play/flow/quiz-shuffle.service';
 
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 

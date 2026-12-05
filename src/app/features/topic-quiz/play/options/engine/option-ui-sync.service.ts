@@ -9,8 +9,8 @@ import { writeSessionString } from '@shared/utils/session-storage';
 
 import { FeedbackService } from '@shared/services/features/feedback/feedback.service';
 import { NextButtonStateService } from '@features/topic-quiz/play/state/next-button-state.service';
-import { OptionLockPolicyService } from '@shared/services/options/policy/option-lock-policy.service';
-import { OptionSelectionPolicyService } from '@shared/services/options/policy/option-selection-policy.service';
+import { OptionLockPolicyService } from '@features/topic-quiz/play/options/policy/option-lock-policy.service';
+import { OptionSelectionPolicyService } from '@features/topic-quiz/play/options/policy/option-selection-policy.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { SelectionMessageService } from '@shared/services/features/selection-message/selection-message.service';

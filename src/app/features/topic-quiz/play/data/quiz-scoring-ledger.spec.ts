@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { QuizScoringService } from './quiz-scoring.service';
 import { QuizService } from './quiz.service';
-import { QuizShuffleService } from '@shared/services/flow/quiz-shuffle.service';
+import { QuizShuffleService } from '@features/topic-quiz/play/flow/quiz-shuffle.service';
 
 /**
  * The correctness ledger (`questionCorrectness`) is the single source of truth

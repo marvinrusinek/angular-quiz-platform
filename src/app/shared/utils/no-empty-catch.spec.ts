@@ -30,7 +30,7 @@ const GUARDED_DIRS = [
   'src/app/features/progress/pages',
   'src/app/features/topic-quiz/play/data',
   'src/app/features/topic-quiz/play/state',
-  'src/app/shared/services/flow',
+  'src/app/features/topic-quiz/play/flow',
   'src/app/shared/services/ui'
 ];
 

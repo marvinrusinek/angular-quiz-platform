@@ -4,7 +4,7 @@ import { AnswerComponent } from '../features/topic-quiz/play/components/question
 
 import { ANSWER_COMPONENT } from '@shared/tokens/answer-component.token';
 import { DynamicComponentService } from '@shared/services/ui/dynamic-component.service';
-import { QuizResolverService } from '@shared/services/flow/quiz-resolver.service';
+import { QuizResolverService } from '@features/topic-quiz/play/flow/quiz-resolver.service';
 
 import { QuizGuard } from './guards/quiz-guard';
 import { QUIZ_PLAY_PREFETCH_TAG } from './quiz-play-prefetch';

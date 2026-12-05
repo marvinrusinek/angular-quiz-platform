@@ -12,7 +12,7 @@ import {
   SK_SHUFFLED_QUESTIONS_QUIZ_ID
 } from '@shared/constants/session-keys';
 
-import { QuizShuffleService } from '@shared/services/flow/quiz-shuffle.service';
+import { QuizShuffleService } from '@features/topic-quiz/play/flow/quiz-shuffle.service';
 
 import { TopicQuizQuestionsService } from '@shared/services/api/topic-quiz-questions.service';
 import { questionsFromApiViews } from '@shared/utils/topic-quiz-content';

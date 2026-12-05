@@ -1,6 +1,6 @@
 import { Service, inject } from '@angular/core';
 
-import { QuizDotStatusService } from '@shared/services/flow/quiz-dot-status.service';
+import { QuizDotStatusService } from '@features/topic-quiz/play/flow/quiz-dot-status.service';
 
 import type { QuizContentComponent } from '@features/topic-quiz/play/pages/quiz/quiz-content/quiz-content.component';
 

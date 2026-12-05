@@ -32,7 +32,7 @@ import {
 } from '@shared/models';
 
 import { CqcQuestionNavService } from './cqc-question-nav.service';
-import { QuizDotStatusService } from '@shared/services/flow/quiz-dot-status.service';
+import { QuizDotStatusService } from '@features/topic-quiz/play/flow/quiz-dot-status.service';
 
 import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
 

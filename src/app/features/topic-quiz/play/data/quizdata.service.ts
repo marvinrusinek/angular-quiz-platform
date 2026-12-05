@@ -9,7 +9,7 @@ import { resolveIsMultiAnswer } from '@shared/utils/question-type-authority';
 import { TopicQuizQuestionsService } from '@shared/services/api/topic-quiz-questions.service';
 import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
 import { QuizService } from './quiz.service';
-import { QuizShuffleService } from '@shared/services/flow/quiz-shuffle.service';
+import { QuizShuffleService } from '@features/topic-quiz/play/flow/quiz-shuffle.service';
 
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { questionsFromApiViews } from '@shared/utils/topic-quiz-content';

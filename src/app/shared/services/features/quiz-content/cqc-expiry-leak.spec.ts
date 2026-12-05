@@ -2,10 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 
 import { CqcOrchestratorService } from './cqc-orchestrator.service';
-import { OptionItemTimerStateService } from '@shared/services/options/view/option-item-timer-state.service';
+import { OptionItemTimerStateService } from '@features/topic-quiz/play/options/view/option-item-timer-state.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';
-import { QuizDotStatusService } from '@shared/services/flow/quiz-dot-status.service';
+import { QuizDotStatusService } from '@features/topic-quiz/play/flow/quiz-dot-status.service';
 
 /**
  * Q1 EXPIRES → Q2 → PREVIOUS TO Q1 → Q2 AGAIN: Q2's OPTIONS MUST STAY SELECTABLE.

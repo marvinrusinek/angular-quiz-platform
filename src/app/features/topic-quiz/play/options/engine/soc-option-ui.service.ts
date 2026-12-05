@@ -5,9 +5,9 @@ import { resolveIsMultiAnswer } from '@shared/utils/question-type-authority';
 
 import { OptionBindings, SelectedOption } from '@shared/models';
 
-import { OptionLockService } from '@shared/services/options/policy/option-lock.service';
-import { OptionSelectionPolicyService } from '@shared/services/options/policy/option-selection-policy.service';
-import { OptionService } from '@shared/services/options/view/option.service';
+import { OptionLockService } from '@features/topic-quiz/play/options/policy/option-lock.service';
+import { OptionSelectionPolicyService } from '@features/topic-quiz/play/options/policy/option-selection-policy.service';
+import { OptionService } from '@features/topic-quiz/play/options/view/option.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
 import { currentOptionCorrectness } from '@features/topic-quiz/play/components/question/answer/shared-option-component/option-item/helpers/option-item-correctness';

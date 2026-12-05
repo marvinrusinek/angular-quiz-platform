@@ -7,7 +7,7 @@ import { provideRouter } from '@angular/router';
 import { NEVER, Observable, Subject } from 'rxjs';
 
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
-import { QuizSetupService } from '@shared/services/flow/quiz-setup.service';
+import { QuizSetupService } from '@features/topic-quiz/play/flow/quiz-setup.service';
 import { SelectionMessageService } from '@shared/services/features/selection-message/selection-message.service';
 import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
 import type { QuestionCheckResult } from '@shared/services/features/verdict/question-verdict.types';

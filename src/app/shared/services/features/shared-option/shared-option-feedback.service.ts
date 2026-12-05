@@ -10,8 +10,8 @@ import {
 } from '@shared/models';
 
 import { FeedbackService } from '@shared/services/features/feedback/feedback.service';
-import { OptionClickHandlerService } from '@shared/services/options/engine/option-click-handler.service';
-import { OptionService } from '@shared/services/options/view/option.service';
+import { OptionClickHandlerService } from '@features/topic-quiz/play/options/engine/option-click-handler.service';
+import { OptionService } from '@features/topic-quiz/play/options/view/option.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 

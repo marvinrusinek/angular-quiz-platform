@@ -456,10 +456,13 @@ export class InterviewSessionComponent implements OnInit, OnDestroy {
     this.submitStarted = true;
     this._finalizing.set(true);
     this.submitError.set(null);
-    this.timer.stop();
 
     try {
+      // The countdown keeps running while the request is pending (the server deadline does not wait for us), so a failed
+      // submission leaves the display live, retry possible and expiry still able to fire. It stops only once the backend has
+      // CONFIRMED the submission, right before leaving for the results page, and nothing restarts it afterwards.
       await this.session.submit();
+      this.timer.stop();
       await this.router.navigate(['/interview/results', this.session.sessionId()]);
     } catch {
       // Backend unavailable → stay locked, keep the reference, offer a retry.

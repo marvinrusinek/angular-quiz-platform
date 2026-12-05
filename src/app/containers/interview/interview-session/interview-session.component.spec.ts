@@ -1352,3 +1352,116 @@ describe('recovering a finished session from the retry state', () => {
     });
   });
 });
+
+describe('timer lifecycle during Submit Assessment', () => {
+  const running = (): boolean => (TestBed.inject(BackendInterviewTimerService) as unknown as { intervalId: unknown }).intervalId !== null;
+  const OUTAGE = () => throwError(() => new InterviewApiError('BACKEND_UNAVAILABLE', 0));
+
+  it('keeps running while the Submit Assessment dialog is open and after Continue Assessment', () => {
+    render();
+    expect(running()).toBe(true);
+    component.onShowResults();
+    expect(component.submitDialogData()).not.toBeNull();
+    expect(running()).toBe(true);
+    component.onSubmitDialogClosed(false); // Continue Assessment
+    expect(component.submitDialogData()).toBeNull();
+    expect(running()).toBe(true);
+    expect(api.submitSession).not.toHaveBeenCalled();
+  });
+
+  it('keeps running while the backend submission is PENDING, and stops only when it succeeds, BEFORE navigating', async () => {
+    render();
+    const gate = new Subject<unknown>();
+    api.submitSession.mockReturnValue(gate);
+    const stopSpy = jest.spyOn(TestBed.inject(BackendInterviewTimerService), 'stop');
+    let runningAtNavigation: boolean | null = null;
+    (router.navigate as jest.Mock).mockImplementation(() => {
+      runningAtNavigation = running();
+      return Promise.resolve(true);
+    });
+
+    component.onShowResults();
+    component.onSubmitDialogClosed(true); // Submit Assessment
+    await settleMicrotasks();
+    expect(api.submitSession).toHaveBeenCalledTimes(1);
+    expect(running()).toBe(true); // pending
+    expect(stopSpy).not.toHaveBeenCalled();
+
+    gate.next({ sessionId: 'is_1' });
+    gate.complete();
+    await settleMicrotasks();
+    await settleMicrotasks();
+    expect(stopSpy).toHaveBeenCalledTimes(1);
+    expect(runningAtNavigation).toBe(false); // already stopped when navigation began
+    expect(running()).toBe(false);
+    expect(router.navigate).toHaveBeenCalledWith(['/interview/results', 'is_1']);
+  });
+
+  it('a FAILED submission leaves the timer running so the user can retry, and a retry that succeeds stops it', async () => {
+    render();
+    api.submitSession.mockReturnValue(OUTAGE());
+    await invokeSubmit();
+    expect(component.submitError()).toBeTruthy();
+    expect(running()).toBe(true);
+
+    api.submitSession.mockReturnValue(of({ sessionId: 'is_1' }));
+    await component.retrySubmit();
+    expect(running()).toBe(false);
+    expect(api.submitSession).toHaveBeenCalledTimes(2);
+    expect(router.navigate).toHaveBeenCalledWith(['/interview/results', 'is_1']);
+  });
+
+  it('EXPIRY while the dialog is open closes it and submits exactly once', async () => {
+    render();
+    api.submitSession.mockReturnValue(of({ sessionId: 'is_1' }));
+    component.onShowResults();
+    expect(component.submitDialogData()).not.toBeNull();
+
+    TestBed.inject(BackendInterviewTimerService).syncFromServer(0, 900);
+    await settleMicrotasks();
+    await settleMicrotasks();
+    expect(component.submitDialogData()).toBeNull();
+    expect(api.submitSession).toHaveBeenCalledTimes(1);
+    expect(running()).toBe(false);
+  });
+
+  it('manual and automatic submission cannot conflict: expiry while a manual submit is pending adds no second request, and the late "Submit" report is ignored', async () => {
+    render();
+    const gate = new Subject<unknown>();
+    api.submitSession.mockReturnValue(gate);
+    component.onShowResults();
+    component.onSubmitDialogClosed(true);
+    await settleMicrotasks();
+
+    TestBed.inject(BackendInterviewTimerService).syncFromServer(0, 900); // the deadline passes mid-request
+    await settleMicrotasks();
+    component.onSubmitDialogClosed(true); // a stale confirm must not start another
+    await settleMicrotasks();
+    expect(api.submitSession).toHaveBeenCalledTimes(1);
+
+    gate.next({ sessionId: 'is_1' });
+    gate.complete();
+    await settleMicrotasks();
+    await settleMicrotasks();
+    expect(api.submitSession).toHaveBeenCalledTimes(1);
+    expect(router.navigate).toHaveBeenCalledTimes(1);
+  });
+
+  it('never restarts the timer after a successful submission', async () => {
+    render();
+    api.submitSession.mockReturnValue(of({ sessionId: 'is_1' }));
+    const syncSpy = jest.spyOn(TestBed.inject(BackendInterviewTimerService), 'syncFromServer');
+    await invokeSubmit();
+    fixture.detectChanges();
+    await settleMicrotasks();
+    expect(syncSpy).not.toHaveBeenCalled();
+    expect(running()).toBe(false);
+  });
+
+  it('cleans the interval up when the page is destroyed', () => {
+    render();
+    expect(running()).toBe(true);
+    fixture.destroy();
+    expect(running()).toBe(false);
+  });
+});

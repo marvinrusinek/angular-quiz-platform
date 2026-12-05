@@ -58,7 +58,7 @@ import type { InterviewResultViewModel } from '@shared/models/interview/intervie
   // The readiness stylesheet supplies the Narrator-verified h1 classes used in the template.
   styleUrls: [
     './interview-history-detail.component.scss',
-    '../../../components/interview/interview-readiness/interview-readiness.component.scss'
+    '../../components/interview-readiness/interview-readiness.component.scss'
   ],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush

@@ -12,7 +12,7 @@ import {
 import { provideServiceWorker } from '@angular/service-worker';
 
 import { routes } from './app/router/quiz-routing.routes';
-import { QuizPlayPrefetchStrategy } from './app/router/quiz-play-prefetch';
+import { QuizPlayPrefetchStrategy } from './app/core/routing/quiz-play-prefetch';
 import { AppComponent } from './app/app.component';
 import { PwaUpdateService } from '@shared/services/pwa-update.service';
 import { GlobalErrorHandler, installGlobalErrorLogging } from '@shared/utils/error-logging';

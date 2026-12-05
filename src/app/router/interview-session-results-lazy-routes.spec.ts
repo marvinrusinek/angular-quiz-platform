@@ -1,6 +1,6 @@
 import { routes } from './quiz-routing.routes';
-import { BackendInterviewSessionGuard } from './guards/backend-interview-session-guard';
-import { BackendInterviewResultGuard } from './guards/backend-interview-result-guard';
+import { BackendInterviewSessionGuard } from '../features/interview/guards/backend-interview-session-guard';
+import { BackendInterviewResultGuard } from '../features/interview/guards/backend-interview-result-guard';
 
 /**
  * Interview Session and Interview Results are lazy-loaded. Only HOW the component is loaded changed: paths, parameters,

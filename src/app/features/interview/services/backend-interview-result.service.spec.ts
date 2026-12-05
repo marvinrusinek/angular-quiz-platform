@@ -10,7 +10,7 @@ import { of, throwError } from 'rxjs';
 import { BackendInterviewResultService } from './backend-interview-result.service';
 import { BackendInterviewSessionService } from './backend-interview-session.service';
 import { InterviewSessionReferenceStorage } from './interview-session-reference.storage';
-import { BackendInterviewResultGuard } from '../../../router/guards/backend-interview-result-guard';
+import { BackendInterviewResultGuard } from '../guards/backend-interview-result-guard';
 import { InterviewApiService } from '@features/interview/services/api/interview-api.service';
 import {
   InterviewApiError,

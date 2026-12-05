@@ -1,6 +1,6 @@
 import { routes } from './quiz-routing.routes';
-import { interviewHistoryFragmentGuard } from './guards/interview-history-fragment-guard';
-import { BackendInterviewResultGuard } from './guards/backend-interview-result-guard';
+import { interviewHistoryFragmentGuard } from '../features/interview/guards/interview-history-fragment-guard';
+import { BackendInterviewResultGuard } from '../features/interview/guards/backend-interview-result-guard';
 
 /**
  * Interview History and Interview Report are lazy-loaded. Only HOW the component is loaded changed: paths, order,

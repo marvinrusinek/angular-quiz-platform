@@ -1,5 +1,5 @@
 import { routes } from './quiz-routing.routes';
-import { interviewHistoryFragmentGuard } from './guards/interview-history-fragment-guard';
+import { interviewHistoryFragmentGuard } from '../features/interview/guards/interview-history-fragment-guard';
 
 const find = (path: string) => routes.find((r) => r.path === path);
 

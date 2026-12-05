@@ -4,9 +4,9 @@ import { provideRouter, Router, type Route } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { routes } from './quiz-routing.routes';
-import { QuizGuard } from './guards/quiz-guard';
-import { QuizResultGuard } from './guards/quiz-result-guard';
-import { QUIZ_PLAY_ROUTES } from './quiz-play.routes';
+import { QuizGuard } from '../features/topic-quiz/guards/quiz-guard';
+import { QuizResultGuard } from '../features/topic-quiz/guards/quiz-result-guard';
+import { QUIZ_PLAY_ROUTES } from '../features/topic-quiz/play/quiz-play.routes';
 import { QuizResolverService } from '@features/topic-quiz/play/flow/quiz-resolver.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 

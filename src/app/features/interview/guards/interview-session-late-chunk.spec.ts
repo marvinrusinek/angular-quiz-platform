@@ -6,7 +6,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
 
-import { routes } from '../quiz-routing.routes';
+import { routes } from '../../../router/quiz-routing.routes';
 import { BackendInterviewSessionService } from '@features/interview/services/backend-interview-session.service';
 import { BackendInterviewResultService } from '@features/interview/services/backend-interview-result.service';
 import { BackendInterviewTimerService } from '@features/interview/services/backend-interview-timer.service';

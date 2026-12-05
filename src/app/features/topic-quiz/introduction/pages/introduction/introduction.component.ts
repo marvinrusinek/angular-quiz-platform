@@ -27,7 +27,7 @@ import { catchError, map, switchMap, tap, timeout } from 'rxjs/operators';
 import { Quiz, QuizDifficulty, QuizQuestion } from '@shared/models';
 
 import { SlideLeftToRightAnimation } from '../../../../../animations/animations';
-import { QuizPlayPrefetchStrategy } from '../../../../../router/quiz-play-prefetch';
+import { QuizPlayPrefetchStrategy } from '@core/routing/quiz-play-prefetch';
 import { SoundPlayerService } from '@shared/services/ui/sound-player.service';
 import { IntroExposedTextDirective } from '../../../../../directives/intro-exposed-text.directive';
 import { introImageAspectRatio, introImageIsPadded } from './intro-image-aspect';

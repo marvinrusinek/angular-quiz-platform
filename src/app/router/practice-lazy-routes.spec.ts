@@ -1,6 +1,6 @@
 import { routes } from './quiz-routing.routes';
-import { PracticeSessionGuard } from './guards/practice-session-guard';
-import { PracticeResultGuard } from './guards/practice-result-guard';
+import { PracticeSessionGuard } from '../features/weak-areas-practice/guards/practice-session-guard';
+import { PracticeResultGuard } from '../features/weak-areas-practice/guards/practice-result-guard';
 
 /**
  * Weak Areas Practice and Practice Results are lazy-loaded. Only HOW the component is loaded changed: paths, order and guards are

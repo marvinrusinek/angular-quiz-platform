@@ -1,14 +1,14 @@
 import { Routes } from '@angular/router';
 
-import { QUIZ_PLAY_PREFETCH_TAG } from './quiz-play-prefetch';
+import { QUIZ_PLAY_PREFETCH_TAG } from '../core/routing/quiz-play-prefetch';
 import { QuizSelectionComponent } from '../features/quiz-selection/pages/quiz-selection/quiz-selection.component';
-import { BackendInterviewSessionGuard } from './guards/backend-interview-session-guard';
+import { BackendInterviewSessionGuard } from '../features/interview/guards/backend-interview-session-guard';
 
-import { QuizResultGuard } from './guards/quiz-result-guard';
-import { PracticeSessionGuard } from './guards/practice-session-guard';
-import { PracticeResultGuard } from './guards/practice-result-guard';
-import { BackendInterviewResultGuard } from './guards/backend-interview-result-guard';
-import { interviewHistoryFragmentGuard } from './guards/interview-history-fragment-guard';
+import { QuizResultGuard } from '../features/topic-quiz/guards/quiz-result-guard';
+import { PracticeSessionGuard } from '../features/weak-areas-practice/guards/practice-session-guard';
+import { PracticeResultGuard } from '../features/weak-areas-practice/guards/practice-result-guard';
+import { BackendInterviewResultGuard } from '../features/interview/guards/backend-interview-result-guard';
+import { interviewHistoryFragmentGuard } from '../features/interview/guards/interview-history-fragment-guard';
 
 export const routes: Routes = [
   {
@@ -32,7 +32,7 @@ export const routes: Routes = [
   {
     path: 'quiz/question/:quizId/:questionIndex',
     // Quiz Play is a lazy ROUTE CONFIG (see quiz-play.routes.ts): its guard, resolver and AnswerComponent provider live there.
-    loadChildren: () => import('./quiz-play.routes').then((m) => m.QUIZ_PLAY_ROUTES),
+    loadChildren: () => import('../features/topic-quiz/play/quiz-play.routes').then((m) => m.QUIZ_PLAY_ROUTES),
     // Preloaded only on request from the Introduction (see quiz-play-prefetch.ts); never on the landing page.
     data: { prefetch: QUIZ_PLAY_PREFETCH_TAG }
   },

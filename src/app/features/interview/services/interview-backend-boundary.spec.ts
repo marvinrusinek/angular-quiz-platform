@@ -51,15 +51,15 @@ const INTERVIEW_RUNTIME = [
   'features/interview/services/interview-result-history.adapter.ts',
   'features/interview/services/interview-catalog.service.ts',
   'features/interview/services/interview-readiness.service.ts',
-  'router/guards/backend-interview-session-guard.ts',
-  'router/guards/backend-interview-result-guard.ts'
+  'features/interview/guards/backend-interview-session-guard.ts',
+  'features/interview/guards/backend-interview-result-guard.ts'
 ];
 
 describe('the legacy Interview pipeline is gone', () => {
   it.each([
     'features/interview/services/interview-session.service.ts',
-    'router/guards/interview-result-guard.ts',
-    'router/guards/interview-session-guard.ts',
+    'features/interview/guards/interview-result-guard.ts',
+    'features/interview/guards/interview-session-guard.ts',
     'features/interview/pages/interview-session-handoff/interview-session-handoff.component.ts'
   ])('%s no longer exists', (relative) => {
     expect(() => read(relative)).toThrow();

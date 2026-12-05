@@ -4,7 +4,7 @@ import { OptionBindings } from '@shared/models';
 
 import { QuizDotStatusService } from '@features/topic-quiz/play/flow/quiz-dot-status.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
-import { TimerService } from '@shared/services/features/timer/timer.service';
+import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
 
 /**
  * Timer-expiry probes for option-item visual state.

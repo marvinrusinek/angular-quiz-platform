@@ -27,7 +27,7 @@ import { QuizScoringService } from './quiz-scoring.service';
 import { QuizSessionManagerService } from './quiz-session-manager.service';
 import { QuizShuffleService } from '@features/topic-quiz/play/flow/quiz-shuffle.service';
 import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
-import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
+import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
 import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
 
 import {

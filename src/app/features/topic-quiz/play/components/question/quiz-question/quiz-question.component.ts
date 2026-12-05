@@ -36,14 +36,14 @@ import {
   SharedOptionConfig
 } from '@shared/models';
 
-import { ExplanationTextService } from '@shared/services/features/explanation/explanation-text.service';
+import { ExplanationTextService } from '@features/topic-quiz/play/services/explanation/explanation-text.service';
 import { NextButtonStateService } from '@features/topic-quiz/play/state/next-button-state.service';
-import { QqcQuestionLoaderService } from '@shared/services/features/qqc/qqc-question-loader.service';
-import { QuizQuestionFacadeService } from '@shared/services/features/qqc/quiz-question-facade.service';
+import { QqcQuestionLoaderService } from '@features/topic-quiz/play/services/qqc/qqc-question-loader.service';
+import { QuizQuestionFacadeService } from '@features/topic-quiz/play/services/qqc/quiz-question-facade.service';
 import { QuizQuestionManagerService } from '@features/topic-quiz/play/flow/quizquestionmgr.service';
 import { QuizShuffleService } from '@features/topic-quiz/play/flow/quiz-shuffle.service';
-import { SelectionMessageService } from '@shared/services/features/selection-message/selection-message.service';
-import { TimerService } from '@shared/services/features/timer/timer.service';
+import { SelectionMessageService } from '@features/topic-quiz/play/services/selection-message/selection-message.service';
+import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
 
 import { SharedOptionComponent } from '../answer/shared-option-component/shared-option.component';
 

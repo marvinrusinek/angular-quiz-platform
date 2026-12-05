@@ -6,8 +6,8 @@ import {
   hasAuthorizedCorrectSelection,
   isCurrentOptionCorrect
 } from './option-item-correctness';
-import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
-import { TOPIC_QUIZ_VERDICT_ADAPTER } from '@shared/services/features/verdict/verdict-adapter';
+import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
+import { TOPIC_QUIZ_VERDICT_ADAPTER } from '@features/topic-quiz/play/services/verdict/verdict-adapter';
 import { setQuizDataCache } from '@shared/quiz-data-cache';
 import type { OptionBindings, Quiz } from '@shared/models';
 import type { QuizService } from '@features/topic-quiz/play/data/quiz.service';

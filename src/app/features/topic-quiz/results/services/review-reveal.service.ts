@@ -7,7 +7,7 @@ import { norm } from '@shared/utils/text-norm';
 import {
   ReviewRevealRateLimitedError,
   TopicQuizAttemptService
-} from '@shared/services/features/verdict/topic-quiz-attempt.service';
+} from '@features/topic-quiz/play/services/verdict/topic-quiz-attempt.service';
 
 /** At most this many `/check` calls in flight at once. */
 export const REVIEW_REVEAL_CONCURRENCY = 2;

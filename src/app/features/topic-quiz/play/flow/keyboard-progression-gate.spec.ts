@@ -7,8 +7,8 @@ import { QuizSetupService } from './quiz-setup.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
-import { TimerService } from '@shared/services/features/timer/timer.service';
-import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
+import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
+import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
 
 /**
  * A LITERAL, real `KeyboardEvent` dispatched through the REAL

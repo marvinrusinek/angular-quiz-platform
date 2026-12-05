@@ -5,15 +5,15 @@ import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 
 import { SocAnswerProcessingService } from './soc-answer-processing.service';
-import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
+import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
-import { TimerService } from '@shared/services/features/timer/timer.service';
+import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
 import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
 import {
   IDLE_VERDICT_STATE,
   type QuestionVerdictState
-} from '@shared/services/features/verdict/question-verdict.types';
+} from '@features/topic-quiz/play/services/verdict/question-verdict.types';
 
 /**
  * "Is the durable selection perfect?" — the flag behind the all-correct

@@ -3,18 +3,18 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { of } from 'rxjs';
 
 import { QuizNavigationService } from './quiz-navigation.service';
-import { ExplanationTextService } from '@shared/services/features/explanation/explanation-text.service';
+import { ExplanationTextService } from '@features/topic-quiz/play/services/explanation/explanation-text.service';
 import { NextButtonStateService } from '@features/topic-quiz/play/state/next-button-state.service';
 import { OptionLockStateService } from '@features/topic-quiz/play/state/option-lock-state.service';
-import { QqcQuestionLoaderService } from '@shared/services/features/qqc/qqc-question-loader.service';
-import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
+import { QqcQuestionLoaderService } from '@features/topic-quiz/play/services/qqc/qqc-question-loader.service';
+import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
 import { QuizDataService } from '@features/topic-quiz/play/data/quizdata.service';
 import { QuizQuestionManagerService } from '@features/topic-quiz/play/flow/quizquestionmgr.service';
 import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
-import { TimerService } from '@shared/services/features/timer/timer.service';
+import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
 
 /** A stand-in whose every method is a jest.fn() unless overridden (QuizNavigationService has 13 collaborators, most irrelevant here). */
 function stub<T extends object>(overrides: T = {} as T): any {

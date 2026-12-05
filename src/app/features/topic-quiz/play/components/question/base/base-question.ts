@@ -22,7 +22,7 @@ import {
 } from '@shared/models';
 
 import { DynamicComponentService } from '@shared/services/ui/dynamic-component.service';
-import { FeedbackService } from '@shared/services/features/feedback/feedback.service';
+import { FeedbackService } from '@features/topic-quiz/play/services/feedback/feedback.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';

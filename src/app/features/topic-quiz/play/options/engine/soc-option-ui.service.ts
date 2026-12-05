@@ -9,7 +9,7 @@ import { OptionLockService } from '@features/topic-quiz/play/options/policy/opti
 import { OptionSelectionPolicyService } from '@features/topic-quiz/play/options/policy/option-selection-policy.service';
 import { OptionService } from '@features/topic-quiz/play/options/view/option.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
-import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
+import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
 import { currentOptionCorrectness } from '@features/topic-quiz/play/components/question/answer/shared-option-component/option-item/helpers/option-item-correctness';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 

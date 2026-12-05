@@ -5,8 +5,8 @@ import { Option, OptionBindings } from '@shared/models';
 
 import { SK_SEL_Q } from '@shared/constants/session-keys';
 
-import { ExplanationTextService } from '@shared/services/features/explanation/explanation-text.service';
-import { FeedbackService } from '@shared/services/features/feedback/feedback.service';
+import { ExplanationTextService } from '@features/topic-quiz/play/services/explanation/explanation-text.service';
+import { FeedbackService } from '@features/topic-quiz/play/services/feedback/feedback.service';
 import { OptionBindingFactoryService } from './option-binding-factory.service';
 import { OptionClickHandlerService } from './option-click-handler.service';
 import { OptionService } from '@features/topic-quiz/play/options/view/option.service';

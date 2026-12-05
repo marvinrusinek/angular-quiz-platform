@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { QuestionResolutionService } from './question-resolution.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
-import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
+import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
 import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
 
 /**

@@ -14,16 +14,16 @@ import { QuizProgressionService } from '@features/topic-quiz/play/flow/quiz-prog
 import { QuizDotStatusService } from '@features/topic-quiz/play/flow/quiz-dot-status.service';
 import { QuizPersistenceService } from '@features/topic-quiz/play/state/quiz-persistence.service';
 import { QuizSetupService } from '@features/topic-quiz/play/flow/quiz-setup.service';
-import { SelectionMessageService } from '@shared/services/features/selection-message/selection-message.service';
-import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
-import type { QuestionCheckResult } from '@shared/services/features/verdict/question-verdict.types';
-import { TOPIC_QUIZ_VERDICT_ADAPTER } from '@shared/services/features/verdict/verdict-adapter';
+import { SelectionMessageService } from '@features/topic-quiz/play/services/selection-message/selection-message.service';
+import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
+import type { QuestionCheckResult } from '@features/topic-quiz/play/services/verdict/question-verdict.types';
+import { TOPIC_QUIZ_VERDICT_ADAPTER } from '@features/topic-quiz/play/services/verdict/verdict-adapter';
 import { NextButtonStateService } from '@features/topic-quiz/play/state/next-button-state.service';
-import { TopicQuizAttemptService } from '@shared/services/features/verdict/topic-quiz-attempt.service';
+import { TopicQuizAttemptService } from '@features/topic-quiz/play/services/verdict/topic-quiz-attempt.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
-import { TimerService } from '@shared/services/features/timer/timer.service';
+import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
 import { CURRENT_CHECK_FAILED_MESSAGE } from '@shared/utils/verdict-notice';
-import { AnswerAnnouncementCoordinatorService } from '@shared/services/features/shared-option/answer-announcement-coordinator.service';
+import { AnswerAnnouncementCoordinatorService } from '@features/topic-quiz/play/services/shared-option/answer-announcement-coordinator.service';
 
 import { VerdictNoticeComponent } from '../../components/verdict-notice/verdict-notice.component';
 import { QuizComponent } from './quiz.component';

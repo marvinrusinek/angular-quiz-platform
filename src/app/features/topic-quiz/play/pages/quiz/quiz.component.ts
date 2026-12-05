@@ -41,28 +41,28 @@ import {
 } from '@shared/models';
 
 import { NextButtonStateService } from '@features/topic-quiz/play/state/next-button-state.service';
-import { QqcQuestionLoaderService } from '@shared/services/features/qqc/qqc-question-loader.service';
+import { QqcQuestionLoaderService } from '@features/topic-quiz/play/services/qqc/qqc-question-loader.service';
 import { QuizDotStatusService } from '@features/topic-quiz/play/flow/quiz-dot-status.service';
 import { QuizInitializationService } from '@features/topic-quiz/play/flow/quiz-initialization.service';
 import { QuizNavigationService } from '@features/topic-quiz/play/flow/quiz-navigation.service';
 import { QuizPersistenceService } from '@features/topic-quiz/play/state/quiz-persistence.service';
 import { QuizProgressionService } from '@features/topic-quiz/play/flow/quiz-progression.service';
-import { TopicQuizAttemptService } from '@shared/services/features/verdict/topic-quiz-attempt.service';
+import { TopicQuizAttemptService } from '@features/topic-quiz/play/services/verdict/topic-quiz-attempt.service';
 import { QuizResetService } from '@features/topic-quiz/play/flow/quiz-reset.service';
 import { QuizRouteService } from '@features/topic-quiz/play/flow/quiz-route.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
 import { QuizQuestionManagerService } from '@features/topic-quiz/play/flow/quizquestionmgr.service';
-import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
-import { AnswerAnnouncementCoordinatorService } from '@shared/services/features/shared-option/answer-announcement-coordinator.service';
+import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
+import { AnswerAnnouncementCoordinatorService } from '@features/topic-quiz/play/services/shared-option/answer-announcement-coordinator.service';
 import { QuizSetupService } from '@features/topic-quiz/play/flow/quiz-setup.service';
 import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import {
   SHOW_RESULTS_MSG,
   SelectionMessageService
-} from '@shared/services/features/selection-message/selection-message.service';
-import { TimerService } from '@shared/services/features/timer/timer.service';
+} from '@features/topic-quiz/play/services/selection-message/selection-message.service';
+import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
 
 import { QuizContentComponent } from './quiz-content/quiz-content.component';
 import { QuizHeaderComponent } from './quiz-header/quiz-header.component';
@@ -84,12 +84,12 @@ import { loadedNavigationType } from '@shared/utils/direct-entry';
 import { focusWithRing } from '@shared/utils/focus-ring';
 import { norm } from '@shared/utils/text-norm';
 import { swallow } from '@shared/utils/error-logging';
-import { verdictStateForDisplayIndex } from '@shared/services/features/verdict/authorized-correctness';
+import { verdictStateForDisplayIndex } from '@features/topic-quiz/play/services/verdict/authorized-correctness';
 import { buildVerdictNotice, type VerdictNotice } from '@shared/utils/verdict-notice';
 import {
   blocksIntermediateProgression,
   questionBlocksResults
-} from '@shared/services/features/verdict/progression-gate';
+} from '@features/topic-quiz/play/services/verdict/progression-gate';
 import { topicQuizDocumentTitle } from '@shared/utils/topic-quiz-document-title';
 import { VerdictNoticeComponent } from '../../components/verdict-notice/verdict-notice.component';
 

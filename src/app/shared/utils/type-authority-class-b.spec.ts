@@ -13,7 +13,7 @@ import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuizShuffleService } from '@features/topic-quiz/play/flow/quiz-shuffle.service';
 import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
-import { SelectionMessageService } from '@shared/services/features/selection-message/selection-message.service';
+import { SelectionMessageService } from '@features/topic-quiz/play/services/selection-message/selection-message.service';
 import { OptionClickHandlerService } from '@features/topic-quiz/play/options/engine/option-click-handler.service';
 import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
 

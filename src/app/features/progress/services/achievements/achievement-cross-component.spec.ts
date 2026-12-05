@@ -21,7 +21,7 @@ import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuizDotStatusService } from '@features/topic-quiz/play/flow/quiz-dot-status.service';
 import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
-import { TimerService } from '@shared/services/features/timer/timer.service';
+import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
 import { ScoreAnalysisService } from '@features/topic-quiz/results/services/score-analysis.service';
 import { TopicPerformanceHistoryService } from '@features/progress/services/topic-performance-history.service';
 import { ThemeService } from '@shared/services/ui/theme.service';

@@ -11,13 +11,13 @@ import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.serv
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { SocAnswerProcessingService } from './soc-answer-processing.service';
 import { SocOptionUiService } from './soc-option-ui.service';
-import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
-import { TimerService } from '@shared/services/features/timer/timer.service';
+import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
+import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
 import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
 import {
   allCorrectSelectedFromVerdict,
   verdictStateForDisplayIndex
-} from '@shared/services/features/verdict/authorized-correctness';
+} from '@features/topic-quiz/play/services/verdict/authorized-correctness';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { norm } from '@shared/utils/text-norm';
 

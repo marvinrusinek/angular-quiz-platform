@@ -3,14 +3,14 @@ import { inject, Service } from '@angular/core';
 import { SK_DOT_CONFIRMED, SK_MULTI_PERFECT, SK_SEL_Q } from '@shared/constants/session-keys';
 import { readSessionString } from '@shared/utils/session-storage';
 
-import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
-import type { QuestionVerdictState } from '@shared/services/features/verdict/question-verdict.types';
+import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
+import type { QuestionVerdictState } from '@features/topic-quiz/play/services/verdict/question-verdict.types';
 import {
   allCorrectSelectedFromVerdict,
   authorizedCorrectTexts,
   selectedVerdictFor,
   verdictStateForDisplayIndex
-} from '@shared/services/features/verdict/authorized-correctness';
+} from '@features/topic-quiz/play/services/verdict/authorized-correctness';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';

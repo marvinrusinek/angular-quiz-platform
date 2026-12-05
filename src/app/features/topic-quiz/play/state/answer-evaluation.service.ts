@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { Option, QuestionType, QuizQuestion, SelectedOption } from '@shared/models';
 
 import { OptionIdResolverService } from './option-id-resolver.service';
-import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
+import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 
 import { isOptionCorrect } from '@shared/utils/is-option-correct';

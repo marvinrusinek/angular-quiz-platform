@@ -12,13 +12,13 @@ import {
 import { SK_DOT_CONFIRMED, SK_MULTI_PERFECT } from '@shared/constants/session-keys';
 import { writeSessionString } from '@shared/utils/session-storage';
 
-import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
-import { TopicQuizDotVerdictSyncService } from '@shared/services/features/verdict/dot-verdict-sync.service';
+import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
+import { TopicQuizDotVerdictSyncService } from '@features/topic-quiz/play/services/verdict/dot-verdict-sync.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
-import { SelectionMessageService } from '@shared/services/features/selection-message/selection-message.service';
-import { TimerService } from '@shared/services/features/timer/timer.service';
+import { SelectionMessageService } from '@features/topic-quiz/play/services/selection-message/selection-message.service';
+import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import {
   declaredIsMultiAnswer,

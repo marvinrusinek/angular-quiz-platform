@@ -5,16 +5,16 @@ import { ActivatedRoute } from '@angular/router';
 import { Observable, Subject, of } from 'rxjs';
 
 import { SocAnswerProcessingService } from './soc-answer-processing.service';
-import { FeedbackService } from '@shared/services/features/feedback/feedback.service';
-import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
-import { TOPIC_QUIZ_VERDICT_ADAPTER } from '@shared/services/features/verdict/verdict-adapter';
+import { FeedbackService } from '@features/topic-quiz/play/services/feedback/feedback.service';
+import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
+import { TOPIC_QUIZ_VERDICT_ADAPTER } from '@features/topic-quiz/play/services/verdict/verdict-adapter';
 import type {
   QuestionCheckResult,
   QuestionExpiredResult
-} from '@shared/services/features/verdict/question-verdict.types';
+} from '@features/topic-quiz/play/services/verdict/question-verdict.types';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
-import { TimerService } from '@shared/services/features/timer/timer.service';
+import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
 import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
 
 /**

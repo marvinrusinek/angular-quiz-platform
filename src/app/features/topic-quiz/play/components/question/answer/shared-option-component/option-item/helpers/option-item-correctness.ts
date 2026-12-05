@@ -1,12 +1,12 @@
 import { OptionBindings } from '@shared/models';
 
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
-import type { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
+import type { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
 
 import {
   questionTextForDisplayIndex,
   verdictStateForDisplayIndex
-} from '@shared/services/features/verdict/authorized-correctness';
+} from '@features/topic-quiz/play/services/verdict/authorized-correctness';
 import { norm } from '@shared/utils/text-norm';
 
 /**

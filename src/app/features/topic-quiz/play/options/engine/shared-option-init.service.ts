@@ -15,11 +15,11 @@ import {
 
 import { QUESTION_ROUTE_REGEX } from '@shared/constants/route-patterns';
 
-import { ExplanationTextService } from '@shared/services/features/explanation/explanation-text.service';
-import { FeedbackService } from '@shared/services/features/feedback/feedback.service';
+import { ExplanationTextService } from '@features/topic-quiz/play/services/explanation/explanation-text.service';
+import { FeedbackService } from '@features/topic-quiz/play/services/feedback/feedback.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
-import { TimerService } from '@shared/services/features/timer/timer.service';
+import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
 
 import { norm } from '@shared/utils/text-norm';
 import { swallow } from '@shared/utils/error-logging';

@@ -22,11 +22,11 @@ import {
   SharedOptionConfig
 } from '@shared/models';
 
-import { AnswerBindingsService } from '@shared/services/features/answer/answer-bindings.service';
-import { AnswerOptionsService } from '@shared/services/features/answer/answer-options.service';
-import { AnswerSelectionService } from '@shared/services/features/answer/answer-selection.service';
+import { AnswerBindingsService } from '@features/topic-quiz/play/services/answer/answer-bindings.service';
+import { AnswerOptionsService } from '@features/topic-quiz/play/services/answer/answer-options.service';
+import { AnswerSelectionService } from '@features/topic-quiz/play/services/answer/answer-selection.service';
 
-import { QqcQuestionLoaderService } from '@shared/services/features/qqc/qqc-question-loader.service';
+import { QqcQuestionLoaderService } from '@features/topic-quiz/play/services/qqc/qqc-question-loader.service';
 import { QuizQuestionManagerService } from '@features/topic-quiz/play/flow/quizquestionmgr.service';
 import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
 

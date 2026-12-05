@@ -6,12 +6,12 @@ import { of, throwError } from 'rxjs';
 
 import { AnswerEvaluationService } from './answer-evaluation.service';
 import { SelectedOptionService } from './selectedoption.service';
-import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
+import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
 import {
   TOPIC_QUIZ_VERDICT_ADAPTER,
   type TopicQuizVerdictAdapter
-} from '@shared/services/features/verdict/verdict-adapter';
-import { QuestionVerdictError } from '@shared/services/features/verdict/question-verdict.types';
+} from '@features/topic-quiz/play/services/verdict/verdict-adapter';
+import { QuestionVerdictError } from '@features/topic-quiz/play/services/verdict/question-verdict.types';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { setQuizDataCache } from '@shared/quiz-data-cache';
 import type { Quiz, QuizQuestion } from '@shared/models';

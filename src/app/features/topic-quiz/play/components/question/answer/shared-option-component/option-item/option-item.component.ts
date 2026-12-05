@@ -30,7 +30,7 @@ import { OptionService } from '@features/topic-quiz/play/options/view/option.ser
 import { QuestionResolutionService } from '@features/topic-quiz/play/options/engine/question-resolution.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
-import { TimerService } from '@shared/services/features/timer/timer.service';
+import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
 import { FeedbackPolicyService } from '@core/feedback/feedback-policy.service';
 
 import { OptionItemTimerStateService } from '@features/topic-quiz/play/options/view/option-item-timer-state.service';
@@ -42,7 +42,7 @@ import {
   isTimeoutRevealAuthorized
 } from './helpers/option-item-correctness';
 import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
-import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
+import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
 import { isSelectedForCurrentQuestion as isSelForCurrentQ } from './helpers/option-item-selection-matcher';
 
 import { norm } from '@shared/utils/text-norm';

@@ -19,7 +19,7 @@ import { GlobalErrorHandler, installGlobalErrorLogging } from '@shared/utils/err
 import { installCloudflareAnalytics } from '@shared/utils/cloudflare-analytics';
 import { provideApiBaseUrl, provideInterviewApiBaseUrl } from '@shared/tokens/api-base-url.token';
 import { apiErrorInterceptor } from '@shared/http/api-error.interceptor';
-import { provideApiTopicQuizVerdictAdapter } from '@shared/services/features/verdict/verdict-adapter';
+import { provideApiTopicQuizVerdictAdapter } from '@features/topic-quiz/play/services/verdict/verdict-adapter';
 import { InterviewSessionReferenceStorage } from '@features/interview/services/interview-session-reference.storage';
 
 installGlobalErrorLogging();

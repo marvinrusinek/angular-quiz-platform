@@ -2,9 +2,9 @@ import { TestBed } from '@angular/core/testing';
 
 import { QuizQuestion } from '@shared/models';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
-import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
+import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
-import { IDLE_VERDICT_STATE } from '@shared/services/features/verdict/question-verdict.types';
+import { IDLE_VERDICT_STATE } from '@features/topic-quiz/play/services/verdict/question-verdict.types';
 import { ScoreAnalysisService } from './score-analysis.service';
 
 const QUIZ_ID = 'test-quiz';

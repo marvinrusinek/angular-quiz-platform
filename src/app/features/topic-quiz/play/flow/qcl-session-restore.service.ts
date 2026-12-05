@@ -2,7 +2,7 @@ import { Service, inject } from '@angular/core';
 
 import { Option, Quiz, QuizQuestion } from '@shared/models';
 
-import { ExplanationTextService } from '@shared/services/features/explanation/explanation-text.service';
+import { ExplanationTextService } from '@features/topic-quiz/play/services/explanation/explanation-text.service';
 import { QuizQuestionDataService } from './quiz-question-data.service';
 import { QuizScoringService } from './quiz-scoring.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';

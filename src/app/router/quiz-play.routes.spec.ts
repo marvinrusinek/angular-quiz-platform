@@ -14,7 +14,7 @@ import { ANSWER_COMPONENT } from '@shared/tokens/answer-component.token';
 import { DynamicComponentService } from '@shared/services/ui/dynamic-component.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
-import { TimerService } from '@shared/services/features/timer/timer.service';
+import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
 
 /**
  * Quiz Play is the lazy composition root of the question page. AnswerComponent used to be provided from main.ts (so it, and

@@ -4,7 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import { FET_UNLOCK_WATCHDOG_MS } from '@shared/constants/timing';
 import { QuizQuestion } from '@shared/models';
 
-import { ExplanationTextService } from '@shared/services/features/explanation/explanation-text.service';
+import { ExplanationTextService } from '@features/topic-quiz/play/services/explanation/explanation-text.service';
 import { QuestionStateResult } from './quiz-content-loader.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';

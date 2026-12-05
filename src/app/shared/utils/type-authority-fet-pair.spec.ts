@@ -7,8 +7,8 @@ import { of } from 'rxjs';
 import { QuestionType } from '@shared/models';
 import type { QuizQuestion } from '@shared/models';
 
-import { QqcExplanationDisplayService } from '@shared/services/features/qqc/qqc-explanation-display.service';
-import { SharedOptionExplanationService } from '@shared/services/features/shared-option/shared-option-explanation.service';
+import { QqcExplanationDisplayService } from '@features/topic-quiz/play/services/qqc/qqc-explanation-display.service';
+import { SharedOptionExplanationService } from '@features/topic-quiz/play/services/shared-option/shared-option-explanation.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { API_BASE_URL } from '@shared/tokens/api-base-url.token';

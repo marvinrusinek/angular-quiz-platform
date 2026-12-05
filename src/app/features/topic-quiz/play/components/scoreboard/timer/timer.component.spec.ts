@@ -3,7 +3,7 @@ import { LOCALE_ID } from '@angular/core';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { BehaviorSubject } from 'rxjs';
 
-import { TimerService } from '@shared/services/features/timer/timer.service';
+import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
 import { TimerComponent } from './timer.component';
 
 function mount(elapsed = 1, mode: 'countdown' | 'stopwatch' = 'countdown') {

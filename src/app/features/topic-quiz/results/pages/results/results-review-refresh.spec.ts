@@ -15,17 +15,17 @@ import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuizDataService } from '@features/topic-quiz/play/data/quizdata.service';
 import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
-import { TimerService } from '@shared/services/features/timer/timer.service';
+import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
 import { ScoreAnalysisService } from '@features/topic-quiz/results/services/score-analysis.service';
 import { AchievementService } from '@features/progress/services/achievements/achievement.service';
 import { TopicPerformanceHistoryService } from '@features/progress/services/topic-performance-history.service';
 import { ThemeService } from '@shared/services/ui/theme.service';
 import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
-import { TopicQuizAttemptService } from '@shared/services/features/verdict/topic-quiz-attempt.service';
+import { TopicQuizAttemptService } from '@features/topic-quiz/play/services/verdict/topic-quiz-attempt.service';
 import { ReviewRevealService } from '@features/topic-quiz/results/services/review-reveal.service';
 import type { ReviewReveal } from '@features/topic-quiz/results/services/review-reveal.service';
-import { ApiTopicQuizVerdictAdapter } from '@shared/services/features/verdict/api-verdict.adapter';
-import { TOPIC_QUIZ_VERDICT_ADAPTER } from '@shared/services/features/verdict/verdict-adapter';
+import { ApiTopicQuizVerdictAdapter } from '@features/topic-quiz/play/services/verdict/api-verdict.adapter';
+import { TOPIC_QUIZ_VERDICT_ADAPTER } from '@features/topic-quiz/play/services/verdict/verdict-adapter';
 
 /**
  * Quiz Review after a REFRESH.

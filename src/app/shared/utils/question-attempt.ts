@@ -1,5 +1,5 @@
-import type { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
-import { verdictStateForDisplayIndex } from '@shared/services/features/verdict/authorized-correctness';
+import type { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
+import { verdictStateForDisplayIndex } from '@features/topic-quiz/play/services/verdict/authorized-correctness';
 
 /**
  * Was question `index` ATTEMPTED? Used by Results so a question skipped (never answered) is reported as Unanswered rather than

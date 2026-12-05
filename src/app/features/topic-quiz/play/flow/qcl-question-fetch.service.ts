@@ -6,20 +6,20 @@ import { SK_SAVED_QUESTION_INDEX } from '@shared/constants/session-keys';
 
 import { Option, QuestionPayload, QuestionType, Quiz, QuizQuestion } from '@shared/models';
 
-import { ExplanationTextService } from '@shared/services/features/explanation/explanation-text.service';
+import { ExplanationTextService } from '@features/topic-quiz/play/services/explanation/explanation-text.service';
 import {
   FetchQuestionResult,
   RouteChangeQuestionResult,
   RouteQuestionResult
 } from './quiz-content-loader.service';
-import { QqcQuestionLoaderService } from '@shared/services/features/qqc/qqc-question-loader.service';
+import { QqcQuestionLoaderService } from '@features/topic-quiz/play/services/qqc/qqc-question-loader.service';
 import { QuizDataService } from '@features/topic-quiz/play/data/quizdata.service';
 import { QuizDotStatusService } from './quiz-dot-status.service';
 import { QuizQuestionDataService } from './quiz-question-data.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
-import { SelectionMessageService } from '@shared/services/features/selection-message/selection-message.service';
+import { SelectionMessageService } from '@features/topic-quiz/play/services/selection-message/selection-message.service';
 
 /**
  * Handles question fetching, loading, and API data retrieval.

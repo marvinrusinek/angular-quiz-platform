@@ -23,12 +23,12 @@ import { SK_USER_ANSWERS } from '@shared/constants/session-keys';
 
 import { Option, QuizQuestion, Result, ScoreAnalysisItem } from '@shared/models';
 
-import { ExplanationTextService } from '@shared/services/features/explanation/explanation-text.service';
+import { ExplanationTextService } from '@features/topic-quiz/play/services/explanation/explanation-text.service';
 import { QuizDataService } from '@features/topic-quiz/play/data/quizdata.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
-import { TimerService } from '@shared/services/features/timer/timer.service';
-import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
+import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
+import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
 
 import { norm } from '@shared/utils/text-norm';
 import { wasQuestionAttempted } from '@shared/utils/question-attempt';

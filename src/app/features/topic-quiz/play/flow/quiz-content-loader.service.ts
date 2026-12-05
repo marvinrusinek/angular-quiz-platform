@@ -6,7 +6,7 @@ import { Option, QuestionPayload, QuestionType, Quiz, QuizQuestion } from '@shar
 
 import { SK_DOT_CONFIRMED } from '@shared/constants/session-keys';
 
-import { ExplanationTextService } from '@shared/services/features/explanation/explanation-text.service';
+import { ExplanationTextService } from '@features/topic-quiz/play/services/explanation/explanation-text.service';
 import { QclFetGateService } from './qcl-fet-gate.service';
 import { QclQuestionFetchService } from './qcl-question-fetch.service';
 import { QclSessionRestoreService } from './qcl-session-restore.service';

@@ -5,14 +5,14 @@ import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 
 import { QuestionResolutionService } from './question-resolution.service';
-import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
+import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
 import {
   IDLE_VERDICT_STATE,
   type QuestionVerdictState
-} from '@shared/services/features/verdict/question-verdict.types';
+} from '@features/topic-quiz/play/services/verdict/question-verdict.types';
 import { answerStateStub } from '@shared/testing/answer-state-stub';
 
 /**

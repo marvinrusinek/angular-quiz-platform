@@ -16,16 +16,16 @@ import {
 } from '@shared/constants/session-keys';
 import { readSessionJson, removeSessionKey, writeSessionJson } from '@shared/utils/session-storage';
 
-import { ExplanationTextService } from '@shared/services/features/explanation/explanation-text.service';
+import { ExplanationTextService } from '@features/topic-quiz/play/services/explanation/explanation-text.service';
 import { QuizDotStatusService } from '@features/topic-quiz/play/flow/quiz-dot-status.service';
 import { QuizPersistenceService } from '@features/topic-quiz/play/state/quiz-persistence.service';
-import { QuestionTimingService } from '@shared/services/features/timer/question-timing.service';
-import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
+import { QuestionTimingService } from '@features/topic-quiz/play/services/timer/question-timing.service';
+import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
 import { QuizProgressionService } from '@features/topic-quiz/play/flow/quiz-progression.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { ThemeService } from '@shared/services/ui/theme.service';
-import { TimerService } from '@shared/services/features/timer/timer.service';
+import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
 import { swallow } from '@shared/utils/error-logging';
 
 @Component({

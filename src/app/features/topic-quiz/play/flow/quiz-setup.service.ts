@@ -10,7 +10,7 @@ import {
 
 import { QuestionPayload, QuizQuestion } from '@shared/models';
 
-import { ExplanationTextService } from '@shared/services/features/explanation/explanation-text.service';
+import { ExplanationTextService } from '@features/topic-quiz/play/services/explanation/explanation-text.service';
 import { NextButtonStateService } from '@features/topic-quiz/play/state/next-button-state.service';
 import { QuizContentLoaderService } from './quiz-content-loader.service';
 import { QuizDotStatusService } from './quiz-dot-status.service';
@@ -24,9 +24,9 @@ import { QuizSetupRouteService } from './quiz-setup-route.service';
 import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
 import { QuizVisibilityRestoreService } from './quiz-visibility-restore.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
-import { SelectionMessageService } from '@shared/services/features/selection-message/selection-message.service';
+import { SelectionMessageService } from '@features/topic-quiz/play/services/selection-message/selection-message.service';
 import { SharedVisibilityService } from '@shared/services/ui/shared-visibility.service';
-import { TimerService } from '@shared/services/features/timer/timer.service';
+import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
 
 import type { QuizComponent } from '@features/topic-quiz/play/pages/quiz/quiz.component';
 import {

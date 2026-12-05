@@ -12,13 +12,13 @@ import { MatIconModule } from '@angular/material/icon';
 
 import { FeedbackProps, Option, QuizQuestion } from '@shared/models';
 
-import { FeedbackService } from '@shared/services/features/feedback/feedback.service';
-import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
+import { FeedbackService } from '@features/topic-quiz/play/services/feedback/feedback.service';
+import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
 import {
   authorizedCorrectTexts,
   selectedVerdictFor,
   verdictStateForDisplayIndex
-} from '@shared/services/features/verdict/authorized-correctness';
+} from '@features/topic-quiz/play/services/verdict/authorized-correctness';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 

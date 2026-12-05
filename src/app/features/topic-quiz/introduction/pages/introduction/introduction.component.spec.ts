@@ -19,7 +19,7 @@ import { QuizPersistenceService } from '@features/topic-quiz/play/state/quiz-per
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuizShuffleService } from '@features/topic-quiz/play/flow/quiz-shuffle.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
-import { TimerService } from '@shared/services/features/timer/timer.service';
+import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
 import { QuizStartSpinnerService } from '@shared/services/ui/quiz-start-spinner.service';
 
 /**

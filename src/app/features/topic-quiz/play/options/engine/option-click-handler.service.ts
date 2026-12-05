@@ -4,11 +4,11 @@ import { FeedbackProps, Option, OptionBindings, QuestionType, QuizQuestion } fro
 
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
-import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
+import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
 import {
   selectedVerdictFor,
   verdictStateForDisplayIndex
-} from '@shared/services/features/verdict/authorized-correctness';
+} from '@features/topic-quiz/play/services/verdict/authorized-correctness';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { declaredIsMultiAnswer, resolveIsMultiAnswer } from '@shared/utils/question-type-authority';
 import { norm } from '@shared/utils/text-norm';

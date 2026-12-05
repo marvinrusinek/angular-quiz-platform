@@ -5,7 +5,7 @@ import { AccordionComponent } from './accordion.component';
 import { QuizDataService } from '@features/topic-quiz/play/data/quizdata.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
-import { TimerService } from '@shared/services/features/timer/timer.service';
+import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
 import { QuizQuestion, ScoreAnalysisItem } from '@shared/models';
 
 /**

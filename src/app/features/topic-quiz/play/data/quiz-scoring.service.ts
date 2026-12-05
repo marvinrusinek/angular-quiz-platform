@@ -5,7 +5,7 @@ import { SK_CORRECT_ANSWERS_COUNT, SK_SAVED_QUESTION_INDEX } from '@shared/const
 import { QuizScore } from '@shared/models';
 
 import { QuizShuffleService } from '@features/topic-quiz/play/flow/quiz-shuffle.service';
-import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
+import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
 import { QuizService } from './quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 

@@ -6,7 +6,7 @@ import { of } from 'rxjs';
 
 import { SelectedOptionService } from './selectedoption.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
-import { TOPIC_QUIZ_VERDICT_ADAPTER } from '@shared/services/features/verdict/verdict-adapter';
+import { TOPIC_QUIZ_VERDICT_ADAPTER } from '@features/topic-quiz/play/services/verdict/verdict-adapter';
 import { setQuizDataCache } from '@shared/quiz-data-cache';
 import type { Quiz } from '@shared/models';
 

@@ -25,28 +25,28 @@ import { BehaviorSubject, Observable, of, Subscription } from 'rxjs';
 
 import { CombinedQuestionDataType, Option, QuizQuestion } from '@shared/models';
 
-import { CqcOrchestratorService } from '@shared/services/features/quiz-content/cqc-orchestrator.service';
+import { CqcOrchestratorService } from '@features/topic-quiz/play/services/quiz-content/cqc-orchestrator.service';
 import {
   ExplanationTextService,
   FETPayload
-} from '@shared/services/features/explanation/explanation-text.service';
-import { QuizContentDisplayService } from '@shared/services/features/quiz-content/quiz-content-display.service';
+} from '@features/topic-quiz/play/services/explanation/explanation-text.service';
+import { QuizContentDisplayService } from '@features/topic-quiz/play/services/quiz-content/quiz-content-display.service';
 import { QuizDataService } from '@features/topic-quiz/play/data/quizdata.service';
 import { QuizNavigationService } from '@features/topic-quiz/play/flow/quiz-navigation.service';
 import { QuizQuestionManagerService } from '@features/topic-quiz/play/flow/quizquestionmgr.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
-import { TimerService } from '@shared/services/features/timer/timer.service';
+import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
 import { FeedbackPolicyService } from '@core/feedback/feedback-policy.service';
 
 import { QuizQuestionComponent } from '@features/topic-quiz/play/components/question/quiz-question/quiz-question.component';
 
-import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
+import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
 import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
 
 import { buildHeadingInputs } from '@shared/utils/heading-inputs';
-import { AnswerAnnouncementCoordinatorService } from '@shared/services/features/shared-option/answer-announcement-coordinator.service';
+import { AnswerAnnouncementCoordinatorService } from '@features/topic-quiz/play/services/shared-option/answer-announcement-coordinator.service';
 import { deriveHeadingHtml, shouldShowFet } from '@shared/utils/heading-model';
 
 @Component({

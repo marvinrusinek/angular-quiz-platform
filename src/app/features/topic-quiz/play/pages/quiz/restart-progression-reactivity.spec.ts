@@ -8,13 +8,13 @@ import { NEVER, Observable, Subject } from 'rxjs';
 
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuizSetupService } from '@features/topic-quiz/play/flow/quiz-setup.service';
-import { SelectionMessageService } from '@shared/services/features/selection-message/selection-message.service';
-import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
-import type { QuestionCheckResult } from '@shared/services/features/verdict/question-verdict.types';
-import { TOPIC_QUIZ_VERDICT_ADAPTER } from '@shared/services/features/verdict/verdict-adapter';
+import { SelectionMessageService } from '@features/topic-quiz/play/services/selection-message/selection-message.service';
+import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
+import type { QuestionCheckResult } from '@features/topic-quiz/play/services/verdict/question-verdict.types';
+import { TOPIC_QUIZ_VERDICT_ADAPTER } from '@features/topic-quiz/play/services/verdict/verdict-adapter';
 import { NextButtonStateService } from '@features/topic-quiz/play/state/next-button-state.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
-import { TimerService } from '@shared/services/features/timer/timer.service';
+import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
 
 import { VerdictNoticeComponent } from '../../components/verdict-notice/verdict-notice.component';
 import { QuizComponent } from './quiz.component';

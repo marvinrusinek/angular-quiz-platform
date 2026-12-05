@@ -17,9 +17,9 @@ import { QuizRouteService } from './quiz-route.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
-import { SelectionMessageService } from '@shared/services/features/selection-message/selection-message.service';
-import { QuestionTimingService } from '@shared/services/features/timer/question-timing.service';
-import { TimerService } from '@shared/services/features/timer/timer.service';
+import { SelectionMessageService } from '@features/topic-quiz/play/services/selection-message/selection-message.service';
+import { QuestionTimingService } from '@features/topic-quiz/play/services/timer/question-timing.service';
+import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
 
 import type { QuizComponent } from '@features/topic-quiz/play/pages/quiz/quiz.component';
 import { withCorrectCountBanner } from '@shared/utils/correct-count-banner';

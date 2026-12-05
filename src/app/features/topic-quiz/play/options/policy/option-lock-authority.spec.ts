@@ -2,13 +2,13 @@ import { TestBed } from '@angular/core/testing';
 
 import { OptionLockPolicyService } from './option-lock-policy.service';
 import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
-import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
+import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
 import { QuestionType } from '@shared/models';
 import type { OptionBindings } from '@shared/models';
 import {
   IDLE_VERDICT_STATE,
   type QuestionVerdictState
-} from '@shared/services/features/verdict/question-verdict.types';
+} from '@features/topic-quiz/play/services/verdict/question-verdict.types';
 
 /**
  * WHO DECIDES WHICH OPTIONS LOCK.

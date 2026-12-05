@@ -12,7 +12,7 @@ describe('sound is lazy: no static import of SoundService / Howler from eager co
 
   it.each([
     'features/topic-quiz/play/state/selectedoption.service.ts',
-    'shared/services/features/qqc/qqc-timer-effect.service.ts',
+    'features/topic-quiz/play/services/qqc/qqc-timer-effect.service.ts',
     'features/topic-quiz/play/components/question/answer/shared-option-component/shared-option.component.ts',
     'features/topic-quiz/introduction/pages/introduction/introduction.component.ts',
     'shared/services/ui/sound-player.service.ts'

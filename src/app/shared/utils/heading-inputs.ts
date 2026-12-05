@@ -4,6 +4,7 @@ import {
   verdictStateForDisplayIndex
 } from '@shared/services/features/verdict/authorized-correctness';
 import { withCorrectCountBanner } from './correct-count-banner';
+import { loadedNavigationType } from './direct-entry';
 import { bannerCorrectCount, declaredIsMultiAnswer } from './question-type-authority';
 import { HeadingInputs } from './heading-model';
 import { withTerminalPeriod } from './terminal-period';
@@ -300,6 +301,7 @@ export function buildHeadingInputs(d: HeadingInputDeps): HeadingInputs | null {
     verdictEarnedReveal,
     verdictAnsweredCorrectly,
     verdictExpired,
-    directEntry: d.quizNavigationService.directEntryIndexSig?.() === idx
+    directEntry: d.quizNavigationService.directEntryIndexSig?.() === idx,
+    directEntryIsReload: loadedNavigationType() === 'reload'
   };
 }

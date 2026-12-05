@@ -436,3 +436,44 @@ describe('heading-model: verdictEarnedReveal restores the FET across a reload', 
     ).toBe(false);
   });
 });
+
+describe('heading-model: RELOAD of a correctly answered question keeps showing its explanation', () => {
+  const reloaded = (over: Partial<HeadingInputs> = {}): HeadingInputs =>
+    inputs({ directEntry: true, directEntryIsReload: true, verdictEarnedReveal: true, verdictAnsweredCorrectly: true, ...over });
+
+  it('a refresh of a question the verdict says was answered correctly shows the explanation (the answer survived the reload, so does its reveal)', () => {
+    expect(shouldShowFet(reloaded())).toBe(true);
+    expect(deriveHeadingHtml(reloaded())).toBe('Option 1 is correct because ...');
+  });
+
+  it('a typed / bookmarked / history entry of the same question STILL opens on the question text (the Nov 22 rule is kept)', () => {
+    expect(shouldShowFet(reloaded({ directEntryIsReload: false }))).toBe(false);
+    expect(shouldShowFet(reloaded({ directEntryIsReload: undefined }))).toBe(false);
+    expect(deriveHeadingHtml(reloaded({ directEntryIsReload: false }))).toBe('<span>Question?</span>');
+  });
+
+  it('a refresh of a question that was NOT answered correctly shows the question text: unanswered, wrong, partial or server-expired', () => {
+    expect(shouldShowFet(reloaded({ verdictEarnedReveal: false, verdictAnsweredCorrectly: false }))).toBe(false); // wrong single pick
+    expect(shouldShowFet(reloaded({ verdictEarnedReveal: false, verdictAnsweredCorrectly: undefined }))).toBe(false); // unanswered / partial
+    expect(shouldShowFet(reloaded({ verdictEarnedReveal: true, verdictAnsweredCorrectly: false, verdictExpired: true }))).toBe(false); // expired
+  });
+
+  it('a refresh never reveals anything the verdict has not earned: no earned reveal, no explanation', () => {
+    expect(shouldShowFet(reloaded({ verdictEarnedReveal: false }))).toBe(false);
+  });
+
+  it('the exemption cannot override the other gates: cold options, Interview deferred feedback', () => {
+    expect(shouldShowFet(reloaded({ optionsReady: false }))).toBe(false);
+    expect(shouldShowFet(reloaded({ deferFeedback: true }))).toBe(false);
+  });
+
+  it('in-app revisits are unchanged: a Previous revisit of a correctly answered question still shows the stored explanation, an unanswered one does not', () => {
+    expect(shouldShowFet(inputs({ isNavigatingToPrevious: true, verdictEarnedReveal: true, verdictAnsweredCorrectly: true }))).toBe(true);
+    expect(shouldShowFet(inputs({ isNavigatingToPrevious: true }))).toBe(false);
+  });
+
+  it('a live timeout and a live answer on a direct entry still reveal, as before', () => {
+    expect(shouldShowFet(inputs({ directEntry: true, isTimedOut: true }))).toBe(true);
+    expect(shouldShowFet(inputs({ directEntry: true, interactedThisVisit: true, hasInteracted: true, isSingleAnswered: true }))).toBe(true);
+  });
+});

@@ -1,4 +1,4 @@
-import { directEntryIndexFromNavigation, questionIndexFromUrl } from './direct-entry';
+import { directEntryIndexFromNavigation, loadedNavigationType, questionIndexFromUrl } from './direct-entry';
 
 /**
  * DIRECT URL ENTRY is the app's FIRST navigation landing on a question route. Anything later is an in-app navigation.
@@ -47,5 +47,32 @@ describe('questionIndexFromUrl (the question a guard redirect LANDS on)', () => 
     expect(questionIndexFromUrl('/quiz')).toBeNull();
     expect(questionIndexFromUrl('/quiz/question/rxjs/0')).toBeNull();
     expect(questionIndexFromUrl(undefined)).toBeNull();
+  });
+});
+
+describe('loadedNavigationType (how the document was loaded)', () => {
+  const original = Object.getOwnPropertyDescriptor(performance, 'getEntriesByType');
+  const withEntries = (impl: () => unknown): void => {
+    Object.defineProperty(performance, 'getEntriesByType', { value: impl, configurable: true, writable: true });
+  };
+  afterEach(() => {
+    if (original) Object.defineProperty(performance, 'getEntriesByType', original);
+    else delete (performance as unknown as Record<string, unknown>)['getEntriesByType'];
+  });
+
+  it("is 'reload' for a browser refresh and 'navigate' for a typed or followed URL", () => {
+    withEntries(() => [{ type: 'reload' }]);
+    expect(loadedNavigationType()).toBe('reload');
+    withEntries(() => [{ type: 'navigate' }]);
+    expect(loadedNavigationType()).toBe('navigate');
+  });
+
+  it("is '' when there is no navigation entry or the timing API throws (never throws itself)", () => {
+    withEntries(() => []);
+    expect(loadedNavigationType()).toBe('');
+    withEntries(() => {
+      throw new Error('unavailable');
+    });
+    expect(loadedNavigationType()).toBe('');
   });
 });

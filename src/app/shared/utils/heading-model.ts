@@ -94,6 +94,11 @@ export interface HeadingInputs {
    *  question; only a genuine answer completion or a live timeout during the current visit reveals the explanation. In-app
    *  revisits (Next / Previous / dots) are unaffected. Optional: undefined behaves as `false`. */
   directEntry?: boolean;
+
+  /** The direct entry is a browser RELOAD (refresh) of this question, not a typed / bookmarked / history URL. A reload of a question the
+   *  verdict already says was ANSWERED CORRECTLY continues to show its explanation (the answer survived the reload, so does its reveal);
+   *  every other direct entry still opens on the question text. Optional: undefined behaves as `false`. */
+  directEntryIsReload?: boolean;
 }
 
 /**
@@ -127,7 +132,13 @@ export function shouldShowFet(i: HeadingInputs): boolean {
   }
   // DIRECT URL ENTRY shows the question text first, whatever the stored verdict or cache says. It yields to a genuine
   // interaction or a LIVE timeout during this visit (both are real reveals).
-  if (i.directEntry === true && !i.interactedThisVisit && !i.isTimedOut) {
+  // EXCEPT a RELOAD of a question already answered correctly: its restored explanation is shown again, like an in-app revisit of one.
+  if (
+    i.directEntry === true &&
+    !i.interactedThisVisit &&
+    !i.isTimedOut &&
+    !(i.directEntryIsReload === true && i.verdictAnsweredCorrectly === true)
+  ) {
     return false;
   }
   // A LIVE timeout overrides the revisit guard. `isTimedOut`

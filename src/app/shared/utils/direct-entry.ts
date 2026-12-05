@@ -36,6 +36,16 @@ export function directEntryIndexFromNavigation(
   return null;
 }
 
+/** How the browser loaded this document: 'reload' for a refresh (F5 / reload button), 'navigate' for a typed or followed URL, 'back_forward', ...; '' when unavailable. */
+export function loadedNavigationType(): string {
+  try {
+    const entry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    return entry?.type ?? '';
+  } catch {
+    return '';
+  }
+}
+
 /** The URL the browser loaded this document with (typed, bookmarked or reloaded); '' when unavailable. */
 export function loadedDocumentUrl(): string {
   try {

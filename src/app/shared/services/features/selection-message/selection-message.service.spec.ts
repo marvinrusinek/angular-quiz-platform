@@ -5,8 +5,8 @@ import { of, Subject } from 'rxjs';
 import { QuestionType } from '@shared/models';
 
 import { QuizDotStatusService } from '@shared/services/flow/quiz-dot-status.service';
-import { QuizService } from '@shared/services/data/quiz.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { SelectionMessageService } from './selection-message.service';
 import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
 import { IDLE_VERDICT_STATE } from '@shared/services/features/verdict/question-verdict.types';

@@ -8,7 +8,7 @@ import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
 import { ApiTopicQuizVerdictAdapter } from './api-verdict.adapter';
 import { QuestionVerdictService } from './question-verdict.service';
 import { TOPIC_QUIZ_VERDICT_ADAPTER } from './verdict-adapter';
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { setQuizDataCache } from '@shared/quiz-data-cache';
 import {
   isCurrentOptionCorrect,

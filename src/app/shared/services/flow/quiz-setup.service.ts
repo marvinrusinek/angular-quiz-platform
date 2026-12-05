@@ -11,19 +11,19 @@ import {
 import { QuestionPayload, QuizQuestion } from '@shared/models';
 
 import { ExplanationTextService } from '@shared/services/features/explanation/explanation-text.service';
-import { NextButtonStateService } from '@shared/services/state/next-button-state.service';
+import { NextButtonStateService } from '@features/topic-quiz/play/state/next-button-state.service';
 import { QuizContentLoaderService } from './quiz-content-loader.service';
 import { QuizDotStatusService } from './quiz-dot-status.service';
 import { QuizNavigationService } from './quiz-navigation.service';
 import { QuizOptionProcessingService } from './quiz-option-processing.service';
-import { QuizPersistenceService } from '@shared/services/state/quiz-persistence.service';
+import { QuizPersistenceService } from '@features/topic-quiz/play/state/quiz-persistence.service';
 import { QuizResetService } from './quiz-reset.service';
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuizSetupDataService } from './quiz-setup-data.service';
 import { QuizSetupRouteService } from './quiz-setup-route.service';
-import { QuizStateService } from '@shared/services/state/quizstate.service';
+import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
 import { QuizVisibilityRestoreService } from './quiz-visibility-restore.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { SelectionMessageService } from '@shared/services/features/selection-message/selection-message.service';
 import { SharedVisibilityService } from '@shared/services/ui/shared-visibility.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';

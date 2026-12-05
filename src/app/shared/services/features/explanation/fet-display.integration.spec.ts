@@ -21,7 +21,7 @@ import { of } from 'rxjs';
 import { Option, QuestionType, QuizQuestion } from '@shared/models';
 
 import { ExplanationFormatterService } from './explanation-formatter.service';
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuizShuffleService } from '@shared/services/flow/quiz-shuffle.service';
 
 describe('FET display integration', () => {

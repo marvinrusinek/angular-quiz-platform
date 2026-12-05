@@ -12,7 +12,7 @@ import {
   type TopicQuizVerdictAdapter
 } from '@shared/services/features/verdict/verdict-adapter';
 import { QuestionVerdictError } from '@shared/services/features/verdict/question-verdict.types';
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { setQuizDataCache } from '@shared/quiz-data-cache';
 import type { Quiz, QuizQuestion } from '@shared/models';
 

@@ -1,7 +1,7 @@
 import { inject, Service } from '@angular/core';
 import { ActivatedRouteSnapshot, CanActivate, Router, UrlTree } from '@angular/router';
 
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 
 /**
  * Protects Topic Quiz Results (`quiz/results/:quizId`). A direct or stale

@@ -19,8 +19,8 @@ import {
   selectedVerdictFor,
   verdictStateForDisplayIndex
 } from '@shared/services/features/verdict/authorized-correctness';
-import { QuizService } from '@shared/services/data/quiz.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 
 import { QUESTION_ROUTE_REGEX } from '@shared/constants/route-patterns';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';

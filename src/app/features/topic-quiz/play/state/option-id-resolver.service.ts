@@ -2,7 +2,7 @@ import { Service, inject } from '@angular/core';
 
 import { Option, SelectedOption } from '@shared/models';
 
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 
 import { norm } from '@shared/utils/text-norm';
 

@@ -11,8 +11,8 @@ import { OptionBindingFactoryService } from './option-binding-factory.service';
 import { OptionClickHandlerService } from './option-click-handler.service';
 import { OptionService } from '@shared/services/options/view/option.service';
 import { QuestionResolutionService } from './question-resolution.service';
-import { QuizService } from '@shared/services/data/quiz.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 
 import { SharedOptionBindingService } from './shared-option-binding.service';
 

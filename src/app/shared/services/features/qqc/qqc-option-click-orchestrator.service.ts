@@ -4,11 +4,11 @@ import { Option, QuestionType, QuizQuestion, SelectedOption } from '@shared/mode
 
 import { SK_DOT_CONFIRMED } from '@shared/constants/session-keys';
 
-import { NextButtonStateService } from '@shared/services/state/next-button-state.service';
-import { QuizService } from '@shared/services/data/quiz.service';
+import { NextButtonStateService } from '@features/topic-quiz/play/state/next-button-state.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuizShuffleService } from '@shared/services/flow/quiz-shuffle.service';
-import { QuizStateService } from '@shared/services/state/quizstate.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { SelectionMessageService } from '@shared/services/features/selection-message/selection-message.service';
 import { declaredIsMultiAnswer, resolveIsMultiAnswer } from '@shared/utils/question-type-authority';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';

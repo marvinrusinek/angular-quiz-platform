@@ -28,8 +28,8 @@ import {
 
 import { OptionService } from '@shared/services/options/view/option.service';
 import { QuestionResolutionService } from '@shared/services/options/engine/question-resolution.service';
-import { QuizService } from '@shared/services/data/quiz.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';
 import { FeedbackPolicyService } from '@core/feedback/feedback-policy.service';
 

@@ -11,7 +11,7 @@ describe('sound is lazy: no static import of SoundService / Howler from eager co
   const STATIC_SOUND = /^\s*import\s+(?!type\b)[^;]*from\s+['"](?:@shared\/services\/ui\/sound\.service|\.\/sound\.service|howler)['"]/m;
 
   it.each([
-    'shared/services/state/selectedoption.service.ts',
+    'features/topic-quiz/play/state/selectedoption.service.ts',
     'shared/services/features/qqc/qqc-timer-effect.service.ts',
     'features/topic-quiz/play/components/question/answer/shared-option-component/shared-option.component.ts',
     'features/topic-quiz/introduction/pages/introduction/introduction.component.ts',

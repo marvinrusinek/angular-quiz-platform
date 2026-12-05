@@ -43,8 +43,8 @@ import { OptionUiSyncEffectsService } from '@shared/services/features/shared-opt
 import { QuestionResolutionService } from '@shared/services/options/engine/question-resolution.service';
 import { pinAllOfTheAboveLast } from '@shared/utils/all-of-the-above';
 import { declaredIsMultiAnswer, selectionForSubmission } from '@shared/utils/question-type-authority';
-import { QuizService } from '@shared/services/data/quiz.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { SharedOptionBindingService } from '@shared/services/options/engine/shared-option-binding.service';
 import { SharedOptionClickService } from '@shared/services/options/engine/shared-option-click.service';
 import { SharedOptionExplanationService } from '@shared/services/features/shared-option/shared-option-explanation.service';
@@ -57,7 +57,7 @@ import { SharedOptionOrchestratorService } from '@shared/services/features/share
 import {
   SharedOptionStateAdapterService,
   SharedOptionUiState
-} from '@shared/services/state/shared-option-state-adapter.service';
+} from '@features/topic-quiz/play/state/shared-option-state-adapter.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';
 
 import { FeedbackComponent } from '../feedback/feedback.component';

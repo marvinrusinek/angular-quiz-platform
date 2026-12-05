@@ -8,7 +8,7 @@ import { QuizGuard } from './guards/quiz-guard';
 import { QuizResultGuard } from './guards/quiz-result-guard';
 import { QUIZ_PLAY_ROUTES } from './quiz-play.routes';
 import { QuizResolverService } from '@shared/services/flow/quiz-resolver.service';
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 
 /**
  * Introduction and Results are lazy components (Phase 5). The Topic Quiz question route is a lazy ROUTE CONFIG (Phase 6C): its guard,

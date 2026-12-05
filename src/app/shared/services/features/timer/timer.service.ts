@@ -5,14 +5,14 @@ import { finalize, takeUntil, tap } from 'rxjs/operators';
 
 import { Option, QuizQuestion, SelectedOption } from '@shared/models';
 
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
 import {
   allCorrectSelectedFromVerdict,
   selectedVerdictFor
 } from '@shared/services/features/verdict/authorized-correctness';
 import { declaredIsMultiAnswer } from '@shared/utils/question-type-authority';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { readSessionJson } from '@shared/utils/session-storage';
 import { swallow } from '@shared/utils/error-logging';
 

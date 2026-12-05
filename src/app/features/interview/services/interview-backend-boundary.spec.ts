@@ -128,12 +128,12 @@ describe('exactly one Interview scoring authority', () => {
 
 describe('Topic Quizzes are untouched', () => {
   it('still load the local quiz bank', () => {
-    expect(read('shared/services/data/quiz-data-loader.service.ts')).toMatch(/quiz\.json|assets/);
+    expect(read('features/topic-quiz/play/data/quiz-data-loader.service.ts')).toMatch(/quiz\.json|assets/);
     expect(read('shared/quiz-data-cache.ts')).toBeTruthy();
   });
 
   it('still score locally over the local questions', () => {
-    expect(read('shared/services/data/quiz-scoring.service.ts')).toBeTruthy();
+    expect(read('features/topic-quiz/play/data/quiz-scoring.service.ts')).toBeTruthy();
     expect(read('features/weak-areas-practice/services/practice-session.service.ts')).toContain(
       'AssessmentBuilderService'
     );

@@ -8,13 +8,13 @@ import { FormattedExplanation, Option, QuestionState, QuizQuestion } from '@shar
 
 import { ExplanationTextService } from '@shared/services/features/explanation/explanation-text.service';
 import { QqcExplanationManagerService } from './qqc-explanation-manager.service';
-import { QuizDataService } from '@shared/services/data/quizdata.service';
+import { QuizDataService } from '@features/topic-quiz/play/data/quizdata.service';
 import { QuizQuestionManagerService } from '@shared/services/flow/quizquestionmgr.service';
 import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
 import { authorizedExplanation } from '@shared/services/features/verdict/authorized-correctness';
-import { QuizService } from '@shared/services/data/quiz.service';
-import { QuizStateService } from '@shared/services/state/quizstate.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
+import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { resolveIsMultiAnswer } from '@shared/utils/question-type-authority';
 import { delay } from '@shared/utils/delay';

@@ -2,7 +2,7 @@ import { inject, Service } from '@angular/core';
 
 import { Option, OptionBindings, QuizQuestion, SharedOptionConfig } from '@shared/models';
 
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { swallow } from '@shared/utils/error-logging';
 

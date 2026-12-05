@@ -5,7 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 
 import { SelectedOptionService } from './selectedoption.service';
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import type { QuestionCheckResult } from '@shared/services/features/verdict/question-verdict.types';
 import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
 import { answerStateStub } from '@shared/testing/answer-state-stub';

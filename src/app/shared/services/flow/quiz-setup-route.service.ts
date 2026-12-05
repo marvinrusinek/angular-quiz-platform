@@ -7,16 +7,16 @@ import { SK_SAVED_QUESTION_INDEX } from '@shared/constants/session-keys';
 
 import { Option, QuizQuestion } from '@shared/models';
 
-import { NextButtonStateService } from '@shared/services/state/next-button-state.service';
+import { NextButtonStateService } from '@features/topic-quiz/play/state/next-button-state.service';
 import { QuizContentLoaderService } from './quiz-content-loader.service';
 import { QuizDotStatusService } from './quiz-dot-status.service';
 import { QuizNavigationService } from './quiz-navigation.service';
-import { QuizPersistenceService } from '@shared/services/state/quiz-persistence.service';
+import { QuizPersistenceService } from '@features/topic-quiz/play/state/quiz-persistence.service';
 import { QuizResetService } from './quiz-reset.service';
 import { QuizRouteService } from './quiz-route.service';
-import { QuizService } from '@shared/services/data/quiz.service';
-import { QuizStateService } from '@shared/services/state/quizstate.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
+import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { SelectionMessageService } from '@shared/services/features/selection-message/selection-message.service';
 import { QuestionTimingService } from '@shared/services/features/timer/question-timing.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';

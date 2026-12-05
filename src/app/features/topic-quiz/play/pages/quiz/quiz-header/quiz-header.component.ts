@@ -12,7 +12,7 @@ import { KeyboardShortcutsDialogComponent } from '../../../../../../components/d
 import { ThemeToggleComponent } from '../../../../../../components/theme-toggle/theme-toggle.component';
 
 import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 
 @Component({
   selector: 'aqp-quiz-header',

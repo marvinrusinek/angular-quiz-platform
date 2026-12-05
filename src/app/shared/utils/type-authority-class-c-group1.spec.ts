@@ -10,7 +10,7 @@ import type { QuizQuestion } from '@shared/models';
 import { OptionClickHandlerService } from '@shared/services/options/engine/option-click-handler.service';
 import { SharedOptionBindingService } from '@shared/services/options/engine/shared-option-binding.service';
 import { SocOptionUiService } from '@shared/services/options/engine/soc-option-ui.service';
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
 
 /**

@@ -12,9 +12,9 @@ import {
   authorizedCorrectTexts,
   authorizedExplanation
 } from '@shared/services/features/verdict/authorized-correctness';
-import { QuizService } from '@shared/services/data/quiz.service';
-import { QuizStateService } from '@shared/services/state/quizstate.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
+import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { norm } from '@shared/utils/text-norm';
 import { resolveIsMultiAnswer } from '@shared/utils/question-type-authority';

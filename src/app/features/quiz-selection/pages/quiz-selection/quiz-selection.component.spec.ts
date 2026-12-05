@@ -13,13 +13,13 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { API_BASE_URL, INTERVIEW_API_BASE_URL } from '@shared/tokens/api-base-url.token';
 
 import { QuizSelectionComponent } from './quiz-selection.component';
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { AchievementService } from '@features/progress/services/achievements/achievement.service';
 import { ProgressService } from '@features/progress/services/progress.service';
 import { BestScoreService } from '@features/progress/services/best-score.service';
 import { LearningPathService } from '@features/progress/services/learning-path/learning-path.service';
 import { DifficultyRecommendationService } from '@features/progress/services/learning-path/difficulty-recommendation.service';
-import { SessionEngagementService } from '@shared/services/state/session-engagement.service';
+import { SessionEngagementService } from '@features/topic-quiz/play/state/session-engagement.service';
 import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
 import { InterviewWarmupCoordinatorService } from '@features/interview/services/interview-warmup-coordinator.service';
 import { QuizStatus } from '@shared/models';

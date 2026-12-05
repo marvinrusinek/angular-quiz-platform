@@ -9,8 +9,8 @@ import { ApiTopicQuizVerdictAdapter } from './api-verdict.adapter';
 import { QuestionVerdictService } from './question-verdict.service';
 import { TopicQuizDotVerdictSyncService } from './dot-verdict-sync.service';
 import { TOPIC_QUIZ_VERDICT_ADAPTER } from './verdict-adapter';
-import { QuizService } from '@shared/services/data/quiz.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { setQuizDataCache } from '@shared/quiz-data-cache';
 import type { Quiz } from '@shared/models';
 

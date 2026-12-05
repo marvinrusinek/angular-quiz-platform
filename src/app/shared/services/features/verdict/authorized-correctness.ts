@@ -1,4 +1,4 @@
-import type { QuizService } from '@shared/services/data/quiz.service';
+import type { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import type { QuestionVerdictService } from './question-verdict.service';
 import type { QuestionVerdictState } from './question-verdict.types';
 import { norm } from '@shared/utils/text-norm';

@@ -8,7 +8,7 @@ import { ExplanationFormatterService } from './explanation-formatter.service';
 import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
 import { IDLE_VERDICT_STATE } from '@shared/services/features/verdict/question-verdict.types';
 import type { QuestionVerdictState } from '@shared/services/features/verdict/question-verdict.types';
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
 import { QuestionType } from '@shared/models';
 import type { QuizQuestion } from '@shared/models';

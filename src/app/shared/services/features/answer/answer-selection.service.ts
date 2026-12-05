@@ -13,9 +13,9 @@ import { writeSessionString } from '@shared/utils/session-storage';
 import { swallow } from '@shared/utils/error-logging';
 
 import { AnswerOptionsService } from './answer-options.service';
-import { QuizService } from '@shared/services/data/quiz.service';
-import { QuizStateService } from '@shared/services/state/quizstate.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
+import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 
 @Service()
 export class AnswerSelectionService {

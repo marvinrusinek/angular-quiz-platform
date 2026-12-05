@@ -3,7 +3,7 @@ import { inject, Service } from '@angular/core';
 import { OptionBindings } from '@shared/models';
 
 import { QuizDotStatusService } from '@shared/services/flow/quiz-dot-status.service';
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';
 
 /**

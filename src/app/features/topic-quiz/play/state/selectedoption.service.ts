@@ -26,7 +26,7 @@ import { QuestionVerdictService } from '@shared/services/features/verdict/questi
 import { SoundPlayerService } from '@shared/services/ui/sound-player.service';
 import { questionTextForDisplayIndex } from '@shared/services/features/verdict/authorized-correctness';
 import type { QuestionCheckResult } from '@shared/services/features/verdict/question-verdict.types';
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { SelectionCrudService } from './selection-crud.service';
 import { SelectionPersistenceService } from './selection-persistence.service';
 import { swallow } from '@shared/utils/error-logging';

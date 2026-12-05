@@ -4,9 +4,9 @@ import { provideRouter } from '@angular/router';
 import { NEVER } from 'rxjs';
 
 import { QuizSetupService } from './quiz-setup.service';
-import { QuizService } from '@shared/services/data/quiz.service';
-import { QuizStateService } from '@shared/services/state/quizstate.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
+import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';
 import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
 

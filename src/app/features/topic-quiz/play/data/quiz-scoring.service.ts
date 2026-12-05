@@ -7,7 +7,7 @@ import { QuizScore } from '@shared/models';
 import { QuizShuffleService } from '@shared/services/flow/quiz-shuffle.service';
 import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
 import { QuizService } from './quiz.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 
 import { norm } from '@shared/utils/text-norm';
 import { swallow } from '@shared/utils/error-logging';

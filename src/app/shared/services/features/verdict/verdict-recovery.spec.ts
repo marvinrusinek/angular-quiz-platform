@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { NEVER, Observable, Subject } from 'rxjs';
 
-import { QuizService } from '@shared/services/data/quiz.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { QuestionVerdictService, VERDICT_CHECK_TIMEOUT_MS } from './question-verdict.service';
 import { QuestionVerdictError, type QuestionCheckResult } from './question-verdict.types';
 import { TOPIC_QUIZ_VERDICT_ADAPTER } from './verdict-adapter';

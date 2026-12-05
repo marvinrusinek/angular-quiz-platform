@@ -6,7 +6,7 @@ import { of } from 'rxjs';
 
 import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
 import { TopicQuizTypeRegistry } from './topic-quiz-type-registry.service';
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { setQuizDataCache } from '@shared/quiz-data-cache';
 import type { Quiz } from '@shared/models';
 

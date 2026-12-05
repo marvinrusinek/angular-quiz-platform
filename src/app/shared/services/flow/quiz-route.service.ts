@@ -6,7 +6,7 @@ import {
   TRAILING_INDEX_STRICT_REGEX
 } from '@shared/constants/route-patterns';
 
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 
 /**
  * Handles route parameter parsing.

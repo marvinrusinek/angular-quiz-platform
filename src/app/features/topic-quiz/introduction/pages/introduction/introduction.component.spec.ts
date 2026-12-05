@@ -13,12 +13,12 @@ import { QUESTION_COUNT_ICON } from './question-count-icon';
 import { Quiz, QuizDifficulty, QuizQuestion } from '@shared/models';
 import { QuizDotStatusService } from '@shared/services/flow/quiz-dot-status.service';
 import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
-import { QuizDataService } from '@shared/services/data/quizdata.service';
+import { QuizDataService } from '@features/topic-quiz/play/data/quizdata.service';
 import { QuizNavigationService } from '@shared/services/flow/quiz-navigation.service';
-import { QuizPersistenceService } from '@shared/services/state/quiz-persistence.service';
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizPersistenceService } from '@features/topic-quiz/play/state/quiz-persistence.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuizShuffleService } from '@shared/services/flow/quiz-shuffle.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';
 import { QuizStartSpinnerService } from '@shared/services/ui/quiz-start-spinner.service';
 

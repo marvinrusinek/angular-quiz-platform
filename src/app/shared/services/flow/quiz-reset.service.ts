@@ -9,19 +9,19 @@ import {
 } from '@shared/constants/session-keys';
 
 import { ExplanationTextService } from '@shared/services/features/explanation/explanation-text.service';
-import { NextButtonStateService } from '@shared/services/state/next-button-state.service';
-import { OptionLockStateService } from '@shared/services/state/option-lock-state.service';
+import { NextButtonStateService } from '@features/topic-quiz/play/state/next-button-state.service';
+import { OptionLockStateService } from '@features/topic-quiz/play/state/option-lock-state.service';
 import { QqcQuestionLoaderService } from '@shared/services/features/qqc/qqc-question-loader.service';
 import { QuestionTimingService } from '@shared/services/features/timer/question-timing.service';
 import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
 import { QuizDotStatusService } from './quiz-dot-status.service';
-import { QuizPersistenceService } from '@shared/services/state/quiz-persistence.service';
-import { QuizService } from '@shared/services/data/quiz.service';
-import { QuizStateService } from '@shared/services/state/quizstate.service';
+import { QuizPersistenceService } from '@features/topic-quiz/play/state/quiz-persistence.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
+import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
 import { QuizVisibilityRestoreService } from './quiz-visibility-restore.service';
 import { ResetBackgroundService } from '@shared/services/ui/reset-background.service';
-import { ResetStateService } from '@shared/services/state/reset-state.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { ResetStateService } from '@features/topic-quiz/play/state/reset-state.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { SelectionMessageService } from '@shared/services/features/selection-message/selection-message.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';
 import { swallow } from '@shared/utils/error-logging';

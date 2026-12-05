@@ -1,8 +1,8 @@
 import { DestroyRef, Service, inject } from '@angular/core';
 
-import { NextButtonStateService } from '@shared/services/state/next-button-state.service';
-import { QuizStateService } from '@shared/services/state/quizstate.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { NextButtonStateService } from '@features/topic-quiz/play/state/next-button-state.service';
+import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 
 @Service()
 export class QuizInitializationService {

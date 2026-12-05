@@ -7,8 +7,8 @@ import { filter, skip, tap } from 'rxjs/operators';
 import { Option, QuestionPayload, QuizQuestion } from '@shared/models';
 
 import { QuizNavigationService } from '@shared/services/flow/quiz-navigation.service';
-import { QuizService } from '@shared/services/data/quiz.service';
-import { ResetStateService } from '@shared/services/state/reset-state.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
+import { ResetStateService } from '@features/topic-quiz/play/state/reset-state.service';
 import { SharedVisibilityService } from '@shared/services/ui/shared-visibility.service';
 
 import { swallow } from '@shared/utils/error-logging';

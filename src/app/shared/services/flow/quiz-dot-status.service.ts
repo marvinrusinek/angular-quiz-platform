@@ -4,11 +4,11 @@ import { SK_DOT_CONFIRMED } from '@shared/constants/session-keys';
 
 import { Option, QuizQuestion, SelectedOption } from '@shared/models';
 
-import { QuizPersistenceService } from '@shared/services/state/quiz-persistence.service';
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizPersistenceService } from '@features/topic-quiz/play/state/quiz-persistence.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuizShuffleService } from './quiz-shuffle.service';
-import { QuizStateService } from '@shared/services/state/quizstate.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { resolveIsMultiAnswer } from '@shared/utils/question-type-authority';

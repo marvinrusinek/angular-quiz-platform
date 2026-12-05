@@ -31,12 +31,12 @@ import {
   FETPayload
 } from '@shared/services/features/explanation/explanation-text.service';
 import { QuizContentDisplayService } from '@shared/services/features/quiz-content/quiz-content-display.service';
-import { QuizDataService } from '@shared/services/data/quizdata.service';
+import { QuizDataService } from '@features/topic-quiz/play/data/quizdata.service';
 import { QuizNavigationService } from '@shared/services/flow/quiz-navigation.service';
 import { QuizQuestionManagerService } from '@shared/services/flow/quizquestionmgr.service';
-import { QuizService } from '@shared/services/data/quiz.service';
-import { QuizStateService } from '@shared/services/state/quizstate.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
+import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';
 import { FeedbackPolicyService } from '@core/feedback/feedback-policy.service';
 

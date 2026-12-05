@@ -8,10 +8,10 @@ import { Option, Quiz, QuizQuestion } from '@shared/models';
 
 import { ExplanationTextService } from '@shared/services/features/explanation/explanation-text.service';
 import { QqcQuestionLoaderService } from './qqc-question-loader.service';
-import { QuizDataService } from '@shared/services/data/quizdata.service';
-import { QuizService } from '@shared/services/data/quiz.service';
-import { QuizStateService } from '@shared/services/state/quizstate.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { QuizDataService } from '@features/topic-quiz/play/data/quizdata.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
+import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 
 /**
  * Manages initialization logic for QuizQuestionComponent:

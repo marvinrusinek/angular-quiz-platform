@@ -12,8 +12,8 @@ import { AnswerComponent } from '../features/topic-quiz/play/components/question
 
 import { ANSWER_COMPONENT } from '@shared/tokens/answer-component.token';
 import { DynamicComponentService } from '@shared/services/ui/dynamic-component.service';
-import { QuizService } from '@shared/services/data/quiz.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';
 
 /**

@@ -4,9 +4,9 @@ import { firstValueFrom } from 'rxjs';
 import { Option, QuestionType, QuizQuestion } from '@shared/models';
 
 import { ExplanationTextService } from '@shared/services/features/explanation/explanation-text.service';
-import { QuizDataService } from '@shared/services/data/quizdata.service';
+import { QuizDataService } from '@features/topic-quiz/play/data/quizdata.service';
 import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 
 /**
  * Handles question data fetching, normalization, and preparation.

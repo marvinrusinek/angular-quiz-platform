@@ -5,9 +5,9 @@ import { ChangeDetectorRef, signal } from '@angular/core';
 
 import { ResultsComponent } from './results.component';
 import { QuizDotStatusService } from '@shared/services/flow/quiz-dot-status.service';
-import { QuizService } from '@shared/services/data/quiz.service';
-import { QuizStateService } from '@shared/services/state/quizstate.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
+import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';
 import { ScoreAnalysisService } from '@features/topic-quiz/results/services/score-analysis.service';
 import { AchievementService } from '@features/progress/services/achievements/achievement.service';

@@ -2,13 +2,13 @@ import { Service, inject } from '@angular/core';
 
 import { FeedbackProps, OptionBindings, SelectedOption } from '@shared/models';
 
-import { NextButtonStateService } from '@shared/services/state/next-button-state.service';
+import { NextButtonStateService } from '@features/topic-quiz/play/state/next-button-state.service';
 import { OptionClickHandlerService } from './option-click-handler.service';
 import { OptionInteractionService } from './option-interaction.service';
 import { OptionUiSyncService } from './option-ui-sync.service';
-import { QuizService } from '@shared/services/data/quiz.service';
-import { QuizStateService } from '@shared/services/state/quizstate.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
+import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { SocAnswerProcessingService } from './soc-answer-processing.service';
 import { SocOptionUiService } from './soc-option-ui.service';
 import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';

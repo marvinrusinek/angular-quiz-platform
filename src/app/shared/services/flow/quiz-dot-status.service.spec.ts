@@ -2,11 +2,11 @@ import { TestBed } from '@angular/core/testing';
 
 import { Option, QuestionType, QuizQuestion, SelectedOption } from '@shared/models';
 
-import { QuizPersistenceService } from '@shared/services/state/quiz-persistence.service';
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizPersistenceService } from '@features/topic-quiz/play/state/quiz-persistence.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuizShuffleService } from './quiz-shuffle.service';
-import { QuizStateService } from '@shared/services/state/quizstate.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 
 import { QuizDotStatusService } from './quiz-dot-status.service';
 

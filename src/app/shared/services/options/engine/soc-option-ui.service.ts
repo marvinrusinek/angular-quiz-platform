@@ -8,10 +8,10 @@ import { OptionBindings, SelectedOption } from '@shared/models';
 import { OptionLockService } from '@shared/services/options/policy/option-lock.service';
 import { OptionSelectionPolicyService } from '@shared/services/options/policy/option-selection-policy.service';
 import { OptionService } from '@shared/services/options/view/option.service';
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
 import { currentOptionCorrectness } from '@features/topic-quiz/play/components/question/answer/shared-option-component/option-item/helpers/option-item-correctness';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 
 /**
  * Handles option UI utility methods: selection, highlighting, binding snapshots,

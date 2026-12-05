@@ -6,8 +6,8 @@ import { of } from 'rxjs';
 
 import { SocAnswerProcessingService } from './soc-answer-processing.service';
 import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
-import { QuizService } from '@shared/services/data/quiz.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';
 import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
 import {

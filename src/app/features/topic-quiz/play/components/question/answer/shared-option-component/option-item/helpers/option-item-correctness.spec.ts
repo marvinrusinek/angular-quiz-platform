@@ -10,7 +10,7 @@ import { QuestionVerdictService } from '@shared/services/features/verdict/questi
 import { TOPIC_QUIZ_VERDICT_ADAPTER } from '@shared/services/features/verdict/verdict-adapter';
 import { setQuizDataCache } from '@shared/quiz-data-cache';
 import type { OptionBindings, Quiz } from '@shared/models';
-import type { QuizService } from '@shared/services/data/quiz.service';
+import type { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 
 /**
  * Per-option highlighting, sourced from QuestionVerdictService.

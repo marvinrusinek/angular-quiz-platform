@@ -8,11 +8,11 @@ import { SK_DISPLAY_MODE, SK_IS_ANSWERED, SK_MULTI_PERFECT } from '@shared/const
 import { writeSessionString } from '@shared/utils/session-storage';
 
 import { FeedbackService } from '@shared/services/features/feedback/feedback.service';
-import { NextButtonStateService } from '@shared/services/state/next-button-state.service';
+import { NextButtonStateService } from '@features/topic-quiz/play/state/next-button-state.service';
 import { OptionLockPolicyService } from '@shared/services/options/policy/option-lock-policy.service';
 import { OptionSelectionPolicyService } from '@shared/services/options/policy/option-selection-policy.service';
-import { QuizService } from '@shared/services/data/quiz.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { SelectionMessageService } from '@shared/services/features/selection-message/selection-message.service';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { declaredIsMultiAnswer, resolveIsMultiAnswer } from '@shared/utils/question-type-authority';

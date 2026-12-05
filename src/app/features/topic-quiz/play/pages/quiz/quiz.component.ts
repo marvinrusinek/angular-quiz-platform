@@ -40,24 +40,24 @@ import {
   SelectedOption
 } from '@shared/models';
 
-import { NextButtonStateService } from '@shared/services/state/next-button-state.service';
+import { NextButtonStateService } from '@features/topic-quiz/play/state/next-button-state.service';
 import { QqcQuestionLoaderService } from '@shared/services/features/qqc/qqc-question-loader.service';
 import { QuizDotStatusService } from '@shared/services/flow/quiz-dot-status.service';
 import { QuizInitializationService } from '@shared/services/flow/quiz-initialization.service';
 import { QuizNavigationService } from '@shared/services/flow/quiz-navigation.service';
-import { QuizPersistenceService } from '@shared/services/state/quiz-persistence.service';
+import { QuizPersistenceService } from '@features/topic-quiz/play/state/quiz-persistence.service';
 import { QuizProgressionService } from '@shared/services/flow/quiz-progression.service';
 import { TopicQuizAttemptService } from '@shared/services/features/verdict/topic-quiz-attempt.service';
 import { QuizResetService } from '@shared/services/flow/quiz-reset.service';
 import { QuizRouteService } from '@shared/services/flow/quiz-route.service';
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
 import { QuizQuestionManagerService } from '@shared/services/flow/quizquestionmgr.service';
 import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
 import { AnswerAnnouncementCoordinatorService } from '@shared/services/features/shared-option/answer-announcement-coordinator.service';
 import { QuizSetupService } from '@shared/services/flow/quiz-setup.service';
-import { QuizStateService } from '@shared/services/state/quizstate.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import {
   SHOW_RESULTS_MSG,
   SelectionMessageService

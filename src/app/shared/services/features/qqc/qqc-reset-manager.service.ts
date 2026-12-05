@@ -8,11 +8,11 @@ import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { swallow } from '@shared/utils/error-logging';
 
 import { ExplanationTextService } from '@shared/services/features/explanation/explanation-text.service';
-import { NextButtonStateService } from '@shared/services/state/next-button-state.service';
+import { NextButtonStateService } from '@features/topic-quiz/play/state/next-button-state.service';
 import { QuizDotStatusService } from '@shared/services/flow/quiz-dot-status.service';
-import { QuizService } from '@shared/services/data/quiz.service';
-import { QuizStateService } from '@shared/services/state/quizstate.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
+import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { SelectionMessageService } from '@shared/services/features/selection-message/selection-message.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';
 

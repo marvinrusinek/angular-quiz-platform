@@ -18,12 +18,12 @@ import { readSessionJson, removeSessionKey, writeSessionJson } from '@shared/uti
 
 import { ExplanationTextService } from '@shared/services/features/explanation/explanation-text.service';
 import { QuizDotStatusService } from '@shared/services/flow/quiz-dot-status.service';
-import { QuizPersistenceService } from '@shared/services/state/quiz-persistence.service';
+import { QuizPersistenceService } from '@features/topic-quiz/play/state/quiz-persistence.service';
 import { QuestionTimingService } from '@shared/services/features/timer/question-timing.service';
 import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
 import { QuizProgressionService } from '@shared/services/flow/quiz-progression.service';
-import { QuizService } from '@shared/services/data/quiz.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { ThemeService } from '@shared/services/ui/theme.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';
 import { swallow } from '@shared/utils/error-logging';

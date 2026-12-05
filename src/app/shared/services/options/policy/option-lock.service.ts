@@ -2,7 +2,7 @@ import { Service, inject } from '@angular/core';
 
 import { OptionBindings } from '@shared/models';
 
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 
 @Service()
 export class OptionLockService {

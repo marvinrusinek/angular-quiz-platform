@@ -3,7 +3,7 @@ import { signal } from '@angular/core';
 
 import { CqcOrchestratorService } from './cqc-orchestrator.service';
 import { OptionItemTimerStateService } from '@shared/services/options/view/option-item-timer-state.service';
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';
 import { QuizDotStatusService } from '@shared/services/flow/quiz-dot-status.service';
 

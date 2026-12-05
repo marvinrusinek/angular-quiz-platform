@@ -2,13 +2,13 @@ import { Service, inject } from '@angular/core';
 
 import { Option, QuizQuestion, SelectedOption } from '@shared/models';
 
-import { NextButtonStateService } from '@shared/services/state/next-button-state.service';
+import { NextButtonStateService } from '@features/topic-quiz/play/state/next-button-state.service';
 import { QuizDotStatusService } from './quiz-dot-status.service';
-import { QuizPersistenceService } from '@shared/services/state/quiz-persistence.service';
+import { QuizPersistenceService } from '@features/topic-quiz/play/state/quiz-persistence.service';
 import { QuizScoringService } from './quiz-scoring.service';
-import { QuizService } from '@shared/services/data/quiz.service';
-import { QuizStateService } from '@shared/services/state/quizstate.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
+import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';
 import { SK_DISPLAY_MODE, SK_DOT_CONFIRMED, SK_IS_ANSWERED } from '@shared/constants/session-keys';
 import { writeSessionString } from '@shared/utils/session-storage';

@@ -11,9 +11,9 @@ import {
   selectedVerdictFor,
   verdictStateForDisplayIndex
 } from '@shared/services/features/verdict/authorized-correctness';
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { declaredIsMultiAnswer } from '@shared/utils/question-type-authority';

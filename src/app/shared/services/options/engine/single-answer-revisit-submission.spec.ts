@@ -5,11 +5,11 @@ import { ActivatedRoute } from '@angular/router';
 import { Observable, of } from 'rxjs';
 
 import { OptionInteractionService } from './option-interaction.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
 import { TOPIC_QUIZ_VERDICT_ADAPTER } from '@shared/services/features/verdict/verdict-adapter';
 import type { QuestionCheckResult } from '@shared/services/features/verdict/question-verdict.types';
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { setQuizDataCache } from '@shared/quiz-data-cache';
 import { QuestionType } from '@shared/models';
 import type { Quiz } from '@shared/models';

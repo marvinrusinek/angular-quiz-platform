@@ -9,10 +9,10 @@ import { BestScoreService } from '@features/progress/services/best-score.service
 import { ProgressService } from '@features/progress/services/progress.service';
 import { InterviewReadinessService } from '@features/interview/services/interview-readiness.service';
 import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuizDotStatusService } from '@shared/services/flow/quiz-dot-status.service';
-import { QuizStateService } from '@shared/services/state/quizstate.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';
 import { ScoreAnalysisService } from '@features/topic-quiz/results/services/score-analysis.service';
 import { TopicPerformanceHistoryService } from '@features/progress/services/topic-performance-history.service';

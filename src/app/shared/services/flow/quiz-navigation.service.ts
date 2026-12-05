@@ -8,16 +8,16 @@ import { Option, QuestionType, QuizQuestion } from '@shared/models';
 import { directEntryIndexFromNavigation, loadedDocumentUrl } from '@shared/utils/direct-entry';
 
 import { ExplanationTextService } from '@shared/services/features/explanation/explanation-text.service';
-import { NextButtonStateService } from '@shared/services/state/next-button-state.service';
-import { OptionLockStateService } from '@shared/services/state/option-lock-state.service';
+import { NextButtonStateService } from '@features/topic-quiz/play/state/next-button-state.service';
+import { OptionLockStateService } from '@features/topic-quiz/play/state/option-lock-state.service';
 import { QqcQuestionLoaderService } from '@shared/services/features/qqc/qqc-question-loader.service';
 import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
-import { QuizDataService } from '@shared/services/data/quizdata.service';
+import { QuizDataService } from '@features/topic-quiz/play/data/quizdata.service';
 import { QuizQuestionManagerService } from '@shared/services/flow/quizquestionmgr.service';
 import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
-import { QuizService } from '@shared/services/data/quiz.service';
-import { QuizStateService } from '@shared/services/state/quizstate.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
+import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';
 import {
   SK_CORRECT_ANSWERS_COUNT,

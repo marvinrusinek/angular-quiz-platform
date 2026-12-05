@@ -15,8 +15,8 @@ import { ExplanationTextService } from '@shared/services/features/explanation/ex
 import { FeedbackService } from '@shared/services/features/feedback/feedback.service';
 import { QuizQuestionManagerService } from '@shared/services/flow/quizquestionmgr.service';
 import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
-import { QuizService } from '@shared/services/data/quiz.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { SelectionMessageService } from '@shared/services/features/selection-message/selection-message.service';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { norm } from '@shared/utils/text-norm';

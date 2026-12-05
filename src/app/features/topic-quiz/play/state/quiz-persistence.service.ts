@@ -13,9 +13,9 @@ import {
 } from '@shared/constants/session-keys';
 import { readSessionJson, removeSessionKey, writeSessionJson } from '@shared/utils/session-storage';
 
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { SelectedOptionService } from './selectedoption.service';
-import { clearCompletedReview } from '@shared/services/data/completed-review-store.service';
+import { clearCompletedReview } from '@features/topic-quiz/play/data/completed-review-store.service';
 import { swallow } from '@shared/utils/error-logging';
 
 /**

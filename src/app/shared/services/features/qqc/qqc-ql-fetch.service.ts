@@ -4,7 +4,7 @@ import { take } from 'rxjs/operators';
 
 import { Option, QuizQuestion } from '@shared/models';
 
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 
 import { delay } from '@shared/utils/delay';
 

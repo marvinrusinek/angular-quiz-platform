@@ -27,7 +27,7 @@ import {
   switchMap
 } from 'rxjs/operators';
 
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { shallowObjectEqual } from '@shared/utils/shallow-equal';
 
 import { ScoreComponent } from './score/score.component';

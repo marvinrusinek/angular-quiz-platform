@@ -1,5 +1,5 @@
 import { OptionBindings, SelectedOption } from '@shared/models';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 
 import { QUESTION_ROUTE_REGEX } from '@shared/constants/route-patterns';
 import { norm } from '@shared/utils/text-norm';

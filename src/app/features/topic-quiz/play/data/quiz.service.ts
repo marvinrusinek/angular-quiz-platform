@@ -28,7 +28,7 @@ import { QuizSessionManagerService } from './quiz-session-manager.service';
 import { QuizShuffleService } from '@shared/services/flow/quiz-shuffle.service';
 import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
 import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
-import { QuizStateService } from '@shared/services/state/quizstate.service';
+import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
 
 import {
   SK_RESULTS_REACHED_ATTEMPT,
@@ -39,7 +39,7 @@ import {
 
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { norm } from '@shared/utils/text-norm';
-import { clearCompletedReview } from '@shared/services/data/completed-review-store.service';
+import { clearCompletedReview } from '@features/topic-quiz/play/data/completed-review-store.service';
 import { swallow } from '@shared/utils/error-logging';
 
 @Service()

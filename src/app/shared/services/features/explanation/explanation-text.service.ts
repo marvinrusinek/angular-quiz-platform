@@ -5,7 +5,7 @@ import { FormattedExplanation, Option, QuizQuestion } from '@shared/models';
 
 import { ExplanationDisplayStateService, FETPayload } from './explanation-display-state.service';
 import { ExplanationFormatterService } from './explanation-formatter.service';
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
 import { allCorrectSelectedFromVerdict } from '@shared/services/features/verdict/authorized-correctness';
 import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';

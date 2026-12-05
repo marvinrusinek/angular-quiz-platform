@@ -12,7 +12,7 @@ import { MatMenuModule } from '@angular/material/menu';
 
 import { QuizQuestion } from '@shared/models';
 
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { swallow } from '@shared/utils/error-logging';
 
 @Component({

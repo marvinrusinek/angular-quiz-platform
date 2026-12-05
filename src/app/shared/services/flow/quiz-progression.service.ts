@@ -1,6 +1,6 @@
 import { Service, inject } from '@angular/core';
 
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { SK_FURTHEST_UNLOCKED } from '@shared/constants/session-keys';
 import { swallow } from '@shared/utils/error-logging';
 

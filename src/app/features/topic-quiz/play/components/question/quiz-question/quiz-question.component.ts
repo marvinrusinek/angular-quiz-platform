@@ -37,7 +37,7 @@ import {
 } from '@shared/models';
 
 import { ExplanationTextService } from '@shared/services/features/explanation/explanation-text.service';
-import { NextButtonStateService } from '@shared/services/state/next-button-state.service';
+import { NextButtonStateService } from '@features/topic-quiz/play/state/next-button-state.service';
 import { QqcQuestionLoaderService } from '@shared/services/features/qqc/qqc-question-loader.service';
 import { QuizQuestionFacadeService } from '@shared/services/features/qqc/quiz-question-facade.service';
 import { QuizQuestionManagerService } from '@shared/services/flow/quizquestionmgr.service';

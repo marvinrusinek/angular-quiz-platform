@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 
 import { QuizQuestion } from '@shared/models';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { IDLE_VERDICT_STATE } from '@shared/services/features/verdict/question-verdict.types';
 import { ScoreAnalysisService } from './score-analysis.service';
 

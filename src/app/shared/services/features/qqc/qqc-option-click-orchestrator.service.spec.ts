@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 
 import { QqcOptionClickOrchestratorService } from './qqc-option-click-orchestrator.service';
-import { NextButtonStateService } from '@shared/services/state/next-button-state.service';
-import { QuizService } from '@shared/services/data/quiz.service';
+import { NextButtonStateService } from '@features/topic-quiz/play/state/next-button-state.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { QuizShuffleService } from '@shared/services/flow/quiz-shuffle.service';
-import { QuizStateService } from '@shared/services/state/quizstate.service';
-import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
+import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
+import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
 import { SelectionMessageService } from '@shared/services/features/selection-message/selection-message.service';
 import { QuestionType, QuizQuestion, SelectedOption } from '@shared/models';
 

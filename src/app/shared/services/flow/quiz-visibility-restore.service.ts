@@ -3,7 +3,7 @@ import { Service, WritableSignal, inject } from '@angular/core';
 import { Option, QuestionPayload, QuizQuestion } from '@shared/models';
 
 import { ExplanationTextService } from '@shared/services/features/explanation/explanation-text.service';
-import { QuizStateService } from '@shared/services/state/quizstate.service';
+import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
 
 interface DisplayState {
   mode: 'question' | 'explanation';

@@ -4,7 +4,7 @@ import { Option, QuestionType, QuizQuestion, SelectedOption } from '@shared/mode
 
 import { OptionIdResolverService } from './option-id-resolver.service';
 import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { norm } from '@shared/utils/text-norm';

@@ -9,8 +9,8 @@ import { ExplanationTextService } from '@shared/services/features/explanation/ex
 import { QqcExplanationDisplayService } from './qqc-explanation-display.service';
 import { QqcExplanationManagerService } from './qqc-explanation-manager.service';
 import { QuizQuestionManagerService } from '@shared/services/flow/quizquestionmgr.service';
-import { QuizService } from '@shared/services/data/quiz.service';
-import { QuizStateService } from '@shared/services/state/quizstate.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
+import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
 
 /**
  * Orchestrates explanation flow lifecycle for QQC.

@@ -18,12 +18,20 @@ import { join } from 'path';
 
 // Directories proven clean (0 silent catches) by the prior rollout. Keep them so.
 const GUARDED_DIRS = [
-  'src/app/containers',
-  'src/app/shared/services/data',
-  'src/app/shared/services/state',
+  // the routed pages (they lived under containers/ before the feature-folder migration)
+  'src/app/features/quiz-selection/pages',
+  'src/app/features/topic-quiz/introduction/pages',
+  'src/app/features/topic-quiz/play/pages',
+  'src/app/features/topic-quiz/play/components/scoreboard',
+  'src/app/features/topic-quiz/results/pages',
+  'src/app/features/interview/pages',
+  'src/app/features/weak-areas-practice/pages',
+  'src/app/features/certificates/pages',
+  'src/app/features/progress/pages',
+  'src/app/features/topic-quiz/play/data',
+  'src/app/features/topic-quiz/play/state',
   'src/app/shared/services/flow',
-  'src/app/shared/services/ui',
-  'src/app/shared/pipes'
+  'src/app/shared/services/ui'
 ];
 
 // Matches `catch (e?) { }` whose body is ONLY whitespace and/or comments.
@@ -55,6 +63,10 @@ describe('error visibility — no new silent catches in already-clean dirs', () 
     expect(emptyCatchCount('try { x(); } catch {\n  // nope\n}')).toBe(1);
     expect(emptyCatchCount("try { x(); } catch (e) { swallow('ctx', e); }")).toBe(0);
     expect(emptyCatchCount("try { x(); } catch (e) { reportError('ctx', e); }")).toBe(0);
+  });
+
+  it('every guarded directory exists (a moved or renamed folder must not silently shrink the guard)', () => {
+    expect(GUARDED_DIRS.filter((dir) => !existsSync(dir))).toEqual([]);
   });
 
   it('the guarded directories contain zero silent catch blocks', () => {

@@ -4,7 +4,7 @@ import { Option, OptionBindings, SelectedOption } from '@shared/models';
 
 import { AnswerOptionsService } from './answer-options.service';
 import { QuestionVerdictService } from '@shared/services/features/verdict/question-verdict.service';
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { verdictStateForDisplayIndex } from '@shared/services/features/verdict/authorized-correctness';
 import { norm } from '@shared/utils/text-norm';
 

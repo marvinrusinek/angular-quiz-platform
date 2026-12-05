@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { QuizProgressionService } from './quiz-progression.service';
-import { QuizService } from '@shared/services/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
 import { SK_FURTHEST_UNLOCKED } from '@shared/constants/session-keys';
 
 /**

@@ -90,8 +90,9 @@ describe('main.ts no longer pulls the quiz-play code into the initial bundle', (
     expect(main).not.toMatch(/PreloadAllModules/);
   });
 
-  it('only quiz-play.routes.ts value-imports AnswerComponent among router and bootstrap files', () => {
-    for (const file of ['src/app/router/quiz-routing.routes.ts', 'src/main.ts', 'src/app/app.component.ts']) {
+  it('only quiz-play.routes.ts value-imports AnswerComponent among the route and bootstrap files', () => {
+    const routeFiles = ['quiz-selection/quiz-selection', 'topic-quiz/topic-quiz', 'interview/interview', 'certificates/certificates', 'weak-areas-practice/weak-areas-practice', 'progress/progress'].map((f) => `src/app/features/${f}.routes.ts`);
+    for (const file of ['src/app/router/quiz-routing.routes.ts', ...routeFiles, 'src/main.ts', 'src/app/app.component.ts']) {
       expect(readFileSync(join(process.cwd(), file), 'utf8')).not.toMatch(/^\s*import\s+(?!type\b)[^;]*answer\.component['"]/m);
     }
   });

@@ -1,0 +1,398 @@
+@use '../../../../../../../variables' as vars;
+
+// Variant D: CDK accordion. The base rules below (.qr-panel / .qr-header / .qr-content /
+// .qr-body) supply what Material's expansion panel used to provide, with Material's own values.
+.qr-accordion {
+  display: block;
+  clear: both;
+  padding-bottom: 20px;
+
+  .qr-panel {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border: 2px solid vars.$dark-blue;
+    box-shadow:
+      0 3px 1px -2px rgba(0, 0, 0, 0.2),
+      0 2px 2px 0 rgba(0, 0, 0, 0.14),
+      0 1px 5px 0 rgba(0, 0, 0, 0.12);
+
+    &:hover {
+      border: 2px solid vars.$vivid-blue;
+    }
+  }
+
+  .qr-header {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: inherit;
+    font-family: Roboto, sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: normal;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    outline: none;
+    padding: 0 24px;
+    height: auto !important;
+    padding-top: 10px;
+    padding-bottom: 10px;
+
+    // Material state layers: hover tint only while collapsed; keyboard-focus tint always.
+    &:hover {
+      background: rgba(29, 27, 32, 0.08);
+    }
+
+    &:focus-visible {
+      background: rgba(29, 27, 32, 0.1);
+      // Explicit ring on top of the tint so keyboard focus stays clearly visible.
+      outline: 2px solid vars.$dodger-blue;
+      outline-offset: -2px;
+    }
+  }
+
+  .qr-content {
+    display: flex;
+    flex: 1;
+    flex-direction: row;
+    overflow: hidden;
+    margin-right: 8px;
+  }
+
+  .qr-panel.qr-expanded .qr-header:hover {
+    background: inherit;
+  }
+
+  .qr-description {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-grow: 2;
+    flex-basis: 0;
+    margin-right: 16px;
+  }
+
+  .qr-body {
+    display: flow-root; // contain the list's top margin like Material's overflow-hidden content wrapper
+    padding: 0 24px; // the old 16px bottom padding is the .qr-body-spacer below, outside the body
+    font-family: Roboto, sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    letter-spacing: 0.25px;
+    animation: qr-open 225ms cubic-bezier(0.4, 0, 0.2, 1);
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  // The body's former 16px bottom padding, as a decorative sibling after it.
+  .qr-body-spacer {
+    height: 16px;
+  }
+
+  .qr-title {
+    margin-right: 16px;
+    background-color: transparent; // Blend with card
+    color: vars.$black;
+    display: flex;
+    flex: 1 1 auto;
+    align-items: flex-start;
+    max-width: 100%;
+    padding-left: 35px;  // make room for the +/- icon
+
+    .question-leader {
+      font-weight: vars.$font-weight-max;
+      color: vars.$darker-blue;
+      white-space: nowrap;
+      margin-right: 5px;
+      flex: 0 0 auto;
+    }
+    
+    .question-text {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-weight: 700;
+      font-style: italic;
+      color: vars.$black;
+      white-space: normal;
+      overflow-wrap: break-word;
+      word-wrap: break-word;
+      line-height: 1.4;
+    }
+
+    .question-correct-count {
+      font-weight: 600;
+      color: vars.$dark-blue;
+      white-space: nowrap;
+    }
+
+    .timed-out-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      margin-left: 6px;
+      padding: 1px 8px;
+      border-radius: 10px;
+      background-color: #f0ad4e;  // amber, matches in-quiz timer-expiry
+      color: #4a2f00;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      vertical-align: middle;
+
+      .material-icons {
+        width: 14px;
+        height: 14px;
+        font-size: 14px;
+      }
+    }
+  }
+
+  .accordion-icon {
+    position: absolute;
+    left: 0;
+    margin-left: 25px;
+    color: vars.$gray;
+    font-weight: vars.$font-weight-max;
+    font-size: 20px;
+  }
+
+  .quiz-summary-question {
+    font-family: vars.$font-stack;
+    font-size: 14px;
+    border: 1px solid rgba(0, 0, 0, 0.1); // Subtle border
+    border-radius: 5px;
+    color: vars.$black;
+    background-color: rgba(255, 255, 255, 0.1); // Semi-transparent
+    margin-bottom: 15px;
+    padding: 10px;
+    text-align: left;
+
+    // Plain container (was a <ul>): the native list made Narrator announce row positions ("1 of 4"). The
+    // top margin is the <ul>'s old UA default (1em) so the layout is unchanged.
+    .quiz-summary-fields {
+      display: block !important;
+      margin-top: 1em;
+      margin-bottom: 10px;
+      text-align: left;
+      list-style-type: none;  // remove bullets
+      padding-left: 0;  // remove default padding
+      margin-left: 30px;
+
+      .quiz-summary-row {
+        position: relative; // the group the exposed text is laid out in
+        display: block;
+        text-align: left;
+        font-size: 16px;
+        color: vars.$darker-blue;
+        margin: 0 0 5px -30px;
+
+        // One text node per row (label + value), one style: the value styling.
+        .quiz-summary-text {
+          font-weight: 400;
+        }
+
+        // Original label look (bold black ~18px) on an inline span inside the same row element.
+        .quiz-summary-label {
+          font-family: Roboto, 'Helvetica Neue', sans-serif;
+          font-weight: 700;
+          font-size: 18px;
+          color: vars.$black;
+        }
+
+        i {
+          font-size: larger;
+          top: 10px !important;
+          user-select: none; // decorative glyph: keep its ligature word ("done"/"clear") out of copied text
+        }
+
+        .correct {
+          color: vars.$green;
+          font-weight: vars.$font-weight-max;
+        }
+        .incorrect {
+          color: vars.$red;
+          font-weight: vars.$font-weight-max;
+        }
+      }
+    }
+  }
+}
+@keyframes qr-open {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.mat-accordion-buttons {
+  display: flex;
+  justify-content: center;
+
+  button {
+    margin-right: 10px;
+  }
+}
+
+.summary-header {
+  // Left-aligned to 0 (was 40px) so the header lines up with the review filters
+  // directly below it.
+  margin: 0 0 15px 0;
+  font-family: vars.$font-stack;
+  color: vars.$dark-blue;
+}
+
+.timed-out-summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  // Left-aligned to 0 (was 40px) to match the header + filters.
+  margin: -6px 0 15px 0;
+  font-family: vars.$font-stack;
+  font-weight: 600;
+  color: #b26a00;
+
+  .material-icons {
+    font-size: 18px;
+    color: #f0ad4e;
+  }
+}
+
+@media (max-width: 600px) {
+  :host ::ng-deep .qr-header {
+    padding: 8px 2px 8px 2px !important;
+  }
+
+  :host ::ng-deep .qr-description {
+    flex: 0 0 0px !important;
+    min-width: 0 !important;
+    max-width: 0 !important;
+    margin-right: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  :host ::ng-deep .qr-title {
+    flex-direction: column !important;
+    flex: 1 1 100% !important;
+    padding-left: 26px !important;
+    margin-right: 0 !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  :host ::ng-deep .question-leader {
+    margin-bottom: 4px !important;
+    margin-left: 10px !important;
+  }
+
+  :host ::ng-deep .question-text {
+    width: 100% !important;
+    word-break: break-word !important;
+    overflow-wrap: break-word !important;
+    margin-left: 10px !important;
+  }
+
+  :host ::ng-deep .accordion-icon {
+    margin-left: 4px !important;
+  }
+
+  .quiz-summary-question {
+    padding: 8px 4px !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    margin-bottom: 12px !important;
+  }
+
+  .summary-header {
+    margin: 0 0 12px 0 !important;
+    text-align: center;
+    font-size: 18px;
+    color: vars.$dark-blue;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+
+  .timed-out-summary {
+    margin: 0 0 12px 0 !important;
+    justify-content: center;
+    font-size: 14px;
+  }
+
+  .qr-accordion {
+    .quiz-summary-question .quiz-summary-fields {
+      margin-left: 0 !important;
+      padding-left: 8px !important;
+
+      .quiz-summary-row {
+        margin-left: 0 !important;
+        word-break: break-word;
+        overflow-wrap: break-word;
+      }
+    }
+  }
+}
+// ── Quiz Review filter (All / Incorrect / Correct) ──────────────────
+// Angular Aria prototype: this wraps .review-filter's ngToolbarWidgetGroup in
+// an ngToolbar host element. display:contents keeps it out of layout
+// entirely, so .review-filter's own flex rules apply exactly as before.
+.review-filter-toolbar {
+  display: contents;
+}
+
+.review-filter {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 16px;
+  flex-wrap: wrap;
+}
+
+.review-filter-btn {
+  padding: 6px 18px;
+  border: 2px solid vars.$dark-blue;
+  border-radius: 20px;
+  background: transparent;
+  color: vars.$dark-blue;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    border-color: vars.$vivid-blue;
+    color: vars.$vivid-blue;
+  }
+
+  &.active {
+    background: vars.$dark-blue;
+    border-color: vars.$dark-blue;
+    color: #fff;
+  }
+
+  &:focus-visible {
+    outline: 2px solid vars.$dodger-blue;
+    outline-offset: 2px;
+  }
+}
+
+.no-filter-matches {
+  margin: 8px 0 16px;
+  color: vars.$dark-blue;
+  font-style: italic;
+}

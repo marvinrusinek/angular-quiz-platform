@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { SK_COMPLETED_REVIEW } from '@shared/constants/session-keys';
 import { CompletedReviewStoreService, clearCompletedReview } from './completed-review-store.service';
-import type { ReviewReveal } from '@shared/services/features/results/review-reveal.service';
+import type { ReviewReveal } from '@features/topic-quiz/results/services/review-reveal.service';
 
 const RESULT = { quizId: 'angular', completedAt: 1_700_000_000_000 };
 const reveal = (q: string, ...correct: string[]): ReviewReveal => ({

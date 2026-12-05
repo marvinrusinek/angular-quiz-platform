@@ -1,0 +1,116 @@
+@use 'sass:color';
+@use '../../../../../../../../variables' as vars;
+
+// ViewEncapsulation.None → these rules are global. The host is layout-transparent: the list sits exactly where its
+// content would if the parent rendered it directly (a child of `.resources-view`).
+aqp-quiz-resources {
+  display: contents;
+}
+
+// ============================================================
+// RESOURCES — the always-visible list (.resources-view context)
+// ============================================================
+.resources-view {
+  .resources-introduction {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto 16px;
+    color: vars.$dark-blue;
+    font-weight: 600;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  // Loading / none / could-not-load states of the always-visible list.
+  .resources-status {
+    margin: 16px 0;
+    text-align: center;
+    color: vars.$dark-blue;
+    line-height: 1.5;
+
+    p {
+      margin: 0 0 12px;
+    }
+  }
+
+  .resources-retry {
+    font-family: vars.$font-stack;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    background: vars.$dodger-blue;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 20px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+
+    &:hover,
+    &:focus-visible {
+      background: color.adjust(vars.$dodger-blue, $lightness: -10%);
+    }
+  }
+
+  // The always-visible rows: each is ONE native button that is itself the visual row (background, radius, spacing and the
+  // icon are the button's own), inside the native list.
+  .resources-rows {
+    text-align: left;
+    margin: 0 0 20px;
+    // native list: no bullets, no default indentation (the rows look exactly as they did without the list)
+    list-style: none;
+    padding: 0;
+
+    // The list item is only the record boundary: it carries the row spacing; the button itself draws the row.
+    .resource-item {
+      margin: 0 0 12px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .resource-row {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      margin: 0;
+      border: 0;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      position: relative;
+      padding: 8px 12px 8px 34px;
+      background: rgba(255, 255, 255, 0.5);
+      border-radius: 8px;
+      color: vars.$dodger-blue;
+      text-decoration: none;
+
+      // Decorative icon: empty alt text keeps it out of the accessibility tree (no separate stop).
+      &::before {
+        content: '🔗';
+        content: '🔗' / '';
+        font-size: 14px;
+        position: absolute;
+        left: 10px;
+        top: 10px;
+      }
+
+      // One text node per button, inside a <strong>; keep the row's weight (not the bolder default).
+      font-weight: 600;
+
+      strong {
+        font-weight: inherit;
+      }
+
+      // The visible text is hidden from assistive technology; the row's ONE exposed phrase is fitted to this button's box.
+      .resource-visible {
+        display: contents;
+        // The visible text keeps the row's weight (600), exactly as the former <strong> did via font-weight: inherit.
+        font-weight: inherit;
+      }
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+}

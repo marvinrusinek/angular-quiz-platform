@@ -38,7 +38,7 @@ export const routes: Routes = [
   },
   {
     path: 'quiz/results/:quizId',
-    loadComponent: () => import('../containers/results/results.component').then((m) => m.ResultsComponent),
+    loadComponent: () => import('../features/topic-quiz/results/pages/results/results.component').then((m) => m.ResultsComponent),
     canActivate: [QuizResultGuard],
     runGuardsAndResolvers: 'always'
   },

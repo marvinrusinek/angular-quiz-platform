@@ -1,0 +1,51 @@
+@use '../../../../../../../variables' as vars;
+
+.challenge {
+  text-align: center;
+  padding-bottom: 5px; // Compact layout
+
+  // Keeps the heading's former <h4> appearance (it is now an h2 for the page outline): 1em, bold, 1.33em margins —
+  // the browser's default h4 rendering — instead of the larger default h2 size and smaller h2 margins.
+  .challenge__heading {
+    color: #000;
+    -webkit-text-fill-color: currentColor;
+    font-size: 1em;
+    font-weight: bold;
+    width: fit-content;
+    max-width: 100%;
+    margin-block: 1.33em;
+    margin-inline: auto;
+  }
+
+  .social-buttons {
+    display: inline-flex;
+    vertical-align: middle;
+
+    a.btn {
+      text-decoration: none;
+      margin-right: 20px;
+      padding: 9px 15px 8px 42px;
+      background: no-repeat 10px 5px;
+      background-size: 25px 25px;
+      color: vars.$white;
+
+      &.facebook {
+        background-color: vars.$dark-blue;
+        background-image: url(vars.$facebook-path);
+        top: 10px !important;
+      }
+
+      &.twitter-share-button {
+        background-color: vars.$soft-blue;
+        background-image: url(vars.$twitter-path);
+        top: 10px !important;
+      }
+
+      &.email {
+        background-color: vars.$fuel-yellow;
+        background-image: url(vars.$email-path);
+        top: 10px !important;
+      }
+    }
+  }
+}

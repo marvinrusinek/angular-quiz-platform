@@ -4,11 +4,11 @@ import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angul
 import { of } from 'rxjs';
 
 import { AchievementService } from './achievement.service';
-import { AchievementUnlockedComponent } from '../../../../components/achievement-unlocked/achievement-unlocked.component';
-import { AchievementsCatalogComponent } from '../../../../components/achievements-catalog/achievements-catalog.component';
+import { AchievementUnlockedComponent } from '@features/topic-quiz/results/components/achievement-unlocked/achievement-unlocked.component';
+import { AchievementsCatalogComponent } from '@features/topic-quiz/results/components/achievements-catalog/achievements-catalog.component';
 import { AchievementsSummaryComponent } from '../../../../components/achievements-summary/achievements-summary.component';
 import { QuizSelectionComponent } from '../../../../containers/quiz-selection/quiz-selection.component';
-import { ResultsComponent } from '../../../../containers/results/results.component';
+import { ResultsComponent } from '@features/topic-quiz/results/pages/results/results.component';
 import { SK_QUIZ_ACHIEVEMENTS } from '@shared/constants/session-keys';
 import { BestScoreService } from '@features/progress/services/best-score.service';
 import { ProgressService } from '@features/progress/services/progress.service';
@@ -22,7 +22,7 @@ import { QuizDotStatusService } from '@shared/services/flow/quiz-dot-status.serv
 import { QuizStateService } from '@shared/services/state/quizstate.service';
 import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';
-import { ScoreAnalysisService } from '@shared/services/features/results/score-analysis.service';
+import { ScoreAnalysisService } from '@features/topic-quiz/results/services/score-analysis.service';
 import { TopicPerformanceHistoryService } from '@features/progress/services/topic-performance-history.service';
 import { ThemeService } from '@shared/services/ui/theme.service';
 

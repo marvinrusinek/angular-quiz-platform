@@ -1,0 +1,224 @@
+@use '../../../../../../../variables' as vars;
+@use 'sass:color';
+@use 'sass:math';
+
+// ============================================================
+// STATISTICS CONTAINER
+// ============================================================
+.statistics {
+  text-align: center;
+  animation: fadeIn 0.5s ease-out;
+
+  h3,
+  .quiz-feedback {
+    text-align: center;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+// ============================================================
+// SCORE GRID (2-Column Layout)
+// ============================================================
+.score-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr; // Equal columns
+  gap: 32px;
+  align-items: center;
+  justify-content: center;
+
+  // Removed card styling to avoid nested card look
+  margin-bottom: 24px;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  animation: slideInUp 0.5s ease-out 0.2s both;
+
+
+  // Left Column: Feedback & Text
+  .score-col-feedback {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 20px;
+  }
+
+  // The Narrator group: the image and the score sentence, laid out exactly as
+  // the column laid them out before. Its width is set to the sentence's longest
+  // line by IntroExposedTextDirective (fitGroupWidth), because Narrator's
+  // highlight follows the group's box, and its parent centres it.
+  .score-feedback-group {
+    position: relative; // anchors the exposed text
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 20px;
+  }
+
+  // Holds the image and the score sentence so they can be hidden from AT as one
+  // unit; it generates no box, so the layout is exactly as before.
+  .score-feedback-visible {
+    display: contents;
+  }
+
+  // Right Column: Visual Stats
+  .score-col-visuals {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+// Mobile Responsiveness for Grid
+@media (max-width: 600px) {
+  .score-grid {
+    grid-template-columns: 1fr; // Stack vertically on small screens
+    gap: 24px;
+    padding: 16px;
+  }
+}
+
+@keyframes timeSlideIn {
+  from {
+    opacity: 0;
+    top: 20px;
+  }
+  to {
+    opacity: 1;
+    top: 0;
+  }
+}
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// ============================================================
+// SCORE TEXT
+// ============================================================
+.your-score,
+.elapsed-time {
+  font-size: 18px;
+  font-weight: 500;
+  color: #444;
+  line-height: 1.6;
+}
+
+.result {
+  font-family: vars.$font-stack;
+  font-size: 24px;
+  font-weight: 700;
+  display: inline;
+  color: color.scale(vars.$dodger-blue, $lightness: -25%); // Darker blue
+}
+
+// ============================================================
+// TIME SECTION with Icon
+// ============================================================
+.time-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 16px; // Reduced padding
+  background: rgba(vars.$dodger-blue, 0.06);
+  border-radius: 12px;
+  margin: 8px auto; // Reduced margin (was 24px)
+  max-width: 400px;
+  // Same slide-up and timing as before, but animating `top` (a layout change)
+  // instead of a transform: UI Automation kept a transform animation's start
+  // offset, so Narrator's box for this group sat ~15px below its content.
+  position: relative;
+  animation: timeSlideIn 0.5s ease-out 0.6s both;
+
+  // The Narrator group: the icon beside its sentence, laid out exactly as the
+  // section laid them out. IntroExposedTextDirective sets its width to the
+  // visible content (fitGroupWidth), and the section centres it.
+  .time-group {
+    position: relative; // anchors the exposed text
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  // Holds the icon and the sentence so they can be hidden from AT as one unit;
+  // it generates no box.
+  .time-visible {
+    display: contents;
+  }
+
+  .time-icon {
+    font-size: 28px;
+  }
+
+  .elapsed-time {
+    margin: 0;
+    font-size: 16px;
+  }
+}
+
+// ============================================================
+// QUIZ FEEDBACK SECTION
+// ============================================================
+.quiz-feedback {
+  // margin-top: 24px; // Removed as it is now inside flex container
+  animation: fadeIn 0.5s ease-out 0.4s both;
+
+  img {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    margin: 0 auto 16px auto;
+    display: block;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    border: 4px solid white;
+    transition: transform 0.3s ease;
+
+    &:hover {
+      transform: scale(1.05);
+    }
+  }
+
+  p {
+    font-size: 16px;
+    color: #555;
+    margin: 16px 0;
+  }
+}
+
+// ============================================================
+// RESPONSIVE
+// ============================================================
+@media (max-width: 480px) {
+  .score-section {
+    padding: 16px;
+  }
+}
+
+// Resources List Styling
+.resources-view {
+  .section-title {
+    color: vars.$dark-blue;
+    font-weight: 700;
+  }
+}

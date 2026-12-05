@@ -2,10 +2,7 @@ import { Routes } from '@angular/router';
 
 import { QuizResolverService } from '@shared/services/flow/quiz-resolver.service';
 
-import { IntroductionComponent } from '../containers/introduction/introduction.component';
-import { QuizComponent } from '../containers/quiz/quiz.component';
 import { QuizSelectionComponent } from '../containers/quiz-selection/quiz-selection.component';
-import { ResultsComponent } from '../containers/results/results.component';
 import { BackendInterviewSessionGuard } from './guards/backend-interview-session-guard';
 
 import { QuizGuard } from './guards/quiz-guard';
@@ -25,20 +22,25 @@ export const routes: Routes = [
     path: 'quiz',
     component: QuizSelectionComponent
   },
+  // Introduction, the Topic Quiz and its Results are lazy-loaded: each has its own chunk, fetched on first navigation (and precached
+  // by the service worker), so none of them is part of the initial bundle. Only HOW the component is loaded changed: paths,
+  // parameters, guards and resolvers are as before. The guards / resolver stay eager and run first, so a refused URL (for example
+  // Results for a quiz that was never completed) never downloads the chunk.
   {
     path: 'quiz/intro/:quizId',
-    component: IntroductionComponent
+    loadComponent: () =>
+      import('../containers/introduction/introduction.component').then((m) => m.IntroductionComponent)
   },
   {
     path: 'quiz/question/:quizId/:questionIndex',
-    component: QuizComponent,
+    loadComponent: () => import('../containers/quiz/quiz.component').then((m) => m.QuizComponent),
     canActivate: [QuizGuard],
     resolve: { quizData: QuizResolverService },
     runGuardsAndResolvers: 'always'
   },
   {
     path: 'quiz/results/:quizId',
-    component: ResultsComponent,
+    loadComponent: () => import('../containers/results/results.component').then((m) => m.ResultsComponent),
     canActivate: [QuizResultGuard],
     runGuardsAndResolvers: 'always'
   },

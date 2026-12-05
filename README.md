@@ -132,13 +132,22 @@
 angular-quiz-platform/
 ├── src/
 │   └── app/
-│       ├── core/                    # App-wide infrastructure (started: feedback policy)
-│       ├── components/              # Presentational and feature components
-│       ├── containers/              # Routed pages
+│       ├── core/                    # App-wide infrastructure (feedback policy)
+│       ├── features/                # One folder per feature (see below)
+│       │   ├── quiz-selection/      # Quiz Selection and its dashboard
+│       │   ├── topic-quiz/
+│       │   │   ├── introduction/
+│       │   │   ├── play/            # Question UI, quiz data / state / flow, verdicts, timer
+│       │   │   └── results/
+│       │   ├── interview/           # Interview Mode
+│       │   ├── weak-areas-practice/
+│       │   ├── certificates/
+│       │   └── progress/            # Your Progress, scores, achievements
+│       ├── components/              # Cross-feature components (dialogs, theme toggle, code snippet, spinner)
 │       ├── directives/              # Shared directives
 │       ├── router/                  # Routes, guards, selective Quiz Play prefetch
 │       └── shared/
-│           ├── services/            # Services (today this also holds the Topic Quiz engine)
+│           ├── services/            # API clients, UI services, assessment builder
 │           ├── models/
 │           ├── styles/              # Shared SCSS partials
 │           └── utils/
@@ -173,12 +182,12 @@ angular-quiz-platform/
 <h3>Conventions</h3>
 <ul>
   <li>Component and directive selectors use the <code>aqp-</code> prefix (<code>aqp-quiz-header</code>, <code>[aqpCountUp]</code>); <code>ng generate</code> is configured to follow this, with <code>.component</code> / <code>.service</code> / <code>.directive</code> file suffixes, SCSS, and external templates and tests.</li>
-  <li>Path aliases: <code>@shared/*</code>, <code>@core/*</code> and <code>@features/*</code> (the <code>core/</code> folder is started; <code>features/</code> is not used yet).</li>
+  <li>Path aliases: <code>@core/*</code>, <code>@features/*</code> and <code>@shared/*</code>.</li>
   <li>Architecture boundary tests in <code>src/architecture/</code> keep <code>core</code> and shared code from importing feature code and allow feature-to-feature dependencies only along a documented list.</li>
 </ul>
 
-<h3>Planned: feature-based structure</h3>
-<p>Not implemented yet. The Topic Quiz engine currently lives under <code>shared/services</code>; the plan is to move each feature (Quiz Selection, Topic Quiz introduction, play and results, Interview Mode, Weak Areas Practice, Certificates, Your Progress) into its own folder under <code>features/</code>, one small, tested step at a time, keeping the existing lazy-loading boundaries.</p>
+<h3>Feature folders</h3>
+<p>Each feature owns its pages, components and services (<code>pages/</code>, <code>components/</code>, <code>services/</code>; Topic Quiz Play also has <code>data/</code>, <code>state/</code>, <code>flow/</code> and <code>options/</code>). Routes, public URLs and the lazy-loading boundaries are unchanged. Shared models stay in <code>shared/models</code>. The boundary tests keep features from reaching into each other except along a documented list.</p>
 
 <hr>
 <h2>⚙️ Getting Started</h2>
@@ -249,10 +258,10 @@ npm install</code></pre>
 
 <h2>🗺️ Roadmap</h2>
 
-<p><strong>Done:</strong> lazy-loaded routes (Introduction, Topic Quiz play, Results, Interview Mode, Weak Areas Practice and more) with selective prefetching of the Quiz Play code from the Introduction, lazy-loaded sound (<code>injectAsync()</code>), and <code>@defer</code> sections evaluated and kept where they help.</p>
+<p><strong>Done:</strong> a feature-based folder structure (<code>core</code>, <code>shared</code>, <code>features</code>) with boundary tests, lazy-loaded routes (Introduction, Topic Quiz play, Results, Interview Mode, Weak Areas Practice and more) with selective prefetching of the Quiz Play code from the Introduction, lazy-loaded sound (<code>injectAsync()</code>), and <code>@defer</code> sections evaluated and kept where they help.</p>
 
 <ul>
-  <li>Move to a feature-based folder structure (<code>core</code>, <code>shared</code>, <code>features</code>) in small, independently tested steps, then split the largest services along their existing seams</li>
+  <li>Split the largest Topic Quiz Play services along their existing seams and untangle the remaining circular service dependency, now that features live in their own folders</li>
   <li>Make the Topic Quiz timeout-revisit error reproducible and harden verdict handling for it</li>
   <li>Expand the quiz bank with additional scenario-based, code-focused, and advanced Angular questions</li>
   <li>Continue improving accessibility, screen reader compatibility, keyboard navigation, and mobile responsiveness</li>

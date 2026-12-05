@@ -593,7 +593,7 @@ consumed).
 
 **Fix applied in this review** (not previously present): three components
 call the shared pure helper `certificateNextAction()`
-(`src/app/shared/utils/interview-certificate-progress.ts`) —
+(`src/app/features/certificates/utils/interview-certificate-progress.ts`) —
 `InterviewCertificateCalloutComponent` (Interview Builder),
 `DifficultyRecommendationComponent` (Quiz Selection), and
 `InterviewCertificateStatusComponent` (Interview Results). The helper

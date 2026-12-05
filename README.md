@@ -143,6 +143,7 @@ angular-quiz-platform/
 │       │   ├── weak-areas-practice/
 │       │   ├── certificates/
 │       │   └── progress/            # Your Progress, scores, achievements
+│       ├── animations/              # Shared Angular animation triggers
 │       ├── components/              # Cross-feature components (dialogs, theme toggle, code snippet, spinner)
 │       ├── directives/              # Shared directives
 │       ├── router/                  # Route table composed from the feature route files

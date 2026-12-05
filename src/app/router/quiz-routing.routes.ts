@@ -10,7 +10,7 @@ import { WEAK_AREAS_PRACTICE_ROUTES } from '../features/weak-areas-practice/weak
 /**
  * The application route table, composed from one route file per feature. ORDER MATTERS (the first match wins), so the features are
  * listed in the order the table always had: the more specific `interview/certificate*` paths sit after the `interview*` ones that
- * cannot capture them. Lazy loading (`loadComponent` / `loadChildren`), guards and the selective Quiz Play prefetch are defined in
+ * cannot capture them. Lazy loading (`loadComponent` / `loadChildren`), guards and the selective Quiz Session prefetch are defined in
  * the feature route files and are unchanged.
  */
 export const routes: Routes = [

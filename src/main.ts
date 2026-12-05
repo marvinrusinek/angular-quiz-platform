@@ -16,7 +16,7 @@ import {
 import { provideServiceWorker } from '@angular/service-worker';
 
 import { routes } from './app/router/quiz-routing.routes';
-import { QuizPlayPrefetchStrategy } from './app/core/routing/quiz-play-prefetch';
+import { QuizSessionPrefetchStrategy } from './app/core/routing/quiz-session-prefetch';
 import { AppComponent } from './app/app.component';
 import { PwaUpdateService } from '@shared/services/pwa-update.service';
 import {
@@ -56,7 +56,7 @@ bootstrapApplication(AppComponent, {
     // mock; the running application opts into the API here, and there is no
     // fallback to the local answer key if the API is unreachable.
     provideApiTopicQuizVerdictAdapter(),
-    provideRouter(routes, withPreloading(QuizPlayPrefetchStrategy)),
+    provideRouter(routes, withPreloading(QuizSessionPrefetchStrategy)),
     provideAnimations(),
     // S6p: the client-bank fetch that used to run here (an APP_INITIALIZER
     // GET of assets/data/quiz.json, populating the quiz-data-cache module for

@@ -11,8 +11,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 
-import { QUIZ_PLAY_ROUTES } from './quiz-session.routes';
-import { QUIZ_PLAY_PREFETCH_TAG } from '@core/routing/quiz-play-prefetch';
+import { QUIZ_SESSION_ROUTES } from './quiz-session.routes';
+import { QUIZ_SESSION_PREFETCH_TAG } from '@core/routing/quiz-session-prefetch';
 import { AnswerComponent } from './components/question/answer/answer-component/answer.component';
 
 import { ANSWER_COMPONENT } from '@shared/tokens/answer-component.token';
@@ -22,18 +22,18 @@ import { SelectedOptionService } from '@features/topic-quiz/session/state/select
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 
 /**
- * Quiz Play is the lazy composition root of the question page. AnswerComponent used to be provided from main.ts (so it, and
+ * Quiz Session is the lazy composition root of the question page. AnswerComponent used to be provided from main.ts (so it, and
  * everything it reaches, was part of the initial bundle). It is now provided in this route's injector, TOGETHER with the service that
  * reads the token. These tests pin that scope: the token resolves inside the route, nowhere else, and the shared state services are
  * the very same root instances inside and outside it.
  */
-describe('Quiz Play route config (provider scope)', () => {
-  const route = QUIZ_PLAY_ROUTES[0];
+describe('Quiz Session route config (provider scope)', () => {
+  const route = QUIZ_SESSION_ROUTES[0];
   const routeProviders = (route.providers ?? []) as Provider[];
 
   function injectors(): {
     root: EnvironmentInjector;
-    quizPlay: EnvironmentInjector;
+    quizSession: EnvironmentInjector;
   } {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
@@ -44,7 +44,7 @@ describe('Quiz Play route config (provider scope)', () => {
       ]
     });
     const root = TestBed.inject(EnvironmentInjector);
-    return { root, quizPlay: createEnvironmentInjector(routeProviders, root) };
+    return { root, quizSession: createEnvironmentInjector(routeProviders, root) };
   }
 
   it('declares the AnswerComponent token AND DynamicComponentService in the same route providers', () => {
@@ -56,15 +56,15 @@ describe('Quiz Play route config (provider scope)', () => {
   });
 
   it('inside the route: the token resolves to AnswerComponent and DynamicComponentService can be created (it needs the token)', () => {
-    const { quizPlay } = injectors();
-    expect(quizPlay.get(ANSWER_COMPONENT)).toBe(AnswerComponent);
-    expect(() => quizPlay.get(DynamicComponentService)).not.toThrow();
+    const { quizSession } = injectors();
+    expect(quizSession.get(ANSWER_COMPONENT)).toBe(AnswerComponent);
+    expect(() => quizSession.get(DynamicComponentService)).not.toThrow();
   });
 
   it('inside the route, DynamicComponentService is ONE instance (every consumer in the page shares it)', () => {
-    const { quizPlay } = injectors();
-    expect(quizPlay.get(DynamicComponentService)).toBe(
-      quizPlay.get(DynamicComponentService)
+    const { quizSession } = injectors();
+    expect(quizSession.get(DynamicComponentService)).toBe(
+      quizSession.get(DynamicComponentService)
     );
   });
 
@@ -73,7 +73,7 @@ describe('Quiz Play route config (provider scope)', () => {
     expect(root.get(ANSWER_COMPONENT, null)).toBeNull();
   });
 
-  it('OUTSIDE the route a root DynamicComponentService cannot be created: it only works inside Quiz Play (fails loudly, never silently)', () => {
+  it('OUTSIDE the route a root DynamicComponentService cannot be created: it only works inside Quiz Session (fails loudly, never silently)', () => {
     const { root } = injectors();
     expect(() => root.get(DynamicComponentService)).toThrow();
   });
@@ -85,21 +85,21 @@ describe('Quiz Play route config (provider scope)', () => {
   ] as [string, Type<unknown>][])(
     '%s is the SAME root instance inside and outside the route (state is shared with Selection and Results)',
     (_name, token) => {
-      const { root, quizPlay } = injectors();
-      expect(quizPlay.get(token)).toBe(root.get(token));
+      const { root, quizSession } = injectors();
+      expect(quizSession.get(token)).toBe(root.get(token));
     }
   );
 
   it("keeps the route's guard, resolver, always-rerun policy, prefetch tag and lazy component", async () => {
     expect(route.path).toBe('');
     expect(route.runGuardsAndResolvers).toBe('always');
-    expect(route.data).toEqual({ prefetch: QUIZ_PLAY_PREFETCH_TAG });
+    expect(route.data).toEqual({ prefetch: QUIZ_SESSION_PREFETCH_TAG });
     expect(typeof route.loadComponent).toBe('function');
     expect(route.component).toBeUndefined();
   });
 });
 
-describe('main.ts no longer pulls the quiz-play code into the initial bundle', () => {
+describe('main.ts no longer pulls the quiz-session code into the initial bundle', () => {
   const main = readFileSync(join(process.cwd(), 'src/main.ts'), 'utf8');
 
   it('does not import or provide AnswerComponent / ANSWER_COMPONENT', () => {
@@ -107,8 +107,8 @@ describe('main.ts no longer pulls the quiz-play code into the initial bundle', (
     expect(main).not.toMatch(/ANSWER_COMPONENT/);
   });
 
-  it('enables ONLY the selective Quiz Play prefetch, never PreloadAllModules', () => {
-    expect(main).toContain('withPreloading(QuizPlayPrefetchStrategy)');
+  it('enables ONLY the selective Quiz Session prefetch, never PreloadAllModules', () => {
+    expect(main).toContain('withPreloading(QuizSessionPrefetchStrategy)');
     expect(main).not.toMatch(/PreloadAllModules/);
   });
 

@@ -132,7 +132,7 @@
 angular-quiz-platform/
 ├── src/
 │   └── app/
-│       ├── core/                    # App-wide infrastructure (feedback policy, selective Quiz Play prefetch)
+│       ├── core/                    # App-wide infrastructure (feedback policy, selective Quiz Session prefetch)
 │       ├── features/                # One folder per feature (see below)
 │       │   ├── quiz-selection/      # Quiz Selection and its dashboard
 │       │   ├── topic-quiz/
@@ -189,7 +189,7 @@ angular-quiz-platform/
 </ul>
 
 <h3>Abbreviations in file and class names</h3>
-<p>The Topic Quiz Play code uses a few short prefixes. Files are renamed only when they move, so these stay as they are:</p>
+<p>The Topic Quiz Session code uses a few short prefixes. Files are renamed only when they move, so these stay as they are:</p>
 <ul>
   <li><code>qqc</code> — <code>QuizQuestionComponent</code>, the question page component. <code>qqc-*</code> services are its collaborators, split by job: <code>qqc-orch-*</code> are the orchestrators it delegates to (click, display, explanation, lifecycle, reset, selection, timer, question load), and <code>qqc-ql-*</code> belong to its question loader (<code>fetch</code>, <code>stream</code>, <code>option-build</code>).</li>
   <li><code>soc</code> — <code>SharedOptionComponent</code>, the answer-option list. <code>soc-*</code> services in <code>session/options/engine</code> hold its answer-processing and option-UI logic.</li>
@@ -199,7 +199,7 @@ angular-quiz-platform/
 </ul>
 
 <h3>Feature folders</h3>
-<p>Each feature owns its pages, components and services (<code>pages/</code>, <code>components/</code>, <code>services/</code>; Topic Quiz Play also has <code>data/</code>, <code>state/</code>, <code>flow/</code> and <code>options/</code>). Each feature also owns its route file (<code>*.routes.ts</code>) and guards; <code>router/quiz-routing.routes.ts</code> only composes them in the original order. Public URLs and the lazy-loading boundaries are unchanged. Shared models stay in <code>shared/models</code>. The boundary tests keep features from reaching into each other except along a documented list.</p>
+<p>Each feature owns its pages, components and services (<code>pages/</code>, <code>components/</code>, <code>services/</code>; Topic Quiz Session also has <code>data/</code>, <code>state/</code>, <code>flow/</code> and <code>options/</code>). Each feature also owns its route file (<code>*.routes.ts</code>) and guards; <code>router/quiz-routing.routes.ts</code> only composes them in the original order. Public URLs and the lazy-loading boundaries are unchanged. Shared models stay in <code>shared/models</code>. The boundary tests keep features from reaching into each other except along a documented list.</p>
 
 <hr>
 <h2>⚙️ Getting Started</h2>
@@ -270,10 +270,10 @@ npm install</code></pre>
 
 <h2>🗺️ Roadmap</h2>
 
-<p><strong>Done:</strong> a feature-based folder structure (<code>core</code>, <code>shared</code>, <code>features</code>) with boundary tests, lazy-loaded routes (Introduction, Topic Quiz play, Results, Interview Mode, Weak Areas Practice and more) with selective prefetching of the Quiz Play code from the Introduction, lazy-loaded sound (<code>injectAsync()</code>), and <code>@defer</code> sections evaluated and kept where they help.</p>
+<p><strong>Done:</strong> a feature-based folder structure (<code>core</code>, <code>shared</code>, <code>features</code>) with boundary tests, lazy-loaded routes (Introduction, Topic Quiz session, Results, Interview Mode, Weak Areas Practice and more) with selective prefetching of the Quiz Session code from the Introduction, lazy-loaded sound (<code>injectAsync()</code>), and <code>@defer</code> sections evaluated and kept where they help.</p>
 
 <ul>
-  <li>Split the largest Topic Quiz Play services along their existing seams and untangle the remaining circular service dependency, now that features live in their own folders</li>
+  <li>Split the largest Topic Quiz Session services along their existing seams and untangle the remaining circular service dependency, now that features live in their own folders</li>
   <li>Make the Topic Quiz timeout-revisit error reproducible and harden verdict handling for it</li>
   <li>Expand the quiz bank with additional scenario-based, code-focused, and advanced Angular questions</li>
   <li>Continue improving accessibility, screen reader compatibility, keyboard navigation, and mobile responsiveness</li>

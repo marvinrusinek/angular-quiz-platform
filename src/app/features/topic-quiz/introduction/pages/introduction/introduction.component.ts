@@ -30,7 +30,7 @@ import { catchError, map, switchMap, tap, timeout } from 'rxjs/operators';
 import { Quiz, QuizDifficulty, QuizQuestion } from '@shared/models';
 
 import { SlideLeftToRightAnimation } from '../../../../../animations/animations';
-import { QuizPlayPrefetchStrategy } from '@core/routing/quiz-play-prefetch';
+import { QuizSessionPrefetchStrategy } from '@core/routing/quiz-session-prefetch';
 import { SoundPlayerService } from '@shared/services/ui/sound-player.service';
 import { IntroExposedTextDirective } from '../../../../../directives/intro-exposed-text.directive';
 import {
@@ -141,7 +141,7 @@ export class IntroductionComponent implements OnInit {
   private readonly introTitle =
     viewChild<ElementRef<HTMLElement>>('introTitle');
   private readonly soundPlayer = inject(SoundPlayerService);
-  private readonly quizPlayPrefetch = inject(QuizPlayPrefetchStrategy);
+  private readonly quizSessionPrefetch = inject(QuizSessionPrefetchStrategy);
   /** One-shot guard: this page is entered once per instance, never re-arrives. */
   private hasFocusedIntroTitle = false;
   // ── Signal Forms: quiz preferences ──────────────────────────────
@@ -302,8 +302,8 @@ export class IntroductionComponent implements OnInit {
     // failure here is swallowed by the player and never touches the page.
     afterNextRender(() => {
       this.soundPlayer.preload();
-      // Start Quiz is the next step: fetch the lazy Quiz Play code in idle time (selective; see quiz-play-prefetch.ts).
-      this.quizPlayPrefetch.request();
+      // Start Quiz is the next step: fetch the lazy Quiz Session code in idle time (selective; see quiz-session-prefetch.ts).
+      this.quizSessionPrefetch.request();
     });
     registerQuestionCountIcon(inject(MatIconRegistry), inject(DomSanitizer));
 

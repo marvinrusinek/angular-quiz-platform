@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { QUIZ_PLAY_PREFETCH_TAG } from '@core/routing/quiz-play-prefetch';
+import { QUIZ_SESSION_PREFETCH_TAG } from '@core/routing/quiz-session-prefetch';
 import { QuizResultGuard } from './guards/quiz-result-guard';
 
 /**
@@ -21,11 +21,11 @@ export const TOPIC_QUIZ_ROUTES: Routes = [
   },
   {
     path: 'quiz/question/:quizId/:questionIndex',
-    // Quiz Play is a lazy ROUTE CONFIG (see session/quiz-session.routes.ts): its guard, resolver and AnswerComponent provider live there.
+    // Quiz Session is a lazy ROUTE CONFIG (see session/quiz-session.routes.ts): its guard, resolver and AnswerComponent provider live there.
     loadChildren: () =>
-      import('./session/quiz-session.routes').then((m) => m.QUIZ_PLAY_ROUTES),
-    // Preloaded only on request from the Introduction (see core/routing/quiz-play-prefetch.ts); never on the landing page.
-    data: { prefetch: QUIZ_PLAY_PREFETCH_TAG }
+      import('./session/quiz-session.routes').then((m) => m.QUIZ_SESSION_ROUTES),
+    // Preloaded only on request from the Introduction (see core/routing/quiz-session-prefetch.ts); never on the landing page.
+    data: { prefetch: QUIZ_SESSION_PREFETCH_TAG }
   },
   {
     path: 'quiz/results/:quizId',

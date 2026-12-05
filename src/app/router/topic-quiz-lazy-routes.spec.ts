@@ -6,7 +6,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from './quiz-routing.routes';
 import { QuizGuard } from '../features/topic-quiz/guards/quiz-guard';
 import { QuizResultGuard } from '../features/topic-quiz/guards/quiz-result-guard';
-import { QUIZ_PLAY_ROUTES } from '../features/topic-quiz/session/quiz-session.routes';
+import { QUIZ_SESSION_ROUTES } from '../features/topic-quiz/session/quiz-session.routes';
 import { QuizResolverService } from '@features/topic-quiz/session/flow/quiz-resolver.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 
@@ -55,14 +55,14 @@ describe('Topic Quiz routes: Introduction and Results are lazy components, the q
     expect(route.canActivate).toBeUndefined(); // the guard now lives in the child, with the component
   });
 
-  it('the quiz route config loads exactly the QUIZ_PLAY_ROUTES, whose single route loads QuizComponent through its own dynamic import', async () => {
+  it('the quiz route config loads exactly the QUIZ_SESSION_ROUTES, whose single route loads QuizComponent through its own dynamic import', async () => {
     const route = routes.find((r) => r.path === QUIZ_PATH)!;
     const loaded = await (
-      route.loadChildren as () => Promise<typeof QUIZ_PLAY_ROUTES>
+      route.loadChildren as () => Promise<typeof QUIZ_SESSION_ROUTES>
     )();
-    expect(loaded).toBe(QUIZ_PLAY_ROUTES);
-    expect(QUIZ_PLAY_ROUTES).toHaveLength(1);
-    const child = QUIZ_PLAY_ROUTES[0];
+    expect(loaded).toBe(QUIZ_SESSION_ROUTES);
+    expect(QUIZ_SESSION_ROUTES).toHaveLength(1);
+    const child = QUIZ_SESSION_ROUTES[0];
     expect(child.path).toBe('');
     expect(child.component).toBeUndefined();
     const component = (await (
@@ -76,7 +76,7 @@ describe('Topic Quiz routes: Introduction and Results are lazy components, the q
   });
 
   it("keeps the quiz route's guard, resolver and always-rerun policy exactly as they were", () => {
-    const route = QUIZ_PLAY_ROUTES[0]; // Quiz Play: the guard / resolver now live on the child route with the component
+    const route = QUIZ_SESSION_ROUTES[0]; // Quiz Session: the guard / resolver now live on the child route with the component
     expect(route.canActivate).toEqual([QuizGuard]);
     expect(route.resolve).toEqual({ quizData: QuizResolverService });
     expect(route.runGuardsAndResolvers).toBe('always');
@@ -106,7 +106,7 @@ describe('Topic Quiz routes: Introduction and Results are lazy components, the q
     expect(redirects['results/:quizId']).toBe('quiz/results/:quizId');
   });
 
-  it('has 17 lazy routes in total: 16 lazy components plus the Quiz Play route config', () => {
+  it('has 17 lazy routes in total: 16 lazy components plus the Quiz Session route config', () => {
     expect(
       routes.filter((r) => typeof r.loadComponent === 'function').length
     ).toBe(16);
@@ -154,7 +154,7 @@ describe('Topic Quiz routes: the chunk is fetched only AFTER the guard approves,
       {
         path: 'quiz/question/:quizId/:questionIndex',
         loadComponent: () => Promise.resolve(QuizStub),
-        runGuardsAndResolvers: QUIZ_PLAY_ROUTES[0].runGuardsAndResolvers
+        runGuardsAndResolvers: QUIZ_SESSION_ROUTES[0].runGuardsAndResolvers
       },
       {
         path: 'quiz/results/:quizId',

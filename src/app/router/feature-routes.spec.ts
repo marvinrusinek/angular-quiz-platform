@@ -112,7 +112,7 @@ describe('feature route files', () => {
     );
   });
 
-  it('the Quiz Play prefetch tag is on the question route, and nowhere else in the table', () => {
+  it('the Quiz Session prefetch tag is on the question route, and nowhere else in the table', () => {
     const tagged = (routes as Route[])
       .filter((r) => r.data?.['prefetch'] !== undefined)
       .map((r) => r.path);

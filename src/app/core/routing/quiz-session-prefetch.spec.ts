@@ -10,9 +10,9 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { firstValueFrom, of, throwError } from 'rxjs';
 
 import {
-  QUIZ_PLAY_PREFETCH_TAG,
-  QuizPlayPrefetchStrategy
-} from './quiz-play-prefetch';
+  QUIZ_SESSION_PREFETCH_TAG,
+  QuizSessionPrefetchStrategy
+} from './quiz-session-prefetch';
 
 @Component({
   selector: 'aqp-pf-landing',
@@ -39,14 +39,14 @@ function setConnection(value: unknown): void {
   });
 }
 
-describe('QuizPlayPrefetchStrategy.preload (the router hook)', () => {
-  const strategy = (): QuizPlayPrefetchStrategy => {
+describe('QuizSessionPrefetchStrategy.preload (the router hook)', () => {
+  const strategy = (): QuizSessionPrefetchStrategy => {
     TestBed.resetTestingModule();
-    return TestBed.inject(QuizPlayPrefetchStrategy);
+    return TestBed.inject(QuizSessionPrefetchStrategy);
   };
   const tagged: Route = {
     path: 'q',
-    data: { prefetch: QUIZ_PLAY_PREFETCH_TAG }
+    data: { prefetch: QUIZ_SESSION_PREFETCH_TAG }
   };
 
   it('says no (and loads nothing) until the Introduction has asked, even for the tagged route', async () => {
@@ -56,7 +56,7 @@ describe('QuizPlayPrefetchStrategy.preload (the router hook)', () => {
   });
 });
 
-describe('Quiz Play prefetch through the real router', () => {
+describe('Quiz Session prefetch through the real router', () => {
   let loadChildren: jest.Mock;
   let loadQuizComponent: jest.Mock;
   let loadOther: jest.Mock;
@@ -86,10 +86,10 @@ describe('Quiz Play prefetch through the real router', () => {
             {
               path: 'quiz',
               loadChildren,
-              data: { prefetch: QUIZ_PLAY_PREFETCH_TAG }
+              data: { prefetch: QUIZ_SESSION_PREFETCH_TAG }
             }
           ],
-          withPreloading(QuizPlayPrefetchStrategy)
+          withPreloading(QuizSessionPrefetchStrategy)
         )
       ]
     });
@@ -100,7 +100,7 @@ describe('Quiz Play prefetch through the real router', () => {
       loadComponent: loadQuizComponent,
       canActivate: [guard],
       resolve: { quizData: resolver },
-      data: { prefetch: QUIZ_PLAY_PREFETCH_TAG }
+      data: { prefetch: QUIZ_SESSION_PREFETCH_TAG }
     }
   ];
 
@@ -121,7 +121,7 @@ describe('Quiz Play prefetch through the real router', () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/intro');
     visitedIntro = true;
-    TestBed.inject(QuizPlayPrefetchStrategy).request();
+    TestBed.inject(QuizSessionPrefetchStrategy).request();
     await settle();
     expect(visitedIntro).toBe(true);
     expect(loadChildren).toHaveBeenCalledTimes(1);
@@ -133,7 +133,7 @@ describe('Quiz Play prefetch through the real router', () => {
     setup();
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/intro');
-    TestBed.inject(QuizPlayPrefetchStrategy).request();
+    TestBed.inject(QuizSessionPrefetchStrategy).request();
     await settle();
     expect(loadChildren).toHaveBeenCalled();
     expect(guard).not.toHaveBeenCalled();
@@ -145,7 +145,7 @@ describe('Quiz Play prefetch through the real router', () => {
     setup();
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/intro');
-    const strategy = TestBed.inject(QuizPlayPrefetchStrategy);
+    const strategy = TestBed.inject(QuizSessionPrefetchStrategy);
     strategy.request();
     strategy.request();
     await settle();
@@ -165,7 +165,7 @@ describe('Quiz Play prefetch through the real router', () => {
     setConnection({ saveData: true });
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/intro');
-    TestBed.inject(QuizPlayPrefetchStrategy).request();
+    TestBed.inject(QuizSessionPrefetchStrategy).request();
     await settle();
     expect(loadChildren).not.toHaveBeenCalled();
     await harness.navigateByUrl('/quiz');
@@ -180,7 +180,7 @@ describe('Quiz Play prefetch through the real router', () => {
       setConnection({ effectiveType });
       const harness = await RouterTestingHarness.create();
       await harness.navigateByUrl('/intro');
-      TestBed.inject(QuizPlayPrefetchStrategy).request();
+      TestBed.inject(QuizSessionPrefetchStrategy).request();
       await settle();
       expect(loadChildren).not.toHaveBeenCalled();
     }
@@ -191,7 +191,7 @@ describe('Quiz Play prefetch through the real router', () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/intro');
     expect(() =>
-      TestBed.inject(QuizPlayPrefetchStrategy).request()
+      TestBed.inject(QuizSessionPrefetchStrategy).request()
     ).not.toThrow();
     await settle();
     expect(loadChildren).toHaveBeenCalledTimes(1);
@@ -212,7 +212,7 @@ describe('Quiz Play prefetch through the real router', () => {
     );
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/intro');
-    TestBed.inject(QuizPlayPrefetchStrategy).request();
+    TestBed.inject(QuizSessionPrefetchStrategy).request();
     await settle(); // the prefetch is still downloading
     const navigation = harness.navigateByUrl('/quiz'); // the user clicks Start Quiz right now
     await settle();
@@ -223,11 +223,11 @@ describe('Quiz Play prefetch through the real router', () => {
 
   it('prefetch errors from the preload hook are contained (the strategy swallows a failing load)', async () => {
     TestBed.resetTestingModule();
-    const strategy = TestBed.inject(QuizPlayPrefetchStrategy);
+    const strategy = TestBed.inject(QuizSessionPrefetchStrategy);
     (strategy as unknown as { requested: boolean }).requested = true;
     const result = await firstValueFrom(
       strategy.preload(
-        { path: 'q', data: { prefetch: QUIZ_PLAY_PREFETCH_TAG } },
+        { path: 'q', data: { prefetch: QUIZ_SESSION_PREFETCH_TAG } },
         () => throwError(() => new Error('boom'))
       ),
       { defaultValue: 'completed-empty' }

@@ -10,7 +10,7 @@ import { dirname, join, relative, resolve } from 'node:path';
  *   shared        reusable UI, models and utilities (@shared/*)
  *   selection     Quiz Selection and its dashboard
  *   introduction  Topic Quiz introduction
- *   quiz-play     Topic Quiz play (question components, quiz state and flow, verdicts, timer, explanation)
+ *   quiz-session     Topic Quiz session (question components, quiz state and flow, verdicts, timer, explanation)
  *   results       Topic Quiz results
  *   interview     Interview Mode
  *   practice      Weak Areas Practice
@@ -35,7 +35,7 @@ type Area =
   | 'app-shell'
   | 'selection'
   | 'introduction'
-  | 'quiz-play'
+  | 'quiz-session'
   | 'results'
   | 'interview'
   | 'practice'
@@ -45,7 +45,7 @@ type Area =
 const FEATURES: readonly Area[] = [
   'selection',
   'introduction',
-  'quiz-play',
+  'quiz-session',
   'results',
   'interview',
   'practice',
@@ -62,7 +62,7 @@ export function areaOf(path: string): Area {
   if (/^shared\/(ui|styles)\//.test(p)) return 'shared-ui';
   if (/^features\/quiz-selection\//.test(p)) return 'selection';
   if (/^features\/topic-quiz\/introduction\//.test(p)) return 'introduction';
-  if (/^features\/topic-quiz\/session\//.test(p)) return 'quiz-play';
+  if (/^features\/topic-quiz\/session\//.test(p)) return 'quiz-session';
   if (/^features\/topic-quiz\/results\//.test(p)) return 'results';
   if (/^features\/interview\//.test(p)) return 'interview';
   if (/^features\/weak-areas-practice\//.test(p)) return 'practice';
@@ -96,7 +96,7 @@ export function areaOf(path: string): Area {
       p
     )
   )
-    return 'quiz-play';
+    return 'quiz-session';
   if (
     /^containers\/results|^components\/(achievement|quiz-fact)|^shared\/services\/features\/results/.test(
       p
@@ -190,14 +190,14 @@ function collectEdges(): Edge[] {
  * listed is a new coupling and fails the test.
  */
 export const ALLOWED_FEATURE_DEPENDENCIES: Record<string, readonly string[]> = {
-  // Results shows the outcome of a quiz that Quiz Play produced, plus the progress it earned.
-  results: ['quiz-play', 'progress'],
+  // Results shows the outcome of a quiz that Quiz Session produced, plus the progress it earned.
+  results: ['quiz-session', 'progress'],
   // The Introduction starts a quiz.
-  introduction: ['quiz-play'],
+  introduction: ['quiz-session'],
   // Quiz Selection reads progress, quiz state, interview history and certificate status for its dashboard cards, and launches Weak Areas.
-  selection: ['progress', 'quiz-play', 'interview', 'certificates', 'practice'],
+  selection: ['progress', 'quiz-session', 'interview', 'certificates', 'practice'],
   // Weak Areas Practice reuses the quiz verdict machinery and reads progress history.
-  practice: ['quiz-play', 'progress'],
+  practice: ['quiz-session', 'progress'],
   // Certificates are earned from Interview history and achievements.
   certificates: ['interview', 'progress'],
   // Progress aggregates Interview attempts and links to Weak Areas Practice.
@@ -209,10 +209,10 @@ export const ALLOWED_FEATURE_DEPENDENCIES: Record<string, readonly string[]> = {
 describe('architecture boundaries: classifier and resolver', () => {
   it("maps today's and the planned locations to the same areas", () => {
     expect(areaOf('features/topic-quiz/session/data/quiz.service.ts')).toBe(
-      'quiz-play'
+      'quiz-session'
     );
     expect(areaOf('features/topic-quiz/session/data/quiz.service.ts')).toBe(
-      'quiz-play'
+      'quiz-session'
     );
     expect(
       areaOf(

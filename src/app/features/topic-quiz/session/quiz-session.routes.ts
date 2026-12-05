@@ -7,14 +7,14 @@ import { DynamicComponentService } from '@shared/services/ui/dynamic-component.s
 import { QuizResolverService } from '@features/topic-quiz/session/flow/quiz-resolver.service';
 
 import { QuizGuard } from '../guards/quiz-guard';
-import { QUIZ_PLAY_PREFETCH_TAG } from '@core/routing/quiz-play-prefetch';
+import { QUIZ_SESSION_PREFETCH_TAG } from '@core/routing/quiz-session-prefetch';
 
 /**
- * Quiz Play: the lazy composition root of the Topic Quiz question page.
+ * Quiz Session: the lazy composition root of the Topic Quiz question page.
  *
  * `AnswerComponent` is created at runtime by `DynamicComponentService`, which cannot import it (AnswerComponent extends BaseQuestion,
  * which injects that service: a cycle). The class is therefore handed to the service through the `ANSWER_COMPONENT` token. That used
- * to be provided from `main.ts`, which put AnswerComponent and everything it reaches (the question components, the quiz-play
+ * to be provided from `main.ts`, which put AnswerComponent and everything it reaches (the question components, the quiz-session
  * services, Material checkbox / radio) into the INITIAL bundle. This route file is a file nothing else imports, so it can import
  * AnswerComponent statically, outside the cycle, exactly as main.ts did, and it only loads with the quiz.
  *
@@ -22,7 +22,7 @@ import { QUIZ_PLAY_PREFETCH_TAG } from '@core/routing/quiz-play-prefetch';
  * would look the token up at root and not find it). Every consumer, QuizQuestionComponent and AnswerComponent through BaseQuestion,
  * lives inside this route. All shared state services (quiz, selection, timer, verdicts) stay at root.
  */
-export const QUIZ_PLAY_ROUTES: Routes = [
+export const QUIZ_SESSION_ROUTES: Routes = [
   {
     path: '',
     providers: [
@@ -34,6 +34,6 @@ export const QUIZ_PLAY_ROUTES: Routes = [
     canActivate: [QuizGuard],
     resolve: { quizData: QuizResolverService },
     runGuardsAndResolvers: 'always',
-    data: { prefetch: QUIZ_PLAY_PREFETCH_TAG }
+    data: { prefetch: QUIZ_SESSION_PREFETCH_TAG }
   }
 ];

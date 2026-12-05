@@ -2,10 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, ActivatedRoute } from '@angular/router';
 
 import { AccordionComponent } from './accordion.component';
-import { QuizDataService } from '@features/topic-quiz/play/data/quizdata.service';
-import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
-import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
-import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
+import { QuizDataService } from '@features/topic-quiz/session/data/quizdata.service';
+import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
+import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 import { QuizQuestion, ScoreAnalysisItem } from '@shared/models';
 
 /**

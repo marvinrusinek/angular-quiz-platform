@@ -29,7 +29,7 @@ import {
   provideInterviewApiBaseUrl
 } from '@shared/tokens/api-base-url.token';
 import { apiErrorInterceptor } from '@shared/http/api-error.interceptor';
-import { provideApiTopicQuizVerdictAdapter } from '@features/topic-quiz/play/services/verdict/verdict-adapter';
+import { provideApiTopicQuizVerdictAdapter } from '@features/topic-quiz/session/services/verdict/verdict-adapter';
 import { InterviewSessionReferenceStorage } from '@features/interview/services/interview-session-reference.storage';
 
 installGlobalErrorLogging();

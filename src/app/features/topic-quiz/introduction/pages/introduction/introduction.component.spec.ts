@@ -11,15 +11,15 @@ import { SlideLeftToRightAnimation } from '../../../../../animations/animations'
 import { IntroductionComponent } from './introduction.component';
 import { QUESTION_COUNT_ICON } from './question-count-icon';
 import { Quiz, QuizDifficulty, QuizQuestion } from '@shared/models';
-import { QuizDotStatusService } from '@features/topic-quiz/play/flow/quiz-dot-status.service';
+import { QuizDotStatusService } from '@features/topic-quiz/session/flow/quiz-dot-status.service';
 import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
-import { QuizDataService } from '@features/topic-quiz/play/data/quizdata.service';
-import { QuizNavigationService } from '@features/topic-quiz/play/flow/quiz-navigation.service';
-import { QuizPersistenceService } from '@features/topic-quiz/play/state/quiz-persistence.service';
-import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
-import { QuizShuffleService } from '@features/topic-quiz/play/flow/quiz-shuffle.service';
-import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
-import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
+import { QuizDataService } from '@features/topic-quiz/session/data/quizdata.service';
+import { QuizNavigationService } from '@features/topic-quiz/session/flow/quiz-navigation.service';
+import { QuizPersistenceService } from '@features/topic-quiz/session/state/quiz-persistence.service';
+import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuizShuffleService } from '@features/topic-quiz/session/flow/quiz-shuffle.service';
+import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
+import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 import { QuizStartSpinnerService } from '@shared/services/ui/quiz-start-spinner.service';
 
 /**

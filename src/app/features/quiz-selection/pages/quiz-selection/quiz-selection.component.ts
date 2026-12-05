@@ -45,7 +45,7 @@ import {
   ReviewRecommendation
 } from '@shared/models';
 
-import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { AchievementService } from '@features/progress/services/achievements/achievement.service';
 import { achievementCompletionMessage } from '@shared/utils/achievement-progress-message';
 import { CertificateEarnedBadgeComponent } from '@features/certificates/components/certificate-earned-badge/certificate-earned-badge.component';
@@ -57,7 +57,7 @@ import { TopicPerformanceHistoryService } from '@features/progress/services/topi
 import { PracticeSessionService } from '@features/weak-areas-practice/services/practice-session.service';
 import { LearningPathService } from '@features/progress/services/learning-path/learning-path.service';
 import { DifficultyRecommendationService } from '@features/progress/services/learning-path/difficulty-recommendation.service';
-import { SessionEngagementService } from '@features/topic-quiz/play/state/session-engagement.service';
+import { SessionEngagementService } from '@features/topic-quiz/session/state/session-engagement.service';
 import { InterviewWarmupCoordinatorService } from '@features/interview/services/interview-warmup-coordinator.service';
 
 import { AchievementsSummaryComponent } from '../../components/achievements-summary/achievements-summary.component';

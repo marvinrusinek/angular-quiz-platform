@@ -32,12 +32,12 @@ import {
   ScoreAnalysisItem
 } from '@shared/models';
 
-import { ExplanationTextService } from '@features/topic-quiz/play/services/explanation/explanation-text.service';
-import { QuizDataService } from '@features/topic-quiz/play/data/quizdata.service';
-import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
-import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
-import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
-import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
+import { ExplanationTextService } from '@features/topic-quiz/session/services/explanation/explanation-text.service';
+import { QuizDataService } from '@features/topic-quiz/session/data/quizdata.service';
+import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
+import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
+import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 
 import { norm } from '@shared/utils/text-norm';
 import { wasQuestionAttempted } from '@shared/utils/question-attempt';

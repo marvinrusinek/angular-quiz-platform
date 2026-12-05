@@ -4,11 +4,11 @@ import { of, Subject } from 'rxjs';
 import { ChangeDetectorRef, signal } from '@angular/core';
 
 import { ResultsComponent } from './results.component';
-import { QuizDotStatusService } from '@features/topic-quiz/play/flow/quiz-dot-status.service';
-import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
-import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
-import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
-import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
+import { QuizDotStatusService } from '@features/topic-quiz/session/flow/quiz-dot-status.service';
+import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
+import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
+import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 import { ScoreAnalysisService } from '@features/topic-quiz/results/services/score-analysis.service';
 import { AchievementService } from '@features/progress/services/achievements/achievement.service';
 import { TopicPerformanceHistoryService } from '@features/progress/services/topic-performance-history.service';

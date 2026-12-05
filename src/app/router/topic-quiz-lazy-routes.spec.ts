@@ -6,13 +6,13 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from './quiz-routing.routes';
 import { QuizGuard } from '../features/topic-quiz/guards/quiz-guard';
 import { QuizResultGuard } from '../features/topic-quiz/guards/quiz-result-guard';
-import { QUIZ_PLAY_ROUTES } from '../features/topic-quiz/play/quiz-play.routes';
-import { QuizResolverService } from '@features/topic-quiz/play/flow/quiz-resolver.service';
-import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
+import { QUIZ_PLAY_ROUTES } from '../features/topic-quiz/session/quiz-session.routes';
+import { QuizResolverService } from '@features/topic-quiz/session/flow/quiz-resolver.service';
+import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 
 /**
  * Introduction and Results are lazy components (Phase 5). The Topic Quiz question route is a lazy ROUTE CONFIG (Phase 6C): its guard,
- * resolver and AnswerComponent provider live in quiz-play.routes.ts, which also loads QuizComponent lazily. Only HOW each piece is
+ * resolver and AnswerComponent provider live in quiz-session.routes.ts, which also loads QuizComponent lazily. Only HOW each piece is
  * loaded changed: paths, parameters, guards and resolver are as before.
  */
 const LAZY = [

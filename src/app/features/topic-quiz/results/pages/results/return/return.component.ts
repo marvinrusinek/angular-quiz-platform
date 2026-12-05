@@ -26,16 +26,16 @@ import {
   writeSessionJson
 } from '@shared/utils/session-storage';
 
-import { ExplanationTextService } from '@features/topic-quiz/play/services/explanation/explanation-text.service';
-import { QuizDotStatusService } from '@features/topic-quiz/play/flow/quiz-dot-status.service';
-import { QuizPersistenceService } from '@features/topic-quiz/play/state/quiz-persistence.service';
-import { QuestionTimingService } from '@features/topic-quiz/play/services/timer/question-timing.service';
-import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
-import { QuizProgressionService } from '@features/topic-quiz/play/flow/quiz-progression.service';
-import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
-import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
+import { ExplanationTextService } from '@features/topic-quiz/session/services/explanation/explanation-text.service';
+import { QuizDotStatusService } from '@features/topic-quiz/session/flow/quiz-dot-status.service';
+import { QuizPersistenceService } from '@features/topic-quiz/session/state/quiz-persistence.service';
+import { QuestionTimingService } from '@features/topic-quiz/session/services/timer/question-timing.service';
+import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
+import { QuizProgressionService } from '@features/topic-quiz/session/flow/quiz-progression.service';
+import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { ThemeService } from '@shared/services/ui/theme.service';
-import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
+import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 import { swallow } from '@shared/utils/error-logging';
 
 @Component({

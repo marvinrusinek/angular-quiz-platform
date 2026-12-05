@@ -4,11 +4,11 @@ import { Observable, throwError } from 'rxjs';
 import { catchError, map, tap } from 'rxjs/operators';
 
 import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
-import { TopicQuizAttemptService } from '@features/topic-quiz/play/services/verdict/topic-quiz-attempt.service';
+import { TopicQuizAttemptService } from '@features/topic-quiz/session/services/verdict/topic-quiz-attempt.service';
 import {
   QuestionVerdictError,
   type QuestionCheckResult
-} from '@features/topic-quiz/play/services/verdict/question-verdict.types';
+} from '@features/topic-quiz/session/services/verdict/question-verdict.types';
 
 /**
  * The correctness authority for Weak Areas Practice.

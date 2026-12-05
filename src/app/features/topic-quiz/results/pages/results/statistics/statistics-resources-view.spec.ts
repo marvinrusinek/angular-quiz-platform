@@ -8,8 +8,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 
 import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
-import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
-import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
+import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
 
 import { StatisticsComponent } from './statistics.component';

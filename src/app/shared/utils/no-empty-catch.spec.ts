@@ -21,16 +21,16 @@ const GUARDED_DIRS = [
   // the routed pages (they lived under containers/ before the feature-folder migration)
   'src/app/features/quiz-selection/pages',
   'src/app/features/topic-quiz/introduction/pages',
-  'src/app/features/topic-quiz/play/pages',
-  'src/app/features/topic-quiz/play/components/scoreboard',
+  'src/app/features/topic-quiz/session/pages',
+  'src/app/features/topic-quiz/session/components/scoreboard',
   'src/app/features/topic-quiz/results/pages',
   'src/app/features/interview/pages',
   'src/app/features/weak-areas-practice/pages',
   'src/app/features/certificates/pages',
   'src/app/features/progress/pages',
-  'src/app/features/topic-quiz/play/data',
-  'src/app/features/topic-quiz/play/state',
-  'src/app/features/topic-quiz/play/flow',
+  'src/app/features/topic-quiz/session/data',
+  'src/app/features/topic-quiz/session/state',
+  'src/app/features/topic-quiz/session/flow',
   'src/app/shared/services/ui'
 ];
 

@@ -10,7 +10,7 @@ import { ProgressPageComponent } from './progress-page.component';
 import { InterviewResult } from '@shared/models';
 import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
 import { InterviewHistoryService } from '@features/interview/services/interview-history.service';
-import { SessionEngagementService } from '@features/topic-quiz/play/state/session-engagement.service';
+import { SessionEngagementService } from '@features/topic-quiz/session/state/session-engagement.service';
 import { TopicPerformanceHistoryService } from '@features/progress/services/topic-performance-history.service';
 
 const API = 'http://test/api';

@@ -6,7 +6,7 @@ import {
   UrlTree
 } from '@angular/router';
 
-import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 
 /**
  * Protects Topic Quiz Results (`quiz/results/:quizId`). A direct or stale

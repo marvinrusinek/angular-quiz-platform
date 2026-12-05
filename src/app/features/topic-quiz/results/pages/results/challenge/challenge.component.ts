@@ -14,8 +14,8 @@ import { ActivatedRoute } from '@angular/router';
 import { QuizMetadata } from '@shared/models';
 
 import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
-import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
-import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
+import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 
 @Component({
   selector: 'aqp-results-challenge',

@@ -2,7 +2,7 @@ import {
   allCorrectSelectedFromVerdict,
   selectedVerdictFor,
   verdictStateForDisplayIndex
-} from '@features/topic-quiz/play/services/verdict/authorized-correctness';
+} from '@features/topic-quiz/session/services/verdict/authorized-correctness';
 import { withCorrectCountBanner } from './correct-count-banner';
 import { loadedNavigationType } from './direct-entry';
 import {

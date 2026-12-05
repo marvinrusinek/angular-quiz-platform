@@ -137,7 +137,7 @@ angular-quiz-platform/
 │       │   ├── quiz-selection/      # Quiz Selection and its dashboard
 │       │   ├── topic-quiz/
 │       │   │   ├── introduction/
-│       │   │   ├── play/            # Question UI, quiz data / state / flow, verdicts, timer
+│       │   │   ├── session/         # Question UI, quiz data / state / flow, verdicts, timer
 │       │   │   └── results/
 │       │   ├── interview/           # Interview Mode
 │       │   ├── weak-areas-practice/
@@ -192,7 +192,7 @@ angular-quiz-platform/
 <p>The Topic Quiz Play code uses a few short prefixes. Files are renamed only when they move, so these stay as they are:</p>
 <ul>
   <li><code>qqc</code> — <code>QuizQuestionComponent</code>, the question page component. <code>qqc-*</code> services are its collaborators, split by job: <code>qqc-orch-*</code> are the orchestrators it delegates to (click, display, explanation, lifecycle, reset, selection, timer, question load), and <code>qqc-ql-*</code> belong to its question loader (<code>fetch</code>, <code>stream</code>, <code>option-build</code>).</li>
-  <li><code>soc</code> — <code>SharedOptionComponent</code>, the answer-option list. <code>soc-*</code> services in <code>play/options/engine</code> hold its answer-processing and option-UI logic.</li>
+  <li><code>soc</code> — <code>SharedOptionComponent</code>, the answer-option list. <code>soc-*</code> services in <code>session/options/engine</code> hold its answer-processing and option-UI logic.</li>
   <li><code>FET</code> — formatted explanation text: the explanation shown in place of the question heading after an answer or a timer expiry.</li>
   <li><code>AOTA</code> — "All of the above" options, which get special last-position and selection handling.</li>
   <li><code>aqp</code> — Angular Quiz Platform, the selector prefix (<code>aqp-quiz-header</code>, <code>[aqpCountUp]</code>).</li>

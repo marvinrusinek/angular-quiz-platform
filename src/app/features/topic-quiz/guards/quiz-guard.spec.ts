@@ -9,8 +9,8 @@ import { of } from 'rxjs';
 
 import { QuizGuard } from './quiz-guard';
 import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
-import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
-import { QuizProgressionService } from '@features/topic-quiz/play/flow/quiz-progression.service';
+import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuizProgressionService } from '@features/topic-quiz/session/flow/quiz-progression.service';
 
 /**
  * S6h — the guard no longer reads the bundled answer-bearing bank via

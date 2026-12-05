@@ -14,11 +14,11 @@ import { BestScoreService } from '@features/progress/services/best-score.service
 import { ProgressService } from '@features/progress/services/progress.service';
 import { InterviewReadinessService } from '@features/interview/services/interview-readiness.service';
 import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
-import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
-import { QuizDotStatusService } from '@features/topic-quiz/play/flow/quiz-dot-status.service';
-import { QuizStateService } from '@features/topic-quiz/play/state/quizstate.service';
-import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
-import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
+import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuizDotStatusService } from '@features/topic-quiz/session/flow/quiz-dot-status.service';
+import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
+import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
+import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 import { ScoreAnalysisService } from '@features/topic-quiz/results/services/score-analysis.service';
 import { TopicPerformanceHistoryService } from '@features/progress/services/topic-performance-history.service';
 import { ThemeService } from '@shared/services/ui/theme.service';

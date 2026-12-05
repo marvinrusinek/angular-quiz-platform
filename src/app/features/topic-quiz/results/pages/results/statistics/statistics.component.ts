@@ -19,9 +19,9 @@ import {
   TopicQuizResourcesService,
   type ResourcesResult
 } from '@shared/services/api/topic-quiz-resources.service';
-import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
-import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
-import { TimerService } from '@features/topic-quiz/play/services/timer/timer.service';
+import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
+import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 import { wasQuestionAttempted } from '@shared/utils/question-attempt';
 
 import { IntroExposedTextDirective } from '../../../../../../directives/intro-exposed-text.directive';

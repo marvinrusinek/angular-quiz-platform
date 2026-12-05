@@ -1,4 +1,4 @@
-import type { QuestionVerdictPhase } from '@features/topic-quiz/play/services/verdict/question-verdict.types';
+import type { QuestionVerdictPhase } from '@features/topic-quiz/session/services/verdict/question-verdict.types';
 
 export interface VerdictNotice {
   readonly message: string;

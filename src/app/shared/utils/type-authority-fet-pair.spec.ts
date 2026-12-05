@@ -7,10 +7,10 @@ import { of } from 'rxjs';
 import { QuestionType } from '@shared/models';
 import type { QuizQuestion } from '@shared/models';
 
-import { QqcExplanationDisplayService } from '@features/topic-quiz/play/services/qqc/qqc-explanation-display.service';
-import { SharedOptionExplanationService } from '@features/topic-quiz/play/services/shared-option/shared-option-explanation.service';
-import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
-import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
+import { QqcExplanationDisplayService } from '@features/topic-quiz/session/services/qqc/qqc-explanation-display.service';
+import { SharedOptionExplanationService } from '@features/topic-quiz/session/services/shared-option/shared-option-explanation.service';
+import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
 
 /**

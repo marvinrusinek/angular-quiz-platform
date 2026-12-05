@@ -2,9 +2,9 @@ import { inject, Injector, Service } from '@angular/core';
 
 import { Option, QuizQuestion, ScoreAnalysisItem } from '@shared/models';
 import { norm } from '@shared/utils/text-norm';
-import { SelectedOptionService } from '@features/topic-quiz/play/state/selectedoption.service';
-import { QuestionVerdictService } from '@features/topic-quiz/play/services/verdict/question-verdict.service';
-import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
+import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
+import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
+import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 
 /**
  * Builds the per-question review analysis from the CURRENT (fresh) selection

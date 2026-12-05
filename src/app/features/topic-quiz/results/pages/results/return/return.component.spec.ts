@@ -4,7 +4,7 @@ import * as path from 'path';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 
-import { QuizProgressionService } from '@features/topic-quiz/play/flow/quiz-progression.service';
+import { QuizProgressionService } from '@features/topic-quiz/session/flow/quiz-progression.service';
 import { ReturnComponent } from './return.component';
 
 /**

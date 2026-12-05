@@ -13,9 +13,9 @@ describe('sound is lazy: no static import of SoundService / Howler from eager co
     /^\s*import\s+(?!type\b)[^;]*from\s+['"](?:@shared\/services\/ui\/sound\.service|\.\/sound\.service|howler)['"]/m;
 
   it.each([
-    'features/topic-quiz/play/state/selectedoption.service.ts',
-    'features/topic-quiz/play/services/qqc/qqc-timer-effect.service.ts',
-    'features/topic-quiz/play/components/question/answer/shared-option-component/shared-option.component.ts',
+    'features/topic-quiz/session/state/selectedoption.service.ts',
+    'features/topic-quiz/session/services/qqc/qqc-timer-effect.service.ts',
+    'features/topic-quiz/session/components/question/answer/shared-option-component/shared-option.component.ts',
     'features/topic-quiz/introduction/pages/introduction/introduction.component.ts',
     'shared/services/ui/sound-player.service.ts'
   ])('%s has no static (value) import of SoundService or Howler', (file) => {
@@ -44,7 +44,7 @@ describe('sound is lazy: no static import of SoundService / Howler from eager co
     ).toMatch(/afterNextRender\(\(\) => \{\s*this\.soundPlayer\.preload\(\);/);
     expect(
       read(
-        'features/topic-quiz/play/components/question/answer/shared-option-component/shared-option.component.ts'
+        'features/topic-quiz/session/components/question/answer/shared-option-component/shared-option.component.ts'
       )
     ).not.toMatch(/sound/i);
   });

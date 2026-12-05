@@ -3,7 +3,7 @@ import { deriveHeadingHtml, shouldShowFet } from './heading-model';
 import {
   IDLE_VERDICT_STATE,
   type QuestionVerdictState
-} from '@features/topic-quiz/play/services/verdict/question-verdict.types';
+} from '@features/topic-quiz/session/services/verdict/question-verdict.types';
 
 /**
  * Who is allowed to decide the user may read the explanation.

@@ -58,7 +58,7 @@ const CREATED: CreatedInterviewSession = {
 import { Quiz, QuizDifficulty } from '@shared/models';
 import { setQuizDataCache } from '@shared/quiz-data-cache';
 
-import { QuizDataService } from '@features/topic-quiz/play/data/quizdata.service';
+import { QuizDataService } from '@features/topic-quiz/session/data/quizdata.service';
 import { QuizStartSpinnerService } from '@shared/services/ui/quiz-start-spinner.service';
 
 import { BuildYourInterviewComponent } from './build-your-interview.component';

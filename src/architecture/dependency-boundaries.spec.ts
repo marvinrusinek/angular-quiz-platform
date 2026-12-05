@@ -62,7 +62,7 @@ export function areaOf(path: string): Area {
   if (/^shared\/(ui|styles)\//.test(p)) return 'shared-ui';
   if (/^features\/quiz-selection\//.test(p)) return 'selection';
   if (/^features\/topic-quiz\/introduction\//.test(p)) return 'introduction';
-  if (/^features\/topic-quiz\/play\//.test(p)) return 'quiz-play';
+  if (/^features\/topic-quiz\/session\//.test(p)) return 'quiz-play';
   if (/^features\/topic-quiz\/results\//.test(p)) return 'results';
   if (/^features\/interview\//.test(p)) return 'interview';
   if (/^features\/weak-areas-practice\//.test(p)) return 'practice';
@@ -208,10 +208,10 @@ export const ALLOWED_FEATURE_DEPENDENCIES: Record<string, readonly string[]> = {
 
 describe('architecture boundaries: classifier and resolver', () => {
   it("maps today's and the planned locations to the same areas", () => {
-    expect(areaOf('features/topic-quiz/play/data/quiz.service.ts')).toBe(
+    expect(areaOf('features/topic-quiz/session/data/quiz.service.ts')).toBe(
       'quiz-play'
     );
-    expect(areaOf('features/topic-quiz/play/data/quiz.service.ts')).toBe(
+    expect(areaOf('features/topic-quiz/session/data/quiz.service.ts')).toBe(
       'quiz-play'
     );
     expect(

@@ -7,7 +7,7 @@ import {
 } from '@angular/router';
 
 import { QuizResultGuard } from './quiz-result-guard';
-import { QuizService } from '@features/topic-quiz/play/data/quiz.service';
+import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 
 /**
  * Regression coverage for the direct-route Results bypass: navigating to

@@ -7,8 +7,8 @@ import { ActivatedRoute } from '@angular/router';
 import { QuestionType } from '@shared/models';
 import type { Option, QuizQuestion } from '@shared/models';
 
-import { QuizQuestionManagerService } from '@features/topic-quiz/play/flow/quizquestionmgr.service';
-import { QqcOrchQuestionLoadService } from '@features/topic-quiz/play/services/qqc/qqc-orch-question-load.service';
+import { QuizQuestionManagerService } from '@features/topic-quiz/session/flow/quizquestionmgr.service';
+import { QqcOrchQuestionLoadService } from '@features/topic-quiz/session/services/qqc/qqc-orch-question-load.service';
 import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
 
 /**

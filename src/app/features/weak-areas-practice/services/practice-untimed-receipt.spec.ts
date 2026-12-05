@@ -7,7 +7,7 @@ import { provideHttpClient } from '@angular/common/http';
 
 import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
 import { PracticeVerdictService } from './practice-verdict.service';
-import { TopicQuizAttemptService } from '@features/topic-quiz/play/services/verdict/topic-quiz-attempt.service';
+import { TopicQuizAttemptService } from '@features/topic-quiz/session/services/verdict/topic-quiz-attempt.service';
 
 /**
  * Weak Areas Practice is UNTIMED, and the server's per-question receipt is not.

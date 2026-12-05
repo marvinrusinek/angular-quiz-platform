@@ -9,7 +9,7 @@ import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
 import { QuestionType } from '@shared/models';
 import { TopicQuizTypeRegistry } from './topic-quiz-type-registry.service';
 import { withCorrectCountBanner } from '@shared/utils/correct-count-banner';
-import { QuizQuestionManagerService } from '@features/topic-quiz/play/flow/quizquestionmgr.service';
+import { QuizQuestionManagerService } from '@features/topic-quiz/session/flow/quizquestionmgr.service';
 
 /**
  * The "(N answers are correct)" banner reads a DECLARED count.

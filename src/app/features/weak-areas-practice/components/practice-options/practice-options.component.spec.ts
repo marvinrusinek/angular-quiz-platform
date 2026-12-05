@@ -148,12 +148,12 @@ describe('PracticeOptionsComponent — answer feedback is part of the option, no
 describe('PracticeOptionsComponent — styled exactly like the Interview Mode options', () => {
   // jsdom does not compile SCSS, so the contract is pinned in the stylesheet source itself.
   const read = (rel: string): string => readFileSync(join(process.cwd(), 'src', 'app', 'components', rel), 'utf8').replace(/\r\n/g, '\n');
-  const practice = read('practice/practice-options/practice-options.component.scss');
+  const practice = readFileSync(join(__dirname, 'practice-options.component.scss'), 'utf8').replace(/\r\n/g, '\n');
   const interview = read('interview/interview-options/interview-options.component.scss');
   const optionList = readFileSync(join(process.cwd(), 'src', 'app', 'shared', 'styles', '_option-list.scss'), 'utf8').replace(/\r\n/g, '\n');
 
   it('uses the shared option-list partial itself (so radio / checkbox, container, hover, selected, focus ring and dark mode cannot drift)', () => {
-    expect(practice).toContain("@use '../../../shared/styles/option-list';");
+    expect(practice).toContain("@use '../../../../shared/styles/option-list';");
     // the partial really defines those pieces
     for (const rule of ['.io-option {', '.io-option:has(input:focus-visible)', '.io-input {', '.io-text {', ".io-option.io-selected {", "[data-theme='dark']"]) {
       expect(optionList).toContain(rule);

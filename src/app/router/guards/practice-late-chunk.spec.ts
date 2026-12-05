@@ -5,7 +5,7 @@ import { provideRouter, Router, type Routes } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { routes } from '../quiz-routing.routes';
-import { PracticeSessionService } from '@shared/services/features/practice/practice-session.service';
+import { PracticeSessionService } from '@features/weak-areas-practice/services/practice-session.service';
 
 /**
  * Lifecycle of lazy-loading the two Practice pages.

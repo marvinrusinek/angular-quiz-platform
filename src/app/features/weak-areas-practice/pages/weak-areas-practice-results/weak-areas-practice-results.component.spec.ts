@@ -3,7 +3,7 @@ import { provideRouter, Router } from '@angular/router';
 import { ApplicationRef, signal } from '@angular/core';
 
 import { WeakAreasPracticeResultsComponent } from './weak-areas-practice-results.component';
-import { PracticeSessionService } from '@shared/services/features/practice/practice-session.service';
+import { PracticeSessionService } from '@features/weak-areas-practice/services/practice-session.service';
 import { WeakAreasService } from '@shared/services/progress/weak-areas.service';
 import { PracticeResult } from '@shared/models';
 

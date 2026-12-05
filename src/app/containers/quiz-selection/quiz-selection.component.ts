@@ -54,7 +54,7 @@ import { BestScoreService } from '@shared/services/progress/best-score.service';
 import { InterviewHistoryService } from '@shared/services/features/interview/interview-history.service';
 import { WeakAreasService } from '@shared/services/progress/weak-areas.service';
 import { TopicPerformanceHistoryService } from '@shared/services/progress/topic-performance-history.service';
-import { PracticeSessionService } from '@shared/services/features/practice/practice-session.service';
+import { PracticeSessionService } from '@features/weak-areas-practice/services/practice-session.service';
 import { LearningPathService } from '@shared/services/features/learning-path/learning-path.service';
 import { DifficultyRecommendationService } from '@shared/services/features/learning-path/difficulty-recommendation.service';
 import { SessionEngagementService } from '@shared/services/state/session-engagement.service';

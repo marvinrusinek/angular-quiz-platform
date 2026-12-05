@@ -1,7 +1,7 @@
 // The option list looks exactly like the Interview Mode options: both use the shared option-list partial as it is (same class names and design
 // tokens: surface, padding, radius, radio / checkbox size, hover, selected, keyboard focus ring, dark mode), so the two cannot drift
 // apart. Only the Weak Areas Practice feedback below is practice-specific.
-@use '../../../shared/styles/option-list';
+@use '../../../../shared/styles/option-list';
 
 // ── practice-only: immediate correctness ──────────────────────────────────
 // Practice is a learning mode, so correctness is revealed once answered. The

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { WeakAreasService } from '@shared/services/progress/weak-areas.service';
 import { TopicPerformanceHistoryService } from '@shared/services/progress/topic-performance-history.service';
-import { PracticeSessionService } from '@shared/services/features/practice/practice-session.service';
+import { PracticeSessionService } from '@features/weak-areas-practice/services/practice-session.service';
 import { signal } from '@angular/core';
 import { of } from 'rxjs';
 import { provideRouter, Router } from '@angular/router';

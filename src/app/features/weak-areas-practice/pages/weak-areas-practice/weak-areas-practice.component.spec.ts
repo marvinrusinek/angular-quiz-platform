@@ -5,8 +5,8 @@ import { provideRouter, Router } from '@angular/router';
 import { ApplicationRef, computed, signal } from '@angular/core';
 
 import { WeakAreasPracticeComponent } from './weak-areas-practice.component';
-import { PracticeSessionService } from '@shared/services/features/practice/practice-session.service';
-import { PracticeVerdictService } from '@shared/services/features/practice/practice-verdict.service';
+import { PracticeSessionService } from '@features/weak-areas-practice/services/practice-session.service';
+import { PracticeVerdictService } from '@features/weak-areas-practice/services/practice-verdict.service';
 import { QuestionType, QuizQuestion } from '@shared/models';
 import { canAdvanceFromQuestion, isQuestionResolved } from '@shared/utils/practice-scoring';
 import { setQuizDataCache } from '@shared/quiz-data-cache';

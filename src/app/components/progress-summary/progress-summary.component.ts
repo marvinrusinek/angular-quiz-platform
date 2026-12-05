@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { ProgressSummary } from '@shared/models';
 import { IntroExposedTextDirective } from '../../directives/intro-exposed-text.directive';
 import { WeakAreasService } from '@shared/services/progress/weak-areas.service';
-import { PracticeSessionService } from '@shared/services/features/practice/practice-session.service';
+import { PracticeSessionService } from '@features/weak-areas-practice/services/practice-session.service';
 
 /**
  * "Your Progress" panel for the Quiz Selection page. It renders an

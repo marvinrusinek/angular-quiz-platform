@@ -11,13 +11,13 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 
-import { PracticeSessionService } from '@shared/services/features/practice/practice-session.service';
+import { PracticeSessionService } from '@features/weak-areas-practice/services/practice-session.service';
 import { WeakAreasService } from '@shared/services/progress/weak-areas.service';
 import { swallow } from '@shared/utils/error-logging';
 import { scrollToTopOnEntry } from '@shared/utils/scroll-to-top-on-entry';
-import { ThemeToggleComponent } from '../../../components/theme-toggle/theme-toggle.component';
-import { ScrollDownIndicatorComponent } from '../../../components/scroll-down-indicator/scroll-down-indicator.component';
-import { IntroExposedTextDirective } from '../../../directives/intro-exposed-text.directive';
+import { ThemeToggleComponent } from '../../../../components/theme-toggle/theme-toggle.component';
+import { ScrollDownIndicatorComponent } from '../../../../components/scroll-down-indicator/scroll-down-indicator.component';
+import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
 
 /**
  * Practice Results — overall score, per-topic breakdown and Answer Review.

@@ -134,7 +134,7 @@ describe('Topic Quizzes are untouched', () => {
 
   it('still score locally over the local questions', () => {
     expect(read('shared/services/data/quiz-scoring.service.ts')).toBeTruthy();
-    expect(read('shared/services/features/practice/practice-session.service.ts')).toContain(
+    expect(read('features/weak-areas-practice/services/practice-session.service.ts')).toContain(
       'AssessmentBuilderService'
     );
   });
@@ -158,7 +158,7 @@ describe('Weak Areas Practice no longer holds an answer key (Stage 14 S6)', () =
   });
 
   it('practice questions come from the API, not the local bank', () => {
-    const session = read('shared/services/features/practice/practice-session.service.ts');
+    const session = read('features/weak-areas-practice/services/practice-session.service.ts');
     expect(session).toContain('TopicQuizQuestionsService');
     expect(session).toContain('questionsFromApiViews');
     expect(session).toContain('PracticeVerdictService');
@@ -170,7 +170,7 @@ describe('Weak Areas Practice no longer holds an answer key (Stage 14 S6)', () =
   });
 
   it('practice uses an UNTIMED receipt, never the cached timed one', () => {
-    const verdict = read('shared/services/features/practice/practice-verdict.service.ts');
+    const verdict = read('features/weak-areas-practice/services/practice-verdict.service.ts');
     expect(verdict).toContain('withFreshUntimedPracticeReceipt');
     // The Topic Quiz's cached activation must not be reused for practice.
     expect(verdict).not.toContain('withQuestionReceipt(');

@@ -180,7 +180,7 @@ export const routes: Routes = [
   {
     path: 'practice/weak-areas',
     loadComponent: () =>
-      import('../containers/practice/weak-areas-practice/weak-areas-practice.component').then(
+      import('../features/weak-areas-practice/pages/weak-areas-practice/weak-areas-practice.component').then(
         (m) => m.WeakAreasPracticeComponent
       ),
     canActivate: [PracticeSessionGuard]
@@ -191,7 +191,7 @@ export const routes: Routes = [
   {
     path: 'practice/results',
     loadComponent: () =>
-      import('../containers/practice/weak-areas-practice-results/weak-areas-practice-results.component').then(
+      import('../features/weak-areas-practice/pages/weak-areas-practice-results/weak-areas-practice-results.component').then(
         (m) => m.WeakAreasPracticeResultsComponent
       ),
     canActivate: [PracticeResultGuard]

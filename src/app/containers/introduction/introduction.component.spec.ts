@@ -1484,3 +1484,111 @@ describe('IntroductionComponent — Angular entrance animation', () => {
     expect(ts).toContain('animations: [SlideLeftToRightAnimation.slideLeftToRight]');
   });
 });
+
+describe('IntroductionComponent — Shuffle switch is ONE Narrator stop', () => {
+  function mount() {
+    TestBed.configureTestingModule({
+      imports: [IntroductionComponent],
+      providers: [
+        provideNoopAnimations(),
+        { provide: QuizDotStatusService, useValue: {} },
+        {
+          provide: TopicQuizMetadataService,
+          useValue: {
+            load: jest.fn(() => of([{ quizId: 'typescript' }])),
+            questionCountByQuiz: signal(new Map([['typescript', 10]])),
+            milestoneByQuiz: signal(new Map([['typescript', 'TypeScript']])),
+            difficultyByQuiz: signal(new Map([['typescript', 'beginner']])),
+            imageByQuiz: signal(new Map()),
+            factsByQuiz: signal(new Map()),
+            summaryByQuiz: signal(new Map([['typescript', 'Summary.']])),
+            milestoneFor: () => 'TypeScript',
+            imageFor: () => '',
+            factsFor: () => [],
+            summaryFor: () => 'Summary.'
+          }
+        },
+        { provide: QuizDataService, useValue: { clearQuizQuestionCache: jest.fn() } },
+        { provide: QuizNavigationService, useValue: {} },
+        { provide: QuizPersistenceService, useValue: {} },
+        { provide: QuizService, useValue: { clearStoredCorrectAnswersText: jest.fn(), setCheckedShuffle: jest.fn() } },
+        { provide: QuizShuffleService, useValue: {} },
+        { provide: SelectedOptionService, useValue: {} },
+        { provide: TimerService, useValue: { timePerQuestion: 30 } },
+        { provide: QuizStartSpinnerService, useValue: {} },
+        { provide: ActivatedRoute, useValue: { params: of({ quizId: 'typescript' }) } },
+        { provide: Router, useValue: { navigate: jest.fn().mockResolvedValue(true) } }
+      ]
+    });
+    const fixture = TestBed.createComponent(IntroductionComponent);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    return { fixture, root, button: root.querySelector('mat-slide-toggle button[role="switch"]') as HTMLButtonElement };
+  }
+
+  it('keeps the real switch semantics (role="switch", aria-checked) and names it explicitly: "Shuffle questions and answers"', () => {
+    const { button } = mount();
+    expect(button.getAttribute('role')).toBe('switch');
+    expect(button.getAttribute('aria-checked')).toBe('false');
+    expect(button.getAttribute('aria-label')).toBe('Shuffle questions and answers');
+    expect(button.hasAttribute('aria-labelledby')).toBe(false); // named once, not also via the label
+  });
+
+  it('hides the visible label copy from assistive technology, so nothing else in the toggle is a second reading stop', () => {
+    const { root } = mount();
+    const toggle = root.querySelector('mat-slide-toggle') as HTMLElement;
+    const hidden = toggle.querySelector('label span[aria-hidden="true"]') as HTMLElement;
+    expect(hidden.textContent!.trim()).toBe('Shuffle questions and answers'); // still on screen
+    const exposedText = Array.from(toggle.querySelectorAll('*')).filter(
+      (el) =>
+        el.closest('[aria-hidden="true"]') === null &&
+        Array.from(el.childNodes).some((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== '')
+    );
+    expect(exposedText).toEqual([]);
+  });
+
+  it('adds no role, tabindex or other Tab stop beyond the switch itself', () => {
+    const { root } = mount();
+    const toggle = root.querySelector('mat-slide-toggle') as HTMLElement;
+    expect(toggle.querySelectorAll('button, a, input, [tabindex]:not([tabindex="-1"])').length).toBe(1);
+    expect(toggle.querySelector('label')!.hasAttribute('role')).toBe(false);
+  });
+
+  it('still toggles (click and Space) and the label still sits on the same control', () => {
+    const { fixture, button, root } = mount();
+    button.click();
+    fixture.detectChanges();
+    expect(button.getAttribute('aria-checked')).toBe('true');
+    button.click(); // Space on a focused button dispatches this same click
+    fixture.detectChanges();
+    expect(button.getAttribute('aria-checked')).toBe('false');
+    const label = root.querySelector('mat-slide-toggle label') as HTMLLabelElement;
+    expect(label.getAttribute('for')).toBe(button.id);
+    label.click(); // clicking the visible text still toggles
+    fixture.detectChanges();
+    expect(button.getAttribute('aria-checked')).toBe('true');
+  });
+});
+
+describe('IntroductionComponent — the programmatically focused title shows no focus ring', () => {
+  const dir = join(process.cwd(), 'src/app/containers/introduction');
+  const scss = readFileSync(join(dir, 'introduction.component.scss'), 'utf8').replace(/\r\n/g, '\n');
+  const html = readFileSync(join(dir, 'introduction.component.html'), 'utf8');
+  const ts = readFileSync(join(dir, 'introduction.component.ts'), 'utf8');
+
+  it('removes the outline for the tabindex -1 title only (:focus and :focus-visible)', () => {
+    expect(scss).toContain("h1[matCardTitle][tabindex='-1']:focus,");
+    expect(scss).toMatch(/h1\[matCardTitle\]\[tabindex='-1'\]:focus-visible\s*\{\s*outline:\s*none;\s*\}/);
+  });
+
+  it('keeps the heading a programmatic target (tabindex -1, focused with preventScroll) and the rings on the Tab stops', () => {
+    expect(html).toMatch(/<h1 matCardTitle #introTitle tabindex="-1"/);
+    expect(ts).toContain('focus({ preventScroll: true })');
+    expect(scss).toMatch(/\.intro-subtitle-text\s*\{[^}]*&:focus-visible\s*\{\s*outline: 2px solid/s);
+    expect(scss).toMatch(/p:focus-visible\s*\{\s*outline: 2px solid var\(--intro-accent\)/);
+  });
+
+  it('does not blanket-remove outlines: no global focus reset was added to this stylesheet', () => {
+    expect(scss).not.toMatch(/(^|\n)\s*(\*|:focus|:focus-visible)\s*\{[^}]*outline:\s*none/);
+  });
+});

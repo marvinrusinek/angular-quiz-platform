@@ -42,6 +42,14 @@ mat-card-header {
     text-align: center;
   }
 
+  // The quiz title is a programmatic focus target only (tabindex -1, never a Tab stop), so it gets no focus ring. Without this the
+  // browser's default :focus-visible outline stays drawn around it after the page opens, next to Narrator's own cursor. Same fix as
+  // the Interview session's "Angular Assessment" heading. Scoped to this one heading: every interactive control keeps its ring.
+  h1[matCardTitle][tabindex='-1']:focus,
+  h1[matCardTitle][tabindex='-1']:focus-visible {
+    outline: none;
+  }
+
   mat-card-subtitle {
     text-align: center;
 

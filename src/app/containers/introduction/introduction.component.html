@@ -96,12 +96,16 @@
     <mat-card-actions>
       <form class="intro-preferences" ngNativeValidate>
         <!-- Bind the Material toggle directly to the Signal Forms field. -->
+        <!-- ONE Narrator stop: the switch is named explicitly (aria-label) and the visible label copy is aria-hidden, because Material
+             otherwise names the switch from its <label> and leaves that text exposed as a second reading stop ("announced twice").
+             The label stays on screen and clicking it still toggles the switch. -->
         <mat-slide-toggle
           [checked]="isChecked()"
+          [aria-label]="shuffleLabel"
           (change)="onSlideToggleChange($event)"
           [disableRipple]="true"
         >
-          <ng-container i18n>Shuffle questions and answers</ng-container>
+          <span aria-hidden="true">{{ shuffleLabel }}</span>
         </mat-slide-toggle>
 
         @if (startFailed()) {

@@ -188,6 +188,9 @@ export class IntroductionComponent implements OnInit {
    * (even one marked role="presentation") still gave Narrator multiple
    * separate stops for one paragraph, confirmed wrong by a real retest.
    */
+  /** The Shuffle switch's label: the switch's accessible name AND its visible (aria-hidden) text, so they cannot differ. */
+  readonly shuffleLabel = $localize`Shuffle questions and answers`;
+
   readonly introDetailsTextSig = computed(
     () =>
       `Test your wits with ${this.questionCountSig()} timed multiple-choice ${this.questionLabelSig()}! Have fun and share!`

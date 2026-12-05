@@ -1,0 +1,1 @@
+function h(s){let t=Math.max(0,Math.floor(s??0));return`${Math.floor(t/60)}:${(t%60).toString().padStart(2,`0`)}`}function i(s){let t=Number.isFinite(s)?Math.max(0,Math.floor(s)):0,o=Math.floor(t/3600),n=Math.floor(t%3600/60),a=t%60,r=[];return o>0&&r.push(`${o}h`),(o>0||n>0)&&r.push(`${n}m`),r.push(`${a}s`),r.join(` `)}export{i as n,h as t};

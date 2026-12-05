@@ -1,0 +1,1 @@
+var i=`Angular Quiz Platform`;function n(u){let t=u.trim();return t?`${/\bquiz\s*$/i.test(t)?t:`${t} Quiz`} | ${i}`:i}export{n as t};

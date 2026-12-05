@@ -71,9 +71,35 @@
         }
       },
       "prefix": "app",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss",
+          "type": "component",
+          "standalone": true,
+          "inlineTemplate": false,
+          "inlineStyle": false,
+          "skipTests": false
+        },
+        "@schematics/angular:directive": {
+          "type": "directive",
+          "standalone": true,
+          "skipTests": false
+        },
+        "@schematics/angular:service": {
+          "type": "service",
+          "skipTests": false
+        },
+        "@schematics/angular:interceptor": {
+          "typeSeparator": ".",
+          "skipTests": false
+        },
+        "@schematics/angular:guard": {
+          "typeSeparator": "-",
+          "skipTests": false
+        }
+      },
       "projectType": "application",
       "root": "",
-      "schematics": {},
       "sourceRoot": "src"
     }
   },

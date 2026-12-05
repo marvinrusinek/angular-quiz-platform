@@ -4,13 +4,13 @@ import { TestBed } from '@angular/core/testing';
 import { AchievementService } from './achievement.service';
 import { InterviewAttemptHistoryEntry, InterviewTopicHistoryEntry } from '@shared/models';
 import { SK_QUIZ_ACHIEVEMENTS } from '@shared/constants/session-keys';
-import { InterviewHistoryService } from '@shared/services/features/interview/interview-history.service';
-import { InterviewReadinessService } from '@shared/services/features/interview/interview-readiness.service';
+import { InterviewHistoryService } from '@features/interview/services/interview-history.service';
+import { InterviewReadinessService } from '@features/interview/services/interview-readiness.service';
 import {
   CatalogStatus,
   InterviewCatalogService,
   InterviewTopic
-} from '@shared/services/interview/interview-catalog.service';
+} from '@features/interview/services/interview-catalog.service';
 
 /**
  * Interview Master must never be awarded — or persisted — on the strength of an

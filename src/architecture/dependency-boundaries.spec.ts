@@ -134,7 +134,7 @@ describe('architecture boundaries: classifier and resolver', () => {
   it('maps today\'s and the planned locations to the same areas', () => {
     expect(areaOf('shared/services/data/quiz.service.ts')).toBe('quiz-play');
     expect(areaOf('features/topic-quiz/play/data/quiz.service.ts')).toBe('quiz-play');
-    expect(areaOf('containers/interview/interview-session/interview-session.component.ts')).toBe('interview');
+    expect(areaOf('features/interview/pages/interview-session/interview-session.component.ts')).toBe('interview');
     expect(areaOf('features/interview/session/interview-session.component.ts')).toBe('interview');
     expect(areaOf('components/practice/practice-options/practice-options.component.ts')).toBe('practice');
     expect(areaOf('features/weak-areas-practice/practice-options.component.ts')).toBe('practice');

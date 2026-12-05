@@ -18,7 +18,7 @@ import {
   resolveApiBaseUrl,
   resolveInterviewApiBaseUrl
 } from './api-base-url.token';
-import { InterviewApiService } from '@shared/services/api/interview-api.service';
+import { InterviewApiService } from '@features/interview/services/api/interview-api.service';
 import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
 
 /**

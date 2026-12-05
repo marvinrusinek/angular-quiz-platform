@@ -7,12 +7,12 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
 
 import { routes } from '../quiz-routing.routes';
-import { BackendInterviewSessionService } from '@shared/services/interview/backend-interview-session.service';
-import { BackendInterviewResultService } from '@shared/services/interview/backend-interview-result.service';
-import { BackendInterviewTimerService } from '@shared/services/interview/backend-interview-timer.service';
-import { InterviewSessionReferenceStorage } from '@shared/services/interview/interview-session-reference.storage';
-import { InterviewHistoryService } from '@shared/services/features/interview/interview-history.service';
-import { InterviewApiService } from '@shared/services/api/interview-api.service';
+import { BackendInterviewSessionService } from '@features/interview/services/backend-interview-session.service';
+import { BackendInterviewResultService } from '@features/interview/services/backend-interview-result.service';
+import { BackendInterviewTimerService } from '@features/interview/services/backend-interview-timer.service';
+import { InterviewSessionReferenceStorage } from '@features/interview/services/interview-session-reference.storage';
+import { InterviewHistoryService } from '@features/interview/services/interview-history.service';
+import { InterviewApiService } from '@features/interview/services/api/interview-api.service';
 import type {
   InterviewResultViewModel,
   InterviewSessionViewModel

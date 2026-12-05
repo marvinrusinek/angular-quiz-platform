@@ -8,8 +8,8 @@ import {
   InterviewReadinessBand
 } from '@shared/models';
 import { SK_QUIZ_ACHIEVEMENTS, SK_QUIZ_BEST_SCORES } from '@shared/constants/session-keys';
-import { InterviewReadinessService } from '@shared/services/features/interview/interview-readiness.service';
-import { InterviewHistoryService } from '@shared/services/features/interview/interview-history.service';
+import { InterviewReadinessService } from '@features/interview/services/interview-readiness.service';
+import { InterviewHistoryService } from '@features/interview/services/interview-history.service';
 
 /**
  * Minimal quiz factory — quizId + difficulty ONLY. No cast to the full Quiz

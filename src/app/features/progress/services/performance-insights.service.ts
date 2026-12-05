@@ -2,7 +2,7 @@ import { computed, inject, Service, Signal } from '@angular/core';
 
 import { PerformanceInsights } from '@shared/models';
 import { buildPerformanceInsights } from '@shared/utils/performance-insights';
-import { InterviewHistoryService } from '@shared/services/features/interview/interview-history.service';
+import { InterviewHistoryService } from '@features/interview/services/interview-history.service';
 import { TopicPerformanceHistoryService } from './topic-performance-history.service';
 import { WeakAreasService } from './weak-areas.service';
 

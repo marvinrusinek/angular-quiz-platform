@@ -20,7 +20,7 @@ import { installCloudflareAnalytics } from '@shared/utils/cloudflare-analytics';
 import { provideApiBaseUrl, provideInterviewApiBaseUrl } from '@shared/tokens/api-base-url.token';
 import { apiErrorInterceptor } from '@shared/http/api-error.interceptor';
 import { provideApiTopicQuizVerdictAdapter } from '@shared/services/features/verdict/verdict-adapter';
-import { InterviewSessionReferenceStorage } from '@shared/services/interview/interview-session-reference.storage';
+import { InterviewSessionReferenceStorage } from '@features/interview/services/interview-session-reference.storage';
 
 installGlobalErrorLogging();
 // Non-critical and self-contained: loads the Cloudflare beacon on the production host only,

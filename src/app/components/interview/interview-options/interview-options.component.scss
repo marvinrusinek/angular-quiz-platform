@@ -1,3 +1,0 @@
-// The option-list look shared by Interview Mode and Weak Areas Practice lives in one partial (shared/styles/_option-list.scss), so the two
-// can never drift apart. Both components use ViewEncapsulation.None, so these rules are global either way; the partial just has one owner.
-@use '../../../shared/styles/option-list';

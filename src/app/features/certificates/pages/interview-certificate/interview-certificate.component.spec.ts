@@ -11,8 +11,8 @@ import {
 import type { VerifiedCertificate } from '@shared/models/certificate-claim.model';
 import { InterviewCertificateService } from '@features/certificates/services/interview-certificate.service';
 import { CertificateClaimService } from '@features/certificates/services/certificate-claim.service';
-import { InterviewReadinessService } from '@shared/services/features/interview/interview-readiness.service';
-import { InterviewHistoryService } from '@shared/services/features/interview/interview-history.service';
+import { InterviewReadinessService } from '@features/interview/services/interview-readiness.service';
+import { InterviewHistoryService } from '@features/interview/services/interview-history.service';
 import { InterviewCertificateComponent } from './interview-certificate.component';
 
 const recordSig = signal<InterviewCertificateRecord | null>(null);

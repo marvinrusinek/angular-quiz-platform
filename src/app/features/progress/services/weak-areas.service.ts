@@ -1,6 +1,6 @@
 import { computed, inject, Service } from '@angular/core';
 
-import { InterviewHistoryService } from '@shared/services/features/interview/interview-history.service';
+import { InterviewHistoryService } from '@features/interview/services/interview-history.service';
 import { TopicPerformanceHistoryService } from './topic-performance-history.service';
 import { calculateWeakTopics, TopicAttemptLike, WeakTopic } from '@shared/utils/weak-areas';
 

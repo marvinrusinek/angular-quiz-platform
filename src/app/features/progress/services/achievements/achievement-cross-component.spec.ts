@@ -12,9 +12,9 @@ import { ResultsComponent } from '../../../../containers/results/results.compone
 import { SK_QUIZ_ACHIEVEMENTS } from '@shared/constants/session-keys';
 import { BestScoreService } from '@features/progress/services/best-score.service';
 import { ProgressService } from '@features/progress/services/progress.service';
-import { InterviewReadinessService } from '@shared/services/features/interview/interview-readiness.service';
+import { InterviewReadinessService } from '@features/interview/services/interview-readiness.service';
 import { DifficultyRecommendationService } from '@features/progress/services/learning-path/difficulty-recommendation.service';
-import { InterviewWarmupCoordinatorService } from '@shared/services/interview/interview-warmup-coordinator.service';
+import { InterviewWarmupCoordinatorService } from '@features/interview/services/interview-warmup-coordinator.service';
 import { SessionEngagementService } from '@shared/services/state/session-engagement.service';
 import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
 import { QuizService } from '@shared/services/data/quiz.service';

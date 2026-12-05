@@ -399,7 +399,7 @@ screen) and the Interview Builder (Spring-owned, the Interview entry
 point). Both want to give Spring's free-tier container a head start,
 but firing two independent `/api/health` pings for the same purpose
 would waste one of them. `InterviewWarmupCoordinatorService`
-(`src/app/shared/services/interview/interview-warmup-coordinator.service.ts`)
+(`src/app/features/interview/services/interview-warmup-coordinator.service.ts`)
 is the single, root-provided, app-lifecycle-scoped owner of that one
 ping, with this state machine:
 

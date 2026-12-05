@@ -147,9 +147,8 @@ describe('PracticeOptionsComponent — answer feedback is part of the option, no
 
 describe('PracticeOptionsComponent — styled exactly like the Interview Mode options', () => {
   // jsdom does not compile SCSS, so the contract is pinned in the stylesheet source itself.
-  const read = (rel: string): string => readFileSync(join(process.cwd(), 'src', 'app', 'components', rel), 'utf8').replace(/\r\n/g, '\n');
   const practice = readFileSync(join(__dirname, 'practice-options.component.scss'), 'utf8').replace(/\r\n/g, '\n');
-  const interview = read('interview/interview-options/interview-options.component.scss');
+  const interview = readFileSync(join(process.cwd(), 'src', 'app', 'features', 'interview', 'components', 'interview-options', 'interview-options.component.scss'), 'utf8').replace(/\r\n/g, '\n');
   const optionList = readFileSync(join(process.cwd(), 'src', 'app', 'shared', 'styles', '_option-list.scss'), 'utf8').replace(/\r\n/g, '\n');
 
   it('uses the shared option-list partial itself (so radio / checkbox, container, hover, selected, focus ring and dark mode cannot drift)', () => {
@@ -161,7 +160,7 @@ describe('PracticeOptionsComponent — styled exactly like the Interview Mode op
   });
 
   it('Interview Mode uses the very same partial and carries no option rules of its own (so neither look can drift from the other)', () => {
-    expect(interview).toContain("@use '../../../shared/styles/option-list';");
+    expect(interview).toContain("@use '../../../../shared/styles/option-list';");
     expect(interview).not.toMatch(/\.io-(option|input|text)\s*\{/);
     expect(practice).not.toContain('interview-options.component'); // the old cross-feature stylesheet dependency is gone
   });

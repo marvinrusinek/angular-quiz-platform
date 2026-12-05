@@ -21,7 +21,7 @@ import { LearningPathService } from '@features/progress/services/learning-path/l
 import { DifficultyRecommendationService } from '@features/progress/services/learning-path/difficulty-recommendation.service';
 import { SessionEngagementService } from '@shared/services/state/session-engagement.service';
 import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
-import { InterviewWarmupCoordinatorService } from '@shared/services/interview/interview-warmup-coordinator.service';
+import { InterviewWarmupCoordinatorService } from '@features/interview/services/interview-warmup-coordinator.service';
 import { QuizStatus } from '@shared/models';
 
 /**

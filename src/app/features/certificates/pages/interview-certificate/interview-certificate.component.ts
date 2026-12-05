@@ -19,8 +19,8 @@ import {
   readinessBandLabel
 } from '@features/certificates/services/interview-certificate.service';
 import { CertificateClaimService } from '@features/certificates/services/certificate-claim.service';
-import { InterviewReadinessService } from '@shared/services/features/interview/interview-readiness.service';
-import { InterviewHistoryService } from '@shared/services/features/interview/interview-history.service';
+import { InterviewReadinessService } from '@features/interview/services/interview-readiness.service';
+import { InterviewHistoryService } from '@features/interview/services/interview-history.service';
 import { scrollToTopOnEntry } from '@shared/utils/scroll-to-top-on-entry';
 import { ThemeToggleComponent } from '../../../../components/theme-toggle/theme-toggle.component';
 

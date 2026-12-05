@@ -7,7 +7,7 @@ import { of } from 'rxjs';
 import { ResultsComponent } from './results.component';
 import { BestScoreService } from '@features/progress/services/best-score.service';
 import { ProgressService } from '@features/progress/services/progress.service';
-import { InterviewReadinessService } from '@shared/services/features/interview/interview-readiness.service';
+import { InterviewReadinessService } from '@features/interview/services/interview-readiness.service';
 import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
 import { QuizService } from '@shared/services/data/quiz.service';
 import { QuizDotStatusService } from '@shared/services/flow/quiz-dot-status.service';

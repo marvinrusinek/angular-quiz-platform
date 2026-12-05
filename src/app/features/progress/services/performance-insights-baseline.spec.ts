@@ -12,8 +12,8 @@ import {
   WEAK_AREA_MIN_ANSWERED,
   WEAK_AREA_THRESHOLD
 } from '@shared/utils/weak-areas';
-import { InterviewHistoryService } from '@shared/services/features/interview/interview-history.service';
-import type { SanitizedAttemptInput } from '@shared/services/interview/interview-result-history.adapter';
+import { InterviewHistoryService } from '@features/interview/services/interview-history.service';
+import type { SanitizedAttemptInput } from '@features/interview/services/interview-result-history.adapter';
 import { TopicPerformanceHistoryService } from './topic-performance-history.service';
 import { WeakAreasService } from './weak-areas.service';
 

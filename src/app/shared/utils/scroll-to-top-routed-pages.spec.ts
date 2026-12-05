@@ -12,14 +12,14 @@ import { join } from 'path';
 const ROOT = join(process.cwd(), 'src', 'app');
 
 const ROUTED_PAGES = [
-  'containers/interview/build-your-interview/build-your-interview.component.ts',
-  'containers/interview/interview-session/interview-session.component.ts',
-  'containers/interview/interview-results/interview-results.component.ts',
-  'containers/interview/interview-report/interview-report.component.ts',
-  'containers/interview/interview-history/interview-history.component.ts',
-  'containers/interview/interview-history-detail/interview-history-detail.component.ts',
-  'containers/interview/interview-readiness-page/interview-readiness-page.component.ts',
-  'containers/interview/interview-topic-trends-page/interview-topic-trends-page.component.ts',
+  'features/interview/pages/build-your-interview/build-your-interview.component.ts',
+  'features/interview/pages/interview-session/interview-session.component.ts',
+  'features/interview/pages/interview-results/interview-results.component.ts',
+  'features/interview/pages/interview-report/interview-report.component.ts',
+  'features/interview/pages/interview-history/interview-history.component.ts',
+  'features/interview/pages/interview-history-detail/interview-history-detail.component.ts',
+  'features/interview/pages/interview-readiness-page/interview-readiness-page.component.ts',
+  'features/interview/pages/interview-topic-trends-page/interview-topic-trends-page.component.ts',
   'features/certificates/pages/interview-certificate/interview-certificate.component.ts',
   'features/certificates/pages/interview-certificate-claim/interview-certificate-claim.component.ts',
   'features/certificates/pages/interview-certificate-verify/interview-certificate-verify.component.ts',

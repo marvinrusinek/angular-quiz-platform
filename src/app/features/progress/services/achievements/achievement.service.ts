@@ -13,8 +13,8 @@ import { ACHIEVEMENT_DEFINITIONS } from '@shared/constants/achievements';
 import { SK_QUIZ_ACHIEVEMENTS } from '@shared/constants/session-keys';
 import { readLocalJson, writeLocalJson } from '@shared/utils/local-storage';
 import { BestScores, BestScoreService } from '@features/progress/services/best-score.service';
-import { InterviewReadinessService } from '@shared/services/features/interview/interview-readiness.service';
-import { InterviewHistoryService } from '@shared/services/features/interview/interview-history.service';
+import { InterviewReadinessService } from '@features/interview/services/interview-readiness.service';
+import { InterviewHistoryService } from '@features/interview/services/interview-history.service';
 
 /**
  * Centralized, backend-free achievement engine. It owns the ONLY durable state

@@ -49,7 +49,7 @@ export const routes: Routes = [
   {
     path: 'interview',
     loadComponent: () =>
-      import('../containers/interview/build-your-interview/build-your-interview.component').then(
+      import('../features/interview/pages/build-your-interview/build-your-interview.component').then(
         (m) => m.BuildYourInterviewComponent
       )
   },
@@ -62,7 +62,7 @@ export const routes: Routes = [
     // Lazy: the guard stays eager and unchanged, so a refused URL never downloads the session code; the chunk is
     // fetched after the guard approves.
     loadComponent: () =>
-      import('../containers/interview/interview-session/interview-session.component').then(
+      import('../features/interview/pages/interview-session/interview-session.component').then(
         (m) => m.InterviewSessionComponent
       ),
     canActivate: [BackendInterviewSessionGuard]
@@ -77,7 +77,7 @@ export const routes: Routes = [
     path: 'interview/results/:sessionId',
     // Lazy; the guard stays eager (see the session route).
     loadComponent: () =>
-      import('../containers/interview/interview-results/interview-results.component').then(
+      import('../features/interview/pages/interview-results/interview-results.component').then(
         (m) => m.InterviewResultsComponent
       ),
     canActivate: [BackendInterviewResultGuard]
@@ -93,7 +93,7 @@ export const routes: Routes = [
     // Lazy: the guard stays eager and unchanged (it runs BEFORE this chunk is fetched, so a refused URL never loads
     // the report code); the component is fetched on first successful navigation.
     loadComponent: () =>
-      import('../containers/interview/interview-report/interview-report.component').then(
+      import('../features/interview/pages/interview-report/interview-report.component').then(
         (m) => m.InterviewReportComponent
       ),
     canActivate: [BackendInterviewResultGuard]
@@ -107,7 +107,7 @@ export const routes: Routes = [
     path: 'interview/history',
     // Lazy; the fragment guard stays eager (it redirects old #topic-trends links before the chunk is needed).
     loadComponent: () =>
-      import('../containers/interview/interview-history/interview-history.component').then(
+      import('../features/interview/pages/interview-history/interview-history.component').then(
         (m) => m.InterviewHistoryComponent
       ),
     canActivate: [interviewHistoryFragmentGuard],
@@ -122,20 +122,20 @@ export const routes: Routes = [
     path: 'interview/readiness',
     loadComponent: () =>
       import(
-        '../containers/interview/interview-readiness-page/interview-readiness-page.component'
+        '../features/interview/pages/interview-readiness-page/interview-readiness-page.component'
       ).then((m) => m.InterviewReadinessPageComponent)
   },
   {
     path: 'interview/trends',
     loadComponent: () =>
       import(
-        '../containers/interview/interview-topic-trends-page/interview-topic-trends-page.component'
+        '../features/interview/pages/interview-topic-trends-page/interview-topic-trends-page.component'
       ).then((m) => m.InterviewTopicTrendsPageComponent)
   },
   {
     path: 'interview/history/:id',
     loadComponent: () =>
-      import('../containers/interview/interview-history-detail/interview-history-detail.component').then(
+      import('../features/interview/pages/interview-history-detail/interview-history-detail.component').then(
         (m) => m.InterviewHistoryDetailComponent
       )
   },

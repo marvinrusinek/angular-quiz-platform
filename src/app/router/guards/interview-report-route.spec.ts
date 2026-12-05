@@ -9,7 +9,7 @@ import {
 
 import { routes } from '../quiz-routing.routes';
 import { BackendInterviewResultGuard } from './backend-interview-result-guard';
-import { BackendInterviewResultService } from '@shared/services/interview/backend-interview-result.service';
+import { BackendInterviewResultService } from '@features/interview/services/backend-interview-result.service';
 
 /**
  * The Interview Report route is a SECOND view of the finalized result, so it must be

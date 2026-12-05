@@ -1,0 +1,495 @@
+@use '../../../../../variables' as vars;
+
+// Local theme tokens (light defaults; dark overrides at the bottom). Keeps the
+// page readable in both themes without introducing a new design system.
+// The app shell centres its page in a flex row, so this host used to shrink to its content: 504px in Custom mode,
+// 760px as soon as a preset preview (long topic list) appeared. Choosing a preset therefore moved every chip
+// ~128px sideways, which left Narrator's cached rectangle for the next chip displaced. A full-width host with the
+// same 760px centred page keeps the layout still.
+aqp-build-your-interview {
+  display: block;
+  width: 100%;
+}
+
+.interview-builder {
+  --ib-surface: #{vars.$white};
+  --ib-surface-2: #{vars.$off-white};
+  --ib-border: #d9d9d9;
+  --ib-text: #1a1a1a;
+  --ib-muted: #5a5a5a;
+  --ib-accent: #{vars.$dodger-blue};
+  --ib-accent-contrast: #{vars.$white};
+  --ib-invalid: #{vars.$fire-red};
+  // Toggle chip states (selected / keyboard focus / both): fill + text pairs.
+  --ib-chip-on-bg: #0b5fc5;
+  --ib-chip-on-fg: #ffffff;
+  --ib-chip-focus-bg: #1a1a1a;
+  --ib-chip-focus-fg: #ffffff;
+  --ib-chip-onfocus-bg: #08306b;
+  --ib-chip-onfocus-fg: #ffffff;
+
+  max-width: 760px;
+  margin: 24px auto;
+  padding: 24px;
+  color: var(--ib-text);
+
+  &__header {
+    margin-bottom: 20px;
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      font-weight: vars.$font-weight-max;
+    }
+  }
+
+  &__subtitle {
+    margin: 0;
+    color: var(--ib-muted);
+    font-size: 14px;
+  }
+}
+
+.builder-section {
+  border: 1px solid var(--ib-border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin: 0 0 18px;
+  background: var(--ib-surface);
+
+  legend {
+    padding: 0 8px;
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  &.is-disabled {
+    opacity: 0.6;
+  }
+}
+
+.builder-hint {
+  margin: 4px 0 0;
+  color: var(--ib-muted);
+  font-size: 14px;
+  font-style: italic;
+}
+
+// Quick Setup's hint sits directly above the preset chips, so it needs breathing
+// room the other .builder-hint use (inside Topics) does not — scoped rather than
+// changing the shared rule.
+.quick-setup .builder-hint {
+  margin-bottom: 10px;
+}
+
+.option-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+// Shared "chip" look for difficulty radios + count buttons.
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 1px solid var(--ib-border);
+  border-radius: 999px;
+  background: var(--ib-surface-2);
+  cursor: pointer;
+  font-size: 14px;
+  user-select: none;
+
+  // Highlight the selected chip.
+  &.is-selected {
+    border-color: var(--ib-accent);
+    box-shadow: 0 0 0 1px var(--ib-accent) inset;
+  }
+
+  &:focus-within {
+    outline: 2px solid var(--ib-accent);
+    outline-offset: 2px;
+  }
+
+  // Toggle chips (Quick Setup, Difficulty): the button IS the chip, with its label as direct text (like the Interview
+  // History filters). Final styling, from the Narrator diagnostics: NO outline (the app's rounded outline drew a
+  // second rectangle next to Narrator's own highlight), no underline, no dot. The two states are fills:
+  //   selected          solid accent fill
+  //   keyboard focus    solid text-colour fill (inverted); :focus-visible only, so a mouse click or Narrator's
+  //                     focus does not trigger it
+  //   selected + focus  a deeper accent fill
+  // All pairings are >= 4.5:1 text and >= 3:1 against the unselected chip in both themes (tokens above/below).
+  &.chip--toggle {
+    min-height: 38px;
+    font-family: inherit;
+    color: var(--ib-text);
+
+    &:focus-within,
+    &:focus-visible {
+      outline: none;
+    }
+
+    &.is-selected {
+      background: var(--ib-chip-on-bg);
+      border-color: var(--ib-chip-on-bg);
+      color: var(--ib-chip-on-fg);
+      box-shadow: none;
+    }
+
+    &:focus-visible {
+      background: var(--ib-chip-focus-bg);
+      border-color: var(--ib-chip-focus-bg);
+      color: var(--ib-chip-focus-fg);
+    }
+
+    &.is-selected:focus-visible {
+      background: var(--ib-chip-onfocus-bg);
+      border-color: var(--ib-chip-onfocus-bg);
+      color: var(--ib-chip-onfocus-fg);
+    }
+  }
+}
+
+.chip--button {
+  color: var(--ib-text);
+  font-weight: 600;
+
+  &.selected {
+    border-color: var(--ib-accent);
+    background: var(--ib-accent);
+    color: var(--ib-accent-contrast);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ib-accent);
+    outline-offset: 2px;
+  }
+}
+
+.topics-toolbar {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--ib-accent);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+
+  &:focus-visible {
+    outline: 2px solid var(--ib-accent);
+    outline-offset: 2px;
+  }
+}
+
+// Two responsive columns of CATEGORIES. Multi-column (rather than a topic grid)
+// so each category block flows as a unit and `break-inside: avoid` keeps a
+// category from being split across the two columns.
+.topics-grid {
+  column-count: 2;
+  column-gap: 32px;
+}
+
+.topic-category {
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;   // Safari
+  page-break-inside: avoid;             // older engines
+  // The multi-column algorithm needs a block that establishes its own context
+  // to reliably honour break-inside.
+  display: inline-block;
+  width: 100%;
+  margin: 0 0 18px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+// Understated, not dominant: small, medium-weight, uppercase, subtle divider.
+.topic-category__heading {
+  margin: 0 0 6px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--ib-border);
+  color: var(--ib-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.topic-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px;
+  cursor: pointer;
+  font-size: 14px;
+
+  input {
+    accent-color: var(--ib-accent);
+  }
+
+  .topic-name {
+    flex: 1 1 auto;
+  }
+
+  .topic-count {
+    color: var(--ib-muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &:focus-within {
+    outline: 2px solid var(--ib-accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+}
+
+.interview-preview {
+  border: 1px solid var(--ib-border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin: 0 0 18px;
+  background: var(--ib-surface-2);
+
+  h2 {
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+}
+
+.preview-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 0;
+
+  .preview-item {
+    dt {
+      color: var(--ib-muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    dd {
+      margin: 2px 0 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+  }
+}
+
+.preview-topics {
+  margin: 12px 0 0;
+  color: var(--ib-muted);
+  font-size: 13px;
+}
+
+.preview-invalid {
+  margin: 12px 0 0;
+  color: var(--ib-invalid);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.builder-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+/* Create failed on the server. Same visual weight as .preview-invalid — this
+   is a recoverable condition, not an app crash. */
+.builder-error {
+  margin: 0;
+  max-width: 420px;
+  color: var(--ib-invalid);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.start-interview-btn {
+  padding: 12px 28px;
+  border: none;
+  border-radius: 10px;
+  background: var(--ib-accent);
+  color: var(--ib-accent-contrast);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ib-accent);
+    outline-offset: 2px;
+  }
+}
+
+// ── responsive ────────────────────────────────────────────────────
+@media (max-width: 600px) {
+  .interview-builder {
+    margin: 12px;
+    padding: 16px;
+  }
+
+  .preview-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  // Single column of categories on a phone.
+  .topics-grid {
+    column-count: 1;
+  }
+
+  // Center the primary action on mobile (it's right-aligned on desktop) and
+  // let it span the width for an easy tap target.
+  .builder-actions {
+    justify-content: center;
+  }
+
+  .start-interview-btn {
+    width: 100%;
+  }
+}
+
+// ── dark theme ────────────────────────────────────────────────────
+[data-theme='dark'] .interview-builder {
+  --ib-surface: #1e1e1e;
+  --ib-surface-2: #262626;
+  --ib-border: #3a3a3a;
+  --ib-text: #f0f0f0;
+  --ib-muted: #a8a8a8;
+  --ib-accent: #4c9dff;
+  --ib-accent-contrast: #0d1117;
+  --ib-invalid: #ff6b57;
+  --ib-chip-on-bg: #4c9dff;
+  --ib-chip-on-fg: #0d1117;
+  --ib-chip-focus-bg: #f0f0f0;
+  --ib-chip-focus-fg: #121212;
+  --ib-chip-onfocus-bg: #bcdcff;
+  --ib-chip-onfocus-fg: #0d1117;
+}
+
+// ── Quick Setup: role-preset preview ──────────────────────────────────────
+// Mirrors .interview-preview so the two panels read as one system. Everything
+// uses the --ib-* tokens, which already have a [data-theme='dark'] override, so
+// light/dark comes for free rather than needing a second rule set.
+.preset-preview {
+  border: 1px solid var(--ib-border);
+  border-left: 3px solid var(--ib-accent);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin: 12px 0 0;
+  background: var(--ib-surface-2);
+  color: var(--ib-text);
+  box-sizing: border-box;
+
+  // The h3 only wraps the visible title + description (Narrator stop); the two lines keep their own typography.
+  &__heading {
+    margin: 0;
+    font: inherit;
+  }
+
+  &__name {
+    display: block;
+    margin: 0 0 4px;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+
+  &__description {
+    display: block;
+    margin: 0 0 10px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: var(--ib-muted);
+  }
+
+  // Difficulty mix + topics. tabular-nums keeps the counts from shifting as the
+  // selection changes; the meaning is carried entirely by TEXT, never colour.
+  &__mix {
+    margin: 0 0 6px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ib-text);
+  }
+
+  &__topics {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ib-muted);
+  }
+
+  &__label {
+    font-weight: 700;
+    color: var(--ib-text);
+  }
+
+  // The shared preview grid is reused inside this panel; tighten its spacing so
+  // the compact preset card doesn't inherit the full-width panel's rhythm.
+  .preview-grid {
+    margin: 0 0 10px;
+  }
+}
+
+// Representativeness note — deliberately the quietest text in the section.
+.preset-disclaimer {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  font-style: italic;
+  color: var(--ib-muted);
+}
+
+@media (max-width: 600px) {
+  .preset-preview {
+    padding: 12px 14px;
+  }
+}
+
+// Narrator groups: the exposed text is laid out inside the group, over the visible content.
+.ib-group {
+  position: relative;
+}
+
+.preview-item__visible {
+  display: block;
+  width: fit-content;
+}
+
+.ib-group > .intro-exposed-text {
+  text-align: justify !important;
+  text-align-last: justify !important;
+  text-justify: inter-character;
+}
+
+
+// Quick Setup is the original fieldset box; its legend (the border notch) holds the native h2.
+.quick-setup .quick-setup__heading {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+}

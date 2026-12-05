@@ -9,15 +9,15 @@ import { of, throwError } from 'rxjs';
 
 import { BackendInterviewSessionGuard } from './backend-interview-session-guard';
 import { BackendInterviewResultGuard } from './backend-interview-result-guard';
-import { BackendInterviewResultService } from '@shared/services/interview/backend-interview-result.service';
-import { BackendInterviewSessionService } from '@shared/services/interview/backend-interview-session.service';
-import { InterviewSessionReferenceStorage } from '@shared/services/interview/interview-session-reference.storage';
-import { InterviewHistoryService } from '@shared/services/features/interview/interview-history.service';
-import { InterviewApiService } from '@shared/services/api/interview-api.service';
+import { BackendInterviewResultService } from '@features/interview/services/backend-interview-result.service';
+import { BackendInterviewSessionService } from '@features/interview/services/backend-interview-session.service';
+import { InterviewSessionReferenceStorage } from '@features/interview/services/interview-session-reference.storage';
+import { InterviewHistoryService } from '@features/interview/services/interview-history.service';
+import { InterviewApiService } from '@features/interview/services/api/interview-api.service';
 import {
   InterviewApiError,
   type InterviewApiErrorCode
-} from '@shared/services/api/interview-api.errors';
+} from '@features/interview/services/api/interview-api.errors';
 import { SK_INTERVIEW_SESSION_REF } from '@shared/models/interview/interview-session-reference.model';
 import type {
   InterviewResultViewModel,

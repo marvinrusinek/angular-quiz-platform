@@ -51,14 +51,14 @@ import { achievementCompletionMessage } from '@shared/utils/achievement-progress
 import { CertificateEarnedBadgeComponent } from '../../features/certificates/components/certificate-earned-badge/certificate-earned-badge.component';
 import { ProgressService } from '@features/progress/services/progress.service';
 import { BestScoreService } from '@features/progress/services/best-score.service';
-import { InterviewHistoryService } from '@shared/services/features/interview/interview-history.service';
+import { InterviewHistoryService } from '@features/interview/services/interview-history.service';
 import { WeakAreasService } from '@features/progress/services/weak-areas.service';
 import { TopicPerformanceHistoryService } from '@features/progress/services/topic-performance-history.service';
 import { PracticeSessionService } from '@features/weak-areas-practice/services/practice-session.service';
 import { LearningPathService } from '@features/progress/services/learning-path/learning-path.service';
 import { DifficultyRecommendationService } from '@features/progress/services/learning-path/difficulty-recommendation.service';
 import { SessionEngagementService } from '@shared/services/state/session-engagement.service';
-import { InterviewWarmupCoordinatorService } from '@shared/services/interview/interview-warmup-coordinator.service';
+import { InterviewWarmupCoordinatorService } from '@features/interview/services/interview-warmup-coordinator.service';
 
 import { AchievementsSummaryComponent } from '../../components/achievements-summary/achievements-summary.component';
 import { RecommendedNextQuizComponent } from '../../components/recommended-next-quiz/recommended-next-quiz.component';

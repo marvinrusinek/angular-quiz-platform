@@ -2,7 +2,7 @@ import { InterviewAttemptHistoryEntry } from '@shared/models';
 import { aggregateTopicPercentages } from './interview-topic-history';
 // Regression: the readiness service re-exports the SAME helper — proving the
 // extraction left Readiness's aggregation untouched.
-import { aggregateTopicPercentages as fromReadiness } from '@shared/services/features/interview/interview-readiness.service';
+import { aggregateTopicPercentages as fromReadiness } from '@features/interview/services/interview-readiness.service';
 
 function attempt(
   topics: { id: string; correct: number; total: number }[]

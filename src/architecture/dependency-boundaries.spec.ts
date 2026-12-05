@@ -19,7 +19,7 @@ import { dirname, join, relative, resolve } from 'node:path';
  *
  * Rules (checked on the source imports of src/app; type-only imports are ignored, they are erased at build time):
  *   1. core and shared/ui never import a feature area.
- *   2. One feature may import another only along the documented, reasoned dependencies below. Anything else is a NEW coupling:
+ *   2. One feature may import another only along the documented, reasoned dependencies below (there are no other exceptions). Anything else is a NEW coupling:
  *      move the shared piece to @shared / @core, or add the dependency here with a reason.
  *
  * The classifier understands today's layout (feature code still lives under shared/services, components and containers) AND the planned
@@ -130,14 +130,6 @@ export const ALLOWED_FEATURE_DEPENDENCIES: Record<string, readonly string[]> = {
   interview: ['certificates', 'progress']
 };
 
-/**
- * Known leaks, tolerated ONLY until the migration step that fixes them (M3). Each is a module that lives in one feature but is used by
- * others; the fix is to move it to @core / @shared / its real owner. New entries must not be added.
- */
-export const KNOWN_LEAKS_UNTIL_M3: readonly string[] = [
-  'shared/services/features/results/completed-review-store.service.ts' // quiz data (quiz-play owns it)
-];
-
 describe('architecture boundaries: classifier and resolver', () => {
   it('maps today\'s and the planned locations to the same areas', () => {
     expect(areaOf('shared/services/data/quiz.service.ts')).toBe('quiz-play');
@@ -192,17 +184,11 @@ describe('architecture boundaries: the application source', () => {
     for (const e of edges) {
       if (!isFeature(e.fromArea) || !isFeature(e.toArea) || e.fromArea === e.toArea) continue;
       if ((ALLOWED_FEATURE_DEPENDENCIES[e.fromArea] ?? []).includes(e.toArea)) continue;
-      if (KNOWN_LEAKS_UNTIL_M3.includes(e.to)) continue;
       const key = `${e.fromArea} -> ${e.toArea}`;
       (found.get(key) ?? found.set(key, []).get(key)!).push(`${e.from} -> ${e.to}`);
     }
     const report = [...found.entries()].map(([k, v]) => `${k}: ${v.slice(0, 3).join(' | ')}${v.length > 3 ? ` (+${v.length - 3} more)` : ''}`);
     expect(report).toEqual([]);
-  });
-
-  it('every known leak is still imported across features (delete an entry the moment its fix lands)', () => {
-    const stillLeaking = new Set(edges.filter((e) => isFeature(e.fromArea) && isFeature(e.toArea) && e.fromArea !== e.toArea && KNOWN_LEAKS_UNTIL_M3.includes(e.to)).map((e) => e.to));
-    expect([...KNOWN_LEAKS_UNTIL_M3].filter((m) => !stillLeaking.has(m))).toEqual([]);
   });
 
   it('every documented dependency is still used (a stale entry would hide a future coupling)', () => {

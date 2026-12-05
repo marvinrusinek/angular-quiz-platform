@@ -39,7 +39,7 @@ import {
 
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { norm } from '@shared/utils/text-norm';
-import { clearCompletedReview } from '@shared/services/features/results/completed-review-store.service';
+import { clearCompletedReview } from '@shared/services/data/completed-review-store.service';
 import { swallow } from '@shared/utils/error-logging';
 
 @Service()

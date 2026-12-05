@@ -4,7 +4,7 @@ import { SK_COMPLETED_REVIEW } from '@shared/constants/session-keys';
 import type { FinalResult } from '@shared/models';
 import { norm } from '@shared/utils/text-norm';
 import { swallow } from '@shared/utils/error-logging';
-import type { ReviewReveal } from './review-reveal.service';
+import type { ReviewReveal } from '@shared/services/features/results/review-reveal.service';
 
 /** Hard caps, so the record can never grow into anything resembling a bank. */
 const MAX_REVEALS = 200;

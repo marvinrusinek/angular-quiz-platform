@@ -58,7 +58,7 @@ import { ScoreAnalysisService } from '@shared/services/features/results/score-an
 import {
   CompletedReviewStoreService,
   clearCompletedReview
-} from '@shared/services/features/results/completed-review-store.service';
+} from '@shared/services/data/completed-review-store.service';
 import {
   ReviewReveal,
   ReviewRevealService,

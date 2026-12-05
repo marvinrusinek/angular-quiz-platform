@@ -40,10 +40,15 @@ FET_HEADING_STATE_MODEL_DESIGN.md
 # committed from here.
 e2e-cert-claim/screenshots/
 
-# Machine-specific IDE files (shared settings in .vscode/settings.json and .idea/ code style are kept)
-.vscode/.idea/
-.idea/workspace.xml
-.idea/shelf/
-.idea/httpRequests/
-.idea/dataSources/
-.idea/dataSources.local.xml
+# Machine-specific IDE files. Only the SHARED settings are tracked: Prettier / editor
+# settings in .vscode/settings.json (and .vscode/extensions.json if added) and the
+# JetBrains Prettier + code style files. Everything else the IDEs generate per machine
+# (module / VCS mappings, workspace state, shelves, datasources) stays local.
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/*
+!.idea/prettier.xml
+!.idea/codeStyles/
+# a stray nested IDE project folder (it mapped its VCS root to $PROJECT_DIR$/..)
+src/.idea/

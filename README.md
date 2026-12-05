@@ -130,28 +130,32 @@
 <p>The project is organized into an Angular frontend, dedicated Node/Express and Spring Boot APIs, automated end-to-end testing, and deployment infrastructure, with focused service layers and clear separation between application domains.</p>
 <pre><code>
 angular-quiz-platform/
-├── src/
-│   └── app/
-│       ├── core/                    # App-wide infrastructure (feedback policy, selective Quiz Session prefetch)
-│       ├── features/                # One folder per feature (see below)
-│       │   ├── quiz-selection/      # Quiz Selection and its dashboard
-│       │   ├── topic-quiz/
-│       │   │   ├── introduction/
-│       │   │   ├── session/         # Question UI, quiz data / state / flow, verdicts, timer
-│       │   │   └── results/
-│       │   ├── interview/           # Interview Mode
-│       │   ├── weak-areas-practice/
-│       │   ├── certificates/
-│       │   └── progress/            # Your Progress, scores, achievements
-│       ├── animations/              # Shared Angular animation triggers
-│       ├── components/              # Cross-feature components (dialogs, theme toggle, code snippet, spinner)
-│       ├── directives/              # Shared directives
-│       ├── router/                  # Route table composed from the feature route files
-│       └── shared/
-│           ├── services/            # API clients, UI services, assessment builder
-│           ├── models/
-│           ├── styles/              # Shared SCSS partials
-│           └── utils/
+├── src/                             # Angular 22 frontend
+│   ├── app/
+│   │   ├── core/                    # App-wide infrastructure (feedback policy, selective Quiz Session prefetch)
+│   │   ├── features/                # One folder per feature (see below)
+│   │   │   ├── quiz-selection/      # Quiz Selection and its dashboard
+│   │   │   ├── topic-quiz/
+│   │   │   │   ├── introduction/
+│   │   │   │   ├── session/         # Question UI, quiz data / state / flow, verdicts, timer
+│   │   │   │   └── results/
+│   │   │   ├── interview/           # Interview Mode
+│   │   │   ├── weak-areas-practice/
+│   │   │   ├── certificates/
+│   │   │   └── progress/            # Your Progress, scores, achievements
+│   │   ├── animations/              # Shared Angular animation triggers
+│   │   ├── components/              # Cross-feature components (dialogs, theme toggle, code snippet, spinner)
+│   │   ├── directives/              # Shared directives
+│   │   ├── router/                  # Route table composed from the feature route files
+│   │   └── shared/
+│   │       ├── services/            # API clients, UI services, assessment builder
+│   │       ├── models/
+│   │       ├── tokens/              # Injection tokens, plus constants/ and http/
+│   │       ├── styles/              # Shared SCSS partials
+│   │       └── utils/
+│   ├── architecture/                # Architecture boundary and path-alias tests
+│   ├── assets/  icons/              # Static assets and PWA icons
+│   └── index.html  main.ts  styles.scss  manifest.webmanifest  ...
 │
 ├── backend/                         # Node/Express API (owns the database migrations)
 │   └── src/
@@ -167,18 +171,39 @@ angular-quiz-platform/
 │       │   └── java/
 │       └── test/
 │
-├── e2e/                             # Playwright end-to-end tests
+├── e2e/                             # Playwright end-to-end tests (playwright.config.ts)
+├── e2e-cert-claim/                  # Certificate-claim end-to-end tests (playwright.cert-e2e.config.ts)
 ├── test-fixtures/                   # Synthetic fixtures (outside backend/ on purpose)
 ├── deploy/
 │   └── oracle/                      # Oracle Cloud deployment
-│
 ├── docs/
 │   ├── runbooks/                    # Deployment and operations runbooks
 │   ├── accessibility/               # Accessibility investigations
-│   └── images/                      # README screenshots
-├── scripts/
-└── ...
+│   ├── images/                      # README screenshots
+│   └── architecture-high-level.*    # System diagram (Mermaid source and SVG)
+├── scripts/                         # Dev, staging and verification scripts
+├── .github/workflows/               # CI: frontend, Spring backend, cross-runtime parity
+└── package.json  angular.json  tsconfig*.json  ngsw-config.json  render.yaml  ...
 </code></pre>
+
+<p>
+  Browse the frontend architecture on GitHub:
+  <a href="src/app/core"><code>src/app/core</code></a> ·
+  <a href="src/app/features"><code>src/app/features</code></a> ·
+  <a href="src/app/features/topic-quiz/session"><code>src/app/features/topic-quiz/session</code></a> ·
+  <a href="src/app/shared"><code>src/app/shared</code></a> ·
+  <a href="src/app/router"><code>src/app/router</code></a>
+</p>
+
+<h3>Root files</h3>
+<p>The files at the repository root are tooling entry points that Angular, npm, CI or the hosting platforms look for there, so they stay at the root:</p>
+<ul>
+  <li><code>package.json</code>, <code>package-lock.json</code>, <code>.npmrc</code> — npm scripts and dependencies; <code>.stackblitzrc</code> — StackBlitz start command.</li>
+  <li><code>angular.json</code>, <code>tsconfig.json</code> (path aliases), <code>tsconfig.app.json</code>, <code>tsconfig.spec.json</code>, <code>ngsw-config.json</code> (service worker) — Angular build.</li>
+  <li><code>jest.config.js</code>, <code>setup-jest.ts</code>, <code>jest.e2e-support.config.js</code> — unit tests for the app and for the e2e support code; <code>playwright.config.ts</code>, <code>playwright.cert-e2e.config.ts</code> — end-to-end suites.</li>
+  <li><code>render.yaml</code> — Render blueprint for the Interview API; <code>.prettierrc</code> — formatting; <code>.git-blame-ignore-revs</code> — mechanical commits skipped by blame; <code>.gitignore</code>.</li>
+  <li><code>.vscode/settings.json</code> and the JetBrains Prettier / code-style files in <code>.idea/</code> are the only tracked editor settings; everything else an IDE generates stays local and is ignored.</li>
+</ul>
 
 <h3>Conventions</h3>
 <ul>

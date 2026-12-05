@@ -3,8 +3,10 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   ElementRef,
   inject,
+  Injector,
   viewChild,
   ViewEncapsulation
 } from '@angular/core';
@@ -17,6 +19,9 @@ import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metada
 import { capitalizeLead } from '@shared/utils/capitalize-lead';
 import { ThemeToggleComponent } from '../../../components/theme-toggle/theme-toggle.component';
 import { ScrollDownIndicatorComponent } from '../../../components/scroll-down-indicator/scroll-down-indicator.component';
+import { IntroExposedTextDirective } from '../../introduction/intro-exposed-text.directive';
+import { CodeSnippetComponent } from '../../../components/code-snippet/code-snippet.component';
+import { scrollToTopOnEntry } from '@shared/utils/scroll-to-top-on-entry';
 
 /**
  * Weak Areas Practice session — a THIN container.
@@ -39,7 +44,9 @@ import { ScrollDownIndicatorComponent } from '../../../components/scroll-down-in
     RouterLink,
     PracticeOptionsComponent,
     ThemeToggleComponent,
-    ScrollDownIndicatorComponent
+    ScrollDownIndicatorComponent,
+    IntroExposedTextDirective,
+    CodeSnippetComponent
   ],
   templateUrl: './weak-areas-practice.component.html',
   styleUrls: ['./weak-areas-practice.component.scss'],
@@ -52,6 +59,9 @@ export class WeakAreasPracticeComponent {
   private readonly router = inject(Router);
 
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
+  /** The button that moves on: Next, or Finish Practice on the last question (only one of them exists at a time). */
+  private readonly advanceButton = viewChild<ElementRef<HTMLButtonElement>>('advanceButton');
+  private readonly injector = inject(Injector);
 
   readonly total = this.session.total;
   private readonly verdicts = inject(PracticeVerdictService);
@@ -104,10 +114,52 @@ export class WeakAreasPracticeComponent {
     );
   });
 
+  /** The topic as ONE spoken phrase: "Topic: RxJS". */
+  readonly topicSpoken = computed(() => $localize`Topic: ${this.currentTopicName()}`);
+
+  /**
+   * Focus follows a SUCCESSFUL resolution to the button that moves on, so a keyboard / screen-reader user lands on "Next" (or
+   * "Finish Practice") right after the last correct answer instead of tabbing there. It is a hand-off only: nothing advances.
+   *
+   * Practice is a learning mode that reveals correctness anyway, so this is safe here; Interview Mode must never do it (it would
+   * disclose whether an answer is right). Same identity-latch pattern the Topic Quiz uses for its arrival focus:
+   *  - `isCurrentResolved` is the SERVER's verdict (POST /check): a pending or failed validation, a partial multi-answer set and a
+   *    wrong pick are all unresolved, so none of them moves focus and feedback / the explanation stay where the user is;
+   *  - the destination must be enabled, and focus is applied in the render hook (afterNextRender) after the feedback and the enabled
+   *    button are in the DOM; no timer;
+   *  - the resolution must be SEEN HAPPENING on this visit (the question was unresolved first), so arriving on an already resolved
+   *    question (Previous / Next revisit, refresh) never steals focus;
+   *  - once per resolution: the latch is set when focus is handed over, so later renders and unrelated state changes never repeat it.
+   */
+  private unresolvedVisitIndex: number | null = null;
+  private focusedForResolutionIndex: number | null = null;
+  private readonly focusAdvanceOnResolution = effect(() => {
+    const index = this.currentIndex();
+    const resolved = this.isCurrentResolved();
+    const enabled = this.isLastQuestion() ? this.canSubmit() : this.canGoNext();
+    if (!resolved) {
+      this.unresolvedVisitIndex = index;
+      return;
+    }
+    if (this.unresolvedVisitIndex !== index) return; // already resolved on arrival: a revisit, never steal focus
+    if (!enabled || this.focusedForResolutionIndex === index) return;
+    this.unresolvedVisitIndex = null;
+    this.focusedForResolutionIndex = index;
+    afterNextRender(
+      () => {
+        const button = this.advanceButton()?.nativeElement;
+        if (button && !button.disabled) button.focus();
+      },
+      { injector: this.injector }
+    );
+  });
+
   constructor() {
-    // Move focus to the practice heading after navigation so keyboard and screen
-    // reader users land on the session rather than at the top of the document.
-    afterNextRender(() => this.heading()?.nativeElement.focus());
+    // Open at the top (a Back/Forward return keeps the browser's own position). Registered before the heading focus below.
+    scrollToTopOnEntry();
+    // Move focus to the practice heading after navigation so keyboard and screen reader users land on the session rather than
+    // mid-page. preventScroll: the focus moves the cursor only; the page stays where the entry scroll put it.
+    afterNextRender(() => this.heading()?.nativeElement.focus({ preventScroll: true }));
   }
 
   /**

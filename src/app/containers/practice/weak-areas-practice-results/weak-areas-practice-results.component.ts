@@ -14,6 +14,7 @@ import { Router } from '@angular/router';
 import { PracticeSessionService } from '@shared/services/features/practice/practice-session.service';
 import { WeakAreasService } from '@shared/services/progress/weak-areas.service';
 import { swallow } from '@shared/utils/error-logging';
+import { scrollToTopOnEntry } from '@shared/utils/scroll-to-top-on-entry';
 import { ThemeToggleComponent } from '../../../components/theme-toggle/theme-toggle.component';
 import { ScrollDownIndicatorComponent } from '../../../components/scroll-down-indicator/scroll-down-indicator.component';
 import { IntroExposedTextDirective } from '../../introduction/intro-exposed-text.directive';
@@ -113,10 +114,13 @@ export class WeakAreasPracticeResultsComponent {
   readonly hasWeakTopics = this.weakAreas.hasWeakTopics;
 
   constructor() {
+    // Open at the top (a Back/Forward return keeps the browser's own position). Registered before the heading focus below.
+    scrollToTopOnEntry();
     // Recording is idempotent and keyed by `practice:{sessionId}` against
     // PERSISTED state, so this remount/refresh entry point cannot duplicate it.
     this.session.ensureRecorded();
-    afterNextRender(() => this.heading()?.nativeElement.focus());
+    // preventScroll: the focus moves the cursor only; the page stays where the entry scroll put it.
+    afterNextRender(() => this.heading()?.nativeElement.focus({ preventScroll: true }));
   }
 
   /**

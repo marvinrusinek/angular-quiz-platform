@@ -5,6 +5,10 @@
 <ul class="io-list" role="group" aria-label="Answer options" i18n-aria-label>
   @for (option of displayOptions(); track option.optionId) {
     <li>
+      <!-- NARRATOR: same fix as the Interview options (verified): a <label> that wraps an <input> names the input from its text, but that
+           visible text stays exposed as a SECOND, separate node, so each option was read twice. The input is named explicitly (aria-label:
+           the option text, plus its feedback status once there is one) and the visible text and status are aria-hidden: one reading stop and
+           one rectangle per option, with the native radio / checkbox semantics, checked state and keyboard behaviour untouched. -->
       <label
         class="option-row io-option"
         [class.io-selected]="isSelected(option)"
@@ -17,16 +21,18 @@
           name="practice-answer"
           [checked]="isSelected(option)"
           [disabled]="resolved()"
+          [attr.aria-label]="accessibleName(option)"
           (change)="onToggle(option)"
         />
         <!-- Plain-text interpolation, consistent with the topic-quiz options
              (option-item.component.html). innerHTML here would parse literal
              tags in the option (e.g. "<div>") as elements and drop them. -->
-        <span class="io-text">{{ option.text }}</span>
+        <span class="io-text" aria-hidden="true">{{ option.text }}</span>
 
-        <!-- Correctness is carried by TEXT, never by colour alone. -->
+        <!-- Correctness is carried by TEXT, never by colour alone. The status is part of the input's accessible name (see above), so
+             this visible copy is hidden from assistive technology. -->
         @if (statusLabel(option); as status) {
-          <span class="po-status">{{ status }}</span>
+          <span class="po-status" aria-hidden="true">{{ status }}</span>
         }
       </label>
     </li>

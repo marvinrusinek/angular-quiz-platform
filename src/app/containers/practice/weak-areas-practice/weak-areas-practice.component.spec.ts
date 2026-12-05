@@ -1,6 +1,8 @@
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { computed, signal } from '@angular/core';
+import { ApplicationRef, computed, signal } from '@angular/core';
 
 import { WeakAreasPracticeComponent } from './weak-areas-practice.component';
 import { PracticeSessionService } from '@shared/services/features/practice/practice-session.service';
@@ -41,6 +43,8 @@ function makeSessionStub(questions: QuizQuestion[]) {
   const currentIndex = signal(0);
   const answersByIndex = signal<Record<number, number[]>>({});
   const submitted = signal(false);
+  /** Simulates POST /check failing or still pending: no verdict arrives, so nothing can resolve. */
+  const verdictFails = signal(false);
 
   const currentQuestion = computed(() => questions[currentIndex()] ?? null);
   const currentSelection = computed<number[]>(() => answersByIndex()[currentIndex()] ?? []);
@@ -52,6 +56,7 @@ function makeSessionStub(questions: QuizQuestion[]) {
    * production path has no such computation, which is the point of S6.
    */
   const authorizedResolved = (q: QuizQuestion): boolean => {
+    if (verdictFails()) return false;
     const selected = currentSelection();
     if (selected.length === 0) return false;
     const correct = (q.options ?? [])
@@ -90,6 +95,7 @@ function makeSessionStub(questions: QuizQuestion[]) {
     ),
     currentSelection,
     submitted,
+    verdictFails,
     select: (index: number, ids: number[]) =>
       answersByIndex.update((m) => ({ ...m, [index]: [...ids] })),
     next: () => {
@@ -105,7 +111,7 @@ function makeSessionStub(questions: QuizQuestion[]) {
 
 type SessionStub = ReturnType<typeof makeSessionStub>;
 
-async function mount(questions: QuizQuestion[]): Promise<{
+async function mount(questions: QuizQuestion[], navigationTrigger?: 'popstate'): Promise<{
   fixture: ComponentFixture<WeakAreasPracticeComponent>;
   session: SessionStub;
 }> {
@@ -162,8 +168,11 @@ async function mount(questions: QuizQuestion[]): Promise<{
       { provide: PracticeVerdictService, useValue: verdictStub }
     ]
   });
+  // A Back/Forward arrival, set BEFORE the component is created (the entry scroll reads the navigation trigger in its constructor).
+  if (navigationTrigger) jest.spyOn(TestBed.inject(Router), 'currentNavigation').mockReturnValue({ trigger: navigationTrigger } as never);
   const fixture = TestBed.createComponent(WeakAreasPracticeComponent);
   fixture.detectChanges();
+  TestBed.inject(ApplicationRef).tick();
   return { fixture, session };
 }
 
@@ -465,5 +474,321 @@ describe('WeakAreasPracticeComponent — exits', () => {
 
     expect(session.submitted()).toBe(false);
     expect(navigate).not.toHaveBeenCalled();
+  });
+});
+
+describe('WeakAreasPracticeComponent — the Topic is ONE Narrator stop', () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    setQuizDataCache([], []);
+  });
+
+  it('label and name are ONE group with ONE exposed phrase ("Topic: <name>"); the visible copy is hidden from assistive technology', async () => {
+    const { fixture } = await mount([SINGLE, MULTI]);
+    const topic = fixture.nativeElement.querySelector('.wap__topic') as HTMLElement;
+    expect(topic.getAttribute('role')).toBe('group');
+
+    const visible = topic.querySelector('[data-intro-visible]') as HTMLElement;
+    expect(visible.getAttribute('aria-hidden')).toBe('true');
+    const name = (topic.querySelector('.wap__topic-name') as HTMLElement).textContent!.trim();
+    expect(name.length).toBeGreaterThan(0);
+    expect((topic.querySelector('.wap__topic-label') as HTMLElement).textContent!.trim()).toBe('Topic:');
+    // the visible text is exactly what it was: "Topic:" then the name (their spacing is the label's CSS margin, not a space character)
+    expect(visible.textContent!.replace(/\s+/g, '')).toBe('Topic:' + name);
+
+    const exposed = [...topic.querySelectorAll('.intro-exposed-text')];
+    expect(exposed.map((e) => e.textContent)).toEqual(['Topic: ' + name]);
+    expect(exposed[0].getAttribute('exposedtextmode')).toBe('cover');
+    expect(exposed[0].hasAttribute('exposedsinglerow')).toBe(true);
+  });
+
+  it('adds no Tab stop and no extra ARIA: no tabindex, aria-label, nested roles or live region on the group', async () => {
+    const { fixture } = await mount([SINGLE, MULTI]);
+    const topic = fixture.nativeElement.querySelector('.wap__topic') as HTMLElement;
+    for (const el of [topic, ...Array.from(topic.querySelectorAll('*'))]) {
+      expect(el.hasAttribute('tabindex')).toBe(false);
+      expect(el.hasAttribute('aria-live')).toBe(false);
+      expect(el.hasAttribute('aria-label')).toBe(false);
+    }
+    expect(Array.from(topic.querySelectorAll('[role]'))).toHaveLength(0);
+    expect(topic.querySelector('a, button, input')).toBeNull();
+  });
+
+  it('is rendered once per question and keeps the visible layout classes', async () => {
+    const { fixture } = await mount([SINGLE, MULTI]);
+    expect(fixture.nativeElement.querySelectorAll('.wap__topic')).toHaveLength(1);
+    expect(fixture.nativeElement.querySelector('.wap__topic .wap__topic-label')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.wap__topic .wap__topic-name')).not.toBeNull();
+  });
+});
+
+describe('WeakAreasPracticeComponent — opens at the top, then focuses the heading without scrolling', () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    setQuizDataCache([], []);
+  });
+
+  it('scrolls to the top after the first render', async () => {
+    const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    await mount([SINGLE, MULTI]);
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0 });
+    scrollTo.mockRestore();
+  });
+
+  it('a Back/Forward (popstate) return keeps the browser own scroll position', async () => {
+    const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    await mount([SINGLE, MULTI], 'popstate');
+    expect(scrollTo).not.toHaveBeenCalled();
+    scrollTo.mockRestore();
+  });
+
+  it('focuses the h1 heading with preventScroll, and only AFTER the entry scroll; no focus call can scroll the page', async () => {
+    const order: string[] = [];
+    const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => {
+      order.push('scrollTo');
+    });
+    const focus = jest.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function (this: HTMLElement, options?: FocusOptions) {
+      order.push('focus:' + this.tagName + ':' + (options?.preventScroll === true ? 'preventScroll' : 'scrolls'));
+    });
+    await mount([SINGLE, MULTI]);
+    expect(order).toContain('focus:H1:preventScroll');
+    expect(order.some((o) => o.endsWith(':scrolls'))).toBe(false);
+    expect(order.indexOf('scrollTo')).toBeGreaterThan(-1);
+    expect(order.indexOf('scrollTo')).toBeLessThan(order.indexOf('focus:H1:preventScroll'));
+    scrollTo.mockRestore();
+    focus.mockRestore();
+  });
+
+  it('still focuses on a Back/Forward return (focus is unaffected; only the scroll is left to the browser)', async () => {
+    const focus = jest.spyOn(HTMLElement.prototype, 'focus').mockImplementation(() => undefined);
+    await mount([SINGLE, MULTI], 'popstate');
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    focus.mockRestore();
+  });
+});
+
+describe('WeakAreasPracticeComponent — the question is announced ONCE, with no region landmark', () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    setQuizDataCache([], []);
+  });
+
+  it('the question container is a plain div: no section, no region role, no accessible name of its own', async () => {
+    const { fixture } = await mount([SINGLE, MULTI]);
+    const root = fixture.nativeElement as HTMLElement;
+    const box = root.querySelector('.wap__question-box') as HTMLElement;
+    expect(box.tagName).toBe('DIV');
+    expect(box.hasAttribute('aria-labelledby')).toBe(false);
+    expect(box.hasAttribute('aria-label')).toBe(false);
+    expect(box.hasAttribute('role')).toBe(false);
+    // no landmark anywhere inside the page body of the practice component
+    expect(root.querySelector('section, [role="region"], [role="main"], [role="complementary"], [role="navigation"]')).toBeNull();
+  });
+
+  it('the question text is read from ONE heading (h2#wap-question) and from nowhere else', async () => {
+    const { fixture } = await mount([SINGLE, MULTI]);
+    const root = fixture.nativeElement as HTMLElement;
+    const heading = root.querySelector('h2#wap-question') as HTMLElement;
+    expect(heading).not.toBeNull();
+    expect(heading.textContent!.trim()).toBe('Single?');
+    // nothing else names itself with the question text (that was the landmark's name)
+    const named = Array.from(root.querySelectorAll('[aria-labelledby]')).filter((e) => e.getAttribute('aria-labelledby') === 'wap-question');
+    expect(named).toHaveLength(0);
+    const holders = Array.from(root.querySelectorAll('.wap__question-box *')).filter(
+      (e) => e.children.length === 0 && (e.textContent ?? '').trim() === 'Single?'
+    );
+    expect(holders).toEqual([heading]);
+  });
+
+  it('keeps the Topic group, the heading and the named answer group inside the container, in reading order', async () => {
+    const { fixture } = await mount([SINGLE, MULTI]);
+    const box = fixture.nativeElement.querySelector('.wap__question-box') as HTMLElement;
+    const topic = box.querySelector('.wap__topic') as HTMLElement;
+    const heading = box.querySelector('h2#wap-question') as HTMLElement;
+    const answers = box.querySelector('[role="group"][aria-label="Answer options"]') as HTMLElement;
+    expect(topic.getAttribute('role')).toBe('group');
+    expect(answers).not.toBeNull();
+    expect(topic.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(heading.compareDocumentPosition(answers) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});
+
+describe('WeakAreasPracticeComponent — the question code is presented like Interview Mode', () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    setQuizDataCache([], []);
+  });
+
+  const WITH_CODE: QuizQuestion = {
+    ...SINGLE,
+    questionText: 'What does this log?',
+    codeSnippet: { code: 'const answer = 42;\nconsole.log(answer);', language: 'typescript', filename: 'answer.ts' }
+  } as QuizQuestion;
+
+  it('shows the code between the question heading and the options, with its filename and language', async () => {
+    const { fixture } = await mount([WITH_CODE, MULTI]);
+    const root = fixture.nativeElement as HTMLElement;
+    const heading = root.querySelector('h2#wap-question') as HTMLElement;
+    const snippet = root.querySelector('app-code-snippet') as HTMLElement;
+    const options = root.querySelector('app-practice-options') as HTMLElement;
+    expect(snippet).not.toBeNull();
+    expect(snippet.textContent).toContain('console.log(answer);');
+    expect(snippet.textContent).toContain('answer.ts');
+    expect(heading.compareDocumentPosition(snippet) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(snippet.compareDocumentPosition(options) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('shows nothing extra for a question without code', async () => {
+    const { fixture } = await mount([SINGLE, MULTI]);
+    expect(fixture.nativeElement.querySelector('app-code-snippet')).toBeNull();
+  });
+});
+
+describe('WeakAreasPracticeComponent — focus follows a successful resolution to Next / Finish Practice', () => {
+  let focusSpy: jest.SpyInstance;
+  let host: HTMLElement | null = null;
+  // Every focus() hand-off onto the navigation buttons (Next / Finish Practice / Previous), whichever element instance receives it.
+  // (Identified by class, not by position: the buttons are re-created when the question changes, so a destroyed one is no longer inside .wap__nav.)
+  const navFocusCount = (): number =>
+    focusSpy.mock.instances.filter((i) => {
+      const el = i as HTMLElement;
+      return el.classList?.contains('wap__btn') && !el.classList.contains('wap__btn--ghost');
+    }).length;
+
+  beforeEach(() => {
+    sessionStorage.clear();
+    setQuizDataCache([], []);
+    focusSpy = jest.spyOn(HTMLElement.prototype, 'focus');
+  });
+  afterEach(() => {
+    focusSpy.mockRestore();
+    host?.remove();
+    host = null;
+  });
+
+  /** Mounted IN the document, so real focus (document.activeElement) can be observed. */
+  async function mountAttached(questions: QuizQuestion[]) {
+    const m = await mount(questions);
+    host = m.fixture.nativeElement as HTMLElement;
+    document.body.appendChild(host);
+    return m;
+  }
+  const settle = (fixture: ComponentFixture<WeakAreasPracticeComponent>): void => {
+    for (let i = 0; i < 2; i++) {
+      fixture.detectChanges();
+      TestBed.inject(ApplicationRef).tick();
+    }
+  };
+  const pick = (m: Awaited<ReturnType<typeof mountAttached>>, ids: number[]): void => {
+    m.session.select(m.session.currentIndex(), ids);
+    settle(m.fixture);
+  };
+  const advance = (m: Awaited<ReturnType<typeof mountAttached>>): HTMLButtonElement => nextButton(m.fixture);
+
+  it('SINGLE-answer: focus moves to Next once the correct answer is confirmed (and Next is enabled by then)', async () => {
+    const m = await mountAttached([SINGLE, MULTI]);
+    expect(document.activeElement).not.toBe(advance(m));
+    pick(m, [2]); // the correct option
+    expect(advance(m).textContent!.trim()).toBe('Next');
+    expect(advance(m).disabled).toBe(false);
+    expect(document.activeElement).toBe(advance(m));
+  });
+
+  it('SINGLE-answer: an INCORRECT pick never moves focus (Next is enabled, but feedback and the explanation stay reachable)', async () => {
+    const m = await mountAttached([SINGLE, MULTI]);
+    pick(m, [1]); // the wrong option
+    expect(advance(m).disabled).toBe(false);
+    expect(navFocusCount()).toBe(0);
+    expect(document.activeElement).not.toBe(advance(m));
+  });
+
+  it('MULTIPLE-answer: a PARTIAL selection keeps focus where it is; focus moves to Next only when the complete correct set is confirmed', async () => {
+    const m = await mountAttached([MULTI, SINGLE]);
+    pick(m, [1]); // one of the two correct answers
+    expect(m.session.isCurrentResolved()).toBe(false);
+    expect(advance(m).disabled).toBe(true);
+    expect(navFocusCount()).toBe(0);
+
+    pick(m, [1, 3]); // both correct answers
+    expect(m.session.isCurrentResolved()).toBe(true);
+    expect(document.activeElement).toBe(advance(m));
+  });
+
+  it('MULTIPLE-answer: a wrong pick on its own never moves focus', async () => {
+    const m = await mountAttached([MULTI, SINGLE]);
+    pick(m, [2]); // the wrong option
+    expect(navFocusCount()).toBe(0);
+    pick(m, [2, 1]); // still incomplete
+    expect(navFocusCount()).toBe(0);
+  });
+
+  it('LAST question: focus goes to the existing "Finish Practice" button instead, and nothing is submitted', async () => {
+    const m = await mountAttached([SINGLE]);
+    pick(m, [2]);
+    expect(advance(m).textContent!.trim()).toBe('Finish Practice');
+    expect(document.activeElement).toBe(advance(m));
+    expect(m.session.submitted()).toBe(false);
+  });
+
+  it('BACKEND validation failure: no verdict means no resolution, so focus never moves; when validation later succeeds it does', async () => {
+    const m = await mountAttached([SINGLE, MULTI]);
+    m.session.verdictFails.set(true);
+    pick(m, [2]); // correct, but the server could not confirm it
+    expect(m.session.isCurrentResolved()).toBe(false);
+    expect(navFocusCount()).toBe(0);
+
+    m.session.verdictFails.set(false); // the check now succeeds
+    settle(m.fixture);
+    expect(m.session.isCurrentResolved()).toBe(true);
+    expect(document.activeElement).toBe(advance(m));
+  });
+
+  it('NEVER advances to another question by itself', async () => {
+    const m = await mountAttached([SINGLE, MULTI]);
+    pick(m, [2]);
+    expect(document.activeElement).toBe(advance(m));
+    settle(m.fixture);
+    expect(m.session.currentIndex()).toBe(0);
+  });
+
+  it('moves focus ONCE per resolution: later renders and unrelated state changes never repeat it, and never steal focus back', async () => {
+    const m = await mountAttached([SINGLE, MULTI]);
+    pick(m, [2]);
+    expect(navFocusCount()).toBe(1);
+
+    // the user moves on to something else (the explanation / Back to Quizzes) ...
+    const back = host!.querySelector('.wap__actions button') as HTMLButtonElement;
+    back.focus();
+    expect(document.activeElement).toBe(back);
+
+    // ... and several unrelated updates happen: same selection written again, extra change detection passes
+    pick(m, [2]);
+    m.session.answersByIndex.update((a) => ({ ...a }));
+    settle(m.fixture);
+    settle(m.fixture);
+    expect(navFocusCount()).toBe(1);
+    expect(document.activeElement).toBe(back);
+  });
+
+  it('REVISITING a resolved question never steals focus', async () => {
+    const m = await mountAttached([SINGLE, MULTI]);
+    pick(m, [2]);
+    expect(navFocusCount()).toBe(1);
+
+    advance(m).click(); // the user moves on to question 2
+    settle(m.fixture);
+    expect(m.session.currentIndex()).toBe(1);
+
+    m.session.previous(); // and back to the (already resolved) question 1
+    settle(m.fixture);
+    expect(m.session.currentIndex()).toBe(0);
+    expect(m.session.isCurrentResolved()).toBe(true);
+    expect(navFocusCount()).toBe(1); // no second hand-off
+  });
+
+  it('uses the Angular render lifecycle, not a timer', () => {
+    const src = readFileSync(join(__dirname, 'weak-areas-practice.component.ts'), 'utf8');
+    expect(src).not.toMatch(/setTimeout|setInterval|requestAnimationFrame/);
+    expect(src).toContain('afterNextRender(');
   });
 });

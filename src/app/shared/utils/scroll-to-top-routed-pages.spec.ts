@@ -23,7 +23,9 @@ const ROUTED_PAGES = [
   'interview/interview-certificate/interview-certificate.component.ts',
   'interview/interview-certificate-claim/interview-certificate-claim.component.ts',
   'interview/interview-certificate-verify/interview-certificate-verify.component.ts',
-  'introduction/introduction.component.ts'
+  'introduction/introduction.component.ts',
+  'practice/weak-areas-practice/weak-areas-practice.component.ts',
+  'practice/weak-areas-practice-results/weak-areas-practice-results.component.ts'
 ];
 
 describe('routed pages open at the top through the one shared helper', () => {

@@ -52,6 +52,7 @@
 }
 
 .wap__topic {
+  position: relative; // the group the exposed Narrator text is laid out in
   margin: 0 0 10px;
   font-size: 12.5px;
   color: var(--ir-muted);
@@ -59,6 +60,13 @@
 
 .wap__topic-label { font-weight: 700; margin-right: 6px; }
 .wap__topic-name { font-weight: 600; }
+
+// The exposed Narrator text spans the full width of its visible text so the rectangle matches it.
+.wap__topic .intro-exposed-text {
+  text-align: justify !important;
+  text-align-last: justify !important;
+  text-justify: inter-character;
+}
 
 .wap__question {
   margin: 0 0 16px;

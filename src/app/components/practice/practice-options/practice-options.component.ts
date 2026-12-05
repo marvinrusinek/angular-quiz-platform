@@ -129,6 +129,13 @@ export class PracticeOptionsComponent {
     return '';
   }
 
+  /** The input's accessible name: the option text, plus its feedback status once it has one ("Right, Correct answer"). */
+  accessibleName(option: Option): string {
+    const text = option?.text ?? '';
+    const status = this.statusLabel(option);
+    return status ? `${text}, ${status}` : text;
+  }
+
   onToggle(option: Option): void {
     if (this.resolved()) return; // locks only once fully correct
     const id = option.optionId;

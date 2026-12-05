@@ -12,16 +12,28 @@
       <ng-container i18n>{{ answeredCount() }} answered</ng-container>
     </p>
 
-    <section class="wap__question-box" aria-labelledby="wap-question">
+    <!-- A plain container, NOT a <section aria-labelledby>: a named section is a region landmark, which made Narrator read the question once
+         as the landmark's name ("... region landmark") and again from the heading. The h2 below is the one place the question is read. -->
+    <div class="wap__question-box">
       <!-- Source topic, as TEXT so it never relies on colour or position. -->
       @if (currentTopicName(); as topic) {
-        <p class="wap__topic">
-          <span class="wap__topic-label" i18n>Topic:</span>
-          <span class="wap__topic-name">{{ topic }}</span>
+        <!-- NARRATOR: label and name are ONE group with ONE exposed text node ("Topic: RxJS"): one stop, one rectangle. Same verified
+             structure as the Interview Results "Focus changes" line; the visible copy is hidden from assistive technology. -->
+        <p class="wap__topic" role="group">
+          <span class="wap__topic-visible" data-intro-visible data-intro-font-ref aria-hidden="true">
+            <span class="wap__topic-label" i18n>Topic:</span>
+            <span class="wap__topic-name">{{ topic }}</span>
+          </span>
+          <span [appIntroExposedText]="topicSpoken()" exposedTextMode="cover" exposedSingleRow></span>
         </p>
       }
 
       <h2 id="wap-question" class="wap__question">{{ question.questionText }}</h2>
+
+      <!-- The question's code, presented exactly as in Interview Mode (heading, then code, then the options). -->
+      @if (question.codeSnippet; as snippet) {
+        <app-code-snippet [code]="snippet.code" [language]="snippet.language" [filename]="snippet.filename" />
+      }
 
       <app-practice-options
         [options]="question.options ?? []"
@@ -39,7 +51,7 @@
       @if (explanation(); as text) {
         <p class="wap__explanation" role="status">{{ text }}</p>
       }
-    </section>
+    </div>
 
     <nav class="wap__nav" aria-label="Practice navigation" i18n-aria-label>
       <button
@@ -56,6 +68,7 @@
            any selection on single/true-false, the complete set on multi. -->
       @if (isLastQuestion()) {
         <button
+          #advanceButton
           type="button"
           class="wap__btn"
           [disabled]="!canSubmit()"
@@ -66,6 +79,7 @@
         </button>
       } @else {
         <button
+          #advanceButton
           type="button"
           class="wap__btn"
           [disabled]="!canGoNext()"

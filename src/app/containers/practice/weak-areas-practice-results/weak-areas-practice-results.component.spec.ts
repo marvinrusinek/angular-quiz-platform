@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { signal } from '@angular/core';
+import { ApplicationRef, signal } from '@angular/core';
 
 import { WeakAreasPracticeResultsComponent } from './weak-areas-practice-results.component';
 import { PracticeSessionService } from '@shared/services/features/practice/practice-session.service';
@@ -72,7 +72,7 @@ function makeStubs(options: { practiceAgainSucceeds?: boolean; hasWeak?: boolean
 
 type Stubs = ReturnType<typeof makeStubs>;
 
-function mount(stubs: Stubs): ComponentFixture<WeakAreasPracticeResultsComponent> {
+function mount(stubs: Stubs, navigationTrigger?: 'popstate'): ComponentFixture<WeakAreasPracticeResultsComponent> {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     imports: [WeakAreasPracticeResultsComponent],
@@ -82,8 +82,11 @@ function mount(stubs: Stubs): ComponentFixture<WeakAreasPracticeResultsComponent
       { provide: WeakAreasService, useValue: stubs.weakAreas }
     ]
   });
+  // A Back/Forward arrival, set BEFORE the component is created (the entry scroll reads the navigation trigger in its constructor).
+  if (navigationTrigger) jest.spyOn(TestBed.inject(Router), 'currentNavigation').mockReturnValue({ trigger: navigationTrigger } as never);
   const fixture = TestBed.createComponent(WeakAreasPracticeResultsComponent);
   fixture.detectChanges();
+  TestBed.inject(ApplicationRef).tick();
   return fixture;
 }
 
@@ -410,5 +413,44 @@ describe('WeakAreasPracticeResultsComponent — one Narrator stop per summary', 
     const fixture = mount(makeStubs());
     const exp = [...fixture.nativeElement.querySelectorAll('.wapr__entry-explanation')].map((e) => (e as HTMLElement).textContent!.trim());
     expect(exp).toEqual(['CORRECT-FET', 'PARTIAL-FET', 'SKIPPED-FET']);
+  });
+});
+
+describe('WeakAreasPracticeResultsComponent — opens at the top, then focuses the heading without scrolling', () => {
+  it('scrolls to the top after the first render', () => {
+    const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    mount(makeStubs());
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0 });
+    scrollTo.mockRestore();
+  });
+
+  it('a Back/Forward (popstate) return keeps the browser own scroll position', () => {
+    const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    mount(makeStubs(), 'popstate');
+    expect(scrollTo).not.toHaveBeenCalled();
+    scrollTo.mockRestore();
+  });
+
+  it('focuses the h1 heading with preventScroll, and only AFTER the entry scroll; no focus call can scroll the page', () => {
+    const order: string[] = [];
+    const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => {
+      order.push('scrollTo');
+    });
+    const focus = jest.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function (this: HTMLElement, options?: FocusOptions) {
+      order.push('focus:' + this.tagName + ':' + (options?.preventScroll === true ? 'preventScroll' : 'scrolls'));
+    });
+    mount(makeStubs());
+    expect(order).toContain('focus:H1:preventScroll');
+    expect(order.some((o) => o.endsWith(':scrolls'))).toBe(false);
+    expect(order.indexOf('scrollTo')).toBeGreaterThan(-1);
+    expect(order.indexOf('scrollTo')).toBeLessThan(order.indexOf('focus:H1:preventScroll'));
+    scrollTo.mockRestore();
+    focus.mockRestore();
+  });
+
+  it('still records the result exactly as before (idempotent, once per mount)', () => {
+    const stubs = makeStubs();
+    mount(stubs);
+    expect(stubs.session.ensureRecorded).toHaveBeenCalledTimes(1);
   });
 });

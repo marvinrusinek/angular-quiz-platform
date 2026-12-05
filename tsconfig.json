@@ -19,9 +19,12 @@
     "useDefineForClassFields": false,
     "skipLibCheck": true,
     "types": ["jest"],
-    // Path alias (relative to THIS file, so no `baseUrl` — deprecated in TS 6).
+    // Path aliases (relative to THIS file, so no `baseUrl` — deprecated in TS 6): @core = app-wide infrastructure, @shared = reusable UI,
+    // models and utilities, @features = one folder per feature.
     // Jest derives its moduleNameMapper from this same entry (see jest.config.js).
     "paths": {
+      "@core/*": ["./src/app/core/*"],
+      "@features/*": ["./src/app/features/*"],
       "@shared/*": ["./src/app/shared/*"]
     }
   },

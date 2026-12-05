@@ -14,7 +14,7 @@ import {
   type PreviewTokenResult
 } from '@features/certificates/services/certificate-claim-api.service';
 import { CertificateClaimApiError } from '@features/certificates/services/certificate-claim-api.errors';
-import { AchievementService } from '@shared/services/achievements/achievement.service';
+import { AchievementService } from '@features/progress/services/achievements/achievement.service';
 import { InterviewCertificateService } from './interview-certificate.service';
 
 /**

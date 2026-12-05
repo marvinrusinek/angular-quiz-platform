@@ -8,7 +8,7 @@ import { InterviewResult } from '@shared/models';
 import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
 import { InterviewHistoryService } from '@shared/services/features/interview/interview-history.service';
 import { SessionEngagementService } from '@shared/services/state/session-engagement.service';
-import { TopicPerformanceHistoryService } from '@shared/services/progress/topic-performance-history.service';
+import { TopicPerformanceHistoryService } from '@features/progress/services/topic-performance-history.service';
 
 const API = 'http://test/api';
 

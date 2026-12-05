@@ -12,7 +12,7 @@ import {
 import { Router } from '@angular/router';
 
 import { PracticeSessionService } from '@features/weak-areas-practice/services/practice-session.service';
-import { WeakAreasService } from '@shared/services/progress/weak-areas.service';
+import { WeakAreasService } from '@features/progress/services/weak-areas.service';
 import { swallow } from '@shared/utils/error-logging';
 import { scrollToTopOnEntry } from '@shared/utils/scroll-to-top-on-entry';
 import { ThemeToggleComponent } from '../../../../components/theme-toggle/theme-toggle.component';

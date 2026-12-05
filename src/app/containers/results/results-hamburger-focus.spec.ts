@@ -5,8 +5,8 @@ import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angul
 import { of } from 'rxjs';
 
 import { ResultsComponent } from './results.component';
-import { BestScoreService } from '@shared/services/progress/best-score.service';
-import { ProgressService } from '@shared/services/progress/progress.service';
+import { BestScoreService } from '@features/progress/services/best-score.service';
+import { ProgressService } from '@features/progress/services/progress.service';
 import { InterviewReadinessService } from '@shared/services/features/interview/interview-readiness.service';
 import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
 import { QuizService } from '@shared/services/data/quiz.service';
@@ -15,7 +15,7 @@ import { QuizStateService } from '@shared/services/state/quizstate.service';
 import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';
 import { ScoreAnalysisService } from '@shared/services/features/results/score-analysis.service';
-import { TopicPerformanceHistoryService } from '@shared/services/progress/topic-performance-history.service';
+import { TopicPerformanceHistoryService } from '@features/progress/services/topic-performance-history.service';
 import { ThemeService } from '@shared/services/ui/theme.service';
 
 /** Unknown members resolve to a jest.fn, so only what matters is declared. */

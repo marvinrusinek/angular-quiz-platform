@@ -4,8 +4,8 @@ import { of } from 'rxjs';
 
 import { PracticeSessionService } from './practice-session.service';
 import { AssessmentBuilderService } from '@shared/services/features/assessment/assessment-builder.service';
-import { TopicPerformanceHistoryService } from '@shared/services/progress/topic-performance-history.service';
-import { WeakAreasService } from '@shared/services/progress/weak-areas.service';
+import { TopicPerformanceHistoryService } from '@features/progress/services/topic-performance-history.service';
+import { WeakAreasService } from '@features/progress/services/weak-areas.service';
 import { TopicQuizQuestionsService } from '@shared/services/api/topic-quiz-questions.service';
 import { PracticeVerdictService } from './practice-verdict.service';
 import {

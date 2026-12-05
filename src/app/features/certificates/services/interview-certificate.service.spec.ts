@@ -7,7 +7,7 @@ import {
   SK_QUIZ_ACHIEVEMENTS,
   SK_INTERVIEW_HISTORY
 } from '@shared/constants/session-keys';
-import { AchievementService } from '@shared/services/achievements/achievement.service';
+import { AchievementService } from '@features/progress/services/achievements/achievement.service';
 import { InterviewHistoryService } from '@shared/services/features/interview/interview-history.service';
 import {
   generateCertificateId,

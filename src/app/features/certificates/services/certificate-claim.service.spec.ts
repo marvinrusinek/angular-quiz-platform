@@ -6,7 +6,7 @@ import { SK_CERTIFICATE_CLAIM } from '@shared/constants/session-keys';
 import { CertificateClaimApiService } from '@features/certificates/services/certificate-claim-api.service';
 import { CertificateClaimApiError } from '@features/certificates/services/certificate-claim-api.errors';
 import { InterviewCertificateService } from './interview-certificate.service';
-import { AchievementService } from '@shared/services/achievements/achievement.service';
+import { AchievementService } from '@features/progress/services/achievements/achievement.service';
 import { CertificateClaimService } from './certificate-claim.service';
 
 const submitClaim = jest.fn();

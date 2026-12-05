@@ -15,7 +15,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NgOptimizedImage, NgTemplateOutlet } from '@angular/common';
-import { TopicPerformanceHistoryService } from '@shared/services/progress/topic-performance-history.service';
+import { TopicPerformanceHistoryService } from '@features/progress/services/topic-performance-history.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatExpansionModule } from '@angular/material/expansion';
@@ -67,7 +67,7 @@ import {
 import { norm } from '@shared/utils/text-norm';
 import { ThemeService } from '@shared/services/ui/theme.service';
 
-import { AchievementService } from '@shared/services/achievements/achievement.service';
+import { AchievementService } from '@features/progress/services/achievements/achievement.service';
 
 import { AccordionComponent } from './accordion/accordion.component';
 import { AchievementUnlockedComponent } from '../../components/achievement-unlocked/achievement-unlocked.component';

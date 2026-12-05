@@ -4,7 +4,7 @@ import { ApplicationRef, signal } from '@angular/core';
 
 import { WeakAreasPracticeResultsComponent } from './weak-areas-practice-results.component';
 import { PracticeSessionService } from '@features/weak-areas-practice/services/practice-session.service';
-import { WeakAreasService } from '@shared/services/progress/weak-areas.service';
+import { WeakAreasService } from '@features/progress/services/weak-areas.service';
 import { PracticeResult } from '@shared/models';
 
 const RESULT: PracticeResult = {

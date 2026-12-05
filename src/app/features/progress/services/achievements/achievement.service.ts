@@ -12,7 +12,7 @@ import {
 import { ACHIEVEMENT_DEFINITIONS } from '@shared/constants/achievements';
 import { SK_QUIZ_ACHIEVEMENTS } from '@shared/constants/session-keys';
 import { readLocalJson, writeLocalJson } from '@shared/utils/local-storage';
-import { BestScores, BestScoreService } from '@shared/services/progress/best-score.service';
+import { BestScores, BestScoreService } from '@features/progress/services/best-score.service';
 import { InterviewReadinessService } from '@shared/services/features/interview/interview-readiness.service';
 import { InterviewHistoryService } from '@shared/services/features/interview/interview-history.service';
 

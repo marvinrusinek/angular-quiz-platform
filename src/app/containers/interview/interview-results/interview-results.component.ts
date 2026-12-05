@@ -32,7 +32,7 @@ import { InterviewReadinessService } from '@shared/services/features/interview/i
 import { ScrollDownIndicatorComponent } from '../../../components/scroll-down-indicator/scroll-down-indicator.component';
 import { InterviewCertificateStatusComponent } from '@features/certificates/components/interview-certificate-status/interview-certificate-status.component';
 import { IntroExposedTextDirective } from '../../../directives/intro-exposed-text.directive';
-import { AchievementService } from '@shared/services/achievements/achievement.service';
+import { AchievementService } from '@features/progress/services/achievements/achievement.service';
 import { scrollToTopOnEntry } from '@shared/utils/scroll-to-top-on-entry';
 
 /**

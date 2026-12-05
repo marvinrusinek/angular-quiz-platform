@@ -17,8 +17,8 @@ import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metada
 import { questionsFromApiViews } from '@shared/utils/topic-quiz-content';
 import { PracticeVerdictService } from './practice-verdict.service';
 import { AssessmentBuilderService } from '@shared/services/features/assessment/assessment-builder.service';
-import { TopicPerformanceHistoryService } from '@shared/services/progress/topic-performance-history.service';
-import { WeakAreasService } from '@shared/services/progress/weak-areas.service';
+import { TopicPerformanceHistoryService } from '@features/progress/services/topic-performance-history.service';
+import { WeakAreasService } from '@features/progress/services/weak-areas.service';
 
 /** Persisted shape. Versioned so a future change can be migrated or discarded. */
 export const PRACTICE_SESSION_VERSION = 1 as const;

@@ -4,16 +4,16 @@ import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angul
 import { of } from 'rxjs';
 
 import { AchievementService } from './achievement.service';
-import { AchievementUnlockedComponent } from '../../../components/achievement-unlocked/achievement-unlocked.component';
-import { AchievementsCatalogComponent } from '../../../components/achievements-catalog/achievements-catalog.component';
-import { AchievementsSummaryComponent } from '../../../components/achievements-summary/achievements-summary.component';
-import { QuizSelectionComponent } from '../../../containers/quiz-selection/quiz-selection.component';
-import { ResultsComponent } from '../../../containers/results/results.component';
+import { AchievementUnlockedComponent } from '../../../../components/achievement-unlocked/achievement-unlocked.component';
+import { AchievementsCatalogComponent } from '../../../../components/achievements-catalog/achievements-catalog.component';
+import { AchievementsSummaryComponent } from '../../../../components/achievements-summary/achievements-summary.component';
+import { QuizSelectionComponent } from '../../../../containers/quiz-selection/quiz-selection.component';
+import { ResultsComponent } from '../../../../containers/results/results.component';
 import { SK_QUIZ_ACHIEVEMENTS } from '@shared/constants/session-keys';
-import { BestScoreService } from '@shared/services/progress/best-score.service';
-import { ProgressService } from '@shared/services/progress/progress.service';
+import { BestScoreService } from '@features/progress/services/best-score.service';
+import { ProgressService } from '@features/progress/services/progress.service';
 import { InterviewReadinessService } from '@shared/services/features/interview/interview-readiness.service';
-import { DifficultyRecommendationService } from '@shared/services/features/learning-path/difficulty-recommendation.service';
+import { DifficultyRecommendationService } from '@features/progress/services/learning-path/difficulty-recommendation.service';
 import { InterviewWarmupCoordinatorService } from '@shared/services/interview/interview-warmup-coordinator.service';
 import { SessionEngagementService } from '@shared/services/state/session-engagement.service';
 import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
@@ -23,7 +23,7 @@ import { QuizStateService } from '@shared/services/state/quizstate.service';
 import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';
 import { ScoreAnalysisService } from '@shared/services/features/results/score-analysis.service';
-import { TopicPerformanceHistoryService } from '@shared/services/progress/topic-performance-history.service';
+import { TopicPerformanceHistoryService } from '@features/progress/services/topic-performance-history.service';
 import { ThemeService } from '@shared/services/ui/theme.service';
 
 /**

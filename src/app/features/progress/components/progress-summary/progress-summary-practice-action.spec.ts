@@ -4,7 +4,7 @@ import { signal } from '@angular/core';
 
 import { ProgressSummaryComponent } from './progress-summary.component';
 import { ProgressSummary } from '@shared/models';
-import { WeakAreasService } from '@shared/services/progress/weak-areas.service';
+import { WeakAreasService } from '@features/progress/services/weak-areas.service';
 import { PracticeSessionService } from '@features/weak-areas-practice/services/practice-session.service';
 import { WeakTopic } from '@shared/utils/weak-areas';
 

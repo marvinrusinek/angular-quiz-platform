@@ -15,7 +15,7 @@ import {
 } from '@shared/constants/session-keys';
 import { readLocalJson, removeLocalKey, writeLocalJson } from '@shared/utils/local-storage';
 
-import { AchievementService } from '@shared/services/achievements/achievement.service';
+import { AchievementService } from '@features/progress/services/achievements/achievement.service';
 import { InterviewHistoryService } from '@shared/services/features/interview/interview-history.service';
 
 // Display labels for readiness bands (kept local so this feature doesn't reach

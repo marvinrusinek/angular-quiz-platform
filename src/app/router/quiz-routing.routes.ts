@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 
 import { QUIZ_PLAY_PREFETCH_TAG } from './quiz-play-prefetch';
-import { QuizSelectionComponent } from '../containers/quiz-selection/quiz-selection.component';
+import { QuizSelectionComponent } from '../features/quiz-selection/pages/quiz-selection/quiz-selection.component';
 import { BackendInterviewSessionGuard } from './guards/backend-interview-session-guard';
 
 import { QuizResultGuard } from './guards/quiz-result-guard';

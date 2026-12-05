@@ -48,7 +48,7 @@ import {
 import { QuizService } from '@shared/services/data/quiz.service';
 import { AchievementService } from '@features/progress/services/achievements/achievement.service';
 import { achievementCompletionMessage } from '@shared/utils/achievement-progress-message';
-import { CertificateEarnedBadgeComponent } from '../../features/certificates/components/certificate-earned-badge/certificate-earned-badge.component';
+import { CertificateEarnedBadgeComponent } from '@features/certificates/components/certificate-earned-badge/certificate-earned-badge.component';
 import { ProgressService } from '@features/progress/services/progress.service';
 import { BestScoreService } from '@features/progress/services/best-score.service';
 import { InterviewHistoryService } from '@features/interview/services/interview-history.service';
@@ -70,12 +70,12 @@ import {
 import { QuizSearchComponent } from '../../components/quiz-search/quiz-search.component';
 import { QuizSortComponent } from '../../components/quiz-sort/quiz-sort.component';
 import { QuizDifficultyFilterComponent } from '../../components/quiz-difficulty-filter/quiz-difficulty-filter.component';
-import { ThemeToggleComponent } from '../../components/theme-toggle/theme-toggle.component';
-import { ScrollDownIndicatorComponent } from '../../components/scroll-down-indicator/scroll-down-indicator.component';
+import { ThemeToggleComponent } from '../../../../components/theme-toggle/theme-toggle.component';
+import { ScrollDownIndicatorComponent } from '../../../../components/scroll-down-indicator/scroll-down-indicator.component';
 import { DashboardFeatureCardsComponent } from '../../components/dashboard-feature-cards/dashboard-feature-cards.component';
 import { DashboardProgressComponent } from '../../components/dashboard-progress/dashboard-progress.component';
-import { CountUpDirective } from '../../directives/count-up.directive';
-import { IntroExposedTextDirective } from '../../directives/intro-exposed-text.directive';
+import { CountUpDirective } from '../../../../directives/count-up.directive';
+import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
 
 import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
 

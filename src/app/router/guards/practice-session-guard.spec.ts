@@ -6,7 +6,7 @@ import { signal } from '@angular/core';
 import { PracticeSessionGuard } from './practice-session-guard';
 import { PracticeResultGuard } from './practice-result-guard';
 import { PracticeSessionService } from '@features/weak-areas-practice/services/practice-session.service';
-import { QuizSelectionComponent } from '../../containers/quiz-selection/quiz-selection.component';
+import { QuizSelectionComponent } from '../../features/quiz-selection/pages/quiz-selection/quiz-selection.component';
 import { routes } from '../quiz-routing.routes';
 
 const hasSession = signal(false);

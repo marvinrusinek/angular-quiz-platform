@@ -8,7 +8,7 @@ import {
 import { TitleCasePipe } from '@angular/common';
 
 import { LearningPathState, ReviewRecommendation } from '@shared/models';
-import { IntroExposedTextDirective } from '../../directives/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
 
 /**
  * Compact "Recommended Next Quiz" card for Quiz Selection, shown beneath Your

@@ -11,7 +11,7 @@ name: quizbackend-spring-oracle
 # already uses on Render, over the network, via SPRING_DATASOURCE_* below.
 # Spring's own port (8080) is never published to the host; only Caddy's
 # 80/443 are, matching the OCI security-list plan in
-# docs/oracle-migration-runbook.md.
+# docs/runbooks/oracle-migration-runbook.md.
 #
 # Values come ENTIRELY from the shell environment / a real .env file next
 # to this one (see .env.example) — nothing here is a secret, and nothing
@@ -44,7 +44,7 @@ services:
       # unset — see AllowedOrigins.java's own doc comment for why that is a
       # SAFE, restrictive default rather than a permissive one). Using `:?`
       # here would make `docker compose up` refuse to start during Stage
-      # C/D of docs/oracle-migration-runbook.md, which deliberately runs
+      # C/D of docs/runbooks/oracle-migration-runbook.md, which deliberately runs
       # with ALLOWED_ORIGINS empty or scoped to a throwaway test origin —
       # before the real production frontend origin is ever set at Stage E.
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
@@ -52,7 +52,7 @@ services:
     # reachable from other containers on this compose project's own
     # network (Caddy, and the Docker healthcheck below), never from the
     # VM's public interface. This is what "port 8080 not public" means at
-    # the container level; docs/oracle-migration-runbook.md also covers
+    # the container level; docs/runbooks/oracle-migration-runbook.md also covers
     # the OS/OCI firewall layers that back this up independently.
     expose:
       - "8080"
@@ -78,7 +78,7 @@ services:
     environment:
       # Real, live DNS: interview-api-spring.marvinrusinek.com already
       # points at the Oracle VM (see .env.example and
-      # docs/oracle-migration-runbook.md's provisioned-VM facts). DNS being
+      # docs/runbooks/oracle-migration-runbook.md's provisioned-VM facts). DNS being
       # live is NOT the same as production traffic being cut over — Angular
       # continues pointing at Render until the runbook's staged validation
       # (health/CORS/full lifecycle/reboot recovery/idle) is complete.

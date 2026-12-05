@@ -94,7 +94,7 @@ export interface CertificateRetrievalServiceOptions {
  * no provider configuration at all. That is what lets server.ts wire
  * authenticated certificate retrieval independently of whether new-claim
  * submission/dispatch is enabled (see wireCertificateClaims in server.ts and
- * docs/certificate-claims-runbook.md §7.3) — retrieval keeps working through
+ * docs/runbooks/certificate-claims-runbook.md §7.3) — retrieval keeps working through
  * an email-provider outage or a deliberate rollback of new issuance, with
  * the EXACT SAME token validation (expiry + revocation, both checked inside
  * resolveRetrievalToken) as when the full feature is enabled.

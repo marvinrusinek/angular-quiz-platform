@@ -33,24 +33,24 @@
 <h2>📸 Screenshots</h2>
 
 <p align="center">
-  <img src="screenshots/quiz-selection.png" alt="Quiz Selection with catalog statistics, difficulty filter, and quiz cards" width="800">
+  <img src="docs/images/quiz-selection.png" alt="Quiz Selection with catalog statistics, difficulty filter, and quiz cards" width="800">
 </p>
 
 <table>
   <tr>
     <td align="center">
-      <img src="screenshots/topic-quiz.png" alt="Dependency Injection Topic Quiz with score, question number, and timer" width="450"><br>
+      <img src="docs/images/topic-quiz.png" alt="Dependency Injection Topic Quiz with score, question number, and timer" width="450"><br>
       <strong>Topic Quiz</strong>
     </td>
     <td align="center">
-      <img src="screenshots/interview-builder.png" alt="Interview Builder showing a Mid-Level preset and assessment preview" width="450"><br>
+      <img src="docs/images/interview-builder.png" alt="Interview Builder showing a Mid-Level preset and assessment preview" width="450"><br>
       <strong>Interview Builder</strong>
     </td>
   </tr>
 </table>
 
 <p align="center">
-  <img src="screenshots/mobile-selection.png" alt="Mobile Quiz Selection with filters and responsive quiz cards" width="260"><br>
+  <img src="docs/images/mobile-selection.png" alt="Mobile Quiz Selection with filters and responsive quiz cards" width="260"><br>
   <strong>Mobile Quiz Selection</strong>
 </p>
 
@@ -75,7 +75,7 @@
   <li><strong>Secure Full-Stack Design:</strong> Node/Express handles Topic Quiz answer validation, while Spring Boot manages Interview Mode sessions and server-side scoring. Both backends use PostgreSQL as the authoritative data store, keeping correctness-sensitive operations off the frontend.</li>
   <li><strong>Testing and Reliability:</strong> Automated coverage across Angular, Node/Express, Spring Boot, database integration, API contract parity, and end-to-end workflows using Jest, Playwright, JUnit 5, MockMvc, and Testcontainers.</li>
   <li><strong>Accessible, Responsive Experience:</strong> Angular Material, keyboard navigation, screen reader support tested with Windows Narrator in Chrome, mobile-responsive layouts, dark and light themes, and Progressive Web App support.</li>
-  <li><strong>Interview Certificate Claims (Production Rollout Pending):</strong> Implemented email-verified certificate claiming, recovery, and owner notifications using the Node/Express backend and PostgreSQL. Validated through automated browser tests and controlled email-delivery testing. Production enablement remains pending. See the <a href="./docs/certificate-claims-runbook.md">certificate claims runbook</a> for implementation details.</li>
+  <li><strong>Interview Certificate Claims (Production Rollout Pending):</strong> Implemented email-verified certificate claiming, recovery, and owner notifications using the Node/Express backend and PostgreSQL. Validated through automated browser tests and controlled email-delivery testing. Production enablement remains pending. See the <a href="./docs/runbooks/certificate-claims-runbook.md">certificate claims runbook</a> for implementation details.</li>
 </ul>
 
 <hr>

@@ -97,7 +97,7 @@ interface CertificateClaimsCommonConfig {
  * variant below carries ONLY the config its own provider needs.
  *
  * `retrievalEnabled` is INDEPENDENT of `enabled` — see parseCertificateClaims'
- * own doc comment and docs/certificate-claims-runbook.md §7.3. `enabled`
+ * own doc comment and docs/runbooks/certificate-claims-runbook.md §7.3. `enabled`
  * gates new-claim submission/resend/verification AND the outbox
  * dispatcher/email sender; `retrievalEnabled` gates only GET /certificates/me.
  * It is legal (and the intended rollback lever) for `enabled` to be false
@@ -381,7 +381,7 @@ function parsePostmarkConfig(env: NodeJS.ProcessEnv): CertificatePostmarkConfig 
  * verification and the outbox dispatcher, while GET /certificates/me (an
  * existing certificate holder retrieving what they already have) keeps
  * working with the exact same token validation. See
- * docs/certificate-claims-runbook.md §7.3.
+ * docs/runbooks/certificate-claims-runbook.md §7.3.
  */
 function parseCertificateClaims(env: NodeJS.ProcessEnv, isProduction: boolean): CertificateClaimsConfig {
   const enabledRaw = (env['CERTIFICATE_CLAIMS_ENABLED'] ?? '').trim().toLowerCase();

@@ -7,7 +7,7 @@ import { InjectionToken, isDevMode, type Provider } from '@angular/core';
  * receipts, answer-checking), and Weak Areas Practice's answer-checking.
  * Spring Boot owns Interview Mode's session lifecycle (create, resume,
  * answer, mark-for-review, submit, result). Both share the same Neon
- * Postgres database. See docs/spring-production-runbook.md for the full
+ * Postgres database. See docs/runbooks/spring-production-runbook.md for the full
  * routing design and rationale — including why Interview builder metadata
  * is deliberately routed through Node (`API_BASE_URL`) rather than Spring,
  * to avoid a duplicate metadata implementation.

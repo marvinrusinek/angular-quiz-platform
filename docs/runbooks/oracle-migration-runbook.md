@@ -9,7 +9,7 @@ cutover commit (see Stage E below for the exact diff and rationale).
 running as the verified rollback target (Stage F)** — it was never
 stopped, deleted, or reconfigured; only Angular's own routing changed.
 Topic Quiz/Weak Areas traffic (Node) and Neon are unaffected by this
-cutover. See `docs/spring-production-runbook.md` for the day-to-day
+cutover. See `docs/runbooks/spring-production-runbook.md` for the day-to-day
 operations doc, now updated to describe Oracle as the current production
 Spring host.
 
@@ -233,7 +233,7 @@ produce it.
 | Endpoint | Proves | Does NOT prove |
 |---|---|---|
 | `GET /api/health` | The process is up and answering HTTP (mirrors Node's own `GET /api/health` contract exactly: `{"status":"ok","uptimeSeconds":<n>}`) | Database connectivity, CORS config, anything about Neon |
-| `GET /actuator/health/readiness` | Spring's own application-lifecycle readiness state (`readinessState` only) | **Database connectivity** — empirically verified (disposable-Postgres outage test, documented in `docs/spring-production-runbook.md` §4) to stay `200/UP` throughout a real Neon outage. `db` is deliberately NOT wired into this group; see that same section for why (HikariCP's ~30s default connection wait vs. Render's 5s health-check timeout would otherwise make ordinary cold-start latency look like a hard failure) |
+| `GET /actuator/health/readiness` | Spring's own application-lifecycle readiness state (`readinessState` only) | **Database connectivity** — empirically verified (disposable-Postgres outage test, documented in `docs/runbooks/spring-production-runbook.md` §4) to stay `200/UP` throughout a real Neon outage. `db` is deliberately NOT wired into this group; see that same section for why (HikariCP's ~30s default connection wait vs. Render's 5s health-check timeout would otherwise make ordinary cold-start latency look like a hard failure) |
 | `GET /actuator/health` | Same conservative default as the readiness group — Actuator is left at Spring Boot's OWN defaults (`show-details=never`, only `health` exposed over HTTP) — no `management.*` property overrides this anywhere in the codebase | Anything beyond overall UP/DOWN |
 
 Database reachability, when it actually needs proving, is demonstrated by
@@ -247,7 +247,7 @@ to Oracle.
 |---|---|---|
 | `src/app/shared/tokens/api-base-url.token.ts` | `INTERVIEW_PROD_API_BASE_URL = 'https://interview-api-spring.onrender.com/api'` | → `https://interview-api-spring.marvinrusinek.com/api` — **done** |
 | `src/index.html` CSP `connect-src` | Listed `https://interview-api-spring.onrender.com` (and Node's origin, and local dev ports) | REPLACED with `https://interview-api-spring.marvinrusinek.com` (no duplicate Spring origin retained) — **done** |
-| `docs/spring-production-runbook.md` | Referenced `interview-api-spring.onrender.com` in §1, §4 (health check commands) as production | Updated to describe Oracle as current production, Render as intact rollback — **done** |
+| `docs/runbooks/spring-production-runbook.md` | Referenced `interview-api-spring.onrender.com` in §1, §4 (health check commands) as production | Updated to describe Oracle as current production, Render as intact rollback — **done** |
 | `render.yaml` | `interview-api-spring` service definition | Unchanged — Render remains the rollback target (§Stage F); this file is not touched by the migration |
 
 This preparation-stage table is left in place as a historical record of what
@@ -291,7 +291,7 @@ already does; log rotation/disk-usage guidance for the VM itself is in §4.
 
 ### 1.12 Existing rollback documentation and gaps
 
-`docs/spring-production-runbook.md` §6 ("Rollback procedure — Interview
+`docs/runbooks/spring-production-runbook.md` §6 ("Rollback procedure — Interview
 Mode only") already documents the Render-side rollback mechanism (revert
 `INTERVIEW_PROD_API_BASE_URL`, keep both CSP origins, redeploy GitHub
 Pages, verify, never touch Neon). **Gap this document fills**: that
@@ -742,7 +742,7 @@ this stage — Oracle receives ZERO real user traffic here.
    idempotency (repeat the SAME `Idempotency-Key` header and confirm the
    same session is returned, not a new one), multi-token authentication
    (resume with a second minted token), resume, answer, review, submit,
-   and result — the same checklist `docs/spring-production-runbook.md`
+   and result — the same checklist `docs/runbooks/spring-production-runbook.md`
    §5 already uses for Render, run here against Oracle instead.
 5. **VM reboot / container restart recovery**: `sudo reboot`, wait, then
    confirm `sudo docker compose -f deploy/oracle/compose.yaml ps` (or
@@ -759,7 +759,7 @@ this stage — Oracle receives ZERO real user traffic here.
    since it is the primary motivation for this migration.
 8. **Measure Neon-only idle wake latency separately**: even with Spring
    always warm, Neon's own compute can still sleep independently (§1.10,
-   and `docs/spring-production-runbook.md` §4's existing Neon-wake
+   and `docs/runbooks/spring-production-runbook.md` §4's existing Neon-wake
    measurements). Compare `/api/health` latency (no DB access, should
    stay fast regardless of Neon state) against a DB-touching endpoint's
    latency after a long idle period, ON THE ORACLE INSTANCE, to isolate
@@ -809,7 +809,7 @@ as a temporary CSP duplicate):
 3. Oracle-side CORS: `ALLOWED_ORIGINS` on the VM already includes
    `https://marvinrusinek.github.io` (confirmed during Stage D's browser
    acceptance test) — no VM-side change made or needed by this cutover.
-4. `docs/spring-production-runbook.md`: updated the URL references in §1
+4. `docs/runbooks/spring-production-runbook.md`: updated the URL references in §1
    and §4 to describe Oracle as the current production Spring host, with
    Render explicitly documented as the intact, unmodified rollback
    target.
@@ -835,7 +835,7 @@ If Oracle needs to be rolled back after Stage E's cutover:
 2. **Rebuild/deploy GitHub Pages** — same standard sequence as Stage E
    item 5.
 3. **Verify Render health and session creation** — repeat
-   `docs/spring-production-runbook.md` §5's checklist against Render,
+   `docs/runbooks/spring-production-runbook.md` §5's checklist against Render,
    confirming it still works exactly as it did before the cutover (it
    was never stopped or reconfigured during any of this — see the next
    point).
@@ -859,7 +859,7 @@ If Oracle needs to be rolled back after Stage E's cutover:
 
 ## 6. Cross-references
 
-- `docs/spring-production-runbook.md` — the current, still-authoritative
+- `docs/runbooks/spring-production-runbook.md` — the current, still-authoritative
   production operations doc; now updated (Stage E) to describe Oracle as
   the current production Spring host, with Render documented as the
   intact rollback target.

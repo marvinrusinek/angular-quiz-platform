@@ -642,7 +642,7 @@ export class BuildYourInterviewComponent implements OnInit {
    * Spring's free-tier container a head start before the user's eventual
    * Start Assessment click — see InterviewApiService#warmUp's own doc
    * comment for why this proves nothing about Neon/PostgreSQL readiness,
-   * and docs/spring-production-runbook.md for the full picture (Node,
+   * and docs/runbooks/spring-production-runbook.md for the full picture (Node,
    * Spring and Neon can each independently be cold).
    *
    * `takeUntilDestroyed` unsubscribes THIS component's own subscription on

@@ -7,7 +7,7 @@
 # tag by hand.
 #
 # Requires Docker socket access. The `ubuntu` user is DELIBERATELY not
-# added to the `docker` group (see docs/oracle-migration-runbook.md's
+# added to the `docker` group (see docs/runbooks/oracle-migration-runbook.md's
 # security posture) — run this with `sudo`:
 #   sudo ./scripts/deploy.sh
 #

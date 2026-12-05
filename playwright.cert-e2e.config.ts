@@ -7,7 +7,7 @@ import { NODE_HEALTH_URL, ANGULAR_URL } from './e2e-cert-claim/support/cert-e2e-
  * eligible user -> required name/email form -> submit -> open the captured
  * fake verification link -> explicit confirm -> certificate display ->
  * refresh -> recovery in a fresh browser context. See
- * docs/certificate-claims-runbook.md for what this proves, its isolated
+ * docs/runbooks/certificate-claims-runbook.md for what this proves, its isolated
  * database, and why the fake email sender is safe to use here.
  *
  * ONE command runs the whole thing: `npm run e2e:certificate`. Needs Docker

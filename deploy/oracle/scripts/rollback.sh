@@ -7,12 +7,12 @@
 # This is a CONTAINER/IMAGE rollback only — it has nothing to do with, and
 # does not replace, the actual production rollback path (pointing Angular's
 # production Spring base URL back at Render), which is documented in
-# docs/oracle-migration-runbook.md Stage F. This script matters only once
+# docs/runbooks/oracle-migration-runbook.md Stage F. This script matters only once
 # Oracle itself is live and a bad Oracle-side deploy needs undoing without
 # touching Render/Angular at all.
 #
 # Requires Docker socket access — run with `sudo` (the ubuntu user is
-# deliberately not in the docker group; see docs/oracle-migration-runbook.md).
+# deliberately not in the docker group; see docs/runbooks/oracle-migration-runbook.md).
 #
 # Usage: sudo ./scripts/rollback.sh [env-file]   (default: .env)
 

@@ -9,7 +9,7 @@ import type { OutboundEmail } from '../src/certificate/email-sender';
  * connectivity (TCP connect, STARTTLS handshake, certificate chain) was
  * verified separately and directly against the actual production target
  * (Winhost's m07.internetmailserver.net:587) — see
- * docs/certificate-claims-runbook.md.
+ * docs/runbooks/certificate-claims-runbook.md.
  */
 const sendMailMock = jest.fn();
 const createTransportMock = jest.fn(() => ({ sendMail: sendMailMock }));

@@ -5,7 +5,7 @@ name: Frontend CI
 # production build succeeds, and the shipped artifact carries no quiz-bank
 # data. This workflow NEVER deploys — it builds into a throwaway, untracked
 # `dist/` that is discarded when the runner is torn down, same as every
-# other workflow here. See docs/github-pages-deploy.md for the separate,
+# other workflow here. See docs/runbooks/github-pages-deploy.md for the separate,
 # manual GitHub Pages deploy procedure this workflow has no part in.
 #
 # Separate from backend-spring-ci.yml and cross-runtime-parity.yml — neither

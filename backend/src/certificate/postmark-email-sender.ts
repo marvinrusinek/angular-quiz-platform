@@ -8,7 +8,7 @@ import { renderEmail } from './email-render';
  * postmark. Kept alongside the SMTP adapter deliberately: the production
  * Node service runs on Render's free tier, which blocks outbound SMTP
  * ports entirely (confirmed directly from Render's own changelog — see
- * docs/certificate-claims-runbook.md) but does NOT block ordinary outbound
+ * docs/runbooks/certificate-claims-runbook.md) but does NOT block ordinary outbound
  * HTTPS, which is all this adapter uses.
  *
  * Checked directly against Postmark's own docs

@@ -20,7 +20,7 @@ import { createRateLimiter, type RateLimiter } from '../shared/rate-limit';
  *   - `retrievalService` gates ONLY GET /certificates/me — undefined makes
  *     that one route 503 instead. It can be present even when
  *     `claimsService` is undefined: see wireCertificateClaims in server.ts
- *     and docs/certificate-claims-runbook.md §7.3. This is what lets an
+ *     and docs/runbooks/certificate-claims-runbook.md §7.3. This is what lets an
  *     already-issued certificate stay retrievable (same token validation —
  *     expiry + revocation, both enforced in resolveRetrievalToken) through
  *     an email-provider outage or a deliberate rollback of new issuance.

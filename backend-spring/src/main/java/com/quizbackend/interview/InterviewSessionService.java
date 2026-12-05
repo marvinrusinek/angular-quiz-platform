@@ -115,7 +115,7 @@ public class InterviewSessionService {
     /**
      * Create a session. {@code rawIdempotencyKey} is the client's OPTIONAL,
      * self-generated key for this logical start attempt (the {@code
-     * Idempotency-Key} header) — see {@code docs/spring-production-runbook.md}
+     * Idempotency-Key} header) — see {@code docs/runbooks/spring-production-runbook.md}
      * for the full design. A null/absent key preserves the exact pre-existing
      * behavior (always mint a new session) for backward compatibility with
      * any caller that does not send one.

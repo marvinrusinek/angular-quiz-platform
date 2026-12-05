@@ -9,7 +9,7 @@
 # anything.
 #
 # Requires Docker socket access — run with `sudo` (the ubuntu user is
-# deliberately not in the docker group; see docs/oracle-migration-runbook.md).
+# deliberately not in the docker group; see docs/runbooks/oracle-migration-runbook.md).
 #
 # Usage: sudo ./scripts/health-check.sh [env-file]   (default: .env)
 

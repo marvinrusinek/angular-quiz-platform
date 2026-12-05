@@ -133,7 +133,7 @@ async function loadQuizRepositoryOrExit(
  * config.certificateClaims.retrievalEnabled is true — which includes the
  * case where `enabled` is false but CERTIFICATE_RETRIEVAL_ENABLED=true was
  * set explicitly (see config.ts#parseCertificateClaims and
- * docs/certificate-claims-runbook.md §7.3). Both absent (the default) means
+ * docs/runbooks/certificate-claims-runbook.md §7.3). Both absent (the default) means
  * server.ts never touches the certificate module again, and createApp's
  * router responds 503 to every certificate-claim path on its own (see
  * certificate-claims.route.ts) — this is the actual mechanism behind
@@ -161,7 +161,7 @@ async function loadQuizRepositoryOrExit(
  * rather than a thrown error. The two real senders exist side by side
  * specifically because the production Node service runs on Render's free
  * tier, which blocks outbound SMTP ports entirely but not outbound HTTPS —
- * see docs/certificate-claims-runbook.md.
+ * see docs/runbooks/certificate-claims-runbook.md.
  */
 function wireCertificateClaims(
   database: DatabaseHandle,
@@ -183,7 +183,7 @@ function wireCertificateClaims(
     console.log(
       '[certificate-claims] new submissions/resend/verification and the outbox dispatcher are DISABLED ' +
       '(CERTIFICATE_CLAIMS_ENABLED is not "true"); GET /certificates/me stays available because ' +
-      'CERTIFICATE_RETRIEVAL_ENABLED=true — see docs/certificate-claims-runbook.md §7.3.'
+      'CERTIFICATE_RETRIEVAL_ENABLED=true — see docs/runbooks/certificate-claims-runbook.md §7.3.'
     );
     return { retrievalService };
   }

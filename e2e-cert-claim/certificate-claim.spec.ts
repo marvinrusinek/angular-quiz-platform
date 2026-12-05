@@ -14,7 +14,7 @@ import { DEBUG_SENT_LOG_URL, DEBUG_MINT_EXPIRED_URL } from './support/cert-e2e-b
  * clearly labelled, and quizzes stay registration-free.
  *
  * Backends are started and torn down by playwright.cert-e2e.config.ts (see
- * docs/certificate-claims-runbook.md) — this spec only drives the browser
+ * docs/runbooks/certificate-claims-runbook.md) — this spec only drives the browser
  * and the debug side-channel that exposes what the fake (InMemoryEmailSender)
  * sender captured. That channel is TEST-ONLY — see
  * e2e-cert-claim/support/launch-cert-e2e-backend.js's own doc comment for

@@ -137,7 +137,7 @@ export class InterviewApiService {
    * {@code /api/health} wakes Spring's free-tier CONTAINER but proves
    * NOTHING about PostgreSQL/Neon connectivity (Spring's own readiness
    * check does not verify the database either — see
-   * docs/spring-production-runbook.md).
+   * docs/runbooks/spring-production-runbook.md).
    */
   warmUp(): Observable<void> {
     if (!this.configured) return of(undefined);

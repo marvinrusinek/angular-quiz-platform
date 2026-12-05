@@ -2,11 +2,11 @@
 
 **This directory is preparation only — nothing has been deployed yet.**
 The Oracle VM itself already exists and is network-reachable (see
-`docs/oracle-migration-runbook.md`'s provisioned-VM facts: hostname
+`docs/runbooks/oracle-migration-runbook.md`'s provisioned-VM facts: hostname
 `interview-api-spring-oracle`, Ubuntu 24.04 ARM64, live DNS at
 `interview-api-spring.marvinrusinek.com`), but **the Spring/Caddy stack
 has not been deployed to it, and Angular production still points at
-Render**. Read `docs/oracle-migration-runbook.md` first — it has the full
+Render**. Read `docs/runbooks/oracle-migration-runbook.md` first — it has the full
 audit, ARM64 verification evidence, security posture, and the exact
 staged sequence this package supports.
 
@@ -76,6 +76,6 @@ sudo ./scripts/health-check.sh
 
 Rollback: `sudo ./scripts/rollback.sh` (restores the previous image tag).
 
-**None of this has been run yet.** See `docs/oracle-migration-runbook.md`
+**None of this has been run yet.** See `docs/runbooks/oracle-migration-runbook.md`
 Stage C for the exact next manual steps, and the required validation
 before Angular ever points here.

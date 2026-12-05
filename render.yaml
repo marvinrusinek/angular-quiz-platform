@@ -99,7 +99,7 @@ services:
       #     current free plan. Requires a Postmark account for
       #     marvinrusinek.com with DKIM/Return-Path verified (done) and the
       #     account past Postmark's own approval/sending-limit/suppression
-      #     gates for a new account — see docs/certificate-claims-runbook.md's
+      #     gates for a new account — see docs/runbooks/certificate-claims-runbook.md's
       #     setup checklist.
       #
       # To enable with Postmark (no plan upgrade needed), uncomment and set
@@ -137,7 +137,7 @@ services:
       # off together). Setting it to "true" while CERTIFICATE_CLAIMS_ENABLED
       # is "false" stops new submissions/resend/verification and the outbox
       # dispatcher while an already-issued certificate stays retrievable —
-      # see docs/certificate-claims-runbook.md §7.3.
+      # see docs/runbooks/certificate-claims-runbook.md §7.3.
       #   - key: CERTIFICATE_RETRIEVAL_ENABLED
       #     value: "true"
       #
@@ -166,7 +166,7 @@ services:
     autoDeploy: false
     # /actuator/health/readiness (Spring Boot Actuator). AUDITED and
     # EMPIRICALLY VERIFIED (disposable-Postgres outage test, see
-    # docs/spring-production-runbook.md): this group currently contains
+    # docs/runbooks/spring-production-runbook.md): this group currently contains
     # ONLY `readinessState` (Spring's own application-lifecycle signal). It
     # does NOT test PostgreSQL availability — a real database outage was
     # confirmed to leave this endpoint at 200/UP throughout. Database

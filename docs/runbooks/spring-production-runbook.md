@@ -130,7 +130,7 @@ on today's code, not a permanent rule immune to revision.
 - **Public health/readiness endpoints**:
   - Node: `GET https://interview-api-c842.onrender.com/api/health`
   - Spring (current production, Oracle, since the 2026-09-19 cutover —
-    see `docs/oracle-migration-runbook.md` Stage E): `GET
+    see `docs/runbooks/oracle-migration-runbook.md` Stage E): `GET
     https://interview-api-spring.marvinrusinek.com/api/health` (liveness).
     Oracle publicly blocks `/actuator/*` (Caddy), so there is no public
     readiness probe there — `/api/health` is the only public Spring
@@ -282,7 +282,7 @@ curl -s https://interview-api-c842.onrender.com/api/quizzes | head -c 300
 curl -s https://interview-api-spring.marvinrusinek.com/api/quizzes | head -c 300
 
 # --- Render Spring (intact, unmodified rollback target — not currently
-# receiving production traffic; see docs/oracle-migration-runbook.md
+# receiving production traffic; see docs/runbooks/oracle-migration-runbook.md
 # Stage F) ---
 curl -s -o /dev/null -w "%{http_code}\n" https://interview-api-spring.onrender.com/api/health
 curl -s -o /dev/null -w "%{http_code}\n" https://interview-api-spring.onrender.com/actuator/health/readiness
@@ -291,7 +291,7 @@ curl -s -o /dev/null -w "%{http_code}\n" https://interview-api-spring.onrender.c
 
 Expected successful status: **200** for every check above, **except** the
 Oracle `/actuator/health` check, which expects **404** (publicly blocked
-by Caddy — see `docs/oracle-migration-runbook.md` §4.12). A non-200 where
+by Caddy — see `docs/runbooks/oracle-migration-runbook.md` §4.12). A non-200 where
 200 is expected, a connection timeout, or an empty body is the first sign
 of an issue — see §8.
 

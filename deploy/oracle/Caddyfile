@@ -4,7 +4,7 @@
 # start (see .env.example) — the real, live hostname is
 # interview-api-spring.marvinrusinek.com, which already resolves to the
 # Oracle VM's reserved public IP (confirmed live DNS, see
-# docs/oracle-migration-runbook.md's provisioned-VM facts). Kept as an env
+# docs/runbooks/oracle-migration-runbook.md's provisioned-VM facts). Kept as an env
 # var rather than hardcoded here so this Caddyfile stays reusable if the
 # hostname ever needs to change without editing tracked source. Caddy
 # issues and renews its TLS certificate for this host automatically
@@ -51,7 +51,7 @@
 
 	# Caddy's own structured access log — separate from Spring's
 	# application log (which stays on stdout/stderr, captured by Docker's
-	# own log driver; see docs/oracle-migration-runbook.md's logging
+	# own log driver; see docs/runbooks/oracle-migration-runbook.md's logging
 	# section for rotation/disk-usage guidance covering both).
 	log {
 		output stdout

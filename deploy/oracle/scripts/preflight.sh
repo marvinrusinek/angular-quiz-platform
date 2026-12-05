@@ -58,7 +58,7 @@ echo "preflight: all ${#REQUIRED_VARS[@]} required variables are set in $ENV_FIL
 
 # ALLOWED_ORIGINS is OPTIONAL (Spring's own safe, restrictive default is an
 # empty allow-list — see AllowedOrigins.java) and deliberately NOT in
-# REQUIRED_VARS above: docs/oracle-migration-runbook.md's Stage C/D run
+# REQUIRED_VARS above: docs/runbooks/oracle-migration-runbook.md's Stage C/D run
 # with it empty or scoped to a throwaway test origin on purpose, before
 # any real production frontend origin exists. This is presence-only
 # informational output, never a failure, and never prints the value.

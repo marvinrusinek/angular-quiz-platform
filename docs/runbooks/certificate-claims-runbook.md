@@ -514,7 +514,7 @@ undo.
 
 **Phase 2 — GitHub Pages frontend deploy, via the documented procedure
 (see §6.4 for what this step alone makes visible):**
-5. Follow `docs/github-pages-deploy.md`'s procedure exactly — build from
+5. Follow `docs/runbooks/github-pages-deploy.md`'s procedure exactly — build from
    the exact `main` commit (`ng build --configuration=production` +
    `npm run verify:artifact`, requiring exit code 0), stage with
    `npm run stage:ghpages -- --clone <short-path-clone>` (never `npm run
@@ -676,7 +676,7 @@ gracefully when `API_BASE_URL` isn't set for a build; rolling back the
 FEATURE never requires a separate frontend deploy or revert. If a frontend
 BUG specifically (not the backend flag) needs rolling back, that is an
 ordinary GitHub Pages rollback: redeploy from the previous `gh-pages` head
-per `docs/github-pages-deploy.md` (never force-push `gh-pages`; the
+per `docs/runbooks/github-pages-deploy.md` (never force-push `gh-pages`; the
 previous head is always the rollback point).
 
 ### 7.2 Node revision

@@ -59,7 +59,7 @@
             <dt data-intro-font-ref i18n>Topics Tracked</dt>
             <dd>{{ t.trackedCount }}</dd>
           </span>
-          <span [appIntroExposedText]="trackedAccessibleLabel()" exposedTextMode="cover"></span>
+          <span [aqpIntroExposedText]="trackedAccessibleLabel()" exposedTextMode="cover"></span>
         </div>
         <div role="group">
           <span class="tt-stat__visible" data-intro-visible aria-hidden="true">
@@ -69,7 +69,7 @@
           <!-- Both rows ("Improving," / the count) are single words, which cannot be
                spread across the tile; one row over the group's own box covers it. -->
           <span
-            [appIntroExposedText]="improvingAccessibleLabel()"
+            [aqpIntroExposedText]="improvingAccessibleLabel()"
             exposedTextMode="cover"
             exposedTextBox="group"
             exposedSingleRow
@@ -80,14 +80,14 @@
             <dt data-intro-font-ref i18n>Holding Steady</dt>
             <dd>{{ t.steadyCount }}</dd>
           </span>
-          <span [appIntroExposedText]="steadyAccessibleLabel()" exposedTextMode="cover"></span>
+          <span [aqpIntroExposedText]="steadyAccessibleLabel()" exposedTextMode="cover"></span>
         </div>
         <div role="group">
           <span class="tt-stat__visible" data-intro-visible aria-hidden="true">
             <dt data-intro-font-ref i18n>Needs Attention</dt>
             <dd>{{ t.needsAttentionCount }}</dd>
           </span>
-          <span [appIntroExposedText]="needsAttentionAccessibleLabel()" exposedTextMode="cover"></span>
+          <span [aqpIntroExposedText]="needsAttentionAccessibleLabel()" exposedTextMode="cover"></span>
         </div>
       </dl>
 
@@ -146,7 +146,7 @@
                     <span class="tt-badge" [class]="'tt-badge--dir-' + topic.direction">{{ directionLabel(topic.direction) }}</span>
                   </span>
                   <span
-                    [appIntroExposedText]="badgesAccessibleLabel(topic)"
+                    [aqpIntroExposedText]="badgesAccessibleLabel(topic)"
                     exposedTextMode="cover"
                     exposedSingleRow
                   ></span>
@@ -164,7 +164,7 @@
                     <dd>{{ topic.latestPercentage }}%</dd>
                   </span>
                   <span
-                    [appIntroExposedText]="latestAccessibleLabel(topic)"
+                    [aqpIntroExposedText]="latestAccessibleLabel(topic)"
                     exposedTextMode="cover"
                   ></span>
                 </div>
@@ -174,7 +174,7 @@
                     <dd>{{ topic.previousPercentage === null ? '—' : topic.previousPercentage + '%' }}</dd>
                   </span>
                   <span
-                    [appIntroExposedText]="previousAccessibleLabel(topic)"
+                    [aqpIntroExposedText]="previousAccessibleLabel(topic)"
                     exposedTextMode="cover"
                   ></span>
                 </div>
@@ -189,7 +189,7 @@
                     </dd>
                   </span>
                   <span
-                    [appIntroExposedText]="changeAccessibleLabel(topic)"
+                    [aqpIntroExposedText]="changeAccessibleLabel(topic)"
                     exposedTextMode="cover"
                   ></span>
                 </div>
@@ -199,7 +199,7 @@
                     <dd>{{ topic.aggregatePercentage }}%</dd>
                   </span>
                   <span
-                    [appIntroExposedText]="overallAccessibleLabel(topic)"
+                    [aqpIntroExposedText]="overallAccessibleLabel(topic)"
                     exposedTextMode="cover"
                   ></span>
                 </div>

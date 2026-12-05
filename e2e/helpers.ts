@@ -30,8 +30,8 @@ export const tsQuiz = quizData.find((q: any) => (q.quizId || q.id) === 'fixture-
 export const formsQuiz = quizData.find((q: any) => (q.quizId || q.id) === 'fixture-gizmos');
 export const diQuiz = quizData.find((q: any) => (q.quizId || q.id) === 'fixture-gadgets');
 
-export const HEADING = 'codelab-quiz-content h3';
-export const FEEDBACK = 'codelab-quiz-feedback';
+export const HEADING = 'aqp-quiz-content h3';
+export const FEEDBACK = 'aqp-quiz-feedback';
 export const NEXT_BTN = '.nav-btn[aria-label="Next Question"]';
 export const PREV_BTN = '.nav-btn[aria-label="Previous Question"]';
 export const RESULTS_BTN = '.show-results-btn';

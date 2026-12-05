@@ -68,7 +68,7 @@ import { correctAnswerAnim } from '../../../../animations/animations';
 import { SharedOptionConfigDirective } from '../../../../directives/shared-option-config.directive';
 
 @Component({
-  selector: 'app-shared-option',
+  selector: 'aqp-shared-option',
   standalone: true,
   imports: [
     NgTemplateOutlet,
@@ -225,7 +225,7 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
    * (a root singleton), NOT a local signal — see that service's own
    * class-level doc comment for why: QuizComponent (which needs to write a
    * NAVIGATION-arrival announcement) sits several component-template
-   * boundaries above the actual `<app-shared-option>` instance
+   * boundaries above the actual `<aqp-shared-option>` instance
    * (QuizComponent -> ... -> AnswerComponent -> SharedOptionComponent), so
    * a `viewChild` query from QuizComponent down to here can never resolve
    * (confirmed live — it was always undefined). The shared root service

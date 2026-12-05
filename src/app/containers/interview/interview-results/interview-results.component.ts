@@ -42,7 +42,7 @@ import { scrollToTopOnEntry } from '@shared/utils/scroll-to-top-on-entry';
  * explanations) is added in the next milestone.
  */
 @Component({
-  selector: 'codelab-interview-results',
+  selector: 'aqp-interview-results',
   standalone: true,
   imports: [
     TitleCasePipe,

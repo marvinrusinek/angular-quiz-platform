@@ -17,8 +17,8 @@ import { formsQuiz, findMultiAnswerQuestion, correctRowsForHeading, startQuizVia
  * dynamically via findMultiAnswerQuestion rather than hardcoded).
  */
 
-const HEADING = 'codelab-quiz-content h3';
-const FEEDBACK = 'codelab-quiz-feedback';
+const HEADING = 'aqp-quiz-content h3';
+const FEEDBACK = 'aqp-quiz-feedback';
 const NEXT_BTN = '.nav-btn[aria-label="Next Question"]';
 const PREV_BTN = '.nav-btn[aria-label="Previous Question"]';
 

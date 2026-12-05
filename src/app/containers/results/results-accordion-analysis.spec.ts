@@ -42,7 +42,7 @@ describe('Results template — Quiz Review accordion inputs', () => {
   });
 
   it('passes scoreAnalysis() to the accordion as [analysis]', () => {
-    const [acc] = findElements(parsed.nodes, 'codelab-results-accordion');
+    const [acc] = findElements(parsed.nodes, 'aqp-results-accordion');
     expect(acc).toBeDefined();
     const inputs: Record<string, string> = {};
     for (const i of acc.inputs) inputs[i.name] = i.value?.source ?? '';
@@ -50,7 +50,7 @@ describe('Results template — Quiz Review accordion inputs', () => {
   });
 
   it('still passes the questions and the header label', () => {
-    const [acc] = findElements(parsed.nodes, 'codelab-results-accordion');
+    const [acc] = findElements(parsed.nodes, 'aqp-results-accordion');
     const inputs: Record<string, string> = {};
     for (const i of acc.inputs) inputs[i.name] = i.value?.source ?? '';
     expect(inputs['questions']).toBe('detailedSummaryQuestions()');

@@ -112,7 +112,7 @@
                   }
                 </span>
               </span>
-              <span [appIntroExposedText]="headSpoken(item)" exposedTextMode="cover"></span>
+              <span [aqpIntroExposedText]="headSpoken(item)" exposedTextMode="cover"></span>
             </h3>
           </div>
         } @else {
@@ -152,7 +152,7 @@
       </header>
 
       @if (item.codeSnippet; as snippet) {
-        <app-code-snippet
+        <aqp-code-snippet
           [code]="snippet.code"
           [language]="snippet.language"
           [filename]="snippet.filename"
@@ -177,7 +177,7 @@
                   </span>
                 }
               </span>
-              <span [appIntroExposedText]="optionSpoken(opt)" exposedTextMode="cover" exposedTextBox="group"></span>
+              <span [aqpIntroExposedText]="optionSpoken(opt)" exposedTextMode="cover" exposedTextBox="group"></span>
             </li>
           }
         </ul>
@@ -219,7 +219,7 @@
                   <span class="rv-explanation__heading" i18n>Explanation</span>
                   <span class="rv-explanation__body rv-explanation__body--grouped" data-intro-font-ref [innerHTML]="item.explanation"></span>
                 </span>
-                <span [appIntroExposedText]="explanationSpoken(item.explanation)" exposedTextMode="cover"></span>
+                <span [aqpIntroExposedText]="explanationSpoken(item.explanation)" exposedTextMode="cover"></span>
               </h4>
             </div>
           } @else {

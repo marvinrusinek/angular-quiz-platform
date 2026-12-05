@@ -52,7 +52,7 @@ const endsWithTerminalPunctuation = (text: string): boolean => /[.?!…]["'”�
 const asSentenceEnd = (text: string): string => (endsWithTerminalPunctuation(text) ? text : `${text}.`);
 
 @Component({
-  selector: 'codelab-results-accordion',
+  selector: 'aqp-results-accordion',
   standalone: true,
   imports: [
     CdkAccordion,

@@ -46,7 +46,7 @@ const BAND_LABEL: Record<TopicStrengthBand, string> = {
  * numeric text (never color-only), with expandable per-topic history.
  */
 @Component({
-  selector: 'app-interview-topic-trends',
+  selector: 'aqp-interview-topic-trends',
   standalone: true,
   imports: [RouterLink, IntroExposedTextDirective],
   templateUrl: './interview-topic-trends.component.html',

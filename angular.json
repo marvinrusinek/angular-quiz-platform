@@ -70,7 +70,7 @@
           "defaultConfiguration": "development"
         }
       },
-      "prefix": "app",
+      "prefix": "aqp",
       "schematics": {
         "@schematics/angular:component": {
           "style": "scss",

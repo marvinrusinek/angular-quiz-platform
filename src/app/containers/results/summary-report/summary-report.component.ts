@@ -26,7 +26,7 @@ import { SummaryIconsComponent } from './summary-icons/summary-icons.component';
 import { SummaryStatsComponent } from './summary-stats/summary-stats.component';
 
 @Component({
-  selector: 'codelab-results-summary',
+  selector: 'aqp-results-summary',
   standalone: true,
   imports: [
     DatePipe,
@@ -66,7 +66,7 @@ export class SummaryReportComponent implements OnInit {
   readonly checkedShuffle = signal(false);
   readonly highScores = signal<QuizScore[]>([]);
   readonly currentScore = signal<QuizScore | null>(null); // current quiz attempt score
-  readonly codelabUrl = 'https://www.codelab.fun';
+  readonly shareUrl = 'https://marvinrusinek.github.io/angular-quiz-platform/';
 
   constructor() {
     let firstRun = true;

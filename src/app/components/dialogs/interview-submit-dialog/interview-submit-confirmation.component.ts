@@ -41,7 +41,7 @@ import { spokenTimeRemaining } from './interview-submit-spoken';
  * to the first statistic row instead of staying on the heading.
  */
 @Component({
-  selector: 'codelab-interview-submit-confirmation',
+  selector: 'aqp-interview-submit-confirmation',
   standalone: true,
   imports: [IntroExposedTextDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -235,7 +235,7 @@ import { spokenTimeRemaining } from './interview-submit-spoken';
         <div id="submit-dialog-content">
           <h2 #heading id="submit-dialog-title" tabindex="-1" style="position: relative; width: fit-content">
             <span class="readiness__visible" data-intro-visible aria-hidden="true"><span data-intro-font-ref i18n>Submit Assessment?</span></span>
-            <span [appIntroExposedText]="headingText" exposedTextMode="cover" exposedSingleRow></span>
+            <span [aqpIntroExposedText]="headingText" exposedTextMode="cover" exposedSingleRow></span>
           </h2>
           <!-- NARRATOR: each statistic is ONE group (label + value) exposing ONE text node, so it is one Down Arrow stop with
                one rectangle. The visible label and value are hidden from AT; the dl is role="none" so no list positions are
@@ -247,7 +247,7 @@ import { spokenTimeRemaining } from './interview-submit-spoken';
                 <dd>{{ data().answered }}</dd>
               </span>
               <span
-                [appIntroExposedText]="spoken(labels.answered, data().answered)"
+                [aqpIntroExposedText]="spoken(labels.answered, data().answered)"
                 exposedTextMode="cover"
                 exposedTextBox="group"
                 exposedSingleRow
@@ -259,7 +259,7 @@ import { spokenTimeRemaining } from './interview-submit-spoken';
                 <dd>{{ data().unanswered }}</dd>
               </span>
               <span
-                [appIntroExposedText]="spoken(labels.unanswered, data().unanswered)"
+                [aqpIntroExposedText]="spoken(labels.unanswered, data().unanswered)"
                 exposedTextMode="cover"
                 exposedTextBox="group"
                 exposedSingleRow
@@ -271,7 +271,7 @@ import { spokenTimeRemaining } from './interview-submit-spoken';
                 <dd>{{ data().timeRemaining }}</dd>
               </span>
               <span
-                [appIntroExposedText]="spoken(labels.timeRemaining, timeSpoken(data().timeRemaining))"
+                [aqpIntroExposedText]="spoken(labels.timeRemaining, timeSpoken(data().timeRemaining))"
                 exposedTextMode="justify"
                 exposedTextBox="group"
                 exposedSingleRow
@@ -383,7 +383,7 @@ export class InterviewSubmitConfirmationComponent implements OnDestroy {
    * reading position moves into the dialog instead of staying in the page behind it. Previous values are restored on close.
    */
   private hideBackground(): void {
-    const host = this.card().nativeElement.closest('codelab-interview-submit-confirmation') as HTMLElement | null;
+    const host = this.card().nativeElement.closest('aqp-interview-submit-confirmation') as HTMLElement | null;
     for (let node: HTMLElement | null = host; node && node !== document.body; node = node.parentElement) {
       for (const sibling of Array.from(node.parentElement?.children ?? []) as HTMLElement[]) {
         if (sibling === node || sibling.tagName === 'SCRIPT') continue;

@@ -66,7 +66,7 @@ import { quizData, startQuizViaUi, advanceToQuestion, HEADING } from './helpers'
 
 const ANNOUNCER_SELECTOR = '.visually-hidden[role="status"]';
 const MESSAGE_AREA_SELECTOR = '.message-area';
-const HEADING_SELECTOR = HEADING; // 'codelab-quiz-content h3'
+const HEADING_SELECTOR = HEADING; // 'aqp-quiz-content h3'
 
 const doohickeys = quizData.find((q: any) => (q.quizId || q.id) === 'fixture-doohickeys');
 

@@ -32,7 +32,7 @@ const GATED = '.achievements-summary-row';
 // The Your Progress card's link; it only exists once the progress gate is open.
 const PROGRESS_ACTION = 'button.dp__link';
 const PANEL_DETAILS = '.progress-summary';
-const INSIGHTS = 'codelab-performance-insights';
+const INSIGHTS = 'aqp-performance-insights';
 const HISTORY_KEY = 'interviewAttemptHistory:v2';
 const RESULTS_URL = /\/interview\/results\/[^/?#]+/;
 
@@ -197,6 +197,6 @@ test.describe('Your Progress visibility — Interview history alone is sufficien
     await page.locator('.quiz-tile').first().waitFor({ state: 'visible', timeout: 20_000 });
     await expect(page.locator(GATED)).toHaveCount(0);
     // The dashboard is never embedded on Quiz Selection any more.
-    await expect(page.locator('codelab-progress-summary, mat-expansion-panel')).toHaveCount(0);
+    await expect(page.locator('aqp-progress-summary, mat-expansion-panel')).toHaveCount(0);
   });
 });

@@ -196,7 +196,7 @@ test.describe('Interview results — real backend', () => {
     // that the panel still reads sanitized v2 history without breaking.
     // The qualifying sequence itself is covered in
     // interview-certificate.service.spec.ts, where storage can be seeded.
-    const panel = page.locator('app-interview-certificate-status');
+    const panel = page.locator('aqp-interview-certificate-status');
     await expect(panel).toBeVisible();
     await expect(panel).toContainText(/Interviews completed:\s*\d+\s*\/\s*5/);
     await expect(panel).toContainText('Angular Explorer');

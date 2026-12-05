@@ -62,7 +62,7 @@ import type { InterviewOptionViewModel } from '@shared/models/interview/intervie
  * would let the UI show more time than actually remains.
  */
 @Component({
-  selector: 'codelab-interview-session',
+  selector: 'aqp-interview-session',
   standalone: true,
   imports: [
     MatIconModule,

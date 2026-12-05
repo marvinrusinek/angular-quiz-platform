@@ -23,7 +23,7 @@ import { ThemeToggleComponent } from '../../../components/theme-toggle/theme-tog
  * After route navigation the page's h1 is focused once (tabindex="-1").
  */
 @Component({
-  selector: 'codelab-interview-topic-trends-page',
+  selector: 'aqp-interview-topic-trends-page',
   standalone: true,
   imports: [RouterLink, ThemeToggleComponent, InterviewTopicTrendsComponent],
   templateUrl: './interview-topic-trends-page.component.html',

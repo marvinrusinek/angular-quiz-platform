@@ -20,7 +20,7 @@ import { AlphaDirection, DifficultyDirection } from '@shared/models';
  * Its tooltip matches that name to avoid a redundant accessible description.
  */
 @Component({
-  selector: 'app-quiz-sort',
+  selector: 'aqp-quiz-sort',
   standalone: true,
   imports: [MatIconModule, MatTooltipModule],
   templateUrl: './quiz-sort.component.html',

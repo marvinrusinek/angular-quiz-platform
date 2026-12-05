@@ -38,7 +38,7 @@
               <dd class="progress-summary__value">{{ s.completedCount }} / {{ s.totalCount }}</dd>
             </span>
             <span
-              [appIntroExposedText]="completedSpoken(s)"
+              [aqpIntroExposedText]="completedSpoken(s)"
               exposedTextMode="cover"
               exposedTextBox="group"
               exposedSingleRow
@@ -73,7 +73,7 @@
             </dd>
           </span>
           <span
-            [appIntroExposedText]="overallSpoken(s)"
+            [aqpIntroExposedText]="overallSpoken(s)"
             exposedTextMode="cover"
             exposedTextBox="group"
             exposedSingleRow
@@ -116,7 +116,7 @@
                 </dd>
               </span>
               <span
-                [appIntroExposedText]="difficultySpoken(level)"
+                [aqpIntroExposedText]="difficultySpoken(level)"
                 exposedTextMode="cover"
                 exposedTextBox="group"
                 exposedSingleRow
@@ -141,7 +141,7 @@
             </dt>
             <dd class="progress-summary__stat-value">{{ s.averageScore }}%</dd>
           </span>
-          <span [appIntroExposedText]="statSpoken(labels.averageScore, s.averageScore + '%')" exposedTextMode="cover"></span>
+          <span [aqpIntroExposedText]="statSpoken(labels.averageScore, s.averageScore + '%')" exposedTextMode="cover"></span>
         </div>
         <div class="progress-summary__stat" role="group">
           <span class="progress-summary__stat-visible" data-intro-visible aria-hidden="true">
@@ -154,7 +154,7 @@
             </dt>
             <dd class="progress-summary__stat-value">{{ s.perfectScores }}</dd>
           </span>
-          <span [appIntroExposedText]="statSpoken(labels.perfectScores, s.perfectScores)" exposedTextMode="cover"></span>
+          <span [aqpIntroExposedText]="statSpoken(labels.perfectScores, s.perfectScores)" exposedTextMode="cover"></span>
         </div>
         <div class="progress-summary__stat" role="group">
           <span class="progress-summary__stat-visible" data-intro-visible aria-hidden="true">
@@ -167,7 +167,7 @@
             </dt>
             <dd class="progress-summary__stat-value">{{ s.questionsCompleted }}</dd>
           </span>
-          <span [appIntroExposedText]="statSpoken(labels.questionsCompleted, s.questionsCompleted)" exposedTextMode="cover"></span>
+          <span [aqpIntroExposedText]="statSpoken(labels.questionsCompleted, s.questionsCompleted)" exposedTextMode="cover"></span>
         </div>
       </dl>
 
@@ -186,7 +186,7 @@
                   {{ strong.milestone }} — {{ strong.bestScore }}%
                 </dd>
               </span>
-              <span [appIntroExposedText]="strongestSpoken(strong)" exposedTextMode="justify"></span>
+              <span [aqpIntroExposedText]="strongestSpoken(strong)" exposedTextMode="justify"></span>
             </div>
           }
           <!-- Needs Review is driven by WeakAreasService, NOT the
@@ -217,7 +217,7 @@
                 }
               </dd>
             </span>
-            <span [appIntroExposedText]="needsReviewSpoken()" exposedTextMode="justify"></span>
+            <span [aqpIntroExposedText]="needsReviewSpoken()" exposedTextMode="justify"></span>
           </div>
         </dl>
 

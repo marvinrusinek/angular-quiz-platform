@@ -10,12 +10,12 @@ import { Option, QuizQuestion } from '@shared/models';
 
 import { CqcFetGuardService } from './cqc-fet-guard.service';
 
-import type { CodelabQuizContentComponent } from '../../../../containers/quiz/quiz-content/codelab-quiz-content.component';
+import type { QuizContentComponent } from '../../../../containers/quiz/quiz-content/quiz-content.component';
 
-type Host = CodelabQuizContentComponent;
+type Host = QuizContentComponent;
 
 /**
- * Manages question navigation and loading for CodelabQuizContentComponent.
+ * Manages question navigation and loading for QuizContentComponent.
  * Extracted from CqcOrchestratorService.
  *
  * Responsible for:

@@ -5,7 +5,7 @@
   @if (shouldShowFeedbackAfter(b, i)) {
     @if (getInlineFeedbackConfig(b, i); as inlineFeedback) {
       <div class="feedback-below-option" @correctAnswer>
-        <codelab-quiz-feedback
+        <aqp-quiz-feedback
           [feedbackConfig]="inlineFeedback"
           (messageAnnounced)="onFeedbackAnnounced($event)"
         />
@@ -16,7 +16,7 @@
 
 <ng-template #optionsList let-type="type">
   @for (b of opts; let i = $index; track trackByOptionId(b, i)) {
-    <app-option-item
+    <aqp-option-item
       [binding]="b"
       [displayIndex]="i"
       [type]="type"

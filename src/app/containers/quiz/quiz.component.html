@@ -11,12 +11,12 @@
       >
         <div class="quiz-card-wrapper">
           <mat-card class="quiz-card">
-            <codelab-quiz-header />
+            <aqp-quiz-header />
 
             <mat-card-content>
-              <codelab-scoreboard />
+              <aqp-scoreboard />
 
-              <codelab-quiz-content
+              <aqp-quiz-content
                 [questionIndex]="questionIndex"
                 [questionToDisplay$]="questionToDisplay$"
               >
@@ -40,20 +40,20 @@
                   <!-- Live timer expiry only: the explanation as ONE exposed text node laid over the (aria-hidden) visible
                        heading, so Narrator reads it as one phrase in one rectangle (no role / aria-live on the heading). -->
                   @if (timeoutExplanationSpoken(); as spoken) {
-                    <span [appIntroExposedText]="spoken" exposedTextMode="cover"></span>
+                    <span [aqpIntroExposedText]="spoken" exposedTextMode="cover"></span>
                   }
 
                   @if (qa.question.codeSnippet; as snippet) {
-                    <app-code-snippet
+                    <aqp-code-snippet
                       [code]="snippet.code"
                       [language]="snippet.language"
                       [filename]="snippet.filename"
                     />
                   }
                 </div>
-              </codelab-quiz-content>
+              </aqp-quiz-content>
 
-              <codelab-quiz-question
+              <aqp-quiz-question
                 [questionPayload]="qa"
                 [question]="qa.question"
                 [options]="qa.options"
@@ -133,7 +133,7 @@
               </section>
 
               @if (verdictNotice(); as notice) {
-                <codelab-verdict-notice
+                <aqp-verdict-notice
                   [message]="notice.message"
                   [canRetry]="notice.canRetry"
                   (retry)="retryVerdictCheck()"

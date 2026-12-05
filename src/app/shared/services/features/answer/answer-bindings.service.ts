@@ -55,7 +55,7 @@ export class AnswerBindingsService {
       highlight: !!option.highlight,
 
       showFeedbackForOption: {},
-      appHighlightOption: false,
+      aqpHighlightOption: false,
       highlightCorrectAfterIncorrect: false,
       highlightIncorrect: false,
       highlightCorrect: false,

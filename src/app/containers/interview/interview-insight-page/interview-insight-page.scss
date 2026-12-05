@@ -4,8 +4,8 @@
 // The app shell lays its page out as a centered flex item, which shrinks the
 // component host to its content (about 350px for the short Readiness page).
 // The hosts fill the column instead, like Interview History's wide cards do.
-codelab-interview-readiness-page,
-codelab-interview-topic-trends-page {
+aqp-interview-readiness-page,
+aqp-interview-topic-trends-page {
   display: block;
   width: 100%;
 }

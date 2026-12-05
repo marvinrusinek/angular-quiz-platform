@@ -377,12 +377,12 @@ describe('rendering', () => {
 });
 
 describe('code snippet', () => {
-  it('does not render app-code-snippet when the question has none', () => {
+  it('does not render aqp-code-snippet when the question has none', () => {
     render();
-    expect(fixture.nativeElement.querySelector('app-code-snippet')).toBeNull();
+    expect(fixture.nativeElement.querySelector('aqp-code-snippet')).toBeNull();
   });
 
-  it('renders app-code-snippet with the question when present', () => {
+  it('renders aqp-code-snippet with the question when present', () => {
     backend = TestBed.inject(BackendInterviewSessionService);
     backend.activateCreatedSession(
       {
@@ -402,7 +402,7 @@ describe('code snippet', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const snippetEl = fixture.nativeElement.querySelector('app-code-snippet');
+    const snippetEl = fixture.nativeElement.querySelector('aqp-code-snippet');
     expect(snippetEl).not.toBeNull();
     expect(snippetEl.textContent).toContain('const x = 1;');
   });
@@ -706,7 +706,7 @@ describe('toolbar and footer order: natural DOM order, no CSS ordering', () => {
     expect(mark).not.toBeNull();
     expect(footer.firstElementChild).toBe(mark);
     expect(mark.compareDocumentPosition(answered) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    const paginator = root().querySelector('app-interview-paginator') as HTMLElement;
+    const paginator = root().querySelector('aqp-interview-paginator') as HTMLElement;
     expect(paginator.compareDocumentPosition(mark) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     for (const el of Array.from(root().querySelectorAll('[tabindex]'))) {
       expect(Number(el.getAttribute('tabindex'))).toBeLessThanOrEqual(0);

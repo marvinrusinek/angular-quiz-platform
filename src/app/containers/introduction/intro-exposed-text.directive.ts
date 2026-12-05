@@ -46,7 +46,7 @@ export type IntroExposedTextMode = 'clone' | 'justify' | 'spread' | 'cover';
  * callback are released with the directive.
  */
 @Directive({
-  selector: '[appIntroExposedText]',
+  selector: '[aqpIntroExposedText]',
   standalone: true,
   host: {
     class: 'intro-exposed-text',
@@ -57,7 +57,7 @@ export type IntroExposedTextMode = 'clone' | 'justify' | 'spread' | 'cover';
   }
 })
 export class IntroExposedTextDirective {
-  readonly text = input.required<string>({ alias: 'appIntroExposedText' });
+  readonly text = input.required<string>({ alias: 'aqpIntroExposedText' });
   readonly mode = input<IntroExposedTextMode>('clone', { alias: 'exposedTextMode' });
   /**
    * Narrator draws its box around the GROUP, not only the text, so a group

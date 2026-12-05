@@ -12,7 +12,7 @@
   @if (type() === 'single') {
     <mat-radio-button
       class="option-row single-option"
-      appHighlightOption
+      aqpHighlightOption
       [sharedOptionConfig]="config"
       [optionBinding]="optionBinding"
       [value]="index"
@@ -30,7 +30,7 @@
   } @else {
     <mat-checkbox
       class="option-row multiple-option"
-      appHighlightOption
+      aqpHighlightOption
       [sharedOptionConfig]="config"
       [optionBinding]="optionBinding"
       [checked]="optionBinding.isSelected"
@@ -61,7 +61,7 @@
 
     @if (shouldShowIcon()) {
       <!-- Decorative reinforcement only: correctness is already announced via
-           the codelab-quiz-feedback aria-live region and conveyed by the
+           the aqp-quiz-feedback aria-live region and conveyed by the
            option's own correct/incorrect background color. Without
            aria-hidden a screen reader would read the raw icon-font ligature
            text ("check"/"close"), which is not a duplicate announcement of

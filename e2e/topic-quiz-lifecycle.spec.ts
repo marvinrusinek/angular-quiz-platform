@@ -36,7 +36,7 @@ test.describe.configure({ timeout: 420_000 });
 const ROW = '.option-row';
 const TIMER = '.scoreboard-timer .scoreboard';
 const MSG = '.instructions-message';
-const FEEDBACK = 'codelab-quiz-feedback';
+const FEEDBACK = 'aqp-quiz-feedback';
 const TILE = '.quiz-tile';
 const ANSWERED = 'Answered ✓ Click Next to continue...';
 
@@ -45,8 +45,8 @@ const routerQuiz = (quizData as any[]).find((q) => (q.quizId || q.id) === 'fixtu
 /** Everything a stale-state bug could surface through, in one snapshot. */
 async function surfaces(page: Page) {
   return page.evaluate(() => {
-    const h3 = document.querySelector('codelab-quiz-content h3') as HTMLElement | null;
-    const fb = document.querySelector('codelab-quiz-feedback') as HTMLElement | null;
+    const h3 = document.querySelector('aqp-quiz-content h3') as HTMLElement | null;
+    const fb = document.querySelector('aqp-quiz-feedback') as HTMLElement | null;
     const t = document.querySelector('.scoreboard-timer .scoreboard') as HTMLElement | null;
     const msg = document.querySelector('.instructions-message') as HTMLElement | null;
     const dirty = [...document.querySelectorAll('.option-row')]

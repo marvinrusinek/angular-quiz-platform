@@ -1,5 +1,5 @@
 @if (optionsToDisplay().length) {
-  <app-shared-option
+  <aqp-shared-option
     [optionsToDisplayInput]="optionsToDisplay()"
     [optionBindingsInput]="optionBindings()"
     [questionIndex]="currentQuestionIndex() ?? null"
@@ -11,5 +11,5 @@
     [isNavigatingBackwardsInput]="isNavigatingBackwards()"
     [typeInput]="type()"
     (optionClicked)="onOptionClicked($event)">
-  </app-shared-option>
+  </aqp-shared-option>
 }

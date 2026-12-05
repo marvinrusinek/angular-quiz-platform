@@ -31,7 +31,7 @@ type PaginatorItem =
  * correctness.
  */
 @Component({
-  selector: 'app-interview-paginator',
+  selector: 'aqp-interview-paginator',
   standalone: true,
   imports: [],
   templateUrl: './interview-paginator.component.html',

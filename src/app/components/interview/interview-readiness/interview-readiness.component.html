@@ -34,7 +34,7 @@
         <span data-intro-font-ref i18n>Interview Readiness</span>
       </span>
       <span
-        [appIntroExposedText]="headingText()"
+        [aqpIntroExposedText]="headingText()"
         exposedTextMode="cover"
         exposedSingleRow
       ></span>
@@ -88,7 +88,7 @@
           <p class="readiness__explanation" data-intro-width-ref>{{ r.explanation }}</p>
         }
       </div>
-      <span [appIntroExposedText]="ariaSummary()" exposedTextMode="spread"></span>
+      <span [aqpIntroExposedText]="ariaSummary()" exposedTextMode="spread"></span>
     </div>
 
     @if (r.status === 'ready') {

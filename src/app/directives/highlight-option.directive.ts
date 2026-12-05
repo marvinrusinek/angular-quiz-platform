@@ -15,8 +15,8 @@ import { OptionBindings } from '@shared/models/OptionBindings.model';
 import { SharedOptionConfig } from '@shared/models/SharedOptionConfig.model';
 
 @Directive({
-  selector: '[appHighlightOption]',
-  exportAs: 'appHighlightOption',
+  selector: '[aqpHighlightOption]',
+  exportAs: 'aqpHighlightOption',
   standalone: true,
   host: {
     '(click)': 'onClick()'

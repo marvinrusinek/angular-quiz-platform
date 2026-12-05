@@ -19,7 +19,7 @@ import type { DifficultyFilter } from '@shared/models';
  * the selected value itself is what the control displays.
  */
 @Component({
-  selector: 'app-quiz-difficulty-filter',
+  selector: 'aqp-quiz-difficulty-filter',
   standalone: true,
   imports: [MatTooltipModule],
   templateUrl: './quiz-difficulty-filter.component.html',

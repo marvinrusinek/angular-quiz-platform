@@ -13,7 +13,7 @@ enum TimerType {
 }
 
 @Component({
-  selector: 'codelab-scoreboard-timer',
+  selector: 'aqp-scoreboard-timer',
   standalone: true,
   imports: [MatMenuModule],
   templateUrl: './timer.component.html',

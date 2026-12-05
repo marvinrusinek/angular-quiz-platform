@@ -14,7 +14,7 @@ import { IntroExposedTextDirective } from '../../containers/introduction/intro-e
  * outer pill's bounds. The trophy is decorative. Static progress, not an event.
  */
 @Component({
-  selector: 'codelab-achievements-summary',
+  selector: 'aqp-achievements-summary',
   standalone: true,
   imports: [IntroExposedTextDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,

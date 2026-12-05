@@ -2,9 +2,9 @@ import { Service, inject } from '@angular/core';
 
 import { QuizDotStatusService } from '@shared/services/flow/quiz-dot-status.service';
 
-import type { CodelabQuizContentComponent } from '../../../../containers/quiz/quiz-content/codelab-quiz-content.component';
+import type { QuizContentComponent } from '../../../../containers/quiz/quiz-content/quiz-content.component';
 
-type Host = CodelabQuizContentComponent;
+type Host = QuizContentComponent;
 
 /**
  * FET interaction-evidence check, extracted from CqcOrchestratorService.

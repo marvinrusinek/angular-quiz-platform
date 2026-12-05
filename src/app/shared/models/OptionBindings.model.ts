@@ -6,7 +6,7 @@ import { Option } from './Option.model';
 import { HighlightOptionDirective } from '../../../app/directives/highlight-option.directive';
 
 export interface OptionBindings {
-  appHighlightOption: boolean;
+  aqpHighlightOption: boolean;
   index: number;
   option: Option;
   /**

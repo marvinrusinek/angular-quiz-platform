@@ -142,8 +142,8 @@ describe('InterviewHistoryComponent', () => {
       expect(rel & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
     // They live on their own pages now.
-    expect(el.querySelector('app-interview-readiness, .readiness')).toBeNull();
-    expect(el.querySelector('app-interview-topic-trends, .topic-trends, #topic-trends')).toBeNull();
+    expect(el.querySelector('aqp-interview-readiness, .readiness')).toBeNull();
+    expect(el.querySelector('aqp-interview-topic-trends, .topic-trends, #topic-trends')).toBeNull();
   });
 
   it('links to the dedicated Interview Readiness and Topic Trends pages with real anchors', () => {

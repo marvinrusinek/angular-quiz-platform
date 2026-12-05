@@ -10,21 +10,21 @@
         <h2 i18n>Summary Stats</h2>
       }
 
-      <codelab-summary-icons
+      <aqp-summary-icons
         [quizPercentage]="quizPercentage()"
         [quizMetadata]="quizMetadata()"
-        [codelabUrl]="codelabUrl"
+        [shareUrl]="shareUrl"
       >
-      </codelab-summary-icons>
+      </aqp-summary-icons>
 
-      <codelab-summary-stats
+      <aqp-summary-stats
         [quizMetadata]="quizMetadata()"
         [score]="currentScore()"
         [elapsedMinutes]="elapsedMinutes()"
         [elapsedSeconds]="elapsedSeconds()"
         [isShuffled]="checkedShuffle()"
       >
-      </codelab-summary-stats>
+      </aqp-summary-stats>
     </div>
   }
 
@@ -72,7 +72,7 @@
           <span class="hs-td" aria-hidden="true">{{ highScore.score }}</span>
           <span class="hs-td" aria-hidden="true">{{ highScore.attemptDateTime | date: 'medium' }}</span>
           <span
-            [appIntroExposedText]="highScoreSpoken(highScore)"
+            [aqpIntroExposedText]="highScoreSpoken(highScore)"
             exposedTextMode="justify"
             exposedTextBox="group"
           ></span>

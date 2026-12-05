@@ -435,7 +435,7 @@ test.describe('Interview Review — all three outcomes, keyboard only', () => {
         const reviewToggleOutline = await page.evaluate(() => getComputedStyle(document.activeElement as Element).outlineStyle);
         expect(reviewToggleOutline).not.toBe('none'); // visible focus before activating it
         await pressKey(page, 'Enter');
-        await expect(page.locator('app-interview-review')).toBeVisible();
+        await expect(page.locator('aqp-interview-review')).toBeVisible();
         await expect(page.getByRole('button', { name: 'Hide Review' })).toBeVisible();
 
         // Focus management (fixed — see interview-results.component.ts):
@@ -540,7 +540,7 @@ test.describe('Interview Review — all three outcomes, keyboard only', () => {
         // page — confirm it doesn't sit on top of the filter toolbar.
         const elevatorOverlap = await page.evaluate(() => {
           const toolbar = document.querySelector('.rv-filters-toolbar')?.getBoundingClientRect();
-          const elevator = document.querySelector('app-scroll-down-indicator')?.getBoundingClientRect();
+          const elevator = document.querySelector('aqp-scroll-down-indicator')?.getBoundingClientRect();
           if (!toolbar || !elevator) return false;
           return !(elevator.left > toolbar.right || elevator.right < toolbar.left || elevator.top > toolbar.bottom || elevator.bottom < toolbar.top);
         });
@@ -554,7 +554,7 @@ test.describe('Interview Review — all three outcomes, keyboard only', () => {
         // ── Hide Review (back to the base Results view), via keyboard ─────
         await tabUntil(page, async () => page.evaluate(() => (document.activeElement?.textContent || '').trim() === 'Hide Review'));
         await pressKey(page, 'Enter');
-        await expect(page.locator('app-interview-review')).toBeHidden();
+        await expect(page.locator('aqp-interview-review')).toBeHidden();
         await expect(page.locator('.score-pct')).toHaveText(resultsScore); // unchanged by opening/filtering/closing review
 
         // ── Reach Export Report from here, via keyboard ───────────────────
@@ -751,7 +751,7 @@ test.describe('Interview Review focus management (fix regression)', () => {
 
     await tabUntil(page, async () => page.evaluate(() => (document.activeElement?.textContent || '').trim() === 'Hide Review'));
     await pressKey(page, 'Enter');
-    await expect(page.locator('app-interview-review')).toBeHidden();
+    await expect(page.locator('aqp-interview-review')).toBeHidden();
 
     const after = await page.evaluate(() => ({
       tag: document.activeElement?.tagName,
@@ -779,7 +779,7 @@ test.describe('Interview Review focus management (fix regression)', () => {
       expect(identity, `cycle ${cycle}: toggle button identity lost — it was recreated`).toBe('review-toggle');
 
       await pressKey(page, 'Enter'); // close
-      await expect(page.locator('app-interview-review')).toBeHidden();
+      await expect(page.locator('aqp-interview-review')).toBeHidden();
       const afterClose = await page.evaluate(() => ({
         tag: document.activeElement?.tagName,
         identity: document.activeElement?.getAttribute('data-test-identity'),
@@ -799,7 +799,7 @@ test.describe('Interview Review focus management (fix regression)', () => {
     await expect(page.locator('#interview-review-heading')).toBeFocused();
     await tabUntil(page, async () => page.evaluate(() => (document.activeElement?.textContent || '').trim() === 'Hide Review'));
     await pressKey(page, 'Enter');
-    await expect(page.locator('app-interview-review')).toBeHidden();
+    await expect(page.locator('aqp-interview-review')).toBeHidden();
 
     // Navigate away while the component (and its focus-management effect)
     // is still live — destruction must not throw or leave a pending
@@ -813,11 +813,11 @@ test.describe('Interview Review focus management (fix regression)', () => {
   test('mouse/touch: clicking "Review Answers" still opens it, and the same button still closes it', async ({ page }) => {
     await reachResults(page);
     await page.getByRole('button', { name: 'Review Answers' }).click();
-    await expect(page.locator('app-interview-review')).toBeVisible();
+    await expect(page.locator('aqp-interview-review')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Hide Review' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Hide Review' }).click();
-    await expect(page.locator('app-interview-review')).toBeHidden();
+    await expect(page.locator('aqp-interview-review')).toBeHidden();
     await expect(page.getByRole('button', { name: 'Review Answers' })).toBeVisible();
   });
 

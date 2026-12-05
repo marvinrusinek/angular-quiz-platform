@@ -107,9 +107,9 @@ describe('ReturnComponent — Results actions', () => {
     expect(anchors()).toHaveLength(3);
   });
 
-  it('no longer offers a "Back to Codelab" action or external link', () => {
-    expect(fixture.nativeElement.textContent).not.toContain('Back to Codelab');
-    expect(fixture.nativeElement.querySelector('a[href*="codelab.fun"]')).toBeNull();
+  it('offers no external-site action or link (only in-app navigation)', () => {
+    expect(fixture.nativeElement.textContent).not.toMatch(/Back to (the )?(original |external )?site/i);
+    expect(fixture.nativeElement.querySelector('a[href^="http"]')).toBeNull();
   });
 
   it('navigates to /progress when activated, without running the quiz-reset paths', () => {

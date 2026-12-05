@@ -27,14 +27,14 @@ import { AnswerAnnouncementCoordinatorService } from '@shared/services/features/
 
 import { VerdictNoticeComponent } from '../../components/verdict-notice/verdict-notice.component';
 import { QuizComponent } from './quiz.component';
-import { CodelabQuizHeaderComponent } from './quiz-header/quiz-header.component';
+import { QuizHeaderComponent } from './quiz-header/quiz-header.component';
 
 @Component({
-  selector: 'codelab-quiz-header',
+  selector: 'aqp-quiz-header',
   standalone: true,
   template: '<button type="button" class="quiz-header__logo">Angular Quiz Platform</button>',
   providers: [{
-    provide: CodelabQuizHeaderComponent,
+    provide: QuizHeaderComponent,
     useExisting: forwardRef(() => QuizHeaderFocusStub)
   }]
 })
@@ -310,14 +310,14 @@ describe('QuizComponent — entry and question focus', () => {
   it('starts at the existing logo button on initial quiz entry', () => {
     TestBed.tick();
     expect(document.activeElement).toBe(
-      host().querySelector('codelab-quiz-header button.quiz-header__logo')
+      host().querySelector('aqp-quiz-header button.quiz-header__logo')
     );
   });
 
   it('does not mark an arrival handled when the logo could not be focused, and succeeds on the next run without reclaiming focus after', () => {
     TestBed.tick(); // initial entry (question 1) is handled normally
     component.totalQuestions.set(2);
-    const logo = host().querySelector('codelab-quiz-header button.quiz-header__logo') as HTMLElement;
+    const logo = host().querySelector('aqp-quiz-header button.quiz-header__logo') as HTMLElement;
     const answer = document.createElement('button');
     host().appendChild(answer);
     answer.focus();
@@ -374,7 +374,7 @@ describe('QuizComponent — entry and question focus', () => {
       'announceQuestionArrival'
     ).mockImplementation(() => undefined);
     TestBed.tick();
-    const logo = host().querySelector('codelab-quiz-header button.quiz-header__logo') as HTMLElement;
+    const logo = host().querySelector('aqp-quiz-header button.quiz-header__logo') as HTMLElement;
     const answer = document.createElement('button');
     host().appendChild(answer);
     component.totalQuestions.set(2);

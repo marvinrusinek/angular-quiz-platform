@@ -31,7 +31,7 @@ import {
  * RENDERS both.
  */
 @Component({
-  selector: 'app-interview-certificate-status',
+  selector: 'aqp-interview-certificate-status',
   standalone: true,
   imports: [RouterLink, IntroExposedTextDirective],
   templateUrl: './interview-certificate-status.component.html',

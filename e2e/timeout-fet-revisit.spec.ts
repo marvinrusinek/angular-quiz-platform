@@ -41,7 +41,7 @@ const quizData = JSON.parse(
 const cdQuiz = quizData.find((q: any) => (q.quizId || q.id) === 'fixture-doohickeys');
 const diQuiz = quizData.find((q: any) => (q.quizId || q.id) === 'fixture-gadgets');
 
-const HEADING = 'codelab-quiz-content h3';
+const HEADING = 'aqp-quiz-content h3';
 const MSG = '.instructions-message';
 const NEXT_BTN = '.nav-btn[aria-label="Next Question"]';
 const PREV_BTN = '.nav-btn[aria-label="Previous Question"]';

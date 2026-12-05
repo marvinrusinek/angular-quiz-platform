@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 
 import { scrollToTopOnEntry } from './scroll-to-top-on-entry';
 
-@Component({ selector: 'codelab-scroll-probe', standalone: true, template: '' })
+@Component({ selector: 'aqp-scroll-probe', standalone: true, template: '' })
 class ProbeComponent {
   constructor() {
     scrollToTopOnEntry();

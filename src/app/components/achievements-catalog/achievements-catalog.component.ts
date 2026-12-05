@@ -21,7 +21,7 @@ import { IntroExposedTextDirective } from '../../containers/introduction/intro-e
  * Pure presentation: it takes an already-resolved list of {definition, earned}; renders nothing when the list is empty.
  */
 @Component({
-  selector: 'codelab-achievements-catalog',
+  selector: 'aqp-achievements-catalog',
   standalone: true,
   imports: [IntroExposedTextDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,

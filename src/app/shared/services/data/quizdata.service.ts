@@ -525,7 +525,7 @@ export class QuizDataService {
   // and had zero production callers: getOptions() was called from nowhere;
   // getAllExplanationTextsForQuiz()'s only caller,
   // CqcOrchestratorService#runFetchQuestionsAndExplanationTexts, is itself
-  // called only by CodelabQuizContentComponent#fetchQuestionsAndExplanationTexts,
+  // called only by QuizContentComponent#fetchQuestionsAndExplanationTexts,
   // which has zero callers of its own.
 
   async asyncOperationToSetQuestion(quizId: string, currentQuestionIndex: number): Promise<void> {

@@ -4,7 +4,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatTooltip } from '@angular/material/tooltip';
 import { By } from '@angular/platform-browser';
 
-import { CodelabQuizHeaderComponent } from './quiz-header.component';
+import { QuizHeaderComponent } from './quiz-header.component';
 import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
 import { QuizService } from '@shared/services/data/quiz.service';
 
@@ -15,7 +15,7 @@ import { QuizService } from '@shared/services/data/quiz.service';
  * TopicQuizMetadataService — the same service the S6h Guard and S6f
  * resolver already depend on for this route.
  */
-describe('CodelabQuizHeaderComponent', () => {
+describe('QuizHeaderComponent', () => {
   let metadataApi: any;
   let quizService: any;
 
@@ -28,7 +28,7 @@ describe('CodelabQuizHeaderComponent', () => {
     quizService = { quizId };
 
     TestBed.configureTestingModule({
-      imports: [CodelabQuizHeaderComponent],
+      imports: [QuizHeaderComponent],
       providers: [
         { provide: TopicQuizMetadataService, useValue: metadataApi },
         { provide: QuizService, useValue: quizService },
@@ -49,7 +49,7 @@ describe('CodelabQuizHeaderComponent', () => {
     metadataApi.questionCountByQuiz.mockReturnValue(new Map([['rxjs', 10]]));
     metadataApi.milestoneFor.mockReturnValue('RxJS');
 
-    const fixture = TestBed.createComponent(CodelabQuizHeaderComponent);
+    const fixture = TestBed.createComponent(QuizHeaderComponent);
     fixture.detectChanges();
 
     expect(fixture.componentInstance.currentQuiz()?.milestone).toBe('RxJS');
@@ -61,7 +61,7 @@ describe('CodelabQuizHeaderComponent', () => {
     metadataApi.questionCountByQuiz.mockReturnValue(new Map([['typescript', 5]]));
     metadataApi.milestoneFor.mockReturnValue('TypeScript');
 
-    const fixture = TestBed.createComponent(CodelabQuizHeaderComponent);
+    const fixture = TestBed.createComponent(QuizHeaderComponent);
     fixture.detectChanges();
 
     expect(fixture.componentInstance.currentQuiz()?.milestone).toBe('TypeScript');
@@ -69,7 +69,7 @@ describe('CodelabQuizHeaderComponent', () => {
 
   it('focuses the existing logo button without adding another focus stop', () => {
     configure('rxjs');
-    const fixture = TestBed.createComponent(CodelabQuizHeaderComponent);
+    const fixture = TestBed.createComponent(QuizHeaderComponent);
     fixture.detectChanges();
     fixture.componentInstance.focusLogo();
     const link = fixture.nativeElement.querySelector('button.quiz-header__logo');
@@ -81,7 +81,7 @@ describe('CodelabQuizHeaderComponent', () => {
 
   it('names the shortcuts button once without a redundant tooltip description', () => {
     configure('rxjs');
-    const fixture = TestBed.createComponent(CodelabQuizHeaderComponent);
+    const fixture = TestBed.createComponent(QuizHeaderComponent);
     fixture.detectChanges();
     TestBed.tick();
 
@@ -111,14 +111,14 @@ describe('CodelabQuizHeaderComponent', () => {
     configure('rxjs');
     metadataApi.questionCountByQuiz.mockReturnValue(new Map([['rxjs', 10]]));
     metadataApi.milestoneFor.mockReturnValue('RxJS');
-    const rxjsFixture = TestBed.createComponent(CodelabQuizHeaderComponent);
+    const rxjsFixture = TestBed.createComponent(QuizHeaderComponent);
     rxjsFixture.detectChanges();
     expect(rxjsFixture.componentInstance.currentQuiz()?.milestone).toBe('RxJS');
 
     configure('signals');
     metadataApi.questionCountByQuiz.mockReturnValue(new Map([['signals', 6]]));
     metadataApi.milestoneFor.mockReturnValue('Signals');
-    const signalsFixture = TestBed.createComponent(CodelabQuizHeaderComponent);
+    const signalsFixture = TestBed.createComponent(QuizHeaderComponent);
     signalsFixture.detectChanges();
     expect(signalsFixture.componentInstance.currentQuiz()?.milestone).toBe('Signals');
   });
@@ -130,7 +130,7 @@ describe('CodelabQuizHeaderComponent', () => {
     metadataApi.questionCountByQuiz.mockReturnValue(new Map([['typescript', 5]]));
     metadataApi.milestoneFor.mockReturnValue('TypeScript');
 
-    const fixture = TestBed.createComponent(CodelabQuizHeaderComponent);
+    const fixture = TestBed.createComponent(QuizHeaderComponent);
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
@@ -157,7 +157,7 @@ describe('CodelabQuizHeaderComponent', () => {
     metadataApi.questionCountByQuiz.mockReturnValue(new Map([['typescript', 5]]));
     metadataApi.milestoneFor.mockReturnValue('TypeScript');
 
-    const fixture = TestBed.createComponent(CodelabQuizHeaderComponent);
+    const fixture = TestBed.createComponent(QuizHeaderComponent);
     fixture.detectChanges();
 
     const link = (fixture.nativeElement as HTMLElement).querySelector('mat-card-header > button') as HTMLButtonElement;
@@ -185,7 +185,7 @@ describe('CodelabQuizHeaderComponent', () => {
     configure('rxjs');
     metadataApi.questionCountByQuiz.mockReturnValue(new Map()); // empty — not loaded yet
 
-    const fixture = TestBed.createComponent(CodelabQuizHeaderComponent);
+    const fixture = TestBed.createComponent(QuizHeaderComponent);
     fixture.detectChanges();
 
     expect(fixture.componentInstance.currentQuiz()).toBeNull();
@@ -195,7 +195,7 @@ describe('CodelabQuizHeaderComponent', () => {
     configure('nope');
     metadataApi.questionCountByQuiz.mockReturnValue(new Map([['rxjs', 10]])); // 'nope' absent
 
-    const fixture = TestBed.createComponent(CodelabQuizHeaderComponent);
+    const fixture = TestBed.createComponent(QuizHeaderComponent);
     fixture.detectChanges();
 
     expect(fixture.componentInstance.currentQuiz()).toBeNull();
@@ -203,7 +203,7 @@ describe('CodelabQuizHeaderComponent', () => {
 
   it('renders nothing (null) when quizService.quizId is empty', () => {
     configure('');
-    const fixture = TestBed.createComponent(CodelabQuizHeaderComponent);
+    const fixture = TestBed.createComponent(QuizHeaderComponent);
     fixture.detectChanges();
 
     expect(fixture.componentInstance.currentQuiz()).toBeNull();
@@ -215,7 +215,7 @@ describe('CodelabQuizHeaderComponent', () => {
     metadataApi.questionCountByQuiz.mockReturnValue(new Map([['rxjs', 10]]));
     metadataApi.milestoneFor.mockReturnValue('RxJS');
 
-    const fixture = TestBed.createComponent(CodelabQuizHeaderComponent);
+    const fixture = TestBed.createComponent(QuizHeaderComponent);
     fixture.detectChanges();
 
     // Structural proof: the component's only quiz-data dependency is the

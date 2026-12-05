@@ -89,7 +89,7 @@ describe('InterviewHistoryDetailComponent — Narrator reading stops', () => {
     expect(el.querySelector('header')).toBeNull();
     const bar = el.querySelector('.ihd__bar')!;
     expect(bar.tagName).toBe('DIV');
-    expect(bar.firstElementChild!.tagName).toBe('CODELAB-THEME-TOGGLE');
+    expect(bar.firstElementChild!.tagName).toBe('AQP-THEME-TOGGLE');
     const groups = Array.from(bar.querySelectorAll('.ihd__heading > [role="group"]'));
     expect(groups).toHaveLength(3);
     expect(groups.map((g) => g.querySelector('.intro-exposed-text')!.textContent!.trim())).toEqual([

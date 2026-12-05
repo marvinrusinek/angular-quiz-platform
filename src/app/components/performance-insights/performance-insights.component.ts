@@ -41,7 +41,7 @@ export const TOPICS_COLLAPSED_COUNT = 5;
  * this links to Interview History instead.
  */
 @Component({
-  selector: 'codelab-performance-insights',
+  selector: 'aqp-performance-insights',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, IntroExposedTextDirective],

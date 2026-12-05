@@ -26,8 +26,8 @@ describe('quiz.component.html: the timer-expiry explanation is one exposed text 
   });
 
   it('exactly one exposed text node carries the explanation, right after the heading, only while it is live', () => {
-    expect(html.match(/appIntroExposedText/g)).toHaveLength(1);
-    expect(html).toMatch(/<\/h3>[\s\S]*?@if \(timeoutExplanationSpoken\(\); as spoken\) \{\s*<span \[appIntroExposedText\]="spoken" exposedTextMode="cover"><\/span>/);
+    expect(html.match(/aqpIntroExposedText/g)).toHaveLength(1);
+    expect(html).toMatch(/<\/h3>[\s\S]*?@if \(timeoutExplanationSpoken\(\); as spoken\) \{\s*<span \[aqpIntroExposedText\]="spoken" exposedTextMode="cover"><\/span>/);
   });
 
   it('the spoken text is limited to a LIVE expiry of the CURRENT question (never a stale or previous question\'s)', () => {

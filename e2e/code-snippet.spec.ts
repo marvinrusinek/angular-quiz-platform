@@ -29,11 +29,11 @@ import { expectSubmitDialogOpen } from './support/submit-dialog';
 
 const codeQuiz = quizData.find((q: any) => (q.quizId || q.id) === 'fixture-whatsits');
 
-const HEADING = 'codelab-quiz-content h3';
-const FEEDBACK = 'codelab-quiz-feedback';
+const HEADING = 'aqp-quiz-content h3';
+const FEEDBACK = 'aqp-quiz-feedback';
 const NEXT_BTN = '.nav-btn[aria-label="Next Question"]';
 const RESULTS_BTN = '.show-results-btn';
-const SNIPPET = 'app-code-snippet';
+const SNIPPET = 'aqp-code-snippet';
 const RESULTS_URL = /\/interview\/results\/[^/?#]+/;
 
 async function gotoQuestion(page: Page, quiz: string, n: number) {
@@ -157,11 +157,11 @@ test.describe('Code snippet — Topic Quiz', () => {
 
   /**
    * Structural containment, not merely visual adjacency. A CSS-only fix (e.g.
-   * `h3 + app-code-snippet { border-color: ... }`) can make the snippet LOOK
+   * `h3 + aqp-code-snippet { border-color: ... }`) can make the snippet LOOK
    * attached to the question box while remaining a plain sibling in the DOM —
    * bounding-box Y-ordering checks (see the test above) cannot tell the
    * difference. This test asserts real DOM containment via `Node.contains()`,
-   * which only a genuine `<div class="question-box"><h3/><app-code-snippet/>
+   * which only a genuine `<div class="question-box"><h3/><aqp-code-snippet/>
    * </div>` structure can satisfy.
    */
   test('the question box structurally CONTAINS the heading and the code snippet as real DOM children', async ({ page }) => {
@@ -171,13 +171,13 @@ test.describe('Code snippet — Topic Quiz', () => {
     const withSnippet = await page.evaluate(() => {
       const box = document.querySelector('.question-box');
       const heading = box?.querySelector('h3') ?? null;
-      const snippet = box?.querySelector('app-code-snippet') ?? null;
+      const snippet = box?.querySelector('aqp-code-snippet') ?? null;
       const optionRows = Array.from(document.querySelectorAll('.option-row'));
       return {
         boxExists: !!box,
         headingIsDescendantOfBox: !!box && !!heading && box.contains(heading),
         snippetIsDescendantOfBox: !!box && !!snippet && box.contains(snippet),
-        snippetCountInDocument: document.querySelectorAll('app-code-snippet').length,
+        snippetCountInDocument: document.querySelectorAll('aqp-code-snippet').length,
         anyOptionRowInsideBox: !!box && optionRows.some((row) => box.contains(row)),
         optionRowCount: optionRows.length
       };
@@ -198,7 +198,7 @@ test.describe('Code snippet — Topic Quiz', () => {
       return {
         boxExists: !!box,
         headingExists: !!box?.querySelector('h3'),
-        snippetExistsAnywhere: document.querySelectorAll('app-code-snippet').length
+        snippetExistsAnywhere: document.querySelectorAll('aqp-code-snippet').length
       };
     });
     expect(withoutSnippet.boxExists).toBe(true);
@@ -318,7 +318,7 @@ test.describe('Code snippet — Interview Mode', () => {
     await page.waitForURL(RESULTS_URL);
 
     await page.locator('button:has-text("Review Answers")').click();
-    await expect(page.locator('app-interview-review')).toHaveCount(1, { timeout: 30_000 });
+    await expect(page.locator('aqp-interview-review')).toHaveCount(1, { timeout: 30_000 });
 
     const tsItem = page.locator('.rv-item').filter({ has: page.locator('.code-snippet__filename') });
     await expect(tsItem).toHaveCount(1);
@@ -399,7 +399,7 @@ test.describe('Code snippet — accessibility & responsive', () => {
     await page.locator('button:has-text("Submit Assessment")').last().click();
     await page.waitForURL(RESULTS_URL);
     await page.locator('button:has-text("Review Answers")').click();
-    await expect(page.locator('app-interview-review')).toHaveCount(1, { timeout: 30_000 });
+    await expect(page.locator('aqp-interview-review')).toHaveCount(1, { timeout: 30_000 });
 
     const tsItem = page.locator('.rv-item').filter({ has: page.locator('.code-snippet__filename') });
     await expect(tsItem.locator(SNIPPET)).toBeVisible();
@@ -408,7 +408,7 @@ test.describe('Code snippet — accessibility & responsive', () => {
     // (before the fix the whole page grew to the code line's width and was shifted off both edges, so its left edge could never be
     // scrolled to).
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
-    const box = await page.locator('codelab-interview-results').evaluate((el) => {
+    const box = await page.locator('aqp-interview-results').evaluate((el) => {
       const r = el.getBoundingClientRect();
       return { left: r.left, right: r.right, viewport: window.innerWidth };
     });

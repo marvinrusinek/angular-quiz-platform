@@ -17,7 +17,7 @@ import { IntroExposedTextDirective } from '../../containers/introduction/intro-e
  * quiz-start flow / Interview Builder). No recommendation logic lives here.
  */
 @Component({
-  selector: 'codelab-recommended-next-quiz',
+  selector: 'aqp-recommended-next-quiz',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TitleCasePipe, IntroExposedTextDirective],

@@ -30,7 +30,7 @@
                becomes a stray text node. -->
           <span class="intro-subtitle-text" role="group" tabindex="0">
             <span class="intro-subtitle-visible" data-intro-visible aria-hidden="true">{{ subtitleLinesSig()[0] }}<br />{{ subtitleLinesSig()[1] }}</span>
-            <span [appIntroExposedText]="subtitleExposedTextSig()" exposedTextMode="clone"></span>
+            <span [aqpIntroExposedText]="subtitleExposedTextSig()" exposedTextMode="clone"></span>
           </span>
         </mat-card-subtitle>
       </mat-card-title-group>
@@ -77,7 +77,7 @@
             <span>~{{ estimatedMinutesSig() }} min</span>
           </span>
         </div>
-        <span [appIntroExposedText]="quizMetaExposedTextSig()" exposedTextMode="justify"></span>
+        <span [aqpIntroExposedText]="quizMetaExposedTextSig()" exposedTextMode="justify"></span>
       </div>
     </div>
 

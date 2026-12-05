@@ -501,7 +501,7 @@ describe('PerformanceInsightsComponent', () => {
       expect(norm(link)).toBe('View interview history');
       // No embedded chart or duplicate trend widget.
       expect(q('svg')).toBeNull();
-      expect(q('app-performance-trends')).toBeNull();
+      expect(q('aqp-performance-trends')).toBeNull();
     });
 
     it('discloses that only recent activity is counted, for the sources present', () => {

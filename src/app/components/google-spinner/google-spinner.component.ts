@@ -7,7 +7,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
  * inside any loading placeholder.
  */
 @Component({
-  selector: 'app-google-spinner',
+  selector: 'aqp-google-spinner',
   standalone: true,
   imports: [],
   templateUrl: './google-spinner.component.html',

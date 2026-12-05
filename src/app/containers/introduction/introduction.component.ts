@@ -56,7 +56,7 @@ export interface QuizPreferencesModel {
 }
 
 @Component({
-  selector: 'codelab-quiz-intro',
+  selector: 'aqp-quiz-intro',
   standalone: true,
   imports: [
     IntroExposedTextDirective,

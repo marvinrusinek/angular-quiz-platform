@@ -132,7 +132,7 @@ test.describe('multi-answer incremental highlighting (3-correct question)', () =
   test('a wrong pick does NOT poison later correct clicks\' messages (correct -> wrong -> correct -> correct)', async ({ page }) => {
     const correct = await openDiMulti(page);
     const wrong = [0, 1, 2, 3].find((i) => !correct.includes(i))!;
-    const FEEDBACK = 'codelab-quiz-feedback';
+    const FEEDBACK = 'aqp-quiz-feedback';
 
     // Click 1: correct.
     await page.locator('.option-row').nth(correct[0]).click({ timeout: 15_000 });

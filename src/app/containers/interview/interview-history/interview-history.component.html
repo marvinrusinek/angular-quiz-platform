@@ -3,7 +3,7 @@
     <!-- tabindex="-1": programmatically focusable only, never a Tab stop.
          Focused once on entry (see focusEntryTarget()). -->
     <h1 #historyHeading class="interview-history__title" tabindex="-1" i18n>Interview History</h1>
-    <codelab-theme-toggle />
+    <aqp-theme-toggle />
   </header>
 
   @if (!hasHistory()) {
@@ -40,28 +40,28 @@
             }
           </dd>
         </span>
-        <span [appIntroExposedText]="completedPhrase()" exposedTextMode="cover"></span>
+        <span [aqpIntroExposedText]="completedPhrase()" exposedTextMode="cover"></span>
       </div>
       <div role="group">
         <span class="ih-stat__visible" data-intro-visible aria-hidden="true">
           <dt data-intro-font-ref i18n>Best Score</dt>
           <dd>{{ trends().best }}%</dd>
         </span>
-        <span [appIntroExposedText]="bestPhrase()" exposedTextMode="cover"></span>
+        <span [aqpIntroExposedText]="bestPhrase()" exposedTextMode="cover"></span>
       </div>
       <div role="group">
         <span class="ih-stat__visible" data-intro-visible aria-hidden="true">
           <dt data-intro-font-ref i18n>Average Score</dt>
           <dd>{{ trends().average }}%</dd>
         </span>
-        <span [appIntroExposedText]="averagePhrase()" exposedTextMode="cover"></span>
+        <span [aqpIntroExposedText]="averagePhrase()" exposedTextMode="cover"></span>
       </div>
       <div role="group">
         <span class="ih-stat__visible" data-intro-visible aria-hidden="true">
           <dt data-intro-font-ref i18n>Latest Score</dt>
           <dd>{{ trends().latest }}%</dd>
         </span>
-        <span [appIntroExposedText]="latestPhrase()" exposedTextMode="cover"></span>
+        <span [aqpIntroExposedText]="latestPhrase()" exposedTextMode="cover"></span>
       </div>
     </dl>
 
@@ -138,7 +138,7 @@
                 >{{ completionLabel(c.entry) }}</span>
               </span>
               <span
-                [appIntroExposedText]="headingPhrase(c.entry, c.number)"
+                [aqpIntroExposedText]="headingPhrase(c.entry, c.number)"
                 exposedTextMode="cover"
                 exposedSingleRow
               ></span>
@@ -156,7 +156,7 @@
                 <p class="ih-card__date">{{ formatDate(c.entry.completedAt) }}</p>
               </div>
               <span
-                [appIntroExposedText]="metaPhrase(c.entry)"
+                [aqpIntroExposedText]="metaPhrase(c.entry)"
                 exposedTextMode="cover"
               ></span>
             </div>
@@ -172,7 +172,7 @@
                   </dd>
                 </span>
                 <span
-                  [appIntroExposedText]="scorePhrase(c.entry)"
+                  [aqpIntroExposedText]="scorePhrase(c.entry)"
                   exposedTextMode="cover"
                 ></span>
               </div>
@@ -182,7 +182,7 @@
                   <dd>{{ duration(c.entry.durationSeconds) }}</dd>
                 </span>
                 <span
-                  [appIntroExposedText]="durationPhrase(c.entry)"
+                  [aqpIntroExposedText]="durationPhrase(c.entry)"
                   exposedTextMode="cover"
                 ></span>
               </div>
@@ -195,7 +195,7 @@
                      words, which cannot be spread across the stat; one row over
                      the group's own box covers it instead. -->
                 <span
-                  [appIntroExposedText]="difficultyPhrase(c.entry)"
+                  [aqpIntroExposedText]="difficultyPhrase(c.entry)"
                   exposedTextMode="cover"
                   exposedTextBox="group"
                   exposedSingleRow
@@ -218,7 +218,7 @@
                   </ul>
                 </span>
                 <span
-                  [appIntroExposedText]="topicsPhrase(c.topics)"
+                  [aqpIntroExposedText]="topicsPhrase(c.topics)"
                   exposedTextMode="cover"
                   exposedTextBox="group"
                   exposedSingleRow
@@ -268,5 +268,5 @@
 
   <!-- Floating elevator chevron (down → up at the extremes). Self-contained;
        only shows when the page can scroll. Same control as Quiz Selection/Results. -->
-  <app-scroll-down-indicator />
+  <aqp-scroll-down-indicator />
 </div>

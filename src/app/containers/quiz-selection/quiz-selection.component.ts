@@ -88,7 +88,7 @@ import {
 } from '@shared/utils/quiz-search';
 
 @Component({
-  selector: 'codelab-quiz-selection',
+  selector: 'aqp-quiz-selection',
   standalone: true,
   imports: [
     NgClass,

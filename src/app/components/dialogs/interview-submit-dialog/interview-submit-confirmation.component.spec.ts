@@ -10,7 +10,7 @@ const DATA: InterviewSubmitDialogData = { answered: 7, unanswered: 3, timeRemain
 @Component({
   standalone: true,
   imports: [InterviewSubmitConfirmationComponent],
-  template: `<button id="opener" type="button">Submit Assessment</button><codelab-interview-submit-confirmation (closed)="results.push($event)" />`
+  template: `<button id="opener" type="button">Submit Assessment</button><aqp-interview-submit-confirmation (closed)="results.push($event)" />`
 })
 class HostComponent {
   readonly results: boolean[] = [];

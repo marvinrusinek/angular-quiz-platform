@@ -32,7 +32,7 @@ import { IntroExposedTextDirective } from '../../introduction/intro-exposed-text
  * Recommended Next Quiz are likewise untouched.
  */
 @Component({
-  selector: 'codelab-weak-areas-practice-results',
+  selector: 'aqp-weak-areas-practice-results',
   standalone: true,
   imports: [ThemeToggleComponent, ScrollDownIndicatorComponent, IntroExposedTextDirective],
   templateUrl: './weak-areas-practice-results.component.html',

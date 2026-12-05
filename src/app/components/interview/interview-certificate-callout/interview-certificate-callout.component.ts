@@ -19,7 +19,7 @@ import {
  * next-action / accessible-summary helpers as the Results status card.
  */
 @Component({
-  selector: 'app-interview-certificate-callout',
+  selector: 'aqp-interview-certificate-callout',
   standalone: true,
   imports: [IntroExposedTextDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,

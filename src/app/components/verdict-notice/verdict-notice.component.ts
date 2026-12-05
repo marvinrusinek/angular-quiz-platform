@@ -9,7 +9,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
  * button, so it is in the tab order and activates with Enter and Space.
  */
 @Component({
-  selector: 'codelab-verdict-notice',
+  selector: 'aqp-verdict-notice',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './verdict-notice.component.html',

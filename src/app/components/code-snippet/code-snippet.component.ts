@@ -64,7 +64,7 @@ function escapeHtml(text: string): string {
  * `afterNextRender`/`afterRenderEffect` anywhere here.
  */
 @Component({
-  selector: 'app-code-snippet',
+  selector: 'aqp-code-snippet',
   standalone: true,
   imports: [],
   templateUrl: './code-snippet.component.html',

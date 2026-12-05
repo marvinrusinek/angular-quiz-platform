@@ -44,7 +44,7 @@ import { ThemeToggleComponent } from '../../../components/theme-toggle/theme-tog
  * `@media print`), so it doubles as a portfolio artifact.
  */
 @Component({
-  selector: 'codelab-interview-certificate',
+  selector: 'aqp-interview-certificate',
   standalone: true,
   imports: [RouterLink, ThemeToggleComponent],
   templateUrl: './interview-certificate.component.html',

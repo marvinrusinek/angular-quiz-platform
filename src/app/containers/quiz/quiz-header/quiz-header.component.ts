@@ -15,7 +15,7 @@ import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metada
 import { QuizService } from '@shared/services/data/quiz.service';
 
 @Component({
-  selector: 'codelab-quiz-header',
+  selector: 'aqp-quiz-header',
   standalone: true,
   imports: [
     NgOptimizedImage,
@@ -28,7 +28,7 @@ import { QuizService } from '@shared/services/data/quiz.service';
   styleUrls: ['./quiz-header.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class CodelabQuizHeaderComponent {
+export class QuizHeaderComponent {
   // ── injects ─────────────────────────────────────────────────────
   private readonly metadataApi = inject(TopicQuizMetadataService);
   private readonly quizService = inject(QuizService);

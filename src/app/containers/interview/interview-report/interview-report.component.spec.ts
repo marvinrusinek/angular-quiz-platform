@@ -309,7 +309,7 @@ describe('InterviewReportComponent', () => {
     });
 
     it('renders EVERY reviewed question through the existing Review component', () => {
-      expect(q('app-interview-review')).not.toBeNull();
+      expect(q('aqp-interview-review')).not.toBeNull();
       expect(qa('article.rv-item')).toHaveLength(3);
     });
 
@@ -321,7 +321,7 @@ describe('InterviewReportComponent', () => {
     });
 
     it('shows correct answer(s), explanations and the flagged (marked-for-review) state', () => {
-      const all = text(q('app-interview-review'));
+      const all = text(q('aqp-interview-review'));
       expect(all).toContain('Correct answers:');
       expect(all).toContain('navigate() is the Router API.');
       expect(all).toContain('CanActivate guards routes.');
@@ -329,8 +329,8 @@ describe('InterviewReportComponent', () => {
     });
 
     it('renders the code snippet through the existing sanitized path', () => {
-      expect(q('app-code-snippet')).not.toBeNull();
-      expect(text(q('app-code-snippet'))).toContain('router.navigate');
+      expect(q('aqp-code-snippet')).not.toBeNull();
+      expect(text(q('aqp-code-snippet'))).toContain('router.navigate');
     });
 
     it("the report's own controls are only Print and Back — it adds no filtering of its own", () => {

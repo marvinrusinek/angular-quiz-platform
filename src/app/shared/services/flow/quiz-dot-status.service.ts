@@ -90,7 +90,7 @@ export class QuizDotStatusService {
   activeDotClickStatus = new Map<number, 'correct' | 'wrong'>();
   timerExpiredUnanswered = new Set<number>();
   // Durable record of questions whose timer expired (keyed by the same
-  // CodelabQuizContentComponent display index as timedOutIdxSubject). Unlike
+  // QuizContentComponent display index as timedOutIdxSubject). Unlike
   // timerExpiredUnanswered it is NEVER deleted by updateDotStatus, and unlike
   // timedOutIdxSubject it is NOT reset on navigation — so the heading keeps the
   // FET on revisit for ANY timed-out question. Cleared only on full reset.

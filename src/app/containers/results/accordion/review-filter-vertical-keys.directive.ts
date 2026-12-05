@@ -11,7 +11,7 @@ import { DestroyRef, Directive, ElementRef, inject } from '@angular/core';
  * screen reader keep their normal behaviour. Left/Right, Home/End, Space/Enter are untouched.
  */
 @Directive({
-  selector: '[codelabLetVerticalKeysPass]',
+  selector: '[aqpLetVerticalKeysPass]',
   standalone: true
 })
 export class ReviewFilterVerticalKeysDirective {

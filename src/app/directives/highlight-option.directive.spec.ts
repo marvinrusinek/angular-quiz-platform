@@ -58,7 +58,7 @@ function makeConfig(overrides: Partial<SharedOptionConfig> = {}): SharedOptionCo
 
 function makeBinding(option: Option, overrides: Partial<OptionBindings> = {}): OptionBindings {
   return {
-    appHighlightOption: true,
+    aqpHighlightOption: true,
     index: 0,
     option,
     isCorrect: null,
@@ -102,8 +102,8 @@ function makeBinding(option: Option, overrides: Partial<OptionBindings> = {}): O
   template: `
     <div
       class="opt"
-      appHighlightOption
-      #dir="appHighlightOption"
+      aqpHighlightOption
+      #dir="aqpHighlightOption"
       [sharedOptionConfig]="config()"
       [optionBinding]="binding()"
       (resetBackground)="resetBackgroundEvents.push($event)"

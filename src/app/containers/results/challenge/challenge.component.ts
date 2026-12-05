@@ -18,7 +18,7 @@ import { QuizService } from '@shared/services/data/quiz.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';
 
 @Component({
-  selector: 'codelab-results-challenge',
+  selector: 'aqp-results-challenge',
   standalone: true,
   imports: [],
   templateUrl: './challenge.component.html',
@@ -56,7 +56,7 @@ export class ChallengeComponent implements OnInit {
     percentage: this.percentageCorrect(),
     completionTime: this.timerService.calculateTotalElapsedTime(this.timerService.elapsedTimes)
   };
-  codelabUrl = 'https://www.codelab.fun';
+  shareUrl = 'https://marvinrusinek.github.io/angular-quiz-platform/';
 
   ngOnInit(): void {
     // Get quizId from service (most reliable) or from route params

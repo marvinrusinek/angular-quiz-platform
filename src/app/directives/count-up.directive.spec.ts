@@ -9,7 +9,7 @@ import { CountUpDirective } from './count-up.directive';
   template: `
     <span
       class="n"
-      [appCountUp]="value"
+      [aqpCountUp]="value"
       [countUpDelay]="0"
     ></span>
   `

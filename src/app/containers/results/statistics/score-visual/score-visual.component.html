@@ -30,7 +30,7 @@
       <div class="label" data-intro-font-ref>Score</div>
     </div>
   </div>
-  <span [appIntroExposedText]="circleAria()" exposedTextMode="cover" exposedTextBox="group"></span>
+  <span [aqpIntroExposedText]="circleAria()" exposedTextMode="cover" exposedTextBox="group"></span>
 </div>
 
 <!-- Score Breakdown: one group, one exposed text item. The visible rows are
@@ -45,7 +45,7 @@
     <span class="breakdown-item timed-out">⏱ {{ timedOutText() }}</span>
     <span class="breakdown-item unanswered">○ {{ unansweredText() }}</span>
   </div>
-  <span [appIntroExposedText]="breakdownExposedText()" exposedTextMode="justify"></span>
+  <span [aqpIntroExposedText]="breakdownExposedText()" exposedTextMode="justify"></span>
 </div>
 
 <!-- Star Rating: a NEUTRAL wrapper (no role, so nothing like "group" or "graphic" is announced). The five
@@ -66,7 +66,7 @@
         </span>
       }
     </span>
-    <span [appIntroExposedText]="starsAria()" exposedTextMode="cover" exposedTextBox="group" exposedSingleRow></span>
+    <span [aqpIntroExposedText]="starsAria()" exposedTextMode="cover" exposedTextBox="group" exposedSingleRow></span>
   </span>
 </div>
 
@@ -85,5 +85,5 @@
     <span class="badge-icon">{{ badgeIcon() }}</span>
     <span class="badge-text" data-intro-font-ref>{{ badgeText() }}</span>
   </div>
-  <span [appIntroExposedText]="badgeText()" exposedTextMode="cover" exposedTextBox="group" exposedSingleRow></span>
+  <span [aqpIntroExposedText]="badgeText()" exposedTextMode="cover" exposedTextBox="group" exposedSingleRow></span>
 </div>

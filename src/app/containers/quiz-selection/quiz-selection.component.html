@@ -16,7 +16,7 @@
       </div>
 
       <div class="qd-header__actions">
-        <codelab-theme-toggle class="selection-theme-toggle" />
+        <aqp-theme-toggle class="selection-theme-toggle" />
         <!-- A native button that opens GitHub in a new tab (a button rather than a link, so a link no longer directly
              precedes the hero heading). Opening GitHub does not confirm a star, so the message below only thanks the user. -->
         <button
@@ -55,7 +55,7 @@
             </p>
             <p class="version-note" i18n>Questions updated for Angular 22</p>
           </div>
-          <span [appIntroExposedText]="heroPassageSig()" exposedTextMode="spread" fitGroupWidth></span>
+          <span [aqpIntroExposedText]="heroPassageSig()" exposedTextMode="spread" fitGroupWidth></span>
         </div>
 
         @if (quizzes().length > 0) {
@@ -68,18 +68,18 @@
                  copy. -->
             <span class="stat" role="group">
               <span class="stat-visible" data-intro-visible aria-hidden="true">
-                <span class="stat-num" [appCountUp]="quizStats().quizCount" [countUpDelay]="0"></span>
+                <span class="stat-num" [aqpCountUp]="quizStats().quizCount" [countUpDelay]="0"></span>
                 <span class="stat-label" data-intro-font-ref i18n>Topics</span>
               </span>
-              <span [appIntroExposedText]="quizCountAccessibleLabelSig()" exposedTextMode="cover"></span>
+              <span [aqpIntroExposedText]="quizCountAccessibleLabelSig()" exposedTextMode="cover"></span>
             </span>
             <span class="stat-divider" aria-hidden="true"></span>
             <span class="stat" role="group">
               <span class="stat-visible" data-intro-visible aria-hidden="true">
-                <span class="stat-num" [appCountUp]="quizStats().questionCount" [countUpDelay]="140"></span>
+                <span class="stat-num" [aqpCountUp]="quizStats().questionCount" [countUpDelay]="140"></span>
                 <span class="stat-label" data-intro-font-ref i18n>Questions</span>
               </span>
-              <span [appIntroExposedText]="questionCountAccessibleLabelSig()" exposedTextMode="cover"></span>
+              <span [aqpIntroExposedText]="questionCountAccessibleLabelSig()" exposedTextMode="cover"></span>
             </span>
             <span class="stat-divider stat-divider--before-levels" aria-hidden="true"></span>
             <!-- Keep difficulty levels together on mobile without changing desktop layout. -->
@@ -94,11 +94,11 @@
                     @if (level.key === 'advanced') {
                       <span class="stat-num">{{ level.count }}</span>
                     } @else {
-                      <span class="stat-num" [appCountUp]="level.count" [countUpDelay]="(i + 2) * 140"></span>
+                      <span class="stat-num" [aqpCountUp]="level.count" [countUpDelay]="(i + 2) * 140"></span>
                     }
                     <span class="stat-label" data-intro-font-ref>{{ level.label }}</span>
                   </span>
-                  <span [appIntroExposedText]="levelAccessibleLabel(level)" exposedTextMode="cover"></span>
+                  <span [aqpIntroExposedText]="levelAccessibleLabel(level)" exposedTextMode="cover"></span>
                 </span>
               }
             </div>
@@ -127,7 +127,7 @@
     <!-- Entry cards. "Topic Quizzes" scrolls to the list below; "Weak Areas
          Practice" starts a session through the existing workflow (never a
          bare link: the route is guarded). -->
-    <codelab-dashboard-feature-cards
+    <aqp-dashboard-feature-cards
       class="qd-features"
       [weakAreasReady]="weakAreasReady()"
       [weakAreasBusy]="weakAreasBusy()"
@@ -144,7 +144,7 @@
     <!-- Show progress-driven content only after quiz engagement. -->
     @if (showSelectionProgress()) {
       <div class="qd-row" [class.qd-row--single]="difficultyRecommendation()?.level === 'complete'">
-        <codelab-dashboard-progress [summary]="progressSummary()" />
+        <aqp-dashboard-progress [summary]="progressSummary()" />
 
         <!-- Hide the next-quiz recommendation once the completion state is handled by the difficulty card. -->
         @if (difficultyRecommendation()?.level !== 'complete') {
@@ -153,7 +153,7 @@
               <mat-icon class="qd-card__title-icon" aria-hidden="true">play_circle_outline</mat-icon>
               <ng-container i18n>Continue Practicing</ng-container>
             </h2>
-            <codelab-recommended-next-quiz
+            <aqp-recommended-next-quiz
               [state]="learningPath()"
               (startQuiz)="onSelect($event, -1)"
               (buildInterview)="startBuildingInterview()"
@@ -163,12 +163,12 @@
       </div>
 
       <div class="achievements-summary-row">
-        <codelab-achievements-summary
+        <aqp-achievements-summary
           [earned]="achievementsEarned()"
           [total]="achievementsTotal()"
         />
 
-        <app-certificate-earned-badge />
+        <aqp-certificate-earned-badge />
 
         @if (allQuizzesAccessed()) {
           <span class="accessed-banner">{{ completionParts().headline }}</span>
@@ -194,7 +194,7 @@
               <mat-icon class="qd-card__title-icon" aria-hidden="true">history</mat-icon>
               <ng-container i18n>Recommended for Review</ng-container>
             </h2>
-            <codelab-recommended-next-quiz
+            <aqp-recommended-next-quiz
               [state]="learningPath()"
               [review]="review"
               (reviewQuiz)="onReviewQuiz($event)"
@@ -202,7 +202,7 @@
           </section>
         }
 
-        <codelab-difficulty-recommendation
+        <aqp-difficulty-recommendation
           [class.qd-card]="reviewRecommendation() !== null"
           [recommendation]="difficultyRecommendation()"
           (browse)="browseQuizzes($event)"
@@ -220,23 +220,23 @@
 
         <!-- Search, difficulty filtering, and sorting work independently. -->
         <div class="toolbar">
-          <app-quiz-search
+          <aqp-quiz-search
             [searchTerm]="searchTerm()"
             (searchTermChange)="onSearchTermChange($event)"
-          ></app-quiz-search>
+          ></aqp-quiz-search>
 
           <div class="toolbar-controls">
-            <app-quiz-difficulty-filter
+            <aqp-quiz-difficulty-filter
               [difficulty]="difficultyFilter()"
               (difficultyChange)="onDifficultyFilterChange($event)"
-            ></app-quiz-difficulty-filter>
+            ></aqp-quiz-difficulty-filter>
 
-            <app-quiz-sort
+            <aqp-quiz-sort
               [difficultyDirection]="sortDifficulty()"
               (difficultyDirectionChange)="sortDifficulty.set($event)"
               [alphaDirection]="sortAlpha()"
               (alphaDirectionChange)="sortAlpha.set($event)"
-            ></app-quiz-sort>
+            ></aqp-quiz-sort>
           </div>
         </div>
       </div>
@@ -379,7 +379,7 @@
             <div class="quiz-card-footer">
               @if (showSelectionProgress()) {
                 @let cardProgress = quizCardProgress().get(quiz.quizId);
-                <codelab-quiz-card-progress
+                <aqp-quiz-card-progress
                   [id]="'quiz-progress-' + i"
                   class="quiz-card-progress-line"
                   aria-hidden="true"
@@ -402,5 +402,5 @@
 
 @defer (on idle) {
   <!-- One scroll control handles both scrolling down and returning to the top. -->
-  <app-scroll-down-indicator mode="jump" />
+  <aqp-scroll-down-indicator mode="jump" />
 }

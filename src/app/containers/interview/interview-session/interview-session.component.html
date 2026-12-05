@@ -63,7 +63,7 @@
           <mat-icon>keyboard</mat-icon>
         </button>
 
-        <codelab-theme-toggle class="interview-session__theme" />
+        <aqp-theme-toggle class="interview-session__theme" />
       </div>
     </header>
 
@@ -103,7 +103,7 @@
         <span class="interview-progress__visible" data-intro-visible data-intro-font-ref aria-hidden="true">
           <span i18n>Question</span> {{ currentIndex() + 1 }} <span i18n>of</span> {{ total() }}
         </span>
-        <span [appIntroExposedText]="progressSpoken()" exposedTextMode="cover" exposedTextBox="group" exposedSingleRow></span>
+        <span [aqpIntroExposedText]="progressSpoken()" exposedTextMode="cover" exposedTextBox="group" exposedSingleRow></span>
       </span>
 
       @if (focusChanges() > 0) {
@@ -113,7 +113,7 @@
           <span class="ai-focus-status__visible" data-intro-visible data-intro-font-ref aria-hidden="true">
             <ng-container i18n>Focus changes recorded:</ng-container> {{ focusChanges() }}
           </span>
-          <span [appIntroExposedText]="focusSpoken()" exposedTextMode="cover" exposedTextBox="group" exposedSingleRow></span>
+          <span [aqpIntroExposedText]="focusSpoken()" exposedTextMode="cover" exposedTextBox="group" exposedSingleRow></span>
         </span>
       }
     </div>
@@ -136,7 +136,7 @@
       ></h3>
 
       @if (currentQuestion()?.codeSnippet; as snippet) {
-        <app-code-snippet
+        <aqp-code-snippet
           [code]="snippet.code"
           [language]="snippet.language"
           [filename]="snippet.filename"
@@ -145,7 +145,7 @@
 
       <!-- Multi-select comes from the server TYPE. There is no correctness in
            the active model to infer it from. -->
-      <app-interview-options
+      <aqp-interview-options
         [options]="currentOptions()"
         [selectedIds]="selectedIds()"
         [questionType]="questionType()"
@@ -168,7 +168,7 @@
       }
     </div>
 
-    <app-interview-paginator
+    <aqp-interview-paginator
       [total]="total()"
       [currentIndex]="currentIndex()"
       [answered]="answeredIndices()"
@@ -232,4 +232,4 @@
 }
 
 <!-- Mounted for the whole session (closed: hidden, inert-equivalent, no layout) so its exposed text is fitted before it opens. -->
-<codelab-interview-submit-confirmation (closed)="onSubmitDialogClosed($event)" />
+<aqp-interview-submit-confirmation (closed)="onSubmitDialogClosed($event)" />

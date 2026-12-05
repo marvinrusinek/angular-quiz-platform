@@ -21,7 +21,7 @@
        see onReviewFilterToolbarChange). -->
   <div
     ngToolbar
-    codelabLetVerticalKeysPass
+    aqpLetVerticalKeysPass
     orientation="horizontal"
     class="review-filter-toolbar"
     [value]="[reviewFilter()]"
@@ -104,8 +104,8 @@
       <button
         type="button"
         class="qr-header"
-        codelabReviewHeader
-        #hdr="codelabReviewHeader"
+        aqpReviewHeader
+        #hdr="aqpReviewHeader"
         [id]="'qr-header-' + i"
         [attr.aria-expanded]="panel.expanded"
         [attr.aria-controls]="'qr-body-' + i"
@@ -139,7 +139,7 @@
       @if (panel.expanded) {
         <div class="qr-body" [id]="'qr-body-' + i">
           @if (question.codeSnippet; as snippet) {
-            <app-code-snippet
+            <aqp-code-snippet
               [code]="snippet.code"
               [language]="snippet.language"
               [filename]="snippet.filename"
@@ -167,7 +167,7 @@
                     <i class="material-icons incorrect" aria-hidden="true">clear</i>
                   }
                 }</span>
-              <span [appIntroExposedText]="answer.name" exposedTextMode="cover" exposedTextBox="group"></span>
+              <span [aqpIntroExposedText]="answer.name" exposedTextMode="cover" exposedTextBox="group"></span>
             </div>
 
             <!-- CORRECT ANSWERS -->
@@ -177,7 +177,7 @@
               <span class="quiz-summary-text" data-intro-visible data-intro-font-ref aria-hidden="true">
                 <span class="quiz-summary-label">{{ correctRow.label }}</span>
                 {{ correctRow.value }}</span>
-              <span [appIntroExposedText]="correctText" exposedTextMode="cover" exposedTextBox="group"></span>
+              <span [aqpIntroExposedText]="correctText" exposedTextMode="cover" exposedTextBox="group"></span>
             </div>
 
             <!-- EXPLANATION -->
@@ -187,7 +187,7 @@
               <span class="quiz-summary-text" data-intro-visible data-intro-font-ref aria-hidden="true">
                 <span class="quiz-summary-label">{{ explanationRow.label }}</span>
                 {{ explanationRow.value }}</span>
-              <span [appIntroExposedText]="explanationText" exposedTextMode="cover" exposedTextBox="group"></span>
+              <span [aqpIntroExposedText]="explanationText" exposedTextMode="cover" exposedTextBox="group"></span>
             </div>
 
             <!-- ELAPSED TIME -->
@@ -197,7 +197,7 @@
               <span class="quiz-summary-text" data-intro-visible data-intro-font-ref aria-hidden="true">
                 <span class="quiz-summary-label">{{ elapsedRow.label }}</span>
                 {{ elapsedRow.value }}</span>
-              <span [appIntroExposedText]="elapsedText" exposedTextMode="cover" exposedTextBox="group" exposedSingleRow></span>
+              <span [aqpIntroExposedText]="elapsedText" exposedTextMode="cover" exposedTextBox="group" exposedSingleRow></span>
             </div>
           </div>
         </div>

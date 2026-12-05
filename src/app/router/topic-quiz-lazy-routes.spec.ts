@@ -96,13 +96,13 @@ describe('Topic Quiz routes: Introduction and Results are lazy components, the q
   });
 });
 
-@Component({ selector: 'codelab-stub-intro', standalone: true, template: 'intro' })
+@Component({ selector: 'aqp-stub-intro', standalone: true, template: 'intro' })
 class IntroStub {}
-@Component({ selector: 'codelab-stub-results', standalone: true, template: 'results' })
+@Component({ selector: 'aqp-stub-results', standalone: true, template: 'results' })
 class ResultsStub {}
-@Component({ selector: 'codelab-stub-quiz', standalone: true, template: 'quiz' })
+@Component({ selector: 'aqp-stub-quiz', standalone: true, template: 'quiz' })
 class QuizStub {}
-@Component({ selector: 'codelab-stub-selection', standalone: true, template: 'selection' })
+@Component({ selector: 'aqp-stub-selection', standalone: true, template: 'selection' })
 class SelectionStub {}
 
 describe('Topic Quiz routes: the chunk is fetched only AFTER the guard approves, and a slow chunk is tolerated', () => {

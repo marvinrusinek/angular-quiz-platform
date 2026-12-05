@@ -159,7 +159,7 @@
   border: 0;
 }
 
-// ── app-interview-review, reused as the question list ──────────────────────
+// ── aqp-interview-review, reused as the question list ──────────────────────
 // The Review component (ViewEncapsulation.None) also renders an instruction line,
 // its own score summary and an interactive filter toolbar. Those don't belong in a
 // report: the summary above is the report's, and a filter would let a filtered

@@ -5,18 +5,18 @@ import { afterNextRender, Directive, ElementRef, inject, input } from '@angular/
  * render. Subtle by design: ~0.8s ease-out, runs a single time, and respects
  * `prefers-reduced-motion` (those users see the final value immediately).
  *
- * Usage: <span [appCountUp]="quizStats().quizCount"></span>
+ * Usage: <span [aqpCountUp]="quizStats().quizCount"></span>
  * The directive owns the element's text content while animating.
  */
 @Directive({
-  selector: '[appCountUp]',
+  selector: '[aqpCountUp]',
   standalone: true
 })
 export class CountUpDirective {
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
 
   /** The value to count up to. */
-  readonly appCountUp = input.required<number>();
+  readonly aqpCountUp = input.required<number>();
   /** Animation duration in milliseconds. */
   readonly countUpDuration = input(800);
   /** Delay before this number starts counting (used to stagger the row left-to-right). */
@@ -28,7 +28,7 @@ export class CountUpDirective {
   }
 
   private animate(): void {
-    const target = Math.round(this.appCountUp() ?? 0);
+    const target = Math.round(this.aqpCountUp() ?? 0);
     const node = this.el.nativeElement;
 
     const prefersReduced =

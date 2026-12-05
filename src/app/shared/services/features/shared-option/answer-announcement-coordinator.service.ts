@@ -28,7 +28,7 @@ import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-regi
  * The announcer's text lives HERE (a root singleton `@Service()`) rather
  * than on SharedOptionComponent, which is where it used to live. Why: the
  * NAVIGATION announcement must be written from QuizComponent, several
- * component-template boundaries above the actual `<app-shared-option>`
+ * component-template boundaries above the actual `<aqp-shared-option>`
  * instance (QuizComponent -> ... -> AnswerComponent -> SharedOptionComponent
  * — confirmed by grepping every template for its selector). A `viewChild`
  * query only searches the QUERYING component's OWN template view, never

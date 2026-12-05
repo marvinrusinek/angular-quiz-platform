@@ -38,7 +38,7 @@ import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { norm } from '@shared/utils/text-norm';
 
 @Component({
-  selector: 'codelab-question-answer',
+  selector: 'aqp-question-answer',
   standalone: true,
   imports: [ReactiveFormsModule, SharedOptionComponent],
   templateUrl: './answer.component.html',

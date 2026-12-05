@@ -115,9 +115,9 @@ function result(over: Partial<InterviewResultViewModel> = {}): InterviewResultVi
   };
 }
 
-@Component({ selector: 'codelab-lifecycle-builder-stub', template: '' })
+@Component({ selector: 'aqp-lifecycle-builder-stub', template: '' })
 class BuilderStub {}
-@Component({ selector: 'codelab-lifecycle-results-stub', template: '' })
+@Component({ selector: 'aqp-lifecycle-results-stub', template: '' })
 class ResultsStub {}
 
 /** The REAL route entries; only the two components that are not under test are stubbed. */

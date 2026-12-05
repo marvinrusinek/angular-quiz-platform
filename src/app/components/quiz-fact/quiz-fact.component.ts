@@ -18,7 +18,7 @@ import { IntroExposedTextDirective } from '../../containers/introduction/intro-e
  *   interactive, and the label is a div, not a heading, on purpose.
  */
 @Component({
-  selector: 'codelab-quiz-fact',
+  selector: 'aqp-quiz-fact',
   standalone: true,
   imports: [IntroExposedTextDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -37,7 +37,7 @@ import { IntroExposedTextDirective } from '../../containers/introduction/intro-e
             </div>
             <p class="quiz-fact__text" data-intro-font-ref>{{ text }}</p>
           </div>
-          <span [appIntroExposedText]="exposedText()" exposedTextMode="cover" exposedTextBox="group"></span>
+          <span [aqpIntroExposedText]="exposedText()" exposedTextMode="cover" exposedTextBox="group"></span>
         </div>
       </section>
     }

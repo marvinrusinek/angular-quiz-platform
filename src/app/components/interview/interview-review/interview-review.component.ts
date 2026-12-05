@@ -75,7 +75,7 @@ interface ReviewItem {
  * The summary uses the submitted InterviewResult as the source of truth.
  */
 @Component({
-  selector: 'app-interview-review',
+  selector: 'aqp-interview-review',
   standalone: true,
   imports: [TitleCasePipe, Toolbar, ToolbarWidget, ToolbarWidgetGroup, CodeSnippetComponent, IntroExposedTextDirective],
   templateUrl: './interview-review.component.html',

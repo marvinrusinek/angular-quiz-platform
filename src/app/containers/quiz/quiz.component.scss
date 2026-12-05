@@ -2,12 +2,12 @@
 @use 'sass:color';
 
 // Question box. The <div class="question-box"> is now PROJECTED from THIS
-// template into <codelab-quiz-content>'s <ng-content>, so it carries this
+// template into <aqp-quiz-content>'s <ng-content>, so it carries this
 // component's encapsulation — its styles must live here (the receiving
 // component's scoped rules can't reach projected content).
 //
 // The box itself owns the background/border/sizing; the <h3> inside owns only
-// text presentation. A question's optional <app-code-snippet> is a literal
+// text presentation. A question's optional <aqp-code-snippet> is a literal
 // DOM child of this SAME box (see quiz.component.html) — not a sibling glued
 // on with CSS — so it naturally sits inside the bordered area, below the
 // question text, with its own subtle inner surface (like a code block nested
@@ -25,7 +25,7 @@
 
   // Empty exactly when the heading has no text yet (e.g. between loads) —
   // hide the whole box then, matching the box's old behavior of being the
-  // <h3> itself. `app-code-snippet` never renders on its own with no heading.
+  // <h3> itself. `aqp-code-snippet` never renders on its own with no heading.
   &:has(h3:empty) {
     display: none;
   }

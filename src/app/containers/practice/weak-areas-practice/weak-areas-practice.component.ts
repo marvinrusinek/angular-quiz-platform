@@ -38,7 +38,7 @@ import { scrollToTopOnEntry } from '@shared/utils/scroll-to-top-on-entry';
  * and no new selection or scoring semantics are introduced.
  */
 @Component({
-  selector: 'codelab-weak-areas-practice',
+  selector: 'aqp-weak-areas-practice',
   standalone: true,
   imports: [
     RouterLink,

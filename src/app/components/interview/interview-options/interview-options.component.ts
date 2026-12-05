@@ -31,7 +31,7 @@ import type {
  * at generation, and reordering would diverge from the stored display order.
  */
 @Component({
-  selector: 'app-interview-options',
+  selector: 'aqp-interview-options',
   standalone: true,
   templateUrl: './interview-options.component.html',
   styleUrls: ['./interview-options.component.scss'],

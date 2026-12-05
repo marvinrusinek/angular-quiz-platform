@@ -16,9 +16,9 @@ import { TimerComponent } from './timer/timer.component';
  * agrees (a stale service value, e.g. after a tab returns to visible, never wins over the route).
  */
 
-@Component({ selector: 'codelab-scoreboard-score', standalone: true, template: '' })
+@Component({ selector: 'aqp-scoreboard-score', standalone: true, template: '' })
 class ScoreStub {}
-@Component({ selector: 'codelab-scoreboard-timer', standalone: true, template: '' })
+@Component({ selector: 'aqp-scoreboard-timer', standalone: true, template: '' })
 class TimerStub {}
 
 interface Setup {

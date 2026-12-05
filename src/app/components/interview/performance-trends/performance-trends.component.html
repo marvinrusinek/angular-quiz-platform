@@ -36,7 +36,7 @@
           <dt data-intro-font-ref i18n>Latest</dt>
           <dd class="perf-metrics__latest">{{ trends()?.latest }}%</dd>
         </span>
-        <span [appIntroExposedText]="latestAccessibleLabel()" exposedTextMode="cover"></span>
+        <span [aqpIntroExposedText]="latestAccessibleLabel()" exposedTextMode="cover"></span>
         @if (trends()?.isPersonalBest) {
           <p class="perf-metrics__pb" role="status">
             <span class="perf-metrics__pb-icon" aria-hidden="true">🏆</span>
@@ -49,14 +49,14 @@
           <dt data-intro-font-ref i18n>Best</dt>
           <dd>{{ trends()?.best }}%</dd>
         </span>
-        <span [appIntroExposedText]="bestAccessibleLabel()" exposedTextMode="cover"></span>
+        <span [aqpIntroExposedText]="bestAccessibleLabel()" exposedTextMode="cover"></span>
       </div>
       <div role="group">
         <span class="perf-metrics__visible" data-intro-visible aria-hidden="true">
           <dt data-intro-font-ref i18n>Average</dt>
           <dd>{{ trends()?.average }}%</dd>
         </span>
-        <span [appIntroExposedText]="averageAccessibleLabel()" exposedTextMode="cover"></span>
+        <span [aqpIntroExposedText]="averageAccessibleLabel()" exposedTextMode="cover"></span>
       </div>
       <div role="group">
         <span class="perf-metrics__visible" data-intro-visible aria-hidden="true">
@@ -66,7 +66,7 @@
             [class.perf-metrics__change--down]="(trends()?.change ?? 0) < 0"
           >{{ changeLabel() }}</dd>
         </span>
-        <span [appIntroExposedText]="changeAccessibleLabel()" exposedTextMode="cover"></span>
+        <span [aqpIntroExposedText]="changeAccessibleLabel()" exposedTextMode="cover"></span>
       </div>
     </dl>
 

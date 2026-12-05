@@ -18,7 +18,7 @@ import { test, expect, Page } from '@playwright/test';
  */
 
 const PANEL_DETAILS = '.progress-summary';
-const INSIGHTS = 'codelab-performance-insights';
+const INSIGHTS = 'aqp-performance-insights';
 
 const TOPIC_KEY = 'topicPerformanceHistory:v1';
 const INTERVIEW_KEY = 'interviewAttemptHistory:v2';

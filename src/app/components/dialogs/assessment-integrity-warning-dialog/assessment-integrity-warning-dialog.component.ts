@@ -12,7 +12,7 @@ import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
  * acknowledge action, and it never fails/submits/resets the assessment.
  */
 @Component({
-  selector: 'codelab-assessment-integrity-warning-dialog',
+  selector: 'aqp-assessment-integrity-warning-dialog',
   standalone: true,
   imports: [MatButtonModule, MatDialogModule],
   template: `

@@ -29,7 +29,7 @@ import { ScoreVisualComponent } from './score-visual/score-visual.component';
 import { QuizResourcesComponent } from './quiz-resources/quiz-resources.component';
 
 @Component({
-  selector: 'codelab-results-statistics',
+  selector: 'aqp-results-statistics',
   standalone: true,
   imports: [IntroExposedTextDirective, QuizResourcesComponent, ScoreVisualComponent],
   templateUrl: './statistics.component.html',

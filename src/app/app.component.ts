@@ -9,7 +9,7 @@ import { QuizStartSpinnerService } from '@shared/services/ui/quiz-start-spinner.
 import { ThemeService } from '@shared/services/ui/theme.service';
 
 @Component({
-  selector: 'codelab-root',
+  selector: 'aqp-root',
   standalone: true,
   imports: [RouterOutlet, GoogleSpinnerComponent],
   templateUrl: './app.component.html',

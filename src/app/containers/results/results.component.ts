@@ -84,7 +84,7 @@ import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metada
 import { swallow } from '@shared/utils/error-logging';
 
 @Component({
-  selector: 'codelab-quiz-results',
+  selector: 'aqp-quiz-results',
   standalone: true,
   imports: [
     MatCardModule,

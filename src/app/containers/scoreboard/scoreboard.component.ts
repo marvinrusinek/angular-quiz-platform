@@ -34,7 +34,7 @@ import { ScoreComponent } from './score/score.component';
 import { TimerComponent } from './timer/timer.component';
 
 @Component({
-  selector: 'codelab-scoreboard',
+  selector: 'aqp-scoreboard',
   standalone: true,
   imports: [MatCardModule, ScoreComponent, TimerComponent],
   templateUrl: './scoreboard.component.html',

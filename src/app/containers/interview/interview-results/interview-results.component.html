@@ -7,7 +7,7 @@
         tabindex="-1"
         i18n
       >Assessment Complete</h1>
-      <codelab-theme-toggle />
+      <aqp-theme-toggle />
     </header>
 
     <!-- Which interview this was: a role preset's name, or "Custom Interview".
@@ -61,38 +61,38 @@
           <span class="stat__visible" data-intro-visible aria-hidden="true">
             <dt data-intro-font-ref i18n>Answered</dt><dd>{{ r.answered }}</dd>
           </span>
-          <span [appIntroExposedText]="answeredAccessibleLabel()" exposedTextMode="cover"></span>
+          <span [aqpIntroExposedText]="answeredAccessibleLabel()" exposedTextMode="cover"></span>
         </div>
         <div role="group">
           <span class="stat__visible" data-intro-visible aria-hidden="true">
             <dt data-intro-font-ref i18n>Unanswered</dt><dd>{{ r.unanswered }}</dd>
           </span>
-          <span [appIntroExposedText]="unansweredAccessibleLabel()" exposedTextMode="cover"></span>
+          <span [aqpIntroExposedText]="unansweredAccessibleLabel()" exposedTextMode="cover"></span>
         </div>
         <div role="group">
           <span class="stat__visible" data-intro-visible aria-hidden="true">
             <dt data-intro-font-ref i18n>Correct</dt><dd>{{ r.correct }}</dd>
           </span>
-          <span [appIntroExposedText]="correctAccessibleLabel()" exposedTextMode="cover"></span>
+          <span [aqpIntroExposedText]="correctAccessibleLabel()" exposedTextMode="cover"></span>
         </div>
         <div role="group">
           <span class="stat__visible" data-intro-visible aria-hidden="true">
             <dt data-intro-font-ref i18n>Incorrect</dt><dd>{{ r.incorrect }}</dd>
           </span>
-          <span [appIntroExposedText]="incorrectAccessibleLabel()" exposedTextMode="cover"></span>
+          <span [aqpIntroExposedText]="incorrectAccessibleLabel()" exposedTextMode="cover"></span>
         </div>
         <div role="group">
           <span class="stat__visible" data-intro-visible aria-hidden="true">
             <dt data-intro-font-ref i18n>Time used</dt><dd>{{ timeUsed() }}</dd>
           </span>
-          <span [appIntroExposedText]="timeUsedAccessibleLabel()" exposedTextMode="cover"></span>
+          <span [aqpIntroExposedText]="timeUsedAccessibleLabel()" exposedTextMode="cover"></span>
         </div>
         @if (difficultyLabel(); as difficulty) {
           <div role="group">
             <span class="stat__visible" data-intro-visible aria-hidden="true">
               <dt data-intro-font-ref i18n>Difficulty</dt><dd>{{ difficulty | titlecase }}</dd>
             </span>
-            <span [appIntroExposedText]="difficultyAccessibleLabel()" exposedTextMode="cover"></span>
+            <span [aqpIntroExposedText]="difficultyAccessibleLabel()" exposedTextMode="cover"></span>
           </div>
         }
       </dl>
@@ -115,23 +115,23 @@
         <span class="interview-results__focus-visible" data-intro-visible data-intro-font-ref aria-hidden="true">
           <ng-container i18n>Focus changes:</ng-container> {{ focusChanges() }}
         </span>
-        <span [appIntroExposedText]="focusChangesAccessibleLabel()" exposedTextMode="cover" exposedSingleRow></span>
+        <span [aqpIntroExposedText]="focusChangesAccessibleLabel()" exposedTextMode="cover" exposedSingleRow></span>
       </p>
 
-      <app-topic-performance-list [analytics]="analytics()" />
+      <aqp-topic-performance-list [analytics]="analytics()" />
     </div>
 
     <!-- Performance Trends — score progression across completed interviews. Sits
          after the overall result + Topic Performance and before Review Answers. -->
     <hr class="ir-rule" aria-hidden="true" />
 
-    <app-performance-trends class="interview-results__trends" [trends]="trends()" />
+    <aqp-performance-trends class="interview-results__trends" [trends]="trends()" />
 
     <hr class="ir-rule" aria-hidden="true" />
 
     <!-- Interview Readiness — coaching estimate. After Performance Trends, before
          Review Answers; the current interview result stays the primary result. -->
-    <app-interview-readiness class="interview-results__readiness" [readiness]="readiness()" />
+    <aqp-interview-readiness class="interview-results__readiness" [readiness]="readiness()" />
 
     <hr class="ir-rule" aria-hidden="true" />
 
@@ -151,7 +151,7 @@
 
     <!-- Angular Interview Master Certificate — progress checklist, or the unlock
          celebration + "View Certificate" once every requirement is satisfied. -->
-    <app-interview-certificate-status class="interview-results__certificate" />
+    <aqp-interview-certificate-status class="interview-results__certificate" />
 
     <!-- "View Topic Trends" sits AFTER the certificate card, not before it (see the history above). A plain native text link. -->
     <p class="interview-results__topic-trends-link">
@@ -198,7 +198,7 @@
           tabindex="-1"
           i18n
         >Review Answers</h2>
-        <app-interview-review
+        <aqp-interview-review
           [questions]="reviewQuestions()"
           [result]="result()"
           [attemptNumber]="latestAttempt()?.attemptNumber ?? null"
@@ -210,7 +210,7 @@
     <!-- Elevator scroll chevron — same shared cue as History list / detail.
          Always available on this long page (self-hides when not scrollable), not
          only after Review Answers is opened. -->
-    <app-scroll-down-indicator />
+    <aqp-scroll-down-indicator />
   </div>
 } @else {
   <!-- No result in memory. The guard allows this route through for a backend
@@ -220,7 +220,7 @@
   <div class="interview-results interview-results--error">
     <header class="interview-results__bar">
       <h1 class="interview-results__title" i18n>Assessment Complete</h1>
-      <codelab-theme-toggle />
+      <aqp-theme-toggle />
     </header>
 
     <p class="interview-results__unavailable" role="status" aria-live="polite">

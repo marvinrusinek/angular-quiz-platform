@@ -50,14 +50,14 @@ import { AnswerAnnouncementCoordinatorService } from '@shared/services/features/
 import { deriveHeadingHtml, shouldShowFet } from '@shared/utils/heading-model';
 
 @Component({
-  selector: 'codelab-quiz-content',
+  selector: 'aqp-quiz-content',
   standalone: true,
   imports: [],
-  templateUrl: './codelab-quiz-content.component.html',
-  styleUrls: ['./codelab-quiz-content.component.scss'],
+  templateUrl: './quiz-content.component.html',
+  styleUrls: ['./quiz-content.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class CodelabQuizContentComponent implements OnInit {
+export class QuizContentComponent implements OnInit {
   // ── injects ─────────────────────────────────────────────────────
   private readonly displayService = inject(QuizContentDisplayService);
   public readonly explanationTextService = inject(ExplanationTextService);

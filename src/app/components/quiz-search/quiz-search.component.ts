@@ -7,7 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
  * know about quiz data, filtering or sorting. The parent owns the state.
  */
 @Component({
-  selector: 'app-quiz-search',
+  selector: 'aqp-quiz-search',
   standalone: true,
   imports: [MatIconModule],
   templateUrl: './quiz-search.component.html',

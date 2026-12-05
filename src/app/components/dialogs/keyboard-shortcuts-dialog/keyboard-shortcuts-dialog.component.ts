@@ -20,7 +20,7 @@ export interface KeyboardShortcutsDialogData {
  * `mat-dialog-close` directive.
  *
  * Open it with MatDialog and pass `ariaLabelledBy`/`ariaDescribedBy` so screen
- * readers announce it correctly (see CodelabQuizHeaderComponent for the topic
+ * readers announce it correctly (see QuizHeaderComponent for the topic
  * quiz and InterviewSessionComponent for the assessment).
  *
  * MODE: defaults to 'quiz' when no data is supplied, so existing callers keep
@@ -28,7 +28,7 @@ export interface KeyboardShortcutsDialogData {
  * which documents ONLY the interactions that actually work there.
  */
 @Component({
-  selector: 'codelab-keyboard-shortcuts-dialog',
+  selector: 'aqp-keyboard-shortcuts-dialog',
   standalone: true,
   imports: [MatButtonModule, MatDialogModule, MatIconModule],
   templateUrl: './keyboard-shortcuts-dialog.component.html',

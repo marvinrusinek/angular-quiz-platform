@@ -6,14 +6,14 @@
          them. The theme toggle is FIRST in the document order and is shown on the
          right with CSS `order`. The h1 has no tabindex and is never focused. -->
     <div class="ihd__bar">
-      <codelab-theme-toggle class="ihd__toggle" />
+      <aqp-theme-toggle class="ihd__toggle" />
       <div class="ihd__heading">
         <div class="ihd__group" role="group">
           <div class="ihd__visible" data-intro-visible aria-hidden="true">
             <p class="ihd__eyebrow" data-intro-font-ref i18n>Viewing Interview</p>
           </div>
           <span
-            [appIntroExposedText]="eyebrowPhrase()"
+            [aqpIntroExposedText]="eyebrowPhrase()"
             exposedTextMode="cover"
             exposedSingleRow
           ></span>
@@ -28,7 +28,7 @@
               <span data-intro-font-ref i18n>Interview #{{ f.number }}</span>
             </span>
             <span
-              [appIntroExposedText]="headingPhrase(f.number)"
+              [aqpIntroExposedText]="headingPhrase(f.number)"
               exposedTextMode="cover"
               exposedSingleRow
             ></span>
@@ -46,7 +46,7 @@
             </p>
           </div>
           <span
-            [appIntroExposedText]="dateLinePhrase(f.entry.completedAt)"
+            [aqpIntroExposedText]="dateLinePhrase(f.entry.completedAt)"
             exposedTextMode="cover"
           ></span>
         </div>
@@ -64,7 +64,7 @@
           </div>
         </div>
         <span
-          [appIntroExposedText]="scorePhrase(f.entry)"
+          [aqpIntroExposedText]="scorePhrase(f.entry)"
           exposedTextMode="cover"
           exposedTextBox="group"
         ></span>
@@ -81,7 +81,7 @@
             <dd>{{ f.entry.totalQuestions }}</dd>
           </span>
           <span
-            [appIntroExposedText]="statPhrase('Questions', f.entry.totalQuestions)"
+            [aqpIntroExposedText]="statPhrase('Questions', f.entry.totalQuestions)"
             exposedTextMode="cover"
           ></span>
         </div>
@@ -91,7 +91,7 @@
             <dd>{{ f.entry.score }}</dd>
           </span>
           <span
-            [appIntroExposedText]="statPhrase('Correct', f.entry.score)"
+            [aqpIntroExposedText]="statPhrase('Correct', f.entry.score)"
             exposedTextMode="cover"
           ></span>
         </div>
@@ -101,7 +101,7 @@
             <dd>{{ f.entry.totalQuestions - f.entry.score }}</dd>
           </span>
           <span
-            [appIntroExposedText]="statPhrase('Incorrect', f.entry.totalQuestions - f.entry.score)"
+            [aqpIntroExposedText]="statPhrase('Incorrect', f.entry.totalQuestions - f.entry.score)"
             exposedTextMode="cover"
           ></span>
         </div>
@@ -111,7 +111,7 @@
             <dd>{{ duration(f.entry.durationSeconds) }}</dd>
           </span>
           <span
-            [appIntroExposedText]="durationPhrase(f.entry.durationSeconds)"
+            [aqpIntroExposedText]="durationPhrase(f.entry.durationSeconds)"
             exposedTextMode="cover"
           ></span>
         </div>
@@ -121,7 +121,7 @@
             <dd>{{ (f.entry.configuredDifficulty || 'mixed') | titlecase }}</dd>
           </span>
           <span
-            [appIntroExposedText]="difficultyPhrase(f.entry.configuredDifficulty)"
+            [aqpIntroExposedText]="difficultyPhrase(f.entry.configuredDifficulty)"
             exposedTextMode="cover"
           ></span>
         </div>
@@ -131,13 +131,13 @@
             <dd>{{ completionLabel(f.entry) }}</dd>
           </span>
           <span
-            [appIntroExposedText]="statPhrase('Completion', completionLabel(f.entry))"
+            [aqpIntroExposedText]="statPhrase('Completion', completionLabel(f.entry))"
             exposedTextMode="cover"
           ></span>
         </div>
       </dl>
 
-      <app-topic-performance-list [analytics]="analytics()" />
+      <aqp-topic-performance-list [analytics]="analytics()" />
 
       <!-- Performance context — reuses the shared trend metrics. -->
       <section class="ihd-context" aria-labelledby="ihd-context-heading">
@@ -158,7 +158,7 @@
              already shows attempt #/date/%. -->
         <section id="review" class="ihd-review" aria-labelledby="ihd-review-heading">
           <h2 id="ihd-review-heading" class="ihd-review__heading" i18n>Review Answers</h2>
-          <app-interview-review
+          <aqp-interview-review
             [questions]="reviewQuestions()"
             [result]="pastResult()"
             [embedded]="true"
@@ -181,7 +181,7 @@
               longer accessible. Your interview summary has been preserved.
             </p>
           </div>
-          <span [appIntroExposedText]="unavailableNotePhrase()" exposedTextMode="cover"></span>
+          <span [aqpIntroExposedText]="unavailableNotePhrase()" exposedTextMode="cover"></span>
         </div>
       }
     </div>
@@ -193,7 +193,7 @@
     <!-- Elevator scroll chevron — same shared cue as the History list / Results.
          Self-contained + self-hides on non-scrolling pages. The detail page is now
          long (retained Review Answers), so it earns the cue. -->
-    <app-scroll-down-indicator />
+    <aqp-scroll-down-indicator />
   } @else {
     <!-- Unknown / removed id — never a broken page. -->
     <div class="ihd__notfound" role="status">

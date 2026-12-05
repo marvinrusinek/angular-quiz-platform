@@ -33,7 +33,7 @@ import { swallow } from '@shared/utils/error-logging';
  *  - native smooth scrolling only — no library
  */
 @Component({
-  selector: 'app-scroll-down-indicator',
+  selector: 'aqp-scroll-down-indicator',
   standalone: true,
   template: `
     @if (visible()) {

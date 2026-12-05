@@ -147,7 +147,7 @@ export interface InterviewBuilderModel {
  * begins the session, shows the shared spinner, and navigates to the session.
  */
 @Component({
-  selector: 'codelab-build-your-interview',
+  selector: 'aqp-build-your-interview',
   standalone: true,
   imports: [TitleCasePipe, InterviewCertificateCalloutComponent, IntroExposedTextDirective],
   templateUrl: './build-your-interview.component.html',

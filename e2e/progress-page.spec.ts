@@ -20,7 +20,7 @@ const BEST_KEY = 'quizBestScores';
 
 const EMPTY_COPY = 'Complete a Topic Quiz or an Interview to start building your performance history.';
 const SUMMARY = '.progress-summary';
-const INSIGHTS = 'codelab-performance-insights';
+const INSIGHTS = 'aqp-performance-insights';
 
 const TOPIC_STORE = {
   version: 1,

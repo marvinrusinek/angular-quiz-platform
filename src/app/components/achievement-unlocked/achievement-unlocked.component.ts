@@ -13,7 +13,7 @@ import { AchievementDefinition } from '@shared/models';
  * on mount without stealing focus. Not color-only — text carries the meaning.
  */
 @Component({
-  selector: 'codelab-achievement-unlocked',
+  selector: 'aqp-achievement-unlocked',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './achievement-unlocked.component.html',

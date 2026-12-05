@@ -426,7 +426,7 @@ export class QuizService {
   get questions() {
     // Sync Safeguard
     // Direct access to .questions should ALSO return shuffled data if active.
-    // This fixes components (like CodelabQuizContentComponent) that read array indices directly.
+    // This fixes components (like QuizContentComponent) that read array indices directly.
     if (this.isShuffleEnabled() && this.shuffledQuestions.length > 0) {
       return this.shuffledQuestions;
     }

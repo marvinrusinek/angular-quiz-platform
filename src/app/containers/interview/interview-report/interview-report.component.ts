@@ -34,7 +34,7 @@ import {
  * session before this component exists).
  *
  * Nothing internal is rendered: no session id, token, question id, source-quiz
- * id or integrity counters. The question review REUSES `app-interview-review`
+ * id or integrity counters. The question review REUSES `aqp-interview-review`
  * (its sanitized HTML / code-snippet path); the report only hides that
  * component's interactive filter toolbar and its duplicate summary (see SCSS).
  *
@@ -43,7 +43,7 @@ import {
  * restored (afterprint, print-media exit, or leaving the page).
  */
 @Component({
-  selector: 'codelab-interview-report',
+  selector: 'aqp-interview-report',
   standalone: true,
   imports: [RouterLink, InterviewReviewComponent, IntroExposedTextDirective],
   templateUrl: './interview-report.component.html',

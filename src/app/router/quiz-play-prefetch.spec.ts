@@ -6,13 +6,13 @@ import { firstValueFrom, of, throwError } from 'rxjs';
 
 import { QUIZ_PLAY_PREFETCH_TAG, QuizPlayPrefetchStrategy } from './quiz-play-prefetch';
 
-@Component({ selector: 'codelab-pf-landing', standalone: true, template: 'landing' })
+@Component({ selector: 'aqp-pf-landing', standalone: true, template: 'landing' })
 class Landing {}
-@Component({ selector: 'codelab-pf-intro', standalone: true, template: 'intro' })
+@Component({ selector: 'aqp-pf-intro', standalone: true, template: 'intro' })
 class Intro {}
-@Component({ selector: 'codelab-pf-quiz', standalone: true, template: 'quiz' })
+@Component({ selector: 'aqp-pf-quiz', standalone: true, template: 'quiz' })
 class QuizStub {}
-@Component({ selector: 'codelab-pf-other', standalone: true, template: 'other' })
+@Component({ selector: 'aqp-pf-other', standalone: true, template: 'other' })
 class Other {}
 
 const settle = async (): Promise<void> => {

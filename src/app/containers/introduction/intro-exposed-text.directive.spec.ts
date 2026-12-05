@@ -10,7 +10,7 @@ import { IntroExposedTextDirective } from './intro-exposed-text.directive';
     @if (show()) {
       <div class="group" role="group" tabindex="0">
         <div data-intro-visible aria-hidden="true">visible</div>
-        <span [appIntroExposedText]="text()" [exposedTextMode]="mode()"></span>
+        <span [aqpIntroExposedText]="text()" [exposedTextMode]="mode()"></span>
       </div>
     }
   `
@@ -31,7 +31,7 @@ class HostComponent {
           <img alt="" width="10" height="10" />
           <span data-intro-width-ref>sentence</span>
         </div>
-        <span [appIntroExposedText]="text" exposedTextMode="spread" fitGroupWidth></span>
+        <span [aqpIntroExposedText]="text" exposedTextMode="spread" fitGroupWidth></span>
       </div>
     </div>
   `
@@ -182,7 +182,7 @@ describe('IntroExposedTextDirective', () => {
   template: `
     <div class="g" role="group">
       <div data-intro-visible aria-hidden="true"><span data-intro-font-ref>label</span></div>
-      <span [appIntroExposedText]="text()" exposedTextMode="cover" exposedTextBox="group"></span>
+      <span [aqpIntroExposedText]="text()" exposedTextMode="cover" exposedTextBox="group"></span>
     </div>
   `
 })

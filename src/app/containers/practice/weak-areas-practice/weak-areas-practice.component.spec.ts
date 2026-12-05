@@ -629,8 +629,8 @@ describe('WeakAreasPracticeComponent — the question code is presented like Int
     const { fixture } = await mount([WITH_CODE, MULTI]);
     const root = fixture.nativeElement as HTMLElement;
     const heading = root.querySelector('h2#wap-question') as HTMLElement;
-    const snippet = root.querySelector('app-code-snippet') as HTMLElement;
-    const options = root.querySelector('app-practice-options') as HTMLElement;
+    const snippet = root.querySelector('aqp-code-snippet') as HTMLElement;
+    const options = root.querySelector('aqp-practice-options') as HTMLElement;
     expect(snippet).not.toBeNull();
     expect(snippet.textContent).toContain('console.log(answer);');
     expect(snippet.textContent).toContain('answer.ts');
@@ -640,7 +640,7 @@ describe('WeakAreasPracticeComponent — the question code is presented like Int
 
   it('shows nothing extra for a question without code', async () => {
     const { fixture } = await mount([SINGLE, MULTI]);
-    expect(fixture.nativeElement.querySelector('app-code-snippet')).toBeNull();
+    expect(fixture.nativeElement.querySelector('aqp-code-snippet')).toBeNull();
   });
 });
 

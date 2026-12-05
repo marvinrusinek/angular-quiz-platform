@@ -16,7 +16,7 @@ import { CertificateClaimService } from '@shared/services/features/interview/cer
  * app's CSS custom properties; a one-shot, reduced-motion-respecting fade-in.
  */
 @Component({
-  selector: 'app-certificate-earned-badge',
+  selector: 'aqp-certificate-earned-badge',
   standalone: true,
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,

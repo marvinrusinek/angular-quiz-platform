@@ -1,7 +1,7 @@
 <div class="progress-page">
   <header class="progress-page__bar">
     <h1 #pageHeading class="progress-page__title" tabindex="-1" i18n>Your Progress</h1>
-    <codelab-theme-toggle />
+    <aqp-theme-toggle />
   </header>
 
   @if (hasProgress()) {
@@ -9,8 +9,8 @@
          Strongest / Needs Review / Practice action) and Performance Insights.
          Both components are unchanged; only their host moved. -->
     <div class="progress-page__dashboard">
-      <codelab-progress-summary [summary]="summary()" variant="details" />
-      <codelab-performance-insights [insights]="insights()" />
+      <aqp-progress-summary [summary]="summary()" variant="details" />
+      <aqp-performance-insights [insights]="insights()" />
     </div>
   } @else {
     <!-- New user: a real page with a useful next step, never a redirect or a
@@ -34,5 +34,5 @@
   </div>
 
   <!-- Same cue the other long pages use; self-hides when there is nothing to scroll. -->
-  <app-scroll-down-indicator />
+  <aqp-scroll-down-indicator />
 </div>

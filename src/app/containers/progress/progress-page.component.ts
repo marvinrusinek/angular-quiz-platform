@@ -40,7 +40,7 @@ import { swallow } from '@shared/utils/error-logging';
  * storage and never marks engagement, so visiting it changes nothing.
  */
 @Component({
-  selector: 'codelab-progress-page',
+  selector: 'aqp-progress-page',
   standalone: true,
   imports: [
     RouterLink,

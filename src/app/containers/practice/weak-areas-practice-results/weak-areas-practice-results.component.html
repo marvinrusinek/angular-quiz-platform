@@ -1,7 +1,7 @@
 <div class="wapr">
   <header class="wapr__bar">
     <h1 #heading class="wapr__title" tabindex="-1" i18n>Practice Complete</h1>
-    <codelab-theme-toggle />
+    <aqp-theme-toggle />
   </header>
 
   @if (result(); as summary) {
@@ -23,7 +23,7 @@
             <p class="wapr__score-note" i18n>{{ summary.unanswered }} left unanswered</p>
           }
         </div>
-        <span [appIntroExposedText]="scoreSpoken()" exposedTextMode="justify"></span>
+        <span [aqpIntroExposedText]="scoreSpoken()" exposedTextMode="justify"></span>
       </div>
     </div>
 
@@ -44,7 +44,7 @@
                 <span class="wapr__topic-pct">{{ topic.percentage }}%</span>
               </span>
             </div>
-            <span [appIntroExposedText]="topicSpoken(topic)" exposedTextMode="justify"></span>
+            <span [aqpIntroExposedText]="topicSpoken(topic)" exposedTextMode="justify"></span>
           </li>
         }
       </ul>
@@ -69,7 +69,7 @@
               <span class="wapr__sep">·</span>
               <span class="wapr__entry-topic">{{ entry.topicName }}</span>
             </span>
-            <span [appIntroExposedText]="metaSpoken(entry)" exposedTextMode="justify"></span>
+            <span [aqpIntroExposedText]="metaSpoken(entry)" exposedTextMode="justify"></span>
           </div>
 
           <h3 class="wapr__entry-question">{{ entry.questionText }}</h3>
@@ -82,17 +82,17 @@
             @if (entry.isCorrect) {
               <span class="wapr__badge wapr__badge--correct" role="group">
                 <span class="wapr__badge-visible" data-intro-visible data-intro-font-ref aria-hidden="true" i18n>Correct</span>
-                <span [appIntroExposedText]="statusSpoken(entry)" exposedTextMode="cover" exposedTextBox="group" exposedSingleRow></span>
+                <span [aqpIntroExposedText]="statusSpoken(entry)" exposedTextMode="cover" exposedTextBox="group" exposedSingleRow></span>
               </span>
             } @else if (entry.answered) {
               <span class="wapr__badge wapr__badge--incorrect" role="group">
                 <span class="wapr__badge-visible" data-intro-visible data-intro-font-ref aria-hidden="true" i18n>Incorrect</span>
-                <span [appIntroExposedText]="statusSpoken(entry)" exposedTextMode="cover" exposedTextBox="group" exposedSingleRow></span>
+                <span [aqpIntroExposedText]="statusSpoken(entry)" exposedTextMode="cover" exposedTextBox="group" exposedSingleRow></span>
               </span>
             } @else {
               <span class="wapr__badge wapr__badge--skipped" role="group">
                 <span class="wapr__badge-visible" data-intro-visible data-intro-font-ref aria-hidden="true" i18n>Not answered</span>
-                <span [appIntroExposedText]="statusSpoken(entry)" exposedTextMode="cover" exposedTextBox="group" exposedSingleRow></span>
+                <span [aqpIntroExposedText]="statusSpoken(entry)" exposedTextMode="cover" exposedTextBox="group" exposedSingleRow></span>
               </span>
             }
           </p>
@@ -116,7 +116,7 @@
                   }
                 </div>
               </div>
-              <span [appIntroExposedText]="yourAnswerSpoken(entry)" exposedTextMode="justify"></span>
+              <span [aqpIntroExposedText]="yourAnswerSpoken(entry)" exposedTextMode="justify"></span>
             </div>
 
             <div class="wapr__answer" role="group">
@@ -130,7 +130,7 @@
                   </ul>
                 </div>
               </div>
-              <span [appIntroExposedText]="correctAnswerSpoken(entry)" exposedTextMode="justify"></span>
+              <span [aqpIntroExposedText]="correctAnswerSpoken(entry)" exposedTextMode="justify"></span>
             </div>
           </div>
 
@@ -165,5 +165,5 @@
     </button>
   </div>
 
-  <app-scroll-down-indicator />
+  <aqp-scroll-down-indicator />
 </div>

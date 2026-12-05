@@ -6,8 +6,8 @@ import { FocusableOption } from '@angular/cdk/a11y';
  * headers with Arrow Up/Down and Home/End (the same keys Material's expansion panel supports).
  */
 @Directive({
-  selector: 'button[codelabReviewHeader]',
-  exportAs: 'codelabReviewHeader',
+  selector: 'button[aqpReviewHeader]',
+  exportAs: 'aqpReviewHeader',
   standalone: true
 })
 export class ReviewHeaderDirective implements FocusableOption {

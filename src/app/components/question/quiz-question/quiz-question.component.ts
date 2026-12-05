@@ -53,7 +53,7 @@ import { BaseQuestion } from '../base/base-question';
 const EXPLANATION_PURGE_DELAY_MS = 500;
 
 @Component({
-  selector: 'codelab-quiz-question',
+  selector: 'aqp-quiz-question',
   standalone: true,
   imports: [ReactiveFormsModule, MatCheckboxModule, MatRadioModule],
   templateUrl: './quiz-question.component.html',
@@ -227,7 +227,7 @@ export class QuizQuestionComponent extends BaseQuestion implements OnInit, After
     this.registerColdLoadSelfHealEffect();
 
     // (Removed signal→handleQuestionAndOptionsChange bridge — was interfering
-    // with init flow. The inline <codelab-question-answer> in the template
+    // with init flow. The inline <aqp-question-answer> in the template
     // now drives options directly via signal bindings.)
 
     this.scheduleExplanationPurge();

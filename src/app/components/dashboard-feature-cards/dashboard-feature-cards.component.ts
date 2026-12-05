@@ -10,7 +10,7 @@ import { MatIconModule } from '@angular/material/icon';
  * used to point at.
  */
 @Component({
-  selector: 'codelab-dashboard-feature-cards',
+  selector: 'aqp-dashboard-feature-cards',
   standalone: true,
   imports: [MatIconModule],
   templateUrl: './dashboard-feature-cards.component.html',

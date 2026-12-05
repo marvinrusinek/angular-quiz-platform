@@ -122,8 +122,8 @@ describe('ProgressPageComponent', () => {
     });
 
     it('fabricates no dashboard: no summary, no insights', () => {
-      expect(q('codelab-progress-summary')).toBeNull();
-      expect(q('codelab-performance-insights')).toBeNull();
+      expect(q('aqp-progress-summary')).toBeNull();
+      expect(q('aqp-performance-insights')).toBeNull();
     });
 
     it('is not an accordion — the retired panel wrapper is gone', () => {
@@ -151,8 +151,8 @@ describe('ProgressPageComponent', () => {
 
     it('shows the dashboard, with the Topic Quiz performance and nothing fabricated', () => {
       expect(q('.progress-page__empty')).toBeNull();
-      expect(q('codelab-progress-summary')).not.toBeNull();
-      const insights = text(q('codelab-performance-insights'));
+      expect(q('aqp-progress-summary')).not.toBeNull();
+      const insights = text(q('aqp-performance-insights'));
       expect(insights).toContain('Topic Quiz');
       expect(insights).toContain('90%');
       expect(insights).toContain('9 / 10 questions · 1 attempt');
@@ -170,7 +170,7 @@ describe('ProgressPageComponent', () => {
 
     it('shows Your Progress with the Interview performance — no Topic Quiz required', () => {
       expect(q('.progress-page__empty')).toBeNull();
-      const insights = text(q('codelab-performance-insights'));
+      const insights = text(q('aqp-performance-insights'));
       expect(insights).toContain('Interview Mode');
       expect(insights).toContain('70%');
       expect(insights).toContain('7 / 10 questions · 1 attempt');
@@ -178,7 +178,7 @@ describe('ProgressPageComponent', () => {
     });
 
     it('links on to the existing Interview History', () => {
-      expect(q('codelab-performance-insights a[href="/interview/history"]')).not.toBeNull();
+      expect(q('aqp-performance-insights a[href="/interview/history"]')).not.toBeNull();
     });
   });
 
@@ -189,7 +189,7 @@ describe('ProgressPageComponent', () => {
 
     it('behaves exactly like a custom Interview: dashboard with Interview performance', () => {
       expect(q('.progress-page__empty')).toBeNull();
-      const insights = text(q('codelab-performance-insights'));
+      const insights = text(q('aqp-performance-insights'));
       expect(insights).toContain('Interview Mode');
       expect(insights).toContain('7 / 10 questions · 1 attempt');
     });
@@ -200,7 +200,7 @@ describe('ProgressPageComponent', () => {
 
     it('shows the Practice performance, labelled as Practice', () => {
       expect(q('.progress-page__empty')).toBeNull();
-      const insights = text(q('codelab-performance-insights'));
+      const insights = text(q('aqp-performance-insights'));
       expect(insights).toContain('Weak Areas Practice');
       expect(insights).toContain('2 / 4 questions · 1 attempt');
       expect(insights).not.toContain('Topic Quiz 5');
@@ -240,8 +240,8 @@ describe('ProgressPageComponent', () => {
         seedTopicQuiz();
         seedBestScore();
       });
-      const summary = q('codelab-progress-summary')!;
-      const insights = q('codelab-performance-insights')!;
+      const summary = q('aqp-progress-summary')!;
+      const insights = q('aqp-performance-insights')!;
       expect(
         summary.compareDocumentPosition(insights) & Node.DOCUMENT_POSITION_FOLLOWING
       ).toBeTruthy();
@@ -256,7 +256,7 @@ describe('ProgressPageComponent', () => {
     it('is expanded — its content is visible without any disclosure control', () => {
       create(seedTopicQuiz);
       expect(q('[aria-expanded]')).toBeNull();
-      expect(text(q('codelab-performance-insights'))).toContain('Performance Overview');
+      expect(text(q('aqp-performance-insights'))).toContain('Performance Overview');
     });
 
     it('follows newly recorded history live, without being recreated', () => {
@@ -267,7 +267,7 @@ describe('ProgressPageComponent', () => {
       TestBed.tick();
 
       expect(q('.progress-page__empty')).toBeNull();
-      expect(text(q('codelab-performance-insights'))).toContain('Interview Mode');
+      expect(text(q('aqp-performance-insights'))).toContain('Interview Mode');
     });
 
     it('renders no accordion header text — the panel\'s "X of N completed" title is gone', () => {
@@ -287,13 +287,13 @@ describe('ProgressPageComponent', () => {
     });
 
     it('renders the completion summary from the best-score store', () => {
-      const summary = text(q('codelab-progress-summary'));
+      const summary = text(q('aqp-progress-summary'));
       expect(summary).toContain('Overall Progress');
       expect(summary).toMatch(/Beginner\s*1 \/ \d+/);
     });
 
     it('lets Performance Insights show its own neutral no-data state — nothing invented', () => {
-      expect(text(q('codelab-performance-insights'))).toContain(
+      expect(text(q('aqp-performance-insights'))).toContain(
         'Complete quizzes or interviews to build your performance history.'
       );
       expect(q('[data-source]')).toBeNull();
@@ -366,7 +366,7 @@ describe('ProgressPageComponent', () => {
         ]
       });
       TestBed.tick();
-      expect(text(q('codelab-progress-summary'))).toMatch(/Beginner\s*1 \/ 2/);
+      expect(text(q('aqp-progress-summary'))).toMatch(/Beginner\s*1 \/ 2/);
     });
 
     it('survives a failed request: no crash, the bundled seed stays in place', () => {

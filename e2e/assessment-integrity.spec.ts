@@ -120,7 +120,7 @@ test.describe('Assessment Integrity Mode', () => {
     // a missing heading has to fail this test, not skip the check. The text
     // assertion fails when nothing matches (and if more than one element does),
     // and waits for the heading to be filled.
-    const heading = page.locator('codelab-quiz-content h3');
+    const heading = page.locator('aqp-quiz-content h3');
     await expect(heading).toHaveText(/\S/);
     const headingUserSelect = await heading.evaluate((el) => getComputedStyle(el).userSelect);
     expect(headingUserSelect).not.toBe('none');

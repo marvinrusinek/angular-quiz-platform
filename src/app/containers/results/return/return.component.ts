@@ -29,7 +29,7 @@ import { TimerService } from '@shared/services/features/timer/timer.service';
 import { swallow } from '@shared/utils/error-logging';
 
 @Component({
-  selector: 'codelab-results-return',
+  selector: 'aqp-results-return',
   standalone: true,
   imports: [MatCardModule, MatListModule, RouterLink],
   templateUrl: './return.component.html',

@@ -156,7 +156,7 @@ test.describe('Interview Mode', () => {
     // is possible here because the session reference is still in sessionStorage
     // for this tab. A generous timeout: this is a real backend round trip, not
     // a local read.
-    await expect(page.locator('app-interview-review')).toHaveCount(1, { timeout: 30_000 });
+    await expect(page.locator('aqp-interview-review')).toHaveCount(1, { timeout: 30_000 });
     await expect(page.locator('.rv-item').first()).toBeVisible({ timeout: 30_000 });
     // Loading has settled, so neither note is showing.
     await expect(page.locator('.ihd-note')).toHaveCount(0);
@@ -315,7 +315,7 @@ test.describe('Interview Mode', () => {
 
     // No correctness classes/colors, no icons, no FET during the interview.
     await expect(page.locator('.correct-option, .incorrect-option')).toHaveCount(0);
-    await expect(page.locator('codelab-quiz-content')).toHaveCount(0);
+    await expect(page.locator('aqp-quiz-content')).toHaveCount(0);
     await expect(page.locator('.rv-correct, .rv-wrong')).toHaveCount(0);
     // neutral selected marker is allowed
     await expect(page.locator('.io-option.io-selected')).toHaveCount(1);

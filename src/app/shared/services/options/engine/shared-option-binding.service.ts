@@ -76,7 +76,7 @@ export class SharedOptionBindingService {
         highlightCorrect: false,
         disabled: comp.computeDisabledState(option, idx),
         type: comp.resolveInteractionType(),
-        appHighlightOption: false,
+        aqpHighlightOption: false,
         appHighlightInputType: (comp.type === 'multiple' ? 'checkbox' : 'radio') as
           | 'checkbox'
           | 'radio',
@@ -137,7 +137,7 @@ export class SharedOptionBindingService {
           highlightCorrect: false,
           disabled: comp.computeDisabledState(option, idx),
           type: comp.resolveInteractionType(),
-          appHighlightOption: false,
+          aqpHighlightOption: false,
           appHighlightInputType: '',
           allOptions: comp.optionsToDisplay ?? []
         })) as unknown as OptionBindings[]
@@ -1196,7 +1196,7 @@ export class SharedOptionBindingService {
       highlightCorrect: false,
       allOptions: comp.optionsToDisplay,
       type: comp.resolveInteractionType(),
-      appHighlightOption: false,
+      aqpHighlightOption: false,
       // Radio vs checkbox follows the question's resolved TYPE — the same value
       // assigned to `type` above. It used to be inferred by counting correct
       // options, which made a rendering decision depend on the answer key and

@@ -100,8 +100,8 @@
 
   // On the Results page the .ir-rule divider provides the separation, so suppress
   // the components' own top border/padding to avoid a double line.
-  app-performance-trends .perf-trends,
-  app-interview-readiness .readiness {
+  aqp-performance-trends .perf-trends,
+  aqp-interview-readiness .readiness {
     border-top: 0;
     margin-top: 0;
     padding-top: 0;

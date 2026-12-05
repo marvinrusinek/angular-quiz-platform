@@ -13,7 +13,7 @@ import { IntroExposedTextDirective } from '../../containers/introduction/intro-e
  * The full breakdown stays on the /progress page ("View Progress").
  */
 @Component({
-  selector: 'codelab-dashboard-progress',
+  selector: 'aqp-dashboard-progress',
   standalone: true,
   imports: [RouterLink, MatIconModule, IntroExposedTextDirective],
   templateUrl: './dashboard-progress.component.html',

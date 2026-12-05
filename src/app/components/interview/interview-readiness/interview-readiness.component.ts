@@ -48,7 +48,7 @@ const FACTOR_LABEL: Record<InterviewReadinessFactor, string> = {
  * text + simple bars (no gauge), accessible and theme-aware.
  */
 @Component({
-  selector: 'app-interview-readiness',
+  selector: 'aqp-interview-readiness',
   standalone: true,
   imports: [IntroExposedTextDirective, NgTemplateOutlet],
   templateUrl: './interview-readiness.component.html',

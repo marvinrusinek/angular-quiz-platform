@@ -43,7 +43,7 @@ interface ChartGeometry {
  * lighter than pulling in Chart.js for a single line.
  */
 @Component({
-  selector: 'app-performance-trends',
+  selector: 'aqp-performance-trends',
   standalone: true,
   imports: [IntroExposedTextDirective],
   templateUrl: './performance-trends.component.html',

@@ -143,7 +143,7 @@ test.describe('Mark for Review', () => {
     await page.waitForURL(RESULTS_URL);
 
     await page.locator('button:has-text("Review Answers")').click();
-    await expect(page.locator('app-interview-review')).toHaveCount(1, { timeout: 30_000 });
+    await expect(page.locator('aqp-interview-review')).toHaveCount(1, { timeout: 30_000 });
 
     // The Flagged chip appears because a real mark exists — no config flag needed.
     await expect(page.locator('.rv-filter', { hasText: 'Flagged' })).toBeVisible();

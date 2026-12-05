@@ -23,7 +23,7 @@ export interface InterviewSubmitDialogData {
  * forces a second confirmation, and never blocks submission.
  */
 @Component({
-  selector: 'codelab-interview-submit-dialog',
+  selector: 'aqp-interview-submit-dialog',
   standalone: true,
   imports: [MatButtonModule, MatDialogModule, IntroExposedTextDirective],
   template: `
@@ -43,21 +43,21 @@ export interface InterviewSubmitDialogData {
             <dt data-intro-font-ref i18n>Answered</dt>
             <dd>{{ data.answered }}</dd>
           </span>
-          <span [appIntroExposedText]="spoken(labels.answered, data.answered)" exposedTextMode="cover" exposedTextBox="group" exposedSingleRow></span>
+          <span [aqpIntroExposedText]="spoken(labels.answered, data.answered)" exposedTextMode="cover" exposedTextBox="group" exposedSingleRow></span>
         </div>
         <div role="group">
           <span class="submit-row-visible" data-intro-visible aria-hidden="true">
             <dt data-intro-font-ref i18n>Unanswered</dt>
             <dd>{{ data.unanswered }}</dd>
           </span>
-          <span [appIntroExposedText]="spoken(labels.unanswered, data.unanswered)" exposedTextMode="cover" exposedTextBox="group" exposedSingleRow></span>
+          <span [aqpIntroExposedText]="spoken(labels.unanswered, data.unanswered)" exposedTextMode="cover" exposedTextBox="group" exposedSingleRow></span>
         </div>
         <div role="group">
           <span class="submit-row-visible" data-intro-visible aria-hidden="true">
             <dt data-intro-font-ref i18n>Time remaining</dt>
             <dd>{{ data.timeRemaining }}</dd>
           </span>
-          <span [appIntroExposedText]="spoken(labels.timeRemaining, data.timeRemaining)" exposedTextMode="cover" exposedTextBox="group" exposedSingleRow></span>
+          <span [aqpIntroExposedText]="spoken(labels.timeRemaining, data.timeRemaining)" exposedTextMode="cover" exposedTextBox="group" exposedSingleRow></span>
         </div>
       </dl>
       @if (data.markedCount > 0) {

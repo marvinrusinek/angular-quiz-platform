@@ -20,7 +20,7 @@ import { IntroExposedTextDirective } from '../../../introduction/intro-exposed-t
  * `.resources-rows`, `.resource-row`, ...) are unique to the statistics feature, so the global rules cannot leak elsewhere.
  */
 @Component({
-  selector: 'app-quiz-resources',
+  selector: 'aqp-quiz-resources',
   standalone: true,
   imports: [IntroExposedTextDirective],
   templateUrl: './quiz-resources.component.html',

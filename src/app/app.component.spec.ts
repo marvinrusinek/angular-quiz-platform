@@ -27,7 +27,7 @@ describe('AppComponent — ThemeService is constructed at the application root',
   let fixture: ComponentFixture<AppComponent>;
 
   const dataTheme = () => document.documentElement.getAttribute('data-theme');
-  const hasToggle = () => fixture.nativeElement.querySelector('codelab-theme-toggle') !== null;
+  const hasToggle = () => fixture.nativeElement.querySelector('aqp-theme-toggle') !== null;
 
   /** `data-theme` writes and persisted-theme writes made since the spies were installed. */
   let attrWrites: jest.SpyInstance;
@@ -121,7 +121,7 @@ describe('AppComponent — ThemeService is constructed at the application root',
     fixture.detectChanges();
     TestBed.tick();
 
-    expect(fixture.nativeElement.querySelector('codelab-build-your-interview')).not.toBeNull(); // Builder really rendered
+    expect(fixture.nativeElement.querySelector('aqp-build-your-interview')).not.toBeNull(); // Builder really rendered
     expect(hasToggle()).toBe(false); // …with no toggle on it
     expect(dataTheme()).toBe('dark');
   });

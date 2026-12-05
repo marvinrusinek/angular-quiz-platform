@@ -35,7 +35,7 @@ import { InterviewHistoryStore } from './interview-history.store';
  * This is purely historical — it never restores or resumes a session.
  */
 @Component({
-  selector: 'codelab-interview-history',
+  selector: 'aqp-interview-history',
   standalone: true,
   imports: [
     TitleCasePipe,

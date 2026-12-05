@@ -13,7 +13,7 @@ import {
 import { Quiz, QuizMetadata } from '@shared/models';
 
 @Component({
-  selector: 'codelab-summary-icons',
+  selector: 'aqp-summary-icons',
   standalone: true,
   imports: [],
   templateUrl: './summary-icons.component.html',
@@ -37,26 +37,26 @@ export class SummaryIconsComponent {
   readonly quiz = input<Quiz | null>(null);
   readonly quizMetadata = input<Partial<QuizMetadata> | null>(null);
   readonly quizPercentage = input(0);
-  readonly codelabUrl = input('');
+  readonly shareUrl = input('');
 
   // ── remaining variables ─────────────────────────────────────────
   readonly mailtoHref = computed<string>(() => {
-    const { percentage, milestone, codelabUrl } = this.getShareValues();
+    const { percentage, milestone, shareUrl } = this.getShareValues();
     const subject = 'Try to beat my quiz score!';
     const body = `I scored ${percentage}% on this awesome quiz about Angular ${milestone}.
-      Try to beat my score at ${codelabUrl}`;
+      Try to beat my score at ${shareUrl}`;
 
     return `mailto:?subject=${encodeURIComponent(subject)}&body=
       ${this.encodeShareText(body)}`;
   });
 
   readonly twitterHref = computed<string>(() => {
-    const { percentage, milestone, codelabUrl } = this.getShareValues();
+    const { percentage, milestone, shareUrl } = this.getShareValues();
     const tweetText = `I scored ${percentage}/100 on this awesome quiz about Angular ${milestone}.
       Try to beat my score at`;
 
     return `https://twitter.com/intent/tweet?text=${this.encodeShareText(tweetText)}
-      &hashtags=quiz&url=${encodeURIComponent(codelabUrl)}`;
+      &hashtags=quiz&url=${encodeURIComponent(shareUrl)}`;
   });
 
   // Print the results. This replaces an href="javascript:window.print()" URL.
@@ -80,14 +80,14 @@ export class SummaryIconsComponent {
   private getShareValues(): {
     percentage: number;
     milestone: string;
-    codelabUrl: string;
+    shareUrl: string;
   } {
     const percentageSource = this.quizMetadata()?.percentage ?? this.quizPercentage();
 
     return {
       percentage: Number.isFinite(percentageSource) ? percentageSource : 0,
       milestone: this.quiz()?.milestone ?? '',
-      codelabUrl: this.codelabUrl() ?? ''
+      shareUrl: this.shareUrl() ?? ''
     };
   }
 }

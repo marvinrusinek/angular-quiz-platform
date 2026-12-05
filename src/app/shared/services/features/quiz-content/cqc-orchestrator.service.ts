@@ -39,12 +39,12 @@ import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-regi
 import { bannerCorrectCount } from '@shared/utils/question-type-authority';
 import { swallow } from '@shared/utils/error-logging';
 
-import type { CodelabQuizContentComponent } from '../../../../containers/quiz/quiz-content/codelab-quiz-content.component';
+import type { QuizContentComponent } from '../../../../containers/quiz/quiz-content/quiz-content.component';
 
-type Host = CodelabQuizContentComponent;
+type Host = QuizContentComponent;
 
 /**
- * Orchestrates CodelabQuizContentComponent logic, extracted via the typed host pattern.
+ * Orchestrates QuizContentComponent logic, extracted via the typed host pattern.
  */
 @Service()
 export class CqcOrchestratorService {
@@ -301,7 +301,7 @@ export class CqcOrchestratorService {
   }
 
   // S6p: runFetchQuestionsAndExplanationTexts() — removed. Its only caller,
-  // CodelabQuizContentComponent#fetchQuestionsAndExplanationTexts, had zero
+  // QuizContentComponent#fetchQuestionsAndExplanationTexts, had zero
   // callers of its own (fully dead), and it depended on the now-removed
   // client-bank-backed QuizDataService#getAllExplanationTextsForQuiz().
 

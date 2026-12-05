@@ -55,14 +55,14 @@
             </div>
 
             @if (feedbackGrouped()) {
-              <span [appIntroExposedText]="feedbackExposedText()" exposedTextMode="spread" fitGroupWidth></span>
+              <span [aqpIntroExposedText]="feedbackExposedText()" exposedTextMode="spread" fitGroupWidth></span>
             }
            </div>
           </div>
 
           <!-- RIGHT COLUMN: Circle, Stars, Badge -->
           <div class="score-col-visuals">
-            <app-score-visual
+            <aqp-score-visual
               [percentage]="percentage()"
               [feedbackLevel]="feedbackLevel()"
               [correctCount]="correctCount()"
@@ -84,7 +84,7 @@
               <span class="time-icon">⏱️</span>
               <span class="elapsed-time" data-intro-font-ref>{{ elapsedText() }}</span>
             </div>
-            <span [appIntroExposedText]="elapsedText()" exposedTextMode="cover" fitGroupWidth></span>
+            <span [aqpIntroExposedText]="elapsedText()" exposedTextMode="cover" fitGroupWidth></span>
           </div>
         </div>
       </div>
@@ -94,7 +94,7 @@
     @if (viewMode() === 'resources') {
       <!-- The page's own "Learning Resources" h2 comes first; the always-visible list follows directly. -->
       <div class="resources-view">
-        <app-quiz-resources
+        <aqp-quiz-resources
           [milestoneName]="milestoneName()"
           [resources]="resources()"
           [status]="resourcesStatus()"

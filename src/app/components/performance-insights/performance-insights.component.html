@@ -34,7 +34,7 @@
                     <span class="pi__basis">{{ meta[s.source].basis }}</span>
                   </span>
                 </span>
-                <span [appIntroExposedText]="overviewSpoken(s)" exposedTextMode="justify"></span>
+                <span [aqpIntroExposedText]="overviewSpoken(s)" exposedTextMode="justify"></span>
               </span>
             </li>
           }
@@ -75,7 +75,7 @@
                     </span>
                   }
                 </span>
-                <span [appIntroExposedText]="recentSpoken(s)" exposedTextMode="justify"></span>
+                <span [aqpIntroExposedText]="recentSpoken(s)" exposedTextMode="justify"></span>
               </span>
             </li>
           }
@@ -100,7 +100,7 @@
                         <span class="pi__detail">{{ t.correct }} / {{ t.total }} questions</span>
                       </span>
                     </span>
-                    <span [appIntroExposedText]="topicSpoken(t)" exposedTextMode="justify"></span>
+                    <span [aqpIntroExposedText]="topicSpoken(t)" exposedTextMode="justify"></span>
                   </span>
                 } @else {
                   <span class="pi__stop pi__stop--row" role="group">
@@ -113,7 +113,7 @@
                         </span>
                       </span>
                     </span>
-                    <span [appIntroExposedText]="underSampledTopicSpoken(t)" exposedTextMode="justify"></span>
+                    <span [aqpIntroExposedText]="underSampledTopicSpoken(t)" exposedTextMode="justify"></span>
                   </span>
                 }
               </li>
@@ -152,7 +152,7 @@
                         <span class="pi__detail">{{ t.correct }} / {{ t.total }} questions</span>
                       </span>
                     </span>
-                    <span [appIntroExposedText]="topicSpoken(t)" exposedTextMode="justify"></span>
+                    <span [aqpIntroExposedText]="topicSpoken(t)" exposedTextMode="justify"></span>
                   </span>
                 </li>
               }
@@ -164,7 +164,7 @@
                   No topic qualifies yet. A topic needs at least {{ minAnswered }} answered questions
                   and {{ threshold }}% or better.
                 </span>
-                <span [appIntroExposedText]="noStrongestSpoken" exposedTextMode="cover" exposedTextBox="group" fitGroupWidth></span>
+                <span [aqpIntroExposedText]="noStrongestSpoken" exposedTextMode="cover" exposedTextBox="group" fitGroupWidth></span>
               </span>
             </span>
           }
@@ -188,7 +188,7 @@
                       <span class="pi__detail">{{ t.correct }} / {{ t.total }} questions</span>
                     </span>
                   </span>
-                  <span [appIntroExposedText]="topicSpoken(t)" exposedTextMode="justify"></span>
+                  <span [aqpIntroExposedText]="topicSpoken(t)" exposedTextMode="justify"></span>
                 </span>
               </li>
             }

@@ -43,7 +43,7 @@ import type { InterviewResultViewModel } from '@shared/models/interview/intervie
  * is alive. The page says so rather than implying the review is retained.
  */
 @Component({
-  selector: 'codelab-interview-history-detail',
+  selector: 'aqp-interview-history-detail',
   standalone: true,
   imports: [
     TitleCasePipe,

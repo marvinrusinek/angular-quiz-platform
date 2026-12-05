@@ -42,7 +42,7 @@ test.describe('pagination dots open the exact question', () => {
 
     // Skipping alone verified nothing and flagged nothing.
     expect(checks).toHaveLength(0);
-    await expect(page.locator('codelab-verdict-notice')).toHaveCount(0);
+    await expect(page.locator('aqp-verdict-notice')).toHaveCount(0);
 
     // Answer Q4: exactly one verification, for Q4's own text and options.
     const responsePromise = page.waitForResponse((r) => /\/quizzes\/[^/]+\/check$/.test(r.url()));
@@ -66,6 +66,6 @@ test.describe('pagination dots open the exact question', () => {
     expect(norm(await heading())).toBe(norm(q1Heading));
 
     expect(checks).toHaveLength(1);
-    await expect(page.locator('codelab-verdict-notice')).toHaveCount(0);
+    await expect(page.locator('aqp-verdict-notice')).toHaveCount(0);
   });
 });

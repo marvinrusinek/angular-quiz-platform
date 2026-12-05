@@ -25,16 +25,16 @@ import { QuizStateService } from '@shared/services/state/quizstate.service';
 import { SelectedOptionService } from '@shared/services/state/selectedoption.service';
 import { AnswerAnnouncementCoordinatorService } from '@shared/services/features/shared-option/answer-announcement-coordinator.service';
 import { IntroExposedTextDirective } from '../../introduction/intro-exposed-text.directive';
-import { CodelabQuizContentComponent } from './codelab-quiz-content.component';
+import { QuizContentComponent } from './quiz-content.component';
 
 /**
  * THE TOPIC QUIZ QUESTION IS SUPPLIED BY CONTENT PROJECTION.
  *
  * The assignment this component answers: "a question (which can be HTML - use
- * ng-content)". `CodelabQuizContentComponent` is the receiver: its template is
+ * ng-content)". `QuizContentComponent` is the receiver: its template is
  * only `<ng-content select="[quiz-projected-content]">`. The routed
  * `QuizComponent` is the consumer: it projects ONE `.question-box` holding the
- * question `<h3 #qText>` and, when the question has one, an `<app-code-snippet>`.
+ * question `<h3 #qText>` and, when the question has one, an `<aqp-code-snippet>`.
  *
  * These tests pin that contract, and that the HTML written into the heading is
  * sanitized on the way in. They deliberately do NOT pin how the heading text is
@@ -51,12 +51,12 @@ import { CodelabQuizContentComponent } from './codelab-quiz-content.component';
 
 const IDX = 0;
 
-/** The `<codelab-quiz-content>…</codelab-quiz-content>` block of the real consumer template. */
+/** The `<aqp-quiz-content>…</aqp-quiz-content>` block of the real consumer template. */
 function consumerRegion(): string {
   const source = readFileSync(join(__dirname, '..', 'quiz.component.html'), 'utf8');
-  const match = source.match(/<codelab-quiz-content[\s\S]*?<\/codelab-quiz-content>/);
+  const match = source.match(/<aqp-quiz-content[\s\S]*?<\/aqp-quiz-content>/);
   if (!match) {
-    throw new Error('quiz.component.html no longer contains a <codelab-quiz-content> block');
+    throw new Error('quiz.component.html no longer contains a <aqp-quiz-content> block');
   }
   return match[0];
 }
@@ -86,7 +86,7 @@ function makeHost(template: string) {
   @Component({
     selector: 'test-quiz-host',
     standalone: true,
-    imports: [CodelabQuizContentComponent, CodeSnippetComponent, IntroExposedTextDirective],
+    imports: [QuizContentComponent, CodeSnippetComponent, IntroExposedTextDirective],
     template: `
       @let qa = data();
       @let questionIndex = idx();
@@ -181,7 +181,7 @@ function fakes(question: QuestionUnderTest) {
   };
 }
 
-describe('CodelabQuizContentComponent — the question is projected content', () => {
+describe('QuizContentComponent — the question is projected content', () => {
   let fixture: ComponentFixture<unknown>;
   // Angular logs "sanitizing HTML stripped some content" whenever it removes
   // something. Captured so the hostile cases stay quiet, and so the tests can
@@ -207,7 +207,7 @@ describe('CodelabQuizContentComponent — the question is projected content', ()
   }
 
   const el = (): HTMLElement => fixture.nativeElement;
-  const receiver = (): HTMLElement => el().querySelector('codelab-quiz-content')!;
+  const receiver = (): HTMLElement => el().querySelector('aqp-quiz-content')!;
   const box = (): HTMLElement => receiver().querySelector(':scope > .question-box')!;
   const heading = (): HTMLElement => box().querySelector(':scope > h3')!;
 
@@ -218,13 +218,13 @@ describe('CodelabQuizContentComponent — the question is projected content', ()
   });
 
   describe('projection contract', () => {
-    it('renders codelab-quiz-content > .question-box > h3 for an ordinary question, with no code snippet', () => {
+    it('renders aqp-quiz-content > .question-box > h3 for an ordinary question, with no code snippet', () => {
       ({ fixture } = render(consumerRegion()));
 
       expect(receiver()).not.toBeNull();
       expect(box()).not.toBeNull();
       expect(heading()).not.toBeNull();
-      expect(box().querySelector('app-code-snippet')).toBeNull();
+      expect(box().querySelector('aqp-code-snippet')).toBeNull();
     });
 
     it('the .question-box is the ONE element projected through the [quiz-projected-content] slot', () => {
@@ -253,20 +253,20 @@ describe('CodelabQuizContentComponent — the question is projected content', ()
     it('the receiver finds the projected heading (contentChild #qText) and fills it', () => {
       ({ fixture } = render(consumerRegion()));
 
-      const receiverInstance = fixture.debugElement.query(By.directive(CodelabQuizContentComponent))
-        .componentInstance as CodelabQuizContentComponent;
+      const receiverInstance = fixture.debugElement.query(By.directive(QuizContentComponent))
+        .componentInstance as QuizContentComponent;
 
       expect(receiverInstance.qText()?.nativeElement).toBe(heading());
       expect(heading().textContent).toContain('What does the');
     });
 
-    it("a question with a code snippet renders <app-code-snippet> as the <h3>'s sibling inside the SAME .question-box", () => {
+    it("a question with a code snippet renders <aqp-code-snippet> as the <h3>'s sibling inside the SAME .question-box", () => {
       const question = makeQuestion({
         codeSnippet: { code: 'export class A {}', language: 'typescript', filename: 'a.ts' }
       });
       ({ fixture } = render(consumerRegion(), question));
 
-      const snippet = box().querySelector(':scope > app-code-snippet');
+      const snippet = box().querySelector(':scope > aqp-code-snippet');
 
       expect(snippet).not.toBeNull();
       expect(snippet!.parentElement).toBe(box());
@@ -317,7 +317,7 @@ describe('CodelabQuizContentComponent — the question is projected content', ()
 
       expect(box().hasAttribute('aria-live')).toBe(false);
       expect(box().hasAttribute('aria-atomic')).toBe(false);
-      expect(box().querySelector('app-code-snippet')!.closest('[aria-live]')).toBeNull();
+      expect(box().querySelector('aqp-code-snippet')!.closest('[aria-live]')).toBeNull();
     });
   });
 

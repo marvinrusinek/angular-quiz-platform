@@ -143,7 +143,7 @@
 
         <!-- Statistics (Score only) -->
         @defer (on viewport) {
-          <codelab-results-statistics [viewMode]="'score'" [quizId]="quizId()" />
+          <aqp-results-statistics [viewMode]="'score'" [quizId]="quizId()" />
         } @placeholder {
           <div class="defer-placeholder" aria-busy="true"></div>
         } @error {
@@ -154,7 +154,7 @@
       @if (activeSection() === 'report') {
         <!-- Summary Stats Report -->
         @defer (on viewport) {
-          <codelab-results-summary [viewMode]="'summary'" [quizId]="quizId()" />
+          <aqp-results-summary [viewMode]="'summary'" [quizId]="quizId()" />
         } @placeholder {
           <div class="defer-placeholder" aria-busy="true"></div>
         } @error {
@@ -168,7 +168,7 @@
         <!-- Accordion (Questions Review) -->
         <section class="quiz-summary">
           @defer (on viewport) {
-            <codelab-results-accordion
+            <aqp-results-accordion
               [questions]="detailedSummaryQuestions()"
               [analysis]="scoreAnalysis()"
               [headerLabel]="headerLabel()"
@@ -184,7 +184,7 @@
       @if (activeSection() === 'highscores') {
         <!-- High Scores Table -->
         @defer (on viewport) {
-          <codelab-results-summary [viewMode]="'highscores'" [quizId]="quizId()" />
+          <aqp-results-summary [viewMode]="'highscores'" [quizId]="quizId()" />
         } @placeholder {
           <div class="defer-placeholder" aria-busy="true"></div>
         } @error {
@@ -197,7 +197,7 @@
 
         <!-- Resources List -->
         @defer (on viewport) {
-          <codelab-results-statistics [viewMode]="'resources'" [quizId]="quizId()" />
+          <aqp-results-statistics [viewMode]="'resources'" [quizId]="quizId()" />
         } @placeholder {
           <div class="defer-placeholder" aria-busy="true"></div>
         } @error {
@@ -206,22 +206,22 @@
       }
 
       <!-- Achievement(s) unlocked by this completed quiz (prominent; nothing if none) -->
-      <codelab-achievement-unlocked [achievements]="newlyEarnedAchievements()" />
+      <aqp-achievement-unlocked [achievements]="newlyEarnedAchievements()" />
 
       <!-- Expandable catalog of ALL achievements (earned + locked), below the unlock card -->
-      <codelab-achievements-catalog [achievements]="achievementsCatalog()" />
+      <aqp-achievements-catalog [achievements]="achievementsCatalog()" />
 
       <!-- Random Angular Fact for the completed quiz (renders nothing if none) -->
-      <codelab-quiz-fact [facts]="currentQuizFacts()" />
+      <aqp-quiz-fact [facts]="currentQuizFacts()" />
 
       <!-- Next Step / Return (Global) -->
       <div class="action-buttons">
-        <codelab-results-return />
+        <aqp-results-return />
       </div>
 
       <!-- Social Share / Challenge (Global) — deferred until idle -->
       @defer (on idle) {
-        <codelab-results-challenge />
+        <aqp-results-challenge />
       }
     </section>
   </mat-card-content>
@@ -230,4 +230,4 @@
 
 <!-- Elevator scroll cue: pages down / flips to up + pages up (shared with Quiz
      Selection + Interview Results). -->
-<app-scroll-down-indicator />
+<aqp-scroll-down-indicator />

@@ -170,9 +170,8 @@ body {
 }
 
 /* Ensure option component hosts are block-level so width: 100% works */
-codelab-question-answer,
-codelab-shared-option,
-app-option-item {
+aqp-question-answer,
+aqp-option-item {
   display: block;
   width: 100%;
 }
@@ -189,9 +188,9 @@ app-option-item {
   }
 
   /* Only clip overflow on intro card, not results (hamburger needs overflow visible) */
-  codelab-quiz-intro mat-card,
-  codelab-quiz-intro .mat-mdc-card,
-  codelab-quiz-intro .quiz-card {
+  aqp-quiz-intro mat-card,
+  aqp-quiz-intro .mat-mdc-card,
+  aqp-quiz-intro .quiz-card {
     overflow: hidden !important;
   }
 
@@ -201,7 +200,7 @@ app-option-item {
   }
 
   /* High scores table in results */
-  codelab-results-summary .summary-report .high-scores-table {
+  aqp-results-summary .summary-report .high-scores-table {
     margin-left: -15px !important;
     margin-right: 0 !important;
     background: transparent !important;
@@ -210,11 +209,11 @@ app-option-item {
 }
 
 /* High scores alternating row colors (global, all screen sizes) */
-codelab-results-summary .summary-report .high-scores-table .hs-body > .hs-row:nth-child(odd) {
+aqp-results-summary .summary-report .high-scores-table .hs-body > .hs-row:nth-child(odd) {
   background-color: rgba(0, 0, 0, 0.08) !important;
 }
 
-codelab-results-summary .summary-report .high-scores-table .hs-body > .hs-row:nth-child(even) {
+aqp-results-summary .summary-report .high-scores-table .hs-body > .hs-row:nth-child(even) {
   background-color: transparent !important;
 }
 
@@ -548,7 +547,7 @@ button.mat-mdc-menu-trigger {
 /* ─────────────────────────────────────────────
    DARK MODE OVERRIDES (QuizComponent only)
 ───────────────────────────────────────────────*/
-[data-theme="dark"] codelab-quiz-component {
+[data-theme="dark"] aqp-quiz-component {
   // Material card on quiz page
   .mat-mdc-card,
   mat-card {
@@ -649,7 +648,7 @@ button.mat-mdc-menu-trigger {
   }
 
   // Countdown timer turns red at 5 seconds or fewer (dark-mode override).
-  // The .low-time class is added by codelab-scoreboard-timer; needs to
+  // The .low-time class is added by aqp-scoreboard-timer; needs to
   // out-specify the dark-mode span.scoreboard rule above (which uses
   // !important). One extra class (.low-time) does the job here.
   span.scoreboard.low-time {
@@ -759,7 +758,7 @@ button.mat-mdc-menu-trigger {
 // Mobile: scoreboard overrides
 @media (max-width: 600px) {
   // Badge: Q 1 of 6 on one line, evenly spaced
-  codelab-scoreboard .scoreboard__badge {
+  aqp-scoreboard .scoreboard__badge {
     display: flex !important;
     flex-direction: row !important;
     white-space: nowrap !important;

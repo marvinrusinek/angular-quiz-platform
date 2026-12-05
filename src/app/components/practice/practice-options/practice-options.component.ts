@@ -38,7 +38,7 @@ function canonicalText(text: string | null | undefined): string {
  *     exact correct set) the correct answers are revealed and the options lock.
  */
 @Component({
-  selector: 'app-practice-options',
+  selector: 'aqp-practice-options',
   standalone: true,
   templateUrl: './practice-options.component.html',
   styleUrls: ['./practice-options.component.scss'],

@@ -107,7 +107,7 @@ export class QqcQlOptionBuildService {
    */
   buildOptionBindings(clonedOptions: Option[], isMultipleAnswer: boolean): OptionBindings[] {
     return clonedOptions.map((opt, idx) => ({
-      appHighlightOption: false,
+      aqpHighlightOption: false,
       option: opt,
       // UNKNOWN at construction — see OptionBindings.isCorrect. A binding built
       // before any verdict cannot claim correctness in either direction, and

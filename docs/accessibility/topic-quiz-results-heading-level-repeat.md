@@ -25,7 +25,7 @@ Note: an earlier session recorded this heading as reading together under Down Ar
 ## What changed in the app (local, uncommitted)
 
 - The Results header logo is no longer wrapped in an external
-  `https://www.codelab.fun` link. It is a native `<button>` named
+  external-site link. It is a native `<button>` named
   "Angular Quiz Platform — back to quiz selection" (`[attr.aria-label]` bound to a `$localize`
   field) containing a decorative image (`alt=""`), with the click handler
   moved onto the button and a visible `:focus-visible` ring. This removed

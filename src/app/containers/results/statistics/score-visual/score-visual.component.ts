@@ -11,7 +11,7 @@ import { IntroExposedTextDirective } from '../../../introduction/intro-exposed-t
  * directly in the parent's `.score-col-visuals` flex column (identical layout).
  */
 @Component({
-  selector: 'app-score-visual',
+  selector: 'aqp-score-visual',
   standalone: true,
   imports: [IntroExposedTextDirective],
   templateUrl: './score-visual.component.html',

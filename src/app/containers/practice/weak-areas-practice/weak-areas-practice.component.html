@@ -1,7 +1,7 @@
 <div class="wap">
   <header class="wap__bar">
     <h1 #heading class="wap__title" tabindex="-1" i18n>Weak Areas Practice</h1>
-    <codelab-theme-toggle />
+    <aqp-theme-toggle />
   </header>
 
   @if (currentQuestion(); as question) {
@@ -24,7 +24,7 @@
             <span class="wap__topic-label" i18n>Topic:</span>
             <span class="wap__topic-name">{{ topic }}</span>
           </span>
-          <span [appIntroExposedText]="topicSpoken()" exposedTextMode="cover" exposedSingleRow></span>
+          <span [aqpIntroExposedText]="topicSpoken()" exposedTextMode="cover" exposedSingleRow></span>
         </p>
       }
 
@@ -32,10 +32,10 @@
 
       <!-- The question's code, presented exactly as in Interview Mode (heading, then code, then the options). -->
       @if (question.codeSnippet; as snippet) {
-        <app-code-snippet [code]="snippet.code" [language]="snippet.language" [filename]="snippet.filename" />
+        <aqp-code-snippet [code]="snippet.code" [language]="snippet.language" [filename]="snippet.filename" />
       }
 
-      <app-practice-options
+      <aqp-practice-options
         [options]="question.options ?? []"
         [selectedIds]="currentSelection()"
         [resolved]="isCurrentResolved()"
@@ -102,5 +102,5 @@
     <a class="wap__btn" routerLink="/quiz" i18n>Back to Quizzes</a>
   }
 
-  <app-scroll-down-indicator />
+  <aqp-scroll-down-indicator />
 </div>

@@ -34,9 +34,9 @@ const TOKEN = 'a'.repeat(43);
 const SESSION_URL = '/interview/session/is_1';
 const DELAY_MS = 30_000; // a slow chunk download, simulated
 
-@Component({ selector: 'codelab-late-builder', standalone: true, template: '' })
+@Component({ selector: 'aqp-late-builder', standalone: true, template: '' })
 class BuilderStub {}
-@Component({ selector: 'codelab-late-results', standalone: true, template: '' })
+@Component({ selector: 'aqp-late-results', standalone: true, template: '' })
 class ResultsStub {}
 
 function session(remainingSeconds: number): InterviewSessionViewModel {

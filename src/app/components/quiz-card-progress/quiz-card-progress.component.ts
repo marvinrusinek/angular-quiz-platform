@@ -10,7 +10,7 @@ export type QuizCardProgressState = 'not-started' | 'in-progress' | 'completed';
  * and the best score shows only when the quiz is completed.
  */
 @Component({
-  selector: 'codelab-quiz-card-progress',
+  selector: 'aqp-quiz-card-progress',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `

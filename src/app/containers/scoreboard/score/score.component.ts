@@ -16,7 +16,7 @@ import { QuizService } from '@shared/services/data/quiz.service';
 import { swallow } from '@shared/utils/error-logging';
 
 @Component({
-  selector: 'codelab-scoreboard-score',
+  selector: 'aqp-scoreboard-score',
   standalone: true,
   imports: [MatMenuModule],
   templateUrl: './score.component.html',

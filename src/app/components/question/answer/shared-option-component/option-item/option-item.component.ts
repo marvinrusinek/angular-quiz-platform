@@ -67,7 +67,7 @@ export interface OptionUIEvent {
 }
 
 @Component({
-  selector: 'app-option-item',
+  selector: 'aqp-option-item',
   standalone: true,
   imports: [
     NgClass,

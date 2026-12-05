@@ -64,8 +64,8 @@ import {
 } from '@shared/services/features/selection-message/selection-message.service';
 import { TimerService } from '@shared/services/features/timer/timer.service';
 
-import { CodelabQuizContentComponent } from './quiz-content/codelab-quiz-content.component';
-import { CodelabQuizHeaderComponent } from './quiz-header/quiz-header.component';
+import { QuizContentComponent } from './quiz-content/quiz-content.component';
+import { QuizHeaderComponent } from './quiz-header/quiz-header.component';
 import {
   ConfirmDialogComponent,
   ConfirmDialogData
@@ -98,7 +98,7 @@ const INFO_ICON_COLOR = '#1e90ff';
 type AnimationState = 'animationStarted' | 'none';
 
 @Component({
-  selector: 'codelab-quiz-component',
+  selector: 'aqp-quiz-component',
   standalone: true,
   imports: [
     NgClass,
@@ -106,8 +106,8 @@ type AnimationState = 'animationStarted' | 'none';
     MatIconModule,
     MatTooltipModule,
     QuizQuestionComponent,
-    CodelabQuizHeaderComponent,
-    CodelabQuizContentComponent,
+    QuizHeaderComponent,
+    QuizContentComponent,
     ScoreboardComponent,
     CodeSnippetComponent,
     VerdictNoticeComponent,
@@ -167,8 +167,8 @@ export class QuizComponent implements OnInit, AfterViewInit {
 
   // ── viewChilds ──────────────────────────────────────────────────
   readonly quizQuestionComponent = viewChild(QuizQuestionComponent);
-  readonly quizHeader = viewChild(CodelabQuizHeaderComponent);
-  // Pre-existing, independently broken: `<app-shared-option>` lives several
+  readonly quizHeader = viewChild(QuizHeaderComponent);
+  // Pre-existing, independently broken: `<aqp-shared-option>` lives several
   // component-template boundaries below this one (QuizComponent -> ... ->
   // AnswerComponent -> SharedOptionComponent), so a viewChild query from
   // here can never resolve it — confirmed live, not assumed. Kept only
@@ -252,7 +252,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
   });
   // The projected question heading (declared in THIS component's own
   // template at quiz.component.html, even though it ends up rendered
-  // inside CodelabQuizContentComponent's projection slot).
+  // inside QuizContentComponent's projection slot).
   readonly qTextHeading = viewChild<ElementRef<HTMLHeadingElement>>('qText');
 
   // Identity latch for the route-focus effect below: the question index
@@ -371,7 +371,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
    *
    * No longer drives any heading ARIA: the heading is never a live region (its role changing at expiry made Narrator read the first
    * option after the explanation). A genuine timeout's explanation is spoken through the persistent announcer instead, from
-   * CodelabQuizContentComponent (AnswerAnnouncementCoordinatorService.announceTimeoutExplanation).
+   * QuizContentComponent (AnswerAnnouncementCoordinatorService.announceTimeoutExplanation).
    */
   /**
    * The explanation a LIVE timer expiry revealed for the CURRENT question, as plain text; '' otherwise. While it is set, the heading's

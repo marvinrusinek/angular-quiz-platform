@@ -29,7 +29,7 @@ type ViewState = 'loading' | 'preview' | 'confirming' | 'confirmed' | 'error';
  * fetching it can never, by itself, issue a certificate.
  */
 @Component({
-  selector: 'codelab-interview-certificate-verify',
+  selector: 'aqp-interview-certificate-verify',
   standalone: true,
   imports: [RouterLink, ThemeToggleComponent],
   templateUrl: './interview-certificate-verify.component.html',

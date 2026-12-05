@@ -19,7 +19,7 @@ import { PracticeSessionService } from '@shared/services/features/practice/pract
  * descriptive aria-label. A single "Your Progress" heading anchors the region.
  */
 @Component({
-  selector: 'codelab-progress-summary',
+  selector: 'aqp-progress-summary',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TitleCasePipe, IntroExposedTextDirective],

@@ -11,7 +11,7 @@ export interface ConfirmDialogData {
 }
 
 @Component({
-  selector: 'codelab-confirm-dialog',
+  selector: 'aqp-confirm-dialog',
   standalone: true,
   imports: [MatButtonModule, MatDialogModule],
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -45,7 +45,7 @@ export function isSameFeedbackEmission(
 }
 
 @Component({
-  selector: 'codelab-quiz-feedback',
+  selector: 'aqp-quiz-feedback',
   standalone: true,
   imports: [NgClass, MatIconModule],
   templateUrl: './feedback.component.html',

@@ -22,7 +22,7 @@ import { QuestionType } from '@shared/models/question-type.enum';
  * root-singleton source of truth for Topic Quiz's persistent announcer (see
  * its own class-level doc comment for why the announcer's STATE lives here
  * rather than on SharedOptionComponent: a viewChild query from QuizComponent
- * can never reach the actual <app-shared-option> instance, which lives
+ * can never reach the actual <aqp-shared-option> instance, which lives
  * several component-template boundaries below it).
  *
  * compose-answer-announcement.spec.ts already covers the pure answer-
@@ -31,7 +31,7 @@ import { QuestionType } from '@shared/models/question-type.enum';
  * clear-then-100ms-restore write mechanism end to end, through the public
  * API only (compose()/composeQuestionArrivalAnnouncement() are private).
  *
- * Fakes mirror codelab-quiz-content.component.spec.ts's own `fakes()` for
+ * Fakes mirror quiz-content.component.spec.ts's own `fakes()` for
  * the identical buildHeadingInputs() dependencies, so "is the explanation
  * due right now" resolves identically here and at the heading — these
  * fakes are not independently invented.

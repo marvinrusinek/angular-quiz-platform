@@ -19,7 +19,7 @@ import { InterviewAnalytics } from '@shared/models';
  * fallbacks), so it looks identical wherever it is hosted.
  */
 @Component({
-  selector: 'app-topic-performance-list',
+  selector: 'aqp-topic-performance-list',
   standalone: true,
   imports: [],
   templateUrl: './topic-performance-list.component.html',

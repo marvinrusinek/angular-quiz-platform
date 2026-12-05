@@ -729,7 +729,7 @@ describe('QuizSelectionComponent — Your Progress entry point', () => {
 
     it('a user with no progress has no /progress link on this screen', () => {
       const f = render();
-      expect(q(f, 'codelab-dashboard-progress')).toBeNull();
+      expect(q(f, 'aqp-dashboard-progress')).toBeNull();
       expect(f.nativeElement.querySelectorAll('a[href="/progress"]')).toHaveLength(0);
     });
   });
@@ -742,7 +742,7 @@ describe('QuizSelectionComponent — Your Progress entry point', () => {
       expect(buttons[0].type).toBe('button');
       expect((buttons[0].textContent ?? '').replace(/\s+/g, ' '))
         .toContain('View Progress');
-      expect(q(f, 'codelab-dashboard-progress')?.contains(buttons[0]))
+      expect(q(f, 'aqp-dashboard-progress')?.contains(buttons[0]))
         .toBe(true);
     });
 
@@ -788,7 +788,7 @@ describe('QuizSelectionComponent — Your Progress entry point', () => {
     it('does not appear next to the Your Progress card (the reported case)', () => {
       const f = render({ engaged: true });
       quizzesAccessed(f, 1, 20);
-      expect(q(f, 'codelab-dashboard-progress')).not.toBeNull();
+      expect(q(f, 'aqp-dashboard-progress')).not.toBeNull();
       expect(f.nativeElement.textContent).not.toContain('You accessed');
     });
 
@@ -799,7 +799,7 @@ describe('QuizSelectionComponent — Your Progress entry point', () => {
       expect(f.componentInstance.accessedCount()).toBe(1);
       expect(f.componentInstance.hasAccessedQuizzes()).toBe(true);
       expect(f.componentInstance.showSelectionProgress()).toBe(true);
-      expect(q(f, 'codelab-dashboard-progress')).not.toBeNull();
+      expect(q(f, 'aqp-dashboard-progress')).not.toBeNull();
     });
 
     it('keeps the achievement completion message once ALL quizzes are accessed', () => {
@@ -821,10 +821,10 @@ describe('QuizSelectionComponent — Your Progress entry point', () => {
       'is not rendered for %s',
       (_label, opts) => {
         const f = render(opts);
-        expect(q(f, 'codelab-progress-panel')).toBeNull();
+        expect(q(f, 'app-progress-panel')).toBeNull();
         expect(q(f, 'mat-expansion-panel')).toBeNull();
-        expect(q(f, 'codelab-progress-summary')).toBeNull();
-        expect(q(f, 'codelab-performance-insights')).toBeNull();
+        expect(q(f, 'aqp-progress-summary')).toBeNull();
+        expect(q(f, 'aqp-performance-insights')).toBeNull();
       }
     );
   });
@@ -833,24 +833,24 @@ describe('QuizSelectionComponent — Your Progress entry point', () => {
     it('hides it all for a new user', () => {
       const f = render();
       expect(q(f, '.achievements-summary-row')).toBeNull();
-      expect(q(f, 'codelab-recommended-next-quiz')).toBeNull();
-      expect(q(f, 'codelab-difficulty-recommendation')).toBeNull();
-      expect(q(f, 'codelab-quiz-card-progress')).toBeNull();
+      expect(q(f, 'aqp-recommended-next-quiz')).toBeNull();
+      expect(q(f, 'aqp-difficulty-recommendation')).toBeNull();
+      expect(q(f, 'aqp-quiz-card-progress')).toBeNull();
     });
 
     it('shows it all on session engagement (existing behavior, untouched)', () => {
       const f = render({ engaged: true });
       expect(q(f, '.achievements-summary-row')).not.toBeNull();
-      expect(q(f, 'codelab-recommended-next-quiz')).not.toBeNull();
-      expect(q(f, 'codelab-difficulty-recommendation')).not.toBeNull();
-      expect(q(f, 'codelab-quiz-card-progress')).not.toBeNull();
+      expect(q(f, 'aqp-recommended-next-quiz')).not.toBeNull();
+      expect(q(f, 'aqp-difficulty-recommendation')).not.toBeNull();
+      expect(q(f, 'aqp-quiz-card-progress')).not.toBeNull();
     });
 
     it('shows it all on persisted Interview history alone — the Step 1 fix, intact', () => {
       const f = render({ seed: () => seedInterview() });
       expect(q(f, '.achievements-summary-row')).not.toBeNull();
-      expect(q(f, 'codelab-recommended-next-quiz')).not.toBeNull();
-      expect(q(f, 'codelab-quiz-card-progress')).not.toBeNull();
+      expect(q(f, 'aqp-recommended-next-quiz')).not.toBeNull();
+      expect(q(f, 'aqp-quiz-card-progress')).not.toBeNull();
     });
 
     it('treats a preset Interview attempt the same as a custom one', () => {
@@ -1005,8 +1005,8 @@ describe('QuizSelectionComponent — tile keyboard accessibility', () => {
   it('puts the shared theme toggle before the GitHub button in the header actions, with both controls intact', () => {
     const { fixture } = render();
     const actions = fixture.nativeElement.querySelector('.qd-header__actions') as HTMLElement;
-    expect(Array.from(actions.children).map((c) => c.tagName.toLowerCase())).toEqual(['codelab-theme-toggle', 'button']);
-    const toggle = actions.querySelector('codelab-theme-toggle button') as HTMLButtonElement;
+    expect(Array.from(actions.children).map((c) => c.tagName.toLowerCase())).toEqual(['aqp-theme-toggle', 'button']);
+    const toggle = actions.querySelector('aqp-theme-toggle button') as HTMLButtonElement;
     expect(toggle.getAttribute('aria-label')).toMatch(/^Switch to (dark|light) mode$/);
     const star = actions.querySelector('button.qd-star') as HTMLButtonElement;
     expect(star.getAttribute('type')).toBe('button');
@@ -1058,7 +1058,7 @@ describe('QuizSelectionComponent — tile keyboard accessibility', () => {
       tile.querySelector('.quiz-summary'),
       count,
       badge,
-      tile.querySelector('codelab-quiz-card-progress')
+      tile.querySelector('aqp-quiz-card-progress')
     ]) {
       if (el) expect(el.getAttribute('aria-hidden')).toBe('true');
     }
@@ -1740,7 +1740,7 @@ describe('QuizSelectionComponent — sort controls (Difficulty / A–Z toggle bu
 
   it('renders ONE Difficulty button and ONE alphabetical button — no "Sort by difficulty:" label, no ↑/↓ pair, no dropdown', () => {
     const c = render();
-    const toolbarSort = el(c).querySelector('.toolbar app-quiz-sort')!;
+    const toolbarSort = el(c).querySelector('.toolbar aqp-quiz-sort')!;
 
     expect(toolbarSort.querySelectorAll('button')).toHaveLength(2);
     expect(toolbarSort.querySelector('select')).toBeNull();
@@ -2133,7 +2133,7 @@ describe('QuizSelectionComponent — difficulty filter', () => {
   type Ctx = Awaited<ReturnType<typeof render>>;
   const el = (c: Ctx): HTMLElement => c.fixture.nativeElement;
   const selectHost = (c: Ctx): HTMLSelectElement =>
-    el(c).querySelector('.toolbar app-quiz-difficulty-filter select')!;
+    el(c).querySelector('.toolbar aqp-quiz-difficulty-filter select')!;
   const selectShows = (c: Ctx): string =>
     (selectHost(c).options[selectHost(c).selectedIndex]?.textContent ?? '')
       .replace(/\s+/g, ' ')
@@ -2142,7 +2142,7 @@ describe('QuizSelectionComponent — difficulty filter', () => {
     el(c).querySelector('.toolbar .sort-btn--difficulty')!;
   const alphaBtn = (c: Ctx): HTMLButtonElement => el(c).querySelector('.toolbar .sort-btn--alpha')!;
   const searchInput = (c: Ctx): HTMLInputElement =>
-    el(c).querySelector('.toolbar app-quiz-search input')!;
+    el(c).querySelector('.toolbar aqp-quiz-search input')!;
   const titles = (c: Ctx): string[] =>
     Array.from(el(c).querySelectorAll('.quiz-title')).map((t) => t.textContent!.trim());
   const renderedIds = (c: Ctx): string[] =>
@@ -2200,10 +2200,10 @@ describe('QuizSelectionComponent — difficulty filter', () => {
 
       const group = el(c).querySelector('.toolbar .toolbar-controls')!;
       expect(Array.from(group.children).map((e) => e.tagName.toLowerCase())).toEqual([
-        'app-quiz-difficulty-filter',
-        'app-quiz-sort'
+        'aqp-quiz-difficulty-filter',
+        'aqp-quiz-sort'
       ]);
-      expect(el(c).querySelectorAll('.toolbar app-quiz-sort button')).toHaveLength(2); // the sort control is unchanged
+      expect(el(c).querySelectorAll('.toolbar aqp-quiz-sort button')).toHaveLength(2); // the sort control is unchanged
     });
   });
 
@@ -2536,7 +2536,7 @@ describe('QuizSelectionComponent — difficulty filter', () => {
       await search(c, 'sig');
       expect(announcement(c)).toBe('1 quiz found');
 
-      const clearBtn = el(c).querySelector('.toolbar app-quiz-search .clear-btn') as HTMLButtonElement;
+      const clearBtn = el(c).querySelector('.toolbar aqp-quiz-search .clear-btn') as HTMLButtonElement;
       expect(clearBtn).not.toBeNull();
       await press(c, clearBtn);
       expect(announcement(c)).toBeNull();
@@ -2644,7 +2644,7 @@ describe('QuizSelectionComponent — difficulty filter', () => {
       fixture.detectChanges();
 
       const root = fixture.nativeElement as HTMLElement;
-      const input = root.querySelector('.toolbar app-quiz-search input') as HTMLInputElement;
+      const input = root.querySelector('.toolbar aqp-quiz-search input') as HTMLInputElement;
       const liveAnnouncer = TestBed.inject(LiveAnnouncer) as unknown as LiveAnnouncerMock;
 
       expect(input.value).toBe('sig');
@@ -3023,12 +3023,12 @@ describe('QuizSelectionComponent — catalog stats accessible phrase (grouped ca
     expect(exposedText(advancedStats[0]).textContent).toBe('2 Advanced');
   });
 
-  it('preserves appCountUp ownership of the visible .stat-num text', () => {
+  it('preserves aqpCountUp ownership of the visible .stat-num text', () => {
     const { fixture } = render();
     const quizzesStat = statEl(fixture, 'Topics');
     const num = quizzesStat.querySelector('.stat-num');
-    expect(num?.getAttribute('appCountUp')).toBeNull(); // Angular input, not a static attr
-    // appCountUp is still bound on the same element; the number and label keep their order, now inside the hidden
+    expect(num?.getAttribute('aqpCountUp')).toBeNull(); // Angular input, not a static attr
+    // aqpCountUp is still bound on the same element; the number and label keep their order, now inside the hidden
     // visible wrapper, followed by the one exposed text item.
     const childFirstClass = Array.from(quizzesStat.children).map((c) => c.className.split(' ')[0]);
     expect(childFirstClass).toEqual(['stat-visible', 'intro-exposed-text']);
@@ -3038,7 +3038,7 @@ describe('QuizSelectionComponent — catalog stats accessible phrase (grouped ca
     expect(visibleChildren).toEqual(['stat-num', 'stat-label']);
   });
 
-  it('renders the Advanced count directly in the same number element, while the other counters keep appCountUp', () => {
+  it('renders the Advanced count directly in the same number element, while the other counters keep aqpCountUp', () => {
     const { fixture } = render();
     const advanced = fixture.nativeElement.querySelector('.quiz-stats .stat.level-advanced') as HTMLElement;
     const visibleChildren = Array.from(advanced.querySelector('.stat-visible')!.children).map(

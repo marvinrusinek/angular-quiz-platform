@@ -3,7 +3,7 @@
 
 // ViewEncapsulation.None → these rules are global. The host is layout-transparent: the list sits exactly where its
 // content would if the parent rendered it directly (a child of `.resources-view`).
-app-quiz-resources {
+aqp-quiz-resources {
   display: contents;
 }
 

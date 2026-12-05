@@ -28,7 +28,7 @@ import { ThemeToggleComponent } from '../../../components/theme-toggle/theme-tog
  * shared with the app owner once the certificate is confirmed.
  */
 @Component({
-  selector: 'codelab-interview-certificate-claim',
+  selector: 'aqp-interview-certificate-claim',
   standalone: true,
   imports: [FormsModule, RouterLink, ThemeToggleComponent],
   templateUrl: './interview-certificate-claim.component.html',

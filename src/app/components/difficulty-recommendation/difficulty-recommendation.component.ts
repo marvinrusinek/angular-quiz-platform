@@ -27,7 +27,7 @@ import { certificateNextAction } from '@shared/utils/interview-certificate-progr
  * The parent still owns Build/browse navigation.
  */
 @Component({
-  selector: 'codelab-difficulty-recommendation',
+  selector: 'aqp-difficulty-recommendation',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink],

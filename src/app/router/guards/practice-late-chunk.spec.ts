@@ -21,9 +21,9 @@ const hasSession = signal(false);
 const hasResult = signal(false);
 const sessionStub = { hasSession, hasResult } as unknown as PracticeSessionService;
 
-@Component({ selector: 'codelab-late-quiz', standalone: true, template: '' })
+@Component({ selector: 'aqp-late-quiz', standalone: true, template: '' })
 class QuizStub {}
-@Component({ selector: 'codelab-late-practice', standalone: true, template: '<h1 id="stub-heading">Practice</h1>' })
+@Component({ selector: 'aqp-late-practice', standalone: true, template: '<h1 id="stub-heading">Practice</h1>' })
 class PageStub {}
 
 const requests: Record<string, number> = { 'practice/weak-areas': 0, 'practice/results': 0 };

@@ -80,7 +80,7 @@ describe('InterviewHistoryDetailComponent', () => {
     // No durable pointer for this attempt, so the server is never asked and
     // the page says so rather than implying the answers were kept locally.
     expect(el.querySelector('.ihd-note .intro-exposed-text')?.textContent).toContain('Detailed answers are unavailable because the original interview session is no longer accessible.');
-    expect(el.querySelector('app-interview-review')).toBeNull();
+    expect(el.querySelector('aqp-interview-review')).toBeNull();
   });
 
   it('never renders answers from LOCAL storage — they come from the backend', () => {
@@ -109,7 +109,7 @@ describe('InterviewHistoryDetailComponent', () => {
   it('includes the shared elevator scroll chevron on a found detail page', () => {
     seed([entry('a1', 1)]);
     const el = render('a1').nativeElement as HTMLElement;
-    expect(el.querySelector('app-scroll-down-indicator')).not.toBeNull();
+    expect(el.querySelector('aqp-scroll-down-indicator')).not.toBeNull();
   });
 
   it('shows a not-found state for an unknown id', () => {

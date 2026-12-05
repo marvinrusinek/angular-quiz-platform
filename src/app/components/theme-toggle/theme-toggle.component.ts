@@ -7,7 +7,7 @@ import { ThemeService } from '@shared/services/ui/theme.service';
 import { registerThemeIcons } from './theme-icons';
 
 @Component({
-  selector: 'codelab-theme-toggle',
+  selector: 'aqp-theme-toggle',
   standalone: true,
   imports: [MatIconModule, MatTooltipModule],
   changeDetection: ChangeDetectionStrategy.OnPush,

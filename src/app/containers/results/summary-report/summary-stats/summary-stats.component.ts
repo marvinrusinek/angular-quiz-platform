@@ -4,7 +4,7 @@ import { DatePipe } from '@angular/common';
 import { QuizMetadata, QuizScore } from '@shared/models';
 
 @Component({
-  selector: 'codelab-summary-stats',
+  selector: 'aqp-summary-stats',
   standalone: true,
   imports: [DatePipe],
   templateUrl: './summary-stats.component.html',

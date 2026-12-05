@@ -149,7 +149,7 @@ describe('AccordionComponent — Review filter Angular Aria Toolbar prototype', 
     expect(comp.incorrectCount()).toBe(before.incorrect);
   });
 
-  it('renders app-code-snippet in the expanded panel only for a question that has one', async () => {
+  it('renders aqp-code-snippet in the expanded panel only for a question that has one', async () => {
     const withSnippet: QuizQuestion[] = [
       { ...QUESTIONS[0]!, codeSnippet: { language: 'typescript', code: 'const x = 1;' } },
       QUESTIONS[1]!
@@ -204,7 +204,7 @@ describe('AccordionComponent — Review filter Angular Aria Toolbar prototype', 
     await fixture.whenStable();
     fixture.detectChanges();
 
-    const snippetEls = fixture.nativeElement.querySelectorAll('app-code-snippet');
+    const snippetEls = fixture.nativeElement.querySelectorAll('aqp-code-snippet');
     expect(snippetEls.length).toBe(1);
     expect(snippetEls[0].textContent).toContain('const x = 1;');
   });

@@ -24,7 +24,7 @@ import { ThemeToggleComponent } from '../../../components/theme-toggle/theme-tog
  * pattern Interview History uses on entry.
  */
 @Component({
-  selector: 'codelab-interview-readiness-page',
+  selector: 'aqp-interview-readiness-page',
   standalone: true,
   imports: [RouterLink, ThemeToggleComponent, InterviewReadinessComponent],
   templateUrl: './interview-readiness-page.component.html',

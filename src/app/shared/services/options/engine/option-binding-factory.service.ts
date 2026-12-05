@@ -89,7 +89,7 @@ export class OptionBindingFactoryService {
         // Prefer the canonical type passed by SOC; keep inferred for input type only
         type: cfg.type,
 
-        appHighlightOption: false,
+        aqpHighlightOption: false,
         appHighlightInputType: inputType,
         appHighlightReset: cfg.shouldResetBackground,
         appResetBackground: cfg.shouldResetBackground,

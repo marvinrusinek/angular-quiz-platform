@@ -14,7 +14,7 @@
           <span> · </span>
           <time class="rp__date" [attr.datetime]="completedIso()">{{ completedOn() }}</time>
         </p>
-        <span [appIntroExposedText]="subtitleSpoken()" exposedTextMode="cover"></span>
+        <span [aqpIntroExposedText]="subtitleSpoken()" exposedTextMode="cover"></span>
       </div>
     </header>
 
@@ -43,49 +43,49 @@
             <dt data-intro-font-ref i18n>Score</dt>
             <dd>{{ r.correct }} / {{ r.total }}</dd>
           </span>
-          <span [appIntroExposedText]="statSpoken(labels.score, scoreSpoken(r.correct, r.total))" exposedTextMode="cover" exposedTextBox="group"></span>
+          <span [aqpIntroExposedText]="statSpoken(labels.score, scoreSpoken(r.correct, r.total))" exposedTextMode="cover" exposedTextBox="group"></span>
         </div>
         <div role="group">
           <span class="rp-stat-visible" data-intro-visible aria-hidden="true">
             <dt data-intro-font-ref i18n>Percentage</dt>
             <dd>{{ r.percentage }}%</dd>
           </span>
-          <span [appIntroExposedText]="statSpoken(labels.percentage, r.percentage + '%')" exposedTextMode="cover" exposedTextBox="group"></span>
+          <span [aqpIntroExposedText]="statSpoken(labels.percentage, r.percentage + '%')" exposedTextMode="cover" exposedTextBox="group"></span>
         </div>
         <div role="group">
           <span class="rp-stat-visible" data-intro-visible aria-hidden="true">
             <dt data-intro-font-ref i18n>Correct</dt>
             <dd>{{ r.correct }}</dd>
           </span>
-          <span [appIntroExposedText]="statSpoken(labels.correct, r.correct)" exposedTextMode="cover" exposedTextBox="group"></span>
+          <span [aqpIntroExposedText]="statSpoken(labels.correct, r.correct)" exposedTextMode="cover" exposedTextBox="group"></span>
         </div>
         <div role="group">
           <span class="rp-stat-visible" data-intro-visible aria-hidden="true">
             <dt data-intro-font-ref i18n>Incorrect</dt>
             <dd>{{ r.incorrect }}</dd>
           </span>
-          <span [appIntroExposedText]="statSpoken(labels.incorrect, r.incorrect)" exposedTextMode="cover" exposedTextBox="group"></span>
+          <span [aqpIntroExposedText]="statSpoken(labels.incorrect, r.incorrect)" exposedTextMode="cover" exposedTextBox="group"></span>
         </div>
         <div role="group">
           <span class="rp-stat-visible" data-intro-visible aria-hidden="true">
             <dt data-intro-font-ref i18n>Unanswered</dt>
             <dd>{{ r.unanswered }}</dd>
           </span>
-          <span [appIntroExposedText]="statSpoken(labels.unanswered, r.unanswered)" exposedTextMode="cover" exposedTextBox="group"></span>
+          <span [aqpIntroExposedText]="statSpoken(labels.unanswered, r.unanswered)" exposedTextMode="cover" exposedTextBox="group"></span>
         </div>
         <div role="group">
           <span class="rp-stat-visible" data-intro-visible aria-hidden="true">
             <dt data-intro-font-ref i18n>Total duration</dt>
             <dd>{{ totalDuration() }}</dd>
           </span>
-          <span [appIntroExposedText]="statSpoken(labels.totalDuration, durationSpoken(r.durationSeconds))" exposedTextMode="cover" exposedTextBox="group"></span>
+          <span [aqpIntroExposedText]="statSpoken(labels.totalDuration, durationSpoken(r.durationSeconds))" exposedTextMode="cover" exposedTextBox="group"></span>
         </div>
         <div role="group">
           <span class="rp-stat-visible" data-intro-visible aria-hidden="true">
             <dt data-intro-font-ref i18n>Time used</dt>
             <dd>{{ timeUsed() }}</dd>
           </span>
-          <span [appIntroExposedText]="statSpoken(labels.timeUsed, durationSpoken(r.timeUsedSeconds))" exposedTextMode="cover" exposedTextBox="group"></span>
+          <span [aqpIntroExposedText]="statSpoken(labels.timeUsed, durationSpoken(r.timeUsedSeconds))" exposedTextMode="cover" exposedTextBox="group"></span>
         </div>
       </dl>
     </section>
@@ -111,27 +111,27 @@
             <div class="rp-topics__row" role="none">
                 <span class="rp-topics__cell rp-topics__cell--name" role="group">
                   <span data-intro-visible aria-hidden="true" data-intro-font-ref>{{ t.title }}</span>
-                  <span [appIntroExposedText]="cellSpoken(labels.topic, t.title)" exposedTextMode="cover"></span>
+                  <span [aqpIntroExposedText]="cellSpoken(labels.topic, t.title)" exposedTextMode="cover"></span>
                 </span>
                 <span class="rp-topics__cell" role="group">
                   <span data-intro-visible aria-hidden="true" data-intro-font-ref>{{ t.correct }}</span>
-                  <span [appIntroExposedText]="cellSpoken(labels.correct, t.correct)" exposedTextMode="cover" exposedSingleRow></span>
+                  <span [aqpIntroExposedText]="cellSpoken(labels.correct, t.correct)" exposedTextMode="cover" exposedSingleRow></span>
                 </span>
                 <span class="rp-topics__cell" role="group">
                   <span data-intro-visible aria-hidden="true" data-intro-font-ref>{{ t.incorrect }}</span>
-                  <span [appIntroExposedText]="cellSpoken(labels.incorrect, t.incorrect)" exposedTextMode="cover" exposedSingleRow></span>
+                  <span [aqpIntroExposedText]="cellSpoken(labels.incorrect, t.incorrect)" exposedTextMode="cover" exposedSingleRow></span>
                 </span>
                 <span class="rp-topics__cell" role="group">
                   <span data-intro-visible aria-hidden="true" data-intro-font-ref>{{ t.unanswered }}</span>
-                  <span [appIntroExposedText]="cellSpoken(labels.unanswered, t.unanswered)" exposedTextMode="cover" exposedSingleRow></span>
+                  <span [aqpIntroExposedText]="cellSpoken(labels.unanswered, t.unanswered)" exposedTextMode="cover" exposedSingleRow></span>
                 </span>
                 <span class="rp-topics__cell" role="group">
                   <span data-intro-visible aria-hidden="true" data-intro-font-ref>{{ t.total }}</span>
-                  <span [appIntroExposedText]="cellSpoken(labels.total, t.total)" exposedTextMode="cover" exposedSingleRow></span>
+                  <span [aqpIntroExposedText]="cellSpoken(labels.total, t.total)" exposedTextMode="cover" exposedSingleRow></span>
                 </span>
                 <span class="rp-topics__cell" role="group">
                   <span data-intro-visible aria-hidden="true" data-intro-font-ref>{{ t.percentage }}%</span>
-                  <span [appIntroExposedText]="cellSpoken(labels.percentage, t.percentage + '%')" exposedTextMode="cover" exposedSingleRow></span>
+                  <span [aqpIntroExposedText]="cellSpoken(labels.percentage, t.percentage + '%')" exposedTextMode="cover" exposedSingleRow></span>
                 </span>
             </div>
           }
@@ -143,7 +143,7 @@
 
     <section class="rp__section rp__review" aria-labelledby="rp-review-heading">
       <h2 id="rp-review-heading" class="rp__heading" i18n>Question Review</h2>
-      <app-interview-review [questions]="r.review" [result]="r" [embedded]="true" [grouped]="true" />
+      <aqp-interview-review [questions]="r.review" [result]="r" [embedded]="true" [grouped]="true" />
     </section>
   </div>
 } @else {

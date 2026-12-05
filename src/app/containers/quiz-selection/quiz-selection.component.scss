@@ -7,7 +7,7 @@
 // wrap but never widen the page (the cause of the earlier mobile clipping).
 
 // The host element must fill the app shell (`main` is a flex row).
-codelab-quiz-selection {
+aqp-quiz-selection {
   display: block;
   // The browser's 8px body margin would leave a gutter around the full-bleed
   // header; cancel it for this page only (top and sides). NOT the bottom: a
@@ -373,7 +373,7 @@ codelab-quiz-selection {
 
     // Beside "Recommended for Review" the completion card gets the same outer card frame (class qd-card on its host), so both
     // cards are a white card around a grey panel and each panel's action button sits the same distance above the shared bottom.
-    codelab-difficulty-recommendation.qd-card {
+    aqp-difficulty-recommendation.qd-card {
       display: flex;
       flex-direction: column;
     }
@@ -384,7 +384,7 @@ codelab-quiz-selection {
       margin: 0;
     }
 
-    codelab-difficulty-recommendation.qd-card .dr {
+    aqp-difficulty-recommendation.qd-card .dr {
       flex: 1 1 auto;
       height: auto;
     }
@@ -402,7 +402,7 @@ codelab-quiz-selection {
         align-self: flex-start;
       }
 
-      .qd-review codelab-recommended-next-quiz {
+      .qd-review aqp-recommended-next-quiz {
         display: flex;
         flex: 1 1 auto;
       }
@@ -474,7 +474,7 @@ codelab-quiz-selection {
     color: var(--qd-accent);
   }
 
-  .qd-continue codelab-recommended-next-quiz {
+  .qd-continue aqp-recommended-next-quiz {
     display: block;
     margin-top: 14px;
   }
@@ -487,7 +487,7 @@ codelab-quiz-selection {
     gap: 8px 16px;
     margin: 0 auto 14px;
 
-    codelab-achievements-summary {
+    aqp-achievements-summary {
       flex: 0 0 auto;
     }
   }
@@ -535,7 +535,7 @@ codelab-quiz-selection {
 
     // The search box may shrink to whatever room there is (its own styles
     // ask for 300px, which does not fit a 320px phone).
-    app-quiz-search {
+    aqp-quiz-search {
       display: block;
       flex: 1 1 260px;
       min-width: 0;
@@ -942,7 +942,7 @@ codelab-quiz-selection {
       justify-content: flex-start;
     }
 
-    .toolbar app-quiz-search {
+    .toolbar aqp-quiz-search {
       max-width: none;
     }
   }
@@ -1083,7 +1083,7 @@ codelab-quiz-selection {
       align-items: stretch;
     }
 
-    .toolbar app-quiz-search {
+    .toolbar aqp-quiz-search {
       flex-basis: auto;
     }
 

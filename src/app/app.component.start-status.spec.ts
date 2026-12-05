@@ -92,7 +92,7 @@ describe('AppComponent — start-quiz status announcement', () => {
     expect(overlay.hasAttribute('aria-live')).toBe(false);
     expect(overlay.classList.contains('is-visible')).toBe(true);
     expect(overlay.textContent).toContain('Preparing quiz…');
-    expect(overlay.querySelector('app-google-spinner')).not.toBeNull();
+    expect(overlay.querySelector('aqp-google-spinner')).not.toBeNull();
     // the label is exposed exactly once: only the status region is outside aria-hidden
     const exposed = Array.from(root().querySelectorAll('*')).filter(
       (el) => !el.closest('[aria-hidden="true"]') && el.children.length === 0 && (el.textContent ?? '').includes('Preparing quiz')

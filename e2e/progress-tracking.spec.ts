@@ -131,7 +131,7 @@ test('progress: score persists durably, the dashboard reflects it, gated content
   // The dashboard is NOT embedded on Quiz Selection any more.
   await page.getByRole('link', { name: 'Choose a Quiz' }).click();
   await page.locator('.quiz-tile').first().waitFor({ state: 'visible', timeout: 20_000 });
-  await expect(page.locator('mat-expansion-panel, codelab-progress-summary')).toHaveCount(0);
+  await expect(page.locator('mat-expansion-panel, aqp-progress-summary')).toHaveCount(0);
 
   // The completed card shows Completed + Best 100%.
   const completedTile = page.locator('.quiz-tile.completed');

@@ -180,3 +180,63 @@ kbd {
     white-space: normal;
   }
 }
+
+// ── Interview Mode Narrator structure ──────────────────────────────
+// The heading and every shortcut row expose ONE transparent text node over their (aria-hidden) visible markup. These rules give
+// that markup exactly the layout the plain heading / rows had, so nothing moves on screen. Topic-quiz mode does not use them.
+.ksd-title--exposed {
+  position: relative; // the group the exposed heading text is laid out in
+
+  &:focus,
+  &:focus-visible {
+    outline: none; // a programmatic focus target only (tabindex -1), not a Tab stop
+  }
+
+  // The directive centres its single line; justifying it makes the exposed text span the full box.
+  .intro-exposed-text {
+    text-align: justify !important;
+    text-align-last: justify !important;
+  }
+}
+
+.ksd-title-visible {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ksd-shortcuts .ksd-row--exposed {
+  display: block; // the flex layout moves to .ksd-row-visible; the row keeps its own padding (the spacing between rows)
+}
+
+// The Narrator group: it HUGS the visible content, so the exposed text's box runs from the left edge of the keycaps to the end of the
+// description and from the top of the content to the bottom of its last line (no padding, no empty space to the right of a short
+// description). It is as wide as the content needs, up to the row.
+.ksd-row-box {
+  position: relative; // the group the exposed row text is laid out in
+  width: fit-content;
+  max-width: 100%;
+}
+
+.ksd-row-visible {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  // The visible row is the exposed text's font and width reference (the cover layout wraps the spoken phrase at THIS width, which is
+  // also the width of the group box it is stretched into). The description is 15px; the keycaps and the "+" set their own size, so this changes nothing on screen.
+  font-size: 15px;
+}
+
+// The exposed phrase fills the whole row box, every line (also short and last lines), as in the Interview Review option rows.
+.ksd-row-box > .intro-exposed-text {
+  text-align: justify !important;
+  text-align-last: justify !important;
+  text-justify: inter-character;
+}
+
+@media (max-width: 480px) {
+  .ksd-row-visible {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+}

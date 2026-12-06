@@ -543,10 +543,12 @@ export class InterviewSessionComponent implements OnInit, OnDestroy {
       panelClass: 'keyboard-shortcuts-dialog',
       width: '90vw',
       maxWidth: '460px',
-      autoFocus: 'dialog',
+      // Narrator: the CDK focuses the dialog's heading (tabindex -1) instead of the container, and the dialog is named by that
+      // heading only. The subtitle is NOT also wired as aria-describedby, which made Narrator announce it a second time as a
+      // description; it is read in reading order after the heading instead. See KeyboardShortcutsDialogComponent.
+      autoFocus: 'first-heading',
       restoreFocus: true,
       ariaLabelledBy: 'ksd-title',
-      ariaDescribedBy: 'ksd-desc',
       ariaModal: true,
       data: { mode: 'interview' } as KeyboardShortcutsDialogData
     });

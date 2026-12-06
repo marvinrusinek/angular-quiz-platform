@@ -81,6 +81,15 @@ export class IntroExposedTextDirective {
   readonly boxFrom = input<'content' | 'group'>('content', {
     alias: 'exposedTextBox'
   });
+  /** Group boxes only: extra width on the right, in em of the visible text's font size, capped at the room left in the parent. */
+  readonly boxSlackEm = input(0, { alias: 'exposedBoxSlackEm' });
+  /** Cover layout only: never let the (scaled) text wrap into more lines than were laid out (see cover()). */
+  readonly keepLines = input(false, {
+    alias: 'exposedKeepLines',
+    transform: (v: unknown) => v === '' || v === true || v === 'true'
+  });
+  /** Group boxes only: extra height above AND below, in em of the visible text's font size, each capped at the room in the parent. */
+  readonly boxSlackYEm = input(0, { alias: 'exposedBoxSlackYEm' });
   readonly fitGroupWidth = input(false, {
     alias: 'fitGroupWidth',
     transform: (v: unknown) => v === '' || v === true || v === 'true'
@@ -128,6 +137,17 @@ export class IntroExposedTextDirective {
       this.observer?.disconnect();
       this.observer = null;
     });
+  }
+
+  /**
+   * Measure again now, even though none of the inputs changed. For a caller that knows the geometry it was fitted against has since
+   * changed in a way no observer reports: a ResizeObserver ignores transforms, so content fitted while a dialog was still
+   * scaling in (Material starts its surface at scale(0.8)) keeps the 80% fit unless it is re-measured once the animation is over.
+   * Rewrites the exposed text node, so only call it while the text is not in the accessibility tree or not being read.
+   */
+  refit(): void {
+    this.lastFitSignature = '';
+    this.fit();
   }
 
   private visible(): HTMLElement | null {
@@ -420,6 +440,17 @@ export class IntroExposedTextDirective {
       if (scaled && scaled.ca * rows.length <= H) probe = scaled;
       else style.fontSize = before;
     }
+    // Opt-in (exposedKeepLines): the font scaling above can overshoot, because the letter-spacing is fixed and does not scale, so a
+    // long line wraps into an EXTRA line. The text is then taller than its box and the rectangle is too tall, and whether it wraps
+    // varies from load to load. Shrink the font until the text has only the lines that were laid out.
+    if (this.keepLines() && !this.singleRow()) {
+      let size = parseFloat(style.fontSize);
+      for (let i = 0; i < 12 && this.lineCount() > rows.length; i++) {
+        size *= 0.97;
+        style.fontSize = `${size}px`;
+      }
+      probe = this.textBox() ?? probe;
+    }
     const lineHeight = rows.length > 1 ? (H - probe.ca) / (rows.length - 1) : H;
     style.lineHeight = `${lineHeight}px`;
     style.top = `${-(lineHeight - probe.ca) / 2}px`;
@@ -480,6 +511,32 @@ export class IntroExposedTextDirective {
     ].join('§');
   }
 
+  /**
+   * Optional (exposedBoxSlackEm / exposedBoxSlackYEm): widen a GROUP box on its right edge, and/or make it taller above and below, by
+   * that many em of the visible text's own font size, but never beyond the free room in the group's parent. A group that hugs its content ends exactly at the last glyph, which leaves
+   * Narrator's rectangle looking clipped; a group that already fills its parent has no free room and is left exactly as it is.
+   */
+  private growIntoFreeRoom(
+    box: { l: number; t: number; r: number; b: number },
+    group: HTMLElement,
+    visible: HTMLElement
+  ): void {
+    const em = this.boxSlackEm();
+    const emY = this.boxSlackYEm();
+    const parent = group.parentElement;
+    if (this.boxFrom() !== 'group' || !parent || !(em > 0 || emY > 0)) return;
+    const fontSize = parseFloat(getComputedStyle(visible).fontSize);
+    if (!(fontSize > 0)) return;
+    const p = parent.getBoundingClientRect();
+    // Each edge grows by its own slack, but never into more than the room the parent really has on that side; an edge that is
+    // already flush with the parent (room under a pixel) is left exactly as it is.
+    const grow = (slackEm: number, room: number): number =>
+      slackEm > 0 && room >= 1 ? Math.min(slackEm * fontSize, room) : 0;
+    box.r += grow(em, p.right - box.r);
+    box.t -= grow(emY, box.t - p.top);
+    box.b += grow(emY, p.bottom - box.b);
+  }
+
   private fit(): void {
     if (this.destroyed) return;
     const group = this.host.parentElement;
@@ -494,6 +551,7 @@ export class IntroExposedTextDirective {
           : null
         : this.contentBox(visible);
     if (!box) return;
+    this.growIntoFreeRoom(box, group, visible);
     // fit() is triggered several times while a page settles (the text effect, the ResizeObserver's first callback,
     // fonts.ready), and each run used to rewrite the exposed text node and its styles even when nothing it depends
     // on had changed. Replacing the text node fires UI Automation text/structure events, so identical re-runs were

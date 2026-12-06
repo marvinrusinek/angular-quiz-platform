@@ -1,5 +1,6 @@
 import { ApplicationRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
 import { provideRouter, Router } from '@angular/router';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { of, Subject, throwError } from 'rxjs';
@@ -1743,4 +1744,40 @@ describe('timer lifecycle during Submit Assessment', () => {
     fixture.destroy();
     expect(running()).toBe(false);
   });
+
+describe('Keyboard Shortcuts dialog: how the session page opens it (Narrator)', () => {
+  it('asks the CDK to focus the dialog heading, names the dialog by it only (no aria-describedby), and restores focus to the toolbar button on close', () => {
+    render();
+    const afterClosed = new Subject<void>();
+    const open = jest
+      .spyOn(TestBed.inject(MatDialog), 'open')
+      .mockReturnValue({
+        afterClosed: () => afterClosed.asObservable()
+      } as never);
+
+    component.openKeyboardShortcuts();
+
+    expect(open).toHaveBeenCalledTimes(1);
+    const config = open.mock.calls[0]![1]!;
+    expect(config.panelClass).toBe('keyboard-shortcuts-dialog');
+    expect(config.autoFocus).toBe('first-heading');
+    expect(config.ariaLabelledBy).toBe('ksd-title');
+    expect(config.ariaDescribedBy).toBeUndefined();
+    expect(config.ariaModal).toBe(true);
+    expect(config.restoreFocus).toBe(true);
+    expect(config.data).toEqual({ mode: 'interview' });
+
+    const button = (fixture.nativeElement as HTMLElement).querySelector(
+      'button.keyboard-shortcuts-btn'
+    ) as HTMLElement;
+    expect(button).not.toBeNull();
+    const other = document.createElement('button');
+    document.body.appendChild(other);
+    other.focus();
+    afterClosed.next();
+    expect(document.activeElement).toBe(button);
+    other.remove();
+    open.mockRestore();
+  });
+});
 });

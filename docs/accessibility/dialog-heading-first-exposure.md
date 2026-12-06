@@ -66,3 +66,115 @@ If a dialog's heading is announced but the screen reader's cursor then moves on 
 exposed content while it is focused, mark everything after it `inert` (not `display: none`, so layout and measured text boxes are
 unchanged), and release it after a short delay that is cancelled on close, dismiss and destroy. Keep the release free of DOM text
 changes and focus moves. Do not add `aria-live` announcements for it.
+
+## Material dialogs: what was tried for the shortcut-row rectangles
+
+The Interview Mode Keyboard Shortcuts dialog is a Material dialog. Its heading focus and heading-first exposure work (verified
+with Narrator). The eight shortcut rows, each an exposed-text group (one phrase, e.g. "Left arrow key, Previous Question"), did
+not get complete Narrator rectangles. What has been tried, in order:
+
+1. **`justify` layout, row box (`exposedTextBox="group"`)**: the first version. The rectangles did not cover the whole row.
+2. **Removing Material's scale-in animation: did NOT help.** Material starts the dialog surface at `transform: scale(0.8)` and
+   removes it one animation frame after attach. The exposed text is measured with `getBoundingClientRect()` (which includes
+   transforms) when it first renders and only re-measured on a resize, so measuring at 80% looked like a plausible cause of
+   rectangles about 20% short. A modifier panel class that set `.mat-mdc-dialog-surface { transform: none; }` for this dialog
+   made no visible difference in the Narrator test, so it was reverted. The scale-in is still a real hazard in principle
+   (anything measured during it is measured at 80%), but it is **not** what made these rectangles short.
+3. **`cover` layout, row box, the description as the font reference (current experiment).** `justify` squeezes one line to the
+   row height with very tight letter-spacing for the long phrases; `cover` lays the phrase out the way it wraps on screen and
+   spreads the lines over the whole row box (keycaps included). Result: see the status line at the end of this section.
+
+Status of the shortcut rows: **open**. If `cover` also fails, the remaining ideas are shortening the spoken phrases, exposing
+the key and the description as separate stops inside one group, or building this dialog as a plain-div dialog like the Submit
+Assessment one (laid out and fitted while closed) instead of a Material dialog.
+
+### Round 3 result and the multiline fix (Interview Mode Keyboard Shortcuts rows)
+
+With the `cover` layout the heading and the single-line shortcut rows had complete rectangles; the two-line rows did not. Comparison
+with the multiline exposed-text groups that work (the Interview Review option rows) showed two differences, now applied:
+
+- **Font / width reference.** `cover` wraps the spoken phrase at the width of the element marked `data-intro-font-ref`, then
+  spreads those lines over the whole box. The rows marked the description (`dd`), which is narrower than the row because the
+  keycaps sit beside it, so the phrase wrapped at the wrong width and was stretched into a wider box. The reference is now the
+  whole visible row wrapper (`.ksd-row-visible`, set to the description's 15px so the font is unchanged).
+- **Justification.** The working groups set `text-justify: inter-character` so every line, short and last lines included, fills the
+  full width; the default word-only justification left short lines short.
+
+Status: awaiting the Narrator retest of the two-line rows.
+
+### Round 4: the group box must HUG the visible content
+
+Requirement (user): the rectangle runs from the left edge of the keycaps to the end of the description text, and from the top of the
+content to the bottom of the last line, for single-line and multiline rows alike. Until then the exposed box was the whole row
+`div`: as wide as the dialog even when the description is short, and 5px taller than the content on each side (row padding).
+The `cover` layout fills whatever box it is given, so the fix is geometric, not typographic:
+
+- Each row now has an inner group box (`.ksd-row-box`, `role="group"`) that is `width: fit-content; max-width: 100%` with no padding or
+  margin, holding exactly the visible row and the exposed text. The outer `.ksd-row` keeps its padding, so the spacing between
+  rows on screen is unchanged. The box is the Narrator group (`exposedTextBox="group"`), so the exposed text covers the content
+  rectangle and nothing else.
+- The visible row (`.ksd-row-visible`) is the font / width reference, so the phrase wraps at the same width as the box it is
+  stretched into (no re-wrap, no extra lines).
+- Compared with the Submit Assessment statistics, whose group box is the padded, tinted row itself: there the visible box IS the
+  row, so a full-width group box is right. Here the visible content is narrower than the row, so the group must hug it.
+
+Status: awaiting the Narrator retest of all eight rows.
+
+### Round 5: re-measure the rows once the dialog is open
+
+Round 4 hugging boxes were still a little short in width and height for the two-line rows. Reading the whole history again, one
+explanation fits every round: Material starts the dialog surface at `scale(0.8)` and removes it only when the open animation is
+over; the exposed text is fitted when it first renders, with `getBoundingClientRect()` (transform included), and nothing
+re-measures afterwards. A full-width row box (round 3) therefore still enclosed short single-line content at 80% of its width
+but not a two-line row, and a content-hugging box (round 4) is short by ~20% for every row. The earlier "remove the scale" test
+changed the transform AND was combined with the `justify` layout, so it could not separate the two causes.
+
+Fix, without touching the animation: `IntroExposedTextDirective.refit()` (a public re-measure) is called for the eight shortcut
+rows when `MatDialogRef.afterOpened()` fires, i.e. when the open animation has finished. The rows are still `inert` then (settling
+lasts 500 ms, the animation 150 ms), so the rewritten text is not in the accessibility tree; the heading, which is focused and being
+read, is never re-fitted. The geometry is therefore computed from the final visible content, not from fixed dimensions.
+
+Status: awaiting the Narrator retest. If the rows are still short, the scale is not the cause either and the next step is to look at
+how many lines the spoken phrase wraps into versus the visible text.
+
+### Round 6 result and the "sometimes too tall" cause (measured, not guessed)
+
+After the re-measure fix, two-line rows were good, single-line rows needed a little width (`exposedBoxSlackEm`, half an em, capped at
+the free room in the parent) and the Up/Down row a little height (`exposedBoxSlackYEm`). Then the Tab row was "too tall" although
+nothing had touched it. A one-off headless layout measurement (DOM rectangles of the exposed text versus the visible content, no
+screen-reader tooling) showed why: the result differed from load to load.
+
+- The `cover` layout scales the font up so the lines span the box, but the letter-spacing is fixed and does not scale, so the long
+  first line sometimes overshoots its box and wraps into an EXTRA line: 3 exposed lines instead of 2, rectangle 81px tall in a 48px
+  row. Whether it wrapped varied between loads, so a row could look too short in one test and too tall in the next.
+  Fix: the directive input `exposedKeepLines` shrinks the font again until the text has only the lines that were laid out. Set on
+  the eight rows only; it does nothing when no extra line appeared.
+- `MatDialogRef.afterOpened()` can fire a frame before the surface's scale transition has really reached 1, so a re-measure was
+  sometimes about 4% small. The re-measure now waits (frame by frame, at most 20) until the surface has no transform.
+
+Measured afterwards, three loads in a row, identical each time: every row has exactly 2 exposed lines; Tab row 410.3 x 48px; Up/Down
+row the same width with 3.7px extra above and below; single-line rows exactly their row height plus the half-em of width.
+Lesson: when a Narrator rectangle is "sometimes" wrong, measure the exposed text's line count and rectangle against the visible
+content instead of changing the geometry blindly.
+
+### Final outcome: Interview Mode Keyboard Shortcuts dialog (verified with Narrator in Chrome, 2026-12-06)
+
+Heading focus and announcement, and the rectangles and announcements of all eight shortcut rows, are correct. What the verified
+version consists of (the statuses in the rounds above that say "awaiting retest" are superseded by this):
+
+- **Heading:** exposed-text `h2` (`tabindex="-1"`), focused by the CDK with `autoFocus: 'first-heading'`; no `ariaDescribedBy`; heading-first
+  exposure (content and Close button `inert` until 500 ms after the heading focus, 2 s fallback).
+- **Rows:** each row is an inner `.ksd-row-box[role=group]` that hugs the visible content (`fit-content`, no padding), exposing ONE
+  phrase in the `cover` layout over the group box; the whole visible row is the font / width reference; `text-justify: inter-character`.
+- **Geometry fixes that mattered, in order of discovery:** (1) re-measure the rows after the dialog is open, because Material
+  scales the surface from 80% and nothing else re-measures (`IntroExposedTextDirective.refit()`, called on `afterOpened()`, and
+  waiting until the surface has no transform); (2) half an em of width for hugging single-line rows (`exposedBoxSlackEm`);
+  (3) a quarter em of height above and below for the Up/Down row (`exposedBoxSlackYEm`); (4) `exposedKeepLines`, so the scaled
+  text can never wrap into an extra line, which had made a row intermittently far too tall; (5) one exposed line for the last,
+  single-line row (`exposedSingleRow`), whose second exposed line reached below the row.
+- **What did not help:** removing Material's scale-in animation, and the `justify` layout.
+- **Method that finally worked:** measure the exposed text's line count and rectangle against the visible content in a headless
+  browser (DOM rectangles, no screen-reader tooling) instead of changing geometry blindly. Narrator results on a developer machine
+  can differ from a headless run (fonts, display scaling), so every change was still confirmed with Narrator.
+- **Limitations:** the 0.5 em / 0.25 em allowances are tuned values verified on one machine; Narrator in Chrome only; the subtitle,
+  section headings and notes are ordinary text (their rectangles are not exposed-text groups).

@@ -1,13 +1,21 @@
-<h2 mat-dialog-title id="ksd-title" class="ksd-title">
-  <mat-icon aria-hidden="true">keyboard</mat-icon>
-  @if (isInterview) {
-    <span i18n>Assessment Keyboard Shortcuts</span>
-  } @else {
+@if (isInterview) {
+  <!-- NARRATOR (Interview Mode): the heading is the dialog's initial focus (autoFocus 'first-heading', tabindex -1, not a Tab
+       stop) and exposes ONE text node, so it is announced once with one complete rectangle. The visible icon + text are aria-hidden. -->
+  <h2 mat-dialog-title id="ksd-title" class="ksd-title ksd-title--exposed" tabindex="-1" (focus)="onHeadingFocus()">
+    <span class="ksd-title-visible" data-intro-visible aria-hidden="true">
+      <mat-icon aria-hidden="true">keyboard</mat-icon>
+      <span data-intro-font-ref i18n>Assessment Keyboard Shortcuts</span>
+    </span>
+    <span [aqpIntroExposedText]="headingText" exposedTextMode="cover" exposedSingleRow></span>
+  </h2>
+} @else {
+  <h2 mat-dialog-title id="ksd-title" class="ksd-title">
+    <mat-icon aria-hidden="true">keyboard</mat-icon>
     <span i18n>Keyboard Shortcuts</span>
-  }
-</h2>
+  </h2>
+}
 
-<mat-dialog-content class="ksd-content">
+<mat-dialog-content class="ksd-content" [attr.inert]="settling() ? '' : null">
   @if (isInterview) {
     <!-- ── INTERVIEW MODE ──────────────────────────────────────────────
          Documents ONLY interactions that actually work in the assessment.
@@ -27,20 +35,30 @@
       </h3>
 
       <dl class="ksd-shortcuts">
-        <div class="ksd-row">
-          <dt><kbd aria-label="Left arrow key" i18n-aria-label>&larr;</kbd></dt>
-          <dd>
-            <mat-icon class="ksd-inline-icon" aria-hidden="true">arrow_back</mat-icon>
-            <span i18n>Previous Question</span>
-          </dd>
+        <div class="ksd-row ksd-row--exposed">
+          <div class="ksd-row-box" role="group">
+            <span class="ksd-row-visible" data-intro-visible data-intro-font-ref aria-hidden="true">
+              <dt><kbd aria-label="Left arrow key" i18n-aria-label>&larr;</kbd></dt>
+              <dd>
+                <mat-icon class="ksd-inline-icon" aria-hidden="true">arrow_back</mat-icon>
+                <span i18n>Previous Question</span>
+              </dd>
+            </span>
+            <span #rowText [aqpIntroExposedText]="spoken.previous" exposedTextMode="cover" exposedTextBox="group" [exposedBoxSlackEm]="0.5" exposedKeepLines></span>
+          </div>
         </div>
-        <div class="ksd-row">
-          <dt><kbd aria-label="Right arrow key" i18n-aria-label>&rarr;</kbd></dt>
-          <dd>
-            <mat-icon class="ksd-inline-icon" aria-hidden="true">arrow_forward</mat-icon>
-            <span i18n>Next Question</span>
-            <strong class="ksd-flag" i18n>(once answered)</strong>
-          </dd>
+        <div class="ksd-row ksd-row--exposed">
+          <div class="ksd-row-box" role="group">
+            <span class="ksd-row-visible" data-intro-visible data-intro-font-ref aria-hidden="true">
+              <dt><kbd aria-label="Right arrow key" i18n-aria-label>&rarr;</kbd></dt>
+              <dd>
+                <mat-icon class="ksd-inline-icon" aria-hidden="true">arrow_forward</mat-icon>
+                <span i18n>Next Question</span>
+                <strong class="ksd-flag" i18n>(once answered)</strong>
+              </dd>
+            </span>
+            <span #rowText [aqpIntroExposedText]="spoken.next" exposedTextMode="cover" exposedTextBox="group" [exposedBoxSlackEm]="0.5" exposedKeepLines></span>
+          </div>
         </div>
       </dl>
 
@@ -58,21 +76,36 @@
       </h3>
 
       <dl class="ksd-shortcuts">
-        <div class="ksd-row">
-          <dt><kbd aria-label="Tab key" i18n-aria-label>Tab</kbd></dt>
-          <dd i18n>Move to the next control (options, pagination, Submit)</dd>
+        <div class="ksd-row ksd-row--exposed">
+          <div class="ksd-row-box" role="group">
+            <span class="ksd-row-visible" data-intro-visible data-intro-font-ref aria-hidden="true">
+              <dt><kbd aria-label="Tab key" i18n-aria-label>Tab</kbd></dt>
+              <dd i18n>Move to the next control (options, pagination, Submit)</dd>
+            </span>
+            <span #rowText [aqpIntroExposedText]="spoken.tab" exposedTextMode="cover" exposedTextBox="group" [exposedBoxSlackEm]="0.5" exposedKeepLines></span>
+          </div>
         </div>
-        <div class="ksd-row">
-          <dt>
-            <kbd aria-label="Shift key" i18n-aria-label>Shift</kbd>
-            <span class="ksd-plus" aria-hidden="true">+</span>
-            <kbd aria-label="Tab key" i18n-aria-label>Tab</kbd>
-          </dt>
-          <dd i18n>Move to the previous control</dd>
+        <div class="ksd-row ksd-row--exposed">
+          <div class="ksd-row-box" role="group">
+            <span class="ksd-row-visible" data-intro-visible data-intro-font-ref aria-hidden="true">
+              <dt>
+                <kbd aria-label="Shift key" i18n-aria-label>Shift</kbd>
+                <span class="ksd-plus" aria-hidden="true">+</span>
+                <kbd aria-label="Tab key" i18n-aria-label>Tab</kbd>
+              </dt>
+              <dd i18n>Move to the previous control</dd>
+            </span>
+            <span #rowText [aqpIntroExposedText]="spoken.shiftTab" exposedTextMode="cover" exposedTextBox="group" [exposedBoxSlackEm]="0.5" exposedKeepLines></span>
+          </div>
         </div>
-        <div class="ksd-row">
-          <dt><kbd aria-label="Enter key" i18n-aria-label>Enter</kbd></dt>
-          <dd i18n>Activate the focused button or control</dd>
+        <div class="ksd-row ksd-row--exposed">
+          <div class="ksd-row-box" role="group">
+            <span class="ksd-row-visible" data-intro-visible data-intro-font-ref aria-hidden="true">
+              <dt><kbd aria-label="Enter key" i18n-aria-label>Enter</kbd></dt>
+              <dd i18n>Activate the focused button or control</dd>
+            </span>
+            <span #rowText [aqpIntroExposedText]="spoken.enter" exposedTextMode="cover" exposedTextBox="group" [exposedBoxSlackEm]="0.5" exposedKeepLines></span>
+          </div>
         </div>
       </dl>
     </section>
@@ -85,14 +118,19 @@
       </h3>
 
       <dl class="ksd-shortcuts">
-        <div class="ksd-row">
-          <dt>
-            <kbd aria-label="Up arrow key" i18n-aria-label>&uarr;</kbd>
-            <kbd aria-label="Down arrow key" i18n-aria-label>&darr;</kbd>
-          </dt>
-          <dd i18n>
-            Move between answer options while an option is focused
-          </dd>
+        <div class="ksd-row ksd-row--exposed">
+          <div class="ksd-row-box" role="group">
+            <span class="ksd-row-visible" data-intro-visible data-intro-font-ref aria-hidden="true">
+              <dt>
+                <kbd aria-label="Up arrow key" i18n-aria-label>&uarr;</kbd>
+                <kbd aria-label="Down arrow key" i18n-aria-label>&darr;</kbd>
+              </dt>
+              <dd i18n>
+                Move between answer options while an option is focused
+              </dd>
+            </span>
+            <span #rowText [aqpIntroExposedText]="spoken.options" exposedTextMode="cover" exposedTextBox="group" [exposedBoxSlackEm]="0.5" exposedKeepLines [exposedBoxSlackYEm]="0.25"></span>
+          </div>
         </div>
       </dl>
 
@@ -110,14 +148,19 @@
       </h3>
 
       <dl class="ksd-shortcuts">
-        <div class="ksd-row">
-          <dt><kbd aria-label="Escape key" i18n-aria-label>Esc</kbd></dt>
-          <dd>
-            <!-- &ngsp; keeps a real space in the text content (Angular strips
-                 inter-element whitespace), so screen readers don't read this as
-                 "Exit Full Screen(Focus Change Recorded)". -->
-            <span i18n>Exit Full Screen</span>&ngsp;<strong class="ksd-flag" i18n>(Focus Change Recorded)</strong>
-          </dd>
+        <div class="ksd-row ksd-row--exposed">
+          <div class="ksd-row-box" role="group">
+            <span class="ksd-row-visible" data-intro-visible data-intro-font-ref aria-hidden="true">
+              <dt><kbd aria-label="Escape key" i18n-aria-label>Esc</kbd></dt>
+              <dd>
+                <!-- &ngsp; keeps a real space in the text content (Angular strips
+                     inter-element whitespace), so screen readers don't read this as
+                     "Exit Full Screen(Focus Change Recorded)". -->
+                <span i18n>Exit Full Screen</span>&ngsp;<strong class="ksd-flag" i18n>(Focus Change Recorded)</strong>
+              </dd>
+            </span>
+            <span #rowText [aqpIntroExposedText]="spoken.escape" exposedTextMode="cover" exposedTextBox="group" [exposedBoxSlackEm]="0.5" exposedKeepLines></span>
+          </div>
         </div>
       </dl>
 
@@ -135,9 +178,14 @@
       </h3>
 
       <dl class="ksd-shortcuts">
-        <div class="ksd-row">
-          <dt><kbd aria-label="Escape key" i18n-aria-label>Esc</kbd></dt>
-          <dd i18n>Close this dialog</dd>
+        <div class="ksd-row ksd-row--exposed">
+          <div class="ksd-row-box" role="group">
+            <span class="ksd-row-visible" data-intro-visible data-intro-font-ref aria-hidden="true">
+              <dt><kbd aria-label="Escape key" i18n-aria-label>Esc</kbd></dt>
+              <dd i18n>Close this dialog</dd>
+            </span>
+            <span #rowText [aqpIntroExposedText]="spoken.closeDialog" exposedTextMode="cover" exposedTextBox="group" [exposedBoxSlackEm]="0.5" exposedKeepLines exposedSingleRow></span>
+          </div>
         </div>
       </dl>
     </section>
@@ -216,7 +264,7 @@
   }
 </mat-dialog-content>
 
-<mat-dialog-actions align="end" class="ksd-actions">
+<mat-dialog-actions align="end" class="ksd-actions" [attr.inert]="settling() ? '' : null">
   <button mat-flat-button color="primary" mat-dialog-close i18n>
     Close
   </button>

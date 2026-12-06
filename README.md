@@ -304,13 +304,14 @@ npm install</code></pre>
 
 <h2>🗺️ Roadmap</h2>
 
-<p><strong>Done:</strong> a feature-based folder structure (<code>core</code>, <code>shared</code>, <code>features</code>) with boundary tests, lazy-loaded routes (Introduction, Topic Quiz session, Results, Interview Mode, Weak Areas Practice and more) with selective prefetching of the Quiz Session code from the Introduction, lazy-loaded sound (<code>injectAsync()</code>), <code>@defer</code> sections evaluated and kept where they help, and Interview performance trends, topic-level analysis and targeted Weak Areas Practice.</p>
+<p><strong>Done:</strong> a feature-based folder structure (<code>core</code>, <code>shared</code>, <code>features</code>) with boundary tests, lazy-loaded routes (Introduction, Topic Quiz session, Results, Interview Mode, Weak Areas Practice and more) with selective prefetching of the Quiz Session code from the Introduction, lazy-loaded sound (<code>injectAsync()</code>), <code>@defer</code> sections evaluated and kept where they help, and Topic Trends and Weak Areas Practice.</p>
 
 <ul>
   <li>Split the largest Topic Quiz Session services along their existing seams and untangle the remaining circular service dependency, now that features live in their own folders</li>
   <li>Make the Topic Quiz timeout-revisit error reproducible and harden verdict handling for it</li>
   <li>Expand the quiz bank with additional scenario-based, code-focused, and advanced Angular questions</li>
   <li>Continue improving accessibility, screen reader compatibility, keyboard navigation, and mobile responsiveness</li>
+  <li>Enhance Interview Mode with deeper performance analytics and more personalized practice recommendations</li>
   <li>Evaluate Angular Resource APIs (<code>resource()</code>, <code>rxResource()</code>, <code>httpResource()</code>) for appropriate REST API integrations</li>
   <li>Review API Model-Adapter patterns to strengthen frontend/backend separation and maintainability</li>
   <li>Expand automated security, performance, accessibility, and cross-platform regression coverage</li>

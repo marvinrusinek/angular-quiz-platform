@@ -64,11 +64,11 @@ export class SelectedOptionService {
   rawSelectionsMap = new Map<number, { optionId: number; text: string }[]>();
   selectedOptionIndices: { [key: number]: number[] } = {};
 
-  // Durable backup that survives clearState() â€” used for refresh restore.
+  // Durable backup that survives clearState() — used for refresh restore.
   _refreshBackup = new Map<number, SelectedOption[]>();
 
-  // Accumulates ALL selections per question (including prior single-answer picks)
-  // so that _wasSelected-style highlights survive refresh.
+  // Accumulates ALL selections per question (including prior single-answer
+  // picks) so that _wasSelected-style highlights survive refresh.
   _selectionHistory = new Map<number, SelectedOption[]>();
 
   /** Add entries to selection history without replacing existing ones.
@@ -81,17 +81,18 @@ export class SelectedOptionService {
     const history = this._selectionHistory.get(questionIndex) ?? [];
     for (const entry of entries) {
       const already = history.some(
-        (h) =>
-          h.optionId === entry.optionId && h.displayIndex === entry.displayIndex
+        (historyEntry) =>
+          historyEntry.optionId === entry.optionId &&
+          historyEntry.displayIndex === entry.displayIndex
       );
       if (!already) history.push(entry);
     }
     this._selectionHistory.set(questionIndex, history);
   }
 
-  // Display-only snapshot of which option TEXTS were selected on a question when
-  // the user last navigated away from it. Revisit reads this to repaint the
-  // first-visit colors (green for selected-correct, red for selected-wrong)
+  // Display-only snapshot of which option TEXTS were selected on a question
+  // when the user last navigated away from it. Revisit reads this to repaint
+  // the first-visit colors (green for selected-correct, red for selected-wrong)
   // WITHOUT repopulating the selection stores the auto-reveal reads
   // (_multiSelectByQuestion / getSelectedOptionsForQuestion) — so the "all
   // incorrects selected" auto-reveal guard stays intact on the first revisit
@@ -101,31 +102,36 @@ export class SelectedOptionService {
   /** Snapshot the selected option texts for a question, for revisit repaint. */
   captureRevisitDisplay(questionIndex: number, selectedTexts: string[]): void {
     const set = new Set<string>();
-    for (const t of selectedTexts) {
-      const n = norm(t);
-      if (n) set.add(n);
+    for (const text of selectedTexts) {
+      const normalized = norm(text);
+      if (normalized) set.add(normalized);
     }
-    if (set.size > 0) {
-      this._revisitDisplayByQuestion.set(questionIndex, set);
-    }
+    if (set.size > 0) this._revisitDisplayByQuestion.set(questionIndex, set);
     // Empty read: leave any existing snapshot intact rather than wiping it. The
-    // capture sources (uiSelectedTexts signal) can momentarily read empty due to
-    // change-detection timing, and deleting a good snapshot there is exactly what
-    // broke "complete a partial multi-answer on revisit".
+    // capture sources (uiSelectedTexts signal) can momentarily read empty due
+    // to change-detection timing, and deleting a good snapshot there is exactly
+    // what broke "complete a partial multi-answer on revisit".
   }
 
   /**
-   * Texts of the options recorded in _selectionHistory for a question. Unlike the
-   * uiSelectedTexts signal, _selectionHistory is written synchronously on every
-   * click (SelectionCrudService.setSelectedOptionsForQuestion) and is intact at
-   * nav-capture time, so this is a DETERMINISTIC source for the revisit snapshot.
+   * Texts of the options recorded in _selectionHistory for a question. Unlike
+   * the uiSelectedTexts signal, _selectionHistory is written synchronously on
+   * every click (SelectionCrudService.setSelectedOptionsForQuestion) and is
+   * intact at nav-capture time, so this is a DETERMINISTIC source for the
+   * revisit snapshot.
    */
   getSelectionHistoryTextsForQuestion(questionIndex: number): string[] {
     const history = this._selectionHistory.get(questionIndex) ?? [];
     return history
-      .filter((s: any) => s && (s.selected || s.highlight || s.showIcon))
-      .map((s: any) => s?.text)
-      .filter((t: any): t is string => typeof t === 'string' && t.length > 0);
+      .filter(
+        (entry: any) =>
+          entry && (entry.selected || entry.highlight || entry.showIcon)
+      )
+      .map((entry: any) => entry?.text)
+      .filter(
+        (text: any): text is string =>
+          typeof text === 'string' && text.length > 0
+      );
   }
 
   /** True if this question has a revisit-display snapshot (was engaged). */
@@ -133,7 +139,9 @@ export class SelectedOptionService {
     return (this._revisitDisplayByQuestion.get(questionIndex)?.size ?? 0) > 0;
   }
 
-  /** Was this option (by text) selected when the user last left the question? */
+  /**
+   * Was this option (by text) selected when the user last left the question?
+   */
   wasTextSelectedOnLastVisit(
     questionIndex: number,
     optionText: string
@@ -142,7 +150,10 @@ export class SelectedOptionService {
     return !!set && set.has(norm(optionText));
   }
 
-  /** The first-visit selected-text snapshot for a question (normalized), or undefined. */
+  /**
+   * The first-visit selected-text snapshot for a question (normalized), or
+   * undefined.
+   */
   getRevisitDisplayTexts(
     questionIndex: number
   ): ReadonlySet<string> | undefined {
@@ -153,32 +164,36 @@ export class SelectedOptionService {
     this._revisitDisplayByQuestion.delete(questionIndex);
   }
 
-  // Auto-reveal-INVISIBLE mirror of the current question's selected option texts.
-  // The shared-option component publishes it each CD from its live bindings UNION
-  // the first-visit _revisitDisplay snapshot, so it holds the COMPLETE selection
-  // across visits. The multi-answer "all correct selected" lock reads this
-  // (reliable + reactive) instead of selectedOptionsMap, which isn't reliably
-  // populated for multi-answer and is wiped on navigation. The auto-reveal never
-  // reads it, so surfacing revisit selections here can't retrigger the reveal.
+  // Auto-reveal-INVISIBLE mirror of the current question's selected option
+  // texts. The shared-option component publishes it each CD from its live
+  // bindings UNION the first-visit _revisitDisplay snapshot, so it holds the
+  // COMPLETE selection across visits. The multi-answer "all correct selected"
+  // lock reads this (reliable + reactive) instead of selectedOptionsMap, which
+  // isn't reliably populated for multi-answer and is wiped on navigation. The
+  // auto-reveal never reads it, so surfacing revisit selections here can't
+  // retrigger the reveal.
   readonly uiSelectedTextsSig = signal<Map<number, ReadonlySet<string>>>(
     new Map()
   );
 
-  /** Publish the current question's selected texts (normalized; set-if-different to avoid CD loops). */
+  /**
+   * Publish the current question's selected texts (normalized; set-if-different
+   * to avoid CD loops).
+   */
   setUiSelectedTextsForQuestion(
     questionIndex: number,
     rawTexts: Iterable<string>
   ): void {
     const texts = new Set<string>();
-    for (const t of rawTexts) {
-      const n = norm(t);
-      if (n) texts.add(n);
+    for (const text of rawTexts) {
+      const normalized = norm(text);
+      if (normalized) texts.add(normalized);
     }
     const current = this.uiSelectedTextsSig().get(questionIndex);
     if (
       current &&
       current.size === texts.size &&
-      [...texts].every((t) => current.has(t))
+      [...texts].every((text) => current.has(text))
     ) {
       return; // unchanged — don't churn the signal
     }
@@ -203,8 +218,8 @@ export class SelectedOptionService {
    *
    * `setUiSelectedTexts` deliberately ignores an unchanged selection, so an
    * unchanged-selection retry can never come through it — hence this explicit
-   * path. It goes through the same submission (and so the same credit-on-arrival,
-   * completion and sound handling) as a first attempt.
+   * path. It goes through the same submission (and so the same
+   * credit-on-arrival, completion and sound handling) as a first attempt.
    *
    * Only an `error` phase retries. `checking` means a request is already
    * outstanding, so a second press cannot start a concurrent one. The selection
@@ -261,15 +276,15 @@ export class SelectedOptionService {
       // question the user is looking at (`getActiveQuestionIndex()` in the
       // shared-option component, `ctx.qIdx` in the click path). This used to
       // index `questionsSig()`, which is assigned the shuffled array on some
-      // setup paths and the canonical array on others, so under shuffle it could
-      // still hold canonical order when the first answer was submitted.
+      // setup paths and the canonical array on others, so under shuffle it
+      // could still hold canonical order when the first answer was submitted.
       //
       // The consequence was not a cosmetic mislabel: the user's selected option
       // texts were POSTed to /check under a DIFFERENT question's identity, with
-      // a receipt bound to that other question. The server then judged the wrong
-      // question, one question was submitted twice and another never reached
-      // authorization at all. Measured on the dependency-injection quiz under
-      // shuffle: 7 answered questions produced only 6 unique identities.
+      // a receipt bound to that other question. The server then judged the
+      // wrong question, one question was submitted twice and another never
+      // reached authorization at all. Measured on the dependency-injection quiz
+      // under shuffle: 7 answered questions produced only 6 unique identities.
       //
       // `questionTextForDisplayIndex` is the same resolver every other
       // authorized consumer already uses, so identity is derived in exactly one
@@ -346,8 +361,9 @@ export class SelectedOptionService {
       // `checking` carries no judgement yet; only sound what was judged.
       if (state.phase === 'idle' || state.phase === 'checking') return;
 
-      // The audio layer (Howler) is loaded lazily by SoundPlayerService. A cue that has to wait for it is dropped if the player has
-      // moved to another question by the time it arrives.
+      // The audio layer (Howler) is loaded lazily by SoundPlayerService. A cue
+      // that has to wait for it is dropped if the player has moved to another
+      // question by the time it arrives.
       const questionIndex = this.quizService?.currentQuestionIndex;
       const stillCurrent = (): boolean =>
         this.quizService?.currentQuestionIndex === questionIndex;
@@ -409,25 +425,23 @@ export class SelectedOptionService {
       const displayIdx = this.resolveDisplayIndexByText(questionText);
       if (displayIdx < 0) return;
 
-      const qs = this.quizService;
-      if (!qs) return;
+      const quizService = this.quizService;
+      if (!quizService) return;
 
       // Idempotent by construction: these are set-to-true writes on a keyed
       // map, so a replayed or duplicated terminal verdict writes the same
       // value and triggers no second transition.
-      qs.markMultiAnswerComplete?.(displayIdx);
-      qs.markQuestionResolved?.(displayIdx);
+      quizService.markMultiAnswerComplete?.(displayIdx);
+      quizService.markQuestionResolved?.(displayIdx);
 
       // PERFECT is strictly stronger — completion AND nothing wrong picked.
       // Both halves come from authorized data: the revealed correct set, and
       // the user's own submitted selection.
-      const correctSet = new Set(correctTexts.map((t) => norm(t)));
+      const correctSet = new Set(correctTexts.map((text) => norm(text)));
       const anyWrongPicked = [...submitted].some(
-        (t) => !correctSet.has(norm(t))
+        (text) => !correctSet.has(norm(text))
       );
-      if (!anyWrongPicked) {
-        qs.markMultiAnswerPerfect?.(displayIdx);
-      }
+      if (!anyWrongPicked) quizService.markMultiAnswerPerfect?.(displayIdx);
     } catch (err: unknown) {
       swallow('selectedoption.service#applyAuthorizedMultiCompletion', err);
     }
@@ -441,17 +455,22 @@ export class SelectedOptionService {
     const displayQs: any[] =
       this.quizService?.getQuestionsInDisplayOrder?.() ?? [];
     const found = displayQs.findIndex(
-      (q: any) => norm(q?.questionText) === target
+      (question: any) => norm(question?.questionText) === target
     );
     if (found >= 0) return found;
 
     // Unshuffled runs may not expose a display-order array; the canonical list
     // IS the display order then.
     const canonical: any[] = this.quizService?.questions ?? [];
-    return canonical.findIndex((q: any) => norm(q?.questionText) === target);
+    return canonical.findIndex(
+      (question: any) => norm(question?.questionText) === target
+    );
   }
 
-  /** Reactive read of the current question's UI-selected texts (for the M-A lock). */
+  /**
+   * Reactive read of the current question's UI-selected texts (for the M-A
+   * lock).
+   */
   uiSelectedTextsForQuestion(questionIndex: number): ReadonlySet<string> {
     return this.uiSelectedTextsSig().get(questionIndex) ?? new Set<string>();
   }
@@ -471,15 +490,15 @@ export class SelectedOptionService {
     return this._refreshBackup.size > 0;
   }
 
-  getRefreshBackup(idx: number): SelectedOption[] {
-    return this._refreshBackup.get(idx) ?? [];
+  getRefreshBackup(questionIndex: number): SelectedOption[] {
+    return this._refreshBackup.get(questionIndex) ?? [];
   }
 
   clearRefreshBackup(): void {
     this._refreshBackup.clear();
   }
 
-  // â”€â”€ Signal-first state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Signal-first state ──────────────────────────────────────────
   readonly selectedOptionSig = signal<SelectedOption[]>([]);
   selectedOption$ = toObservable(this.selectedOptionSig);
 
@@ -544,8 +563,9 @@ export class SelectedOptionService {
   // ── public methods ──────────────────────────────────────────────
   isSelectedOption(option: Option): boolean {
     return (
-      this.selectedOption?.some((sel) => sel.optionId === option.optionId) ??
-      false
+      this.selectedOption?.some(
+        (selection) => selection.optionId === option.optionId
+      ) ?? false
     );
   }
 
@@ -589,7 +609,8 @@ export class SelectedOptionService {
   }
 
   setNextButtonEnabled(enabled: boolean): void {
-    this.isNextButtonEnabledSig.set(enabled); // update the button's enabled state
+    // Update the button's enabled state.
+    this.isNextButtonEnabledSig.set(enabled);
   }
 
   clearSelection(): void {
@@ -600,7 +621,7 @@ export class SelectedOptionService {
     const current = this.selectedOptionsMap.get(questionIndex) || [];
     this.selectedOptionsMap.set(
       questionIndex,
-      current.filter((o) => o.optionId === keepOptionId)
+      current.filter((option) => option.optionId === keepOptionId)
     );
   }
 
@@ -645,8 +666,8 @@ export class SelectedOptionService {
   getSelectedOptions(): SelectedOption[] {
     const combined: SelectedOption[] = [];
 
-    for (const [, opts] of this.selectedOptionsMap) {
-      if (Array.isArray(opts)) combined.push(...opts);
+    for (const [, options] of this.selectedOptionsMap) {
+      if (Array.isArray(options)) combined.push(...options);
     }
 
     return combined;
@@ -659,29 +680,33 @@ export class SelectedOptionService {
     const backup = this._refreshBackup.get(questionIndex) || [];
 
     const merged = new Map<string, SelectedOption>();
-    const keyOf = (o: any) =>
-      `${o?.optionId ?? '?'}|${o?.displayIndex ?? o?.index ?? -1}`;
+    const keyOf = (option: any) =>
+      `${option?.optionId ?? '?'}|${option?.displayIndex ?? option?.index ?? -1}`;
 
-    // 1. Durable sessionStorage FIRST â€” the cleanest source of truth.
+    // 1. Durable sessionStorage FIRST — the cleanest source of truth.
     try {
       const storedStr = sessionStorage.getItem(SK_SEL_Q + questionIndex);
       if (storedStr) {
         const parsed = JSON.parse(storedStr);
         if (Array.isArray(parsed)) {
-          for (const o of parsed) {
-            if (o) merged.set(keyOf(o), o);
+          for (const option of parsed) {
+            if (option) merged.set(keyOf(option), option);
           }
           // Union in _selectionHistory so any prev-clicked entries that were
           // lost from sel_Q* (e.g. an intermediate saveState wrote only the
           // current selection) still surface for the UI. Only add if not
           // already present by composite key.
           const fromHistory = this._selectionHistory.get(questionIndex) ?? [];
-          for (const h of fromHistory) {
-            if (!h || h.optionId == null) continue;
-            if (h.highlight !== true || h.showIcon !== true) continue;
-            const k = keyOf(h);
-            if (!merged.has(k)) {
-              merged.set(k, { ...h, selected: false } as any);
+          for (const historyEntry of fromHistory) {
+            if (!historyEntry || historyEntry.optionId == null) continue;
+            if (
+              historyEntry.highlight !== true ||
+              historyEntry.showIcon !== true
+            )
+              continue;
+            const key = keyOf(historyEntry);
+            if (!merged.has(key)) {
+              merged.set(key, { ...historyEntry, selected: false } as any);
             }
           }
         }
@@ -694,8 +719,10 @@ export class SelectedOptionService {
     //    During live interaction sel_Q* may not be written yet, so
     //    the in-memory maps are needed.
     if (merged.size === 0) {
-      for (const o of backup) if (o) merged.set(keyOf(o), o);
-      for (const o of options) if (o) merged.set(keyOf(o), o);
+      for (const option of backup)
+        if (option) merged.set(keyOf(option), option);
+      for (const option of options)
+        if (option) merged.set(keyOf(option), option);
     }
 
     return Array.from(merged.values());
@@ -715,36 +742,39 @@ export class SelectedOptionService {
     questionIndex: number,
     preserveHistory = false
   ): void {
-    const idx = Number(questionIndex);
-    if (!Number.isFinite(idx)) return;
+    const numericIndex = Number(questionIndex);
+    if (!Number.isFinite(numericIndex)) return;
     // Remove from selection and feedback maps
-    if (this.selectedOptionsMap.has(idx)) this.selectedOptionsMap.delete(idx);
+    if (this.selectedOptionsMap.has(numericIndex))
+      this.selectedOptionsMap.delete(numericIndex);
     // Preserve _selectionHistory for a scored-correct question (caller passes
-    // preserveHistory=true) so revisit can re-render its clicked-wrong option red
-    // via wasClickedIncorrectOnRevisit. Everything else below is still cleared so
-    // navigation/lock state stays consistent. Wrong-only questions clear history.
-    if (!preserveHistory) this._selectionHistory.delete(idx);
-    // _refreshBackup is the in-memory fallback that getSelectedOptionsForQuestion
-    // reads when sessionStorage is empty — without clearing it, prior clicks
-    // resurface and the autoreveal "all incorrects selected" check fires
-    // on the very first new click of a 2nd-visit question.
-    this._refreshBackup.delete(idx);
+    // preserveHistory=true) so revisit can re-render its clicked-wrong option
+    // red via wasClickedIncorrectOnRevisit. Everything else below is still
+    // cleared so navigation/lock state stays consistent. Wrong-only questions
+    // clear history.
+    if (!preserveHistory) this._selectionHistory.delete(numericIndex);
+    // _refreshBackup is the in-memory fallback that
+    // getSelectedOptionsForQuestion reads when sessionStorage is empty —
+    // without clearing it, prior clicks resurface and the autoreveal "all
+    // incorrects selected" check fires on the very first new click of a
+    // 2nd-visit question.
+    this._refreshBackup.delete(numericIndex);
 
-    this.feedbackState.deleteFeedbackForQuestion(idx);
-    this.optionSnapshotByQuestion?.delete(idx);
+    this.feedbackState.deleteFeedbackForQuestion(numericIndex);
+    this.optionSnapshotByQuestion?.delete(numericIndex);
 
     // Clear any lingering lock states. clearLockedOptionsMap only wipes
     // _lockedOptionsMap; unlockAllOptionsForQuestion also wipes
     // _lockedByQuestion, which option-ui-sync populates via lockOption()
     // for every disabled binding and which persists across navigation,
     // causing 2nd-visit options to remain disabled.
-    this.lockState.clearLockedOptionsMap(idx);
-    this.lockState.unlockAllOptionsForQuestion(idx);
+    this.lockState.clearLockedOptionsMap(numericIndex);
+    this.lockState.unlockAllOptionsForQuestion(numericIndex);
 
     // Clear the durable per-question sessionStorage key — shared-option
     // binding rebuild reads sel_Q<idx> as its source, so leaving it in
     // place rehydrates the prior selections after the in-memory clear.
-    this.persistence.clearPerQuestionSessionKey(idx);
+    this.persistence.clearPerQuestionSessionKey(numericIndex);
 
     // Propagate to the reactive signal — option-item.isDisabled reads
     // selectedOptionsMapSig (not the raw Map), so without this push,
@@ -756,8 +786,8 @@ export class SelectedOptionService {
     // the flag must survive so revisit rehydrate renders the green/gray
     // highlight. Partial/wrong answers never set this flag, so the delete
     // is a no-op for those cases anyway.
-    if (this.quizService.questionCorrectness?.get?.(idx) !== true) {
-      this.quizService.clearAnswerStateAt(idx);
+    if (this.quizService.questionCorrectness?.get?.(numericIndex) !== true) {
+      this.quizService.clearAnswerStateAt(numericIndex);
     }
   }
 
@@ -814,13 +844,15 @@ export class SelectedOptionService {
     for (const qIndex of indices) {
       const selections = this.selectedOptionsMap.get(qIndex) ?? [];
 
-      const match = selections.some((sel) => {
-        if (!sel) return false;
-        if (sel.questionIndex !== qIndex) return false;
+      const match = selections.some((selection) => {
+        if (!selection) return false;
+        if (selection.questionIndex !== qIndex) return false;
 
-        const selId = this.idResolver.normalizeOptionId(sel.optionId);
-        const selText = this.idResolver.normalizeStr(sel.text);
-        const selValue = this.idResolver.normalizeStr((sel as any)?.value);
+        const selId = this.idResolver.normalizeOptionId(selection.optionId);
+        const selText = this.idResolver.normalizeStr(selection.text);
+        const selValue = this.idResolver.normalizeStr(
+          (selection as any)?.value
+        );
 
         return (
           (normId !== null && normId === selId) ||
@@ -837,12 +869,13 @@ export class SelectedOptionService {
 
   clearSelectedOption(): void {
     if (this.currentQuestionType === QuestionType.MultipleAnswer) {
-      // Clear all selected options for multiple-answer questions (Question scoped)
-      const idx = this.quizService.currentQuestionIndex;
-      if (typeof idx === 'number') {
-        this.selectedOptionsMap.delete(idx);
-        this.feedbackState.deleteFeedbackForQuestion(idx);
-        this.optionSnapshotByQuestion.delete(idx);
+      // Clear all selected options for multiple-answer questions (Question
+      // scoped)
+      const currentIndex = this.quizService.currentQuestionIndex;
+      if (typeof currentIndex === 'number') {
+        this.selectedOptionsMap.delete(currentIndex);
+        this.feedbackState.deleteFeedbackForQuestion(currentIndex);
+        this.optionSnapshotByQuestion.delete(currentIndex);
       }
     } else {
       // Clear the single selected option for single-answer questions
@@ -874,7 +907,8 @@ export class SelectedOptionService {
   // Observable to get the current option selected state
   isOptionSelected$(): Observable<boolean> {
     return this.selectedOption$.pipe(
-      startWith(this.selectedOptionSig()), // emit the current state immediately when subscribed
+      // Emit the current state immediately when subscribed.
+      startWith(this.selectedOptionSig()),
       map((option) => option !== null), // determine if an option is selected
       distinctUntilChanged() // emit only when the selection state changes
     );
@@ -981,8 +1015,8 @@ export class SelectedOptionService {
 
     const optionIndexFromPayload = Array.isArray(questionOptions)
       ? questionOptions
-          .map((opt) => (opt as SelectedOption)?.questionIndex)
-          .find((idx) => typeof idx === 'number' && idx >= 0)
+          .map((option) => (option as SelectedOption)?.questionIndex)
+          .find((index) => typeof index === 'number' && index >= 0)
       : undefined;
     if (typeof optionIndexFromPayload === 'number') {
       return optionIndexFromPayload;
@@ -1017,59 +1051,60 @@ export class SelectedOptionService {
     selections: SelectedOption[]
   ): SelectedOption[] {
     // Always normalize to numeric key
-    const idx = Number(questionIndex);
-    if (!Number.isFinite(idx) || idx < 0) return [];
+    const numericIndex = Number(questionIndex);
+    if (!Number.isFinite(numericIndex) || numericIndex < 0) return [];
 
     // Canonicalize and deep clone the selections
     const canonicalSelections = this.idResolver
-      .canonicalizeSelectionsForQuestion(idx, selections)
-      .map((sel) => ({ ...sel })); // ensure new object identity
+      .canonicalizeSelectionsForQuestion(numericIndex, selections)
+      .map((selection) => ({ ...selection })); // ensure new object identity
 
-    // Do NOT force highlight/showIcon here â€” let calling logic or sync methods decide
-    // based on multi-answer rules (e.g. only highlight the last selection).
+    // Do NOT force highlight/showIcon here — let calling logic or sync methods
+    // decide based on multi-answer rules (e.g. only highlight the last
+    // selection).
 
     if (canonicalSelections.length > 0) {
       // Replace the old bucket completely
-      this.selectedOptionsMap.set(idx, canonicalSelections);
+      this.selectedOptionsMap.set(numericIndex, canonicalSelections);
     } else {
-      this.selectedOptionsMap.delete(idx);
-      this.optionSnapshotByQuestion.delete(idx);
+      this.selectedOptionsMap.delete(numericIndex);
+      this.optionSnapshotByQuestion.delete(numericIndex);
     }
 
     // Propagate changes to the reactive map
     this.selectedOptionsMapSig.set(new Map(this.selectedOptionsMap));
 
-    this.syncFeedbackForQuestion(idx, canonicalSelections);
+    this.syncFeedbackForQuestion(numericIndex, canonicalSelections);
 
     // Update the "Answered" state whenever selections change.
     // This drives the Next Button enablement.
-    this.updateAnsweredState(canonicalSelections, idx);
+    this.updateAnsweredState(canonicalSelections, numericIndex);
 
     // Sync user answers to QuizService
     const ids = canonicalSelections
-      .map((o) => o.optionId)
+      .map((option) => option.optionId)
       .filter((id) => id !== null && id !== undefined)
       .map((id) =>
         typeof id === 'string' ? parseInt(id, 10) : (id as number)
       );
 
-    this.quizService.updateUserAnswer(idx, ids);
+    this.quizService.updateUserAnswer(numericIndex, ids);
 
     // Store FINAL selections in rawSelectionsMap for reliable results display
     // Use canonicalSelections (the processed final state), not the input
     if (canonicalSelections.length > 0) {
       const rawSelections = canonicalSelections
-        .filter((s) => s)
-        .map((s) => ({
-          optionId: typeof s.optionId === 'number' ? s.optionId : -1,
-          text: s.text || ''
+        .filter((entry) => entry)
+        .map((entry) => ({
+          optionId: typeof entry.optionId === 'number' ? entry.optionId : -1,
+          text: entry.text || ''
         }))
-        .filter((s) => s.optionId >= 0 || s.text);
+        .filter((entry) => entry.optionId >= 0 || entry.text);
 
-      this.rawSelectionsMap.set(idx, rawSelections);
+      this.rawSelectionsMap.set(numericIndex, rawSelections);
     } else {
       // Clear when no selections
-      this.rawSelectionsMap.delete(idx);
+      this.rawSelectionsMap.delete(numericIndex);
     }
 
     return canonicalSelections;
@@ -1183,9 +1218,9 @@ export class SelectedOptionService {
   ): void {
     try {
       if (typeof questionIndex === 'number') {
-        const opts = this.selectedOptionsMap.get(questionIndex) ?? [];
-        const cleared = opts.map((o) => ({
-          ...o,
+        const options = this.selectedOptionsMap.get(questionIndex) ?? [];
+        const cleared = options.map((option) => ({
+          ...option,
           selected: false,
           highlight: false,
           showIcon: false,
@@ -1198,11 +1233,11 @@ export class SelectedOptionService {
 
       // Also reset any visible array directly bound to the template
       if (Array.isArray(optionsToDisplay)) {
-        for (const o of optionsToDisplay) {
-          o.selected = false;
-          o.highlight = false;
-          o.showIcon = false;
-          (o as any).disabled = false;
+        for (const option of optionsToDisplay) {
+          option.selected = false;
+          option.highlight = false;
+          option.showIcon = false;
+          (option as any).disabled = false;
         }
       }
     } catch (err: unknown) {
@@ -1239,8 +1274,9 @@ export class SelectedOptionService {
       const selected = this.selectedOptionsMap.get(questionIndex) ?? [];
 
       if (allowEmptySelection) {
-        // Timer-expiry or external overrides may allow progression without a choice.
-        // Preserve the "answered" state while keeping selection tracking honest.
+        // Timer-expiry or external overrides may allow progression without a
+        // choice. Preserve the "answered" state while keeping selection
+        // tracking honest.
         const anySelected = selected.length > 0;
 
         this.setAnswered(true);
@@ -1251,17 +1287,17 @@ export class SelectedOptionService {
       }
 
       if (!isMultiSelect) {
-        // Single â†’ deterministic on first selection
+        // Single → deterministic on first selection
         this.setAnswered(true); // stream sees answered=true
         this.isOptionSelectedSig.set(true);
         this.nextButtonStateService.setNextButtonState(true);
         return;
       }
 
-      // Multi â†’ enable on ANY selection (your policy)
+      // Multi → enable on ANY selection (your policy)
       const anySelected = selected.length > 0;
 
-      // Tell the stream it's answered so it wonâ€™t re-disable the button
+      // Tell the stream it's answered so it won’t re-disable the button
       this.setAnswered(anySelected);
 
       this.isOptionSelectedSig.set(anySelected);
@@ -1312,10 +1348,11 @@ export class SelectedOptionService {
     return this.idResolver.overlaySelectedByIdentity(canonical, ui);
   }
 
-  ensureBucket(idx: number): SelectedOption[] {
-    if (!Number.isFinite(idx) || idx < 0) idx = 0;
-    if (!this.selectedOptionsMap.has(idx)) this.selectedOptionsMap.set(idx, []);
-    return this.selectedOptionsMap.get(idx)!;
+  ensureBucket(questionIndex: number): SelectedOption[] {
+    if (!Number.isFinite(questionIndex) || questionIndex < 0) questionIndex = 0;
+    if (!this.selectedOptionsMap.has(questionIndex))
+      this.selectedOptionsMap.set(questionIndex, []);
+    return this.selectedOptionsMap.get(questionIndex)!;
   }
 
   public reapplySelectionForQuestion(option: Option, _index: number): void {
@@ -1349,10 +1386,12 @@ export class SelectedOptionService {
     return this.answerEval.getResolutionStatus(question, selected, strict);
   }
 
-  public getSelectedOptionsForQuestion$(idx: number): Observable<any[]> {
+  public getSelectedOptionsForQuestion$(
+    questionIndex: number
+  ): Observable<any[]> {
     return this.selectedOptionsMap$.pipe(
       map(() => {
-        const normalizedIdx = this.idResolver.normalizeIdx(idx);
+        const normalizedIdx = this.idResolver.normalizeIdx(questionIndex);
         return this.getSelectedOptionsForQuestion(normalizedIdx) ?? [];
       }),
       distinctUntilChanged((a, b) => shallowArrayEqual(a, b))

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ApplicationRef } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Subject } from 'rxjs';
@@ -531,6 +532,54 @@ describe('KeyboardShortcutsDialogComponent', () => {
         .map((d) => d.injector.get(IntroExposedTextDirective));
       // the heading is single-row already; the rows in reading order: previous, next, tab, shift+tab, enter, options, escape, CLOSE
       expect(dirs.map((d) => d.singleRow())).toEqual([true, false, false, false, false, false, false, false, true]);
+    });
+
+    describe('the heading is measured at full size: the dialog takes the scale off its own surface in the first render hook', () => {
+      const withSurface = async (data: KeyboardShortcutsDialogData): Promise<{ surface: HTMLElement; fx: ComponentFixture<KeyboardShortcutsDialogComponent> }> => {
+        TestBed.resetTestingModule();
+        await TestBed.configureTestingModule({
+          imports: [KeyboardShortcutsDialogComponent],
+          providers: [{ provide: MAT_DIALOG_DATA, useValue: data }]
+        }).compileComponents();
+        const fx = TestBed.createComponent(KeyboardShortcutsDialogComponent);
+        const surface = document.createElement('div');
+        surface.className = 'mat-mdc-dialog-surface';
+        surface.style.transform = 'scale(0.8)';
+        document.body.appendChild(surface);
+        surface.appendChild(fx.nativeElement); // like the CDK: the component lives inside the dialog surface
+        return { surface, fx };
+      };
+
+      it('Interview Mode: transform and transition are cleared on its own surface before the first measure', async () => {
+        const { surface, fx } = await withSurface({ mode: 'interview' });
+        expect(surface.style.transform).toBe('scale(0.8)'); // before the first render
+        fx.detectChanges();
+        TestBed.inject(ApplicationRef).tick();
+        expect(surface.style.transform).toBe('none');
+        expect(surface.style.transition).toBe('none');
+        fx.destroy();
+        surface.remove();
+      });
+
+      it('Topic Quiz mode: the surface is left exactly as Material made it', async () => {
+        const { surface, fx } = await withSurface({ mode: 'quiz' });
+        fx.detectChanges();
+        TestBed.inject(ApplicationRef).tick();
+        expect(surface.style.transform).toBe('scale(0.8)');
+        expect(surface.style.transition).toBe('');
+        fx.destroy();
+        surface.remove();
+      });
+
+      it('does nothing (and does not throw) outside a dialog surface', async () => {
+        await setup({ mode: 'interview' });
+        expect(() => TestBed.inject(ApplicationRef).tick()).not.toThrow();
+      });
+
+      it('leaves the global styles alone', () => {
+        const styles = readFileSync(join(process.cwd(), 'src/styles.scss'), 'utf8');
+        expect(styles).not.toContain('keyboard-shortcuts-dialog--interview');
+      });
     });
 
     it('the heading keeps its single-row cover layout', () => {

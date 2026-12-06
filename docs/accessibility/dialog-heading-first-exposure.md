@@ -178,3 +178,22 @@ version consists of (the statuses in the rounds above that say "awaiting retest"
   can differ from a headless run (fonts, display scaling), so every change was still confirmed with Narrator.
 - **Limitations:** the 0.5 em / 0.25 em allowances are tuned values verified on one machine; Narrator in Chrome only; the subtitle,
   section headings and notes are ordinary text (their rectangles are not exposed-text groups).
+
+## Interview Mode "Assessment focus lost" dialog (same recipe, one new lesson)
+
+Problem: Narrator initially focused the paragraph, not the heading. Applied: exposed-text `h2` (`tabindex="-1"`, single-row cover layout),
+`autoFocus: 'first-heading'` when the session page opens it, and heading-first exposure (the message and the button `inert` until 500 ms
+after the heading is focused, 2 s fallback). Text, the single button, focus-loss tracking, the timer and focus restoration are unchanged.
+
+New lesson (measured with a headless layout probe): the exposed heading was fitted at 80% size, because Material starts the dialog surface
+at `scale(0.8)` and measures happen in the first render. A panel-class CSS rule such as `.my-dialog .mat-mdc-dialog-surface { transform: none }`
+does NOT fix this for a single-line heading: the CDK adds `panelClass` to the overlay pane AFTER it has rendered the dialog, so the surface
+starts at 0.8 and then transitions to none (0.8, 0.907, none at 0, 80, 250 ms), and the heading is measured in that first frame. What works,
+without rewriting the heading's text while it is focused: the dialog component sets `transform: none` and `transition: none` on its own
+`.mat-mdc-dialog-surface` in its first `afterNextRender` hook, which runs before the exposed-text fit and the CDK's initial focus.
+Measured afterwards: exposed rectangle = visible heading (within 0.3 px).
+
+Applied the same surface fix to the Interview Mode Keyboard Shortcuts dialog (its heading rectangle did not completely surround the heading): in Interview
+mode only, the component clears `transform` and `transition` on its own `.mat-mdc-dialog-surface` in its first `afterNextRender` hook. Measured afterwards:
+focus on the heading, surface transform `none`, exposed heading rectangle left 34 / top 4 / right 390 / bottom 36 around the visible icon and text
+(34 / 8 / 389.8 / 32); the eight rows keep their approved geometry (Tab row 0..48, Up/Down row -3.7..51.8, last row one line 0..23).

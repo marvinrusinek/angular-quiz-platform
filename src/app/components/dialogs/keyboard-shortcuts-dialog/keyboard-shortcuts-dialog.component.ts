@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  afterNextRender,
   inject,
   signal,
   viewChildren
@@ -121,6 +122,21 @@ export class KeyboardShortcutsDialogComponent {
   private fallbackTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
+    if (this.isInterview) {
+      // Material starts the dialog surface at transform: scale(0.8) (removed with a transition) and the exposed heading is MEASURED in
+      // the first render with getBoundingClientRect, which includes transforms: fitted at 80%, its rectangle did not surround the
+      // heading. A panel-class CSS rule cannot prevent this (the CDK adds the class after the first render), and the heading must not
+      // be rewritten while it is focused, so this component takes the scale and the transition off its own surface in the first render
+      // hook, before the exposed text is measured and before the CDK focuses the heading. Same fix as the Assessment focus lost dialog.
+      afterNextRender(() => {
+        const surface = this.host.nativeElement.closest<HTMLElement>(
+          '.mat-mdc-dialog-surface'
+        );
+        if (!surface) return;
+        surface.style.transition = 'none';
+        surface.style.transform = 'none';
+      });
+    }
     if (this.isInterview) {
       this.fallbackTimer = setTimeout(
         () => this.release(),

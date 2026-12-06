@@ -61,11 +61,18 @@ describe('TopicQuizMetadataService: tile teasers', () => {
     }
   });
 
-  it('an older backend without the field leaves every quiz on its summary (the response replaces the seed)', () => {
+  it('keeps the bundled teaser when the response has no teaser field at all (a backend that predates it)', () => {
     service.load().subscribe();
     flush([{ quizId: 'rxjs', summary: 'The long summary.' }]);
-    expect(service.teaserFor('rxjs')).toBe('');
+    expect(service.teaserFor('rxjs')).toBe('Challenge yourself to think reactively with RxJS.');
     expect(service.summaryFor('rxjs')).toBe('The long summary.');
+  });
+
+  it('an explicit null or blank teaser still means no teaser: the database stays authoritative', () => {
+    service.load().subscribe();
+    flush([{ quizId: 'rxjs', summary: 's', teaser: null }, { quizId: 'pipes', summary: 's', teaser: '   ' }]);
+    expect(service.teaserFor('rxjs')).toBe('');
+    expect(service.teaserFor('pipes')).toBe('');
   });
 
   it('a failed load keeps the bundled teasers, never blanks them', () => {

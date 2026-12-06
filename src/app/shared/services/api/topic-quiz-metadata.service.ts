@@ -211,6 +211,12 @@ export class TopicQuizMetadataService {
       }
       if (typeof entry.teaser === 'string' && entry.teaser.trim().length > 0) {
         teasers.set(entry.quizId, entry.teaser.trim());
+      } else if (entry.teaser === undefined) {
+        // The response has no `teaser` field AT ALL (a backend that predates it): keep what is already
+        // known, the bundled first-paint teaser, instead of dropping to the summary. An explicit null,
+        // blank or non-string value still means "no teaser", so the database stays authoritative.
+        const known = this._teaserByQuiz().get(entry.quizId);
+        if (known) teasers.set(entry.quizId, known);
       }
       difficulties.set(entry.quizId, entry.difficulty ?? null);
       questionCounts.set(

@@ -1,42 +1,33 @@
-# Render Blueprint for the Interview API.
+# Render Blueprint for the Interview API (Node) and its Spring Boot twin.
 #
-# Import this from the Render dashboard (New → Blueprint) and it creates the
-# service with the right settings. Host-agnostic alternatives (Fly.io, Railway)
-# work from the same backend/Dockerfile — see backend/DEPLOY.md.
+# Import from the Render dashboard (New → Blueprint). Host-agnostic alternatives
+# (Fly.io, Railway) build from the same backend/Dockerfile — see backend/DEPLOY.md.
 #
-# Runs on the FREE tier against a managed Postgres (Neon free tier) supplied
-# through DATABASE_URL. Session state no longer lives on the container's disk.
-# What that changes:
-#
-#   * A submitted interview REMAINS readable after a restart or a redeploy.
-#     The database is a separate service now, so wiping the container's
-#     filesystem no longer takes the sessions with it.
-#   * A per-question review is still lost when the BROWSER TAB closes. The
-#     session token lives in sessionStorage by design, and without it the
-#     server will not release review data. Durable storage fixes the server
-#     half of this, not the credential half.
-#   * The user never loses their score either way. Interview History is
-#     client-side and already sanitized, so the attempt, percentage and
-#     per-topic breakdown survive regardless.
-#   * An interview in progress is safe: answering sends traffic, and a service
-#     with traffic does not idle out. Assessments are 15 minutes anyway.
-#   * The first request after an idle period still pays a cold start of roughly
-#     30-60 seconds, and a free-tier Postgres may need to wake as well. Starting
-#     an interview can feel slow, or time out and show the retry state.
+# FREE tier + a managed Postgres (Neon free) supplied through DATABASE_URL, so
+# session state does not live on the container's disk:
+#   * A submitted interview stays readable after a restart or redeploy.
+#   * A per-question review is still lost when the BROWSER TAB closes: the session
+#     token lives in sessionStorage by design and the server will not release
+#     review data without it.
+#   * The score is never lost: Interview History is client-side and sanitized.
+#   * An interview in progress is safe (answering sends traffic, so the service
+#     does not idle out).
+#   * The first request after an idle period pays a 30-60 s cold start (and a
+#     free Postgres may need to wake): starting an interview can feel slow or show
+#     the retry state.
 
 services:
   - type: web
     name: interview-api
     runtime: docker
     dockerfilePath: ./backend/Dockerfile
-    # The quiz bank is PostgreSQL-only (Stage 15) — the Dockerfile copies no
-    # quiz data file. dockerContext is still the backend directory so the
-    # build only sees backend sources, not the whole repo.
+    # The quiz bank is PostgreSQL-only (Stage 15): the Dockerfile copies no quiz
+    # data file. The context is backend/ so the build sees only backend sources.
     dockerContext: ./backend
     plan: free
-    # Matches the Neon project's region (AWS us-west-2). Keep these two
-    # together: every interview action issues several queries, and a
-    # cross-region hop adds a round trip to each one.
+    # Matches the Neon project's region (AWS us-west-2). Keep the two together:
+    # every interview action issues several queries, and a cross-region hop adds a
+    # round trip to each.
     region: oregon
     healthCheckPath: /api/health
 
@@ -46,80 +37,50 @@ services:
 
       # Render supplies PORT; the app reads it. Do not hard-code it.
 
-      # EXACT origins allowed to call this API. The config rejects a wildcard
-      # outright and requires https in production, so this cannot be loosened
-      # by accident. Add your local origin only if you want to point a dev
-      # frontend at the hosted API.
-      #
-      # The second entry is the StackBlitz preview. Its host contains a SESSION
-      # HASH that StackBlitz regenerates, so this will stop matching eventually
-      # and the preview will fail CORS again — replace it with the new origin
-      # when that happens, or ask for suffix matching, which the origin check
-      # deliberately does not do today.
+      # EXACT origins allowed to call this API (no wildcard, https required in
+      # production). Add a local origin only to point a dev frontend at the hosted
+      # API. The second entry is the StackBlitz preview: its host contains a SESSION
+      # HASH that StackBlitz regenerates, so it goes stale and the preview then
+      # fails CORS: replace it (the origin check deliberately does no suffix match).
       - key: ALLOWED_ORIGINS
         value: https://marvinrusinek.github.io,https://angular22quizapp-uyfq--4200--87cf54cd.local-credentialless.webcontainer.io
 
-      # The Postgres connection string. Set it in the Render dashboard, NOT
-      # here — it carries credentials and this file is committed. `sync: false`
-      # makes Render prompt for the value and keeps it out of the blueprint.
-      #
-      # Use Neon's POOLED connection string (the host containing "-pooler").
-      # A free service that idles down and wakes repeatedly opens connections
-      # faster than a direct endpoint's limit comfortably allows.
-      #
-      # The server REQUIRES this in production and refuses to boot without it,
-      # so a missing value fails visibly at startup rather than at the first
-      # interview.
+      # Postgres connection string: set it in the Render dashboard, NOT here (it
+      # carries credentials and this file is committed; `sync: false` makes Render
+      # prompt for it). Use Neon's POOLED string (host containing "-pooler"): a free
+      # service that wakes repeatedly opens connections faster than a direct
+      # endpoint's limit comfortably allows. Required in production: the server
+      # refuses to boot without it, so a missing value fails at startup.
       - key: DATABASE_URL
         sync: false
 
       # ── Certificate claims (DISABLED here) ──────────────────────────────
+      # Kept commented out deliberately (not merely unset): the feature stays off
+      # until a deliberate decision to enable it. Setup checklist and rollback:
+      # docs/runbooks/certificate-claims-runbook.md.
       #
-      # Entries below are kept commented out deliberately, not merely unset
-      # like DATABASE_URL — this feature stays off until a deliberate
-      # decision to enable it. Two real senders exist
-      # (backend/src/certificate/{smtp,postmark}-email-sender.ts); which one
-      # is actually usable on THIS service depends on its plan:
+      # Senders (backend/src/certificate/{smtp,postmark}-email-sender.ts):
+      #   - SMTP: this service is on `plan: free`, and Render blocks ALL outbound
+      #     SMTP ports (25/465/587) from free web services (effective 2025-09-26,
+      #     render.com/changelog/free-web-services-will-no-longer-allow-outbound-
+      #     traffic-to-smtp-ports). CERTIFICATE_SMTP_* can be set correctly and
+      #     still never reach a server until the plan is upgraded.
+      #   - Postmark: ordinary outbound HTTPS, so it works on the free plan. Needs a
+      #     Postmark account for marvinrusinek.com with DKIM/Return-Path verified
+      #     (done) and past Postmark's new-account approval/sending-limit gates.
       #
-      #   - SMTP: this service is on `plan: free`, and Render's own official
-      #     policy (render.com/changelog/free-web-services-will-no-longer-
-      #     allow-outbound-traffic-to-smtp-ports, effective 2025-09-26)
-      #     blocks ALL outbound traffic on SMTP ports 25, 465 and 587 from
-      #     free web services — a platform-level network block, not a
-      #     configuration problem. CERTIFICATE_SMTP_* can be set correctly
-      #     here and this service will still be unable to reach any SMTP
-      #     server at all until upgraded to a paid instance type. Verified
-      #     directly against Winhost's mail service
-      #     (m07.internetmailserver.net:587, confirmed via this domain's own
-      #     MX record and a live STARTTLS handshake) from OUTSIDE Render —
-      #     that confirms the SMTP server itself works, not that Render can
-      #     reach it on this plan.
-      #   - Postmark: ordinary outbound HTTPS, NOT subject to the SMTP-port
-      #     block above — this is the one that can actually work on the
-      #     current free plan. Requires a Postmark account for
-      #     marvinrusinek.com with DKIM/Return-Path verified (done) and the
-      #     account past Postmark's own approval/sending-limit/suppression
-      #     gates for a new account — see docs/runbooks/certificate-claims-runbook.md's
-      #     setup checklist.
-      #
-      # To enable with Postmark (no plan upgrade needed), uncomment and set
-      # each `sync: false` value in the Render dashboard — never a real
-      # value in this committed file:
+      # To enable with Postmark, uncomment and set each `sync: false` value in the
+      # Render dashboard (never a real value in this committed file):
       #   - key: CERTIFICATE_CLAIMS_ENABLED
       #     value: "true"
       #   - key: EMAIL_FROM_ADDRESS
       #     sync: false
       #   - key: OWNER_NOTIFICATION_EMAIL
       #     sync: false
-      #   # NOTE the path: angular.json sets "baseHref": "/angular-quiz-platform/",
-      #   # so the app is served at this subpath, NOT at the bare domain root
-      #   # (confirmed against README.md's own live-demo link and
-      #   # spring-production-runbook.md). This is DIFFERENT from
-      #   # ALLOWED_ORIGINS above, which is correctly bare — an HTTP Origin
-      #   # header never carries a path, but this value becomes part of a
-      #   # NAVIGABLE emailed link (.../interview/certificate/verify#token=...),
-      #   # which does need the full path. No trailing slash — the code strips
-      #   # one if present before appending its own route.
+      #   # The base URL INCLUDES the path (angular.json baseHref
+      #   # "/angular-quiz-platform/"): it becomes part of a NAVIGABLE emailed link,
+      #   # unlike ALLOWED_ORIGINS above (an Origin header never carries a path).
+      #   # No trailing slash (the code strips one).
       #   - key: CERTIFICATE_CLAIM_BASE_URL
       #     value: https://marvinrusinek.github.io/angular-quiz-platform
       #   - key: CERTIFICATE_OUTBOX_ENCRYPTION_KEY
@@ -131,92 +92,63 @@ services:
       #   - key: CERTIFICATE_POSTMARK_MESSAGE_STREAM
       #     value: outbound
       #
-      # ROLLBACK LEVER (independent of the flag above): CERTIFICATE_RETRIEVAL_
-      # ENABLED gates ONLY GET /certificates/me. Leaving it unset makes it
-      # follow CERTIFICATE_CLAIMS_ENABLED (today's behavior — both on or both
-      # off together). Setting it to "true" while CERTIFICATE_CLAIMS_ENABLED
-      # is "false" stops new submissions/resend/verification and the outbox
-      # dispatcher while an already-issued certificate stays retrievable —
-      # see docs/runbooks/certificate-claims-runbook.md §7.3.
+      # ROLLBACK LEVER: CERTIFICATE_RETRIEVAL_ENABLED gates ONLY GET
+      # /certificates/me. Unset, it follows CERTIFICATE_CLAIMS_ENABLED. "true" while
+      # CERTIFICATE_CLAIMS_ENABLED is "false" stops new submissions, resend,
+      # verification and the outbox dispatcher but leaves issued certificates
+      # retrievable (runbook §7.3).
       #   - key: CERTIFICATE_RETRIEVAL_ENABLED
       #     value: "true"
       #
-      # To use SMTP instead, upgrade this service's plan first, then set
-      # CERTIFICATE_EMAIL_PROVIDER=smtp and the five CERTIFICATE_SMTP_*
-      # variables (host/port/tlsMode/username/password — see
-      # backend/.env.example for the full list) the same way.
+      # To use SMTP instead: upgrade the plan first, then set
+      # CERTIFICATE_EMAIL_PROVIDER=smtp and the five CERTIFICATE_SMTP_* variables
+      # (host/port/tlsMode/username/password; full list in backend/.env.example).
 
   # Spring Boot migration target for the same Interview API. Runs ALONGSIDE
-  # interview-api (Node), not in place of it — Node remains the production
-  # backend and rollback target until Angular's production API URL is
-  # deliberately switched over in a separate, later step. autoDeploy is OFF:
-  # this service is created and later promoted only by an explicit operator
-  # action in the Render dashboard, never by a push to main.
+  # interview-api (Node), not in place of it: Node stays the production backend
+  # and rollback target until Angular's production API URL is deliberately
+  # switched in a separate, later step. autoDeploy is OFF: promoted only by an
+  # explicit operator action in the dashboard, never by a push to main.
   - type: web
     name: interview-api-spring
     runtime: docker
     dockerfilePath: ./backend-spring/Dockerfile
-    # Same monorepo pattern as interview-api above: the build context is
-    # scoped to backend-spring/ only, not the whole repo.
+    # Same monorepo pattern: the build context is backend-spring/ only.
     dockerContext: ./backend-spring
     plan: free
-    # Same region as interview-api AND the Neon project itself — both
-    # services reach the SAME Neon database.
+    # Same region as interview-api AND the Neon project: both services reach the
+    # SAME Neon database.
     region: oregon
     autoDeploy: false
-    # /actuator/health/readiness (Spring Boot Actuator). AUDITED and
-    # EMPIRICALLY VERIFIED (disposable-Postgres outage test, see
-    # docs/runbooks/spring-production-runbook.md): this group currently contains
-    # ONLY `readinessState` (Spring's own application-lifecycle signal). It
-    # does NOT test PostgreSQL availability — a real database outage was
-    # confirmed to leave this endpoint at 200/UP throughout. Database
-    # reachability is proven by a successful database-backed request such as
-    # `GET /api/quizzes`, not by this endpoint.
-    #
-    # `db` is deliberately NOT included in this group. HikariCP's observed/
-    # default connection wait is ~30s, while Render's own health-check
-    # request times out at 5s — wiring `db` in as-is would make ordinary,
-    # transient Neon free-tier wake latency look identical to a hard
-    # failure to Render, risking unnecessary removal from rotation or a
-    # restart of an otherwise-healthy instance.
+    # Spring Boot Actuator readiness. AUDITED and EMPIRICALLY VERIFIED
+    # (disposable-Postgres outage test, docs/runbooks/spring-production-runbook.md):
+    # the group contains ONLY `readinessState`, so it does NOT test PostgreSQL: a
+    # real outage left it at 200/UP. Database reachability is proven by a
+    # database-backed request such as `GET /api/quizzes`. `db` is deliberately NOT
+    # in the group: Hikari's ~30 s connection wait vs Render's 5 s health-check
+    # timeout would make ordinary Neon free-tier wake latency look like a hard
+    # failure and risk removing a healthy instance from rotation.
     healthCheckPath: /actuator/health/readiness
 
     envVars:
       # Render supplies PORT; server.port=${PORT:8080} in application.properties
-      # reads it. Do not hard-code it here.
+      # reads it. Do not hard-code it.
 
-      # EXACT origin allowed to call this API — scheme + host only, no path
-      # (an HTTP Origin header never carries a path, so NOT
-      # https://marvinrusinek.github.io/angular-quiz-platform/). Spring's CORS
-      # filter rejects a wildcard outright, the same fail-closed posture as
-      # Node's ALLOWED_ORIGINS above.
-      #
-      # The StackBlitz preview origin does NOT need an entry here: unlike
-      # Node (which requires the literal, session-hash-bearing origin kept
-      # in sync in render.yaml above, and goes stale when StackBlitz
-      # regenerates it), Spring has its own built-in StackBlitz
-      # preview-origin matcher (com.quizbackend.web.cors.StackBlitzPreviewOrigin)
-      # that recognizes the pattern regardless of session hash.
+      # EXACT origin allowed to call this API: scheme + host only, no path (an
+      # Origin header never carries one). Spring's CORS filter rejects a wildcard,
+      # the same fail-closed posture as Node. The StackBlitz preview needs NO entry:
+      # Spring has a built-in matcher independent of the session hash
+      # (com.quizbackend.web.cors.StackBlitzPreviewOrigin).
       - key: ALLOWED_ORIGINS
         value: https://marvinrusinek.github.io
 
-      # The SAME Neon database interview-api already uses. Set all three in
-      # the Render dashboard, NOT here — never copy credentials into this
-      # committed file. sync: false makes Render prompt for each value.
-      #
-      # SPRING_DATASOURCE_URL is a CLEAN JDBC URL only — scheme, host, port,
-      # database and query params, with NO embedded username/password (unlike
-      # Node's single DATABASE_URL above, which embeds both):
+      # The SAME Neon database interview-api uses. Set all three in the dashboard,
+      # NOT here (`sync: false` prompts for each). SPRING_DATASOURCE_URL is a CLEAN
+      # JDBC URL with NO embedded credentials (unlike Node's single DATABASE_URL):
       #   jdbc:postgresql://<pooled-host>/<database>?sslmode=require
-      # Credentials go ONLY in SPRING_DATASOURCE_USERNAME and
-      # SPRING_DATASOURCE_PASSWORD below, kept separate from the URL itself —
-      # Spring Boot's own datasource properties are structured this way, and
-      # DataSourceProperties/Hikari would reject or mishandle a URL carrying
-      # embedded credentials in JDBC form. Use the SAME pooled Neon host
-      # ("-pooler") as DATABASE_URL above, with ?sslmode=require appended (see
-      # application.properties' SSL comment for why). Spring has no
-      # migration-authoring capability of its own (ddl-auto=validate only) —
-      # this service must only ever be pointed at a Neon database whose
+      # Use the SAME pooled ("-pooler") host as DATABASE_URL (see
+      # application.properties' SSL comment for sslmode). Spring cannot author
+      # migrations (ddl-auto=validate only): point it ONLY at a database whose
       # schema Node's migrations have already brought fully up to date.
       - key: SPRING_DATASOURCE_URL
         sync: false
@@ -225,13 +157,11 @@ services:
       - key: SPRING_DATASOURCE_PASSWORD
         sync: false
 
-      # HMAC signing secret for Topic Quiz attempt/question receipts. MUST be
-      # the SAME VALUE as Node's TOPIC_QUIZ_RECEIPT_SECRET in the interview-api
-      # service above — NOT a distinct per-service secret. A receipt issued by
-      # one runtime must verify on the other during cutover and, if needed,
-      # rollback; a mismatched secret would make every in-flight Topic Quiz
-      # receipt invalid the moment traffic crossed runtimes. Still at least 32
-      # characters (the app refuses to start otherwise) and still never this
-      # file — copy the exact same value Node's dashboard entry already holds.
+      # HMAC secret for Topic Quiz attempt/question receipts. MUST be the SAME VALUE
+      # as Node's TOPIC_QUIZ_RECEIPT_SECRET on interview-api (not a per-service
+      # secret): a receipt issued by one runtime must verify on the other during
+      # cutover and rollback. At least 32 characters (the app refuses to start
+      # otherwise). Copy the exact value Node's dashboard entry holds; never in this
+      # file.
       - key: TOPIC_QUIZ_RECEIPT_SECRET
         sync: false

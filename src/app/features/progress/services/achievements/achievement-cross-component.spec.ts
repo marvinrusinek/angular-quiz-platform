@@ -106,6 +106,7 @@ describe('Achievement counts — Quiz Selection and Results agree', () => {
       load: jest.fn(() => of([])),
       difficultyByQuiz: difficulty,
       milestoneByQuiz: signal(new Map<string, string>()),
+      teaserByQuiz: signal(new Map<string, string>()),
       summaryByQuiz: signal(new Map<string, string>()),
       imageByQuiz: signal(new Map<string, string>()),
       factsByQuiz: signal(new Map<string, readonly string[]>()),

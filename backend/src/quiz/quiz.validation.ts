@@ -283,6 +283,8 @@ function normalizeQuiz(
     quizId,
     milestone: isNonEmptyString(source.milestone) ? source.milestone.trim() : quizId,
     summary: typeof source.summary === 'string' ? source.summary : '',
+    // Public tile teaser. Blank or non-string is null, so a client falls back to the summary.
+    teaser: isNonEmptyString(source.teaser) ? source.teaser.trim() : null,
     image: typeof source.image === 'string' ? source.image : '',
     difficulty: isNonEmptyString(source.difficulty) ? source.difficulty.trim() : null,
     // PUBLIC trivia shown on the Results page. Carried through normalization so

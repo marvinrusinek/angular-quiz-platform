@@ -34,6 +34,7 @@ export interface QuizSource {
   readonly quizId?: unknown;
   readonly milestone?: unknown;
   readonly summary?: unknown;
+  readonly teaser?: unknown;
   readonly image?: unknown;
   readonly difficulty?: unknown;
   readonly facts?: unknown;
@@ -100,6 +101,8 @@ export interface PrivateQuiz {
   readonly quizId: string;
   readonly milestone: string;
   readonly summary: string;
+  /** Short Quiz Selection tile teaser; null when absent or blank (clients fall back to `summary`). */
+  readonly teaser: string | null;
   readonly image: string;
   readonly difficulty: string | null;
   /** PUBLIC trivia for the Results page. Never answer-key material. */
@@ -112,6 +115,8 @@ export interface QuizMetadata {
   readonly quizId: string;
   readonly milestone: string;
   readonly summary: string;
+  /** Short Quiz Selection tile teaser; null when absent or blank (clients fall back to `summary`). */
+  readonly teaser: string | null;
   readonly image: string;
   readonly difficulty: string | null;
   /** PUBLIC trivia for the Results page. Never answer-key material. */

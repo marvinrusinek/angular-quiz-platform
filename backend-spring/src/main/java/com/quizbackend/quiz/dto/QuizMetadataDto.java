@@ -18,9 +18,16 @@ public record QuizMetadataDto(
         String quizId,
         String milestone,
         String summary,
+        String teaser,
         String image,
         String difficulty,
         List<String> facts,
         long questionCount
 ) {
+
+    /** Without a teaser (null: clients show the summary); keeps pre-teaser call sites unchanged. */
+    public QuizMetadataDto(String quizId, String milestone, String summary, String image,
+            String difficulty, List<String> facts, long questionCount) {
+        this(quizId, milestone, summary, null, image, difficulty, facts, questionCount);
+    }
 }

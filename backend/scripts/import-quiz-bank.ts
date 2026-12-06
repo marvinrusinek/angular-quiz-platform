@@ -164,11 +164,13 @@ async function importBank(
 
   for (const [quizIndex, quiz] of quizzes.entries()) {
     const { rows } = await client.query<{ id: string }>(
-      `INSERT INTO quizzes (quiz_id, milestone, summary, image, difficulty, facts_json, display_order)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
+      `INSERT INTO quizzes (quiz_id, milestone, summary, teaser, image, difficulty, facts_json, display_order)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
        ON CONFLICT (quiz_id) DO UPDATE SET
          milestone     = EXCLUDED.milestone,
          summary       = EXCLUDED.summary,
+         -- A teaser in the bank wins; a bank without one KEEPS the stored teaser (never wiped by a re-import).
+         teaser        = COALESCE(EXCLUDED.teaser, quizzes.teaser),
          image         = EXCLUDED.image,
          difficulty    = EXCLUDED.difficulty,
          facts_json    = EXCLUDED.facts_json,
@@ -178,6 +180,7 @@ async function importBank(
         quiz.quizId,
         quiz.milestone,
         quiz.summary,
+        quiz.teaser,
         quiz.image,
         quiz.difficulty,
         JSON.stringify(facts.get(quiz.quizId) ?? []),

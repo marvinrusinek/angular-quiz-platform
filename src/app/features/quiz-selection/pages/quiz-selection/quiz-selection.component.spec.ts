@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { WeakAreasService } from '@features/progress/services/weak-areas.service';
 import { TopicPerformanceHistoryService } from '@features/progress/services/topic-performance-history.service';
@@ -66,6 +68,9 @@ describe('QuizSelectionComponent — bank-absence catalog (S6o)', () => {
   ]);
   const imageMap = new Map<string, string>();
   const factsMap = new Map<string, readonly string[]>();
+  const teaserMap = new Map<string, string>();
+
+  beforeEach(() => teaserMap.clear());
 
   const makeMetadataApi = (): any => ({
     load: jest.fn(() =>
@@ -77,6 +82,7 @@ describe('QuizSelectionComponent — bank-absence catalog (S6o)', () => {
     ),
     difficultyByQuiz: signal(difficultyMap),
     milestoneByQuiz: signal(milestoneMap),
+    teaserByQuiz: signal(teaserMap),
     summaryByQuiz: signal(summaryMap),
     imageByQuiz: signal(imageMap),
     factsByQuiz: signal(factsMap),
@@ -197,6 +203,62 @@ describe('QuizSelectionComponent — bank-absence catalog (S6o)', () => {
     expect(comp.displayedQuizzes().length).toBe(0);
   });
 
+  describe('tile teasers (Phase 3): the tile shows the teaser, the summary stays the fallback', () => {
+    const DI_TEASER = 'Find out how confidently you can wire up your Angular services.';
+
+    function mountWithTeasers(): QuizSelectionComponent {
+      teaserMap.set('dependency-injection', DI_TEASER);
+      teaserMap.set('performance', '   '); // whitespace only: never used
+      const comp = setup();
+      comp.ngOnInit();
+      return comp;
+    }
+
+    it('shows the teaser, and the summary when the teaser is missing or blank', () => {
+      const comp = mountWithTeasers();
+      const byId = new Map(comp.quizzes().map((q) => [q.quizId, q]));
+      expect(comp.tileDescription(byId.get('dependency-injection'))).toBe(DI_TEASER);
+      expect(comp.tileDescription(byId.get('create-first-app'))).toBe('Get started with Angular.');
+      expect(comp.tileDescription(byId.get('performance'))).toBe('Optimize your app.');
+    });
+
+    it('keeps the full summary on the quiz itself (the Introduction page reads it)', () => {
+      const comp = mountWithTeasers();
+      const di = comp.quizzes().find((q) => q.quizId === 'dependency-injection')!;
+      expect(di.summary).toBe('Learn DI.');
+      expect(di.teaser).toBe(DI_TEASER);
+    });
+
+    it('the tile accessible name uses the SAME text as the tile (teaser or fallback), never both', () => {
+      const comp = mountWithTeasers();
+      const byId = new Map(comp.quizzes().map((q) => [q.quizId, q]));
+      const withTeaser = comp.tileAriaLabel(byId.get('dependency-injection')!);
+      expect(withTeaser).toContain(DI_TEASER);
+      expect(withTeaser).not.toContain('Learn DI.');
+      const fallback = comp.tileAriaLabel(byId.get('create-first-app')!);
+      expect(fallback).toContain('Get started with Angular.');
+    });
+
+    it('search matches the title, the teaser and the full summary', () => {
+      const comp = mountWithTeasers();
+      const ids = (term: string): string[] => { comp.searchTerm.set(term); return comp.displayedQuizzes().map((q) => q.quizId); };
+      expect(ids('dep')).toEqual(['dependency-injection']); // title
+      expect(ids('confidently')).toEqual(['dependency-injection']); // teaser only
+      expect(ids('optimize')).toEqual(['performance']); // summary only (its teaser is blank)
+      expect(ids('learn')).toEqual(['dependency-injection']); // the summary of a quiz that also has a teaser
+      expect(ids('learn confidently')).toEqual([]); // each text is matched on its own: no single text has both words
+      expect(ids('nonexistent-topic')).toEqual([]);
+    });
+
+    it('the tile template renders tileDescription, and the Introduction page never uses teasers', () => {
+      const html = readFileSync(join(process.cwd(), 'src/app/features/quiz-selection/pages/quiz-selection/quiz-selection.component.html'), 'utf8');
+      expect(html).toContain('tileDescription(quiz)');
+      expect(html).not.toContain('quiz?.summary');
+      const intro = readFileSync(join(process.cwd(), 'src/app/features/topic-quiz/introduction/pages/introduction/introduction.component.ts'), 'utf8');
+      expect(intro).not.toContain('teaser');
+    });
+  });
+
   it('sorts by difficulty rank then alphabetically within each group', () => {
     const comp = setup();
     comp.ngOnInit();
@@ -298,6 +360,7 @@ describe('QuizSelectionComponent — Your Progress visibility gate', () => {
     milestoneByQuiz: signal(
       new Map([['create-first-app', 'Create Your First App']])
     ),
+    teaserByQuiz: signal(new Map<string, string>()),
     summaryByQuiz: signal(
       new Map([['create-first-app', 'Get started with Angular.']])
     ),
@@ -695,6 +758,7 @@ describe('QuizSelectionComponent — Your Progress entry point', () => {
     milestoneByQuiz: signal(
       new Map([['create-first-app', 'Create Your First App']])
     ),
+    teaserByQuiz: signal(new Map<string, string>()),
     summaryByQuiz: signal(
       new Map([['create-first-app', 'Get started with Angular.']])
     ),
@@ -1033,6 +1097,7 @@ describe('QuizSelectionComponent — tile keyboard accessibility', () => {
     load: jest.fn(() => of([{ quizId: 'create-first-app' }])),
     difficultyByQuiz: signal(difficultyMap),
     milestoneByQuiz: signal(milestoneMap),
+    teaserByQuiz: signal(new Map<string, string>()),
     summaryByQuiz: signal(summaryMap),
     imageByQuiz: signal(imageMap),
     factsByQuiz: signal(factsMap),
@@ -1404,6 +1469,7 @@ describe('QuizSelectionComponent — tile image loading (NgOptimizedImage conver
     load: jest.fn(() => of(quizIds.map((quizId) => ({ quizId })))),
     difficultyByQuiz: signal(difficultyMap),
     milestoneByQuiz: signal(milestoneMap),
+    teaserByQuiz: signal(new Map<string, string>()),
     summaryByQuiz: signal(summaryMap),
     imageByQuiz: signal(imageMap),
     factsByQuiz: signal(factsMap),
@@ -1921,6 +1987,7 @@ describe('QuizSelectionComponent — sort controls (Difficulty / A–Z toggle bu
       milestoneByQuiz: signal(
         new Map<string, string>(CATALOG.map(([id, t]) => [id, t]))
       ),
+      teaserByQuiz: signal(new Map<string, string>()),
       summaryByQuiz: signal(
         new Map<string, string>(CATALOG.map(([id]) => [id, `About ${id}.`]))
       ),
@@ -2405,6 +2472,7 @@ describe('QuizSelectionComponent — difficulty filter', () => {
       milestoneByQuiz: signal(
         new Map<string, string>(catalog.map(([id, t]) => [id, t]))
       ),
+      teaserByQuiz: signal(new Map<string, string>()),
       summaryByQuiz: signal(
         new Map<string, string>(catalog.map(([id]) => [id, `About ${id}.`]))
       ),
@@ -2994,6 +3062,7 @@ describe('QuizSelectionComponent — difficulty filter', () => {
         milestoneByQuiz: signal(
           new Map<string, string>(CATALOG.map(([id, t]) => [id, t]))
         ),
+        teaserByQuiz: signal(new Map<string, string>()),
         summaryByQuiz: signal(
           new Map<string, string>(CATALOG.map(([id]) => [id, `About ${id}.`]))
         ),
@@ -3103,6 +3172,7 @@ describe('QuizSelectionComponent — difficulty filter', () => {
         load: jest.fn(() => of(CATALOG.map(([quizId]) => ({ quizId })))),
         difficultyByQuiz: signal(new Map<string, string | null>()),
         milestoneByQuiz: signal(new Map<string, string>()),
+        teaserByQuiz: signal(new Map<string, string>()),
         summaryByQuiz: signal(new Map<string, string>()),
         imageByQuiz: signal(new Map<string, string>()),
         factsByQuiz: signal(new Map<string, readonly string[]>()),
@@ -3341,6 +3411,7 @@ describe('QuizSelectionComponent — catalog stats accessible phrase (grouped ca
       ),
       difficultyByQuiz: signal(difficultyMap),
       milestoneByQuiz: signal(milestoneMap),
+      teaserByQuiz: signal(new Map<string, string>()),
       summaryByQuiz: signal(summaryMap),
       imageByQuiz: signal(imageMap),
       factsByQuiz: signal(factsMap),
@@ -3670,6 +3741,7 @@ describe('QuizSelectionComponent — search (token matching)', () => {
       load: jest.fn(() => of(catalog.map(([quizId]) => ({ quizId })))),
       difficultyByQuiz: signal(new Map(catalog.map(([id, , d]) => [id, d]))),
       milestoneByQuiz: signal(new Map(catalog.map(([id, t]) => [id, t]))),
+      teaserByQuiz: signal(new Map<string, string>()),
       summaryByQuiz: signal(
         new Map(catalog.map(([id]) => [id, `About ${id}.`]))
       ),
@@ -3867,9 +3939,11 @@ describe('QuizSelectionComponent — search (token matching)', () => {
     expect(found(comp, 'angular zzz')).toEqual([]);
   });
 
-  it('only the title (milestone) is searched, not the summary or difficulty', () => {
+  it('searches the title, the teaser and the summary, but not the difficulty', () => {
     const comp = setup();
-    expect(found(comp, 'about')).toEqual([]); // every summary starts "About ..."
+    // every summary starts "About ...": summaries are searched now, so every quiz matches
+    expect(found(comp, 'about')).toEqual(ALL);
+    // the difficulty is still not searchable text
     expect(found(comp, 'intermediate')).toEqual([]);
     expect(found(comp, 'beginner')).toEqual([]);
   });
@@ -4045,6 +4119,7 @@ describe('QuizSelectionComponent — no resume promise (recommendation + tile st
       load: jest.fn(() => of(catalog.map(([quizId]) => ({ quizId })))),
       difficultyByQuiz: signal(new Map(catalog.map(([id, , d]) => [id, d]))),
       milestoneByQuiz: signal(new Map(catalog.map(([id, t]) => [id, t]))),
+      teaserByQuiz: signal(new Map<string, string>()),
       summaryByQuiz: signal(
         new Map(catalog.map(([id]) => [id, 'About ' + id]))
       ),
@@ -4267,6 +4342,7 @@ describe('QuizSelectionComponent — Recommended for Review', () => {
       load: jest.fn(() => of(catalog.map(([quizId]) => ({ quizId })))),
       difficultyByQuiz: signal(new Map(catalog.map(([id, , d]) => [id, d]))),
       milestoneByQuiz: signal(new Map(catalog.map(([id, tt]) => [id, tt]))),
+      teaserByQuiz: signal(new Map<string, string>()),
       summaryByQuiz: signal(
         new Map(catalog.map(([id]) => [id, 'About ' + id]))
       ),
@@ -4496,6 +4572,7 @@ describe('QuizSelectionComponent — renders without the old slide-in animation'
         new Map(catalog.map(([id]) => [id, 'beginner']))
       ),
       milestoneByQuiz: signal(new Map(catalog.map(([id, tt]) => [id, tt]))),
+      teaserByQuiz: signal(new Map<string, string>()),
       summaryByQuiz: signal(
         new Map(catalog.map(([id]) => [id, 'About ' + id]))
       ),

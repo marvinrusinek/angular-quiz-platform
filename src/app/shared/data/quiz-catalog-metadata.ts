@@ -35,6 +35,8 @@ export interface QuizCatalogMetadataEntry {
   readonly quizId: string;
   readonly milestone: string;
   readonly summary: string;
+  /** Short Quiz Selection tile teaser (the Introduction page keeps the full summary). */
+  readonly teaser: string | null;
   readonly image: string;
   readonly difficulty: string | null;
   readonly facts: readonly string[];
@@ -46,6 +48,7 @@ export const QUIZ_CATALOG_METADATA: readonly QuizCatalogMetadataEntry[] = [
     quizId: 'typescript',
     milestone: 'TypeScript',
     summary: 'TypeScript makes it easier to read and debug JavaScript code.',
+    teaser: 'Put your TypeScript skills to the test and write safer code.',
     image: 'assets/images/typescript.webp',
     difficulty: 'beginner',
     facts: [
@@ -60,6 +63,7 @@ export const QUIZ_CATALOG_METADATA: readonly QuizCatalogMetadataEntry[] = [
     milestone: 'Creating your first app',
     summary:
       'Angular allows us to create an app that contains components and modules as well as a system for bootstrapping the app.',
+    teaser: 'Ready to build your first Angular application?',
     image: 'assets/images/create-first-app.webp',
     difficulty: 'beginner',
     facts: [
@@ -74,6 +78,8 @@ export const QUIZ_CATALOG_METADATA: readonly QuizCatalogMetadataEntry[] = [
     milestone: 'Templates',
     summary:
       'Angular has a very expressive template system, which takes HTML as a base, and extends it with custom elements.',
+    teaser:
+      'Shape what appears on screen: how fluent are you in Angular templates?',
     image: 'assets/images/templates.webp',
     difficulty: 'beginner',
     facts: [
@@ -88,6 +94,7 @@ export const QUIZ_CATALOG_METADATA: readonly QuizCatalogMetadataEntry[] = [
     milestone: 'Dependency Injection',
     summary:
       'Dependency Injection is a way of providing dependencies in your code instead of hard-coding them.',
+    teaser: 'Find out how confidently you can wire up your Angular services.',
     image: 'assets/images/dependency-injection.webp',
     difficulty: 'intermediate',
     facts: [
@@ -102,6 +109,7 @@ export const QUIZ_CATALOG_METADATA: readonly QuizCatalogMetadataEntry[] = [
     milestone: 'Component Trees',
     summary:
       'An Angular application can be thought of as a tree of reusable components.',
+    teaser: 'Keep every branch of your component tree tidy and connected.',
     image: 'assets/images/component-tree.webp',
     difficulty: 'intermediate',
     facts: [
@@ -116,6 +124,7 @@ export const QUIZ_CATALOG_METADATA: readonly QuizCatalogMetadataEntry[] = [
     milestone: 'Angular Router',
     summary:
       'Angular Router helps developers build Single Page Applications with multiple views and allow navigation between those views.',
+    teaser: "Navigate your way through Angular's routing challenges.",
     image: 'assets/images/router.webp',
     difficulty: 'intermediate',
     facts: [
@@ -130,6 +139,7 @@ export const QUIZ_CATALOG_METADATA: readonly QuizCatalogMetadataEntry[] = [
     milestone: 'Angular Material',
     summary:
       'Angular Material provides a set of Material Design components that are consistent, versatile and look great on mobile devices.',
+    teaser: 'Check your eye for polished, accessible Material interfaces.',
     image: 'assets/images/material.webp',
     difficulty: 'intermediate',
     facts: [
@@ -144,6 +154,7 @@ export const QUIZ_CATALOG_METADATA: readonly QuizCatalogMetadataEntry[] = [
     milestone: 'Angular Forms',
     summary:
       'Angular forms build upon standard HTML forms to help create custom form controls and support easy validation.',
+    teaser: 'Craft forms that guide users smoothly and catch mistakes early.',
     image: 'assets/images/forms.webp',
     difficulty: 'intermediate',
     facts: [
@@ -158,6 +169,7 @@ export const QUIZ_CATALOG_METADATA: readonly QuizCatalogMetadataEntry[] = [
     milestone: 'Angular-CLI',
     summary:
       'The Angular CLI is a command-line interface tool used for initializing, developing, scaffolding and maintaining Angular applications.',
+    teaser: 'Master the Angular CLI and streamline your development workflow.',
     image: 'assets/images/angular-cli.webp',
     difficulty: 'beginner',
     facts: [
@@ -172,6 +184,7 @@ export const QUIZ_CATALOG_METADATA: readonly QuizCatalogMetadataEntry[] = [
     milestone: 'Change Detection',
     summary:
       'Change detection keeps the view in sync with your data — learn how it runs, the OnPush strategy, and how to optimize it.',
+    teaser: 'Do you know exactly when and why Angular updates the screen?',
     image: 'assets/images/change-detection.svg',
     difficulty: 'advanced',
     facts: [
@@ -186,6 +199,7 @@ export const QUIZ_CATALOG_METADATA: readonly QuizCatalogMetadataEntry[] = [
     milestone: 'Angular HTTP',
     summary:
       'Talk to servers the modern Angular way — provideHttpClient, typed requests, params and headers, error handling, functional interceptors, and cancellation.',
+    teaser: 'Connect your Angular app to the outside world, the right way.',
     image: 'assets/images/http.svg',
     difficulty: 'intermediate',
     facts: [
@@ -200,6 +214,7 @@ export const QUIZ_CATALOG_METADATA: readonly QuizCatalogMetadataEntry[] = [
     milestone: 'Angular Testing',
     summary:
       'Test Angular the modern way — TestBed and fixtures, change detection, injected services, spies and mocks, async, signals, HTTP, and choosing the right test level.',
+    teaser: 'How confident are you in testing your Angular applications?',
     image: 'assets/images/testing.svg',
     difficulty: 'intermediate',
     facts: [
@@ -214,6 +229,7 @@ export const QUIZ_CATALOG_METADATA: readonly QuizCatalogMetadataEntry[] = [
     milestone: 'Angular Performance',
     summary:
       'Build faster Angular apps — change detection and OnPush, signals, @for track, lazy loading, @defer, image and template optimization, and smaller bundles.',
+    teaser: 'Give your Angular apps a speed boost and see what you know.',
     image: 'assets/images/performance.svg',
     difficulty: 'intermediate',
     facts: [
@@ -228,6 +244,7 @@ export const QUIZ_CATALOG_METADATA: readonly QuizCatalogMetadataEntry[] = [
     milestone: 'RxJS',
     summary:
       'Think reactively in Angular — Observables and operators, subjects, combining streams, error handling, and preventing memory leaks with the async pipe and takeUntil.',
+    teaser: 'Challenge yourself to think reactively with RxJS.',
     image: 'assets/images/rxjs.svg',
     difficulty: 'advanced',
     facts: [
@@ -242,6 +259,7 @@ export const QUIZ_CATALOG_METADATA: readonly QuizCatalogMetadataEntry[] = [
     milestone: 'Angular Signals',
     summary:
       'Master reactive state in Angular — writable signals, computed derived state, effects, signals in templates, and when to reach for signals instead of RxJS.',
+    teaser: 'Think in signals: how far can your reactive skills go?',
     image: 'assets/images/signals.svg',
     difficulty: 'advanced',
     facts: [
@@ -256,6 +274,7 @@ export const QUIZ_CATALOG_METADATA: readonly QuizCatalogMetadataEntry[] = [
     milestone: 'Component Architecture',
     summary:
       'Design scalable Angular apps with clean component structure and state patterns.',
+    teaser: 'Design Angular apps that stay clean as they grow.',
     image: 'assets/images/component-architecture.svg',
     difficulty: 'advanced',
     facts: [
@@ -270,6 +289,7 @@ export const QUIZ_CATALOG_METADATA: readonly QuizCatalogMetadataEntry[] = [
     milestone: 'Advanced DI',
     summary:
       "Master Angular's DI system: injectors, providers, and smart scoping choices.",
+    teaser: 'Take your dependency injection knowledge to the next level.',
     image: 'assets/images/dependency-injection-advanced.svg',
     difficulty: 'advanced',
     facts: [
@@ -284,6 +304,7 @@ export const QUIZ_CATALOG_METADATA: readonly QuizCatalogMetadataEntry[] = [
     milestone: 'Directives',
     summary:
       'Use Angular directives and control flow to build clean, dynamic templates.',
+    teaser: 'Show you can make your templates smart and dynamic.',
     image: 'assets/images/directives.svg',
     difficulty: 'beginner',
     facts: [
@@ -298,6 +319,7 @@ export const QUIZ_CATALOG_METADATA: readonly QuizCatalogMetadataEntry[] = [
     milestone: 'Pipes',
     summary:
       "Transform and format template data with Angular's built-in and custom pipes.",
+    teaser: 'Present data exactly the way your users need to see it.',
     image: 'assets/images/pipes.svg',
     difficulty: 'beginner',
     facts: [
@@ -312,6 +334,7 @@ export const QUIZ_CATALOG_METADATA: readonly QuizCatalogMetadataEntry[] = [
     milestone: 'Design Patterns',
     summary:
       'Apply proven design patterns to build scalable, maintainable Angular architecture.',
+    teaser: 'Apply time-tested patterns to write Angular code that lasts.',
     image: 'assets/images/design-patterns.svg',
     difficulty: 'advanced',
     facts: [

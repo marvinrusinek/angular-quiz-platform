@@ -47,6 +47,13 @@ public class QuizEntity {
     @Column(name = "summary", nullable = false)
     private String summary;
 
+    /**
+     * Short Quiz Selection tile teaser (migration 010). Nullable: a quiz without one
+     * (NULL, empty or whitespace) is shown with its summary by the clients.
+     */
+    @Column(name = "teaser")
+    private String teaser;
+
     @Column(name = "image", nullable = false)
     private String image;
 
@@ -84,10 +91,17 @@ public class QuizEntity {
      */
     public QuizEntity(Long id, String quizId, String milestone, String summary, String image,
             String difficulty, String factsJson, Integer displayOrder, String status) {
+        this(id, quizId, milestone, summary, null, image, difficulty, factsJson, displayOrder, status);
+    }
+
+    /** As above, with the tile teaser (nullable). */
+    public QuizEntity(Long id, String quizId, String milestone, String summary, String teaser,
+            String image, String difficulty, String factsJson, Integer displayOrder, String status) {
         this.id = id;
         this.quizId = quizId;
         this.milestone = milestone;
         this.summary = summary;
+        this.teaser = teaser;
         this.image = image;
         this.difficulty = difficulty;
         this.factsJson = factsJson;
@@ -109,6 +123,10 @@ public class QuizEntity {
 
     public String getSummary() {
         return summary;
+    }
+
+    public String getTeaser() {
+        return teaser;
     }
 
     public String getImage() {

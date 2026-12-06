@@ -48,8 +48,16 @@ describe('loading the synthetic bank', () => {
       expect(serialized).not.toContain(banned);
     }
     expect(Object.keys(metadata[0]!).sort()).toEqual([
-      'difficulty', 'facts', 'image', 'milestone', 'questionCount', 'quizId', 'summary'
+      'difficulty', 'facts', 'image', 'milestone', 'questionCount', 'quizId', 'summary', 'teaser'
     ]);
+  });
+
+  it('serves a trimmed teaser, and null when the source has none or a blank one', () => {
+    const byId = new Map(realRepo().getQuizMetadata().map((quiz) => [quiz.quizId, quiz]));
+    expect(byId.get('fixture-widgets')?.teaser).toBe('Synthetic teaser for the widgets fixture.');
+    expect(byId.get('fixture-gizmos')?.teaser).toBe('Synthetic teaser for the gizmos fixture.');
+    expect(byId.get('fixture-gadgets')?.teaser).toBeNull(); // no teaser in the bank
+    expect(byId.get('fixture-contraptions')?.teaser).toBeNull(); // whitespace only
   });
 });
 

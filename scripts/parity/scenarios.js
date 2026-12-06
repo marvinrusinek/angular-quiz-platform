@@ -1,5 +1,8 @@
 'use strict';
 
+const { readFileSync } = require('node:fs');
+const path = require('node:path');
+
 const { request } = require('./lib/client');
 const { compareResponses, compareStatusAndBody, assertRuntimeStatus } = require('./lib/compare');
 
@@ -13,6 +16,18 @@ const TOPIC_QUIZ_CORRECT_OPTION = 'small';
 const TOPIC_QUIZ_WRONG_OPTION = 'medium';
 const INTERVIEW_TOPIC_ID = 'fixture-widgets'; // exactly 10 questions — see run.js
 const INTERVIEW_QUESTION_COUNT = 10; // must be a member of CUSTOM_QUESTION_COUNTS AND equal fixture-widgets' total question count, so selection is a full take (no sampling randomness) — see scenarios.js's own header comment for why that matters.
+
+// Tile teaser per fixture quiz, read from the synthetic bank itself: trimmed non-blank text, otherwise null
+// (the same normalization both runtimes apply). Some fixtures carry a teaser, some none and one a blank one,
+// so the parity run exercises a real value AND the null / blank fallback on both runtimes.
+function fixtureTeasers() {
+  const bank = JSON.parse(readFileSync(path.join(__dirname, '..', '..', 'backend', 'test', 'helpers', 'synthetic-quiz-bank.json'), 'utf8'));
+  const expected = new Map();
+  for (const quiz of bank.quizzes) {
+    expected.set(quiz.quizId, typeof quiz.teaser === 'string' && quiz.teaser.trim() ? quiz.teaser.trim() : null);
+  }
+  return expected;
+}
 
 // Forbidden in any pre-check Topic Quiz question payload — see requirement
 // "no answer keys, correctness flags, or explanations before checking".
@@ -54,6 +69,17 @@ async function runMetadataScenario({ nodeBase, springBase }) {
     // No ignorePaths: quiz metadata is static fixture content with no
     // generated IDs or timestamps — a genuine byte-for-byte contract.
   });
+
+  // The tile teaser must be present on EVERY quiz (null allowed) with exactly the fixture-implied value, on BOTH runtimes.
+  const teasers = fixtureTeasers();
+  for (const [runtime, body] of [['Node', nodeRes.body], ['Spring', springRes.body]]) {
+    for (const [index, quiz] of (body?.quizzes ?? []).entries()) {
+      const expected = teasers.has(quiz.quizId) ? teasers.get(quiz.quizId) : null;
+      const actual = Object.prototype.hasOwnProperty.call(quiz, 'teaser') ? quiz.teaser : '<missing key>';
+      if (actual !== expected) mismatches.push({ endpoint: 'GET /api/quizzes', path: `$.quizzes[${index}].teaser (${runtime}, ${quiz.quizId})`, expected, actual });
+    }
+  }
+  notes.push(`teaser checked on ${(nodeRes.body?.quizzes ?? []).length} quizzes per runtime (${[...teasers.values()].filter((t) => t !== null).length} with text, the rest null)`);
 
   notes.push(`Node returned ${nodeRes.body?.quizzes?.length ?? 'N/A'} quizzes; Spring returned ${springRes.body?.quizzes?.length ?? 'N/A'}`);
   return { scenario, mismatches, notes };

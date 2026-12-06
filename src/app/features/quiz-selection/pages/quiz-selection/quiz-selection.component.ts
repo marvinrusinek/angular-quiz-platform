@@ -86,6 +86,7 @@ import {
   matchesTitleFuzzy,
   matchesTitleTokens
 } from '@shared/utils/quiz-search';
+import { quizTileDescription } from '@shared/utils/quiz-teaser';
 
 @Component({
   selector: 'aqp-quiz-selection',
@@ -211,6 +212,7 @@ export class QuizSelectionComponent implements OnInit {
     const difficulties = this.metadataApi.difficultyByQuiz();
     const milestones = this.metadataApi.milestoneByQuiz();
     const summaries = this.metadataApi.summaryByQuiz();
+    const teasers = this.metadataApi.teaserByQuiz();
     const images = this.metadataApi.imageByQuiz();
     const facts = this.metadataApi.factsByQuiz();
     const counts = this.metadataApi.questionCountByQuiz();
@@ -221,6 +223,7 @@ export class QuizSelectionComponent implements OnInit {
         quizId,
         milestone: milestones.get(quizId) ?? quizId,
         summary: summaries.get(quizId) ?? '',
+        teaser: teasers.get(quizId),
         image: images.get(quizId) ?? '',
         difficulty: (difficulties.get(quizId) ?? undefined) as
           | QuizDifficulty
@@ -376,7 +379,7 @@ export class QuizSelectionComponent implements OnInit {
     if (!this.isSearchActive()) return 'exact';
     const term = this.searchTerm();
     const catalog = this.quizzes() ?? [];
-    if (catalog.some((quiz) => matchesTitleTokens(quiz?.milestone, term))) {
+    if (catalog.some((quiz) => this.matchesSearch(quiz, term))) {
       return 'exact';
     }
     return catalog.some((quiz) => matchesTitleFuzzy(quiz?.milestone, term))
@@ -876,6 +879,12 @@ export class QuizSelectionComponent implements OnInit {
     this.liveAnnouncer.announce(message, 'polite');
   }
 
+  // The description a topic tile shows: its short teaser, or the full summary when it has no
+  // usable teaser (see quizTileDescription). The tile text and its accessible name use this one text.
+  tileDescription(quiz: Quiz | null | undefined): string {
+    return quizTileDescription(quiz?.teaser, quiz?.summary);
+  }
+
   // The accessible name of a topic tile's full-card button: ONE string built from the same content the
   // tile shows — title, summary, question count, difficulty, then the progress status and best score —
   // with a period between fields so they are read as separate phrases. Optional fields are left out when
@@ -884,7 +893,7 @@ export class QuizSelectionComponent implements OnInit {
   tileAriaLabel(quiz: Quiz): string {
     const fields: string[] = [
       quiz?.milestone || 'Milestone not found',
-      quiz?.summary || 'Summary not found'
+      this.tileDescription(quiz) || 'Summary not found'
     ];
     const count = this.questionCountLabel(quiz);
     if (count) fields.push(count);
@@ -1064,11 +1073,18 @@ export class QuizSelectionComponent implements OnInit {
     );
   }
 
-  // Case-insensitive, title-only token match (see matchesTitleTokens): search
-  // words may come in any order, need not be adjacent, and each needs its own
-  // title word that it starts. A term with no words matches everything.
+  // Case-insensitive token match (see matchesTitleTokens) against the quiz TITLE, its
+  // short TEASER and its full SUMMARY, each on its own: a quiz matches when any ONE of
+  // the three texts satisfies the whole search (words in any order, not adjacent, each
+  // needing its own word that it starts, joined words like "angularf" allowed). The
+  // title rules are therefore unchanged. A term with no words matches everything.
+  // Typo tolerance (the close-match fallback) stays title-only.
   private matchesSearch(quiz: Quiz, term: string): boolean {
-    return matchesTitleTokens(quiz?.milestone, term);
+    return (
+      matchesTitleTokens(quiz?.milestone, term) ||
+      matchesTitleTokens(quiz?.teaser, term) ||
+      matchesTitleTokens(quiz?.summary, term)
+    );
   }
 
   // 'all' keeps every quiz (including any with a missing/unknown difficulty);

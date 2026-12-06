@@ -65,6 +65,7 @@ class QuizControllerTest {
 
     private static final QuizMetadataDto RXJS = new QuizMetadataDto(
             "rxjs", "RxJS Fundamentals", "Observables, operators and subscriptions.",
+            "Challenge yourself to think reactively with RxJS.",
             "rxjs.svg", "intermediate", List.of("RxJS ships with over 100 operators."), 9);
 
     private static final QuizMetadataDto SIGNALS = new QuizMetadataDto(
@@ -82,8 +83,10 @@ class QuizControllerTest {
                 .andExpect(jsonPath("$.quizzes[0].quizId").value("signals"))
                 .andExpect(jsonPath("$.quizzes[0].questionCount").value(11))
                 .andExpect(jsonPath("$.quizzes[1].quizId").value("rxjs"))
-                // Exactly the QuizMetadataDto field set — nothing else.
-                .andExpect(jsonPath("$.quizzes[0].length()").value(7))
+                // Exactly the QuizMetadataDto field set — nothing else (the teaser is part of it: null when absent).
+                .andExpect(jsonPath("$.quizzes[0].length()").value(8))
+                .andExpect(jsonPath("$.quizzes[0].teaser").isEmpty())
+                .andExpect(jsonPath("$.quizzes[1].teaser").value("Challenge yourself to think reactively with RxJS."))
                 // Never questions/options/explanation/any identifier field.
                 .andExpect(jsonPath("$.quizzes[0].questions").doesNotExist())
                 .andExpect(jsonPath("$.quizzes[0].options").doesNotExist())

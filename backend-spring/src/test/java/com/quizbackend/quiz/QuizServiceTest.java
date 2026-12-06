@@ -36,6 +36,11 @@ class QuizServiceTest {
                 "intermediate", factsJson, displayOrder, "active");
     }
 
+    private QuizEntity quizWithTeaser(long id, String quizId, String teaser) {
+        return new QuizEntity(id, quizId, "Milestone " + quizId, "Summary", teaser, "image.svg",
+                "intermediate", "[]", 0, "active");
+    }
+
     private QuizService service() {
         return new QuizService(quizRepository, objectMapper);
     }
@@ -58,6 +63,24 @@ class QuizServiceTest {
         assertThat(dto.difficulty()).isEqualTo("intermediate");
         assertThat(dto.facts()).containsExactly("Fact one");
         assertThat(dto.questionCount()).isEqualTo(9L);
+    }
+
+    @Test
+    void servesATrimmedTeaserAndNullWhenItIsMissingEmptyOrWhitespace() {
+        when(quizRepository.findByStatusOrderByDisplayOrder("active"))
+                .thenReturn(List.of(
+                        quizWithTeaser(1L, "a", "  Put your skills to the test.  "),
+                        quizWithTeaser(2L, "b", null),
+                        quizWithTeaser(3L, "c", ""),
+                        quizWithTeaser(4L, "d", "   ")));
+        when(quizRepository.countQuestionsByQuizPks(List.of(1L, 2L, 3L, 4L))).thenReturn(List.of());
+
+        List<QuizMetadataDto> result = service().listQuizMetadata();
+
+        assertThat(result).extracting(QuizMetadataDto::teaser)
+                .containsExactly("Put your skills to the test.", null, null, null);
+        // the summary is never touched by the teaser
+        assertThat(result).extracting(QuizMetadataDto::summary).containsOnly("Summary");
     }
 
     @Test

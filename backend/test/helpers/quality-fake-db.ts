@@ -93,9 +93,9 @@ function answer(bank: FakeBank, sql: string): Row[] {
   }
 
   // The application's own loader (quiz.db-source.ts).
-  if (norm.startsWith('SELECT quiz_id, milestone, summary, image, difficulty, facts_json')) {
+  if (norm.startsWith('SELECT quiz_id, milestone, summary, teaser, image, difficulty, facts_json')) {
     return quizzes.map((q) => ({
-      quiz_id: q.quizId, milestone: q.milestone, summary: q.summary, image: q.image, difficulty: q.difficulty, facts_json: q.factsJson
+      quiz_id: q.quizId, milestone: q.milestone, summary: q.summary, teaser: null, image: q.image, difficulty: q.difficulty, facts_json: q.factsJson
     }));
   }
   if (norm.startsWith('SELECT z.quiz_id, q.question_text, q.explanation')) {

@@ -44,6 +44,7 @@ interface QuizMetadataEntryDto {
   readonly quizId: string;
   readonly milestone?: string;
   readonly summary?: string;
+  readonly teaser?: string | null;
   readonly image?: string;
   readonly difficulty?: string | null;
   readonly facts?: readonly string[];
@@ -92,6 +93,17 @@ export class TopicQuizMetadataService {
 
   readonly summaryByQuiz: Signal<ReadonlyMap<string, string>> =
     this._summaryByQuiz.asReadonly();
+
+  /**
+   * quizId → short Quiz Selection tile teaser, from the same response. Only quizzes with a
+   * usable (non-blank, trimmed) teaser have an entry; the tile shows the summary for the rest.
+   */
+  private readonly _teaserByQuiz = signal<ReadonlyMap<string, string>>(
+    new Map()
+  );
+
+  readonly teaserByQuiz: Signal<ReadonlyMap<string, string>> =
+    this._teaserByQuiz.asReadonly();
 
   /**
    * quizId → difficulty, from the same response. Set for EVERY entry (unlike
@@ -169,6 +181,7 @@ export class TopicQuizMetadataService {
     const images = new Map<string, string>();
     const milestones = new Map<string, string>();
     const summaries = new Map<string, string>();
+    const teasers = new Map<string, string>();
     const difficulties = new Map<string, string | null>();
     const questionCounts = new Map<string, number | null>();
     for (const entry of entries) {
@@ -196,6 +209,9 @@ export class TopicQuizMetadataService {
       ) {
         summaries.set(entry.quizId, entry.summary.trim());
       }
+      if (typeof entry.teaser === 'string' && entry.teaser.trim().length > 0) {
+        teasers.set(entry.quizId, entry.teaser.trim());
+      }
       difficulties.set(entry.quizId, entry.difficulty ?? null);
       questionCounts.set(
         entry.quizId,
@@ -209,6 +225,7 @@ export class TopicQuizMetadataService {
     this._imageByQuiz.set(images);
     this._milestoneByQuiz.set(milestones);
     this._summaryByQuiz.set(summaries);
+    this._teaserByQuiz.set(teasers);
     this._difficultyByQuiz.set(difficulties);
     this._questionCountByQuiz.set(questionCounts);
   }
@@ -255,6 +272,12 @@ export class TopicQuizMetadataService {
   milestoneFor(quizId: string | null | undefined): string {
     if (!quizId) return '';
     return this._milestoneByQuiz().get(quizId) ?? quizId;
+  }
+
+  /** The short tile teaser for one quiz, or '' when it has none (or it is not loaded yet). */
+  teaserFor(quizId: string | null | undefined): string {
+    if (!quizId) return '';
+    return this._teaserByQuiz().get(quizId) ?? '';
   }
 
   /** The tile summary/description for one quiz, or '' when not yet loaded. */

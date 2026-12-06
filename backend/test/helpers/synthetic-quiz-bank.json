@@ -4,6 +4,7 @@
       "quizId": "fixture-widgets",
       "milestone": "Fixture Widgets",
       "summary": "Synthetic quiz used only by automated tests. Not real quiz content.",
+      "teaser": "Synthetic teaser for the widgets fixture.",
       "image": "",
       "difficulty": "beginner",
       "facts": [
@@ -324,6 +325,7 @@
       "quizId": "fixture-gizmos",
       "milestone": "Fixture Gizmos",
       "summary": "Third synthetic quiz used only by automated tests. Not real quiz content.",
+      "teaser": "Synthetic teaser for the gizmos fixture.",
       "image": "",
       "difficulty": "advanced",
       "facts": [
@@ -571,6 +573,7 @@
       "quizId": "fixture-contraptions",
       "milestone": "Fixture Contraptions",
       "summary": "Fifth synthetic quiz used only by automated tests. Not real quiz content.",
+      "teaser": "   ",
       "image": "",
       "difficulty": "intermediate",
       "facts": [],

@@ -22,6 +22,8 @@ export interface QuizMetadataDto {
   readonly quizId: string;
   readonly milestone: string;
   readonly summary: string;
+  /** Short Quiz Selection tile teaser, or null (clients then show `summary`). */
+  readonly teaser: string | null;
   readonly image: string;
   readonly difficulty: string | null;
   /**
@@ -41,6 +43,7 @@ export function toQuizMetadataDto(metadata: QuizMetadata): QuizMetadataDto {
     quizId: metadata.quizId,
     milestone: metadata.milestone,
     summary: metadata.summary,
+    teaser: metadata.teaser,
     image: metadata.image,
     difficulty: metadata.difficulty,
     facts: [...metadata.facts],

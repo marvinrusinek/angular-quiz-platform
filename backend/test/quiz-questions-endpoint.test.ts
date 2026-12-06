@@ -433,7 +433,7 @@ describe('existing routes are unchanged', () => {
     const res = await request(app).get('/api/quizzes/rxjs');
     expect(res.status).toBe(200);
     expect(Object.keys(res.body).sort())
-      .toEqual(['difficulty', 'facts', 'image', 'milestone', 'questionCount', 'quizId', 'summary']);
+      .toEqual(['difficulty', 'facts', 'image', 'milestone', 'questionCount', 'quizId', 'summary', 'teaser']);
   });
 
   it('Interview routes still exist and still require authentication', async () => {

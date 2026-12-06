@@ -102,11 +102,25 @@ public class QuizService {
                 quiz.getQuizId(),
                 quiz.getMilestone(),
                 quiz.getSummary(),
+                normalizeTeaser(quiz.getTeaser()),
                 quiz.getImage(),
                 quiz.getDifficulty(),
                 parseFacts(quiz.getFactsJson()),
                 questionCount
         );
+    }
+
+    /**
+     * Parity with the Node reference's tile-teaser normalization: trimmed, and a missing,
+     * empty or whitespace-only teaser becomes {@code null}, so a client falls back to
+     * the summary instead of showing a blank line.
+     */
+    private static String normalizeTeaser(String teaser) {
+        if (teaser == null) {
+            return null;
+        }
+        String trimmed = teaser.strip();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 
     /**

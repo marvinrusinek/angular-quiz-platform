@@ -136,6 +136,7 @@ export function createQuizRepository(options: RepositoryOptions = {}): QuizRepos
       quizId: quiz.quizId,
       milestone: quiz.milestone,
       summary: quiz.summary,
+      teaser: quiz.teaser,
       image: quiz.image,
       difficulty: quiz.difficulty,
       facts: quiz.facts,

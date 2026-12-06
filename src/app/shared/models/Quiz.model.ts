@@ -6,6 +6,8 @@ export interface Quiz {
   quizId: string;
   milestone: string;
   summary: string;
+  // Short Quiz Selection tile teaser; absent or blank means "show the summary" (see quizTileDescription).
+  teaser?: string;
   image: string;
   difficulty?: QuizDifficulty;
   facts?: string[];

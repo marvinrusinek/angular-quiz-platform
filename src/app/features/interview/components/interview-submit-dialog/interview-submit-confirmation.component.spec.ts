@@ -2,7 +2,10 @@ import { Component, ElementRef, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import type { InterviewSubmitDialogData } from './interview-submit-dialog.component';
-import { InterviewSubmitConfirmationComponent } from './interview-submit-confirmation.component';
+import {
+  InterviewSubmitConfirmationComponent,
+  SUBMIT_DIALOG_SETTLE_MS
+} from './interview-submit-confirmation.component';
 import { spokenTimeRemaining } from './interview-submit-spoken';
 
 const DATA: InterviewSubmitDialogData = {
@@ -238,6 +241,66 @@ describe('InterviewSubmitConfirmationComponent (W3C-style plain-div modal)', () 
     });
   });
 
+  describe('heading-first exposure (the heading is alone in the accessibility tree when it is focused)', () => {
+    /** Everything after the heading: statistics, marked note, message, buttons. */
+    const afterHeading = (): HTMLElement[] =>
+      [
+        '.submit-summary',
+        '.submit-marked-notice',
+        '.isc-message',
+        '.isc-actions'
+      ]
+        .map((s) => el.querySelector<HTMLElement>(s))
+        .filter((e): e is HTMLElement => e !== null);
+    const settle = (): Promise<void> =>
+      new Promise((r) => setTimeout(r, SUBMIT_DIALOG_SETTLE_MS + 60));
+
+    it('is inert before it is opened (the closed dialog is settling too)', () => {
+      expect(afterHeading().length).toBeGreaterThanOrEqual(3);
+      for (const e of afterHeading()) expect(e.hasAttribute('inert')).toBe(true);
+    });
+
+    it('keeps everything after the heading inert at the moment the heading is focused, and never the heading itself', async () => {
+      await open({ markedCount: 2 });
+      expect(document.activeElement).toBe(q('h2'));
+      expect(afterHeading().length).toBe(4);
+      for (const e of afterHeading()) expect(e.hasAttribute('inert')).toBe(true);
+      expect(q('h2').hasAttribute('inert')).toBe(false);
+      expect(q('h2').closest('[inert]')).toBeNull();
+      expect(el.querySelector('#submit-dialog-content')!.hasAttribute('inert')).toBe(false);
+    });
+
+    it('releases the statistics, message and buttons after the settle delay, with the heading still focused', async () => {
+      await open({ markedCount: 2 });
+      await settle();
+      fixture.detectChanges();
+      for (const e of afterHeading()) expect(e.hasAttribute('inert')).toBe(false);
+      expect(document.activeElement).toBe(q('h2'));
+      expect(isOpen()).toBe(true);
+    });
+
+    it('does not release after the dialog was closed early, and starts heading-only again on the next opening', async () => {
+      await open();
+      q<HTMLButtonElement>('.isc-continue').click();
+      await settle();
+      fixture.detectChanges();
+      for (const e of afterHeading()) expect(e.hasAttribute('inert')).toBe(true);
+      await open();
+      for (const e of afterHeading()) expect(e.hasAttribute('inert')).toBe(true);
+      await settle();
+      fixture.detectChanges();
+      for (const e of afterHeading()) expect(e.hasAttribute('inert')).toBe(false);
+    });
+
+    it('changes nothing visible: no class, style or layout attribute is added to the rows or the buttons', async () => {
+      await open();
+      const before = afterHeading().map((e) => e.className + '|' + e.getAttribute('style'));
+      await settle();
+      fixture.detectChanges();
+      expect(afterHeading().map((e) => e.className + '|' + e.getAttribute('style'))).toEqual(before);
+    });
+  });
+
   describe('result and dismissal', () => {
     it('Continue Assessment resumes (false), exactly once, and restores focus to the opener', async () => {
       await open();
@@ -298,6 +361,9 @@ describe('InterviewSubmitConfirmationComponent (W3C-style plain-div modal)', () 
       await open();
       expect(q('#opener').getAttribute('aria-hidden')).toBe('true');
       expect(card().closest('[aria-hidden="true"]')).toBeNull();
+      // Nothing stays inert once the heading-first exposure has settled (see the heading-first describe below).
+      await new Promise((r) => setTimeout(r, SUBMIT_DIALOG_SETTLE_MS + 60));
+      fixture.detectChanges();
       expect(el.querySelector('[inert]')).toBeNull();
       q<HTMLButtonElement>('.isc-continue').click();
       expect(q('#opener').hasAttribute('aria-hidden')).toBe(false);
@@ -326,6 +392,178 @@ describe('InterviewSubmitConfirmationComponent (W3C-style plain-div modal)', () 
       q<HTMLButtonElement>('.isc-continue').click();
       q<HTMLButtonElement>('#opener').focus();
       expect(document.activeElement).toBe(q('#opener'));
+    });
+  });
+
+  describe('lifecycle during and after the heading-first settle delay', () => {
+    const wait = (ms: number): Promise<void> =>
+      new Promise((r) => setTimeout(r, ms));
+    const settle = (): Promise<void> => wait(SUBMIT_DIALOG_SETTLE_MS + 60);
+    const escape = (): void => {
+      document.dispatchEvent(
+        new KeyboardEvent('keyup', { key: 'Escape', bubbles: true })
+      );
+    };
+    const rest = (): HTMLElement[] =>
+      ['.submit-summary', '.isc-message', '.isc-actions'].map((s) =>
+        q<HTMLElement>(s)
+      );
+    const allInert = (): boolean =>
+      rest().every((e) => e.hasAttribute('inert'));
+    const noneInert = (): boolean =>
+      rest().every((e) => !e.hasAttribute('inert'));
+
+    it('repeated open / Continue / Escape cycles: each opening is heading-only first, released once, reported once, and focus returns to the opener every time', async () => {
+      for (const how of ['continue', 'escape', 'continue', 'escape']) {
+        host.results.length = 0;
+        await open();
+        expect(document.activeElement).toBe(q('h2'));
+        expect(allInert()).toBe(true);
+        await settle();
+        fixture.detectChanges();
+        expect(noneInert()).toBe(true);
+        if (how === 'continue') q<HTMLButtonElement>('.isc-continue').click();
+        else escape();
+        expect(host.results).toEqual([false]);
+        expect(document.activeElement).toBe(q('#opener'));
+        expect(isOpen()).toBe(false);
+        expect(card().hasAttribute('inert')).toBe(true);
+      }
+    });
+
+    it('Escape during the delay closes it, reports false once, restores focus, and the cancelled timer never releases or refocuses anything', async () => {
+      await open();
+      escape();
+      fixture.detectChanges();
+      expect(host.results).toEqual([false]);
+      expect(document.activeElement).toBe(q('#opener'));
+      const spy = jest.spyOn(HTMLElement.prototype, 'focus');
+      await settle();
+      fixture.detectChanges();
+      expect(allInert()).toBe(true); // still heading-only / closed: the timer was cancelled
+      expect(card().hasAttribute('inert')).toBe(true);
+      expect(host.results).toEqual([false]);
+      expect(spy).not.toHaveBeenCalled();
+      expect(document.activeElement).toBe(q('#opener'));
+      spy.mockRestore();
+    });
+
+    it('timer expiry during the delay: dismiss() closes it WITHOUT reporting (the owner submits), restores focus, and nothing fires afterwards', async () => {
+      await open();
+      host.confirmation().dismiss();
+      fixture.detectChanges();
+      expect(host.results).toEqual([]);
+      expect(isOpen()).toBe(false);
+      expect(document.activeElement).toBe(q('#opener'));
+      await settle();
+      fixture.detectChanges();
+      expect(host.results).toEqual([]);
+      expect(allInert()).toBe(true);
+      expect(card().hasAttribute('inert')).toBe(true);
+      escape(); // the keyup listener is gone as well
+      expect(host.results).toEqual([]);
+    });
+
+    it('dismissed before the focus hook even ran: the heading is never focused and no delay is started', async () => {
+      const setTimeoutSpy = jest.spyOn(globalThis, 'setTimeout');
+      q<HTMLButtonElement>('#opener').focus();
+      host.confirmation().open(DATA);
+      host.confirmation().dismiss(); // same task: afterNextRender has not run yet
+      for (let i = 0; i < 3; i++) {
+        fixture.detectChanges();
+        await fixture.whenStable();
+      }
+      expect(document.activeElement).toBe(q('#opener'));
+      expect(
+        setTimeoutSpy.mock.calls.filter(
+          ([, ms]) => ms === SUBMIT_DIALOG_SETTLE_MS
+        ).length
+      ).toBe(0);
+      expect(host.confirmation().settling()).toBe(true);
+      setTimeoutSpy.mockRestore();
+    });
+
+    it('destroyed during the delay: the timer is cancelled (never released), listeners are removed, and no result is reported', async () => {
+      const instance = host.confirmation();
+      const clearSpy = jest.spyOn(globalThis, 'clearTimeout');
+      await open();
+      fixture.destroy();
+      expect(clearSpy).toHaveBeenCalled();
+      await settle();
+      expect(instance.settling()).toBe(true);
+      escape();
+      expect(host.results).toEqual([]);
+      clearSpy.mockRestore();
+    });
+
+    it('closing and reopening inside the delay: the first opening\'s timer cannot release the second one early', async () => {
+      await open();
+      await wait(300);
+      escape();
+      await open();
+      await wait(300); // ~600 ms after the FIRST opening, ~300 ms after the second
+      fixture.detectChanges();
+      expect(allInert()).toBe(true);
+      await settle();
+      fixture.detectChanges();
+      expect(noneInert()).toBe(true);
+      expect(host.results).toEqual([false]);
+    });
+
+    it('opening while already open is ignored: one focus call and one delay', async () => {
+      const setTimeoutSpy = jest.spyOn(globalThis, 'setTimeout');
+      const focusSpy = jest.spyOn(HTMLElement.prototype, 'focus');
+      await open();
+      host.confirmation().open({ ...DATA, answered: 99 });
+      for (let i = 0; i < 3; i++) {
+        fixture.detectChanges();
+        await fixture.whenStable();
+      }
+      expect(
+        (focusSpy.mock.instances as unknown as HTMLElement[]).filter(
+          (i) => i === q('h2')
+        ).length
+      ).toBe(1);
+      expect(
+        setTimeoutSpy.mock.calls.filter(
+          ([, ms]) => ms === SUBMIT_DIALOG_SETTLE_MS
+        ).length
+      ).toBe(1);
+      expect(q('.submit-summary').textContent).toContain('7'); // the first snapshot, not 99
+      setTimeoutSpy.mockRestore();
+      focusSpy.mockRestore();
+    });
+
+    it('never submits twice: repeated Submit clicks, and Escape or Continue after Submit, report a single true', async () => {
+      await open();
+      await settle();
+      fixture.detectChanges();
+      q<HTMLButtonElement>('.isc-submit').click();
+      q<HTMLButtonElement>('.isc-submit').click();
+      escape();
+      q<HTMLButtonElement>('.isc-continue').click();
+      expect(host.results).toEqual([true]);
+    });
+
+    it('adds no announcement: no live region in the dialog, and releasing the delay touches no text node (no churn for a screen reader)', async () => {
+      await open({ markedCount: 1 });
+      expect(
+        card().querySelector('[aria-live], [role="alert"], [role="status"]')
+      ).toBeNull();
+      const exposed = Array.from(
+        card().querySelectorAll<HTMLElement>('.intro-exposed-text')
+      );
+      expect(exposed.length).toBe(4); // heading + three statistics
+      const nodes = exposed.map((e) => e.firstChild);
+      const headingHtml = q('h2').innerHTML;
+      await settle();
+      fixture.detectChanges();
+      expect(exposed.map((e) => e.firstChild)).toEqual(nodes);
+      exposed.forEach((e, i) => expect(e.firstChild).toBe(nodes[i]));
+      expect(q('h2').innerHTML).toBe(headingHtml);
+      expect(
+        card().querySelector('[aria-live], [role="alert"], [role="status"]')
+      ).toBeNull();
     });
   });
 });

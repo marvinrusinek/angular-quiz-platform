@@ -17,6 +17,12 @@ import type { InterviewSubmitDialogData } from './interview-submit-dialog.compon
 import { spokenTimeRemaining } from './interview-submit-spoken';
 
 /**
+ * How long the statistics, the message and the buttons stay out of the accessibility tree after the heading has been focused
+ * (see InterviewSubmitConfirmationComponent.settling).
+ */
+export const SUBMIT_DIALOG_SETTLE_MS = 500;
+
+/**
  * Submit Assessment confirmation for Interview Mode, built with the mechanics of the W3C ARIA Authoring Practices modal
  * dialog example (a plain div with role="dialog" and aria-modal="true", NOT a native <dialog>, Material or the CDK):
  *
@@ -37,8 +43,20 @@ import { spokenTimeRemaining } from './interview-submit-spoken';
  * `closed` reports the result exactly once per opening: true = submit, false = continue / Escape. dismiss() closes without
  * reporting (timer expiry owns the submit then).
  *
- * KNOWN, UNRESOLVED (Windows Narrator, Scan Mode): the heading is focused and announced, but Narrator's reading position moves on
- * to the first statistic row instead of staying on the heading.
+ * HEADING-FIRST EXPOSURE (the fix for the Windows Narrator problem; verified manually with Narrator in Chrome, 2026-12-06):
+ * with everything exposed at once, Narrator focused and announced the heading but its reading position then moved on to the first
+ * statistic row. About 25 variants of the heading element, its role, its name and the focus mechanism did not change that. What
+ * did: while the dialog opens, ONLY the heading is in the accessibility tree. Everything after it (statistics, marked note,
+ * message, buttons) is `inert` (see `settling`): laid out and painted exactly as before, but not focusable and not exposed, so the
+ * heading is announced and holds Narrator's position with nothing behind it to move to. SUBMIT_DIALOG_SETTLE_MS (500 ms) after the
+ * focus() call the rest is released and Down Arrow walks each following element individually.
+ *
+ * Limitations of the 500 ms delay: it is empirical (there is no event that says Narrator has finished), so a very slow screen
+ * reader or machine could in theory still move on; the statistics are not readable and the buttons not clickable for the first half
+ * second (Escape still works); timers in a background tab can fire late, which only delays the release; browsers without `inert`
+ * simply expose everything at once (the previous behaviour). Verified with Narrator in Chrome only; other screen readers see the
+ * rest of the dialog half a second late. The delay is cancelled when the dialog closes, is dismissed (timer expiry) or is
+ * destroyed, and a pending one can never release a later opening. Background and rationale: docs/accessibility/dialog-heading-first-exposure.md.
  */
 @Component({
   selector: 'aqp-interview-submit-confirmation',
@@ -240,7 +258,7 @@ import { spokenTimeRemaining } from './interview-submit-spoken';
           <!-- NARRATOR: each statistic is ONE group (label + value) exposing ONE text node, so it is one Down Arrow stop with
                one rectangle. The visible label and value are hidden from AT; the dl is role="none" so no list positions are
                announced. -->
-          <dl class="submit-summary" role="none">
+          <dl class="submit-summary" role="none" [attr.inert]="settling() ? '' : null">
             <div role="group">
               <span class="submit-row-visible" data-intro-visible aria-hidden="true">
                 <dt data-intro-font-ref i18n>Answered</dt>
@@ -279,11 +297,11 @@ import { spokenTimeRemaining } from './interview-submit-spoken';
             </div>
           </dl>
           @if (data().markedCount > 0) {
-            <p class="submit-marked-notice" role="note" i18n>You still have {{ data().markedCount }} question(s) marked for review.</p>
+            <p class="submit-marked-notice" role="note" [attr.inert]="settling() ? '' : null" i18n>You still have {{ data().markedCount }} question(s) marked for review.</p>
           }
-          <p class="isc-message" i18n>Are you sure you want to submit your assessment? You cannot change your answers after submitting.</p>
+          <p class="isc-message" [attr.inert]="settling() ? '' : null" i18n>Are you sure you want to submit your assessment? You cannot change your answers after submitting.</p>
         </div>
-        <div class="isc-actions">
+        <div class="isc-actions" [attr.inert]="settling() ? '' : null">
           <button type="button" class="isc-continue" (click)="finish(false)" i18n>Continue Assessment</button>
           <button type="button" class="isc-submit" (click)="finish(true)" i18n>Submit Assessment</button>
         </div>
@@ -303,6 +321,15 @@ export class InterviewSubmitConfirmationComponent implements OnDestroy {
     timeRemaining: '00:00',
     markedCount: 0
   });
+
+  /**
+   * Heading-first exposure (Narrator experiment, 2026-12-06). While true, everything after the heading (statistics, notice,
+   * message, buttons) is `inert`: still laid out and painted exactly as before, but not focusable and not in the accessibility
+   * tree, so the heading is the ONLY thing in the dialog when it is focused and announced. It is released SUBMIT_DIALOG_SETTLE_MS
+   * after the focus call, so Down Arrow then walks each following element individually. Closed state is also settling.
+   */
+  readonly settling = signal(true);
+  private settleTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly headingText = $localize`Submit Assessment?`;
   readonly labels = {
@@ -340,6 +367,8 @@ export class InterviewSubmitConfirmationComponent implements OnDestroy {
     if (this.isOpen) return;
     this.isOpen = true;
     this.opener = document.activeElement as HTMLElement | null;
+    this.clearSettleTimer();
+    this.settling.set(true); // heading only, until it has been focused and announced
     this.data.set(snapshot);
     this.appRef.tick();
 
@@ -357,6 +386,11 @@ export class InterviewSubmitConfirmationComponent implements OnDestroy {
         if (!this.isOpen) return; // dismissed before the hook ran
         this.heading().nativeElement.focus();
         this.lastFocus = document.activeElement;
+        // The rest of the dialog joins the accessibility tree once the heading's focus has settled.
+        this.settleTimer = setTimeout(() => {
+          this.settleTimer = null;
+          if (this.isOpen) this.settling.set(false);
+        }, SUBMIT_DIALOG_SETTLE_MS);
       },
       { injector: this.injector }
     );
@@ -377,6 +411,8 @@ export class InterviewSubmitConfirmationComponent implements OnDestroy {
   private hide(restoreFocus: boolean): void {
     if (!this.isOpen) return;
     this.isOpen = false;
+    this.clearSettleTimer();
+    this.settling.set(true);
     document.removeEventListener('focus', this.trapFocus, true);
     document.removeEventListener('keyup', this.onKeyUp);
     this.preSentinel().nativeElement.removeAttribute('tabindex');
@@ -458,7 +494,13 @@ export class InterviewSubmitConfirmationComponent implements OnDestroy {
     return spokenTimeRemaining(value);
   }
 
+  private clearSettleTimer(): void {
+    if (this.settleTimer !== null) clearTimeout(this.settleTimer);
+    this.settleTimer = null;
+  }
+
   ngOnDestroy(): void {
+    this.clearSettleTimer();
     this.restoreBackground();
     document.removeEventListener('focus', this.trapFocus, true);
     document.removeEventListener('keyup', this.onKeyUp);

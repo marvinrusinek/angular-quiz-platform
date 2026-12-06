@@ -16,6 +16,7 @@ import {
   BestScores,
   BestScoreService
 } from '@features/progress/services/best-score.service';
+import { QuizCompletionService } from '@features/progress/services/quiz-completion.service';
 import { InterviewReadinessService } from '@features/interview/services/interview-readiness.service';
 import { InterviewHistoryService } from '@features/interview/services/interview-history.service';
 
@@ -34,6 +35,7 @@ export class AchievementService {
     ACHIEVEMENT_DEFINITIONS;
 
   private readonly bestScoreService = inject(BestScoreService);
+  private readonly completion = inject(QuizCompletionService);
   // Interview Master reuses these two services (no re-derivation of readiness or
   // interview score here). No cycle: neither injects AchievementService.
   private readonly readiness = inject(InterviewReadinessService);
@@ -178,8 +180,10 @@ export class AchievementService {
     quizzes: readonly AchievementCatalogEntry[],
     best: BestScores
   ): boolean {
+    // Completed = every question answered at least once (any score, grandfathering older records); a score alone is not
+    // enough. Already-earned achievements are never revoked: this only decides what can be earned from now on.
     const isCompleted = (q: AchievementCatalogEntry): boolean =>
-      best[q.quizId] != null; // any score counts
+      this.completion.isCompleted(q.quizId);
     const isPerfect = (q: AchievementCatalogEntry): boolean =>
       best[q.quizId] === 100;
     const inDifficulty = (d: string): AchievementCatalogEntry[] =>

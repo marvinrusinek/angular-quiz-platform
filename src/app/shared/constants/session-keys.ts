@@ -35,6 +35,9 @@ export const SK_USER_ANSWERS = 'userAnswers';
 export const SK_QUIZ_SORT_DIFFICULTY = 'quizSortDifficulty';
 export const SK_QUIZ_SORT_ALPHA = 'quizSortAlpha';
 export const SK_QUIZ_BEST_SCORES = 'quizBestScores';
+
+/** quizId -> { completed, answered, total, updatedAt }: whether every question was answered (see QuizCompletionService). */
+export const SK_QUIZ_COMPLETION = 'quizCompletion:v1';
 export const SK_QUIZ_ACHIEVEMENTS = 'quizAchievements';
 
 // ── per-session state (sessionStorage) ───────────────────────────

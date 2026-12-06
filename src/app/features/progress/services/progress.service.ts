@@ -9,6 +9,7 @@ import {
   QuizProgressSummary
 } from '@shared/models';
 import { BestScoreService } from './best-score.service';
+import { QuizCompletionService } from './quiz-completion.service';
 
 /** Canonical difficulty order for display (matches the catalog stats row). */
 const DIFFICULTY_ORDER: readonly QuizDifficulty[] = [
@@ -29,17 +30,25 @@ const DIFFICULTY_ORDER: readonly QuizDifficulty[] = [
 @Service()
 export class ProgressService {
   private readonly bestScoreService = inject(BestScoreService);
+  private readonly completion = inject(QuizCompletionService);
 
   /** Per-quiz progress for the given quiz list (does not mutate the input). */
   getQuizProgress(quizzes: Quiz[]): QuizProgress[] {
     const best = this.bestScoreService.getBestScores();
     return (quizzes ?? []).map((quiz) => {
-      const completed = Object.prototype.hasOwnProperty.call(best, quiz.quizId);
+      // Completed = every question answered at least once (any score); a recorded best score alone no longer implies it.
+      const status = this.completion.state(quiz.quizId);
+      const completed = status === 'completed';
       const score = best[quiz.quizId];
+      const progress = this.completion.progress(quiz.quizId);
       return {
         quizId: quiz.quizId,
         completed,
-        bestScore: completed && typeof score === 'number' ? score : null,
+        // The best score is independent of completion: an incomplete quiz keeps its best score too.
+        bestScore: typeof score === 'number' ? score : null,
+        status,
+        answered: progress?.answered ?? null,
+        total: progress?.total ?? null,
         difficulty: quiz.difficulty
       };
     });
@@ -50,7 +59,7 @@ export class ProgressService {
     const list = quizzes ?? [];
     const best = this.bestScoreService.getBestScores();
     const isCompleted = (quiz: Quiz): boolean =>
-      Object.prototype.hasOwnProperty.call(best, quiz.quizId);
+      this.completion.isCompleted(quiz.quizId);
 
     const totalCount = list.length;
     const completed = list.filter(isCompleted);

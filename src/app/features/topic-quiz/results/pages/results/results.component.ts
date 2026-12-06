@@ -67,6 +67,10 @@ import {
 import { norm } from '@shared/utils/text-norm';
 import { ThemeService } from '@shared/services/ui/theme.service';
 
+import { QuizCompletionService } from '@features/progress/services/quiz-completion.service';
+import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
+import { isFullyAnswered } from '@features/progress/utils/quiz-completion-progress';
+import { countAnsweredQuestions } from '@shared/utils/question-attempt';
 import { AchievementService } from '@features/progress/services/achievements/achievement.service';
 
 import { AccordionComponent } from './accordion/accordion.component';
@@ -122,6 +126,8 @@ export class ResultsComponent implements OnInit {
   private readonly reviewRevealService = inject(ReviewRevealService);
   private readonly completedReview = inject(CompletedReviewStoreService);
   private readonly achievementService = inject(AchievementService);
+  private readonly quizCompletion = inject(QuizCompletionService);
+  private readonly verdicts = inject(QuestionVerdictService);
   private readonly topicPerformanceHistory = inject(
     TopicPerformanceHistoryService
   );
@@ -441,6 +447,9 @@ export class ResultsComponent implements OnInit {
         correct,
         total,
         percentage: total > 0 ? Math.round((correct / total) * 100) : 0,
+        // Questions with a recorded answer (correct, incorrect or a recorded partial one): skipped and timed-out-without-an-answer
+        // questions are not answered, so the quiz is only COMPLETED when every question was.
+        answeredCount: countAnsweredQuestions(this.quizService, this.verdicts, total),
         analysis,
         completionTime,
         completedAt: Date.now()
@@ -547,12 +556,16 @@ export class ResultsComponent implements OnInit {
   selectQuiz(): void {
     const quizId = this.quizId() || this.quizService.quizId || '';
 
-    // Mark as completed (checkmark) whenever the quiz was actually finished,
-    // regardless of score. A finished quiz has a result snapshot with questions;
-    // the 100% distinction is surfaced separately via the Perfect Score
-    // achievement, not the tile checkmark.
+    // Mark as completed (checkmark) when every question was ANSWERED, regardless of
+    // score or correctness. A finished quiz with skipped or timed-out questions is
+    // Incomplete (see QuizCompletionService); the 100% distinction is surfaced
+    // separately via the Perfect Score achievement, not the tile checkmark.
     const snapshot = this.finalResult();
-    const isCompleted = !!snapshot && snapshot.total > 0;
+    const isCompleted =
+      !!snapshot &&
+      snapshot.total > 0 &&
+      (snapshot.answeredCount === undefined ||
+        isFullyAnswered(snapshot.answeredCount, snapshot.total));
     if (quizId) {
       const key = isCompleted ? SK_COMPLETED_QUIZ_IDS : SK_STARTED_QUIZ_IDS;
       const existing = readSessionJson<string[]>(key, []);
@@ -794,6 +807,11 @@ export class ResultsComponent implements OnInit {
     if (this.achievementsProcessed) return;
     if (!result?.quizId) return;
     this.achievementsProcessed = true;
+    // Completed means every question was answered, whatever the score. A snapshot from an earlier build has no count: it is
+    // left to the legacy rule (a recorded best score = completed), so nothing already earned is taken away.
+    if (typeof result.answeredCount === 'number') {
+      this.quizCompletion.recordAttempt(result.quizId, result.answeredCount, result.total);
+    }
     this.achievementService.recordQuizResult(result.quizId, result.percentage);
     // Evaluation itself happens in evaluateAchievementsEffect (constructor),
     // reactively, because metadataApi's catalog can still be empty here (HTTP

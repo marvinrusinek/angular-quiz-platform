@@ -4,7 +4,12 @@ import { QuizDifficulty } from './Quiz.model';
 export interface QuizProgress {
   quizId: string;
   completed: boolean;
-  bestScore: number | null; // null when not completed (or no reliable score)
+  bestScore: number | null; // the best recorded score, independent of completion; null when none
+  /** 'completed' = every question answered at least once; 'incomplete' = finished with unanswered questions. */
+  status?: 'not-started' | 'incomplete' | 'completed';
+  /** Answered / total for an incomplete quiz (real recorded data); null otherwise. */
+  answered?: number | null;
+  total?: number | null;
   difficulty?: QuizDifficulty;
 }
 

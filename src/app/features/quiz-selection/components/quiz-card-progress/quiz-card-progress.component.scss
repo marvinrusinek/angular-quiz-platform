@@ -1,0 +1,110 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.quiz-card-progress {
+  --qcp-green: #1c7a44;
+  --qcp-indigo: var(--qd-accent, #4f46e5);
+  --qcp-muted: var(--qd-muted, #5b6472);
+  --qcp-track: color-mix(in srgb, var(--qd-text, #1f2937) 14%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.3px;
+}
+
+:host-context([data-theme='dark']) .quiz-card-progress {
+  --qcp-green: #4cc38a;
+  --qcp-indigo: var(--qd-accent, #a5b4fc);
+  --qcp-muted: var(--qd-muted, #b4bccd);
+  --qcp-track: color-mix(in srgb, var(--qd-text, #f3f4f6) 20%, transparent);
+}
+
+/* Label on the left, the best score on the right, both above the bar. */
+.quiz-card-progress__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.quiz-card-progress__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.quiz-card-progress__icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+  line-height: 16px;
+}
+
+.quiz-card-progress__counts {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.quiz-card-progress__score {
+  flex: none;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--qcp-muted);
+}
+
+.quiz-card-progress__track {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--qcp-track);
+}
+
+.quiz-card-progress__fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.quiz-card-progress--not-started .quiz-card-progress__status {
+  color: var(--qcp-muted);
+}
+
+.quiz-card-progress--incomplete .quiz-card-progress__status {
+  color: var(--qcp-indigo);
+}
+
+.quiz-card-progress--incomplete .quiz-card-progress__fill {
+  background: var(--qcp-indigo);
+}
+
+.quiz-card-progress--completed .quiz-card-progress__status {
+  color: var(--qcp-green);
+}
+
+.quiz-card-progress--completed .quiz-card-progress__fill {
+  width: 100%;
+  background: var(--qcp-green);
+}
+
+@media (forced-colors: active) {
+  .quiz-card-progress__track {
+    border: 1px solid CanvasText;
+  }
+
+  .quiz-card-progress__fill {
+    background: CanvasText;
+  }
+}

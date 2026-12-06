@@ -68,6 +68,12 @@ export interface FinalResult {
   correct: number;
   total: number;
   percentage: number;
+  /**
+   * How many of the `total` questions were answered when the quiz finished (correct, incorrect or a recorded partial
+   * answer; skipped and timed-out-without-an-answer questions do not count). Optional: snapshots saved by earlier builds
+   * do not have it, and are then treated as completed under the old rule (see QuizCompletionService).
+   */
+  answeredCount?: number;
   analysis: ScoreAnalysisItem[];
   completedAt: number;
   /** Total elapsed time (seconds) captured at completion. Persisted so the

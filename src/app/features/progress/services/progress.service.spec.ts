@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { ProgressService } from './progress.service';
 import { BestScoreService } from './best-score.service';
+import { QuizCompletionService } from './quiz-completion.service';
 import { Quiz } from '@shared/models';
 import { SK_QUIZ_BEST_SCORES } from '@shared/constants/session-keys';
 
@@ -256,5 +257,68 @@ describe('ProgressService', () => {
     bestScores.recordBestScore('x1', 50);
     bestScores.recordBestScore('x1', 80); // two attempts, one quiz
     expect(service.getProgressSummary(catalog).questionsCompleted).toBe(10); // counted once
+  });
+});
+
+describe('ProgressService: completed means every question was answered', () => {
+  let service: ProgressService;
+  let completion: QuizCompletionService;
+  let best: BestScoreService;
+
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.resetTestingModule();
+    service = TestBed.inject(ProgressService);
+    completion = TestBed.inject(QuizCompletionService);
+    best = TestBed.inject(BestScoreService);
+  });
+
+  const finish = (quizId: string, answered: number, total: number, score: number): void => {
+    completion.recordAttempt(quizId, answered, total);
+    best.recordBestScore(quizId, score);
+  };
+
+  it('an incomplete quiz is NOT counted as completed, but keeps its best score and its real answered / total', () => {
+    finish('b1', 7, 10, 70);
+    const p = service.getQuizProgress(ALL).find((q) => q.quizId === 'b1')!;
+    expect(p.completed).toBe(false);
+    expect(p.status).toBe('incomplete');
+    expect(p.bestScore).toBe(70); // independent of completion
+    expect(p.answered).toBe(7);
+    expect(p.total).toBe(10);
+    expect(service.getProgressSummary(ALL).completedCount).toBe(0);
+  });
+
+  it('a fully answered quiz is completed whatever its score', () => {
+    finish('b1', 10, 10, 0);
+    const p = service.getQuizProgress(ALL).find((q) => q.quizId === 'b1')!;
+    expect(p.completed).toBe(true);
+    expect(p.status).toBe('completed');
+    expect(p.answered).toBeNull();
+    expect(service.getProgressSummary(ALL).completedCount).toBe(1);
+  });
+
+  it('averages, strongest and weakest use COMPLETED quizzes only', () => {
+    finish('b1', 10, 10, 90);
+    finish('b2', 4, 10, 100); // a high score, but incomplete
+    const s = service.getProgressSummary(ALL);
+    expect(s.completedCount).toBe(1);
+    expect(s.averageScore).toBe(90);
+    expect(s.strongestQuiz?.quizId).toBe('b1');
+    expect(s.perfectScores).toBe(0);
+  });
+
+  it('grandfathers older records (a best score with no completion record) as completed', () => {
+    setBestScores({ b1: 60, i1: 100 });
+    const summary = service.getProgressSummary(ALL);
+    expect(summary.completedCount).toBe(2);
+    expect(service.getQuizProgress(ALL).find((q) => q.quizId === 'b1')!.status).toBe('completed');
+  });
+
+  it('a completed quiz stays completed after a later incomplete attempt', () => {
+    finish('b1', 10, 10, 50);
+    finish('b1', 1, 10, 5);
+    expect(service.getProgressSummary(ALL).completedCount).toBe(1);
+    expect(service.getQuizProgress(ALL).find((q) => q.quizId === 'b1')!.bestScore).toBe(50);
   });
 });

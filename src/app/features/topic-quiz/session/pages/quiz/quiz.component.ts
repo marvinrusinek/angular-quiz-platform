@@ -82,6 +82,7 @@ import { ChangeRouteAnimation } from '../../../../../animations/animations';
 import { withCorrectCountBanner } from '@shared/utils/correct-count-banner';
 import { loadedNavigationType } from '@shared/utils/direct-entry';
 import { focusWithRing } from '@shared/utils/focus-ring';
+import { shouldFocusAdvanceOnRevisit } from './revisit-advance-focus';
 import { norm } from '@shared/utils/text-norm';
 import { swallow } from '@shared/utils/error-logging';
 import { verdictStateForDisplayIndex } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
@@ -285,6 +286,74 @@ export class QuizComponent implements OnInit, AfterViewInit {
   private pendingFocusIndex: number | null = null;
   /** The question whose arrival focus (the header logo) has been placed; a signal so the Next-focus restore after a refresh can wait for it. */
   private readonly arrivalFocusedIndex = signal<number | null>(null);
+  /**
+   * Set with `arrivalFocusedIndex`, for an arrival by in-quiz navigation only (Previous, Next, the dots, the keyboard): the element that
+   * holds the arrival focus (the header logo), and the announcement count BEFORE the question-arrival announcement was queued. Both are
+   * null for the initial arrival (a cold start, a reload, "back to the last question"), which has no arrival announcement.
+   */
+  private arrivalFocusElement: Element | null = null;
+  private arrivalAnnouncementBaseline: number | null = null;
+
+  /**
+   * Revisiting a RESOLVED question moves focus to the button that moves on, like answering it does (focusAdvanceOnCorrectResolution
+   * above, which owns an answer given on THIS visit and a reload): Next, or Show Results on the final question.
+   *  - resolved means what the backend says: a confirmed CORRECT resolution or an `expired` verdict (a timed-out question). Nothing
+   *    else (unanswered, a wrong or partial answer, a check in flight or failed) ever gets this focus;
+   *  - a revisit only: an arrival by in-quiz navigation (the arrival focus on the header logo is in place and its arrival announcement has
+   *    been DELIVERED, so the button name is neither talked over nor repeated). Not an answer given on this visit, not the live expiry
+   *    of this visit (the explanation and its announcement own that), and not the initial arrival;
+   *  - the destination must be enabled (Next) or shown and allowed (Show Results), and rendered: the focus call is in the render hook;
+   *  - once per arrival, and only if the user has not moved focus since the arrival focus (a Tab, a click).
+   * Nothing is restarted, re-verified, re-announced or scored: it only moves focus. The persistent pulse (advanceCue) is unchanged.
+   */
+  private revisitFocusedFor: number | null = null;
+  private readonly focusAdvanceOnResolvedRevisit = effect(() => {
+    const idx = this.currentQuestionIndex();
+    const state = this.currentVerdictState();
+    const announced = this.answerAnnouncementCoordinator.announcementSeq();
+    const arrived = this.arrivalFocusedIndex() === idx;
+    // Leaving the question ends its arrival: coming back later is a new one.
+    if (this.revisitFocusedFor !== null && this.revisitFocusedFor !== idx)
+      this.revisitFocusedFor = null;
+    const isLast = !this.shouldShowNextButton();
+    const destinationEnabled = isLast
+      ? this.shouldShowResultsButton && this.resultsButtonEnabled
+      : this.nextButtonEnabled();
+    if (
+      !shouldFocusAdvanceOnRevisit({
+        arrived,
+        arrivalAnnouncementBaseline: this.arrivalAnnouncementBaseline,
+        announced,
+        alreadyFocusedThisArrival: this.revisitFocusedFor === idx,
+        phase: state?.phase,
+        isResolvedCorrect: state?.isResolvedCorrect,
+        answeredThisVisit: this.quizStateService.wasInteractedThisVisit(idx),
+        liveTimerExpiry: this.isLiveTimerExpiryForCurrentQuestion(),
+        destinationEnabled
+      })
+    )
+      return;
+    this.revisitFocusedFor = idx;
+    afterNextRender(
+      () => {
+        if (this.currentQuestionIndex() !== idx) return;
+        // The user moved on since the arrival focus (a Tab, a click): never take focus back.
+        const active = document.activeElement;
+        if (
+          active &&
+          active !== document.body &&
+          active !== this.arrivalFocusElement
+        )
+          return;
+        const button = (
+          isLast ? this.showResultsButtonEl() : this.nextButtonEl()
+        )?.nativeElement;
+        if (!button || button.disabled) return;
+        focusWithRing(button, 'auto-focus-ring');
+      },
+      { injector: this.injector }
+    );
+  });
 
   // ── remaining variables ─────────────────────────────────────────
   readonly selectedQuiz = signal<Quiz | null>(null);
@@ -686,6 +755,12 @@ export class QuizComponent implements OnInit, AfterViewInit {
           // Arrival is handled only once the logo really holds focus. If it did not (the header was not available),
           // nothing is consumed and the effect retries when its inputs next change.
           if (!this.quizHeader()?.focusLogo()) return;
+          // For the revisit focus (focusAdvanceOnResolvedRevisit): who holds the arrival focus, and the announcement count before this
+          // arrival's own announcement is queued. Only an in-quiz navigation announces its arrival.
+          this.arrivalFocusElement = document.activeElement;
+          this.arrivalAnnouncementBaseline = isInitialArrival
+            ? null
+            : this.answerAnnouncementCoordinator.announcementSeq();
           this.lastFocusedQuestionIndex = idx;
           this.arrivalFocusedIndex.set(idx);
           if (!isInitialArrival) {

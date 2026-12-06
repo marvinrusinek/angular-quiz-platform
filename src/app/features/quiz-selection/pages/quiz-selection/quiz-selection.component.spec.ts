@@ -259,6 +259,52 @@ describe('QuizSelectionComponent — bank-absence catalog (S6o)', () => {
     });
   });
 
+  describe('completion semantics: Completed means every question was answered', () => {
+    function mountWithProgress(): QuizSelectionComponent {
+      const comp = setup();
+      comp.ngOnInit();
+      (TestBed.inject(SessionEngagementService) as unknown as { engaged: () => boolean }).engaged = () => true;
+      (TestBed.inject(ProgressService) as unknown as { getQuizProgress: jest.Mock }).getQuizProgress.mockReturnValue([
+        { quizId: 'create-first-app', completed: false, status: 'incomplete', answered: 3, total: 5, bestScore: 40 },
+        { quizId: 'dependency-injection', completed: true, status: 'completed', answered: null, total: null, bestScore: 90 },
+        { quizId: 'performance', completed: false, status: 'not-started', answered: null, total: null, bestScore: null }
+      ]);
+      return comp;
+    }
+
+    it('maps each quiz to completed, incomplete (with its real answered / total) or not-started, with the best score independent', () => {
+      const progress = mountWithProgress().quizCardProgress();
+      expect(progress.get('create-first-app')).toEqual({ state: 'incomplete', bestScore: 40, answered: 3, total: 5 });
+      expect(progress.get('dependency-injection')).toEqual({ state: 'completed', bestScore: 90, answered: null, total: null });
+      expect(progress.get('performance')).toEqual({ state: 'not-started', bestScore: null, answered: null, total: null });
+    });
+
+    it('the tile accessible name says Incomplete with the answered count and the best score, Completed with the score, or Not Started', () => {
+      const comp = mountWithProgress();
+      const byId = new Map(comp.quizzes().map((q) => [q.quizId, q]));
+      const incomplete = comp.tileAriaLabel(byId.get('create-first-app')!);
+      expect(incomplete).toContain('Incomplete');
+      expect(incomplete).toContain('3 of 5 answered');
+      expect(incomplete).toContain('Best 40%');
+      expect(incomplete).not.toContain('Completed');
+      const completed = comp.tileAriaLabel(byId.get('dependency-injection')!);
+      expect(completed).toContain('Completed');
+      expect(completed).toContain('Best 90%');
+      const notStarted = comp.tileAriaLabel(byId.get('performance')!);
+      expect(notStarted).toContain('Not Started');
+      expect(notStarted).not.toContain('Best');
+    });
+
+    it('recommendations and the learning path treat an INCOMPLETE quiz as not completed (and not resumable)', () => {
+      const comp = mountWithProgress();
+      comp.learningPath();
+      const recommend = (TestBed.inject(LearningPathService) as unknown as { recommend: jest.Mock }).recommend;
+      const [, completed, inProgress] = recommend.mock.calls[recommend.mock.calls.length - 1] as [unknown, Set<string>, Set<string>];
+      expect([...completed]).toEqual(['dependency-injection']);
+      expect([...inProgress]).toEqual([]);
+    });
+  });
+
   it('sorts by difficulty rank then alphabetically within each group', () => {
     const comp = setup();
     comp.ngOnInit();

@@ -1,0 +1,58 @@
+<span
+  class="quiz-card-progress"
+  [class]="'quiz-card-progress--' + state()"
+>
+  <span class="quiz-card-progress__row">
+    <span class="quiz-card-progress__status">
+      <mat-icon
+        class="quiz-card-progress__icon"
+        aria-hidden="true"
+        >{{ icon() }}</mat-icon
+      >
+      @switch (state()) {
+        @case ('completed') {
+          <span
+            class="quiz-card-progress__label"
+            i18n
+          >
+            Completed
+          </span>
+        }
+        @case ('incomplete') {
+          <span
+            class="quiz-card-progress__label"
+            i18n
+          >
+            Incomplete
+          </span>
+          @if (answeredLabel(); as counts) {
+            <span class="quiz-card-progress__counts">{{ counts }}</span>
+          }
+        }
+        @default {
+          <span
+            class="quiz-card-progress__label"
+            i18n
+          >
+            Not Started
+          </span>
+        }
+      }
+    </span>
+    @if (state() !== 'not-started' && bestScore() !== null) {
+      <span class="quiz-card-progress__score">
+        <ng-container i18n>Best</ng-container>
+        {{ bestScore() }}%
+      </span>
+    }
+  </span>
+  <span
+    class="quiz-card-progress__track"
+    aria-hidden="true"
+  >
+    <span
+      class="quiz-card-progress__fill"
+      [style.width.%]="fillPercent()"
+    ></span>
+  </span>
+</span>

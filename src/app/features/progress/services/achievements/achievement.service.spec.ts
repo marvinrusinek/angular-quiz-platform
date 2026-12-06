@@ -12,6 +12,7 @@ import {
   SK_QUIZ_BEST_SCORES
 } from '@shared/constants/session-keys';
 import { InterviewReadinessService } from '@features/interview/services/interview-readiness.service';
+import { QuizCompletionService } from '@features/progress/services/quiz-completion.service';
 import { InterviewHistoryService } from '@features/interview/services/interview-history.service';
 
 /**
@@ -273,5 +274,70 @@ describe('AchievementService', () => {
 
     // The already-read computed must now recompute. Fails if earnedIds regresses.
     expect(explorerEarned()).toBe(true);
+  });
+});
+
+describe('AchievementService: completion means every question was answered', () => {
+  let service: AchievementService;
+  let completion: QuizCompletionService;
+
+  beforeEach(() => {
+    localStorage.clear();
+    readinessSig.set(null);
+    trendsSig.set({ best: null });
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: InterviewReadinessService, useValue: { readiness: readinessSig, coverageVerified: signal(true), ensureCatalog: jest.fn(async () => undefined) } },
+        { provide: InterviewHistoryService, useValue: { trends: trendsSig } }
+      ]
+    });
+    service = TestBed.inject(AchievementService);
+    completion = TestBed.inject(QuizCompletionService);
+  });
+
+  const ids = (defs: { id: string }[]): string[] => defs.map((d) => d.id);
+  const finish = (quizId: string, answered: number, total: number, score: number): void => {
+    completion.recordAttempt(quizId, answered, total);
+    service.recordQuizResult(quizId, score);
+  };
+
+  it('Beginner Complete is NOT earned while a beginner quiz has unanswered questions, whatever its score', () => {
+    finish('b1', 10, 10, 50);
+    finish('b2', 6, 10, 100); // finished with a perfect score on what was answered, but 4 unanswered
+    expect(ids(service.evaluate(ALL))).not.toContain('beginner-complete');
+  });
+
+  it('it IS earned once every beginner quiz was fully answered (any score)', () => {
+    finish('b1', 10, 10, 0);
+    finish('b2', 10, 10, 30);
+    expect(ids(service.evaluate(ALL))).toContain('beginner-complete');
+  });
+
+  it('an incomplete quiz completed later earns it then', () => {
+    finish('b1', 10, 10, 40);
+    finish('b2', 3, 10, 20);
+    expect(ids(service.evaluate(ALL))).not.toContain('beginner-complete');
+    finish('b2', 10, 10, 20);
+    expect(ids(service.evaluate(ALL))).toContain('beginner-complete');
+  });
+
+  it('older records (a best score only) still count as completed: nothing is taken away', () => {
+    localStorage.setItem(SK_QUIZ_BEST_SCORES, JSON.stringify({ b1: 50, b2: 10 }));
+    expect(ids(service.evaluate(ALL))).toContain('beginner-complete');
+  });
+
+  it('an achievement already earned is never revoked by a later incomplete attempt', () => {
+    finish('b1', 10, 10, 50);
+    finish('b2', 10, 10, 50);
+    expect(ids(service.evaluate(ALL))).toContain('beginner-complete');
+    finish('b1', 1, 10, 5);
+    service.evaluate(ALL);
+    expect([...service.earnedIds()]).toContain('beginner-complete');
+  });
+
+  it('Perfect Score still needs exactly 100%, which implies every question was answered correctly', () => {
+    finish('b1', 10, 10, 100);
+    expect(ids(service.evaluate(ALL))).toContain('perfect-score');
   });
 });

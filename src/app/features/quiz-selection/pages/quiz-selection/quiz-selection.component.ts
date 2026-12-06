@@ -547,7 +547,15 @@ export class QuizSelectionComponent implements OnInit {
   // completed status) wins; otherwise an existing STARTED/CONTINUE status →
   // 'in-progress'; otherwise 'not-started'. Best score shows only when recorded.
   readonly quizCardProgress = computed<
-    Map<string, { state: QuizCardProgressState; bestScore: number | null }>
+    Map<
+      string,
+      {
+        state: QuizCardProgressState;
+        bestScore: number | null;
+        answered: number | null;
+        total: number | null;
+      }
+    >
   >(() => {
     const list = this.quizzes() ?? [];
     const completedIds = this.completedQuizIds();
@@ -558,7 +566,12 @@ export class QuizSelectionComponent implements OnInit {
 
     const map = new Map<
       string,
-      { state: QuizCardProgressState; bestScore: number | null }
+      {
+        state: QuizCardProgressState;
+        bestScore: number | null;
+        answered: number | null;
+        total: number | null;
+      }
     >();
     for (const quiz of list) {
       const progress = byQuiz.get(quiz.quizId);
@@ -569,16 +582,22 @@ export class QuizSelectionComponent implements OnInit {
         completedIds.has(quiz.quizId)
       ) {
         state = 'completed';
+      } else if (progress?.status === 'incomplete') {
+        // A FINISHED attempt left questions unanswered (skipped, or timed out with no recorded
+        // answer). Not a resumable attempt: Start always begins again at Question 1.
+        state = 'incomplete';
       } else {
-        // STARTED only means the quiz was OPENED (tile click / Introduction
-        // visit, tracked for the "accessed" banner). Topic Quizzes cannot be
-        // resumed: the Introduction's Start always begins again at Question 1.
-        // So an opened-but-unfinished quiz is "not started" here, which keeps
-        // the tile line and the recommendation from implying a resumable
-        // attempt ("In Progress" / "Continue Quiz").
+        // STARTED only means the quiz was OPENED (tile click / Introduction visit, tracked for
+        // the "accessed" banner): an opened-but-unfinished quiz is "not started".
         state = 'not-started';
       }
-      map.set(quiz.quizId, { state, bestScore: progress?.bestScore ?? null });
+      map.set(quiz.quizId, {
+        state,
+        // The best score is independent of completion.
+        bestScore: progress?.bestScore ?? null,
+        answered: state === 'incomplete' ? (progress?.answered ?? null) : null,
+        total: state === 'incomplete' ? (progress?.total ?? null) : null
+      });
     }
     return map;
   });
@@ -593,8 +612,9 @@ export class QuizSelectionComponent implements OnInit {
     const completed = new Set<string>();
     const inProgress = new Set<string>();
     for (const [quizId, entry] of progress) {
+      // Only a COMPLETED quiz (every question answered) counts as done; an incomplete one is not
+      // resumable, so it is neither completed nor "in progress" and stays a candidate to take again.
       if (entry.state === 'completed') completed.add(quizId);
-      else if (entry.state === 'in-progress') inProgress.add(quizId);
     }
     return this.learningPathService.recommend(
       this.quizzes(),
@@ -905,13 +925,16 @@ export class QuizSelectionComponent implements OnInit {
       const state = progress?.state ?? 'not-started';
       if (state === 'completed') {
         fields.push($localize`Completed`);
-        if (progress?.bestScore != null)
-          fields.push($localize`Best ${progress.bestScore}%`);
-      } else if (state === 'in-progress') {
-        fields.push($localize`In Progress`);
+      } else if (state === 'incomplete') {
+        fields.push($localize`Incomplete`);
+        if (progress?.answered != null && progress.total != null)
+          fields.push($localize`${progress.answered} of ${progress.total} answered`);
       } else {
         fields.push($localize`Not Started`);
       }
+      // The best score is independent of completion.
+      if (state !== 'not-started' && progress?.bestScore != null)
+        fields.push($localize`Best ${progress.bestScore}%`);
     }
     return fields
       .map((field) =>

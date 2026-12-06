@@ -61,6 +61,13 @@
   line-height: 20px;
 }
 
+// The heading text and its chevron (same value in the Score and Timer triggers): a flex gap keeps them 8px apart and vertically centred.
+.scoreboard-control__label .leader {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 /* Keep the timer warning visible in both themes. */
 @keyframes timer-low-pulse {
   0%,

@@ -335,7 +335,7 @@ test.describe('Directly opened question — revisit restoration and Results elig
         }
 
         await page.locator(RESULTS_BTN).click();
-        await page.waitForURL(//quiz/results//, { timeout: 15_000 });
+        await page.waitForURL(/\/quiz\/results\//, { timeout: 15_000 });
         const total = widgetsQuiz.questions.length;
         // the skipped questions are reported as Unanswered, not as incorrect answers
         await expect(page.locator('.score-breakdown').first()).toContainText(`${total - 1} Unanswered`, { timeout: 15_000 });

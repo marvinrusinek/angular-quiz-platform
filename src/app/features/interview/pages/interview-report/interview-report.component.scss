@@ -169,6 +169,24 @@
   }
 }
 
+// Narrow screens: the five numeric columns are only ~35-80px wide, but their (visual-only) headings are 62-92px of uppercase text,
+// so horizontal headings ran into each other. They keep their full words and are rotated to read bottom-to-top, centred over the
+// numbers; "Topic" stays horizontal and the headings sit on the row's bottom edge. Below ~690px the widest pair stops fitting
+// (Unanswered 92px + Incorrect 76px vs two columns); 700px leaves a margin. The header is aria-hidden: nothing here changes what
+// Narrator reads or the cells' exposed text.
+@media (max-width: 700px) {
+  .rp-topics__head {
+    align-items: end;
+  }
+
+  .rp-topics__head > span:not(:first-child) {
+    justify-self: center;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    white-space: nowrap;
+  }
+}
+
 // Visually hidden, still announced.
 .rp-sr {
   position: absolute;

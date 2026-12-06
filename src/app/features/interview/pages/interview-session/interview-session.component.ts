@@ -529,7 +529,8 @@ export class InterviewSessionComponent implements OnInit, OnDestroy {
     const ref = this.dialog.open(AssessmentIntegrityWarningDialogComponent, {
       width: '360px',
       panelClass: 'themed-confirm-dialog',
-      autoFocus: 'dialog',
+      // Narrator: the CDK focuses the dialog heading (tabindex -1) instead of the container; see AssessmentIntegrityWarningDialogComponent.
+      autoFocus: 'first-heading',
       restoreFocus: true
     });
     ref.afterClosed().subscribe(() => {

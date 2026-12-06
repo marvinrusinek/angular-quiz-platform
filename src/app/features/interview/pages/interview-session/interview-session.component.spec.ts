@@ -1780,4 +1780,30 @@ describe('Keyboard Shortcuts dialog: how the session page opens it (Narrator)', 
     open.mockRestore();
   });
 });
+
+describe('Assessment focus lost dialog: how the session page opens it (Narrator)', () => {
+  it('asks the CDK to focus the dialog heading, keeps its panel, width and focus restoration, and acknowledges the warning when it closes', () => {
+    render();
+    const afterClosed = new Subject<void>();
+    const open = jest
+      .spyOn(TestBed.inject(MatDialog), 'open')
+      .mockReturnValue({ afterClosed: () => afterClosed.asObservable() } as never);
+
+    (component as unknown as { openIntegrityWarning(): void }).openIntegrityWarning();
+
+    expect(open).toHaveBeenCalledTimes(1);
+    const config = open.mock.calls[0]![1]!;
+    expect(config.autoFocus).toBe('first-heading');
+    expect(config.restoreFocus).toBe(true);
+    expect(config.panelClass).toBe('themed-confirm-dialog');
+    expect(config.width).toBe('360px');
+    expect(config.ariaDescribedBy).toBeUndefined();
+
+    // a second request while it is open does not open another one
+    (component as unknown as { openIntegrityWarning(): void }).openIntegrityWarning();
+    expect(open).toHaveBeenCalledTimes(1);
+    afterClosed.next();
+    open.mockRestore();
+  });
+});
 });

@@ -82,7 +82,10 @@ import { ChangeRouteAnimation } from '../../../../../animations/animations';
 import { withCorrectCountBanner } from '@shared/utils/correct-count-banner';
 import { loadedNavigationType } from '@shared/utils/direct-entry';
 import { focusWithRing } from '@shared/utils/focus-ring';
-import { shouldFocusAdvanceOnRevisit } from './revisit-advance-focus';
+import {
+  arrivalFocusTarget,
+  shouldFocusAdvanceOnRevisit
+} from './revisit-advance-focus';
 import { norm } from '@shared/utils/text-norm';
 import { swallow } from '@shared/utils/error-logging';
 import { verdictStateForDisplayIndex } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
@@ -752,8 +755,38 @@ export class QuizComponent implements OnInit, AfterViewInit {
           this.pendingFocusIndex = null;
           // Ignore a queued transition superseded by faster navigation.
           if (this.currentQuestionIndex() !== idx) return;
-          // Arrival is handled only once the logo really holds focus. If it did not (the header was not available),
-          // nothing is consumed and the effect retries when its inputs next change.
+          // The arrival focus goes to the QUESTION TEXT (like Interview Mode), except for a resolved revisit and a reload, which keep the
+          // header logo so Next / Show Results takes focus after it (see arrivalFocusTarget). Nothing is consumed if the target could not
+          // be focused (not rendered yet, no header): the effect retries when its inputs next change.
+          const verdict = this.currentVerdictState();
+          const target = arrivalFocusTarget({
+            isInitialArrival,
+            reloaded: loadedNavigationType() === 'reload',
+            phase: verdict?.phase,
+            isResolvedCorrect: verdict?.isResolvedCorrect,
+            answeredThisVisit: this.quizStateService.wasInteractedThisVisit(idx),
+            liveTimerExpiry: this.isLiveTimerExpiryForCurrentQuestion()
+          });
+          if (target === 'question-text') {
+            const text = this.qTextHeading()?.nativeElement;
+            if (!text?.textContent?.trim()) return;
+            // The page is brought to the top BEFORE the text takes focus (as Interview Mode does): Next / Previous / the dots scroll
+            // there smoothly after the navigation settles, which is after this focus, and Narrator's rectangle is drawn where the text
+            // is at the moment of focus, so a scroll that follows leaves it behind. At the top already, that later scroll does nothing.
+            if (window.scrollY > 0) {
+              window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+            }
+            // The same heading node serves every question: blur first so that a real focus event reaches Narrator for the new one.
+            if (document.activeElement === text) text.blur();
+            text.focus({ preventScroll: true });
+            if (document.activeElement !== text) return;
+            // The focus itself announces the question: no second (arrival) announcement, and no revisit focus (it is unresolved).
+            this.arrivalFocusElement = text;
+            this.arrivalAnnouncementBaseline = null;
+            this.lastFocusedQuestionIndex = idx;
+            this.arrivalFocusedIndex.set(idx);
+            return;
+          }
           if (!this.quizHeader()?.focusLogo()) return;
           // For the revisit focus (focusAdvanceOnResolvedRevisit): who holds the arrival focus, and the announcement count before this
           // arrival's own announcement is queued. Only an in-quiz navigation announces its arrival.

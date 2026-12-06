@@ -337,60 +337,76 @@ afterEach(() => {
 });
 
 describe('QuizComponent — entry and question focus', () => {
-  it('starts at the existing logo button on initial quiz entry', () => {
-    TestBed.tick();
-    expect(document.activeElement).toBe(
-      host().querySelector('aqp-quiz-header button.quiz-header__logo')
+  // The question heading is written by QuizContentComponent, and this harness question has no heading content: the heading's text is
+  // therefore controlled here, so a test can say "the question has (not yet) rendered".
+  let renderedText = '';
+  const questionText = (): HTMLElement =>
+    host().querySelector('h3[tabindex="-1"]') as HTMLElement;
+  const render = (text = 'What is a Signal?'): void => {
+    renderedText = text;
+  };
+  // The initial arrival happens while the page mounts, before this harness question has text: it is then not consumed and retries
+  // when the question payload next changes (as it does while the real question data loads).
+  const refresh = (): void => {
+    component.combinedQuestionData.update((payload) =>
+      payload ? { ...payload } : payload
     );
+    fixture.detectChanges();
+    TestBed.tick();
+  };
+  beforeEach(() => {
+    renderedText = '';
+    Object.defineProperty(questionText(), 'textContent', {
+      configurable: true,
+      get: () => renderedText
+    });
   });
 
-  it('does not mark an arrival handled when the logo could not be focused, and succeeds on the next run without reclaiming focus after', () => {
+  it('starts at the QUESTION TEXT on initial quiz entry (not the logo)', () => {
+    render();
+    refresh();
+    expect(document.activeElement).toBe(questionText());
+  });
+
+  it('does not mark an arrival handled before the question text has rendered, and succeeds on the next run without reclaiming focus after', () => {
+    render();
     TestBed.tick(); // initial entry (question 1) is handled normally
     component.totalQuestions.set(2);
-    const logo = host().querySelector(
-      'aqp-quiz-header button.quiz-header__logo'
-    ) as HTMLElement;
     const answer = document.createElement('button');
     host().appendChild(answer);
     answer.focus();
 
-    try {
-      // Arrive at question 2 while the header cannot take focus (as if it were not available yet).
-      QuizHeaderFocusStub.failFocusAttempts = 1;
-      QuizHeaderFocusStub.focusAttempts = 0;
-      component.currentQuestionIndex.set(1);
-      fixture.detectChanges();
-      TestBed.tick();
-      // the first attempt failed: focus did not move and the arrival was NOT consumed
-      expect(QuizHeaderFocusStub.focusAttempts).toBe(1);
-      expect(document.activeElement).toBe(answer);
+    // Arrive at question 2 while its text has not rendered yet.
+    render('');
+    component.currentQuestionIndex.set(1);
+    fixture.detectChanges();
+    TestBed.tick();
+    expect(document.activeElement).toBe(answer); // nothing focused, the arrival was NOT consumed
 
-      // the next change of the effect's inputs (a payload refresh) retries and now succeeds
-      component.combinedQuestionData.update((payload) =>
-        payload ? { ...payload } : payload
-      );
-      fixture.detectChanges();
-      TestBed.tick();
-      expect(QuizHeaderFocusStub.focusAttempts).toBe(2);
-      expect(document.activeElement).toBe(logo);
+    // the text renders and the effect's inputs change (a payload refresh): it retries and now succeeds
+    render('What is a computed signal?');
+    component.combinedQuestionData.update((payload) =>
+      payload ? { ...payload } : payload
+    );
+    fixture.detectChanges();
+    TestBed.tick();
+    expect(document.activeElement).toBe(questionText());
 
-      // once handled, answer / feedback / timer updates never reclaim focus
-      answer.focus();
-      component.combinedQuestionData.update((payload) =>
-        payload ? { ...payload } : payload
-      );
-      timer.elapsedTimeSig.set(1);
-      fixture.detectChanges();
-      TestBed.tick();
-      expect(QuizHeaderFocusStub.focusAttempts).toBe(2);
-      expect(document.activeElement).toBe(answer);
-    } finally {
-      QuizHeaderFocusStub.failFocusAttempts = 0;
-    }
+    // once handled, answer / feedback / timer updates never reclaim focus
+    answer.focus();
+    component.combinedQuestionData.update((payload) =>
+      payload ? { ...payload } : payload
+    );
+    timer.elapsedTimeSig.set(1);
+    fixture.detectChanges();
+    TestBed.tick();
+    expect(document.activeElement).toBe(answer);
   });
 
   it('does not reclaim focus after a payload refresh or timer update', () => {
-    TestBed.tick();
+    render();
+    refresh(); // the initial arrival lands on the question text
+    expect(document.activeElement).toBe(questionText());
     const answer = document.createElement('button');
     answer.textContent = 'Answer';
     host().appendChild(answer);
@@ -404,35 +420,42 @@ describe('QuizComponent — entry and question focus', () => {
     expect(document.activeElement).toBe(answer);
   });
 
-  it('returns to the logo on Next and Previous, preserving announcements', () => {
+  it('moves to the question text on Next and Previous (once per navigation, even on the same heading node) with NO second arrival announcement', () => {
     const announce = jest
       .spyOn(
         TestBed.inject(AnswerAnnouncementCoordinatorService),
         'announceQuestionArrival'
       )
       .mockImplementation(() => undefined);
+    render();
     TestBed.tick();
-    const logo = host().querySelector(
-      'aqp-quiz-header button.quiz-header__logo'
-    ) as HTMLElement;
     const answer = document.createElement('button');
     host().appendChild(answer);
     component.totalQuestions.set(2);
-    expect(announce).not.toHaveBeenCalled();
+
+    const focusEvents: Element[] = [];
+    const record = (e: Event): void => {
+      focusEvents.push(e.target as Element);
+    };
+    questionText().addEventListener('focus', record);
 
     answer.focus();
     component.currentQuestionIndex.set(1);
     fixture.detectChanges();
     TestBed.tick();
-    expect(document.activeElement).toBe(logo);
-    expect(announce).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(questionText());
+    expect(focusEvents.length).toBe(1);
 
-    answer.focus();
+    // a second navigation while the heading already holds focus still raises a real focus event for the new question
     component.currentQuestionIndex.set(0);
     fixture.detectChanges();
     TestBed.tick();
-    expect(document.activeElement).toBe(logo);
-    expect(announce).toHaveBeenCalledTimes(2);
+    expect(document.activeElement).toBe(questionText());
+    expect(focusEvents.length).toBe(2);
+
+    // the question text never takes the header logo's place AND the arrival is not announced twice
+    expect(announce).not.toHaveBeenCalled();
+    expect(host().querySelector('aqp-quiz-header button.quiz-header__logo')).not.toBe(document.activeElement);
   });
 });
 

@@ -13,10 +13,15 @@
 // question text, with its own subtle inner surface (like a code block nested
 // in a document), never a second outer card.
 .question-box {
+  // The box's own border and padding, named so the heading below can reach exactly to the bordered edge (Narrator's rectangle for the
+  // focused question text is the heading's box).
+  --qb-border: 2px;
+  --qb-pad-y: 10px;
+  --qb-pad-x: 15px;
   margin: 5px 0;
-  padding: 10px 15px;
+  padding: var(--qb-pad-y) var(--qb-pad-x);
   background-color: var(--bg-option, vars.$light-gray);
-  border: 2px solid vars.$vivid-blue;
+  border: var(--qb-border) solid vars.$vivid-blue;
   width: 100%;
   max-width: 615px;
   box-sizing: border-box;
@@ -47,9 +52,26 @@ h3 {
   word-break: break-word;
 }
 
+// NARRATOR: the focused question text's rectangle is the heading's box, which used to be only the box's inner content area. Its box now
+// reaches the box's border on the left, right and top (and the bottom when it is the last thing in the box: with a code snippet or a
+// timer-expiry explanation after it, its bottom stays at the text). The padding added to the heading is cancelled by an equal negative
+// margin, so the text does not move and the box looks exactly as before.
+.question-box > h3 {
+  --qb-edge-y: calc(var(--qb-pad-y) + var(--qb-border));
+  --qb-edge-x: calc(var(--qb-pad-x) + var(--qb-border));
+  margin: calc(-1 * var(--qb-edge-y)) calc(-1 * var(--qb-edge-x)) 0;
+  padding: var(--qb-edge-y) var(--qb-edge-x) 0;
+}
+
+.question-box > h3:last-child {
+  margin-bottom: calc(-1 * var(--qb-edge-y));
+  padding-bottom: var(--qb-edge-y);
+}
+
 @media (max-width: 600px) {
   .question-box {
-    padding: 8px 12px;
+    --qb-pad-y: 8px;
+    --qb-pad-x: 12px;
     max-width: 100% !important;
     width: 100% !important;
   }

@@ -44,3 +44,30 @@ export function shouldFocusAdvanceOnRevisit(
   if (i.answeredThisVisit || i.liveTimerExpiry) return false;
   return i.destinationEnabled;
 }
+
+/** Everything the arrival-focus choice reads. */
+export interface ArrivalFocusInput {
+  /** The first arrival of this page (a cold start, a reload, "back to the last question"): no in-quiz navigation. */
+  isInitialArrival: boolean;
+  /** The page was loaded by a browser reload (its restored verdict arrives later and is focused by the reload rule). */
+  reloaded: boolean;
+  phase: QuestionVerdictPhase | null | undefined;
+  isResolvedCorrect: boolean | null | undefined;
+  answeredThisVisit: boolean;
+  liveTimerExpiry: boolean;
+}
+
+/**
+ * Where does a question's arrival focus go? The QUESTION TEXT, except where the existing, approved behaviour must stay exactly as it
+ * is, because Next / Show Results takes focus after it: a revisit of a RESOLVED question (a confirmed correct resolution or a timed-out
+ * one, not answered or expired on this visit), and a browser reload. Those keep the header-logo arrival focus (and its arrival
+ * announcement) so the question text is never focused just before the button that moves on.
+ */
+export function arrivalFocusTarget(i: ArrivalFocusInput): 'question-text' | 'header-logo' {
+  if (i.reloaded) return 'header-logo';
+  if (i.isInitialArrival) return 'question-text';
+  const resolved =
+    (i.phase === 'resolved' && i.isResolvedCorrect === true) || i.phase === 'expired';
+  if (resolved && !i.answeredThisVisit && !i.liveTimerExpiry) return 'header-logo';
+  return 'question-text';
+}

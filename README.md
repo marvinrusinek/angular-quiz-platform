@@ -10,7 +10,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Angular-22-red" alt="Angular 22">
-  <img src="https://img.shields.io/badge/TypeScript-Enabled-blue" alt="TypeScript">
+  <img src="https://img.shields.io/badge/TypeScript-6-blue" alt="TypeScript 6">
   <img src="https://img.shields.io/badge/Spring_Boot-Java_21-6DB33F" alt="Spring Boot with Java 21">
   <img src="https://img.shields.io/badge/PostgreSQL-Database-4169E1" alt="PostgreSQL">
   <img src="https://img.shields.io/badge/Status-Active_Development-brightgreen" alt="Active Development">
@@ -43,7 +43,7 @@
       <strong>Topic Quiz</strong>
     </td>
     <td align="center">
-      <img src="docs/images/interview-builder.png" alt="Interview Builder showing a Mid-Level preset and assessment preview" width="450"><br>
+      <img src="docs/images/interview-builder.png" alt="Interview Builder with the Mid-Level Angular Developer preset selected, showing its question count, duration, difficulty mix and topics" width="450"><br>
       <strong>Interview Builder</strong>
     </td>
   </tr>
@@ -72,6 +72,7 @@
   <li><strong>Performance Insights:</strong> Interview history, performance trends, topic-level analysis, progress tracking, and achievements that help users understand their results over time.</li>
   <li><strong>Weak Areas Practice:</strong> Uses previous performance data to identify weaker topics and generate targeted practice opportunities without affecting Interview Mode history.</li>
   <li><strong>Modern Angular Architecture:</strong> Standalone components, Signals, RxJS, Signal Forms, zoneless change detection, modular application domains, and focused service layers.</li>
+  <li><strong>Performance and Loading:</strong> Route-level lazy loading for the Introduction, Topic Quiz session, Results, Interview Mode and Weak Areas Practice; selective prefetching of the Topic Quiz session code after the Introduction page has rendered (skipped on Save-Data and slow connections); lazy loading of optional services such as sound playback through <code>injectAsync()</code>; and <code>@defer</code> sections only where they help. Together these keep the Topic Quiz session, results and audio code out of the initial JavaScript payload.</li>
   <li><strong>Secure Full-Stack Design:</strong> Node/Express handles Topic Quiz answer validation, while Spring Boot manages Interview Mode sessions and server-side scoring. Both backends use PostgreSQL as the authoritative data store, keeping correctness-sensitive operations off the frontend.</li>
   <li><strong>Testing and Reliability:</strong> Automated coverage across Angular, Node/Express, Spring Boot, database integration, API contract parity, and end-to-end workflows using Jest, Playwright, JUnit 5, MockMvc, and Testcontainers.</li>
   <li><strong>Accessible, Responsive Experience:</strong> Angular Material, keyboard navigation, screen reader support tested with Windows Narrator in Chrome, mobile-responsive layouts, dark and light themes, and Progressive Web App support.</li>
@@ -82,11 +83,19 @@
 
 <h2>🔄 Continuous Integration</h2>
 
-<p>GitHub Actions provides automated verification of frontend changes through the <a href="./.github/workflows/frontend-ci.yml">Frontend CI workflow</a>.</p>
+<p>GitHub Actions provides automated verification through three workflows, each scoped to the files it covers:</p>
+
+<ul>
+  <li><a href="./.github/workflows/frontend-ci.yml"><strong>Frontend CI</strong></a> — Angular application checks (see below).</li>
+  <li><a href="./.github/workflows/backend-spring-ci.yml"><strong>Backend Spring CI</strong></a> — runs <code>./mvnw -B verify</code> for the Spring Boot API: the unit tests plus the PostgreSQL integration tests on disposable Testcontainers databases, then confirms the production Docker image builds. It needs no production database or secrets.</li>
+  <li><a href="./.github/workflows/cross-runtime-parity.yml"><strong>Cross-Runtime Parity</strong></a> — checks that the Node/Express and Spring Boot APIs agree on quiz metadata, Topic Quiz receipts and answer checks, the Interview Mode session lifecycle, and HTTP/security behavior, using a disposable PostgreSQL database and synthetic data.</li>
+</ul>
+
+<h3>Frontend CI</h3>
 
 <p>The workflow runs on pull requests and pushes to <code>main</code> when relevant frontend files change. It performs TypeScript checks, executes the Jest test suites, builds the Angular application for production, and verifies that the generated artifacts do not expose the private quiz bank.</p>
 
-<p>This workflow performs verification only; production deployment is handled separately.</p>
+<p>The workflows perform verification only; production deployment is handled separately.</p>
 
 <hr>
 
@@ -109,13 +118,13 @@
 <h2>🛠️ Technology Stack</h2>
 
 <ul>
-  <li><strong>Frontend:</strong> Angular 22, TypeScript</li>
+  <li><strong>Frontend:</strong> Angular 22, TypeScript 6</li>
   <li><strong>Reactive State:</strong> Angular Signals, RxJS, NgRx SignalStore (Interview History view state only)</li>
   <li><strong>UI:</strong> Angular Material, SCSS</li>
   <li><strong>Forms:</strong> Reactive Forms, Signal Forms</li>
   <li><strong>HTTP Integration:</strong> Angular HttpClient with Fetch backend (<code>withFetch()</code>) and functional HTTP interceptors (<code>withInterceptors()</code>)</li>
   <li><strong>Topic Quiz REST API:</strong> Node.js 22, Express, TypeScript</li>
-  <li><strong>Interview REST API:</strong> Java 21, Spring Boot, Spring JDBC, Spring Data JPA</li>
+  <li><strong>Interview REST API:</strong> Java 21, Spring Boot 4.1.1, Spring JDBC, Spring Data JPA</li>
   <li><strong>Database:</strong> PostgreSQL — Neon-hosted in production</li>
   <li><strong>Security:</strong> Backend-authoritative correctness, strict CSP, CORS allow-list, rate limiting, HMAC-signed attempt receipts</li>
   <li><strong>Testing:</strong> Jest, Playwright, JUnit 5, MockMvc, Testcontainers, API contract-parity testing</li>
@@ -207,7 +216,7 @@ angular-quiz-platform/
 
 <h3>Conventions</h3>
 <ul>
-  <li>Component and directive selectors use the <code>aqp-</code> prefix (<code>aqp-quiz-header</code>, <code>[aqpCountUp]</code>); <code>ng generate</code> is configured to follow this, with <code>.component</code> / <code>.service</code> / <code>.directive</code> file suffixes, SCSS, and external templates and tests.</li>
+  <li>Component and directive selectors use the <code>aqp-</code> prefix (<code>aqp-quiz-header</code>, <code>[aqpCountUp]</code>); <code>ng generate</code> is configured to follow this, with <code>.component</code> / <code>.service</code> / <code>.directive</code> / <code>.pipe</code> / <code>.interceptor</code> file suffixes (guards use <code>-guard</code>), SCSS, and external templates and tests.</li>
   <li>Path aliases: <code>@core/*</code>, <code>@features/*</code> and <code>@shared/*</code>.</li>
   <li>Formatting: Prettier at 80 columns (<code>.prettierrc</code>) for <code>src/**/*.ts</code> and <code>*.scss</code>; inline template strings and HTML templates are left as written so screen-reader text is never reflowed. The one mechanical reformat commit is listed in <code>.git-blame-ignore-revs</code> (<code>git config blame.ignoreRevsFile .git-blame-ignore-revs</code>; GitHub reads it automatically).</li>
   <li>Architecture boundary tests in <code>src/architecture/</code> keep <code>core</code> and shared code from importing feature code and allow feature-to-feature dependencies only along a documented list.</li>
@@ -295,14 +304,13 @@ npm install</code></pre>
 
 <h2>🗺️ Roadmap</h2>
 
-<p><strong>Done:</strong> a feature-based folder structure (<code>core</code>, <code>shared</code>, <code>features</code>) with boundary tests, lazy-loaded routes (Introduction, Topic Quiz session, Results, Interview Mode, Weak Areas Practice and more) with selective prefetching of the Quiz Session code from the Introduction, lazy-loaded sound (<code>injectAsync()</code>), and <code>@defer</code> sections evaluated and kept where they help.</p>
+<p><strong>Done:</strong> a feature-based folder structure (<code>core</code>, <code>shared</code>, <code>features</code>) with boundary tests, lazy-loaded routes (Introduction, Topic Quiz session, Results, Interview Mode, Weak Areas Practice and more) with selective prefetching of the Quiz Session code from the Introduction, lazy-loaded sound (<code>injectAsync()</code>), <code>@defer</code> sections evaluated and kept where they help, and Interview performance trends, topic-level analysis and targeted Weak Areas Practice.</p>
 
 <ul>
   <li>Split the largest Topic Quiz Session services along their existing seams and untangle the remaining circular service dependency, now that features live in their own folders</li>
   <li>Make the Topic Quiz timeout-revisit error reproducible and harden verdict handling for it</li>
   <li>Expand the quiz bank with additional scenario-based, code-focused, and advanced Angular questions</li>
   <li>Continue improving accessibility, screen reader compatibility, keyboard navigation, and mobile responsiveness</li>
-  <li>Enhance Interview Mode with deeper performance analytics, topic trends, and personalized practice recommendations</li>
   <li>Evaluate Angular Resource APIs (<code>resource()</code>, <code>rxResource()</code>, <code>httpResource()</code>) for appropriate REST API integrations</li>
   <li>Review API Model-Adapter patterns to strengthen frontend/backend separation and maintainability</li>
   <li>Expand automated security, performance, accessibility, and cross-platform regression coverage</li>

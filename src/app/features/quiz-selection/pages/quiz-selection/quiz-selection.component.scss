@@ -580,32 +580,40 @@ aqp-quiz-selection {
 
   .quiz-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    // Two readable columns on desktop: the 150px illustration, the text and the chevron need about 440px per tile.
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
     gap: 16px;
     margin: 18px 0 0;
   }
 
-  // ── topic cards ─────────────────────────────────────────────────────
+  // ── topic cards ──────────────────────────────────────
+  // Horizontal on desktop: illustration | text | chevron. The Interview promo below keeps its own layout (display: flex).
   .quiz-tile {
     position: relative;
     display: grid;
-    grid-template-columns: 76px minmax(0, 1fr);
-    column-gap: 14px;
+    grid-template-columns: 150px minmax(0, 1fr) 24px;
+    grid-template-rows: auto 1fr;
+    column-gap: 16px;
     align-items: start;
     min-width: 0;
-    padding: 16px;
+    padding: 18px;
     border: 1px solid var(--qd-border);
-    border-radius: 14px;
+    border-radius: 12px;
     background: var(--qd-surface);
     box-shadow: var(--qd-shadow);
     cursor: pointer;
     transition:
       border-color 0.15s ease,
-      box-shadow 0.15s ease;
+      box-shadow 0.15s ease,
+      transform 0.15s ease;
 
-    &:hover {
-      border-color: var(--qd-accent);
-      box-shadow: 0 6px 16px rgba(40, 50, 120, 0.16);
+    // Elevation and the highlighted border only where there is a real hover (not on touch screens).
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--qd-accent);
+        box-shadow: 0 8px 20px rgba(40, 50, 120, 0.18);
+        transform: translateY(-2px);
+      }
     }
 
     &.completed {
@@ -614,6 +622,7 @@ aqp-quiz-selection {
 
     // Native, full-tile activation control: transparent and covering the whole
     // card, so the card is one click target and is named by its visible text.
+    // Its radius matches the tile so the focus ring follows the card's edge.
     .quiz-tile__activate {
       position: absolute;
       inset: 0;
@@ -623,7 +632,7 @@ aqp-quiz-selection {
       margin: 0;
       padding: 0;
       border: none;
-      border-radius: 14px;
+      border-radius: 12px;
       background: transparent;
       cursor: pointer;
 
@@ -633,16 +642,16 @@ aqp-quiz-selection {
       }
     }
 
-    // The tile art is shown in a fixed 300:210 box and cropped to fill it (object-fit: cover). The images have many different
-    // shapes, so the <img> is NgOptimizedImage `fill` inside this sized, positioned box instead of declaring one width/height.
+    // The tile art is shown in a fixed 300:210 box (150 x 105 on desktop) and cropped to fill it (object-fit: cover). The images have many
+    // different shapes, so the <img> is NgOptimizedImage `fill` inside this sized, positioned box instead of declaring one width/height.
     .quiz-tile__media {
       grid-column: 1;
       grid-row: 1 / span 2;
       position: relative;
       display: block;
-      width: 76px;
+      width: 150px;
       aspect-ratio: 300 / 210;
-      border-radius: 10px;
+      border-radius: 8px;
       overflow: hidden;
       pointer-events: none;
     }
@@ -654,31 +663,32 @@ aqp-quiz-selection {
       height: 100% !important;
     }
 
+    // The status icon sits in the card's top-right corner, over the chevron column's gutter: the text column ends before it.
     .quiz-info {
       grid-column: 2;
       grid-row: 1;
       min-width: 0;
-      padding-right: 34px; // room for the status icon in the corner
     }
 
     .quiz-title {
-      margin: 0 0 4px;
-      font-size: 17px;
+      margin: 0 0 6px;
+      font-size: 18px;
       font-weight: 700;
-      line-height: 1.25;
+      line-height: 1.3;
       color: var(--qd-text);
       overflow-wrap: anywhere;
     }
 
     .quiz-summary {
       display: -webkit-box;
-      margin: 0 0 10px;
+      margin: 0 0 12px;
       overflow: hidden;
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 400;
-      line-height: 1.4;
+      line-height: 1.45;
       color: var(--qd-muted);
-      -webkit-line-clamp: 2;
+      overflow-wrap: anywhere;
+      -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
     }
 
@@ -762,22 +772,34 @@ aqp-quiz-selection {
     .quiz-card-footer {
       grid-column: 2;
       grid-row: 2;
+      align-self: end;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       min-width: 0;
-      margin-top: 8px;
+      margin-top: 10px;
 
+      // The progress block (label, best score and 8px bar) takes the whole text column, so bars line up across tiles.
       .quiz-card-progress-line {
+        display: block;
+        flex: 1 1 auto;
         min-width: 0;
       }
     }
 
+    // Navigation chevron: its own column, vertically centred, always below the corner status icon (which ends 44px from the top).
     .qd-tile-arrow {
-      flex: none;
-      margin-left: auto;
+      grid-column: 3;
+      grid-row: 1 / span 2;
+      align-self: center;
+      justify-self: end;
+      width: 24px;
+      height: 24px;
+      font-size: 24px;
+      line-height: 24px;
       color: var(--qd-accent);
+      pointer-events: none;
     }
   }
 
@@ -788,6 +810,7 @@ aqp-quiz-selection {
     justify-content: space-between;
     gap: 14px;
     padding: 20px;
+    border-radius: 14px;
     border-color: transparent;
     background: linear-gradient(135deg, #4527a0 0%, #3f5bd9 100%);
     color: #fff;
@@ -796,6 +819,11 @@ aqp-quiz-selection {
     &:hover {
       border-color: transparent;
       box-shadow: 0 8px 20px rgba(63, 91, 217, 0.4);
+      transform: none;
+    }
+
+    .quiz-tile__activate {
+      border-radius: 14px;
     }
 
     // The full-card button (shared with the topic tiles) keeps a visible focus ring on the gradient.
@@ -945,24 +973,23 @@ aqp-quiz-selection {
     .toolbar aqp-quiz-search {
       max-width: none;
     }
+
+    // Tablet topic tiles: 120 x 84 illustration.
+    .quiz-tile {
+      grid-template-columns: 120px minmax(0, 1fr) 24px;
+      column-gap: 14px;
+      padding: 16px;
+    }
+
+    .quiz-tile .quiz-tile__media {
+      width: 120px;
+    }
   }
 }
 
 // ── phone ─────────────────────────────────────────────────────────────
 @media (max-width: 760px) {
   .quiz-dashboard {
-    .quiz-tile {
-      grid-template-columns: 132px minmax(0, 1fr);
-    }
-
-    .quiz-tile .quiz-tile__media {
-      width: 132px;
-    }
-
-    .quiz-tile .quiz-summary {
-      -webkit-line-clamp: 3;
-    }
-
     .qd-hero__art {
       display: none;
     }
@@ -1041,6 +1068,7 @@ aqp-quiz-selection {
     // its natural 300:210 proportions, then title, a longer summary, meta.
     .quiz-tile {
       grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto;
       row-gap: 0;
       padding: 14px;
     }
@@ -1058,6 +1086,19 @@ aqp-quiz-selection {
     .quiz-tile .quiz-info,
     .quiz-tile .quiz-card-footer {
       grid-column: 1;
+      grid-row: auto;
+    }
+
+    .quiz-tile .quiz-card-footer {
+      align-self: auto;
+      padding-right: 32px; // room for the chevron in the corner
+    }
+
+    .quiz-tile .qd-tile-arrow {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      grid-column: auto;
       grid-row: auto;
     }
 
@@ -1114,6 +1155,10 @@ aqp-quiz-selection {
 @media (prefers-reduced-motion: reduce) {
   .quiz-dashboard .quiz-tile {
     transition: none;
+  }
+
+  .quiz-dashboard .quiz-tile:hover {
+    transform: none;
   }
 
   .quiz-dashboard .quiz-stats .stat .stat-num.count-up-pop {

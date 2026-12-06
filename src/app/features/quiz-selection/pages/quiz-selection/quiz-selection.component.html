@@ -387,8 +387,10 @@
                   [bestScore]="cardProgress?.bestScore ?? null"
                 />
               }
-              <mat-icon class="qd-tile-arrow" aria-hidden="true">arrow_forward</mat-icon>
             </div>
+
+            <!-- Navigation cue only (the full-tile button above is the control): its own grid column on desktop and tablet. -->
+            <mat-icon class="qd-tile-arrow" aria-hidden="true">chevron_right</mat-icon>
           </div>
         }
       </div>

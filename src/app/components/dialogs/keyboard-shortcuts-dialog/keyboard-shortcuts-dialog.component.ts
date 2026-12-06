@@ -44,9 +44,8 @@ export const KEYBOARD_SHORTCUTS_SETTLE_MS = 500;
 export const KEYBOARD_SHORTCUTS_FALLBACK_MS = 2000;
 
 /**
- * Presentational dialog listing keyboard shortcuts. Apart from the Interview
- * Mode heading-first staging below it holds no state and injects no services
- * beyond its dialog data — it closes via the `mat-dialog-close` directive.
+ * Presentational dialog listing keyboard shortcuts. Apart from the Narrator heading-first staging below it holds no state and
+ * injects no services beyond its dialog data — it closes via the `mat-dialog-close` directive.
  *
  * Open it with MatDialog and pass `ariaLabelledBy` so screen readers announce
  * it correctly (see QuizHeaderComponent for the topic quiz and
@@ -56,15 +55,18 @@ export const KEYBOARD_SHORTCUTS_FALLBACK_MS = 2000;
  * working unchanged. Pass `data: { mode: 'interview' }` for Interview Mode,
  * which documents ONLY the interactions that actually work there.
  *
- * INTERVIEW MODE NARRATOR (techniques of the verified Submit Assessment dialog):
+ * NARRATOR, both modes (techniques of the verified Submit Assessment dialog; the Topic Quiz dialog got them after Interview Mode):
  *  - the heading and every shortcut row use the exposed-text pattern: the visible markup is `aria-hidden` and ONE transparent
  *    text node is exposed per stop, so the heading and each shortcut + its description are announced together as one item with
  *    one complete rectangle. The visible layout is unchanged;
  *  - heading-first exposure: open the dialog with `autoFocus: 'first-heading'` (the CDK focuses the `tabindex="-1"` h2) and no
  *    `ariaDescribedBy` (the subtitle is read in reading order instead of as an extra announcement). Until
  *    KEYBOARD_SHORTCUTS_SETTLE_MS after the heading is focused the content and the Close button are `inert`, so the heading is
- *    the only thing in the accessibility tree when it is announced; then they are released. Escape works throughout.
- * Topic-quiz mode is untouched.
+ *    the only thing in the accessibility tree when it is announced; then they are released. Escape works throughout;
+ *  - Material scales the dialog surface in from 80%, which made the exposed text be measured at 80%: the component takes the scale off
+ *    its own surface in the first render hook (a panel-class CSS rule cannot: the CDK adds the class after the first render), and
+ *    the rows are measured again once the dialog is open.
+ * The two modes only differ in their content and spoken phrases.
  */
 @Component({
   selector: 'aqp-keyboard-shortcuts-dialog',
@@ -90,15 +92,14 @@ export class KeyboardShortcutsDialogComponent {
   readonly mode: KeyboardShortcutsMode = this.data?.mode ?? 'quiz';
   readonly isInterview = this.mode === 'interview';
 
-  /**
-   * Interview Mode only: true while everything after the heading is `inert` (see the class comment). Always false in topic-quiz
-   * mode, which therefore never gets an `inert` attribute.
-   */
-  readonly settling = signal(this.isInterview);
+  /** True while everything after the heading is `inert` (heading-first exposure, see the class comment). */
+  readonly settling = signal(true);
 
-  // What Narrator reads (Interview Mode): the heading and, per row, the key(s) and the description as ONE phrase. The key names
-  // match the aria-labels the visible keycaps already carry.
-  readonly headingText = $localize`Assessment Keyboard Shortcuts`;
+  // What Narrator reads: the heading and, per row, the key(s) and the description as ONE phrase. The key names match the aria-labels
+  // the visible keycaps already carry.
+  readonly headingText = this.isInterview
+    ? $localize`Assessment Keyboard Shortcuts`
+    : $localize`Keyboard Shortcuts`;
   readonly spoken = {
     previous: $localize`Left arrow key, Previous Question`,
     next: $localize`Right arrow key, Next Question (once answered)`,
@@ -109,8 +110,18 @@ export class KeyboardShortcutsDialogComponent {
     escape: $localize`Escape key, Exit Full Screen (Focus Change Recorded)`,
     closeDialog: $localize`Escape key, Close this dialog`
   };
+  /** The Topic Quiz rows, in reading order. */
+  readonly spokenQuiz = {
+    option1: $localize`1 key, Select option 1`,
+    option2: $localize`2 key, Select option 2`,
+    option3: $localize`3 key, Select option 3`,
+    option4: $localize`4 key, Select option 4`,
+    previous: $localize`Left arrow key, Previous Question`,
+    next: $localize`Right arrow key, Next Question`,
+    close: $localize`Escape key, Close dialog`
+  };
 
-  /** The exposed text of the eight shortcut rows (not the heading, which is focused and being read). */
+  /** The exposed text of the shortcut rows (not the heading, which is focused and being read). */
   private readonly rowTexts = viewChildren('rowText', {
     read: IntroExposedTextDirective
   });
@@ -122,27 +133,23 @@ export class KeyboardShortcutsDialogComponent {
   private fallbackTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
-    if (this.isInterview) {
-      // Material starts the dialog surface at transform: scale(0.8) (removed with a transition) and the exposed heading is MEASURED in
-      // the first render with getBoundingClientRect, which includes transforms: fitted at 80%, its rectangle did not surround the
-      // heading. A panel-class CSS rule cannot prevent this (the CDK adds the class after the first render), and the heading must not
-      // be rewritten while it is focused, so this component takes the scale and the transition off its own surface in the first render
-      // hook, before the exposed text is measured and before the CDK focuses the heading. Same fix as the Assessment focus lost dialog.
-      afterNextRender(() => {
-        const surface = this.host.nativeElement.closest<HTMLElement>(
-          '.mat-mdc-dialog-surface'
-        );
-        if (!surface) return;
-        surface.style.transition = 'none';
-        surface.style.transform = 'none';
-      });
-    }
-    if (this.isInterview) {
-      this.fallbackTimer = setTimeout(
-        () => this.release(),
-        KEYBOARD_SHORTCUTS_FALLBACK_MS
+    // Material starts the dialog surface at transform: scale(0.8) (removed with a transition) and the exposed heading is MEASURED in
+    // the first render with getBoundingClientRect, which includes transforms: fitted at 80%, its rectangle did not surround the
+    // heading. A panel-class CSS rule cannot prevent this (the CDK adds the class after the first render), and the heading must not
+    // be rewritten while it is focused, so this component takes the scale and the transition off its own surface in the first render
+    // hook, before the exposed text is measured and before the CDK focuses the heading. Same fix as the Assessment focus lost dialog.
+    afterNextRender(() => {
+      const surface = this.host.nativeElement.closest<HTMLElement>(
+        '.mat-mdc-dialog-surface'
       );
-    }
+      if (!surface) return;
+      surface.style.transition = 'none';
+      surface.style.transform = 'none';
+    });
+    this.fallbackTimer = setTimeout(
+      () => this.release(),
+      KEYBOARD_SHORTCUTS_FALLBACK_MS
+    );
     inject(DestroyRef).onDestroy(() => {
       this.destroyed = true;
       this.clearTimers();
@@ -153,12 +160,10 @@ export class KeyboardShortcutsDialogComponent {
     // ignores transforms, so it was fitted at 80% of the real size. Measure the rows again from the visible content once the
     // dialog is fully open. The rows are still inert then (see settling), so rewriting their text is not seen by Narrator; the
     // heading is not touched.
-    if (this.isInterview) {
-      this.dialogRef
-        ?.afterOpened()
-        .pipe(take(1), takeUntilDestroyed())
-        .subscribe(() => this.refitWhenNotScaled());
-    }
+    this.dialogRef
+      ?.afterOpened()
+      .pipe(take(1), takeUntilDestroyed())
+      .subscribe(() => this.refitWhenNotScaled());
   }
 
   /**

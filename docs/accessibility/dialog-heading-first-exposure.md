@@ -197,3 +197,12 @@ Applied the same surface fix to the Interview Mode Keyboard Shortcuts dialog (it
 mode only, the component clears `transform` and `transition` on its own `.mat-mdc-dialog-surface` in its first `afterNextRender` hook. Measured afterwards:
 focus on the heading, surface transform `none`, exposed heading rectangle left 34 / top 4 / right 390 / bottom 36 around the visible icon and text
 (34 / 8 / 389.8 / 32); the eight rows keep their approved geometry (Tab row 0..48, Up/Down row -3.7..51.8, last row one line 0..23).
+
+### Topic Quiz Keyboard Shortcuts dialog (same component, same treatment)
+
+The Topic Quiz mode of the shared dialog now gets exactly what Interview Mode got: an exposed-text heading ("Keyboard Shortcuts") that the CDK focuses
+(`autoFocus: 'first-heading'`, no `ariaDescribedBy`, set by QuizHeaderComponent), heading-first exposure (content and Close button inert until 500 ms after
+the heading focus, 2 s fallback), the surface scale cleared in the first render hook, and seven rows (keys 1 to 4, the left and right arrows, Esc), each ONE
+group box exposing ONE phrase (for example "1 key, Select option 1") in the cover layout, with the post-open re-measure, the half-em width allowance and
+keepLines; the last row exposes a single line. Measured in a headless browser (two loads): focus on the heading, surface transform none, exposed heading
+enclosing the visible icon and text, every row exactly its row height plus the width allowance, focus restored to the opener after Escape.

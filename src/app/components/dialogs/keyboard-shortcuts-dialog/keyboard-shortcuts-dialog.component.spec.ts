@@ -339,30 +339,126 @@ describe('KeyboardShortcutsDialogComponent', () => {
     });
   });
 
-  describe('topic quiz mode is untouched by the Interview Mode Narrator work', () => {
+  describe('topic quiz mode: the same Narrator treatment as Interview Mode (one exposed heading, one exposed phrase per row)', () => {
+    const root = (): HTMLElement => fixture.nativeElement as HTMLElement;
+    const heading = (): HTMLElement => root().querySelector('#ksd-title')!;
+    const boxes = (): HTMLElement[] => Array.from(root().querySelectorAll<HTMLElement>('.ksd-row-box'));
+    const exposedOf = (el: HTMLElement): Element[] =>
+      Array.from(el.querySelectorAll('*')).filter((n) => n.closest('[aria-hidden="true"]') === null);
+
     beforeEach(async () => {
-      await setup({ mode: 'quiz' });
+      await setup({ mode: 'quiz' }, true);
     });
 
-    it('has no inert, no exposed-text nodes, no row groups and a plain heading', () => {
-      const root = fixture.nativeElement as HTMLElement;
-      expect(root.querySelector('[inert]')).toBeNull();
-      expect(root.querySelector('.intro-exposed-text')).toBeNull();
-      expect(root.querySelector('.ksd-row--exposed, [role="group"]')).toBeNull();
-      const h = root.querySelector('#ksd-title')!;
-      expect(h.hasAttribute('tabindex')).toBe(false);
-      expect(h.classList.contains('ksd-title--exposed')).toBe(false);
-      expect(h.textContent!.replace(/\s+/g, ' ').trim()).toBe('keyboardKeyboard Shortcuts');
-      expect(h.children.length).toBe(2); // the icon and the title text, exactly as before
-      expect(fixture.componentInstance.settling()).toBe(false);
+    it('the heading is a programmatic focus target exposing exactly ONE text node: "Keyboard Shortcuts"', () => {
+      const h = heading();
+      expect(h.tagName).toBe('H2');
+      expect(h.getAttribute('tabindex')).toBe('-1');
+      const exposed = exposedOf(h);
+      expect(exposed.length).toBe(1);
+      expect(exposed[0]!.classList.contains('intro-exposed-text')).toBe(true);
+      expect(exposed[0]!.textContent).toBe('Keyboard Shortcuts');
+      expect(h.querySelector('[data-intro-visible]')!.getAttribute('aria-hidden')).toBe('true');
+      expect(h.querySelector('[data-intro-visible]')!.textContent!.replace(/\s+/g, ' ').trim()).toBe('keyboardKeyboard Shortcuts');
     });
 
-    it('never gets an inert attribute, even after time passes', () => {
+    it('has seven shortcut rows, each ONE role=group exposing ONE phrase, in reading order', () => {
+      expect(boxes().length).toBe(7);
+      for (const box of boxes()) {
+        expect(box.getAttribute('role')).toBe('group');
+        expect(exposedOf(box).length).toBe(1);
+        expect(box.querySelector('[data-intro-visible]')!.getAttribute('aria-hidden')).toBe('true');
+        expect(box.parentElement!.hasAttribute('role')).toBe(false);
+      }
+      expect(boxes().map((b) => b.querySelector('.intro-exposed-text')!.textContent)).toEqual([
+        '1 key, Select option 1',
+        '2 key, Select option 2',
+        '3 key, Select option 3',
+        '4 key, Select option 4',
+        'Left arrow key, Previous Question',
+        'Right arrow key, Next Question',
+        'Escape key, Close dialog'
+      ]);
+    });
+
+    it('every phrase carries the visible description of its row (nothing missing or invented)', () => {
+      for (const box of boxes()) {
+        const dd = box.querySelector('dd')!.cloneNode(true) as HTMLElement;
+        dd.querySelectorAll('mat-icon').forEach((i) => i.remove());
+        const spoken = box.querySelector('.intro-exposed-text')!.textContent!.replace(/\s+/g, '');
+        expect(spoken).toContain(dd.textContent!.replace(/\s+/g, ''));
+      }
+    });
+
+    it('keeps the Topic Quiz shortcut text, keycaps and sections exactly as before', () => {
+      expect(kbds()).toEqual(['1', '2', '3', '4', '←', '→', 'Esc']);
+      for (const t of ['Select option 1', 'Select option 4', 'Previous Question', 'Next Question', 'Close dialog', 'Number Keys', 'Navigation', 'General']) {
+        expect(text()).toContain(t);
+      }
+      expect(text()).not.toContain('Full Screen');
+      expect(root().querySelectorAll('.ksd-section-heading').length).toBe(3);
+    });
+
+    it('rows use the cover layout over a hugging group box, with the half-em width slack and keepLines; the last row is single-line', () => {
+      const dirs = fixture.debugElement
+        .queryAll(By.directive(IntroExposedTextDirective))
+        .map((d) => d.injector.get(IntroExposedTextDirective));
+      expect(dirs.length).toBe(8); // heading + seven rows
+      expect(dirs.slice(1).map((d) => d.boxSlackEm())).toEqual([0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]);
+      expect(dirs.slice(1).every((d) => d.keepLines())).toBe(true);
+      expect(dirs.map((d) => d.singleRow())).toEqual([true, false, false, false, false, false, false, true]);
+      for (const box of boxes()) {
+        const exposed = box.querySelector('.intro-exposed-text')!;
+        expect(exposed.getAttribute('exposedtextmode')).toBe('cover');
+        expect(exposed.getAttribute('exposedtextbox')).toBe('group');
+        expect(box.querySelectorAll('[data-intro-font-ref]').length).toBe(1);
+      }
+    });
+
+    it('heading-first exposure: the shortcuts and the Close button are inert until the heading has been focused and settled', () => {
       jest.useFakeTimers();
-      jest.advanceTimersByTime(KEYBOARD_SHORTCUTS_FALLBACK_MS * 2);
+      const content = root().querySelector('mat-dialog-content')!;
+      const actions = root().querySelector('mat-dialog-actions')!;
+      expect([content.hasAttribute('inert'), actions.hasAttribute('inert')]).toEqual([true, true]);
+      expect(heading().closest('[inert]')).toBeNull();
+      heading().dispatchEvent(new FocusEvent('focus'));
+      jest.advanceTimersByTime(KEYBOARD_SHORTCUTS_SETTLE_MS - 1);
       fixture.detectChanges();
-      expect((fixture.nativeElement as HTMLElement).querySelector('[inert]')).toBeNull();
+      expect(content.hasAttribute('inert')).toBe(true);
+      jest.advanceTimersByTime(1);
+      fixture.detectChanges();
+      expect([content.hasAttribute('inert'), actions.hasAttribute('inert')]).toEqual([false, false]);
       jest.useRealTimers();
+    });
+
+    it('the rows (never the heading) are re-measured once the dialog is open', () => {
+      const dirs = fixture.debugElement
+        .queryAll(By.directive(IntroExposedTextDirective))
+        .map((d) => d.injector.get(IntroExposedTextDirective));
+      const spies = dirs.map((d) => jest.spyOn(d, 'refit'));
+      opened.next();
+      expect(spies[0]!.mock.calls.length).toBe(0);
+      expect(spies.slice(1).map((sp) => sp.mock.calls.length)).toEqual([1, 1, 1, 1, 1, 1, 1]);
+    });
+
+    it('the Topic Quiz header opens it with the heading as the initial focus, named by it, with no aria-describedby and focus restoration', () => {
+      const header = readFileSync(
+        join(process.cwd(), 'src/app/features/topic-quiz/session/pages/quiz/quiz-header/quiz-header.component.ts'),
+        'utf8'
+      ).replace(/\r\n/g, '\n');
+      const open = /this\.dialog\.open\(KeyboardShortcutsDialogComponent, \{[\s\S]*?\n    \}\);/.exec(header)![0];
+      expect(open).toContain("autoFocus: 'first-heading'");
+      expect(open).toContain('restoreFocus: true');
+      expect(open).toContain("ariaLabelledBy: 'ksd-title'");
+      expect(open).toContain("panelClass: 'keyboard-shortcuts-dialog'");
+      expect(open).not.toContain('ariaDescribedBy');
+      expect(open).not.toContain('Interview');
+    });
+
+    it('keeps the Close button (the single mat-dialog-close action)', () => {
+      const close = root().querySelectorAll('mat-dialog-actions button');
+      expect(close.length).toBe(1);
+      expect(close[0]!.textContent!.trim()).toBe('Close');
     });
   });
 
@@ -561,12 +657,12 @@ describe('KeyboardShortcutsDialogComponent', () => {
         surface.remove();
       });
 
-      it('Topic Quiz mode: the surface is left exactly as Material made it', async () => {
+      it('Topic Quiz mode: the same, its own surface is cleared before the heading is measured', async () => {
         const { surface, fx } = await withSurface({ mode: 'quiz' });
         fx.detectChanges();
         TestBed.inject(ApplicationRef).tick();
-        expect(surface.style.transform).toBe('scale(0.8)');
-        expect(surface.style.transition).toBe('');
+        expect(surface.style.transform).toBe('none');
+        expect(surface.style.transition).toBe('none');
         fx.destroy();
         surface.remove();
       });

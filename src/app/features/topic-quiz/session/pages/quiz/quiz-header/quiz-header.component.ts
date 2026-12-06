@@ -76,10 +76,11 @@ export class QuizHeaderComponent {
       panelClass: 'keyboard-shortcuts-dialog',
       width: '90vw',
       maxWidth: '460px',
-      autoFocus: 'dialog',
+      // Narrator: the CDK focuses the dialog heading (tabindex -1) instead of the container, and the dialog is named by that heading
+      // only (the subtitle is read in reading order, not announced a second time as a description); see KeyboardShortcutsDialogComponent.
+      autoFocus: 'first-heading',
       restoreFocus: true,
-      ariaLabelledBy: 'ksd-title',
-      ariaDescribedBy: 'ksd-desc'
+      ariaLabelledBy: 'ksd-title'
     });
   }
 }

@@ -9,9 +9,12 @@
     <span [aqpIntroExposedText]="headingText" exposedTextMode="cover" exposedSingleRow></span>
   </h2>
 } @else {
-  <h2 mat-dialog-title id="ksd-title" class="ksd-title">
-    <mat-icon aria-hidden="true">keyboard</mat-icon>
-    <span i18n>Keyboard Shortcuts</span>
+  <h2 mat-dialog-title id="ksd-title" class="ksd-title ksd-title--exposed" tabindex="-1" (focus)="onHeadingFocus()">
+    <span class="ksd-title-visible" data-intro-visible aria-hidden="true">
+      <mat-icon aria-hidden="true">keyboard</mat-icon>
+      <span data-intro-font-ref i18n>Keyboard Shortcuts</span>
+    </span>
+    <span [aqpIntroExposedText]="headingText" exposedTextMode="cover" exposedSingleRow></span>
   </h2>
 }
 
@@ -203,21 +206,41 @@
       </h3>
 
       <dl class="ksd-shortcuts">
-        <div class="ksd-row">
-          <dt><kbd>1</kbd></dt>
-          <dd i18n>Select option 1</dd>
+        <div class="ksd-row ksd-row--exposed">
+          <div class="ksd-row-box" role="group">
+            <span class="ksd-row-visible" data-intro-visible data-intro-font-ref aria-hidden="true">
+              <dt><kbd>1</kbd></dt>
+              <dd i18n>Select option 1</dd>
+            </span>
+            <span #rowText [aqpIntroExposedText]="spokenQuiz.option1" exposedTextMode="cover" exposedTextBox="group" [exposedBoxSlackEm]="0.5" exposedKeepLines></span>
+          </div>
         </div>
-        <div class="ksd-row">
-          <dt><kbd>2</kbd></dt>
-          <dd i18n>Select option 2</dd>
+        <div class="ksd-row ksd-row--exposed">
+          <div class="ksd-row-box" role="group">
+            <span class="ksd-row-visible" data-intro-visible data-intro-font-ref aria-hidden="true">
+              <dt><kbd>2</kbd></dt>
+              <dd i18n>Select option 2</dd>
+            </span>
+            <span #rowText [aqpIntroExposedText]="spokenQuiz.option2" exposedTextMode="cover" exposedTextBox="group" [exposedBoxSlackEm]="0.5" exposedKeepLines></span>
+          </div>
         </div>
-        <div class="ksd-row">
-          <dt><kbd>3</kbd></dt>
-          <dd i18n>Select option 3</dd>
+        <div class="ksd-row ksd-row--exposed">
+          <div class="ksd-row-box" role="group">
+            <span class="ksd-row-visible" data-intro-visible data-intro-font-ref aria-hidden="true">
+              <dt><kbd>3</kbd></dt>
+              <dd i18n>Select option 3</dd>
+            </span>
+            <span #rowText [aqpIntroExposedText]="spokenQuiz.option3" exposedTextMode="cover" exposedTextBox="group" [exposedBoxSlackEm]="0.5" exposedKeepLines></span>
+          </div>
         </div>
-        <div class="ksd-row">
-          <dt><kbd>4</kbd></dt>
-          <dd i18n>Select option 4</dd>
+        <div class="ksd-row ksd-row--exposed">
+          <div class="ksd-row-box" role="group">
+            <span class="ksd-row-visible" data-intro-visible data-intro-font-ref aria-hidden="true">
+              <dt><kbd>4</kbd></dt>
+              <dd i18n>Select option 4</dd>
+            </span>
+            <span #rowText [aqpIntroExposedText]="spokenQuiz.option4" exposedTextMode="cover" exposedTextBox="group" [exposedBoxSlackEm]="0.5" exposedKeepLines></span>
+          </div>
         </div>
       </dl>
     </section>
@@ -230,19 +253,29 @@
       </h3>
 
       <dl class="ksd-shortcuts">
-        <div class="ksd-row">
-          <dt><kbd aria-label="Left arrow key" i18n-aria-label>&larr;</kbd></dt>
-          <dd>
-            <mat-icon class="ksd-inline-icon" aria-hidden="true">arrow_back</mat-icon>
-            <span i18n>Previous Question</span>
-          </dd>
+        <div class="ksd-row ksd-row--exposed">
+          <div class="ksd-row-box" role="group">
+            <span class="ksd-row-visible" data-intro-visible data-intro-font-ref aria-hidden="true">
+              <dt><kbd aria-label="Left arrow key" i18n-aria-label>&larr;</kbd></dt>
+              <dd>
+                <mat-icon class="ksd-inline-icon" aria-hidden="true">arrow_back</mat-icon>
+                <span i18n>Previous Question</span>
+              </dd>
+            </span>
+            <span #rowText [aqpIntroExposedText]="spokenQuiz.previous" exposedTextMode="cover" exposedTextBox="group" [exposedBoxSlackEm]="0.5" exposedKeepLines></span>
+          </div>
         </div>
-        <div class="ksd-row">
-          <dt><kbd aria-label="Right arrow key" i18n-aria-label>&rarr;</kbd></dt>
-          <dd>
-            <mat-icon class="ksd-inline-icon" aria-hidden="true">arrow_forward</mat-icon>
-            <span i18n>Next Question</span>
-          </dd>
+        <div class="ksd-row ksd-row--exposed">
+          <div class="ksd-row-box" role="group">
+            <span class="ksd-row-visible" data-intro-visible data-intro-font-ref aria-hidden="true">
+              <dt><kbd aria-label="Right arrow key" i18n-aria-label>&rarr;</kbd></dt>
+              <dd>
+                <mat-icon class="ksd-inline-icon" aria-hidden="true">arrow_forward</mat-icon>
+                <span i18n>Next Question</span>
+              </dd>
+            </span>
+            <span #rowText [aqpIntroExposedText]="spokenQuiz.next" exposedTextMode="cover" exposedTextBox="group" [exposedBoxSlackEm]="0.5" exposedKeepLines></span>
+          </div>
         </div>
       </dl>
     </section>
@@ -255,9 +288,14 @@
       </h3>
 
       <dl class="ksd-shortcuts">
-        <div class="ksd-row">
-          <dt><kbd>Esc</kbd></dt>
-          <dd i18n>Close dialog</dd>
+        <div class="ksd-row ksd-row--exposed">
+          <div class="ksd-row-box" role="group">
+            <span class="ksd-row-visible" data-intro-visible data-intro-font-ref aria-hidden="true">
+              <dt><kbd>Esc</kbd></dt>
+              <dd i18n>Close dialog</dd>
+            </span>
+            <span #rowText [aqpIntroExposedText]="spokenQuiz.close" exposedTextMode="cover" exposedTextBox="group" [exposedBoxSlackEm]="0.5" exposedKeepLines exposedSingleRow></span>
+          </div>
         </div>
       </dl>
     </section>

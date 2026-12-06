@@ -67,7 +67,7 @@ Desktop or equivalent). It:
    (`backend/test/helpers/synthetic-quiz-bank.json`) — fixture data, never
    the real private bank.
 3. Starts a **test-only backend launcher**
-   (`e2e-cert-claim/support/launch-cert-e2e-backend.js`) on `:3000` — the
+   (`e2e/cert-claim/support/launch-cert-e2e-backend.js`) on `:3000` — the
    real `createApp()`/`CertificateClaimService` wiring, but with
    `InMemoryEmailSender` (see §2.1) instead of a real provider. Aborts if
    `:3000` is already occupied (could be a developer's own `npm run dev`
@@ -75,7 +75,7 @@ Desktop or equivalent). It:
    database).
 4. Reuses an already-running `ng serve` on `:4200` if you have one, or
    starts its own.
-5. Runs `e2e-cert-claim/certificate-claim.spec.ts` against both, then tears
+5. Runs `e2e/cert-claim/certificate-claim.spec.ts` against both, then tears
    down the Postgres container (Angular/Node are left exactly as Playwright
    found or started them).
 
@@ -105,7 +105,7 @@ path without waiting 24 hours.
 This channel cannot exist in a production process:
 
 - it is not part of `server.ts`, `createApp()`, or any file under
-  `backend/src/` — it lives entirely under `e2e-cert-claim/support/`, which
+  `backend/src/` — it lives entirely under `e2e/cert-claim/support/`, which
   nothing in `backend/` imports;
 - it is not referenced by `backend/Dockerfile`, `render.yaml`, or either
   GitHub Actions workflow;
@@ -436,7 +436,7 @@ there is no risk of a stale cached response ever being replayed for a
   `.env*` file. `backend/.dockerignore` independently excludes `test`,
   `jest.config.*`, and `.env*` too (defense in depth). `render.yaml` scopes
   the build context to `dockerContext: ./backend`, so anything outside
-  `backend/` — including all of `e2e-cert-claim/` (the Playwright suite's
+  `backend/` — including all of `e2e/cert-claim/` (the Playwright suite's
   test-only debug channel, §2.1) — is **structurally invisible** to this
   Docker build, not merely excluded by convention.
 - **Frontend bundle**: a full `ng build --configuration=production` was run

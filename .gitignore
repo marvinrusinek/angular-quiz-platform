@@ -38,7 +38,8 @@ FET_HEADING_STATE_MODEL_DESIGN.md
 # artifacts for local review, not the README's documented screenshots/
 # (which holds curated product images referenced from README.md). Never
 # committed from here.
-e2e-cert-claim/screenshots/
+e2e/cert-claim/screenshots/
+/screenshots/
 
 # Machine-specific IDE files. Only the SHARED settings are tracked: Prettier / editor
 # settings in .vscode/settings.json (and .vscode/extensions.json if added) and the

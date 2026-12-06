@@ -26,7 +26,7 @@
  *   - every debug route lives under the unmistakable path prefix
  *     `/__test_debug__/`.
  *
- * Run standalone: `node e2e-cert-claim/support/launch-cert-e2e-backend.js`
+ * Run standalone: `node e2e/cert-claim/support/launch-cert-e2e-backend.js`
  * (after ensure-cert-e2e-database.js). Also started automatically by
  * playwright.cert-e2e.config.ts's webServer entry.
  */
@@ -44,20 +44,20 @@ const path = require('node:path');
 // module target) — confirmed directly: without this, requiring app.ts
 // failed with ERR_MODULE_NOT_FOUND on an ordinary extensionless CJS
 // require, exactly what happens under the wrong `module` setting.
-process.env.TS_NODE_PROJECT = path.join(__dirname, '..', '..', 'backend', 'tsconfig.json');
-require(path.join(__dirname, '..', '..', 'backend', 'node_modules', 'ts-node', 'register'));
+process.env.TS_NODE_PROJECT = path.join(__dirname, '..', '..', '..', 'backend', 'tsconfig.json');
+require(path.join(__dirname, '..', '..', '..', 'backend', 'node_modules', 'ts-node', 'register'));
 
-const { createApp } = require(path.resolve(__dirname, '..', '..', 'backend', 'src', 'app.ts'));
-const { loadConfig } = require(path.resolve(__dirname, '..', '..', 'backend', 'src', 'config.ts'));
-const { openDatabase } = require(path.resolve(__dirname, '..', '..', 'backend', 'src', 'db', 'database.ts'));
-const { migrate } = require(path.resolve(__dirname, '..', '..', 'backend', 'src', 'db', 'migrate.ts'));
-const { createQuizRepositoryFromDatabase } = require(path.resolve(__dirname, '..', '..', 'backend', 'src', 'quiz', 'quiz.repository.ts'));
-const { createCertificateClaimRepository } = require(path.resolve(__dirname, '..', '..', 'backend', 'src', 'certificate', 'certificate-claim.repository.ts'));
-const { CertificateClaimService } = require(path.resolve(__dirname, '..', '..', 'backend', 'src', 'certificate', 'certificate-claim.service.ts'));
-const { NotificationDispatcher } = require(path.resolve(__dirname, '..', '..', 'backend', 'src', 'certificate', 'certificate-notification-dispatcher.ts'));
-const { InMemoryEmailSender } = require(path.resolve(__dirname, '..', '..', 'backend', 'src', 'certificate', 'email-sender.ts'));
-const { parseOutboxEncryptionKey } = require(path.resolve(__dirname, '..', '..', 'backend', 'src', 'certificate', 'certificate-outbox-crypto.ts'));
-const { generateToken } = require(path.resolve(__dirname, '..', '..', 'backend', 'src', 'certificate', 'certificate-token.ts'));
+const { createApp } = require(path.resolve(__dirname, '..', '..', '..', 'backend', 'src', 'app.ts'));
+const { loadConfig } = require(path.resolve(__dirname, '..', '..', '..', 'backend', 'src', 'config.ts'));
+const { openDatabase } = require(path.resolve(__dirname, '..', '..', '..', 'backend', 'src', 'db', 'database.ts'));
+const { migrate } = require(path.resolve(__dirname, '..', '..', '..', 'backend', 'src', 'db', 'migrate.ts'));
+const { createQuizRepositoryFromDatabase } = require(path.resolve(__dirname, '..', '..', '..', 'backend', 'src', 'quiz', 'quiz.repository.ts'));
+const { createCertificateClaimRepository } = require(path.resolve(__dirname, '..', '..', '..', 'backend', 'src', 'certificate', 'certificate-claim.repository.ts'));
+const { CertificateClaimService } = require(path.resolve(__dirname, '..', '..', '..', 'backend', 'src', 'certificate', 'certificate-claim.service.ts'));
+const { NotificationDispatcher } = require(path.resolve(__dirname, '..', '..', '..', 'backend', 'src', 'certificate', 'certificate-notification-dispatcher.ts'));
+const { InMemoryEmailSender } = require(path.resolve(__dirname, '..', '..', '..', 'backend', 'src', 'certificate', 'email-sender.ts'));
+const { parseOutboxEncryptionKey } = require(path.resolve(__dirname, '..', '..', '..', 'backend', 'src', 'certificate', 'certificate-outbox-crypto.ts'));
+const { generateToken } = require(path.resolve(__dirname, '..', '..', '..', 'backend', 'src', 'certificate', 'certificate-token.ts'));
 
 const { NODE_PORT, DEBUG_PORT, DB_URL, ANGULAR_URL } = require('./cert-e2e-backends');
 

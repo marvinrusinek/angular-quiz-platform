@@ -24,8 +24,7 @@ module.exports = {
   testPathIgnorePatterns: [
     '<rootDir>/node_modules/',
     '<rootDir>/dist/',
-    '<rootDir>/e2e/',
-    '<rootDir>/e2e-cert-claim/',
+    '<rootDir>/e2e/', // includes e2e/cert-claim/ (the certificate-claim Playwright suite)
     '<rootDir>/backend/'
   ],
   moduleNameMapper: {

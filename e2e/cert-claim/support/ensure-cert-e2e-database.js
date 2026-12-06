@@ -16,7 +16,7 @@
  * host, specifically to avoid the Windows/Git-Bash path-mangling that makes
  * `docker cp` with POSIX paths unreliable there.
  *
- * Run standalone: `node e2e-cert-claim/support/ensure-cert-e2e-database.js`
+ * Run standalone: `node e2e/cert-claim/support/ensure-cert-e2e-database.js`
  * Also invoked automatically by playwright.cert-e2e.config.ts's globalSetup.
  *
  * Requires Docker Desktop (or an equivalent local Docker daemon) running.
@@ -123,7 +123,7 @@ function migrateAndSeed() {
       '--file', './test/helpers/synthetic-quiz-bank.json',
       '--database-url', DB_URL
     ],
-    { cwd: require('node:path').resolve(__dirname, '..', '..', 'backend'), stdio: 'inherit' }
+    { cwd: require('node:path').resolve(__dirname, '..', '..', '..', 'backend'), stdio: 'inherit' }
   );
 }
 

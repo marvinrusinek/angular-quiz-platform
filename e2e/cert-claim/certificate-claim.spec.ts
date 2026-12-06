@@ -17,7 +17,7 @@ import { DEBUG_SENT_LOG_URL, DEBUG_MINT_EXPIRED_URL } from './support/cert-e2e-b
  * docs/runbooks/certificate-claims-runbook.md) — this spec only drives the browser
  * and the debug side-channel that exposes what the fake (InMemoryEmailSender)
  * sender captured. That channel is TEST-ONLY — see
- * e2e-cert-claim/support/launch-cert-e2e-backend.js's own doc comment for
+ * e2e/cert-claim/support/launch-cert-e2e-backend.js's own doc comment for
  * why it can never exist in a production process.
  */
 

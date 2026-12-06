@@ -257,7 +257,7 @@ describe('IntroductionComponent — API-backed question count (Stage 14 regressi
    * (`introDetailsTextSig()`), compiling to exactly ONE DOM text node —
    * confirmed via CDP to produce exactly one `StaticText` accessibility
    * node, structurally identical to a plain single-text-node paragraph's
-   * own AX shape (see e2e-cert-claim/
+   * own AX shape (see e2e/cert-claim/
    * a11y-introduction-question-count-paragraph.spec.ts for the real-
    * browser comparison against that baseline). No wrapping element
    * remains around the count, because ANY wrapping element — role or not

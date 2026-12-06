@@ -1,5 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
-import { tsQuiz } from '../e2e/helpers';
+import { tsQuiz } from '../helpers';
 
 /**
  * Reopened: a live Narrator retest still reported a spoken "space" before
@@ -20,7 +20,7 @@ import { tsQuiz } from '../e2e/helpers';
  * (confirmed separately via layout measurement: the two sentences still
  * render on separate lines).
  *
- * Lives in e2e-cert-claim/ (run via `npm run e2e:certificate`) rather than
+ * Lives in e2e/cert-claim/ (run via `npm run e2e:certificate`) rather than
  * the main e2e/ harness: the Introduction page has no dependency on
  * Interview Mode/Spring at all, and this suite already provisions its own
  * disposable local Postgres container with no Spring webServer entry — the

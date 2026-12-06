@@ -172,7 +172,7 @@ angular-quiz-platform/
 │       └── test/
 │
 ├── e2e/                             # Playwright end-to-end tests (playwright.config.ts)
-├── e2e-cert-claim/                  # Certificate-claim end-to-end tests (playwright.cert-e2e.config.ts)
+│   └── cert-claim/                  # Certificate-claim suite (its own config: playwright.cert-e2e.config.ts)
 ├── test-fixtures/                   # Synthetic fixtures (outside backend/ on purpose)
 ├── deploy/
 │   └── oracle/                      # Oracle Cloud deployment

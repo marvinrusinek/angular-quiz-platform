@@ -20,8 +20,9 @@ import { NODE_HEALTH_URL, SPRING_HEALTH_URL } from './e2e/support/e2e-backends';
  */
 export default defineConfig({
   testDir: './e2e',
-  // Support modules are helpers, not specs.
-  testIgnore: ['support/**'],
+  // Support modules are helpers, not specs. cert-claim/ is the SEPARATE certificate-claim suite: it has its own config
+  // (playwright.cert-e2e.config.ts) and database/backends, so this config must never discover it.
+  testIgnore: ['support/**', 'cert-claim/**'],
   globalSetup: './e2e/support/global-setup.ts',
   globalTeardown: './e2e/support/global-teardown.ts',
   fullyParallel: false,

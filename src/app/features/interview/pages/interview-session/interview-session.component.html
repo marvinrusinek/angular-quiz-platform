@@ -28,8 +28,8 @@
 } @else if (currentQuestion(); as q) {
   <div class="interview-session">
     <header class="interview-session__bar">
-      <!-- Programmatic focus target (tabindex -1, never a Tab stop): focus lands here whenever a question is presented, so Narrator
-           announces "Angular Assessment" once and Down Arrow then walks the assessment in reading order. -->
+      <!-- The page title. Not a focus target any more (never a Tab stop, tabindex -1 kept): focus lands on the QUESTION TEXT below
+           whenever a question is presented, so Narrator announces the question itself. -->
       <h1 #assessmentHeading class="interview-session__title" tabindex="-1" i18n>Angular Assessment</h1>
 
       <div class="interview-session__meta">

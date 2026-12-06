@@ -91,8 +91,9 @@ export class InterviewSessionComponent implements OnInit, OnDestroy {
 
   private readonly shortcutsBtn =
     viewChild<ElementRef<HTMLButtonElement>>('shortcutsBtn');
-  private readonly assessmentHeading =
-    viewChild<ElementRef<HTMLElement>>('assessmentHeading');
+  /** The question text (the h3 inside the question box): the focus target whenever a question is presented. */
+  private readonly questionHeading =
+    viewChild<ElementRef<HTMLElement>>('questionHeading');
   private readonly submitConfirm = viewChild(
     InterviewSubmitConfirmationComponent
   );
@@ -117,37 +118,47 @@ export class InterviewSessionComponent implements OnInit, OnDestroy {
    * below does NOT fix this — a live-region text change only queues
    * politely behind whatever Narrator is already speaking; it never
    * interrupts it. An explicit DOM focus event does. This moves focus,
-   * ONCE, to the "Angular Assessment" heading (`tabindex="-1"`, not a real Tab stop)
-   * the first time a real question renders (starting or resuming an assessment) — giving Narrator a genuine
-   * new focus target to interrupt stale queued speech with.
-   * Only once, on entry/resume: in-session navigation is handled separately by focusAssessmentHeadingAfterRender()
+   * ONCE, to the QUESTION TEXT (the `tabindex="-1"` h3 in the question box, not a real Tab stop; it used to be the
+   * "Angular Assessment" heading above it) the first time a real question renders (starting or resuming an assessment) —
+   * giving Narrator a genuine new focus target, and the question itself, to interrupt stale queued speech with.
+   * Only once, on entry/resume: in-session navigation is handled separately by focusQuestionAfterRender()
    * (called from onNavigate), so answering, marking for review, the timer, full screen and the theme never move focus.
    */
   private hasFocusedFirstQuestion = false;
   private readonly injector = inject(Injector);
   private readonly focusFirstQuestionEffect = effect(() => {
     if (this.hasFocusedFirstQuestion || !this.currentQuestion()) return;
-    const heading = this.assessmentHeading()?.nativeElement;
-    if (!heading) return;
+    const question = this.questionHeading()?.nativeElement;
+    if (!question) return;
     this.hasFocusedFirstQuestion = true;
-    heading.focus();
+    this.focusQuestion(question);
   });
 
   /**
    * After an EXPLICIT question change (Next, Previous, a paginator number, the arrow-key shortcuts: all end in
-   * onNavigate), move focus to the "Angular Assessment" heading once the new question has rendered, so Narrator announces
-   * the heading once and Down Arrow walks the assessment from the top (it does not jump to the question text or a button).
-   * afterNextRender (not an immediate focus) so the new question is in the DOM; preventScroll because onNavigate already
-   * scrolls to the top.
+   * onNavigate), move focus to the question text once the new question has rendered, so Narrator announces the question itself
+   * and Down Arrow walks on from it through the options and the paginator. afterNextRender (not an immediate focus) so the new
+   * question is in the DOM.
    */
-  private focusAssessmentHeadingAfterRender(): void {
+  private focusQuestionAfterRender(): void {
     afterNextRender(
-      () =>
-        this.assessmentHeading()?.nativeElement.focus({ preventScroll: true }),
-      {
-        injector: this.injector
-      }
+      () => {
+        const question = this.questionHeading()?.nativeElement;
+        if (question) this.focusQuestion(question);
+      },
+      { injector: this.injector }
     );
+  }
+
+  /**
+   * Focus the question text WITHOUT scrolling (the page is already at the top: scrollToTopOnEntry on entry, onNavigate's
+   * scroll on a change). The question element is the same node for every question, so when it already has focus (an arrow-key
+   * shortcut pressed twice) a plain focus() would be a no-op and Narrator would hear nothing for the new question: blur first
+   * so that a real focus event is always delivered.
+   */
+  private focusQuestion(question: HTMLElement): void {
+    if (document.activeElement === question) question.blur();
+    question.focus({ preventScroll: true });
   }
   /** Which message the retry card shows: service unreachable vs. status unconfirmed. */
   readonly errorReason = this.session.errorReason;
@@ -391,7 +402,7 @@ export class InterviewSessionComponent implements OnInit, OnDestroy {
     if (this.navigationBlocked()) return;
     const changed = index !== this.currentIndex();
     this.session.setCurrentIndex(index); // also persists v2 currentIndex
-    if (changed) this.focusAssessmentHeadingAfterRender();
+    if (changed) this.focusQuestionAfterRender();
     try {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {

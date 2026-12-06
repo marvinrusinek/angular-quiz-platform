@@ -255,6 +255,8 @@ describe('rendering', () => {
    */
   const titleEl = (): HTMLElement =>
     fixture.nativeElement.querySelector('.interview-session__title');
+  const questionEl = (): HTMLElement =>
+    fixture.nativeElement.querySelector('.interview-question');
   const settleRender = (): void => {
     fixture.detectChanges();
     TestBed.inject(ApplicationRef).tick();
@@ -267,30 +269,57 @@ describe('rendering', () => {
     return other;
   };
 
-  it('moves focus to the "Angular Assessment" heading once the first question renders (start / resume)', () => {
+  it('moves focus to the QUESTION TEXT once the first question renders (start)', () => {
     render();
-    expect(document.activeElement).toBe(titleEl());
-    expect(titleEl().textContent).toContain('Angular Assessment');
-    expect(titleEl().tagName).toBe('H1');
-    expect(titleEl().getAttribute('tabindex')).toBe('-1');
+    expect(document.activeElement).toBe(questionEl());
+    expect(questionEl().textContent).toContain(QUESTIONS[0]!.questionText);
+    expect(questionEl().tagName).toBe('H3');
+    expect(questionEl().getAttribute('tabindex')).toBe('-1');
   });
 
-  it('does not move focus to the question text or the full screen button', () => {
+  it('does not focus the "Angular Assessment" heading, the full screen button or an option', () => {
     render();
-    expect(document.activeElement).not.toBe(
-      fixture.nativeElement.querySelector('.interview-question')
-    );
+    expect(titleEl().textContent).toContain('Angular Assessment');
+    expect(document.activeElement).not.toBe(titleEl());
     expect(document.activeElement).not.toBe(
       fixture.nativeElement.querySelector('.ai-fullscreen-btn')
     );
+    expect(
+      (document.activeElement as HTMLElement).closest('aqp-interview-options')
+    ).toBeNull();
   });
 
-  it('moves focus to the heading after every question change (Next, Previous), once rendered', () => {
+  it('a RESUMED assessment focuses the question text of the question it resumes at, not the first one or the heading', () => {
+    backend = TestBed.inject(BackendInterviewSessionService);
+    backend.activateCreatedSession(session(), TOKEN);
+    backend.setCurrentIndex(2); // what hydrating a saved reference does before the page renders
+    fixture = TestBed.createComponent(InterviewSessionComponent);
+    rendered = true;
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    expect(component.currentIndex()).toBe(2);
+    expect(document.activeElement).toBe(questionEl());
+    expect(questionEl().textContent).toContain(QUESTIONS[2]!.questionText);
+    expect(document.activeElement).not.toBe(titleEl());
+  });
+
+  it('focuses the question WITHOUT scrolling (the page is already at the top)', () => {
+    const spy = jest.spyOn(HTMLElement.prototype, 'focus');
+    render();
+    const onQuestion = spy.mock.instances
+      .map((el, i) => ({ el: el as unknown as HTMLElement, args: spy.mock.calls[i] }))
+      .filter((c) => c.el === questionEl());
+    expect(onQuestion.length).toBe(1);
+    expect(onQuestion[0]!.args[0]).toEqual({ preventScroll: true });
+    spy.mockRestore();
+  });
+
+  it('moves focus to the question text after every question change (Next, Previous), once rendered', () => {
     render();
     const other = parkFocus();
     component.onNavigate(1);
     settleRender();
-    expect(document.activeElement).toBe(titleEl());
+    expect(document.activeElement).toBe(questionEl());
     expect(
       fixture.nativeElement.querySelector('.interview-question').textContent
     ).toContain(QUESTIONS[1]!.questionText);
@@ -298,14 +327,14 @@ describe('rendering', () => {
     other.focus();
     component.onNavigate(0);
     settleRender();
-    expect(document.activeElement).toBe(titleEl());
+    expect(document.activeElement).toBe(questionEl());
     expect(
       fixture.nativeElement.querySelector('.interview-question').textContent
     ).toContain(QUESTIONS[0]!.questionText);
     other.remove();
   });
 
-  it('moves focus to the heading when the Next / Previous buttons and a paginator number are used', () => {
+  it('moves focus to the question text when the Next / Previous buttons and a paginator number are used', () => {
     render(new Map([['rxjs:q:0', [101]]])); // Next needs an answer on the current question
     const root = fixture.nativeElement as HTMLElement;
     const byLabel = (l: string): HTMLButtonElement | null =>
@@ -316,36 +345,70 @@ describe('rendering', () => {
     next.click();
     settleRender();
     expect(component.currentIndex()).toBe(1);
-    expect(document.activeElement).toBe(titleEl());
+    expect(document.activeElement).toBe(questionEl());
 
     const prev = byLabel('Previous question')!;
     prev.focus();
     prev.click();
     settleRender();
     expect(component.currentIndex()).toBe(0);
-    expect(document.activeElement).toBe(titleEl());
+    expect(document.activeElement).toBe(questionEl());
 
     const numbered = byLabel('Go to question 2')!;
     numbered.focus();
     numbered.click();
     settleRender();
     expect(component.currentIndex()).toBe(1);
-    expect(document.activeElement).toBe(titleEl());
+    expect(document.activeElement).toBe(questionEl());
   });
 
-  it('moves focus to the heading when the arrow-key shortcuts change the question', () => {
+  it('moves focus to the question text when the arrow-key shortcuts change the question', () => {
     render(new Map([['rxjs:q:0', [101]]]));
     const other = parkFocus();
     component.onGlobalKey(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
     settleRender();
     expect(component.currentIndex()).toBe(1);
-    expect(document.activeElement).toBe(titleEl());
+    expect(document.activeElement).toBe(questionEl());
 
     other.focus();
     component.onGlobalKey(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
     settleRender();
     expect(component.currentIndex()).toBe(0);
-    expect(document.activeElement).toBe(titleEl());
+    expect(document.activeElement).toBe(questionEl());
+    other.remove();
+  });
+
+  it('delivers a real focus event for EVERY question change, also when the question text already has focus (arrow key pressed repeatedly)', () => {
+    render(new Map([['rxjs:q:0', [101]]]));
+    const q = questionEl();
+    expect(document.activeElement).toBe(q);
+    const events: string[] = [];
+    q.addEventListener('focus', () => events.push('focus'));
+    q.addEventListener('blur', () => events.push('blur'));
+    component.onGlobalKey(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    settleRender();
+    expect(component.currentIndex()).toBe(1);
+    expect(document.activeElement).toBe(q);
+    expect(q.textContent).toContain(QUESTIONS[1]!.questionText);
+    expect(events).toEqual(['blur', 'focus']); // not a silent no-op: Narrator gets a new focus event
+    component.onGlobalKey(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+    settleRender();
+    expect(component.currentIndex()).toBe(0);
+    expect(events).toEqual(['blur', 'focus', 'blur', 'focus']);
+  });
+
+  it('the question text is focused once per change (no double focus) and the focus never lands on the old heading in between', () => {
+    render(new Map([['rxjs:q:0', [101]]]));
+    const spy = jest.spyOn(HTMLElement.prototype, 'focus');
+    const other = parkFocus();
+    spy.mockClear();
+    component.onNavigate(1);
+    settleRender();
+    const targets = (spy.mock.instances as unknown as HTMLElement[]).filter(
+      (el) => el !== other
+    );
+    expect(targets).toEqual([questionEl()]);
+    spy.mockRestore();
     other.remove();
   });
 
@@ -578,14 +641,14 @@ describe('saving', () => {
 });
 
 describe('navigation', () => {
-  it('opens at the TOP (arriving from the long builder page) and then focuses the Angular Assessment heading', () => {
+  it('opens at the TOP (arriving from the long builder page) and then focuses the question text', () => {
     const scrollTo = jest
       .spyOn(window, 'scrollTo')
       .mockImplementation(() => undefined);
     render();
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0 });
     expect(document.activeElement).toBe(
-      fixture.nativeElement.querySelector('.interview-session__title')
+      fixture.nativeElement.querySelector('.interview-question')
     );
     scrollTo.mockRestore();
   });
@@ -600,7 +663,7 @@ describe('navigation', () => {
     render();
     expect(scrollTo).not.toHaveBeenCalled();
     expect(document.activeElement).toBe(
-      fixture.nativeElement.querySelector('.interview-session__title')
+      fixture.nativeElement.querySelector('.interview-question')
     ); // focus is unaffected
     scrollTo.mockRestore();
   });
@@ -622,12 +685,12 @@ describe('navigation', () => {
     expect(component.currentIndex()).toBe(0);
   });
 
-  it('repeated non-sequential navigation reaches every question (answered, unanswered, skipped), keeping answers, the timer and the heading focus', async () => {
+  it('repeated non-sequential navigation reaches every question (answered, unanswered, skipped), keeping answers, the timer and the question focus', async () => {
     render(new Map([['rxjs:q:0', [101]]]));
     const timer = TestBed.inject(BackendInterviewTimerService);
     const remaining = timer.remainingSeconds();
     const heading = (): HTMLElement =>
-      fixture.nativeElement.querySelector('.interview-session__title');
+      fixture.nativeElement.querySelector('.interview-question');
     const root = fixture.nativeElement as HTMLElement;
     const goTo = (n: number): void => {
       const btn = root.querySelector<HTMLButtonElement>(
@@ -759,14 +822,14 @@ describe('Narrator text: Time remaining, Question X of Y and Focus changes are o
     }
   });
 
-  it('keeps the Angular Assessment heading focus: none of the three steals it', () => {
+  it('keeps the question text focus: none of the three steals it', () => {
     render();
     expect(document.activeElement).toBe(
-      root().querySelector('.interview-session__title')
+      root().querySelector('.interview-question')
     );
     loseFocus();
     expect(document.activeElement).toBe(
-      root().querySelector('.interview-session__title')
+      root().querySelector('.interview-question')
     );
   });
 });

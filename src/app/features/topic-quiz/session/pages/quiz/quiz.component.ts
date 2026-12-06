@@ -1190,7 +1190,12 @@ export class QuizComponent implements OnInit, AfterViewInit {
     >(ConfirmDialogComponent, {
       width: '360px',
       panelClass: 'themed-confirm-dialog',
-      autoFocus: 'dialog',
+      // Narrator: the CDK focuses the dialog heading (tabindex -1) instead of the container; see ConfirmDialogComponent. Closing (Cancel,
+      // Escape or Restart) returns focus to the Restart Quiz button that opened it.
+      autoFocus: 'first-heading',
+      restoreFocus: true,
+      // The dialog is named by the inner heading (the outer title box is only layout).
+      ariaLabelledBy: 'confirm-dialog-title',
       data: {
         title: 'Restart the quiz?',
         message: 'Your progress will be lost.',

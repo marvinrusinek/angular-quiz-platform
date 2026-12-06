@@ -206,3 +206,11 @@ the heading focus, 2 s fallback), the surface scale cleared in the first render 
 group box exposing ONE phrase (for example "1 key, Select option 1") in the cover layout, with the post-open re-measure, the half-em width allowance and
 keepLines; the last row exposes a single line. Measured in a headless browser (two loads): focus on the heading, surface transform none, exposed heading
 enclosing the visible icon and text, every row exactly its row height plus the width allowance, focus restored to the opener after Escape.
+
+### Topic Quiz "Restart the quiz?" confirmation (ConfirmDialogComponent)
+
+Same recipe, applied to the generic themed confirmation (only opened by the Restart Quiz button): exposed-text heading (`tabindex="-1"`, focused by the CDK via
+`autoFocus: 'first-heading'`, single-row cover), the message as ONE exposed phrase (cover, content box, `exposedKeepLines`, inside a paragraph that keeps the old
+look), the message and the buttons inert until 500 ms after the heading focus (2 s fallback), and the component clears Material's scale-in on its own surface in
+the first render hook. `restoreFocus: true` returns focus to the Restart Quiz button for Cancel, Escape and Restart. Measured in a headless browser (three loads):
+focus on the heading, surface transform none, exposed heading and message rectangles equal to the visible text within 0.3 px, Cancel and Escape restore focus.

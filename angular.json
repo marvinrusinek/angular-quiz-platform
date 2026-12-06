@@ -89,6 +89,11 @@
           "type": "service",
           "skipTests": false
         },
+        "@schematics/angular:pipe": {
+          "typeSeparator": ".",
+          "standalone": true,
+          "skipTests": false
+        },
         "@schematics/angular:interceptor": {
           "typeSeparator": ".",
           "skipTests": false

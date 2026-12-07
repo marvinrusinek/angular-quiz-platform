@@ -7,6 +7,7 @@ import { PracticeSessionService } from '@features/weak-areas-practice/services/p
 import { signal } from '@angular/core';
 import { of } from 'rxjs';
 import { provideRouter, Router } from '@angular/router';
+import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { provideHttpClient } from '@angular/common/http';
@@ -20,6 +21,7 @@ import {
   INTERVIEW_API_BASE_URL
 } from '@shared/tokens/api-base-url.token';
 
+import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
 import { QuizSelectionComponent } from './quiz-selection.component';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { AchievementService } from '@features/progress/services/achievements/achievement.service';
@@ -1244,6 +1246,75 @@ describe('QuizSelectionComponent — tile keyboard accessibility', () => {
     expect(activateBtn).not.toBeNull();
     expect(activateBtn!.tagName).toBe('BUTTON');
     expect(activateBtn!.getAttribute('type')).toBe('button');
+  });
+
+  // NARRATOR (header slogan): "Learn • Practice • Assess • Improve" is ONE group, read as one phrase with one box. The animated
+  // words and bullets are the visible copy, hidden from assistive technology; one transparent text node holds the whole phrase
+  // (the established exposed-text pattern). Narrator behaviour is verified by hand; this pins the structure that makes it work.
+  describe('header slogan: one phrase, one stop, one box', () => {
+    const SLOGAN = 'Learn • Practice • Assess • Improve';
+    const sloganGroup = (
+      fixture: ComponentFixture<QuizSelectionComponent>
+    ): HTMLElement =>
+      fixture.nativeElement.querySelector('.qd-brand__tagline') as HTMLElement;
+
+    it('is a group of the aria-hidden animated words and exactly ONE exposed text node holding the whole phrase', () => {
+      const { fixture } = render();
+      const group = sloganGroup(fixture);
+      expect(group.getAttribute('role')).toBe('group');
+      // exactly two children: the hidden visible copy and the one exposed node
+      expect(group.children.length).toBe(2);
+      const visible = group.children[0] as HTMLElement;
+      expect(visible.hasAttribute('data-intro-visible')).toBe(true);
+      expect(visible.getAttribute('aria-hidden')).toBe('true');
+      const exposed = group.children[1] as HTMLElement;
+      expect(exposed.classList.contains('intro-exposed-text')).toBe(true);
+      expect(exposed.hasAttribute('aria-hidden')).toBe(false);
+      expect(exposed.textContent).toBe(SLOGAN);
+      expect(group.querySelectorAll('.intro-exposed-text').length).toBe(1);
+    });
+
+    it('keeps the exact wording, the bullets and four animated words in the visible copy, none of it a stop of its own', () => {
+      const { fixture } = render();
+      const group = sloganGroup(fixture);
+      const visible = group.children[0] as HTMLElement;
+      expect(
+        (visible.textContent ?? '').split(/\s+/).filter(Boolean).join(' ')
+      ).toBe(SLOGAN);
+      expect(
+        Array.from(visible.querySelectorAll('.tw:not(.tw--dot)')).map(
+          (word) => word.textContent
+        )
+      ).toEqual(['Learn', 'Practice', 'Assess', 'Improve']);
+      expect(visible.querySelectorAll('.tw--dot').length).toBe(3);
+      // every word and bullet lives inside the aria-hidden visible copy
+      for (const part of Array.from(group.querySelectorAll('.tw'))) {
+        expect(part.closest('[aria-hidden="true"]')).toBe(visible);
+      }
+      // not a list, no heading level, nothing focusable
+      expect(
+        group.querySelector('ul, ol, li, h1, h2, h3, a, button, [tabindex]')
+      ).toBeNull();
+    });
+
+    it('measures the exposed box again once the LAST word has finished its entrance (the words move with a transform)', () => {
+      const { fixture } = render();
+      const group = sloganGroup(fixture);
+      const exposedDirective = fixture.debugElement
+        .queryAll(By.directive(IntroExposedTextDirective))
+        .find((element) => element.nativeElement.parentElement === group)
+        ?.injector.get(IntroExposedTextDirective);
+      expect(exposedDirective).toBeDefined();
+      const refit = jest
+        .spyOn(exposedDirective as IntroExposedTextDirective, 'refit')
+        .mockImplementation(() => undefined);
+      // an earlier word finishing does not refit...
+      group.querySelector('.tw--1')?.dispatchEvent(new Event('animationend'));
+      expect(refit).not.toHaveBeenCalled();
+      // ...the last one does
+      group.querySelector('.tw--4')?.dispatchEvent(new Event('animationend'));
+      expect(refit).toHaveBeenCalledTimes(1);
+    });
   });
 
   // The theme toggle comes BEFORE the GitHub control (DOM = visual = Tab order). The GitHub control is a native button

@@ -12,9 +12,15 @@
             i18n-alt
           />
         </div>
-        <!-- The wording is unchanged and stays one paragraph (one phrase for assistive technology); each word and bullet is its own
-             inline span only so it can enter in turn. Plain spaces keep the words separated. -->
-        <p class="qd-brand__tagline" i18n><span class="tw tw--1">Learn</span>&ngsp;<span class="tw tw--dot">•</span>&ngsp;<span class="tw tw--2">Practice</span>&ngsp;<span class="tw tw--dot">•</span>&ngsp;<span class="tw tw--3">Assess</span>&ngsp;<span class="tw tw--dot">•</span>&ngsp;<span class="tw tw--4">Improve</span></p>
+        <!-- NARRATOR: the slogan is ONE group, read as one phrase with one box. The animated words and bullets are the visible
+             copy (aria-hidden, marked data-intro-visible); one transparent text node holding the whole phrase is laid over
+             them (see IntroExposedTextDirective), so there is one stop, no separate word or bullet stops, and one rectangle that
+             surrounds all four words and the bullets. The words slide in with a transform, which the directive's observers do
+             not see, so the box is measured again once the last word has finished (onTaglineAnimationEnd). -->
+        <div class="qd-brand__tagline" role="group">
+          <span class="qd-brand__tagline-visible" data-intro-visible aria-hidden="true" i18n><span class="tw tw--1">Learn</span>&ngsp;<span class="tw tw--dot">•</span>&ngsp;<span class="tw tw--2">Practice</span>&ngsp;<span class="tw tw--dot">•</span>&ngsp;<span class="tw tw--3">Assess</span>&ngsp;<span class="tw tw--dot">•</span>&ngsp;<span class="tw tw--4" (animationend)="onTaglineAnimationEnd()">Improve</span></span>
+          <span #taglineExposed [aqpIntroExposedText]="taglinePhrase" exposedTextMode="cover" exposedSingleRow></span>
+        </div>
       </div>
 
       <div class="qd-header__actions">

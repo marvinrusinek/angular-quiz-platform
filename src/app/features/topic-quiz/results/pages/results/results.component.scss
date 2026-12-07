@@ -45,16 +45,8 @@ mat-card {
   animation: slideUp 0.5s ease-out;
 }
 
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
+// `slideUp` (fade + rise) is defined once in src/styles.scss and shared with the
+// Quiz Selection header logo.
 // ============================================================
 // CARD HEADER - Hamburger (left), Title (center), Logo (right)
 // ============================================================

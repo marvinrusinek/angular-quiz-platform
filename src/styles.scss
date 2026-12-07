@@ -412,6 +412,20 @@ mat-card {
   background: #193b48;
 }
 
+// Shared entrance: fade in while rising 30px. Used by the Topic Quiz Results card
+// (and so its logo) and by the Quiz Selection header logo. Defined here, not in a
+// component, because component keyframes are private to that component.
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @keyframes spin {
   0%,
   100% {

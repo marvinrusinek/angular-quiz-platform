@@ -42,8 +42,10 @@
   <div class="qd-page">
     <section class="qd-hero">
       <div class="qd-hero__copy">
+        <!-- The slogan is unchanged; each word is its own inline span only so it can enter in turn. The words stay in one text
+             flow separated by plain spaces, so assistive technology still reads one heading. -->
         <h1 id="qd-hero-title" class="qd-hero__title" i18n>
-          Master Angular with Interactive Quizzes
+          <span class="qd-word">Master</span>&ngsp;<span class="qd-word qd-word--warm">Angular</span>&ngsp;<span class="qd-word">with</span>&ngsp;<span class="qd-word qd-word--cool">Interactive</span>&ngsp;<span class="qd-word qd-word--cool">Quizzes</span>
         </h1>
         <!-- One group, one reading stop: the subtitle and the version note are hidden from AT and the group exposes ONE text
              item (see IntroExposedTextDirective), so Narrator reads them together as a single passage. -->
@@ -66,7 +68,7 @@
                  text item with the FINAL count (see IntroExposedTextDirective), laid over the visible number AND label, so
                  Narrator reads "20 Topics" once and draws one box. The counter animation only touches the hidden visible
                  copy. -->
-            <span class="stat" role="group">
+            <span class="stat stat--topics" role="group">
               <span class="stat-visible" data-intro-visible aria-hidden="true">
                 <span class="stat-num" [aqpCountUp]="quizStats().quizCount" [countUpDelay]="0"></span>
                 <span class="stat-label" data-intro-font-ref i18n>Topics</span>
@@ -74,7 +76,7 @@
               <span [aqpIntroExposedText]="quizCountAccessibleLabelSig()" exposedTextMode="cover"></span>
             </span>
             <span class="stat-divider" aria-hidden="true"></span>
-            <span class="stat" role="group">
+            <span class="stat stat--questions" role="group">
               <span class="stat-visible" data-intro-visible aria-hidden="true">
                 <span class="stat-num" [aqpCountUp]="quizStats().questionCount" [countUpDelay]="140"></span>
                 <span class="stat-label" data-intro-font-ref i18n>Questions</span>

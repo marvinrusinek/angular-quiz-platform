@@ -186,19 +186,59 @@ aqp-quiz-selection {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 24px;
-    margin: 0 0 16px;
-    padding: 32px 40px;
-    border-radius: 16px;
+    gap: 32px;
+    margin: 0 0 18px;
+    padding: 44px 52px;
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
     background:
       radial-gradient(
-        ellipse at 82% 120%,
-        rgba(126, 105, 255, 0.55),
-        transparent 55%
+        ellipse 38% 75% at 14% 118%,
+        rgba(34, 211, 238, 0.42),
+        transparent 65%
       ),
-      linear-gradient(110deg, #5b2fb0 0%, #5a3fcf 48%, #3f5bd9 100%);
+      radial-gradient(
+        ellipse 42% 80% at 92% -8%,
+        rgba(244, 114, 182, 0.5),
+        transparent 62%
+      ),
+      linear-gradient(118deg, #3b1d93 0%, #5b34d8 42%, #2f6cff 100%);
+    box-shadow:
+      0 22px 44px -18px rgba(54, 32, 170, 0.6),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22);
     color: #fff;
     overflow: hidden;
+  }
+
+  // Decorative accents (never intercept input, sit under the content):
+  // a dot grid fading out to the left, and a soft ring behind the laptop.
+  .qd-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(
+      rgba(255, 255, 255, 0.22) 1.2px,
+      transparent 1.6px
+    );
+    background-size: 24px 24px;
+    mask-image: linear-gradient(to left, #000 0%, transparent 62%);
+    pointer-events: none;
+  }
+
+  .qd-hero::after {
+    content: '';
+    position: absolute;
+    right: -90px;
+    top: 50%;
+    width: 440px;
+    height: 440px;
+    transform: translateY(-50%);
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow:
+      0 0 0 46px rgba(255, 255, 255, 0.04),
+      0 0 0 92px rgba(255, 255, 255, 0.025);
+    pointer-events: none;
   }
 
   .qd-hero__copy {
@@ -209,11 +249,38 @@ aqp-quiz-selection {
   }
 
   .qd-hero__title {
-    margin: 0 0 10px;
-    font-size: clamp(26px, 3.6vw, 40px);
+    margin: 0 0 14px;
+    font-size: clamp(30px, 4.4vw, 54px);
     font-weight: 800;
-    line-height: 1.15;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
     color: #fff;
+    text-shadow: 0 3px 18px rgba(20, 8, 90, 0.35);
+  }
+
+  // One word of the slogan. Inline-block so it can slide in on its own; the
+  // text itself is unchanged.
+  .qd-word {
+    display: inline-block;
+  }
+
+  .qd-word--warm,
+  .qd-word--cool {
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    text-shadow: none;
+    filter: drop-shadow(0 2px 10px rgba(20, 8, 90, 0.3));
+  }
+
+  .qd-word--warm {
+    background-image: linear-gradient(95deg, #ffe7a3 0%, #ffb08f 55%, #ff86b8);
+  }
+
+  .qd-word--cool {
+    background-image: linear-gradient(95deg, #b6f5dc 0%, #8fe3ff 60%, #a9c4ff);
   }
 
   // The Narrator group around the subtitle and the version note (see the template). It generates the same layout as the
@@ -224,16 +291,17 @@ aqp-quiz-selection {
 
   .qd-hero__sub {
     margin: 0;
-    font-size: clamp(15px, 1.6vw, 18px);
-    line-height: 1.5;
-    color: rgba(255, 255, 255, 0.94);
+    font-size: clamp(16px, 1.7vw, 19px);
+    line-height: 1.55;
+    letter-spacing: 0.005em;
+    color: rgba(255, 255, 255, 0.95);
   }
 
   .version-note {
     margin: 10px 0 0;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 600;
-    letter-spacing: 0.3px;
+    letter-spacing: 0.04em;
     color: rgba(255, 255, 255, 0.9);
   }
 
@@ -246,15 +314,16 @@ aqp-quiz-selection {
 
   // Decorative laptop, drawn in CSS: it carries no information.
   .qd-laptop {
-    width: 230px;
+    width: 300px;
+    filter: drop-shadow(0 22px 26px rgba(15, 8, 75, 0.45));
   }
 
   .qd-laptop__screen {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 12px;
-    height: 128px;
+    gap: 14px;
+    height: 166px;
     border: 5px solid rgba(255, 255, 255, 0.55);
     border-bottom-width: 7px;
     border-radius: 10px 10px 0 0;
@@ -262,12 +331,12 @@ aqp-quiz-selection {
   }
 
   .qd-laptop__logo {
-    width: 56px;
-    height: 56px;
+    width: 72px;
+    height: 72px;
   }
 
   .qd-laptop__code {
-    font-size: 34px;
+    font-size: 44px;
     font-weight: 300;
     color: rgba(255, 255, 255, 0.85);
   }
@@ -279,28 +348,51 @@ aqp-quiz-selection {
     background: rgba(255, 255, 255, 0.6);
   }
 
-  // Catalog counters, shown as a translucent strip inside the hero.
+  // Catalog counters: one distinct block per figure, each with its own accent.
   .quiz-stats {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 10px 22px;
+    align-items: stretch;
+    gap: 12px;
     width: fit-content;
     max-width: 100%;
-    margin: 20px 0 0;
-    padding: 10px 20px;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.14);
+    margin: 26px 0 0;
 
     .stat {
+      --stat-accent: #fff;
       position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
+      min-width: 112px;
+      padding: 15px 20px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 16px;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.2),
+        rgba(255, 255, 255, 0.09)
+      );
+      box-shadow:
+        0 8px 18px -10px rgba(20, 8, 90, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(6px);
       line-height: 1.05;
       color: #fff;
       white-space: nowrap;
+
+      // A short accent bar on the top edge of each block.
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 50%;
+        width: 34px;
+        height: 3px;
+        transform: translateX(-50%);
+        border-radius: 0 0 3px 3px;
+        background: var(--stat-accent);
+      }
 
       // Holds the number and the label so they can be hidden from AT as one unit; it generates no box, so the layout
       // is exactly as before (the number and label are still the flex items of .stat).
@@ -311,8 +403,9 @@ aqp-quiz-selection {
       .stat-num {
         display: inline-block;
         min-width: 1ch;
-        font-size: 26px;
+        font-size: 32px;
         font-weight: 800;
+        letter-spacing: -0.02em;
         font-variant-numeric: tabular-nums;
 
         &.count-up-pop {
@@ -321,17 +414,37 @@ aqp-quiz-selection {
       }
 
       .stat-label {
-        margin-top: 3px;
-        font-size: 12px;
+        margin-top: 6px;
+        font-size: 11.5px;
         font-weight: 700;
-        letter-spacing: 0.6px;
+        letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: rgba(255, 255, 255, 0.88);
+        color: rgba(255, 255, 255, 0.9);
       }
     }
 
     .difficulty-stats {
       display: contents;
+    }
+
+    .stat--topics {
+      --stat-accent: #7dd3fc;
+    }
+
+    .stat--questions {
+      --stat-accent: #c4b5fd;
+    }
+
+    .stat.level-beginner {
+      --stat-accent: #86efac;
+    }
+
+    .stat.level-intermediate {
+      --stat-accent: #fcd34d;
+    }
+
+    .stat.level-advanced {
+      --stat-accent: #fda4af;
     }
 
     .stat.level-beginner .stat-num {
@@ -346,11 +459,9 @@ aqp-quiz-selection {
       color: #ffb9ae;
     }
 
+    // The blocks separate themselves; the old dividers are retired.
     .stat-divider {
-      width: 2px;
-      height: 40px;
-      border-radius: 1px;
-      background: rgba(255, 255, 255, 0.75);
+      display: none;
     }
   }
 
@@ -906,7 +1017,128 @@ aqp-quiz-selection {
   }
 }
 
+// One-time hero entrance, played once when the page mounts. The slogan words and
+// the decorative laptop slide into place. The stat blocks and the subtitle use
+// OPACITY ONLY: the Narrator exposed text is measured against them, and a
+// ResizeObserver ignores transforms.
+@keyframes qd-hero-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes qd-word-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.4em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes qd-hero-art-in {
+  from {
+    opacity: 0;
+    transform: translateX(28px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.quiz-dashboard {
+  .qd-word {
+    animation: qd-word-in 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .qd-word:nth-of-type(1) {
+    animation-delay: 60ms;
+  }
+
+  .qd-word:nth-of-type(2) {
+    animation-delay: 170ms;
+  }
+
+  .qd-word:nth-of-type(3) {
+    animation-delay: 280ms;
+  }
+
+  .qd-word:nth-of-type(4) {
+    animation-delay: 390ms;
+  }
+
+  .qd-word:nth-of-type(5) {
+    animation-delay: 500ms;
+  }
+
+  .qd-hero__intro {
+    animation: qd-hero-fade 560ms ease-out 560ms both;
+  }
+
+  .qd-hero .quiz-stats .stat {
+    animation: qd-hero-fade 520ms ease-out both;
+  }
+
+  .qd-hero .quiz-stats .stat--topics {
+    animation-delay: 700ms;
+  }
+
+  .qd-hero .quiz-stats .stat--questions {
+    animation-delay: 780ms;
+  }
+
+  .qd-hero .quiz-stats .stat.level-beginner {
+    animation-delay: 860ms;
+  }
+
+  .qd-hero .quiz-stats .stat.level-intermediate {
+    animation-delay: 940ms;
+  }
+
+  .qd-hero .quiz-stats .stat.level-advanced {
+    animation-delay: 1020ms;
+  }
+
+  .qd-hero__art {
+    animation: qd-hero-art-in 800ms cubic-bezier(0.22, 1, 0.36, 1) 250ms both;
+  }
+}
+
 // ── dark theme ────────────────────────────────────────────────────────
+[data-theme='dark'] .quiz-dashboard .qd-hero {
+  border-color: rgba(255, 255, 255, 0.1);
+  background:
+    radial-gradient(
+      ellipse 38% 75% at 14% 118%,
+      rgba(34, 211, 238, 0.22),
+      transparent 65%
+    ),
+    radial-gradient(
+      ellipse 42% 80% at 92% -8%,
+      rgba(236, 72, 153, 0.3),
+      transparent 62%
+    ),
+    linear-gradient(118deg, #1f0f55 0%, #35208f 42%, #1c3a9e 100%);
+  box-shadow:
+    0 22px 44px -18px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+[data-theme='dark'] .quiz-dashboard .quiz-stats .stat {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.12),
+    rgba(255, 255, 255, 0.05)
+  );
+}
+
 [data-theme='dark'] .quiz-dashboard .qd-brand__img {
   padding: 3px 10px;
   background: #fff;
@@ -995,7 +1227,12 @@ aqp-quiz-selection {
     }
 
     .qd-hero {
-      padding: 24px 22px;
+      padding: 30px 24px;
+      border-radius: 20px;
+    }
+
+    .qd-hero::after {
+      right: -170px;
     }
   }
 }
@@ -1035,32 +1272,36 @@ aqp-quiz-selection {
     }
 
     .qd-hero {
-      padding: 20px 16px;
+      padding: 24px 16px;
     }
 
     .quiz-stats {
-      gap: 8px 16px;
-      padding: 8px 12px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
+      margin-top: 20px;
 
-      justify-content: center;
+      .stat {
+        min-width: 0;
+        padding: 12px 8px 10px;
+      }
 
       .stat .stat-num {
-        font-size: 22px;
+        font-size: 26px;
       }
 
-      // Row 1: Topics | Questions. Row 2: the three levels, each separated.
-      .stat-divider--before-levels {
-        display: none;
-      }
-
+      // Row 1: Topics | Questions. Row 2: the three levels side by side.
       .difficulty-stats {
-        display: flex;
-        flex: 1 1 100%;
-        align-items: center;
-        justify-content: space-around;
-        gap: 8px;
-        padding-top: 8px;
-        border-top: 1px solid rgba(255, 255, 255, 0.55);
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .difficulty-stats .stat-label {
+        font-size: 10.5px;
+        letter-spacing: 0.06em;
       }
     }
 
@@ -1152,7 +1393,23 @@ aqp-quiz-selection {
   }
 }
 
+@media (forced-colors: active) {
+  .quiz-dashboard .qd-word--warm,
+  .quiz-dashboard .qd-word--cool {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    color: CanvasText;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .quiz-dashboard .qd-word,
+  .quiz-dashboard .qd-hero__intro,
+  .quiz-dashboard .qd-hero .quiz-stats .stat,
+  .quiz-dashboard .qd-hero__art {
+    animation: none;
+  }
+
   .quiz-dashboard .quiz-tile {
     transition: none;
   }

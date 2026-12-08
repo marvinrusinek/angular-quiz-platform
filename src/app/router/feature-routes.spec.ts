@@ -43,6 +43,7 @@ describe('feature route files', () => {
       'practice/weak-areas',
       'practice/results',
       'progress',
+      'achievements',
       'select',
       'intro/:quizId',
       'question/:quizId/:questionIndex',
@@ -85,7 +86,7 @@ describe('feature route files', () => {
     expect(
       paths(WEAK_AREAS_PRACTICE_ROUTES).every((p) => p?.startsWith('practice/'))
     ).toBe(true);
-    expect(paths(PROGRESS_ROUTES)).toEqual(['progress']);
+    expect(paths(PROGRESS_ROUTES)).toEqual(['progress', 'achievements']);
   });
 
   it('only Quiz Selection is eager; every other page is lazy (loadComponent / loadChildren), as before', () => {

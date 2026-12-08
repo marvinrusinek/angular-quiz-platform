@@ -1,0 +1,36 @@
+<div class="achievements-page">
+  <header class="achievements-page__bar">
+    <h1
+      #pageHeading
+      class="achievements-page__title"
+      tabindex="-1"
+      i18n
+    >
+      Achievements
+    </h1>
+    <aqp-theme-toggle />
+  </header>
+
+  <!-- The Results catalog, unchanged: its own heading carries the earned count
+       and each row is one Narrator group. -->
+  <div class="achievements-page__card">
+    <aqp-achievements-catalog [achievements]="achievements()" />
+  </div>
+
+  <div class="achievements-page__actions">
+    <a
+      class="achievements-page__button achievements-page__button--primary"
+      routerLink="/quiz"
+      i18n
+    >
+      Choose a Quiz
+    </a>
+    <a
+      class="achievements-page__button"
+      routerLink="/progress"
+      i18n
+    >
+      Your Progress
+    </a>
+  </div>
+</div>

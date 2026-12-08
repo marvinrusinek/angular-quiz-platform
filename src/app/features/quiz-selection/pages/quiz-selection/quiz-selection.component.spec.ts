@@ -1319,14 +1319,14 @@ describe('QuizSelectionComponent — tile keyboard accessibility', () => {
 
   // The theme toggle comes BEFORE the GitHub control (DOM = visual = Tab order). The GitHub control is a native button
   // that opens the repository through window.open; Narrator behaviour is verified by hand.
-  it('puts the shared theme toggle before the GitHub button in the header actions, with both controls intact', () => {
+  it('puts the shared theme toggle before the GitHub button, then the menu, in the header actions, with the first two controls intact', () => {
     const { fixture } = render();
     const actions = fixture.nativeElement.querySelector(
       '.qd-header__actions'
     ) as HTMLElement;
     expect(
       Array.from(actions.children).map((c) => c.tagName.toLowerCase())
-    ).toEqual(['aqp-theme-toggle', 'button']);
+    ).toEqual(['aqp-theme-toggle', 'button', 'aqp-quiz-nav-menu']); // the menu button is last, on the right
     const toggle = actions.querySelector(
       'aqp-theme-toggle button'
     ) as HTMLButtonElement;

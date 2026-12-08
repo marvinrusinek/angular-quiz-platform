@@ -1,0 +1,74 @@
+// Achievements page. Like Your Progress it uses only the app's global theme
+// tokens, which flip with [data-theme], so light and dark need no per-theme
+// rules here. The catalog brings its own presentation and is unchanged.
+:host {
+  display: block;
+}
+
+.achievements-page {
+  max-width: 760px;
+  margin: 20px auto;
+  padding: 0 12px;
+  color: var(--text-primary, #212121);
+
+  &__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 800;
+
+    // A focus TARGET on route entry, not a control: no ring.
+    &:focus {
+      outline: none;
+    }
+  }
+
+  &__card {
+    padding: 16px 20px;
+    border: 1px solid var(--border-color, #e0e0e0);
+    border-radius: 12px;
+    background: var(--bg-secondary, rgba(255, 255, 255, 0.6));
+    box-sizing: border-box;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 24px;
+  }
+
+  &__button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 20px;
+    border: 1px solid var(--border-color, #e0e0e0);
+    border-radius: 999px;
+    font-weight: 700;
+    color: var(--text-link, #1a56db);
+    text-decoration: none;
+
+    &:hover {
+      border-color: currentColor;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--text-link, #1a56db);
+      outline-offset: 2px;
+    }
+
+    &--primary {
+      border-color: transparent;
+      background: linear-gradient(110deg, #5b34d8, #2f6cff);
+      color: #fff;
+    }
+  }
+}

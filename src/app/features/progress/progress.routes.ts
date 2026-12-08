@@ -14,5 +14,14 @@ export const PROGRESS_ROUTES: Routes = [
       import('./pages/progress-page/progress-page.component').then(
         (m) => m.ProgressPageComponent
       )
+  },
+  // Achievements: the Results catalog on its own page (read-only; the Results screen is unchanged). Linked from the Quiz Selection
+  // menu. Unguarded like Your Progress, and lazy-loaded in its own chunk.
+  {
+    path: 'achievements',
+    loadComponent: () =>
+      import('./pages/achievements-page/achievements-page.component').then(
+        (m) => m.AchievementsPageComponent
+      )
   }
 ];

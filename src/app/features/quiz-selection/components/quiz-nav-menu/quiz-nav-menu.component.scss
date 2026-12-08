@@ -1,0 +1,253 @@
+// The Quiz Selection menu. Colours come from the page's --qd-* tokens, which
+// flip with [data-theme] (they are inherited from .quiz-dashboard), so only the
+// few brand gradients need a dark variant.
+:host {
+  position: relative;
+  display: inline-flex;
+}
+
+.qd-menu__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--qd-border, #d8dbe6);
+  border-radius: 12px;
+  background: var(--qd-surface, #fff);
+  color: var(--qd-text, #1f2937);
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease,
+    background 0.2s ease;
+
+  &:hover,
+  &.is-open {
+    border-color: var(--qd-accent, #4f46e5);
+    color: var(--qd-accent, #4f46e5);
+  }
+
+  &.is-open {
+    background: var(--qd-accent-soft, #eef0ff);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--qd-focus, #4f46e5);
+    outline-offset: 2px;
+  }
+}
+
+// The icon is the visible control; the text is its accessible name.
+.qd-menu__trigger-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.qd-menu__panel {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 50;
+  width: min(320px, calc(100vw - 24px));
+  max-height: calc(100vh - 110px);
+  padding: 14px 8px 12px;
+  overflow-y: auto;
+  border: 1px solid var(--qd-border, #d8dbe6);
+  border-radius: 18px;
+  // A thin brand-gradient edge along the top, echoing the header and hero.
+  background:
+    linear-gradient(90deg, #5b34d8, #2f6cff 55%, #22d3ee) top / 100% 3px
+      no-repeat,
+    var(--qd-surface, #fff);
+  box-shadow:
+    0 24px 48px -16px rgba(54, 32, 170, 0.42),
+    0 4px 14px rgba(20, 16, 60, 0.1);
+  animation: qd-menu-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+:host-context([data-theme='dark']) .qd-menu__panel {
+  box-shadow:
+    0 24px 48px -16px rgba(0, 0, 0, 0.75),
+    0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+@keyframes qd-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.qd-menu__panel > .qd-menu__heading:first-child {
+  margin-top: 6px;
+}
+
+// Between sections the rule is drawn by the next section's heading (a pseudo-element, so no extra node sits between the last
+// entry of a section and the next heading). 13px from the last row to the heading, as before: 6px, the 1px rule, 6px.
+.qd-menu__item + .qd-menu__heading {
+  position: relative;
+  margin-top: 13px;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -7px;
+    right: 0;
+    left: 0;
+    border-top: 1px solid var(--qd-border, #d8dbe6);
+  }
+}
+
+.qd-menu__heading {
+  // The exposed-text node is positioned over the whole heading box.
+  position: relative;
+  margin: 0;
+  padding: 4px 12px 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--qd-muted, #5b6472);
+}
+
+// The heading's 0.1em letter-spacing lives on the inner text, not on the heading or the font reference: the exposed-text directive reads the
+// reference's letter-spacing, and a non-zero value there makes its single-row box fall short of the heading width.
+.qd-menu__heading-visible {
+  letter-spacing: normal;
+}
+
+.qd-menu__heading-text {
+  letter-spacing: 0.1em;
+}
+
+// One entry = one native link or button = one accessibility stop. It is the visual row (hover, current page, sizing, focus ring);
+// its content is aria-hidden and the control is named by its aria-label.
+.qd-menu__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--qd-text, #1f2937);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease;
+
+  &:hover {
+    background: var(--qd-accent-soft, #eef0ff);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--qd-focus, #4f46e5);
+    outline-offset: -3px;
+  }
+
+  // The page the user is on: tinted, bold, with a gradient bar on the left.
+  &.is-current {
+    background: var(--qd-accent-soft, #eef0ff);
+    color: var(--qd-accent-strong, #3730a3);
+    font-weight: 800;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 9px;
+      bottom: 9px;
+      width: 4px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #5b34d8, #22d3ee);
+    }
+  }
+}
+
+.qd-menu__visual {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 6px 12px;
+}
+
+.qd-menu__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: linear-gradient(
+    135deg,
+    rgba(91, 52, 216, 0.14),
+    rgba(34, 211, 238, 0.18)
+  );
+  color: var(--qd-accent, #4f46e5);
+
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+    line-height: 20px;
+  }
+}
+
+.qd-menu__label {
+  flex: 1;
+  min-width: 0;
+}
+
+.qd-menu__value {
+  flex: none;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--qd-pill-bg, #eef0ff);
+  color: var(--qd-pill-text, #3730a3);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .qd-menu__item {
+    min-height: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qd-menu__panel {
+    animation: none;
+  }
+
+  .qd-menu__trigger,
+  .qd-menu__item {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .qd-menu__item.is-current {
+    outline: 2px solid Highlight;
+  }
+
+  .qd-menu__panel {
+    border-color: CanvasText;
+  }
+}

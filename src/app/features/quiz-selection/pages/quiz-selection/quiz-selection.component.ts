@@ -72,6 +72,7 @@ import { QuizSearchComponent } from '../../components/quiz-search/quiz-search.co
 import { QuizSortComponent } from '../../components/quiz-sort/quiz-sort.component';
 import { QuizDifficultyFilterComponent } from '../../components/quiz-difficulty-filter/quiz-difficulty-filter.component';
 import { ThemeToggleComponent } from '../../../../components/theme-toggle/theme-toggle.component';
+import { QuizNavMenuComponent } from '../../components/quiz-nav-menu/quiz-nav-menu.component';
 import { ScrollDownIndicatorComponent } from '../../../../components/scroll-down-indicator/scroll-down-indicator.component';
 import { DashboardFeatureCardsComponent } from '../../components/dashboard-feature-cards/dashboard-feature-cards.component';
 import { DashboardProgressComponent } from '../../components/dashboard-progress/dashboard-progress.component';
@@ -104,6 +105,7 @@ import { quizTileDescription } from '@shared/utils/quiz-teaser';
     QuizSortComponent,
     QuizDifficultyFilterComponent,
     ThemeToggleComponent,
+    QuizNavMenuComponent,
     ScrollDownIndicatorComponent,
     RecommendedNextQuizComponent,
     DifficultyRecommendationComponent,

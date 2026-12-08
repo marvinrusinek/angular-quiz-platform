@@ -200,8 +200,9 @@ export const ALLOWED_FEATURE_DEPENDENCIES: Record<string, readonly string[]> = {
   practice: ['quiz-session', 'progress'],
   // Certificates are earned from Interview history and achievements.
   certificates: ['interview', 'progress'],
-  // Progress aggregates Interview attempts and links to Weak Areas Practice.
-  progress: ['interview', 'practice'],
+  // Progress aggregates Interview attempts and links to Weak Areas Practice. Its Achievements page shows the same achievements catalog the
+  // Results screen shows, reusing that presentational component unchanged instead of copying it.
+  progress: ['interview', 'practice', 'results'],
   // Interview Mode offers the certificate it can earn and records achievements.
   interview: ['certificates', 'progress']
 };

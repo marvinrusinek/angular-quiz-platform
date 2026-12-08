@@ -106,10 +106,10 @@ describe('Topic Quiz routes: Introduction and Results are lazy components, the q
     expect(redirects['results/:quizId']).toBe('quiz/results/:quizId');
   });
 
-  it('has 17 lazy routes in total: 16 lazy components plus the Quiz Session route config', () => {
+  it('has 18 lazy routes in total: 17 lazy components plus the Quiz Session route config', () => {
     expect(
       routes.filter((r) => typeof r.loadComponent === 'function').length
-    ).toBe(16);
+    ).toBe(17);
     expect(
       routes.filter((r) => typeof r.loadChildren === 'function').length
     ).toBe(1);

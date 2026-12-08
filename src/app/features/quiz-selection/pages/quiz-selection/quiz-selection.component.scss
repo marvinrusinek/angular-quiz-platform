@@ -74,6 +74,9 @@ aqp-quiz-selection {
 
   // ── header ──────────────────────────────────────────────────────────
   .qd-header {
+    // Above the page content, so the menu panel opens over the hero.
+    position: relative;
+    z-index: 30;
     // A thin brand-gradient edge along the bottom, echoing the hero.
     background:
       linear-gradient(90deg, #5b34d8, #2f6cff 55%, #22d3ee) bottom / 100% 3px

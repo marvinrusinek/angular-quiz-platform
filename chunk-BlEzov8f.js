@@ -1,1 +1,0 @@
-import{Mt as WE,u as C}from"./chunk-aVtILgTd.js";import{Z as ae}from"./chunk-Bwcd-j45.js";import{n as f$1}from"./chunk-CGk1bzMa.js";function f(){let n=C(ae).currentNavigation?.()?.trigger;WE(()=>{if(n!==`popstate`)try{window.scrollTo({top:0,left:0})}catch(i){f$1(`scroll-to-top-on-entry`,i)}})}export{f as t};

@@ -1,1 +1,0 @@
-import{sr as lo}from"./chunk-aVtILgTd.js";var o=(()=>{class e{_listeners=[];notify(t,r){for(let s of this._listeners)s(t,r)}listen(t){return this._listeners.push(t),()=>{this._listeners=this._listeners.filter(r=>t!==r)}}ngOnDestroy(){this._listeners=[]}static ɵfac=function(r){return new(r||e)};static ɵprov=lo({token:e,factory:e.ɵfac})}return e})();export{o as t};

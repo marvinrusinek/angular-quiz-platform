@@ -1,19 +1,17 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
   computed,
   inject,
   output,
-  signal,
   viewChild
 } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { Menu, MenuItem as NgMenuItem, MenuTrigger } from '@angular/aria/menu';
 import { MatIconModule } from '@angular/material/icon';
 import { filter, map } from 'rxjs';
 
-import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
 import { ThemeService } from '@shared/services/ui/theme.service';
 
 /** A menu entry that navigates to a route of the app. */
@@ -45,45 +43,32 @@ interface MenuSection {
 const QUIZ_LIST_ROUTE = '/quiz';
 
 /**
- * The Quiz Selection menu: a disclosure button (the hamburger) that opens a
- * grouped navigation panel.
+ * The Quiz Selection menu, built on the Angular Aria menu (PROTOTYPE): ngMenuTrigger on the button, ngMenu on the panel
+ * (role="menu"), ngMenuItem on every entry (role="menuitem"). The library owns opening (click, Enter, Space, Arrow keys), the
+ * roving focus between entries (arrows, Home, End), Escape with focus restored to the button, and closing when focus leaves; this
+ * component has no key or focus code of its own.
  *
- * Every entry points at a route that exists (see the app's route files);
- * entries for pages that do not exist are deliberately absent. "All Topic
- * Quizzes" and "Appearance" act on the current page, so they are buttons.
- *
- * ACCESSIBILITY. A disclosure (button + aria-expanded + a <nav> of lists), not
- * an ARIA menu: these are navigation links. Each section is a list named by its
- * heading (the visible heading text is hidden from assistive technology so it
- * is announced once, as the list's name). Icons are decorative, so each item
- * is announced once, by its label. The current page gets aria-current. Escape
- * closes the panel and returns focus to the button; Tab moves between entries;
- * choosing an item, navigating, or clicking outside closes it. There is no
- * custom arrow-key handling: a screen reader owns the arrow keys.
+ * Every entry points at a route that exists; links stay native anchors (the router and the browser navigate). "All Topic Quizzes"
+ * and "Appearance" act on the current page, so they are buttons. The sections are named groups.
  */
 @Component({
   selector: 'aqp-quiz-nav-menu',
   standalone: true,
-  imports: [MatIconModule, RouterLink, IntroExposedTextDirective],
+  imports: [MatIconModule, RouterLink, MenuTrigger, Menu, NgMenuItem],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './quiz-nav-menu.component.html',
-  styleUrl: './quiz-nav-menu.component.scss',
-  host: {
-    '(keydown.escape)': 'closeAndRestoreFocus()',
-    '(document:click)': 'closeWhenClickedOutside($event)'
-  }
+  styleUrl: './quiz-nav-menu.component.scss'
 })
 export class QuizNavMenuComponent {
   private readonly router = inject(Router);
-  private readonly hostElement = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly triggerButton =
-    viewChild<ElementRef<HTMLButtonElement>>('triggerButton');
+  private readonly menuTrigger = viewChild(MenuTrigger);
   readonly themeService = inject(ThemeService);
 
   /** "All Topic Quizzes" was chosen: the page scrolls to its quiz list. */
   readonly browseAll = output<void>();
 
-  readonly isOpen = signal(false);
+  /** Whether the menu is open: the Angular Aria trigger owns this state (open, close, Escape and focus restoration). */
+  readonly isOpen = computed(() => this.menuTrigger()?.expanded() ?? false);
 
   readonly sections: readonly MenuSection[] = [
     {
@@ -174,21 +159,6 @@ export class QuizNavMenuComponent {
     this.themeService.isDark() ? $localize`Dark` : $localize`Light`
   );
 
-  constructor() {
-    // Closing after navigation: any completed navigation closes the panel.
-    // (Focus is not moved: each page puts focus on its own heading.)
-    this.router.events
-      .pipe(
-        filter((event) => event instanceof NavigationEnd),
-        takeUntilDestroyed()
-      )
-      .subscribe(() => this.isOpen.set(false));
-  }
-
-  toggle(): void {
-    this.isOpen.update((open) => !open);
-  }
-
   /** Is `route` the page the user is on? Exact match: /interview is not current on /interview/history. */
   isCurrentPage(item: MenuItem): boolean {
     if (item.kind === 'link') return this.currentPath() === item.route;
@@ -196,40 +166,22 @@ export class QuizNavMenuComponent {
   }
 
   /**
-   * The ONE phrase spoken for an entry: its label, plus the current appearance for "Appearance" ("Appearance, Dark"), so the value the
-   * sighted user sees is also announced. It is the text of the entry's exposed-text node (see the template).
+   * An entry was selected, by mouse, Enter or Space. The Angular Aria menu handles those itself (the browser's native activation of the
+   * anchor or button does not run for Enter and Space) and then closes the menu and restores focus, so every entry acts here: a LINK is
+   * followed through the router (a mouse click also navigates through the anchor's own routerLink, and a repeated navigation to the
+   * same URL is ignored), and the two buttons run their action.
    */
-  spokenTextOf(item: MenuItem): string {
-    return item.id === 'appearance'
-      ? $localize`${item.label}, ${this.appearanceLabel()}`
-      : item.label;
-  }
-
-  /** A link was chosen. Navigation closes the panel too; this covers choosing the page already shown. */
-  onLinkChosen(): void {
-    this.isOpen.set(false);
-  }
-
-  onActionChosen(action: MenuAction): void {
-    if (action.id === 'browse-all') {
-      this.isOpen.set(false);
+  onItemSelected(entryId: string): void {
+    const entry = this.sections
+      .flatMap((section) => section.items)
+      .find((item) => item.id === entryId);
+    if (!entry) return;
+    if (entry.kind === 'link') {
+      void this.router.navigateByUrl(entry.route);
+    } else if (entry.id === 'browse-all') {
       this.browseAll.emit();
-      return;
-    }
-    // Appearance switches the theme and stays open so the change is visible.
-    this.themeService.toggle();
-  }
-
-  closeAndRestoreFocus(): void {
-    if (!this.isOpen()) return;
-    this.isOpen.set(false);
-    this.triggerButton()?.nativeElement.focus();
-  }
-
-  closeWhenClickedOutside(event: Event): void {
-    if (!this.isOpen()) return;
-    if (!this.hostElement.nativeElement.contains(event.target as Node)) {
-      this.isOpen.set(false);
+    } else {
+      this.themeService.toggle();
     }
   }
 

@@ -935,12 +935,14 @@ describe('QuizSelectionComponent — Your Progress entry point', () => {
       }
     });
 
-    it('a user with no progress has no /progress link on this screen', () => {
+    it('a user with no progress has no /progress link on this screen outside the menu', () => {
       const f = render();
       expect(q(f, 'aqp-dashboard-progress')).toBeNull();
-      expect(
-        f.nativeElement.querySelectorAll('a[href="/progress"]')
-      ).toHaveLength(0);
+      // The hamburger menu has a deliberate "Your Progress" entry (hidden while the menu is closed); the old card link must stay gone.
+      const outsideTheMenu = Array.from(
+        f.nativeElement.querySelectorAll('a[href="/progress"]') as NodeListOf<Element>
+      ).filter((anchor) => !anchor.closest('aqp-quiz-nav-menu'));
+      expect(outsideTheMenu).toHaveLength(0);
     });
   });
 

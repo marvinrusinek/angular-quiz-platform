@@ -1,11 +1,11 @@
+<!-- PROTOTYPE on the Angular Aria menu (branch exp/menu-aria). The previous disclosure implementation is the fallback (main, f6cb6b8b).
+     The trigger, the menu and the entries are the library's directives; there is no key or focus handling in this component. -->
 <button
-  #triggerButton
   type="button"
   class="qd-menu__trigger"
   [class.is-open]="isOpen()"
-  aria-controls="qd-menu-panel"
-  [attr.aria-expanded]="isOpen()"
-  (click)="toggle()"
+  ngMenuTrigger
+  [menu]="menu"
 >
   <mat-icon aria-hidden="true">{{ isOpen() ? 'close' : 'menu' }}</mat-icon>
   <span
@@ -16,91 +16,68 @@
   </span>
 </button>
 
-@if (isOpen()) {
-  <!-- NARRATOR (modelled on the paginator and the quiz tiles, which work): ONE flat container whose DIRECT children are the stops.
-       There is deliberately NO list (<ul>/<li>, even with role="none") and NO per-section wrapper: Narrator's scan mode stopped
-       on the list item, invented positions ("1 of 3"), and dropped the highlight on the last control before a wrapper boundary.
-       The children are, in order: a section heading (a plain text stop) and that section's entries.
-
-       EXPOSED-TEXT PATTERN (as in the keyboard-shortcuts dialog and the Interview History rows): each entry is ONE native link or
-       button that is its own group. Its visible content (icon and label [and value]) is aria-hidden and marked data-intro-visible;
-       ONE transparent text node holding the whole spoken phrase is laid over the entire row (exposedTextBox="group"), so the
-       control's text, and so Narrator's box, is the row. There is no aria-label: the control is named by that one text node, so
-       the phrase is announced once. The icon is hidden. Nothing focusable is nested. -->
-  <nav
-    id="qd-menu-panel"
-    class="qd-menu__panel"
-    aria-label="Main menu"
-    i18n-aria-label
-  >
-    @for (section of sections; track section.id) {
-      <!-- DIAGNOSTIC EXPERIMENT E1 (Narrator, reversible: the previous files are in the session scratchpad, before-e1): the section headings
-           are real <h2> elements instead of <p>, styled identically, to see whether a semantic heading before a link changes how
-           Narrator Scan Mode moves focus onto it. Nothing else changed. -->
-      <!-- DIAGNOSTIC EXPERIMENT E2 (Narrator, reversible: the E1 files are in the session scratchpad, before-e2): the heading keeps its native
-           <h2> semantics and gets the established exposed-text group (as the Interview History headings do): the visible text is aria-hidden and
-           ONE transparent text node holding the same label is laid over the whole heading box (exposedTextBox="group"), so the heading is announced
-           once and Narrator's rectangle is the full heading, not just its text. -->
-      <h2 class="qd-menu__heading">
-        <!-- The font reference has NO letter-spacing (the directive's single-row fit would otherwise come up short by letter-spacing x characters);
-             the visible text carries the 0.1em spacing in the inner span. -->
-        <span
-          class="qd-menu__heading-visible"
-          data-intro-visible
-          data-intro-font-ref
-          aria-hidden="true"
-        >
-          <span class="qd-menu__heading-text">{{ section.label }}</span>
-        </span>
-        <span
-          [aqpIntroExposedText]="section.label"
-          exposedTextMode="cover"
-          exposedTextBox="group"
-          exposedSingleRow
-        ></span>
-      </h2>
+<!-- role="menu" (ngMenu). It stays in the DOM and is hidden with CSS while closed (data-visible). Each section is a named group; its
+     visible heading is decoration (aria-hidden) because the group's own name is what is announced. Every entry is ONE menu item: the
+     native anchor or button is the item, the icon is aria-hidden, and the name is the visible text. -->
+<div
+  ngMenu
+  #menu="ngMenu"
+  id="qd-menu-panel"
+  class="qd-menu__panel"
+  aria-label="Main menu"
+  i18n-aria-label
+  (itemSelected)="onItemSelected($event)"
+>
+  @for (section of sections; track section.id) {
+    <div
+      role="group"
+      class="qd-menu__group"
+      [attr.aria-labelledby]="'qd-menu-heading-' + section.id"
+    >
+      <!-- VARIANT V1 (Narrator test; the previous working prototype is in the session scratchpad, aria-prototype-v1): the group is named by its own
+           heading through aria-labelledby, and the heading text is now exposed (it was aria-hidden with an aria-label on the group). -->
+      <div
+        class="qd-menu__heading"
+        [id]="'qd-menu-heading-' + section.id"
+      >
+        {{ section.label }}
+      </div>
       @for (item of section.items; track item.id) {
         @if (item.kind === 'link') {
           <a
+            ngMenuItem
             class="qd-menu__item"
+            [value]="item.id"
             [class.is-current]="isCurrentPage(item)"
             [routerLink]="item.route"
             [attr.aria-current]="isCurrentPage(item) ? 'page' : null"
-            (click)="onLinkChosen()"
+            [attr.aria-describedby]="$first ? 'qd-menu-heading-' + section.id : null"
           >
-            <span
-              class="qd-menu__visual"
-              data-intro-visible
-              data-intro-font-ref
-              aria-hidden="true"
-            >
-              <span class="qd-menu__icon">
+            <span class="qd-menu__visual">
+              <span
+                class="qd-menu__icon"
+                aria-hidden="true"
+              >
                 <mat-icon>{{ item.icon }}</mat-icon>
               </span>
               <span class="qd-menu__label">{{ item.label }}</span>
             </span>
-            <span
-              [aqpIntroExposedText]="spokenTextOf(item)"
-              exposedTextMode="cover"
-              exposedTextBox="group"
-              exposedSingleRow
-            ></span>
           </a>
         } @else {
           <button
+            ngMenuItem
             type="button"
             class="qd-menu__item"
+            [value]="item.id"
             [class.is-current]="isCurrentPage(item)"
             [attr.aria-current]="isCurrentPage(item) ? 'page' : null"
-            (click)="onActionChosen(item)"
+            [attr.aria-describedby]="$first ? 'qd-menu-heading-' + section.id : null"
           >
-            <span
-              class="qd-menu__visual"
-              data-intro-visible
-              data-intro-font-ref
-              aria-hidden="true"
-            >
-              <span class="qd-menu__icon">
+            <span class="qd-menu__visual">
+              <span
+                class="qd-menu__icon"
+                aria-hidden="true"
+              >
                 <mat-icon>{{ item.icon }}</mat-icon>
               </span>
               <span class="qd-menu__label">{{ item.label }}</span>
@@ -108,15 +85,9 @@
                 <span class="qd-menu__value">{{ appearanceLabel() }}</span>
               }
             </span>
-            <span
-              [aqpIntroExposedText]="spokenTextOf(item)"
-              exposedTextMode="cover"
-              exposedTextBox="group"
-              exposedSingleRow
-            ></span>
           </button>
         }
       }
-    }
-  </nav>
-}
+    </div>
+  }
+</div>

@@ -69,6 +69,11 @@
     0 24px 48px -16px rgba(54, 32, 170, 0.42),
     0 4px 14px rgba(20, 16, 60, 0.1);
   animation: qd-menu-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  // The Angular Aria menu sets data-visible; while closed the panel is not rendered at all (and so is not in the accessibility tree).
+  &:not([data-visible='true']) {
+    display: none;
+  }
 }
 
 :host-context([data-theme='dark']) .qd-menu__panel {
@@ -77,24 +82,26 @@
     0 4px 14px rgba(0, 0, 0, 0.4);
 }
 
+// V2 (Narrator test; the V1 stylesheet is in the session scratchpad, aria-prototype-v1-labelledby): the entrance is a FADE only. The Angular
+// Aria menu focuses the first entry the instant it opens, and a UI Automation client reads that entry's rectangle at that moment: with the
+// previous 8px upward slide still running the rectangle was 8px off the row. Without movement every entry's rectangle is final from the
+// first frame.
 @keyframes qd-menu-in {
   from {
     opacity: 0;
-    transform: translateY(-8px);
   }
   to {
     opacity: 1;
-    transform: none;
   }
 }
 
-.qd-menu__panel > .qd-menu__heading:first-child {
+.qd-menu__panel > .qd-menu__group:first-child > .qd-menu__heading {
   margin-top: 6px;
 }
 
-// Between sections the rule is drawn by the next section's heading (a pseudo-element, so no extra node sits between the last
-// entry of a section and the next heading). 13px from the last row to the heading, as before: 6px, the 1px rule, 6px.
-.qd-menu__item + .qd-menu__heading {
+// Between sections the rule is drawn by the next section's heading (a pseudo-element). 13px from the last row to the heading, as
+// before: 6px, the 1px rule, 6px.
+.qd-menu__group + .qd-menu__group > .qd-menu__heading {
   position: relative;
   margin-top: 13px;
 
@@ -108,25 +115,15 @@
   }
 }
 
+// A section's visible title: decoration only (aria-hidden); the group's own name is what is announced.
 .qd-menu__heading {
-  // The exposed-text node is positioned over the whole heading box.
-  position: relative;
   margin: 0;
   padding: 4px 12px 6px;
   font-size: 11.5px;
   font-weight: 800;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--qd-muted, #5b6472);
-}
-
-// The heading's 0.1em letter-spacing lives on the inner text, not on the heading or the font reference: the exposed-text directive reads the
-// reference's letter-spacing, and a non-zero value there makes its single-row box fall short of the heading width.
-.qd-menu__heading-visible {
-  letter-spacing: normal;
-}
-
-.qd-menu__heading-text {
-  letter-spacing: 0.1em;
 }
 
 // One entry = one native link or button = one accessibility stop. It is the visual row (hover, current page, sizing, focus ring);

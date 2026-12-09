@@ -95,20 +95,14 @@
     <link rel="preload" href="https://raw.githubusercontent.com/marvinrusinek/angular-9-quiz-app/master/src/assets/fonts/DjbUpOnTheScoreboard.ttf" as="font" type="font/ttf" crossorigin="">
     <link rel="preload" href="https://raw.githubusercontent.com/marvinrusinek/angular-9-quiz-app/master/src/assets/fonts/LucidaUnicodeCalligraphy.ttf" as="font" type="font/ttf" crossorigin="">
 
-    <!-- Same rationale for the quiz sound cues (sound.service.ts): the browser
-         starts fetching these at document-load time, well before SoundService
-         is ever constructed, so by the time the first answer needs a cue the
-         bytes are already in the HTTP cache. `as="fetch"` (not "audio") because
-         Howler decodes these via XHR/fetch into a Web Audio buffer rather than
-         an <audio> element — that is also the destination CSP checks against
-         connect-src, which already allows this host. -->
-    <link rel="preload" href="https://cdn.jsdelivr.net/gh/marvinrusinek/angular-quiz-platform@main/src/assets/sounds/correct.mp3" as="fetch" crossorigin="">
-    <link rel="preload" href="https://cdn.jsdelivr.net/gh/marvinrusinek/angular-quiz-platform@main/src/assets/sounds/incorrect.mp3" as="fetch" crossorigin="">
+    <!-- The quiz sound cues are NOT preloaded here. They are self-hosted (assets/sounds) and loaded when the
+         player enters a quiz (IntroductionComponent calls SoundPlayerService.preload()). A global preload fetched
+         them on every page, including pages that never play a cue, and Chrome warned they went unused. -->
 
     <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="styles-C76NCYRT.css"></head>
   <body>
     <aqp-root></aqp-root>
     <noscript>Please enable JavaScript to continue using this application.</noscript>
-  <script src="polyfills-Q3J2IDWG.js" type="module"></script><script src="main-XFBZMGAP.js" type="module"></script></body>
+  <script src="polyfills-Q3J2IDWG.js" type="module"></script><script src="main-QA7JVDFG.js" type="module"></script></body>
 </html>

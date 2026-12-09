@@ -8,16 +8,23 @@ import {
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
-import { AlphaDirection, DifficultyDirection } from '@shared/models';
+import {
+  AlphaDirection,
+  DifficultyDirection,
+  SortPrimary
+} from '@shared/models';
 
 /**
  * Presentational sort control: two compact toggle buttons, `[ Difficulty ↑ ]`
- * and `[ A–Z ]`. They drive two independent dimensions that the parent composes:
- *   - difficulty direction (↑ Beginner → Advanced / ↓ Advanced → Beginner) — the
- *     primary grouping
- *   - alphabetical direction (A–Z / Z–A) applied WITHIN each difficulty group
- * Each button shows the direction currently applied and flips only its own
- * dimension when activated. It holds NO sorting logic and knows nothing about
+ * and `[ A–Z ]`. They drive two sort dimensions, and the parent says which one is
+ * PRIMARY (`primary`):
+ *   - difficulty direction (↑ Beginner → Advanced / ↓ Advanced → Beginner) —
+ *     quizzes grouped by difficulty
+ *   - alphabetical direction (A–Z / Z–A) — one alphabetical list
+ * Each button shows the direction of its own dimension. Activating the PRIMARY
+ * sort's button flips its direction; activating the other button makes THAT sort
+ * primary and keeps its direction (so choosing A–Z gives A–Z, not Z–A). When the
+ * parent gives no `primary`, every activation flips its own dimension. It holds NO sorting logic and knows nothing about
  * quiz data — it reflects the current values and emits the new one; the parent
  * owns the state and performs the actual sort.
  *
@@ -36,6 +43,8 @@ import { AlphaDirection, DifficultyDirection } from '@shared/models';
 export class QuizSortComponent {
   readonly difficultyDirection = input.required<DifficultyDirection>();
   readonly alphaDirection = input.required<AlphaDirection>();
+  /** The sort the user chose last. Null: no primary is tracked and every activation flips its own direction. */
+  readonly primary = input<SortPrimary | null>(null);
 
   readonly difficultyDirectionChange = output<DifficultyDirection>();
   readonly alphaDirectionChange = output<AlphaDirection>();
@@ -54,19 +63,26 @@ export class QuizSortComponent {
 
   readonly alphaLabel = computed(() =>
     this.alphaDirection() === 'az'
-      ? $localize`Sort alphabetically A to Z within each difficulty. Select to sort Z to A.`
-      : $localize`Sort alphabetically Z to A within each difficulty. Select to sort A to Z.`
+      ? $localize`Sort alphabetically A to Z. Select to sort Z to A.`
+      : $localize`Sort alphabetically Z to A. Select to sort A to Z.`
   );
 
   toggleDifficulty(): void {
+    const direction = this.difficultyDirection();
+    // Not the primary sort yet: choosing it keeps its direction.
+    const activating =
+      this.primary() !== null && this.primary() !== 'difficulty';
     this.difficultyDirectionChange.emit(
-      this.difficultyDirection() === 'asc' ? 'desc' : 'asc'
+      activating ? direction : direction === 'asc' ? 'desc' : 'asc'
     );
   }
 
   toggleAlpha(): void {
+    const direction = this.alphaDirection();
+    // Not the primary sort yet: choosing it keeps its direction.
+    const activating = this.primary() !== null && this.primary() !== 'alpha';
     this.alphaDirectionChange.emit(
-      this.alphaDirection() === 'az' ? 'za' : 'az'
+      activating ? direction : direction === 'az' ? 'za' : 'az'
     );
   }
 }

@@ -34,6 +34,8 @@ export const SK_USER_ANSWERS = 'userAnswers';
 // ── durable preferences (localStorage) ───────────────────────────
 export const SK_QUIZ_SORT_DIFFICULTY = 'quizSortDifficulty';
 export const SK_QUIZ_SORT_ALPHA = 'quizSortAlpha';
+/** Which sort is primary: 'alpha' (one alphabetical list) or 'difficulty' (grouped by difficulty). */
+export const SK_QUIZ_SORT_PRIMARY = 'quizSortPrimary';
 export const SK_QUIZ_BEST_SCORES = 'quizBestScores';
 
 /** quizId -> { completed, answered, total, updatedAt }: whether every question was answered (see QuizCompletionService). */

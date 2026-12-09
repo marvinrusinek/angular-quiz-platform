@@ -244,9 +244,10 @@
 
             <aqp-quiz-sort
               [difficultyDirection]="sortDifficulty()"
-              (difficultyDirectionChange)="sortDifficulty.set($event)"
+              (difficultyDirectionChange)="onSortDifficultyChange($event)"
               [alphaDirection]="sortAlpha()"
-              (alphaDirectionChange)="sortAlpha.set($event)"
+              (alphaDirectionChange)="onSortAlphaChange($event)"
+              [primary]="sortPrimary()"
             ></aqp-quiz-sort>
           </div>
         </div>

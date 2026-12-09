@@ -21,6 +21,7 @@ import {
   SK_QUIZ_SEARCH_TERM,
   SK_QUIZ_SORT_ALPHA,
   SK_QUIZ_SORT_DIFFICULTY,
+  SK_QUIZ_SORT_PRIMARY,
   SK_STARTED_QUIZ_IDS
 } from '@shared/constants/session-keys';
 import {
@@ -36,6 +37,7 @@ import {
   AchievementId,
   AlphaDirection,
   DifficultyDirection,
+  SortPrimary,
   DifficultyFilter,
   Quiz,
   QuizDifficulty,
@@ -250,9 +252,10 @@ export class QuizSelectionComponent implements OnInit {
   // ── search + sort state (this component owns ALL of it) ─────────
   // The child SearchComponent / SortComponent are presentational only; they
   // emit changes that flow into these signals, and read back the value.
-  // Sorting has two independent dimensions: the difficulty direction is the
-  // primary grouping, and the alphabetical direction orders quizzes WITHIN
-  // each difficulty group.
+  // Sorting has two dimensions and one PRIMARY: 'alpha' is a single alphabetical
+  // list across every difficulty (A–Z or Z–A); 'difficulty' groups by difficulty
+  // (asc/desc) with the alphabetical direction ordering quizzes WITHIN each group.
+  // The sort the user chose last is primary; A–Z is the default.
   readonly searchTerm = signal('');
 
   // True only when the term has at least one searchable word. Empty,
@@ -263,6 +266,7 @@ export class QuizSelectionComponent implements OnInit {
   );
   readonly sortDifficulty = signal<DifficultyDirection>('asc');
   readonly sortAlpha = signal<AlphaDirection>('az');
+  readonly sortPrimary = signal<SortPrimary>('alpha');
 
   // Difficulty FILTER — which difficulty to show, NOT how to order it ('all' shows
   // every difficulty). Independent of both sort dimensions above. Deliberately not
@@ -274,6 +278,7 @@ export class QuizSelectionComponent implements OnInit {
   private readonly persistSortEffect = effect(() => {
     writeLocalString(SK_QUIZ_SORT_DIFFICULTY, this.sortDifficulty());
     writeLocalString(SK_QUIZ_SORT_ALPHA, this.sortAlpha());
+    writeLocalString(SK_QUIZ_SORT_PRIMARY, this.sortPrimary());
   });
 
   // Persist the search term for THIS session (sessionStorage) so navigating
@@ -394,6 +399,7 @@ export class QuizSelectionComponent implements OnInit {
     const term = this.searchTerm();
     const close = this.searchMatchMode() === 'close';
     const difficultyFilter = this.difficultyFilter();
+    const primary = this.sortPrimary();
     const difficultyDir = this.sortDifficulty();
     const alphaDir = this.sortAlpha();
     const filtered = (this.quizzes() ?? []).filter(
@@ -403,7 +409,7 @@ export class QuizSelectionComponent implements OnInit {
           : this.matchesSearch(quiz, term)) &&
         this.matchesDifficulty(quiz, difficultyFilter)
     );
-    return this.sortQuizzes(filtered, difficultyDir, alphaDir);
+    return this.sortQuizzes(filtered, primary, difficultyDir, alphaDir);
   });
 
   // True while the visible list is the close-match fallback.
@@ -951,7 +957,9 @@ export class QuizSelectionComponent implements OnInit {
       } else if (state === 'incomplete') {
         fields.push($localize`Incomplete`);
         if (progress?.answered != null && progress.total != null)
-          fields.push($localize`${progress.answered} of ${progress.total} answered`);
+          fields.push(
+            $localize`${progress.answered} of ${progress.total} answered`
+          );
       } else {
         fields.push($localize`Not Started`);
       }
@@ -1119,18 +1127,13 @@ export class QuizSelectionComponent implements OnInit {
     );
   }
 
-  // Case-insensitive token match (see matchesTitleTokens) against the quiz TITLE, its
-  // short TEASER and its full SUMMARY, each on its own: a quiz matches when any ONE of
-  // the three texts satisfies the whole search (words in any order, not adjacent, each
-  // needing its own word that it starts, joined words like "angularf" allowed). The
-  // title rules are therefore unchanged. A term with no words matches everything.
-  // Typo tolerance (the close-match fallback) stays title-only.
+  // Case-insensitive token match (see matchesTitleTokens) against the quiz TITLE ONLY:
+  // the teaser, the summary and every other field are never searched (words in any
+  // order, not adjacent, each needing its own word that it starts, joined words like
+  // "angularf" allowed). A term with no words matches everything. The close-match
+  // fallback is title-only too.
   private matchesSearch(quiz: Quiz, term: string): boolean {
-    return (
-      matchesTitleTokens(quiz?.milestone, term) ||
-      matchesTitleTokens(quiz?.teaser, term) ||
-      matchesTitleTokens(quiz?.summary, term)
-    );
+    return matchesTitleTokens(quiz?.milestone, term);
   }
 
   // 'all' keeps every quiz (including any with a missing/unknown difficulty);
@@ -1140,23 +1143,41 @@ export class QuizSelectionComponent implements OnInit {
     return (quiz?.difficulty ?? '').toString().toLowerCase() === filter;
   }
 
-  // Return a NEW sorted array (never mutates the input). Two-dimensional:
-  // primary = difficulty rank (asc/desc), then alphabetical by milestone
-  // (az/za) WITHIN each difficulty group.
+  // Return a NEW sorted array (never mutates the input).
+  //  - primary 'alpha': ONE alphabetical list by title (az/za) across every
+  //    difficulty, with no grouping; difficulty only breaks an exact title tie.
+  //  - primary 'difficulty': grouped by difficulty rank (asc/desc), then
+  //    alphabetical by title (az/za) WITHIN each difficulty group.
   private sortQuizzes(
     quizzes: Quiz[],
+    primary: SortPrimary,
     difficultyDir: DifficultyDirection,
     alphaDir: AlphaDirection
   ): Quiz[] {
     const difficultyFactor = difficultyDir === 'asc' ? 1 : -1;
     const alphaFactor = alphaDir === 'az' ? 1 : -1;
+    const byTitle = (a: Quiz, b: Quiz): number =>
+      this.titleOf(a).localeCompare(this.titleOf(b)) * alphaFactor;
+    const byDifficulty = (a: Quiz, b: Quiz): number =>
+      (this.difficultyRank(a) - this.difficultyRank(b)) * difficultyFactor;
 
-    return [...quizzes].sort((a, b) => {
-      const rankDiff =
-        (this.difficultyRank(a) - this.difficultyRank(b)) * difficultyFactor;
-      if (rankDiff !== 0) return rankDiff;
-      return this.titleOf(a).localeCompare(this.titleOf(b)) * alphaFactor; // within group
-    });
+    return [...quizzes].sort((a, b) =>
+      primary === 'alpha'
+        ? byTitle(a, b) || byDifficulty(a, b)
+        : byDifficulty(a, b) || byTitle(a, b)
+    );
+  }
+
+  /** The Difficulty button was activated: that sort becomes primary (the control keeps or flips its direction, see QuizSortComponent). */
+  onSortDifficultyChange(direction: DifficultyDirection): void {
+    this.sortDifficulty.set(direction);
+    this.sortPrimary.set('difficulty');
+  }
+
+  /** The A–Z / Z–A button was activated: that sort becomes primary. */
+  onSortAlphaChange(direction: AlphaDirection): void {
+    this.sortAlpha.set(direction);
+    this.sortPrimary.set('alpha');
   }
 
   private titleOf(quiz: Quiz): string {
@@ -1205,6 +1226,11 @@ export class QuizSelectionComponent implements OnInit {
     const savedAlpha = readLocalString(SK_QUIZ_SORT_ALPHA);
     if (savedAlpha === 'az' || savedAlpha === 'za') {
       this.sortAlpha.set(savedAlpha);
+    }
+
+    const savedPrimary = readLocalString(SK_QUIZ_SORT_PRIMARY);
+    if (savedPrimary === 'alpha' || savedPrimary === 'difficulty') {
+      this.sortPrimary.set(savedPrimary);
     }
 
     const savedSearch = readSessionString(SK_QUIZ_SEARCH_TERM);

@@ -29,7 +29,7 @@ export class QuizSearchComponent {
   // Presentation toggles.
   readonly showIcon = input(true);
   readonly showClear = input(true);
-  readonly placeholder = input('Search quizzes…');
+  readonly placeholder = input('Search by quiz name...');
 
   readonly searchTermChange = output<string>();
 

@@ -73,7 +73,7 @@ describe('QuizSearchComponent — visual search hint', () => {
     expect(input().hasAttribute('aria-placeholder')).toBe(false);
     expect(input().readOnly).toBe(false);
     expect(input().disabled).toBe(false);
-    expect(hint()?.textContent).toBe('Search quizzes…');
+    expect(hint()?.textContent).toBe('Search by quiz name...');
     expect(hint()?.getAttribute('aria-hidden')).toBe('true');
     expect(hint()?.hasAttribute('tabindex')).toBe(false);
   });
@@ -94,7 +94,7 @@ describe('QuizSearchComponent — visual search hint', () => {
     fixture.detectChanges();
     expect(emitted).toEqual(['angular', '']);
     expect(input().value).toBe('');
-    expect(hint()?.textContent).toBe('Search quizzes…');
+    expect(hint()?.textContent).toBe('Search by quiz name...');
     expect(root().querySelector('.clear-btn')).toBeNull();
   });
 
@@ -106,7 +106,7 @@ describe('QuizSearchComponent — visual search hint', () => {
     fixture.componentRef.setInput('searchTerm', '');
     fixture.detectChanges();
     expect(input().value).toBe('');
-    expect(hint()?.textContent).toBe('Search quizzes…');
+    expect(hint()?.textContent).toBe('Search by quiz name...');
   });
 
   it('supports custom and empty hints without changing the input name', () => {

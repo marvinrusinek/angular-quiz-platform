@@ -140,6 +140,26 @@ describe('QuizSortComponent', () => {
       expect(alphaEmits).toEqual(['za', 'az']);
     });
 
+    it('with a primary sort: pressing the primary button flips it; pressing the other makes it primary and KEEPS its direction', () => {
+      render('asc', 'az');
+      fixture.componentRef.setInput('primary', 'difficulty');
+      fixture.detectChanges();
+      alphaBtn().click(); // not primary yet: choosing A–Z must give A–Z, not Z–A
+      expect(alphaEmits).toEqual(['az']);
+
+      fixture.componentRef.setInput('primary', 'alpha');
+      fixture.detectChanges();
+      alphaBtn().click(); // primary: flips
+      expect(alphaEmits).toEqual(['az', 'za']);
+      difficultyBtn().click(); // not primary: keeps ascending
+      expect(difficultyEmits).toEqual(['asc']);
+
+      fixture.componentRef.setInput('primary', 'difficulty');
+      fixture.detectChanges();
+      difficultyBtn().click(); // primary: flips
+      expect(difficultyEmits).toEqual(['asc', 'desc']);
+    });
+
     it('flips ONLY the alphabetical dimension — the difficulty direction is never emitted or reset', () => {
       render('desc', 'az');
       alphaBtn().click();
@@ -164,11 +184,11 @@ describe('QuizSortComponent', () => {
     it.each([
       [
         'az',
-        'Sort alphabetically A to Z within each difficulty. Select to sort Z to A.'
+        'Sort alphabetically A to Z. Select to sort Z to A.'
       ],
       [
         'za',
-        'Sort alphabetically Z to A within each difficulty. Select to sort A to Z.'
+        'Sort alphabetically Z to A. Select to sort A to Z.'
       ]
     ] as const)(
       'Alphabetical (%s): name and tooltip are "%s" without a duplicate description',
@@ -191,7 +211,7 @@ describe('QuizSortComponent', () => {
         'Sort by difficulty descending'
       );
       expect(alphaBtn().getAttribute('aria-label')).toBe(
-        'Sort alphabetically Z to A within each difficulty. Select to sort A to Z.'
+        'Sort alphabetically Z to A. Select to sort A to Z.'
       );
     });
 
@@ -215,7 +235,7 @@ describe('QuizSortComponent', () => {
         'Beginner to Advanced. Select to sort Advanced to Beginner.'
       );
       expect(tooltipOf(ALPHA)).toBe(
-        'Sort alphabetically A to Z within each difficulty. Select to sort Z to A.'
+        'Sort alphabetically A to Z. Select to sort Z to A.'
       );
 
       fixture.componentRef.setInput('difficultyDirection', 'desc');
@@ -225,7 +245,7 @@ describe('QuizSortComponent', () => {
         'Advanced to Beginner. Select to sort Beginner to Advanced.'
       );
       expect(tooltipOf(ALPHA)).toBe(
-        'Sort alphabetically Z to A within each difficulty. Select to sort A to Z.'
+        'Sort alphabetically Z to A. Select to sort A to Z.'
       );
     });
 

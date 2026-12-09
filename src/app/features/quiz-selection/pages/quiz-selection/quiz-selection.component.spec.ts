@@ -206,7 +206,8 @@ describe('QuizSelectionComponent — bank-absence catalog (S6o)', () => {
   });
 
   describe('tile teasers (Phase 3): the tile shows the teaser, the summary stays the fallback', () => {
-    const DI_TEASER = 'Find out how confidently you can wire up your Angular services.';
+    const DI_TEASER =
+      'Find out how confidently you can wire up your Angular services.';
 
     function mountWithTeasers(): QuizSelectionComponent {
       teaserMap.set('dependency-injection', DI_TEASER);
@@ -219,14 +220,22 @@ describe('QuizSelectionComponent — bank-absence catalog (S6o)', () => {
     it('shows the teaser, and the summary when the teaser is missing or blank', () => {
       const comp = mountWithTeasers();
       const byId = new Map(comp.quizzes().map((q) => [q.quizId, q]));
-      expect(comp.tileDescription(byId.get('dependency-injection'))).toBe(DI_TEASER);
-      expect(comp.tileDescription(byId.get('create-first-app'))).toBe('Get started with Angular.');
-      expect(comp.tileDescription(byId.get('performance'))).toBe('Optimize your app.');
+      expect(comp.tileDescription(byId.get('dependency-injection'))).toBe(
+        DI_TEASER
+      );
+      expect(comp.tileDescription(byId.get('create-first-app'))).toBe(
+        'Get started with Angular.'
+      );
+      expect(comp.tileDescription(byId.get('performance'))).toBe(
+        'Optimize your app.'
+      );
     });
 
     it('keeps the full summary on the quiz itself (the Introduction page reads it)', () => {
       const comp = mountWithTeasers();
-      const di = comp.quizzes().find((q) => q.quizId === 'dependency-injection')!;
+      const di = comp
+        .quizzes()
+        .find((q) => q.quizId === 'dependency-injection')!;
       expect(di.summary).toBe('Learn DI.');
       expect(di.teaser).toBe(DI_TEASER);
     });
@@ -241,22 +250,37 @@ describe('QuizSelectionComponent — bank-absence catalog (S6o)', () => {
       expect(fallback).toContain('Get started with Angular.');
     });
 
-    it('search matches the title, the teaser and the full summary', () => {
+    it('search matches the quiz TITLE only — never the teaser or the summary', () => {
       const comp = mountWithTeasers();
-      const ids = (term: string): string[] => { comp.searchTerm.set(term); return comp.displayedQuizzes().map((q) => q.quizId); };
+      const ids = (term: string): string[] => {
+        comp.searchTerm.set(term);
+        return comp.displayedQuizzes().map((q) => q.quizId);
+      };
       expect(ids('dep')).toEqual(['dependency-injection']); // title
-      expect(ids('confidently')).toEqual(['dependency-injection']); // teaser only
-      expect(ids('optimize')).toEqual(['performance']); // summary only (its teaser is blank)
-      expect(ids('learn')).toEqual(['dependency-injection']); // the summary of a quiz that also has a teaser
-      expect(ids('learn confidently')).toEqual([]); // each text is matched on its own: no single text has both words
+      expect(ids('confidently')).toEqual([]); // teaser text is not searched
+      expect(ids('optimize')).toEqual([]); // summary text is not searched
+      expect(ids('learn')).toEqual([]); // neither is the summary of a quiz that also has a teaser
+      expect(ids('learn confidently')).toEqual([]);
       expect(ids('nonexistent-topic')).toEqual([]);
     });
 
     it('the tile template renders tileDescription, and the Introduction page never uses teasers', () => {
-      const html = readFileSync(join(process.cwd(), 'src/app/features/quiz-selection/pages/quiz-selection/quiz-selection.component.html'), 'utf8');
+      const html = readFileSync(
+        join(
+          process.cwd(),
+          'src/app/features/quiz-selection/pages/quiz-selection/quiz-selection.component.html'
+        ),
+        'utf8'
+      );
       expect(html).toContain('tileDescription(quiz)');
       expect(html).not.toContain('quiz?.summary');
-      const intro = readFileSync(join(process.cwd(), 'src/app/features/topic-quiz/introduction/pages/introduction/introduction.component.ts'), 'utf8');
+      const intro = readFileSync(
+        join(
+          process.cwd(),
+          'src/app/features/topic-quiz/introduction/pages/introduction/introduction.component.ts'
+        ),
+        'utf8'
+      );
       expect(intro).not.toContain('teaser');
     });
   });
@@ -265,20 +289,64 @@ describe('QuizSelectionComponent — bank-absence catalog (S6o)', () => {
     function mountWithProgress(): QuizSelectionComponent {
       const comp = setup();
       comp.ngOnInit();
-      (TestBed.inject(SessionEngagementService) as unknown as { engaged: () => boolean }).engaged = () => true;
-      (TestBed.inject(ProgressService) as unknown as { getQuizProgress: jest.Mock }).getQuizProgress.mockReturnValue([
-        { quizId: 'create-first-app', completed: false, status: 'incomplete', answered: 3, total: 5, bestScore: 40 },
-        { quizId: 'dependency-injection', completed: true, status: 'completed', answered: null, total: null, bestScore: 90 },
-        { quizId: 'performance', completed: false, status: 'not-started', answered: null, total: null, bestScore: null }
+      (
+        TestBed.inject(SessionEngagementService) as unknown as {
+          engaged: () => boolean;
+        }
+      ).engaged = () => true;
+      (
+        TestBed.inject(ProgressService) as unknown as {
+          getQuizProgress: jest.Mock;
+        }
+      ).getQuizProgress.mockReturnValue([
+        {
+          quizId: 'create-first-app',
+          completed: false,
+          status: 'incomplete',
+          answered: 3,
+          total: 5,
+          bestScore: 40
+        },
+        {
+          quizId: 'dependency-injection',
+          completed: true,
+          status: 'completed',
+          answered: null,
+          total: null,
+          bestScore: 90
+        },
+        {
+          quizId: 'performance',
+          completed: false,
+          status: 'not-started',
+          answered: null,
+          total: null,
+          bestScore: null
+        }
       ]);
       return comp;
     }
 
     it('maps each quiz to completed, incomplete (with its real answered / total) or not-started, with the best score independent', () => {
       const progress = mountWithProgress().quizCardProgress();
-      expect(progress.get('create-first-app')).toEqual({ state: 'incomplete', bestScore: 40, answered: 3, total: 5 });
-      expect(progress.get('dependency-injection')).toEqual({ state: 'completed', bestScore: 90, answered: null, total: null });
-      expect(progress.get('performance')).toEqual({ state: 'not-started', bestScore: null, answered: null, total: null });
+      expect(progress.get('create-first-app')).toEqual({
+        state: 'incomplete',
+        bestScore: 40,
+        answered: 3,
+        total: 5
+      });
+      expect(progress.get('dependency-injection')).toEqual({
+        state: 'completed',
+        bestScore: 90,
+        answered: null,
+        total: null
+      });
+      expect(progress.get('performance')).toEqual({
+        state: 'not-started',
+        bestScore: null,
+        answered: null,
+        total: null
+      });
     });
 
     it('the tile accessible name says Incomplete with the answered count and the best score, Completed with the score, or Not Started', () => {
@@ -300,17 +368,24 @@ describe('QuizSelectionComponent — bank-absence catalog (S6o)', () => {
     it('recommendations and the learning path treat an INCOMPLETE quiz as not completed (and not resumable)', () => {
       const comp = mountWithProgress();
       comp.learningPath();
-      const recommend = (TestBed.inject(LearningPathService) as unknown as { recommend: jest.Mock }).recommend;
-      const [, completed, inProgress] = recommend.mock.calls[recommend.mock.calls.length - 1] as [unknown, Set<string>, Set<string>];
+      const recommend = (
+        TestBed.inject(LearningPathService) as unknown as {
+          recommend: jest.Mock;
+        }
+      ).recommend;
+      const [, completed, inProgress] = recommend.mock.calls[
+        recommend.mock.calls.length - 1
+      ] as [unknown, Set<string>, Set<string>];
       expect([...completed]).toEqual(['dependency-injection']);
       expect([...inProgress]).toEqual([]);
     });
   });
 
-  it('sorts by difficulty rank then alphabetically within each group', () => {
+  it('sorts by difficulty rank then alphabetically within each group (difficulty primary)', () => {
     const comp = setup();
     comp.ngOnInit();
 
+    comp.sortPrimary.set('difficulty');
     comp.sortDifficulty.set('asc');
     comp.sortAlpha.set('az');
     expect(comp.displayedQuizzes().map((q) => q.quizId)).toEqual([
@@ -325,6 +400,23 @@ describe('QuizSelectionComponent — bank-absence catalog (S6o)', () => {
       'dependency-injection',
       'create-first-app'
     ]);
+  });
+
+  it('defaults to ONE alphabetical A–Z list across every difficulty (regression: A–Z used to stay grouped by difficulty)', () => {
+    const comp = setup();
+    comp.ngOnInit();
+
+    expect(comp.sortPrimary()).toBe('alpha');
+    expect(comp.sortAlpha()).toBe('az');
+    const titles = comp
+      .displayedQuizzes()
+      .map((q) => (q.milestone ?? '').toLowerCase());
+    expect(titles).toEqual([...titles].sort((x, y) => x.localeCompare(y)));
+    comp.sortAlpha.set('za');
+    const reversed = comp
+      .displayedQuizzes()
+      .map((q) => (q.milestone ?? '').toLowerCase());
+    expect(reversed).toEqual([...titles].reverse());
   });
 
   it('reads completed/started status from sessionStorage alone, never a bank Quiz.status', () => {
@@ -940,7 +1032,9 @@ describe('QuizSelectionComponent — Your Progress entry point', () => {
       expect(q(f, 'aqp-dashboard-progress')).toBeNull();
       // The hamburger menu has a deliberate "Your Progress" entry (hidden while the menu is closed); the old card link must stay gone.
       const outsideTheMenu = Array.from(
-        f.nativeElement.querySelectorAll('a[href="/progress"]') as NodeListOf<Element>
+        f.nativeElement.querySelectorAll(
+          'a[href="/progress"]'
+        ) as NodeListOf<Element>
       ).filter((anchor) => !anchor.closest('aqp-quiz-nav-menu'));
       expect(outsideTheMenu).toHaveLength(0);
     });
@@ -1801,6 +1895,7 @@ describe('QuizSelectionComponent — tile image loading (NgOptimizedImage conver
     // eager (e.g. 'performance' starts last, index 8, lazy). After sorting
     // it to the front, it must become eager — this is a property of the
     // SLOT, not of a particular quizId.
+    comp.sortPrimary.set('difficulty');
     comp.sortDifficulty.set('desc'); // advanced first -> 'performance' moves to index 0
     comp.sortAlpha.set('az');
     fixture.detectChanges();
@@ -2052,6 +2147,16 @@ describe('QuizSelectionComponent — sort controls (Difficulty / A–Z toggle bu
 
   // Difficulty direction first, alphabetical direction second. Worked out by
   // hand: rank groups Beginner < Intermediate < Advanced, then title A–Z / Z–A.
+  // ONE alphabetical list across every difficulty (A–Z primary): no grouping.
+  const FLAT_AZ = [
+    'architecture',
+    'bindings',
+    'components',
+    'directives',
+    'signals',
+    'performance'
+  ];
+  const FLAT_ZA = [...FLAT_AZ].reverse();
   const ASC_AZ = [
     'bindings',
     'components',
@@ -2181,6 +2286,7 @@ describe('QuizSelectionComponent — sort controls (Difficulty / A–Z toggle bu
     });
 
     const fixture = TestBed.createComponent(QuizSelectionComponent);
+    fixture.componentInstance.sortPrimary.set('difficulty'); // these tests cover the difficulty-GROUPED sort; the default is one A–Z list
     fixture.detectChanges();
     return { fixture, comp: fixture.componentInstance };
   }
@@ -2290,69 +2396,61 @@ describe('QuizSelectionComponent — sort controls (Difficulty / A–Z toggle bu
       expect(c.comp.sortDifficulty()).toBe('asc');
     });
 
-    it('A–Z ↔ Z–A still works — reverses order WITHIN each difficulty and leaves the groups where they are', () => {
-      const c = render();
+    it('A–Z ↔ Z–A: choosing it makes ONE alphabetical list across every difficulty; pressing it again reverses that list', () => {
+      const c = render(); // difficulty-grouped mode is primary here
+      expect(renderedIds(c)).toEqual(ASC_AZ);
       expect([
         btnText(alphaBtn(c)),
         alphaBtn(c).getAttribute('aria-label')
-      ]).toEqual([
-        AZ,
-        'Sort alphabetically A to Z within each difficulty. Select to sort Z to A.'
-      ]);
+      ]).toEqual([AZ, 'Sort alphabetically A to Z. Select to sort Z to A.']);
 
+      // First press: the A–Z sort becomes primary and KEEPS its direction (A–Z), no grouping.
+      click(c, alphaBtn(c));
+      expect(c.comp.sortPrimary()).toBe('alpha');
+      expect(btnText(alphaBtn(c))).toBe(AZ);
+      expect(renderedIds(c)).toEqual(FLAT_AZ);
+      expect(c.comp.sortAlpha()).toBe('az');
+
+      // Second press flips it to Z–A, still one list.
       click(c, alphaBtn(c));
       expect([
         btnText(alphaBtn(c)),
         alphaBtn(c).getAttribute('aria-label')
-      ]).toEqual([
-        ZA,
-        'Sort alphabetically Z to A within each difficulty. Select to sort A to Z.'
-      ]);
-      expect(renderedIds(c)).toEqual(ASC_ZA);
-      // Same three groups in the same order — only the order inside each changed.
-      expect(c.comp.displayedQuizzes().map((q) => q.difficulty)).toEqual([
-        'beginner',
-        'beginner',
-        'intermediate',
-        'intermediate',
-        'advanced',
-        'advanced'
-      ]);
+      ]).toEqual([ZA, 'Sort alphabetically Z to A. Select to sort A to Z.']);
+      expect(renderedIds(c)).toEqual(FLAT_ZA);
       expect(c.comp.sortAlpha()).toBe('za');
 
       click(c, alphaBtn(c));
       expect(btnText(alphaBtn(c))).toBe(AZ);
-      expect(renderedIds(c)).toEqual(ASC_AZ);
-      expect(c.comp.sortAlpha()).toBe('az');
+      expect(renderedIds(c)).toEqual(FLAT_AZ);
     });
 
-    it('switching between the two: each button changes only its own dimension, and the rendered order composes correctly every time', () => {
+    it('switching between the two: activating the other sort keeps ITS direction, pressing the primary one flips it, and the order follows every time', () => {
       const c = render();
       const step = (
         btn: HTMLButtonElement,
         expected: string[],
+        primary: string,
         difficulty: string,
-        alpha: string,
-        arrowIcon: string,
-        alphaText: string
+        alpha: string
       ): void => {
         click(c, btn);
         expect(renderedIds(c)).toEqual(expected);
-        expect([c.comp.sortDifficulty(), c.comp.sortAlpha()]).toEqual([
-          difficulty,
-          alpha
-        ]);
-        expect([arrow(c), btnText(alphaBtn(c))]).toEqual([
-          arrowIcon,
-          alphaText
-        ]);
+        expect([
+          c.comp.sortPrimary(),
+          c.comp.sortDifficulty(),
+          c.comp.sortAlpha()
+        ]).toEqual([primary, difficulty, alpha]);
       };
 
       expect(renderedIds(c)).toEqual(ASC_AZ);
-      step(difficultyBtn(c), DESC_AZ, 'desc', 'az', 'arrow_downward', AZ);
-      step(alphaBtn(c), DESC_ZA, 'desc', 'za', 'arrow_downward', ZA);
-      step(difficultyBtn(c), ASC_ZA, 'asc', 'za', 'arrow_upward', ZA);
-      step(alphaBtn(c), ASC_AZ, 'asc', 'az', 'arrow_upward', AZ);
+      step(difficultyBtn(c), DESC_AZ, 'difficulty', 'desc', 'az'); // primary: flips
+      step(alphaBtn(c), FLAT_AZ, 'alpha', 'desc', 'az'); // activates, keeps A–Z, no grouping
+      step(alphaBtn(c), FLAT_ZA, 'alpha', 'desc', 'za'); // primary: flips
+      step(difficultyBtn(c), DESC_ZA, 'difficulty', 'desc', 'za'); // activates, keeps descending
+      step(difficultyBtn(c), ASC_ZA, 'difficulty', 'asc', 'za'); // primary: flips
+      step(alphaBtn(c), FLAT_ZA, 'alpha', 'asc', 'za'); // activates, keeps Z–A
+      step(alphaBtn(c), FLAT_AZ, 'alpha', 'asc', 'az'); // primary: flips
     });
 
     it('keeps keyboard focus on the pressed button after it re-renders (the old ↑/↓ pair disabled the pressed button)', () => {
@@ -2365,6 +2463,79 @@ describe('QuizSelectionComponent — sort controls (Difficulty / A–Z toggle bu
       expect(difficultyBtn(c).disabled).toBe(false);
       expect(document.activeElement).toBe(difficultyBtn(c));
       el(c).remove();
+    });
+  });
+
+  describe('A–Z is one alphabetical list (regression: it used to stay grouped by difficulty)', () => {
+    it('the component defaults to alpha-primary, A–Z: Angular Architecture … Performance Tuning', () => {
+      const c = render(() => localStorage.clear());
+      c.comp.sortPrimary.set('alpha'); // render() pins grouped mode for the legacy tests; the real default is asserted in the next test
+      c.fixture.detectChanges();
+      expect(renderedIds(c)).toEqual(FLAT_AZ);
+      // difficulties are interleaved, i.e. not grouped
+      expect(c.comp.displayedQuizzes().map((q) => q.difficulty)).toEqual([
+        'advanced',
+        'beginner',
+        'beginner',
+        'intermediate',
+        'intermediate',
+        'advanced'
+      ]);
+    });
+
+    it('Z–A is the exact reverse single list', () => {
+      const c = render();
+      click(c, alphaBtn(c)); // A–Z primary
+      click(c, alphaBtn(c)); // Z–A
+      expect(renderedIds(c)).toEqual(FLAT_ZA);
+    });
+
+    it('sorting never mutates the source collection', () => {
+      const c = render();
+      const before = c.comp.quizzes()!.map((q) => q.quizId);
+      click(c, alphaBtn(c));
+      click(c, alphaBtn(c));
+      click(c, difficultyBtn(c));
+      expect(c.comp.quizzes()!.map((q) => q.quizId)).toEqual(before);
+    });
+
+    it('a saved primary-sort choice is restored', () => {
+      const c = render(() => {
+        localStorage.setItem('quizSortPrimary', 'alpha');
+        localStorage.setItem('quizSortAlpha', 'za');
+      });
+      expect(renderedIds(c)).toEqual(FLAT_ZA);
+    });
+  });
+
+  describe('search is by quiz title only', () => {
+    it('does not match words that appear only in a teaser or summary, and clearing restores the sorted list', () => {
+      const c = render();
+      click(c, alphaBtn(c)); // flat A–Z
+      c.comp.quizzes()!.forEach((q) => {
+        (q as any).teaser = 'zebra teaser words';
+        (q as any).summary = 'zebra summary words';
+      });
+      c.comp.searchTerm.set('zebra');
+      c.fixture.detectChanges();
+      expect(renderedIds(c)).toEqual([]);
+
+      c.comp.searchTerm.set('');
+      c.fixture.detectChanges();
+      expect(renderedIds(c)).toEqual(FLAT_AZ);
+    });
+
+    it('stays case-insensitive, partial and multi-word, composes with a difficulty filter and sorting', () => {
+      const c = render();
+      c.comp.searchTerm.set('ANGULAR sig');
+      c.fixture.detectChanges();
+      expect(renderedIds(c)).toEqual(['signals']);
+      c.comp.searchTerm.set('ang');
+      c.comp.difficultyFilter.set('beginner');
+      click(c, alphaBtn(c)); // flat A–Z within the filter
+      expect(renderedIds(c)).toEqual(['bindings', 'components']);
+      click(c, alphaBtn(c)); // Z–A
+      expect(renderedIds(c)).toEqual(['components', 'bindings']);
     });
   });
 
@@ -2381,13 +2552,17 @@ describe('QuizSelectionComponent — sort controls (Difficulty / A–Z toggle bu
       expect(renderedIds(c)).toEqual(
         DESC_AZ.filter((id) => id !== 'performance')
       );
-      click(c, alphaBtn(c));
+      click(c, alphaBtn(c)); // activates A–Z: one list, no grouping
+      expect(renderedIds(c)).toEqual(
+        FLAT_AZ.filter((id) => id !== 'performance')
+      );
+      click(c, alphaBtn(c)); // flips to Z–A
+      expect(renderedIds(c)).toEqual(
+        FLAT_ZA.filter((id) => id !== 'performance')
+      );
+      click(c, difficultyBtn(c)); // activates Difficulty, keeps ↓, Z–A inside each group
       expect(renderedIds(c)).toEqual(
         DESC_ZA.filter((id) => id !== 'performance')
-      );
-      click(c, difficultyBtn(c));
-      expect(renderedIds(c)).toEqual(
-        ASC_ZA.filter((id) => id !== 'performance')
       );
     });
 
@@ -2397,6 +2572,7 @@ describe('QuizSelectionComponent — sort controls (Difficulty / A–Z toggle bu
       c.fixture.detectChanges();
 
       click(c, difficultyBtn(c));
+      click(c, alphaBtn(c));
       click(c, alphaBtn(c));
       expect(c.comp.searchTerm()).toBe('angular');
 
@@ -2415,11 +2591,12 @@ describe('QuizSelectionComponent — sort controls (Difficulty / A–Z toggle bu
       c.comp.searchTerm.set('zzz-no-such-topic');
       c.fixture.detectChanges();
       expect(renderedIds(c)).toEqual([]);
-      click(c, alphaBtn(c)); // buttons keep working over an empty result
+      click(c, alphaBtn(c)); // buttons keep working over an empty result (A–Z becomes primary)
+      click(c, alphaBtn(c)); // Z–A
 
       c.comp.searchTerm.set('');
       c.fixture.detectChanges();
-      expect(renderedIds(c)).toEqual(DESC_ZA);
+      expect(renderedIds(c)).toEqual(FLAT_ZA);
     });
 
     it('search matches only the title (not the difficulty), exactly as before', () => {
@@ -2432,18 +2609,25 @@ describe('QuizSelectionComponent — sort controls (Difficulty / A–Z toggle bu
   });
 
   describe('persistence is unchanged', () => {
-    it('still stores the same two keys with the same values', () => {
+    it('stores the two directions and which sort is primary', () => {
       const c = render();
       expect([
         localStorage.getItem('quizSortDifficulty'),
-        localStorage.getItem('quizSortAlpha')
-      ]).toEqual(['asc', 'az']);
+        localStorage.getItem('quizSortAlpha'),
+        localStorage.getItem('quizSortPrimary')
+      ]).toEqual(['asc', 'az', 'difficulty']);
 
-      click(c, difficultyBtn(c));
-      click(c, alphaBtn(c));
+      click(c, difficultyBtn(c)); // primary: flips to descending
+      click(c, alphaBtn(c)); // activates the A–Z sort, direction kept
       c.fixture.detectChanges();
+      expect([
+        localStorage.getItem('quizSortDifficulty'),
+        localStorage.getItem('quizSortAlpha'),
+        localStorage.getItem('quizSortPrimary')
+      ]).toEqual(['desc', 'az', 'alpha']);
 
-      expect(localStorage.getItem('quizSortDifficulty')).toBe('desc');
+      click(c, alphaBtn(c)); // primary: flips
+      c.fixture.detectChanges();
       expect(localStorage.getItem('quizSortAlpha')).toBe('za');
     });
 
@@ -2459,7 +2643,7 @@ describe('QuizSelectionComponent — sort controls (Difficulty / A–Z toggle bu
         'Sort by difficulty descending'
       );
       expect(alphaBtn(c).getAttribute('aria-label')).toBe(
-        'Sort alphabetically Z to A within each difficulty. Select to sort A to Z.'
+        'Sort alphabetically Z to A. Select to sort A to Z.'
       );
     });
 
@@ -2667,6 +2851,7 @@ describe('QuizSelectionComponent — difficulty filter', () => {
     });
 
     const fixture = TestBed.createComponent(QuizSelectionComponent);
+    fixture.componentInstance.sortPrimary.set('difficulty'); // these tests cover the difficulty-GROUPED sort; the default is one A–Z list
     fixture.detectChanges();
     await fixture.whenStable(); // MatSelect applies its initial selection in a microtask
     fixture.detectChanges();
@@ -2728,6 +2913,11 @@ describe('QuizSelectionComponent — difficulty filter', () => {
     input.dispatchEvent(new Event('input', { bubbles: true }));
     await settle(c);
   }
+  const flatAz = (c: Ctx): string[] =>
+    [...c.catalog]
+      .sort((a, b) => a[1].toLowerCase().localeCompare(b[1].toLowerCase()))
+      .map(([id]) => id);
+  const flatZa = (c: Ctx): string[] => flatAz(c).reverse();
   async function press(c: Ctx, btn: HTMLButtonElement): Promise<void> {
     btn.click();
     await settle(c);
@@ -2785,7 +2975,8 @@ describe('QuizSelectionComponent — difficulty filter', () => {
       // …and it is still the full two-dimensional sort, not something the filter flattened.
       await press(c, difficultyBtn(c));
       await press(c, alphaBtn(c));
-      expect(renderedIds(c)).toEqual(DESC_ZA);
+      await press(c, alphaBtn(c));
+      expect(renderedIds(c)).toEqual(flatZa(c));
     });
 
     it('a quiz with no difficulty shows under "All Difficulties" only', async () => {
@@ -2817,7 +3008,8 @@ describe('QuizSelectionComponent — difficulty filter', () => {
       '%s + Z–A: only that difficulty, reverse-alphabetical',
       async (difficulty) => {
         const c = await render();
-        await press(c, alphaBtn(c)); // → Z–A
+        c.comp.sortAlpha.set('za');
+        await settle(c);
         await chooseDifficulty(c, difficulty);
 
         expect(c.comp.sortAlpha()).toBe('za');
@@ -2829,6 +3021,8 @@ describe('QuizSelectionComponent — difficulty filter', () => {
       const c = await render();
       await chooseDifficulty(c, 'intermediate');
 
+      await press(c, alphaBtn(c)); // activates A–Z, direction kept
+      expect(renderedIds(c)).toEqual(ONLY.intermediate.az);
       await press(c, alphaBtn(c));
       expect(renderedIds(c)).toEqual(ONLY.intermediate.za);
       await press(c, alphaBtn(c));
@@ -2861,7 +3055,11 @@ describe('QuizSelectionComponent — difficulty filter', () => {
       expect(renderedIds(c)).toEqual(ASC_AZ);
       await press(c, difficultyBtn(c));
       expect(renderedIds(c)).toEqual(DESC_AZ);
+      await press(c, alphaBtn(c)); // A–Z primary: ONE list across all difficulties
+      expect(renderedIds(c)).toEqual(flatAz(c));
       await press(c, alphaBtn(c));
+      expect(renderedIds(c)).toEqual(flatZa(c));
+      await press(c, difficultyBtn(c)); // Difficulty primary again, keeps ↓
       expect(renderedIds(c)).toEqual(DESC_ZA);
       await press(c, difficultyBtn(c));
       expect(renderedIds(c)).toEqual(ASC_ZA);
@@ -2870,6 +3068,7 @@ describe('QuizSelectionComponent — difficulty filter', () => {
     it('choosing a filter never alters either sort dimension — in memory or in storage', async () => {
       const c = await render();
       await press(c, difficultyBtn(c));
+      await press(c, alphaBtn(c));
       await press(c, alphaBtn(c)); // desc / za
       const sortKeys = {
         d: localStorage.getItem('quizSortDifficulty'),
@@ -4058,10 +4257,10 @@ describe('QuizSelectionComponent — search (token matching)', () => {
     expect(found(comp, 'angular zzz')).toEqual([]);
   });
 
-  it('searches the title, the teaser and the summary, but not the difficulty', () => {
+  it('searches the title only: not the teaser, the summary or the difficulty', () => {
     const comp = setup();
-    // every summary starts "About ...": summaries are searched now, so every quiz matches
-    expect(found(comp, 'about')).toEqual(ALL);
+    // every summary starts "About ...": summaries are NOT searched, so nothing matches
+    expect(found(comp, 'about')).toEqual([]);
     // the difficulty is still not searchable text
     expect(found(comp, 'intermediate')).toEqual([]);
     expect(found(comp, 'beginner')).toEqual([]);

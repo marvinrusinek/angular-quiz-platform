@@ -19,11 +19,10 @@ const ROUTES = [
 ];
 
 /**
- * The Quiz Selection menu on the Angular Aria menu (prototype): ngMenuTrigger, ngMenu (role="menu"), ngMenuItem (role="menuitem")
- * and named groups. The component has no key or focus code of its own; these tests pin the structure and the library behavior the
- * menu relies on.
+ * The Quiz Selection navigation as a DISCLOSURE: a button with aria-expanded/aria-controls that shows a panel of
+ * native <button> entries (links navigate through the router) under real <h2> section headings. There are no menu or menuitem roles (Chrome gives every menuitem an unsuppressible "item X of N" position).
  */
-describe('QuizNavMenuComponent (Angular Aria menu)', () => {
+describe('QuizNavMenuComponent (disclosure, all-button entries)', () => {
   let fixture: ComponentFixture<QuizNavMenuComponent>;
   let router: Router;
   let themeService: ThemeService;
@@ -31,14 +30,14 @@ describe('QuizNavMenuComponent (Angular Aria menu)', () => {
   const host = (): HTMLElement => fixture.nativeElement as HTMLElement;
   const trigger = (): HTMLButtonElement =>
     host().querySelector('.qd-menu__trigger') as HTMLButtonElement;
-  const menu = (): HTMLElement =>
-    host().querySelector('[role=menu]') as HTMLElement;
-  const items = (): HTMLElement[] =>
-    Array.from(host().querySelectorAll<HTMLElement>('[role=menuitem]'));
+  const panel = (): HTMLElement =>
+    host().querySelector('#qd-menu-panel') as HTMLElement;
+  const entries = (): HTMLElement[] =>
+    Array.from(host().querySelectorAll<HTMLElement>('.qd-menu__item'));
   const labelOf = (item: Element): string =>
     (item.querySelector('.qd-menu__label')?.textContent ?? '').trim();
-  const itemByLabel = (label: string): HTMLElement =>
-    items().find((item) => labelOf(item) === label) as HTMLElement;
+  const entryByLabel = (label: string): HTMLElement =>
+    entries().find((item) => labelOf(item) === label) as HTMLElement;
   const settle = async (): Promise<void> => {
     fixture.detectChanges();
     await fixture.whenStable();
@@ -77,182 +76,255 @@ describe('QuizNavMenuComponent (Angular Aria menu)', () => {
 
   afterEach(() => host().remove());
 
-  it('has a named menu button wired by the library: aria-haspopup, aria-expanded and aria-controls', () => {
-    expect(trigger().textContent).toContain('Menu');
-    expect(trigger().getAttribute('aria-haspopup')).toBe('true');
-    expect(trigger().getAttribute('aria-expanded')).toBe('false');
-    expect(trigger().getAttribute('aria-controls')).toBe(menu().id);
-  });
+  describe('disclosure semantics', () => {
+    it('has a named button with aria-expanded and aria-controls, and no menu popup semantics', () => {
+      expect(trigger().textContent).toContain('Menu');
+      expect(trigger().getAttribute('aria-expanded')).toBe('false');
+      expect(trigger().getAttribute('aria-controls')).toBe(panel().id);
+      expect(trigger().hasAttribute('aria-haspopup')).toBe(false);
+    });
 
-  // VARIANT V1 (Narrator test): each group is named by its own heading through aria-labelledby, and the heading text is exposed (it was
-  // aria-hidden, with an aria-label on the group).
-  it('has a role=menu named "Main menu" holding three groups, each named by its own heading (aria-labelledby)', () => {
-    expect(menu().getAttribute('aria-label')).toBe('Main menu');
-    const groups = Array.from(menu().querySelectorAll('[role=group]'));
-    expect(groups.length).toBe(3);
-    expect(
-      groups.map((group) => {
+    it('has NO menu or menuitem roles anywhere (that role is what makes Chrome announce "item X of 8")', () => {
+      expect(
+        host().querySelectorAll('[role=menu],[role=menuitem],[role=menubar]')
+      ).toHaveLength(0);
+    });
+
+    it('the panel is a navigation named "Main menu", hidden while closed and shown when open', async () => {
+      expect(panel().tagName).toBe('NAV');
+      expect(panel().getAttribute('aria-label')).toBe('Main menu');
+      expect(panel().hidden).toBe(true);
+      await open();
+      expect(panel().hidden).toBe(false);
+      expect(trigger().getAttribute('aria-expanded')).toBe('true');
+    });
+
+    it('three groups, each named by its own heading (aria-labelledby), with no second name', () => {
+      const groups = Array.from(panel().querySelectorAll('[role=group]'));
+      expect(groups).toHaveLength(3);
+      expect(
+        groups.map((group) =>
+          document
+            .getElementById(group.getAttribute('aria-labelledby') ?? '')
+            ?.textContent?.trim()
+        )
+      ).toEqual(['Topic Quizzes', 'Interview Mode', 'Preferences']);
+      for (const group of groups) {
+        expect(group.hasAttribute('aria-label')).toBe(false);
         const heading = document.getElementById(
           group.getAttribute('aria-labelledby') ?? ''
-        );
-        return heading?.textContent?.trim();
-      })
-    ).toEqual(['Topic Quizzes', 'Interview Mode', 'Preferences']);
-    for (const group of groups) {
-      // named once, by the heading: no second name on the group itself
-      expect(group.hasAttribute('aria-label')).toBe(false);
-      const heading = document.getElementById(
-        group.getAttribute('aria-labelledby') ?? ''
-      ) as HTMLElement;
-      // the heading lives inside its own group, is exposed, and is neither focusable nor a menu item
-      expect(group.contains(heading)).toBe(true);
-      expect(heading.hasAttribute('aria-hidden')).toBe(false);
-      expect(heading.hasAttribute('tabindex')).toBe(false);
-      expect(heading.hasAttribute('role')).toBe(false);
-      expect(heading.hasAttribute('ngMenuItem')).toBe(false);
-    }
-  });
+        ) as HTMLElement;
+        expect(group.contains(heading)).toBe(true);
+        expect(heading.hasAttribute('aria-hidden')).toBe(false);
+        expect(heading.hasAttribute('tabindex')).toBe(false);
+      }
+    });
 
-  // VARIANT V2 (Narrator test): the section is announced without a new stop: the FIRST entry of each group is described by its heading
-  // (aria-describedby). The headings are not focusable and the other entries carry no description, so nothing repeats.
-  it('describes the first entry of each section by its heading, and no other entry', () => {
-    const groups = Array.from(menu().querySelectorAll('[role=group]'));
-    expect(groups.length).toBe(3);
-    for (const group of groups) {
-      const groupHeadingId = group.getAttribute('aria-labelledby');
-      const entries = Array.from(
-        group.querySelectorAll<HTMLElement>('[role=menuitem]')
+    it('section titles are real <h2> headings: exposed, not focusable, each its own reading stop', () => {
+      const headings = Array.from(
+        panel().querySelectorAll('h2.qd-menu__heading')
       );
-      entries.forEach((entry, index) => {
-        if (index === 0) {
-          expect(entry.getAttribute('aria-describedby')).toBe(groupHeadingId);
-        } else {
-          expect(entry.hasAttribute('aria-describedby')).toBe(false);
-        }
-      });
-    }
-  });
+      expect(headings.map((h) => h.textContent!.trim())).toEqual([
+        'Topic Quizzes',
+        'Interview Mode',
+        'Preferences'
+      ]);
+      for (const h of headings) {
+        expect(h.hasAttribute('tabindex')).toBe(false);
+        expect(h.hasAttribute('aria-hidden')).toBe(false);
+      }
+      // no second, duplicate announcement of the section on the first entry
+      expect(panel().querySelectorAll('[aria-describedby]')).toHaveLength(0);
+    });
 
-  it('lists exactly the approved entries, in order, each ONE menu item', () => {
-    expect(items().map(labelOf)).toEqual([
-      'All Topic Quizzes',
-      'Your Progress',
-      'Achievements',
-      'Build Your Interview',
-      'Interview History',
-      'Interview Readiness',
-      'Topic Trends',
-      'Appearance'
-    ]);
-    for (const item of items()) {
-      // the name is the visible text; no aria-label to repeat it, and the icon is hidden
-      expect(item.hasAttribute('aria-label')).toBe(false);
+    it('lists exactly the eight entries in order, as exposed text: no aria-label, aria-hidden icon', () => {
+      expect(entries().map(labelOf)).toEqual([
+        'All Topic Quizzes',
+        'Your Progress',
+        'Achievements',
+        'Build Your Interview',
+        'Interview History',
+        'Interview Readiness',
+        'Topic Trends',
+        'Dark Mode'
+      ]);
+      for (const item of entries()) {
+        expect(item.hasAttribute('aria-label')).toBe(false);
+        expect(item.hasAttribute('role')).toBe(false);
+        expect(
+          item.querySelector('.qd-menu__icon')?.getAttribute('aria-hidden')
+        ).toBe('true');
+      }
+    });
+
+    it('all eight entries are native buttons: no anchors, no roles (so no "item X of 8" position)', () => {
+      expect(panel().querySelectorAll('a')).toHaveLength(0);
+      const buttons = Array.from(
+        panel().querySelectorAll('button.qd-menu__item')
+      );
+      expect(buttons).toHaveLength(8);
+      for (const button of buttons) {
+        expect(button.getAttribute('type')).toBe('button');
+        expect(button.hasAttribute('role')).toBe(false);
+      }
+    });
+
+    it('marks the page the user is on with aria-current (exact match)', async () => {
       expect(
-        item.querySelector('.qd-menu__icon')?.getAttribute('aria-hidden')
-      ).toBe('true');
-    }
+        entryByLabel('All Topic Quizzes').getAttribute('aria-current')
+      ).toBe('page');
+      expect(
+        entryByLabel('Your Progress').getAttribute('aria-current')
+      ).toBeNull();
+      await router.navigateByUrl('/interview/history');
+      await settle();
+      expect(
+        entryByLabel('Interview History').getAttribute('aria-current')
+      ).toBe('page');
+      expect(
+        entryByLabel('Build Your Interview').getAttribute('aria-current')
+      ).toBeNull();
+    });
   });
 
-  it('keeps native anchors for every link and real buttons for the two actions', () => {
-    const anchors = Array.from(menu().querySelectorAll('a[role=menuitem]'));
-    expect(anchors.map((a) => a.getAttribute('href'))).toEqual([
-      '/progress',
-      '/achievements',
-      '/interview',
-      '/interview/history',
-      '/interview/readiness',
-      '/interview/trends'
-    ]);
-    for (const href of anchors.map((a) => a.getAttribute('href'))) {
-      expect(ROUTES).toContain(href as string);
-    }
-    const buttons = Array.from(
-      menu().querySelectorAll('button[role=menuitem]')
-    );
-    expect(buttons.map(labelOf)).toEqual(['All Topic Quizzes', 'Appearance']);
-    for (const button of buttons)
-      expect(button.getAttribute('type')).toBe('button');
+  describe('opening, closing and focus', () => {
+    it('opens on click (Enter and Space activate a native button as a click); focus stays on the button', async () => {
+      trigger().focus();
+      await open();
+      expect(trigger().getAttribute('aria-expanded')).toBe('true');
+      expect(document.activeElement).toBe(trigger());
+      trigger().click(); // a second activation closes it
+      await settle();
+      expect(trigger().getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('Escape closes the panel and returns focus to the button', async () => {
+      await open();
+      entries()[2].focus();
+      press(entries()[2], 'Escape');
+      await settle();
+      expect(trigger().getAttribute('aria-expanded')).toBe('false');
+      expect(panel().hidden).toBe(true);
+      expect(document.activeElement).toBe(trigger());
+    });
+
+    it('an outside click closes it; a click inside the component does not', async () => {
+      await open();
+      host()
+        .querySelector('.qd-menu__heading')!
+        .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await settle();
+      expect(trigger().getAttribute('aria-expanded')).toBe('true');
+
+      document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await settle();
+      expect(trigger().getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('closes when focus leaves the component, but not when it moves between its own entries', async () => {
+      await open();
+      const outside = document.createElement('button');
+      document.body.appendChild(outside);
+      entries()[0].dispatchEvent(
+        new FocusEvent('focusout', {
+          bubbles: true,
+          relatedTarget: entries()[1]
+        })
+      );
+      await settle();
+      expect(trigger().getAttribute('aria-expanded')).toBe('true');
+
+      entries()[7].dispatchEvent(
+        new FocusEvent('focusout', { bubbles: true, relatedTarget: outside })
+      );
+      await settle();
+      expect(trigger().getAttribute('aria-expanded')).toBe('false');
+      outside.remove();
+    });
+
+    it('selecting a link entry navigates through the router to its route and closes the panel', async () => {
+      const navigate = jest.spyOn(router, 'navigateByUrl');
+      await open();
+      entryByLabel('Achievements').click();
+      await settle();
+      expect(navigate).toHaveBeenCalledWith('/achievements');
+      expect(trigger().getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('"All Topic Quizzes" emits browseAll exactly once, closes, and returns focus to the button', async () => {
+      const emitted = jest.fn();
+      fixture.componentInstance.browseAll.subscribe(emitted);
+      await open();
+      entryByLabel('All Topic Quizzes').click();
+      await settle();
+      expect(emitted).toHaveBeenCalledTimes(1);
+      expect(trigger().getAttribute('aria-expanded')).toBe('false');
+      expect(document.activeElement).toBe(trigger());
+    });
+
+    it('has no roving or arrow-key handling of its own: Tab order is the native order of the entries', async () => {
+      await open();
+      const focusable = Array.from(
+        panel().querySelectorAll<HTMLElement>('button')
+      );
+      expect(focusable).toEqual(entries());
+      for (const el of focusable)
+        expect(el.getAttribute('tabindex')).toBeNull();
+    });
   });
 
-  it('opens with the library: aria-expanded true, and focus moves to the FIRST entry', async () => {
-    await open();
-    expect(trigger().getAttribute('aria-expanded')).toBe('true');
-    expect(menu().getAttribute('data-visible')).toBe('true');
-    expect(document.activeElement).toBe(itemByLabel('All Topic Quizzes'));
-  });
+  describe('the theme entry names the mode it switches to', () => {
+    const themeItem = (): HTMLElement => entries()[entries().length - 1];
+    const iconOf = (): HTMLElement =>
+      themeItem().querySelector('.qd-menu__icon mat-icon') as HTMLElement;
 
-  it('moves focus between entries with the arrow keys, Home and End (the library handles them)', async () => {
-    await open();
-    press(document.activeElement as Element, 'ArrowDown');
-    await settle();
-    expect(document.activeElement).toBe(itemByLabel('Your Progress'));
-    press(document.activeElement as Element, 'End');
-    await settle();
-    expect(document.activeElement).toBe(itemByLabel('Appearance'));
-    press(document.activeElement as Element, 'Home');
-    await settle();
-    expect(document.activeElement).toBe(itemByLabel('All Topic Quizzes'));
-  });
+    it('light theme: moon icon + "Dark Mode"; no value pill, no aria-label override', () => {
+      expect(themeService.isDark()).toBe(false);
+      expect(labelOf(themeItem())).toBe('Dark Mode');
+      expect(iconOf().getAttribute('data-mat-icon-name')).toBe(
+        'theme-dark-mode'
+      );
+      expect(host().querySelector('.qd-menu__value')).toBeNull();
+      expect(themeItem().hasAttribute('aria-label')).toBe(false);
+      expect(themeItem().textContent!.replace(/\s+/g, ' ').trim()).toBe(
+        'Dark Mode'
+      );
+    });
 
-  it('Escape closes the menu and restores focus to the button', async () => {
-    await open();
-    press(document.activeElement as Element, 'Escape');
-    await settle();
-    expect(trigger().getAttribute('aria-expanded')).toBe('false');
-    expect(menu().getAttribute('data-visible')).toBe('false');
-    expect(document.activeElement).toBe(trigger());
-  });
+    it('dark theme: sun icon + "Light Mode"', async () => {
+      themeService.theme.set('dark');
+      await settle();
+      expect(labelOf(themeItem())).toBe('Light Mode');
+      expect(iconOf().getAttribute('data-mat-icon-name')).toBe(
+        'theme-light-mode'
+      );
+    });
 
-  it('marks the page the user is on with aria-current (exact match)', async () => {
-    expect(itemByLabel('All Topic Quizzes').getAttribute('aria-current')).toBe(
-      'page'
-    );
-    expect(
-      itemByLabel('Your Progress').getAttribute('aria-current')
-    ).toBeNull();
-    await router.navigateByUrl('/interview/history');
-    await settle();
-    expect(itemByLabel('Interview History').getAttribute('aria-current')).toBe(
-      'page'
-    );
-    expect(
-      itemByLabel('Build Your Interview').getAttribute('aria-current')
-    ).toBeNull();
-  });
+    it('selecting it switches the theme exactly once; label and icon update immediately; the choice is saved', async () => {
+      const toggle = jest.spyOn(themeService, 'toggle');
+      await open();
+      themeItem().click();
+      await settle();
 
-  it('selecting a LINK entry navigates through the router (Enter and Space are consumed by the library, so selection does it)', async () => {
-    const navigate = jest.spyOn(router, 'navigateByUrl');
-    await open();
-    itemByLabel('Achievements').click();
-    await settle();
-    expect(navigate).toHaveBeenCalledWith('/achievements');
-    expect(trigger().getAttribute('aria-expanded')).toBe('false');
-  });
+      expect(toggle).toHaveBeenCalledTimes(1);
+      expect(themeService.isDark()).toBe(true);
+      expect(labelOf(themeItem())).toBe('Light Mode');
+      expect(iconOf().getAttribute('data-mat-icon-name')).toBe(
+        'theme-light-mode'
+      );
+      expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+      expect(localStorage.getItem('quiz-app-theme')).toBe('dark');
+      expect(trigger().getAttribute('aria-expanded')).toBe('false');
+      expect(document.activeElement).toBe(trigger());
+    });
 
-  it('"All Topic Quizzes" emits browseAll exactly once and closes the menu', async () => {
-    const emitted = jest.fn();
-    fixture.componentInstance.browseAll.subscribe(emitted);
-    await open();
-    itemByLabel('All Topic Quizzes').click();
-    await settle();
-    expect(emitted).toHaveBeenCalledTimes(1);
-    expect(trigger().getAttribute('aria-expanded')).toBe('false');
-  });
-
-  it('"Appearance" switches the theme exactly once and shows its value', async () => {
-    const before = themeService.isDark();
-    expect(itemByLabel('Appearance').textContent).toContain(
-      before ? 'Dark' : 'Light'
-    );
-    await open();
-    itemByLabel('Appearance').click();
-    await settle();
-    expect(themeService.isDark()).toBe(!before);
-  });
-
-  it('has no component-level key handling: the host registers no keydown listener', () => {
-    const keydownSpy = jest.spyOn(host(), 'addEventListener');
-    expect(keydownSpy).not.toHaveBeenCalled();
-    expect(host().getAttribute('tabindex')).toBeNull();
+    it('stays in sync when the theme is changed elsewhere (the header toggle uses the same ThemeService)', async () => {
+      themeService.toggle();
+      await settle();
+      expect(labelOf(themeItem())).toBe('Light Mode');
+      themeService.toggle();
+      await settle();
+      expect(labelOf(themeItem())).toBe('Dark Mode');
+    });
   });
 });

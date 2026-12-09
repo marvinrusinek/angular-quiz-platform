@@ -1,11 +1,14 @@
-<!-- PROTOTYPE on the Angular Aria menu (branch exp/menu-aria). The previous disclosure implementation is the fallback (main, f6cb6b8b).
-     The trigger, the menu and the entries are the library's directives; there is no key or focus handling in this component. -->
+<!-- A DISCLOSURE: a menu button that shows a panel whose entries are ALL native <button>s (link entries navigate through the router) under real <h2>
+     section headings. No menu/menuitem roles, so no "item X of N"; buttons get full Narrator rectangles and focus rings in Scan Mode. See
+     docs/accessibility/hamburger-menu-navigation.md. -->
 <button
+  #trigger
   type="button"
   class="qd-menu__trigger"
   [class.is-open]="isOpen()"
-  ngMenuTrigger
-  [menu]="menu"
+  [attr.aria-expanded]="isOpen()"
+  aria-controls="qd-menu-panel"
+  (click)="toggle()"
 >
   <mat-icon aria-hidden="true">{{ isOpen() ? 'close' : 'menu' }}</mat-icon>
   <span
@@ -16,17 +19,15 @@
   </span>
 </button>
 
-<!-- role="menu" (ngMenu). It stays in the DOM and is hidden with CSS while closed (data-visible). Each section is a named group; its
-     visible heading is decoration (aria-hidden) because the group's own name is what is announced. Every entry is ONE menu item: the
-     native anchor or button is the item, the icon is aria-hidden, and the name is the visible text. -->
-<div
-  ngMenu
-  #menu="ngMenu"
+<!-- Hidden while closed (so it is not in the accessibility tree and not focusable); it stays in the DOM so aria-controls always resolves. Each
+     section is a named group (aria-labelledby its own heading) and its first entry is described by that heading, so the section is announced
+     without a second tab stop. Every entry is ONE native anchor or button: no role, the icon is aria-hidden, the name is the visible text. -->
+<nav
   id="qd-menu-panel"
   class="qd-menu__panel"
   aria-label="Main menu"
   i18n-aria-label
-  (itemSelected)="onItemSelected($event)"
+  [hidden]="!isOpen()"
 >
   @for (section of sections; track section.id) {
     <div
@@ -34,60 +35,40 @@
       class="qd-menu__group"
       [attr.aria-labelledby]="'qd-menu-heading-' + section.id"
     >
-      <!-- VARIANT V1 (Narrator test; the previous working prototype is in the session scratchpad, aria-prototype-v1): the group is named by its own
-           heading through aria-labelledby, and the heading text is now exposed (it was aria-hidden with an aria-label on the group). -->
-      <div
+      <!-- A real heading: its own reading stop in Narrator Scan Mode, never focusable. -->
+      <h2
         class="qd-menu__heading"
         [id]="'qd-menu-heading-' + section.id"
       >
         {{ section.label }}
-      </div>
+      </h2>
       @for (item of section.items; track item.id) {
-        @if (item.kind === 'link') {
-          <a
-            ngMenuItem
-            class="qd-menu__item"
-            [value]="item.id"
-            [class.is-current]="isCurrentPage(item)"
-            [routerLink]="item.route"
-            [attr.aria-current]="isCurrentPage(item) ? 'page' : null"
-            [attr.aria-describedby]="$first ? 'qd-menu-heading-' + section.id : null"
-          >
-            <span class="qd-menu__visual">
-              <span
-                class="qd-menu__icon"
-                aria-hidden="true"
-              >
-                <mat-icon>{{ item.icon }}</mat-icon>
-              </span>
-              <span class="qd-menu__label">{{ item.label }}</span>
-            </span>
-          </a>
-        } @else {
-          <button
-            ngMenuItem
-            type="button"
-            class="qd-menu__item"
-            [value]="item.id"
-            [class.is-current]="isCurrentPage(item)"
-            [attr.aria-current]="isCurrentPage(item) ? 'page' : null"
-            [attr.aria-describedby]="$first ? 'qd-menu-heading-' + section.id : null"
-          >
-            <span class="qd-menu__visual">
-              <span
-                class="qd-menu__icon"
-                aria-hidden="true"
-              >
-                <mat-icon>{{ item.icon }}</mat-icon>
-              </span>
-              <span class="qd-menu__label">{{ item.label }}</span>
+        <button
+          type="button"
+          class="qd-menu__item"
+          [class.is-current]="isCurrentPage(item)"
+          [attr.aria-current]="isCurrentPage(item) ? 'page' : null"
+          (click)="activate(item)"
+        >
+          <span class="qd-menu__visual">
+            <span
+              class="qd-menu__icon"
+              aria-hidden="true"
+            >
               @if (item.id === 'appearance') {
-                <span class="qd-menu__value">{{ appearanceLabel() }}</span>
+                <mat-icon [svgIcon]="themeService.icon()"></mat-icon>
+              } @else {
+                <mat-icon>{{ item.icon }}</mat-icon>
               }
             </span>
-          </button>
-        }
+            <span class="qd-menu__label">
+              {{
+              item.id === 'appearance' ? appearanceActionLabel() : item.label
+              }}
+            </span>
+          </span>
+        </button>
       }
     </div>
   }
-</div>
+</nav>

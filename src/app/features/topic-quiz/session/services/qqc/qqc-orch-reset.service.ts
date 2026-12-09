@@ -40,6 +40,7 @@ export class QqcOrchResetService {
     host.finalRenderReady.set(false);
     host.renderReady.set(false);
     setTimeout(() => {
+      if (host._isDestroyed) return;
       const soc = host.sharedOptionComponent?.();
       if (soc) {
         soc.freezeOptionBindings.set(false);
@@ -106,7 +107,9 @@ export class QqcOrchResetService {
     } catch (err: unknown) {
       swallow('qqc-orch-reset.service.ts questionForm.enable', err);
     }
-    queueMicrotask(() => host.emitPassiveNow(index));
+    queueMicrotask(() => {
+      if (!host._isDestroyed) host.emitPassiveNow(index);
+    });
     host.cdRef.markForCheck();
   }
 

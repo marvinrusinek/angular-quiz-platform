@@ -183,7 +183,7 @@ export class QqcOrchClickService {
     selOptsSetImmediate: any
   ): void {
     queueMicrotask(() => {
-      if (host._skipNextAsyncUpdates) return;
+      if (host._skipNextAsyncUpdates || host._isDestroyed) return;
       host.updateOptionHighlighting(selOptsSetImmediate);
       host.refreshFeedbackFor(evtOpt ?? undefined);
       this.applySingleAnswerDisable(host, idx, q, evtOpt, evtIdx);
@@ -200,6 +200,7 @@ export class QqcOrchClickService {
     evtIdx: number
   ): void {
     setTimeout(() => {
+      if (host._isDestroyed) return;
       this.applySingleAnswerDisable(host, idx, q, evtOpt, evtIdx);
       host.sharedOptionComponent?.()?.cdRef?.markForCheck?.();
       host.cdRef?.markForCheck?.();
@@ -214,6 +215,7 @@ export class QqcOrchClickService {
   ): void {
     queueMicrotask(() => {
       host._clickGate = false;
+      if (host._isDestroyed) return;
       host.selectionMessageService.releaseBaseline(host.currentQuestionIndex());
       const selectionComplete =
         q?.type === QuestionType.SingleAnswer
@@ -372,7 +374,12 @@ export class QqcOrchClickService {
       host.explanationFlow
         .triggerMultiAnswerFet({ lockedIndex, question: displayQForFet })
         .then((fetResult: any) => {
-          if (host.currentQuestionIndex() !== lockedIndex || !fetResult) return;
+          if (
+            host._isDestroyed ||
+            host.currentQuestionIndex() !== lockedIndex ||
+            !fetResult
+          )
+            return;
           host.displayExplanation.set(true);
           host.displayMode.set('explanation');
           host.isAnswered.set(true);
@@ -394,7 +401,11 @@ export class QqcOrchClickService {
     event: any
   ): void {
     requestAnimationFrame(() => {
-      if (host._skipNextAsyncUpdates || idx !== host.currentQuestionIndex())
+      if (
+        host._isDestroyed ||
+        host._skipNextAsyncUpdates ||
+        idx !== host.currentQuestionIndex()
+      )
         return;
       const resolvedQuizId =
         host.quizService.quizId ||

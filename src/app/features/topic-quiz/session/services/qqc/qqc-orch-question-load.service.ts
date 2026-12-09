@@ -1,4 +1,5 @@
 import { ComponentRef, Service } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
 import { debounceTime, take } from 'rxjs/operators';
 
@@ -68,6 +69,7 @@ export class QqcOrchQuestionLoadService {
         );
       }
 
+      if (host._isDestroyed) return;
       container.clear();
       await Promise.resolve();
       let componentRef: ComponentRef<any>;
@@ -84,6 +86,11 @@ export class QqcOrchQuestionLoadService {
         // this is the catch that hid the StackBlitz cold-load chunk-fetch throw.
         reportError('loadDynamicComponent.loadComponent', err);
         host.containerInitialized = false;
+        return;
+      }
+      if (host._isDestroyed) {
+        // Destroyed while the option component was loading: do not configure or keep a component nobody owns.
+        componentRef?.destroy?.();
         return;
       }
       if (!componentRef?.instance) {
@@ -419,9 +426,9 @@ export class QqcOrchQuestionLoadService {
     if (!host.quiz()) return;
 
     host.quizService.questionsLoaded$
-      .pipe(take(1), debounceTime(100))
+      .pipe(take(1), debounceTime(100), takeUntilDestroyed(host.destroyRef))
       .subscribe((loaded: boolean) => {
-        if (loaded) host.setupRouteChangeHandler();
+        if (loaded && !host._isDestroyed) host.setupRouteChangeHandler();
       });
   }
 }

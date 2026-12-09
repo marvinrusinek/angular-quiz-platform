@@ -131,11 +131,13 @@ export class QqcOrchExplanationService {
     host.displayExplanation.set(shouldDisplay);
     if (shouldDisplay) {
       setTimeout(async () => {
+        if (host._isDestroyed) return;
         const result =
           await host.explanationDisplay.performUpdateExplanationDisplay({
             shouldDisplay: true,
             currentQuestionIndex: host.currentQuestionIndex()
           });
+        if (host._isDestroyed) return;
         host.explanationToDisplay.set(result.explanationToDisplay);
         host.explanationToDisplayChange.emit(result.explanationToDisplay);
         host.cdRef.markForCheck();
@@ -224,9 +226,11 @@ export class QqcOrchExplanationService {
       host.quizService.setCurrentQuestion(validated.currentQuestion);
       delay(100)
         .then(async () => {
+          if (host._isDestroyed) return;
           if (
             host.shouldDisplayExplanation() &&
-            (await host.isAnyOptionSelected(validated.adjustedIndex))
+            (await host.isAnyOptionSelected(validated.adjustedIndex)) &&
+            !host._isDestroyed
           ) {
             host.emitExplanationChange('', false);
             host.explanationToDisplay.set(explanationText);

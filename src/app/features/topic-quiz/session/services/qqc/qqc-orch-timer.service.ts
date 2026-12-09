@@ -291,7 +291,7 @@ export class QqcOrchTimerService {
             host.updateExplanationText(idx)
         })
         .then((repaired: string | null) => {
-          if (repaired) {
+          if (repaired && !host._isDestroyed) {
             host.applyExplanationTextInZone(repaired);
             host.explanationTextService?.timeoutFetByIndex?.set(i0, repaired);
           }

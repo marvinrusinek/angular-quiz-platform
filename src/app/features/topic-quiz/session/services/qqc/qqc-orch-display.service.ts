@@ -1,4 +1,5 @@
 import { Service } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { take } from 'rxjs/operators';
 
 import { Option, QuizQuestion } from '@shared/models';
@@ -34,6 +35,7 @@ export class QqcOrchDisplayService {
         soc.initializeOptionBindings();
       }
       setTimeout(() => {
+        if (host._isDestroyed) return;
         if (
           host.displayStateManager.computeRenderReadiness(
             host.optionsToDisplay()
@@ -89,6 +91,7 @@ export class QqcOrchDisplayService {
     host.sharedOptionComponent?.()?.initializeOptionBindings();
 
     setTimeout(() => {
+      if (host._isDestroyed) return;
       const soc = host.sharedOptionComponent?.();
       const bindingsReady =
         Array.isArray(soc?.optionBindings) &&
@@ -108,9 +111,11 @@ export class QqcOrchDisplayService {
   runSetQuestionOptions(host: Host): void {
     host.quizService
       .getQuestionByIndex(host.currentQuestionIndex())
-      .pipe(take(1))
+      // Tied to THIS component: without it, a question that never arrived before the component was destroyed
+      // stayed subscribed and wrote into the dead component when the NEXT quiz's question arrived (NG0953).
+      .pipe(take(1), takeUntilDestroyed(host.destroyRef))
       .subscribe((currentQuestion: QuizQuestion | null) => {
-        if (!currentQuestion) return;
+        if (!currentQuestion || host._isDestroyed) return;
         host.currentQuestion.set(currentQuestion);
         host.currentOptions =
           host.displayStateManager.buildOptionsWithCorrectness(currentQuestion);

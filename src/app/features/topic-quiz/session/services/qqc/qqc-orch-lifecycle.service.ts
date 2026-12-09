@@ -118,7 +118,7 @@ export class QqcOrchLifecycleService {
         currentQuestionIndex: host.currentQuestionIndex()
       })
       .then((result: any) => {
-        if (!result) return;
+        if (!result || host._isDestroyed) return;
         host.questionsArray.set(result.questionsArray);
         host.currentQuestionIndex.set(result.currentQuestionIndex);
         host.currentQuestion.set(result.currentQuestion);
@@ -126,10 +126,11 @@ export class QqcOrchLifecycleService {
         if (cq) {
           host.generateFeedbackText(cq).then(
             (text: string) => {
-              host.feedbackText.set(text);
+              if (!host._isDestroyed) host.feedbackText.set(text);
             },
             () => {
-              host.feedbackText.set('Unable to generate feedback.');
+              if (!host._isDestroyed)
+                host.feedbackText.set('Unable to generate feedback.');
             }
           );
         }
@@ -147,14 +148,15 @@ export class QqcOrchLifecycleService {
         quizId: host.quizService.quizId
       })
       .then((waitResult: any) => {
-        if (!waitResult.currentQuestion) return;
+        if (!waitResult.currentQuestion || host._isDestroyed) return;
         host.currentQuestionIndex.set(waitResult.currentQuestionIndex);
         host.currentQuestion.set(waitResult.currentQuestion);
         host.optionsToDisplay.set(waitResult.optionsToDisplay);
         host.quizService
           .getCurrentOptions(host.currentQuestionIndex())
-          .pipe(take(1))
+          .pipe(take(1), takeUntilDestroyed(host.destroyRef))
           .subscribe((options: Option[]) => {
+            if (host._isDestroyed) return;
             host.optionsToDisplay.set(Array.isArray(options) ? options : []);
             const previouslySelectedOption = host
               .optionsToDisplay()
@@ -210,6 +212,7 @@ export class QqcOrchLifecycleService {
         host.lastProcessedQuestionIndex = firstQResult.questionIndex;
       }
       setTimeout(() => {
+        if (host._isDestroyed) return;
         host.updateExplanationIfAnswered(
           firstQResult.questionIndex,
           firstQResult.currentQuestion!
@@ -481,6 +484,7 @@ export class QqcOrchLifecycleService {
         if (!soc) return;
         // soc.renderReady is now a WritableSignal (was a Subject pre-migration).
         const check = (): void => {
+          if (host._isDestroyed) return; // stop the retry loop with the component
           if (soc.renderReady()) {
             host.cdRef.markForCheck();
           } else {
@@ -517,7 +521,9 @@ export class QqcOrchLifecycleService {
       });
 
     if (!setupResult) {
-      setTimeout(() => host.ngAfterViewInit(), 50);
+      setTimeout(() => {
+        if (!host._isDestroyed) host.ngAfterViewInit();
+      }, 50);
       return;
     }
   }

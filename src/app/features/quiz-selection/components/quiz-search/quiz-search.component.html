@@ -14,6 +14,7 @@
   <input
     type="text"
     class="search-input"
+    name="quiz-search"
     [value]="searchTerm()"
     (input)="onInput($any($event.target).value)"
     [attr.aria-labelledby]="nameId"

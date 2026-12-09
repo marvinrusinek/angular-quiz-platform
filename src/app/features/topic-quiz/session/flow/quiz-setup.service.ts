@@ -234,8 +234,9 @@ export class QuizSetupService {
     const qqc = host.quizQuestionComponent?.();
     if (qqc) qqc.renderReady.set(false);
 
-    this.sharedVisibilityService.pageVisibility$.subscribe(
-      (isHidden: boolean) => {
+    this.sharedVisibilityService.pageVisibility$
+      .pipe(takeUntilDestroyed(host.destroyRef))
+      .subscribe((isHidden: boolean) => {
         const needsRender =
           this.quizVisibilityRestoreService.handleVisibilityChange(isHidden, {
             currentQuestion: host.currentQuestion(),
@@ -269,8 +270,7 @@ export class QuizSetupService {
             // needed (the computed renders the question from state).
           }
         }
-      }
-    );
+      });
 
     host.subscriptions.add(
       this.quizService.quizReset$.subscribe(() =>

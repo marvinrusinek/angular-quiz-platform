@@ -94,10 +94,16 @@ export class QqcOrchLifecycleService {
     });
     renderReady$.pipe(takeUntilDestroyed(host.destroyRef)).subscribe();
 
-    document.addEventListener(
-      'visibilitychange',
-      host.onVisibilityChange.bind(host)
-    );
+    // ONE listener per component instance, kept so runOnDestroy can remove the SAME
+    // function (a fresh .bind() never matches, which leaked a live handler on every
+    // quiz visit). It is the only visibility entry point: the component's former
+    // window host binding fired it a second time for the same real event.
+    const onVisibility = (): void => {
+      if (host._isDestroyed) return;
+      void host.onVisibilityChange();
+    };
+    this.visibilityHandlers.set(host, onVisibility);
+    document.addEventListener('visibilitychange', onVisibility);
   }
 
   /**
@@ -516,12 +522,15 @@ export class QqcOrchLifecycleService {
     }
   }
 
+  private readonly visibilityHandlers = new WeakMap<Host, () => void>();
+
   runOnDestroy(host: Host): void {
     try {
-      document.removeEventListener(
-        'visibilitychange',
-        host.onVisibilityChange.bind(host)
-      );
+      const onVisibility = this.visibilityHandlers.get(host);
+      if (onVisibility) {
+        document.removeEventListener('visibilitychange', onVisibility);
+        this.visibilityHandlers.delete(host);
+      }
     } catch (err: unknown) {
       swallow('qqc-orch-lifecycle.service.ts removeEventListener', err);
     }

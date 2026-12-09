@@ -15,6 +15,7 @@ type Host = QuizQuestionComponent;
 @Service()
 export class QqcOrchExplanationService {
   async runOnVisibilityChange(host: Host): Promise<void> {
+    if (host._isDestroyed) return;
     // Self-heal qIdx by text fingerprint. host.currentQuestionIndex() can
     // be stuck at 0 while the user is on Q2/Q3 (same desync the click
     // handlers self-heal). Using the stale index for persist/restore
@@ -91,6 +92,10 @@ export class QqcOrchExplanationService {
           }
         });
 
+      // The restore is async: the question may have been destroyed (navigation to
+      // Results, another quiz) while it ran. Writing then emits through destroyed
+      // outputs (NG0953) and stores stale state.
+      if (host._isDestroyed) return;
       host.displayMode.set(
         restoreResult.displayMode as 'question' | 'explanation'
       );
@@ -104,15 +109,15 @@ export class QqcOrchExplanationService {
       );
 
       setTimeout(() => {
+        // Always release the locks, but never refresh a destroyed question's state.
         (host.explanationTextService as any)._visibilityLocked = false;
         host._visibilityRestoreInProgress = false;
-        setTimeout(
-          () =>
-            host.navigationHandler.refreshExplanationStatePostRestore(
-              idxForRestore
-            ),
-          400
-        );
+        setTimeout(() => {
+          if (host._isDestroyed) return;
+          host.navigationHandler.refreshExplanationStatePostRestore(
+            idxForRestore
+          );
+        }, 400);
       }, 350);
     } catch {}
   }

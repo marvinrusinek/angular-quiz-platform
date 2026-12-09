@@ -26,9 +26,10 @@ export class SoundService {
       preload: true
     };
 
-    // Use jsDelivr CDN to serve proper MIME types (audio/mpeg) and CORS headers for GitHub files
-    const baseUrl =
-      'https://cdn.jsdelivr.net/gh/marvinrusinek/angular-quiz-platform@main/src/assets/sounds';
+    // Self-hosted with the app (src/assets/sounds). A relative URL resolves against <base href>, so it works
+    // on localhost ("/"), StackBlitz ("/") and GitHub Pages ("/angular-quiz-platform/"), and the service worker
+    // can cache it for offline use (ngsw-config assets group).
+    const baseUrl = 'assets/sounds';
 
     this.sounds['correct'] = new Howl({
       src: [`${baseUrl}/correct.mp3`],

@@ -6,6 +6,7 @@
 <select
   #tip="matTooltip"
   class="difficulty-select"
+  name="difficulty-filter"
   [value]="difficulty()"
   (change)="onSelectionChange($any($event.target).value)"
   (mousedown)="tip.hide(0)"

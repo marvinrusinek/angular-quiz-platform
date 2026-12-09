@@ -60,7 +60,6 @@ const EXPLANATION_PURGE_DELAY_MS = 500;
   styleUrls: ['./quiz-question.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    '(window:visibilitychange)': 'onVisibilityChange()'
   }
 })
 export class QuizQuestionComponent

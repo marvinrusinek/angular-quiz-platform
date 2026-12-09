@@ -35,44 +35,50 @@ const FONT_URLS = [
   'https://raw.githubusercontent.com/marvinrusinek/angular-9-quiz-app/master/src/assets/fonts/DjbUpOnTheScoreboard.ttf',
   'https://raw.githubusercontent.com/marvinrusinek/angular-9-quiz-app/master/src/assets/fonts/LucidaUnicodeCalligraphy.ttf',
 ];
-const SOUND_URLS = [
-  'https://cdn.jsdelivr.net/gh/marvinrusinek/angular-quiz-platform@main/src/assets/sounds/correct.mp3',
-  'https://cdn.jsdelivr.net/gh/marvinrusinek/angular-quiz-platform@main/src/assets/sounds/incorrect.mp3',
-];
+// The sound cues are self-hosted (assets/sounds) and are NOT preloaded globally: a document-level preload fetched them
+// on every page and Chrome warned they went unused. They load when the player enters a quiz (Introduction).
+const SOUND_FILES = ['correct.mp3', 'incorrect.mp3'];
 
 test.describe('cold-start preload — scoreboard font + sound cues', () => {
-  test('the document declares preload hints for both remote fonts and both sound cues', async ({ page }) => {
+  test('the document declares preload hints for both remote fonts, and none for the sound cues', async ({ page }) => {
     await page.goto('/');
 
-    for (const url of [...FONT_URLS, ...SOUND_URLS]) {
+    for (const url of FONT_URLS) {
       const link = page.locator(`link[rel="preload"][href="${url}"]`);
       await expect(link, `missing <link rel="preload"> for ${url}`).toHaveCount(1);
     }
 
     const fontAs = await page.locator(`link[rel="preload"][href="${FONT_URLS[0]}"]`).getAttribute('as');
     expect(fontAs).toBe('font');
-    const soundAs = await page.locator(`link[rel="preload"][href="${SOUND_URLS[0]}"]`).getAttribute('as');
-    // Howler decodes these via XHR/fetch into a Web Audio buffer, not an
-    // <audio> element — "fetch" is the correct destination (and the one
-    // Chromium accepts without an "unsupported as value" warning).
-    expect(soundAs).toBe('fetch');
+    await expect(page.locator('link[rel="preload"][href*="sounds/"]')).toHaveCount(0);
   });
 
-  test('all four preload requests begin at initial document load, before the user starts a quiz', async ({ page }) => {
+  test('the font preload requests begin at initial document load, and no sound is requested until a quiz is entered', async ({ page }) => {
     const seenBeforeAnyInteraction = new Set<string>();
+    const soundRequests: string[] = [];
     page.on('request', (req) => {
       const url = req.url();
-      if (FONT_URLS.includes(url) || SOUND_URLS.includes(url)) seenBeforeAnyInteraction.add(url);
+      if (FONT_URLS.includes(url)) seenBeforeAnyInteraction.add(url);
+      if (SOUND_FILES.some((f) => url.endsWith('/assets/sounds/' + f))) soundRequests.push(url);
     });
 
     await page.goto('/');
     // Give the browser's preload scanner a moment to issue the requests —
     // no quiz interaction has happened yet at this point.
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(1500);
 
-    for (const url of [...FONT_URLS, ...SOUND_URLS]) {
+    for (const url of FONT_URLS) {
       expect(seenBeforeAnyInteraction.has(url), `expected ${url} to have been requested by document load`).toBe(true);
     }
+    expect(soundRequests, 'sounds must not load on the selection page').toEqual([]);
+
+    // Entering a quiz loads each cue from the app's own assets, once.
+    await page.goto('/quiz/intro/fixture-widgets');
+    await page.waitForTimeout(2500);
+    for (const f of SOUND_FILES) {
+      expect(soundRequests.filter((u) => u.endsWith('/assets/sounds/' + f)), `${f}: exactly one request`).toHaveLength(1);
+    }
+    for (const u of soundRequests) expect(u).not.toContain('cdn.jsdelivr.net');
   });
 
   test('the scoreboard font is available on the very first Topic Quiz attempt, not only after a second one', async ({ page }) => {

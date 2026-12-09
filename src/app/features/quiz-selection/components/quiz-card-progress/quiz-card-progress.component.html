@@ -2,13 +2,14 @@
   class="quiz-card-progress"
   [class]="'quiz-card-progress--' + state()"
 >
-  <span class="quiz-card-progress__row">
+  <ng-template #status>
     <span class="quiz-card-progress__status">
       <mat-icon
         class="quiz-card-progress__icon"
         aria-hidden="true"
-        >{{ icon() }}</mat-icon
       >
+        {{ icon() }}
+      </mat-icon>
       @switch (state()) {
         @case ('completed') {
           <span
@@ -39,8 +40,25 @@
         }
       }
     </span>
+  </ng-template>
+  <span class="quiz-card-progress__row">
+    @if (resultsLink(); as route) {
+      <a
+        class="quiz-card-progress__link"
+        [routerLink]="route"
+        [attr.aria-label]="resultsLinkLabel()"
+        (click)="$event.stopPropagation()"
+      >
+        <ng-container *ngTemplateOutlet="status" />
+      </a>
+    } @else {
+      <ng-container *ngTemplateOutlet="status" />
+    }
     @if (state() !== 'not-started' && bestScore() !== null) {
-      <span class="quiz-card-progress__score">
+      <span
+        class="quiz-card-progress__score"
+        aria-hidden="true"
+      >
         <ng-container i18n>Best</ng-container>
         {{ bestScore() }}%
       </span>

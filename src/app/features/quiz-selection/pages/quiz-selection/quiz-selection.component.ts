@@ -1088,6 +1088,39 @@ export class QuizSelectionComponent implements OnInit {
     }
   }
 
+  /** True when the completed progress badge in the tile footer is shown (and so is the tile's one link to Results). */
+  hasCompletedFooterLink(quiz: Quiz): boolean {
+    return (
+      this.showSelectionProgress() &&
+      this.quizCardProgress().get(quiz?.quizId)?.state === 'completed'
+    );
+  }
+
+  /**
+   * Router commands for the Completed badge, or null. The link exists ONLY when the Results page can actually
+   * open: Results needs a stored final result for exactly this quiz (see QuizResultGuard), which is kept for the
+   * most recently finished quiz of this browser tab session. Otherwise Results would redirect to the
+   * Introduction, so no "View Results" link is offered.
+   */
+  completedResultsLink(quiz: Quiz): string[] | null {
+    return this.hasCompletedFooterLink(quiz) &&
+      this.quizService.hasValidResultFor(quiz.quizId)
+      ? ['/results/', quiz.quizId]
+      : null;
+  }
+
+  /** The corner link would go to Results, but the guard would send the player to the Introduction instead. */
+  isCornerResultsUnavailable(quiz: Quiz): boolean {
+    return (
+      this.getLinkRouterLink(quiz)[0] === '/results/' &&
+      !this.quizService.hasValidResultFor(quiz.quizId)
+    );
+  }
+
+  completedLinkLabel(quiz: Quiz): string {
+    return $localize`Completed — View Results, ${quiz?.milestone ?? ''}`;
+  }
+
   shouldShowLink(quiz: Quiz): boolean {
     const hasKnownStatus =
       quiz.status === QuizStatus.STARTED ||

@@ -911,7 +911,13 @@ aqp-quiz-selection {
         margin: 0;
       }
 
-      a {
+      // Decorative check (Results unavailable): a click on it is a click on the tile.
+      .status-link--static {
+        pointer-events: none;
+      }
+
+      a,
+      .status-link--static {
         display: flex;
         align-items: center;
         justify-content: center;

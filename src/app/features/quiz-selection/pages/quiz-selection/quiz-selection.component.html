@@ -374,16 +374,23 @@
 
             <div class="status-icon">
               <mat-card-actions>
-                @if (shouldShowLink(quiz)) {
-                  <a
-                    (click)="$event.stopPropagation()"
-                    [ngClass]="getLinkClass(quiz)"
-                    [matTooltip]="getTooltip(quiz)"
-                    [attr.aria-label]="getTooltip(quiz)"
-                    [routerLink]="getLinkRouterLink(quiz)"
-                  >
-                    <mat-icon>{{ getIconClass(quiz) }}</mat-icon>
-                  </a>
+                @if (shouldShowLink(quiz) && !hasCompletedFooterLink(quiz)) {
+                  @if (isCornerResultsUnavailable(quiz)) {
+                    <!-- Completed, but Results cannot open (no stored result for this quiz): the check stays as a plain, decorative icon, never a link that would only redirect to the Introduction. The tile button's name carries the status. -->
+                    <span class="status-link status-link--static" aria-hidden="true">
+                      <mat-icon>{{ getIconClass(quiz) }}</mat-icon>
+                    </span>
+                  } @else {
+                    <a
+                      (click)="$event.stopPropagation()"
+                      [ngClass]="getLinkClass(quiz)"
+                      [matTooltip]="getTooltip(quiz)"
+                      [attr.aria-label]="getTooltip(quiz)"
+                      [routerLink]="getLinkRouterLink(quiz)"
+                    >
+                      <mat-icon>{{ getIconClass(quiz) }}</mat-icon>
+                    </a>
+                  }
                 }
               </mat-card-actions>
             </div>
@@ -394,11 +401,13 @@
                 <aqp-quiz-card-progress
                   [id]="'quiz-progress-' + i"
                   class="quiz-card-progress-line"
-                  aria-hidden="true"
+                  [attr.aria-hidden]="completedResultsLink(quiz) ? null : 'true'"
                   [state]="cardProgress?.state ?? 'not-started'"
                   [bestScore]="cardProgress?.bestScore ?? null"
                   [answered]="cardProgress?.answered ?? null"
                   [total]="cardProgress?.total ?? null"
+                  [resultsLink]="completedResultsLink(quiz)"
+                  [resultsLinkLabel]="completedLinkLabel(quiz)"
                 />
               }
             </div>

@@ -85,4 +85,65 @@ test.describe('Quiz Selection tile — keyboard accessibility', () => {
     await statusLink.click();
     await page.waitForURL(/\/(intro|results)\//, { timeout: 15_000 });
   });
+  test('after a REAL completion the tile shows one check, only the Completed badge links to Results, and the Results page renders', async ({ page }) => {
+    await page.goto('/select');
+    const tile = page.locator(TILE).first();
+    await tile.waitFor({ state: 'visible', timeout: 30_000 });
+    const title = ((await tile.locator('.quiz-title').textContent()) ?? '').trim();
+
+    // Finish the quiz for real: Start, answer every question, Show Results (any pick lets the player move on).
+    await tile.locator('.quiz-tile__activate').click();
+    await page.locator('.start-btn').click();
+    await page.locator('.option-row').first().waitFor({ state: 'visible', timeout: 30_000 });
+    for (let i = 0; i < 40; i++) {
+      await page.locator('.option-row').first().click();
+      const results = page.locator('.show-results-btn');
+      await page.waitForTimeout(800);
+      if ((await results.count()) > 0 && (await results.isEnabled())) {
+        await results.click();
+        break;
+      }
+      await page.locator('.nav-btn[aria-label="Next Question"]').click();
+    }
+    await expect(page).toHaveURL(/\/quiz\/results\//, { timeout: 15_000 });
+
+    // Back on Quiz Selection (same tab session, so the stored result is available).
+    await page.getByTitle('select quiz').click();
+    const done = page.locator(TILE).filter({ hasText: title }).first();
+    await done.waitFor({ state: 'visible', timeout: 30_000 });
+
+    // exactly one check, no corner Results link beside the footer badge
+    const checks = (await done.locator('mat-icon').allTextContents()).map((t) => t.trim());
+    expect(checks.filter((t) => t === 'done' || t === 'check_circle')).toEqual(['check_circle']);
+    await expect(done.locator('.status-icon a')).toHaveCount(0);
+
+    // ONLY the badge is the link: real anchor, descriptive name, no aria-hidden ancestor, much narrower than the progress block
+    const link = done.locator('aqp-quiz-card-progress a.quiz-card-progress__link');
+    await expect(link).toHaveCount(1);
+    await expect(link).toHaveAttribute('aria-label', 'Completed — View Results, ' + title);
+    await expect(link).toHaveAttribute('href', /\/results\//);
+    expect(await link.evaluate((a) => { for (let n: Element | null = a; n; n = n.parentElement) if (n.getAttribute('aria-hidden') === 'true') return true; return false; })).toBe(false);
+    const linkBox = (await link.boundingBox())!;
+    const blockBox = (await done.locator('aqp-quiz-card-progress').boundingBox())!;
+    expect(linkBox.width).toBeLessThan(blockBox.width * 0.6);
+
+    // the best-score text and the bar are NOT part of the link (checked structurally above and by the narrow link width)
+    await expect(link.locator('.quiz-card-progress__score')).toHaveCount(0);
+
+    // keyboard-focusable; activating it renders the actual Results page (not the Introduction)
+    await link.focus();
+    await expect(link).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/quiz\/results\//, { timeout: 15_000 });
+    await expect(page.getByRole('heading', { level: 1, name: 'Results' })).toBeVisible({ timeout: 15_000 });
+  });
+
+  test('an incomplete tile shows no check and no completed link', async ({ page }) => {
+    await page.goto('/select');
+    await page.locator(TILE).first().waitFor({ state: 'visible', timeout: 30_000 });
+    const open = page.locator(TILE + ':not(.completed)').first();
+    await expect(open.locator('a.quiz-card-completed-link')).toHaveCount(0);
+    const checks = (await open.locator('mat-icon').allTextContents()).map((t) => t.trim());
+    expect(checks.filter((t) => t === 'done' || t === 'check_circle')).toEqual([]);
+  });
 });

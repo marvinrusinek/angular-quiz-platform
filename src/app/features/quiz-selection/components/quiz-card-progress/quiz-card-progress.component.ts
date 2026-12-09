@@ -4,7 +4,9 @@ import {
   computed,
   input
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
+import { RouterLink } from '@angular/router';
 
 import {
   answeredPercent,
@@ -38,13 +40,16 @@ const STATE_ICONS: Readonly<Record<QuizCardProgressState, string>> = {
  *
  * ACCESSIBILITY. Everything here is visual: the host marks it aria-hidden
  * and the card's own button already names the status, the answered count
- * and the best score. State is conveyed by text and an icon, not by colour
+ * and the best score. The one exception is a Completed quiz whose Results are
+ * available (`resultsLink`): then ONLY the status badge (icon + "Completed") is a
+ * real link named by `resultsLinkLabel`, the host is not aria-hidden, and the best
+ * score and the bar stay decorative. State is conveyed by text and an icon, not by colour
  * alone.
  */
 @Component({
   selector: 'aqp-quiz-card-progress',
   standalone: true,
-  imports: [MatIconModule],
+  imports: [MatIconModule, NgTemplateOutlet, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './quiz-card-progress.component.html',
   styleUrl: './quiz-card-progress.component.scss'
@@ -64,6 +69,11 @@ export class QuizCardProgressComponent {
   readonly answered = input<number | null>(null);
   /** For an incomplete quiz: how many questions the quiz has. */
   readonly total = input<number | null>(null);
+
+  /** Router commands for the Results page. When set, the status badge (not the score or bar) is a link. */
+  readonly resultsLink = input<readonly string[] | null>(null);
+  /** The link's accessible name: the status and where it goes. */
+  readonly resultsLinkLabel = input<string>('');
 
   /** Completed: a check; incomplete: a clock; not started: an empty circle. */
   readonly icon = computed(() => STATE_ICONS[this.state()]);

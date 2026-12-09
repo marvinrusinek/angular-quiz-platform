@@ -5049,3 +5049,245 @@ describe('QuizSelectionComponent — renders without the old slide-in animation'
     ).toHaveLength(1);
   });
 });
+
+/**
+ * A completed tile shows ONE check. When the progress footer is shown, its Completed badge (only the badge, not the score or bar) is the
+ * link to Results, but only when Results can open (a stored result for exactly this quiz, see QuizResultGuard); the corner check is not
+ * rendered. Incomplete tiles keep their own icons and never get a check.
+ */
+describe('QuizSelectionComponent — completed tile has one check', () => {
+  const ids = ['done-quiz', 'open-quiz'] as const;
+
+  function render(opts: { engaged: boolean; resultFor?: string }) {
+    sessionStorage.clear();
+    localStorage.clear();
+    sessionStorage.setItem('completedQuizIds', JSON.stringify(['done-quiz']));
+    const milestone = new Map<string, string>([
+      ['done-quiz', 'Done Quiz'],
+      ['open-quiz', 'Open Quiz']
+    ]);
+    const metadataApi: any = {
+      load: jest.fn(() => of(ids.map((quizId) => ({ quizId })))),
+      difficultyByQuiz: signal(
+        new Map<string, string | null>(ids.map((i) => [i, 'beginner']))
+      ),
+      milestoneByQuiz: signal(milestone),
+      teaserByQuiz: signal(new Map<string, string>()),
+      summaryByQuiz: signal(
+        new Map<string, string>(ids.map((i) => [i, `About ${i}.`]))
+      ),
+      imageByQuiz: signal(new Map<string, string>()),
+      factsByQuiz: signal(new Map<string, readonly string[]>()),
+      questionCountByQuiz: signal(
+        new Map<string, number | null>(ids.map((i) => [i, 5]))
+      ),
+      imageFor: () => '',
+      factsFor: () => []
+    };
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideNoopAnimations(),
+        {
+          provide: QuizService,
+          useValue: {
+            setQuizId: jest.fn(),
+            setQuizStatus: jest.fn(),
+            setCompletedQuizId: jest.fn(),
+            setCheckedShuffle: jest.fn(),
+            returnQuizSelectionParams: () => ({
+              startedQuizId: '',
+              continueQuizId: '',
+              quizCompleted: false
+            }),
+            hasValidResultFor: (id: string) => id === opts.resultFor,
+            quizCompleted: false
+          }
+        },
+        {
+          provide: AchievementService,
+          useValue: {
+            evaluate: jest.fn(() => []),
+            summary: () => ({ earned: 0, total: 6 }),
+            earnedIds: () => new Set()
+          }
+        },
+        {
+          provide: ProgressService,
+          useValue: {
+            getProgressSummary: jest.fn(() => ({})),
+            getQuizProgress: jest.fn(() => [])
+          }
+        },
+        { provide: BestScoreService, useValue: { getBestScores: () => ({}) } },
+        {
+          provide: LearningPathService,
+          useValue: {
+            recommend: jest.fn(() => ({
+              recommendation: null,
+              allComplete: false,
+              totalCount: 0
+            }))
+          }
+        },
+        {
+          provide: DifficultyRecommendationService,
+          useValue: { recommend: jest.fn(() => null) }
+        },
+        {
+          provide: SessionEngagementService,
+          useValue: { engaged: () => opts.engaged, markEngaged: jest.fn() }
+        },
+        { provide: TopicQuizMetadataService, useValue: metadataApi },
+        {
+          provide: InterviewWarmupCoordinatorService,
+          useValue: { warmUp: jest.fn(() => of(undefined)) }
+        }
+      ]
+    });
+    const fixture = TestBed.createComponent(QuizSelectionComponent);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const tile = (title: string): HTMLElement =>
+      Array.from(
+        el.querySelectorAll<HTMLElement>('.quiz-tile:not(.interview-tile)')
+      ).find((t) =>
+        t.querySelector('.quiz-title')?.textContent?.includes(title)
+      )!;
+    const checks = (t: HTMLElement): string[] =>
+      Array.from(t.querySelectorAll('mat-icon'))
+        .map((i) => i.textContent!.trim())
+        .filter((x) => x === 'done' || x === 'check_circle');
+    return { fixture, tile, checks };
+  }
+
+  it('result available: one check, and ONLY the Completed badge is the Results link', () => {
+    const { tile, checks } = render({ engaged: true, resultFor: 'done-quiz' });
+    const done = tile('Done Quiz');
+
+    expect(checks(done)).toEqual(['check_circle']);
+    expect(done.querySelector('.status-icon a')).toBeNull();
+    const link = done.querySelector<HTMLAnchorElement>(
+      'aqp-quiz-card-progress a.quiz-card-progress__link'
+    )!;
+    expect(link).not.toBeNull();
+    expect(link.getAttribute('href')).toBe('/results/done-quiz');
+    expect(link.getAttribute('aria-label')).toBe(
+      'Completed — View Results, Done Quiz'
+    );
+    expect(link.textContent).toContain('Completed');
+    expect(link.textContent).not.toMatch(/Best|%/); // the score and bar are not part of the link
+    expect(done.querySelectorAll('aqp-quiz-card-progress a')).toHaveLength(1);
+  });
+
+  it('the badge link is exposed: no aria-hidden ancestor, no nested interactive element, score and bar stay decorative', () => {
+    const { tile } = render({ engaged: true, resultFor: 'done-quiz' });
+    const done = tile('Done Quiz');
+    const link = done.querySelector<HTMLElement>('a.quiz-card-progress__link')!;
+
+    for (let n: HTMLElement | null = link; n; n = n.parentElement) {
+      expect(n.getAttribute('aria-hidden')).not.toBe('true');
+    }
+    expect(
+      link.querySelector('a, button, input, select, textarea, [tabindex]')
+    ).toBeNull();
+    for (const part of ['.quiz-card-progress__track']) {
+      expect(done.querySelector(part)!.getAttribute('aria-hidden')).toBe(
+        'true'
+      );
+    }
+  });
+
+  it('no stored result for this quiz: one check, NO Results link (it would only redirect to the Introduction), footer stays decorative', () => {
+    const { tile, checks } = render({ engaged: true });
+    const done = tile('Done Quiz');
+
+    expect(checks(done)).toEqual(['check_circle']);
+    expect(done.querySelector('a.quiz-card-progress__link')).toBeNull();
+    expect(done.querySelector('.status-icon a')).toBeNull();
+    expect(
+      done.querySelector('aqp-quiz-card-progress')!.getAttribute('aria-hidden')
+    ).toBe('true');
+  });
+
+  it('the corner Results link is only replaced when the completed footer is actually shown, and the badge link only when Results can open', () => {
+    const progress = new Map([['a', { state: 'completed' }]]);
+    const call = (showing: boolean, hasResult: boolean, quizId = 'a') => ({
+      showing: QuizSelectionComponent.prototype.hasCompletedFooterLink.call(
+        {
+          showSelectionProgress: () => showing,
+          quizCardProgress: () => progress
+        } as any,
+        { quizId } as any
+      ),
+      link: QuizSelectionComponent.prototype.completedResultsLink.call(
+        {
+          hasCompletedFooterLink: (q: any) =>
+            QuizSelectionComponent.prototype.hasCompletedFooterLink.call(
+              {
+                showSelectionProgress: () => showing,
+                quizCardProgress: () => progress
+              } as any,
+              q
+            ),
+          quizService: { hasValidResultFor: () => hasResult }
+        } as any,
+        { quizId } as any
+      )
+    });
+
+    expect(call(true, true)).toEqual({
+      showing: true,
+      link: ['/results/', 'a']
+    });
+    expect(call(true, false)).toEqual({ showing: true, link: null });
+    expect(call(false, true)).toEqual({ showing: false, link: null }); // footer hidden: the corner link stays
+    expect(call(true, true, 'unknown')).toEqual({ showing: false, link: null });
+  });
+
+  it('no stored result: the status is still announced by the tile button (Completed + Best), with no extra tab stop', () => {
+    const { tile } = render({ engaged: true });
+    const done = tile('Done Quiz');
+    const name = done
+      .querySelector('.quiz-tile__activate')!
+      .getAttribute('aria-label')!;
+
+    expect(name).toMatch(/. Completed(.|$)/);
+    // exactly one control in the tile: the full-card button (nothing in the footer or corner takes focus)
+    const stops = Array.from(
+      done.querySelectorAll<HTMLElement>(
+        'a[href], button, input, select, [tabindex]'
+      )
+    ).filter((e) => e.getAttribute('tabindex') !== '-1');
+    expect(stops).toHaveLength(1);
+    expect(stops[0].classList.contains('quiz-tile__activate')).toBe(true);
+    // and the decorative footer is hidden so the status is not read twice
+    expect(
+      done.querySelector('aqp-quiz-card-progress')!.getAttribute('aria-hidden')
+    ).toBe('true');
+  });
+
+  it('the corner Results link is never offered when the guard would redirect to the Introduction', () => {
+    const unavailable = (route: string[], hasResult: boolean): boolean =>
+      QuizSelectionComponent.prototype.isCornerResultsUnavailable.call(
+        {
+          getLinkRouterLink: () => route,
+          quizService: { hasValidResultFor: () => hasResult }
+        } as any,
+        { quizId: 'a' } as any
+      );
+
+    expect(unavailable(['/results/', 'a'], false)).toBe(true); // would only redirect: no link
+    expect(unavailable(['/results/', 'a'], true)).toBe(false); // Results can open: link stays
+    expect(unavailable(['/intro/', 'a'], false)).toBe(false); // play / continue links are unaffected
+  });
+
+  it('an incomplete tile has no check and no completed link', () => {
+    const { tile, checks } = render({ engaged: true, resultFor: 'done-quiz' });
+    const open = tile('Open Quiz');
+
+    expect(checks(open)).toEqual([]);
+    expect(open.querySelector('a.quiz-card-progress__link')).toBeNull();
+    expect(open.querySelector('.status-icon a')).toBeNull();
+  });
+});

@@ -318,6 +318,17 @@ export class QuestionResolutionService {
         );
         computedPerfect = authorizedComplete && !anyWrongPicked;
         computedImperfect = !computedPerfect;
+      } else if (verdictState && verdictState.selectedVerdicts.size > 0) {
+        // NO LIVE SELECTIONS, BUT THE EARNED VERDICT KNOWS THE PICKS. After a page refresh the question loads with its selections
+        // cleared (the pre-load reset), so nothing is left to inspect even though the player's picks were persisted with the
+        // earned-verdict snapshot (sessionStorage). Their judged picks answer the same two questions the selections would:
+        // completion (above) and whether anything wrong was picked. Without this a finished multi-answer question was never
+        // 'perfect' after a refresh (its other signals, the multi-perfect flag and the score map, are in-memory only), so it lost
+        // its highlight. Only a perfect result is derived here: the imperfect side keeps its existing behaviour.
+        const anyWrongPicked = [...verdictState.selectedVerdicts.values()].some(
+          (correct) => correct === false
+        );
+        computedPerfect = authorizedComplete && !anyWrongPicked;
       }
       return { liveSel, computedPerfect, computedImperfect };
     }

@@ -4,6 +4,7 @@ import { OptionBindings, SelectedOption } from '@shared/models';
 
 import type { SharedOptionComponent } from '@features/topic-quiz/session/components/question/answer/shared-option-component/shared-option.component';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
+import { verdictStateForDisplayIndex } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
 import { norm } from '@shared/utils/text-norm';
 
 type Host = SharedOptionComponent;
@@ -42,6 +43,51 @@ export class OptionFeedbackEffectsService {
     effect(() => this.applyTimerExpiryStamp(h));
     effect(() => this.repaintOnVerdictArrival(h));
     effect(() => this.stopTimerOnVerdictComplete(h));
+    effect(() => this.restoreFromEarnedVerdict(h));
+  }
+
+  // Which question this host last re-ran the restore for (see restoreFromEarnedVerdict), so it runs once per question.
+  private readonly lastEarnedRestore = new WeakMap<Host, string>();
+
+  /**
+   * Restore a PERFECTLY answered question after a page refresh, once its earned verdict is available.
+   *
+   * On a refresh the question loads with its selections cleared (the pre-load reset), and the earned-verdict snapshot is read back
+   * from sessionStorage separately: the bindings can be built BEFORE the verdict is available, in which case the one-time rehydrate
+   * found nothing to restore and nothing ever re-ran it (a finished multi-answer question lost its highlight, checkboxes and lock).
+   * Reading `verdicts.states()` makes the verdict's arrival the trigger. Nothing happens unless the question is resolved correct,
+   * the player has not clicked, and no option is selected yet, so a live click flow and an ordinary revisit (selections present)
+   * are untouched; the existing `rehydrateUiFromState` decides what to paint and returns early when there is nothing to restore.
+   */
+  private restoreFromEarnedVerdict(h: any): void {
+    // THE DEPENDENCY. Read first and unconditionally.
+    this.verdicts.states();
+
+    untracked(() => {
+      const bindings: OptionBindings[] = h.optionBindings?.() ?? [];
+      if (!bindings.length || h.hasUserClicked?.()) return;
+      if (bindings.some((b: OptionBindings) => b.isSelected)) return;
+
+      const qIdx = h.resolveCurrentQuestionIndex?.();
+      if (typeof qIdx !== 'number' || qIdx < 0) return;
+      const state = verdictStateForDisplayIndex(
+        h.quizService,
+        qIdx,
+        this.verdicts
+      );
+      if (
+        !state ||
+        state.phase !== 'resolved' ||
+        state.isResolvedCorrect !== true
+      )
+        return;
+
+      const key = `${h.quizService?.quizId ?? ''}:${qIdx}`;
+      if (this.lastEarnedRestore.get(h) === key) return;
+      this.lastEarnedRestore.set(h, key);
+
+      h.rehydrateUiFromState?.('earned-verdict-arrival');
+    });
   }
 
   /**

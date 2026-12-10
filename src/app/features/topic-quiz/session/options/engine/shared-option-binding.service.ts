@@ -20,7 +20,10 @@ import { QuestionVerdictService } from '@features/topic-quiz/session/services/ve
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 
-import { authorizedCorrectTexts } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
+import {
+  authorizedCorrectTexts,
+  verdictStateForDisplayIndex
+} from '@features/topic-quiz/session/services/verdict/authorized-correctness';
 
 import { feedbackAnchorMatches } from '@shared/utils/feedback-anchor';
 import { resolveIsMultiAnswer } from '@shared/utils/question-type-authority';
@@ -641,7 +644,7 @@ export class SharedOptionBindingService {
       this.clearAllOptionVisualState(comp);
 
       const qIndex = comp.resolveCurrentQuestionIndex();
-      const saved = this.loadSavedSelections(qIndex);
+      const saved = this.loadSavedSelections(qIndex, comp);
       if (!saved.length) return;
 
       const savedByIndex = this.buildSavedByIndex(comp, saved, qIndex);
@@ -650,7 +653,12 @@ export class SharedOptionBindingService {
       const _res = this.questionResolution.resolveQuestionState(qIndex, {
         includeSelections: false
       });
-      const wasPerfect = _res.fullyResolvedCorrect;
+      // A question rebuilt from its earned verdict (page refresh, selections cleared) is perfect by construction: only a
+      // resolved-correct verdict with nothing wrong picked is rebuilt that way (see selectionsFromEarnedVerdict). The signals above
+      // cannot say so here (they skip the selections, and the perfect flag and score map are in-memory only).
+      const wasPerfect =
+        _res.fullyResolvedCorrect ||
+        saved.some((s: any) => s?._fromEarnedVerdict === true);
 
       // A perfect revisit is a TERMINAL state, so the correct set is
       // legitimately disclosable here — this is the one place the restore path
@@ -718,7 +726,7 @@ export class SharedOptionBindingService {
    * first (cleanest source), falling back to the merged selection service only
    * when sel_Q* is empty (single-answer wrong-only clicks). Extracted verbatim.
    */
-  private loadSavedSelections(qIndex: number): any[] {
+  private loadSavedSelections(qIndex: number, comp?: any): any[] {
     let saved: any[] = [];
     try {
       const raw = sessionStorage.getItem(SK_SEL_Q + qIndex);
@@ -735,7 +743,63 @@ export class SharedOptionBindingService {
       saved =
         this.selectedOptionService.getSelectedOptionsForQuestion(qIndex) ?? [];
     }
+    if (saved.length === 0) {
+      saved = this.selectionsFromEarnedVerdict(qIndex, comp);
+    }
     return saved;
+  }
+
+  /**
+   * The picks of a PERFECTLY answered question, read from the persisted earned verdict.
+   *
+   * After a page refresh the question loads with its selections cleared (the pre-load reset), so neither sel_Q* nor the selection
+   * service has anything to restore, yet the earned-verdict snapshot (sessionStorage) still holds how the player's picks were judged.
+   * Only a question the verdict resolved correct with NOTHING wrong picked is rebuilt this way: that is exactly the state the perfect
+   * restore path paints (green, checked, locked), so no answer key is consulted and a partial, wrong or unresolved question is left
+   * exactly as before.
+   */
+  private selectionsFromEarnedVerdict(qIndex: number, comp?: any): any[] {
+    const state = verdictStateForDisplayIndex(
+      this.quizService,
+      qIndex,
+      this.verdicts
+    );
+    if (
+      !state ||
+      state.phase !== 'resolved' ||
+      state.isResolvedCorrect !== true
+    )
+      return [];
+    // Multi-answer only: a single-answer question already restores from its persisted dot status, and its restored feedback is built
+    // from the full selection record, which this rebuild does not claim to reproduce.
+    if (
+      !this.questionResolution.resolveQuestionState(qIndex, {
+        includeSelections: false
+      }).isMultiAnswer
+    )
+      return [];
+    const picks = [...state.selectedVerdicts.entries()];
+    if (picks.length === 0 || picks.some(([, correct]) => correct !== true))
+      return [];
+    const bindings: any[] = comp?.optionBindings?.() ?? [];
+    return picks.map(([text]) => {
+      const idx = bindings.findIndex(
+        (b: any) => norm(b?.option?.text ?? '') === norm(text)
+      );
+      // The real option's own fields (id, text, order) so the restored feedback is built from a complete record; the verdict says the
+      // pick is correct.
+      return {
+        ...(idx >= 0 ? bindings[idx].option : {}),
+        text,
+        selected: true,
+        highlight: true,
+        showIcon: true,
+        correct: true,
+        questionIndex: qIndex,
+        ...(idx >= 0 ? { displayIndex: idx } : {}),
+        _fromEarnedVerdict: true
+      };
+    });
   }
 
   /**

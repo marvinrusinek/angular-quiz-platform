@@ -87,25 +87,46 @@ describe('SharedOptionBindingService — selections rebuilt from the earned verd
     expect(rebuild({ verdict: verdict(), isMulti: false })).toEqual([]);
   });
 
-  it('rebuilds nothing when any pick was judged wrong', () => {
+  it('rebuilds a resolved question that holds a wrong pick (mixed answers): every pick kept with its own judgment, flagged so it is never classified as perfect', () => {
+    const picks = new Map<string, boolean>([
+      ['@Optional lets a dependency resolve to null', true],
+      ['@Host makes it available to every injector', false],
+      ['@SkipSelf starts at the parent', true],
+      ['@Self restricts to this injector', true]
+    ]);
+    const saved = rebuild({ verdict: verdict({ selectedVerdicts: picks }) });
+    expect(saved).toHaveLength(4);
+    expect(saved.every((s) => s._hasWrongPick === true)).toBe(true);
+    expect(saved.find((s) => s.text.startsWith('@Host'))!.correct).toBe(false);
+    expect(saved[saved.length - 1].correct).toBe(true);
+  });
+
+  it('rebuilds a partially answered question with the own pick order of the player', () => {
     const picks = new Map<string, boolean>([
       ['@Optional lets a dependency resolve to null', true],
       ['@Host makes it available to every injector', false]
     ]);
-    expect(rebuild({ verdict: verdict({ selectedVerdicts: picks }) })).toEqual(
-      []
-    );
+    const saved = rebuild({
+      verdict: verdict({
+        phase: 'incomplete',
+        isResolvedCorrect: null,
+        remainingCorrectCount: 2,
+        selectedVerdicts: picks
+      })
+    });
+    expect(saved.map((s) => s.correct)).toEqual([true, false]);
+    expect(saved.every((s) => s._restorePartial === true)).toBe(true);
   });
 
-  it('rebuilds nothing for a partially answered, unresolved or unknown question', () => {
+  it('rebuilds nothing for an unresolved, expired, incorrect, pick-less or unknown question', () => {
     expect(
       rebuild({
-        verdict: verdict({ phase: 'incomplete', isResolvedCorrect: null })
+        verdict: verdict({ phase: 'expired', isResolvedCorrect: null })
       })
     ).toEqual([]);
     expect(
       rebuild({
-        verdict: verdict({ phase: 'expired', isResolvedCorrect: null })
+        verdict: verdict({ phase: 'checking', isResolvedCorrect: null })
       })
     ).toEqual([]);
     expect(rebuild({ verdict: verdict({ isResolvedCorrect: false }) })).toEqual(

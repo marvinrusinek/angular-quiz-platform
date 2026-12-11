@@ -111,6 +111,7 @@ function withPendingAdapter(): {
 }
 
 beforeEach(() => {
+  sessionStorage.clear(); // earned verdicts persist across tests otherwise
   setQuizDataCache(JSON.parse(JSON.stringify(BANK)) as Quiz[], []);
   TestBed.configureTestingModule({ providers: [QuestionVerdictService] });
   verdicts = TestBed.inject(QuestionVerdictService);

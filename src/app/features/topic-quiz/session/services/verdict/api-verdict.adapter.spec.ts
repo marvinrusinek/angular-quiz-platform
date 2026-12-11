@@ -592,10 +592,11 @@ describe('the /check boundary validator, wired through the adapter and the servi
     expect(storedProof()).toBe('good.proof');
     expect(verdicts.verdictFor(QUIZ, MULTI).isResolvedCorrect).toBe(true);
 
-    // 2. A later check returns garbage carrying a different proof.
+    // 2. A later check of a CHANGED selection returns garbage carrying a different proof. (The identical confirmed selection is
+    // not re-sent at all, so a changed one is what reaches the server.)
     let error: unknown;
     verdicts
-      .checkAnswer(QUIZ, MULTI, ['map', 'filter'])
+      .checkAnswer(QUIZ, MULTI, ['map', 'filter', 'reduce'])
       .subscribe({ error: (e: unknown) => (error = e) });
     http
       .expectOne({ method: 'POST', url: url.check })
@@ -607,13 +608,13 @@ describe('the /check boundary validator, wired through the adapter and the servi
     expect(failed.correctOptionTexts).toEqual(['map', 'filter']); // the last confirmed state is kept
     expect(failed.explanation).toBe('map and filter are operators.');
     expect(failed.isResolvedCorrect).toBe(true);
-    expect(failed.selectedOptionTexts).toEqual(['map', 'filter']);
+    expect(failed.selectedOptionTexts).toEqual(['map', 'filter', 'reduce']);
     expect(storedProof()).toBe('good.proof'); // the bad body's proof was never stored
 
     // 3. Retrying with a good response recovers fully.
     let retried: QuestionCheckResult | undefined;
     verdicts
-      .checkAnswer(QUIZ, MULTI, ['map', 'filter'])
+      .checkAnswer(QUIZ, MULTI, ['map', 'filter', 'reduce'])
       .subscribe((r) => (retried = r));
     http
       .expectOne({ method: 'POST', url: url.check })

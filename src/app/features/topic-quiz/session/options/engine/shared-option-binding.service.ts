@@ -12,6 +12,7 @@ import { SK_SEL_Q } from '@shared/constants/session-keys';
 
 import { ExplanationTextService } from '@features/topic-quiz/session/services/explanation/explanation-text.service';
 import { FeedbackService } from '@features/topic-quiz/session/services/feedback/feedback.service';
+import { SelectionMessageService } from '@features/topic-quiz/session/services/selection-message/selection-message.service';
 import { OptionBindingFactoryService } from './option-binding-factory.service';
 import { OptionClickHandlerService } from './option-click-handler.service';
 import { OptionService } from '@features/topic-quiz/session/options/view/option.service';
@@ -41,6 +42,7 @@ export class SharedOptionBindingService {
   private questionResolution = inject(QuestionResolutionService);
   private quizService = inject(QuizService);
   private selectedOptionService = inject(SelectedOptionService);
+  private selectionMessageService = inject(SelectionMessageService);
   private verdicts = inject(QuestionVerdictService);
 
   // ── public methods ──────────────────────────────────────────────
@@ -653,12 +655,22 @@ export class SharedOptionBindingService {
       const _res = this.questionResolution.resolveQuestionState(qIndex, {
         includeSelections: false
       });
-      // A question rebuilt from its earned verdict (page refresh, selections cleared) is perfect by construction: only a
-      // resolved-correct verdict with nothing wrong picked is rebuilt that way (see selectionsFromEarnedVerdict). The signals above
-      // cannot say so here (they skip the selections, and the perfect flag and score map are in-memory only).
+      // A question rebuilt from its earned verdict (page refresh, selections cleared). Rebuilt with NOTHING wrong picked it is perfect
+      // by construction (the signals above cannot say so here: they skip the selections, and the perfect flag and score map are
+      // in-memory only). Rebuilt WITH a wrong pick it is resolved but NOT perfect: it is repainted pick by pick from each pick's own
+      // verdict, and is never classified as perfect (nothing about scoring or the perfect flag is touched).
+      const fromVerdict = saved.some(
+        (s: any) => s?._fromEarnedVerdict === true
+      );
+      const partialFromVerdict =
+        fromVerdict && saved.some((s: any) => s?._restorePartial === true);
+      const resolvedWithWrongPick =
+        fromVerdict &&
+        !partialFromVerdict &&
+        saved.some((s: any) => s?._hasWrongPick === true);
       const wasPerfect =
         _res.fullyResolvedCorrect ||
-        saved.some((s: any) => s?._fromEarnedVerdict === true);
+        (fromVerdict && !partialFromVerdict && !resolvedWithWrongPick);
 
       // A perfect revisit is a TERMINAL state, so the correct set is
       // legitimately disclosable here — this is the one place the restore path
@@ -668,19 +680,47 @@ export class SharedOptionBindingService {
         ? authorizedCorrectTexts(this.quizService, qIndex, this.verdicts)
         : null;
 
-      this.restoreOptionsToDisplay(
-        comp,
-        savedByIndex,
-        wasPerfect,
-        authorizedCorrect
-      );
-      if (!wasPerfect) this.unlockQuestionOptions(qIndex);
-      this.restoreOptionBindings(
-        comp,
-        savedByIndex,
-        wasPerfect,
-        authorizedCorrect
-      );
+      if (partialFromVerdict && !_res.fullyResolvedCorrect) {
+        this.restoreResolvedWithWrongPicks(comp, savedByIndex, true);
+        this.unlockQuestionOptions(qIndex);
+        // The restored picks must count in the NEXT submission, or the server (which judges the whole selection) never sees them and the
+        // question cannot be completed. The revisit snapshot is the existing record of "picks made before, not in the live selection":
+        // multi-answer submissions union it with the new pick, exactly as when a partial question is revisited.
+        this.selectedOptionService.captureRevisitDisplay(
+          qIndex,
+          saved.map((s: any) => s?.text).filter((t: any) => !!t)
+        );
+        // And the live selection the next click builds on (which treats a selection without durable clicks as stale after a refresh):
+        // the restored picks are the player's own earlier clicks, so the next one extends them instead of replacing them.
+        const restoredIdx = saved
+          .map((s: any) => s?.displayIndex)
+          .filter((i: any) => Number.isFinite(Number(i)))
+          .map(Number);
+        if (restoredIdx.length > 0 && comp._multiSelectByQuestion) {
+          comp._multiSelectByQuestion.set(qIndex, new Set<number>(restoredIdx));
+        }
+        this.selectedOptionService.setSelectedOptionsForQuestion(
+          qIndex,
+          saved.map((s: any) => ({ ...s }))
+        );
+        this.refreshSelectionMessage(comp, qIndex);
+      } else if (resolvedWithWrongPick && !_res.fullyResolvedCorrect) {
+        this.restoreResolvedWithWrongPicks(comp, savedByIndex);
+      } else {
+        this.restoreOptionsToDisplay(
+          comp,
+          savedByIndex,
+          wasPerfect,
+          authorizedCorrect
+        );
+        if (!wasPerfect) this.unlockQuestionOptions(qIndex);
+        this.restoreOptionBindings(
+          comp,
+          savedByIndex,
+          wasPerfect,
+          authorizedCorrect
+        );
+      }
       this.applyFeedbackDisplay(comp, saved, savedByIndex, qIndex);
 
       if (comp.optionBindings()?.length) {
@@ -750,13 +790,14 @@ export class SharedOptionBindingService {
   }
 
   /**
-   * The picks of a PERFECTLY answered question, read from the persisted earned verdict.
+   * The picks of a RESOLVED multi-answer question, read from the persisted earned verdict.
    *
    * After a page refresh the question loads with its selections cleared (the pre-load reset), so neither sel_Q* nor the selection
    * service has anything to restore, yet the earned-verdict snapshot (sessionStorage) still holds how the player's picks were judged.
-   * Only a question the verdict resolved correct with NOTHING wrong picked is rebuilt this way: that is exactly the state the perfect
-   * restore path paints (green, checked, locked), so no answer key is consulted and a partial, wrong or unresolved question is left
-   * exactly as before.
+   * Only a question the verdict resolved correct is rebuilt this way, with EVERY pick it judged: the correct ones and any wrong ones
+   * (the server resolves on the superset rule, so a wrong extra does not stop it resolving). Each record carries its own judgment
+   * (`correct`) and `_hasWrongPick` says whether the question is perfect (no wrong pick) or resolved-with-a-wrong-pick. No answer
+   * key is consulted, and a partial, wrong-only or unresolved question is left exactly as before.
    */
   private selectionsFromEarnedVerdict(qIndex: number, comp?: any): any[] {
     const state = verdictStateForDisplayIndex(
@@ -764,10 +805,17 @@ export class SharedOptionBindingService {
       qIndex,
       this.verdicts
     );
+    const resolved =
+      !!state && state.phase === 'resolved' && state.isResolvedCorrect === true;
+    const partial = !!state && state.phase === 'incomplete';
+    if (!state || (!resolved && !partial)) return [];
+    // A partial question is rebuilt only when nothing else remembers it (a refresh): an ordinary revisit keeps its own path.
     if (
-      !state ||
-      state.phase !== 'resolved' ||
-      state.isResolvedCorrect !== true
+      partial &&
+      this.selectedOptionService?.hasRevisitDisplay?.(qIndex) &&
+      !this.revisitSnapshotIsThesePicks(qIndex, [
+        ...state.selectedVerdicts.keys()
+      ])
     )
       return [];
     // Multi-answer only: a single-answer question already restores from its persisted dot status, and its restored feedback is built
@@ -778,26 +826,32 @@ export class SharedOptionBindingService {
       }).isMultiAnswer
     )
       return [];
+    // Wrong picks first, so the LAST record (the one the restored feedback message is built from) is a correct pick.
+    // Resolved: wrong picks first (the message is the win message either way). Partial: the player's own order, so the LAST pick is
+    // the last click and decides the message.
     const picks = [...state.selectedVerdicts.entries()];
-    if (picks.length === 0 || picks.some(([, correct]) => correct !== true))
-      return [];
+    if (!partial) picks.sort(([, a], [, b]) => Number(a) - Number(b));
+    if (picks.length === 0) return [];
+    const hasWrongPick = picks.some(([, correct]) => correct !== true);
     const bindings: any[] = comp?.optionBindings?.() ?? [];
-    return picks.map(([text]) => {
+    return picks.map(([text, pickCorrect]) => {
       const idx = bindings.findIndex(
         (b: any) => norm(b?.option?.text ?? '') === norm(text)
       );
-      // The real option's own fields (id, text, order) so the restored feedback is built from a complete record; the verdict says the
-      // pick is correct.
+      // The real option's own fields (id, text, order) so the restored feedback is built from a complete record; `correct` is the
+      // server's judgment of THIS pick.
       return {
         ...(idx >= 0 ? bindings[idx].option : {}),
         text,
         selected: true,
         highlight: true,
         showIcon: true,
-        correct: true,
+        correct: pickCorrect === true,
         questionIndex: qIndex,
         ...(idx >= 0 ? { displayIndex: idx } : {}),
-        _fromEarnedVerdict: true
+        _fromEarnedVerdict: true,
+        _hasWrongPick: hasWrongPick,
+        _restorePartial: partial
       };
     });
   }
@@ -888,6 +942,78 @@ export class SharedOptionBindingService {
    * Restore optionsToDisplay visuals for a revisit: perfect -> highlight the
    * correct picks (others blank); imperfect -> clear every mark. Extracted verbatim.
    */
+  /**
+   * Restore a RESOLVED question that holds a wrong pick, from the earned verdict: every pick selected and checked (each marked with
+   * its own judgment, which the option painter reads), every option locked. Not the perfect restore (that one greys a wrong pick out).
+   */
+  private restoreResolvedWithWrongPicks(
+    comp: any,
+    savedByIndex: Map<number, any>,
+    partial = false
+  ): void {
+    const mark = (opt: any, match: any): void => {
+      if (!opt) return;
+      const picked = !!match;
+      opt.selected = picked;
+      opt.highlight = picked;
+      opt.showIcon = picked;
+      (opt as any)._restoredFromVerdict = picked
+        ? match.correct === true
+          ? 'correct'
+          : 'incorrect'
+        : partial
+          ? 'open'
+          : 'unselected';
+    };
+    for (const [idx, opt] of (comp.optionsToDisplay ?? []).entries()) {
+      mark(opt, savedByIndex.get(idx));
+    }
+    for (const [idx, b] of (comp.optionBindings() ?? []).entries()) {
+      const match = savedByIndex.get(idx);
+      if (!b.option) continue;
+      mark(b.option, match);
+      b.isSelected = !!match;
+      (b.option as any).active = !!match;
+      if (match) b.isCorrect = match.correct === true;
+      b.showFeedback = true;
+      // Resolved: nothing can be changed. Partial: the picks stay locked (as they were) and the rest stay open for the remaining answers.
+      b.disabled = partial ? !!match : true;
+    }
+  }
+
+  /**
+   * After a partial question is restored, ask the EXISTING selection-message logic for its message, exactly as a click does: the
+   * refresh had pushed the fresh-question prompt ("Please click an option to continue.") and nothing recomputed it once the picks
+   * were back, so the player saw the prompt instead of "Select N more correct answers to continue...".
+   */
+  private refreshSelectionMessage(comp: any, qIndex: number): void {
+    try {
+      const options = (comp.optionsToDisplay ?? []) as Option[];
+      if (!options.length) return;
+      this.selectionMessageService.setOptionsSnapshot(options);
+      this.selectionMessageService.emitFromClick({
+        index: qIndex,
+        totalQuestions: this.quizService.totalQuestions(),
+        questionType: comp.currentQuestion?.()?.type,
+        options,
+        canonicalOptions: options
+      });
+    } catch {
+      /* the message is cosmetic; never break the restore */
+    }
+  }
+
+  /** Is the revisit snapshot exactly the picks this verdict judged (the snapshot a restore seeded), rather than a revisit's own record? */
+  private revisitSnapshotIsThesePicks(
+    qIndex: number,
+    verdictTexts: string[]
+  ): boolean {
+    const snap = this.selectedOptionService.getRevisitDisplayTexts?.(qIndex);
+    if (!snap) return false;
+    const picks = new Set(verdictTexts.map((t) => norm(t)));
+    return snap.size === picks.size && [...snap].every((t) => picks.has(t));
+  }
+
   private restoreOptionsToDisplay(
     comp: any,
     savedByIndex: Map<number, any>,
@@ -1083,7 +1209,10 @@ export class SharedOptionBindingService {
       comp.showFeedback.set(true);
     }
 
-    if (!comp._feedbackDisplay) {
+    if (
+      !comp._feedbackDisplay ||
+      (activeSelection as any)?._restorePartial === true
+    ) {
       this.buildFeedbackDisplay(
         comp,
         activeSelection,
@@ -1125,7 +1254,11 @@ export class SharedOptionBindingService {
             false,
             false,
             qIndex,
-            comp.optionsToDisplay
+            comp.optionsToDisplay,
+            // A partial question restored from its verdict: the LAST pick decides "Not this one" / "That's correct", exactly as on the click.
+            activeSelection?._restorePartial === true
+              ? targetBinding.option
+              : undefined
           ) || '';
         let correctMessage = '';
         try {

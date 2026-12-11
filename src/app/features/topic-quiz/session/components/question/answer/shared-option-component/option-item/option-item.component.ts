@@ -533,6 +533,45 @@ export class OptionItemComponent implements OnInit {
     }
   }
 
+  private getRestoredFromVerdictClasses(
+    classes: { [key: string]: boolean },
+    judgment: 'correct' | 'incorrect' | 'unselected' | 'open'
+  ): { [key: string]: boolean } {
+    if (judgment === 'open') {
+      // A partial question: an option not picked yet stays open for the remaining answers.
+      return {
+        ...classes,
+        selected: false,
+        'selected-option': false,
+        'correct-option': false,
+        'incorrect-option': false,
+        highlighted: false,
+        'disabled-option': false
+      };
+    }
+    if (judgment === 'unselected') {
+      return {
+        ...classes,
+        selected: false,
+        'selected-option': false,
+        'correct-option': false,
+        'incorrect-option': false,
+        highlighted: false,
+        'disabled-option': true
+      };
+    }
+    const correct = judgment === 'correct';
+    return {
+      ...classes,
+      selected: true,
+      'selected-option': true,
+      'correct-option': correct,
+      'incorrect-option': !correct,
+      highlighted: true,
+      'disabled-option': false
+    };
+  }
+
   private getRevisitOptionClasses(classes: {
     [key: string]: boolean;
   }): { [key: string]: boolean } | null {
@@ -540,6 +579,20 @@ export class OptionItemComponent implements OnInit {
     // logic (return null), never break the option render. Mirrors the
     // try/catch the original inline getOptionClasses() had around this block.
     try {
+      // A RESOLVED question restored after a page refresh from its earned verdict, with a wrong pick among its picks: each pick is
+      // painted from the server's judgment of THAT pick (green / red), every other option is locked out. Set only by that restore, and
+      // never once the player clicks again.
+      const restoredFromVerdict = (this.binding()?.option as any)
+        ?._restoredFromVerdict as
+        | 'correct'
+        | 'incorrect'
+        | 'unselected'
+        | 'open'
+        | undefined;
+      if (restoredFromVerdict && !this._userHasClicked) {
+        return this.getRestoredFromVerdictClasses(classes, restoredFromVerdict);
+      }
+
       const questionIndex = this.resolveQuestionIndex();
 
       const {

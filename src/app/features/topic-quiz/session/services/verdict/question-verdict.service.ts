@@ -1,5 +1,5 @@
 import { Service, inject, signal, type Signal } from '@angular/core';
-import { Observable, Subject, throwError } from 'rxjs';
+import { Observable, Subject, of, throwError } from 'rxjs';
 import { catchError, map, tap, timeout } from 'rxjs/operators';
 
 import { canonicalize } from './local-verdict.adapter';
@@ -216,6 +216,24 @@ export class QuestionVerdictService {
       return throwError(() => new QuestionVerdictError('Invalid submission'));
     }
 
+    // A CONFIRMED CORRECT ANSWER IS NOT RE-ASKED. A page refresh re-submits the current question's restored picks: the same answer
+    // the server already judged as correct. Asking again carries nothing new, yet it flipped the confirmed verdict to `checking`
+    // and, if the request was throttled or failed, to `error`, losing the answer. A NEW, CHANGED or SMALLER selection (including the
+    // empty one a refresh also leaves) still goes to the server exactly as before.
+    const before = this.verdictFor(quizId, questionText);
+    const settled = this.settledResubmission(before, selectedOptionTexts);
+    if (settled === 'identical') {
+      // Exactly what the server answered for this selection, so the callers (score credit, multi-answer completion, cues) behave as
+      // they did when the answer came back from the network.
+      const confirmed = this.verdictFor(quizId, questionText);
+      return of({
+        status: 'resolved',
+        correct: confirmed.isResolvedCorrect === true,
+        correctOptionTexts: [...confirmed.correctOptionTexts],
+        explanation: confirmed.explanation ?? ''
+      } as QuestionCheckResult);
+    }
+
     this.markChecking(quizId, questionText, selectedOptionTexts);
     const generation = this.nextGeneration(quizId, questionText);
 
@@ -232,7 +250,20 @@ export class QuestionVerdictService {
       catchError((err: unknown) => {
         // A stale FAILURE must not clobber a newer success either.
         if (this.isCurrent(quizId, questionText, generation)) {
-          this.markError(quizId, questionText);
+          // A failed, throttled or unavailable check cannot un-confirm what the server already confirmed: when the submission adds
+          // nothing to a confirmed-correct verdict (the same picks, or fewer), the confirmed verdict is put back instead of `error`.
+          // A genuinely new answer that fails is still an error: nothing about it was ever confirmed.
+          const baseline = this.confirmedBaseline(
+            quizId,
+            questionText,
+            before,
+            selectedOptionTexts
+          );
+          if (baseline) {
+            this.restoreConfirmed(quizId, questionText, baseline);
+          } else {
+            this.markError(quizId, questionText);
+          }
         }
         return throwError(() =>
           err instanceof QuestionVerdictError
@@ -241,6 +272,88 @@ export class QuestionVerdictService {
         );
       })
     );
+  }
+
+  /**
+   * The server-confirmed verdict a FAILED check may fall back to, or null when there is none for this submission.
+   *
+   * `before` is what the store held when the call was made, but on a refresh several checks are issued in a row and a later one sees
+   * the earlier one's transient `checking` state; the verdict this session EARNED is also in sessionStorage, so that is the second
+   * source. Either way the submission must add nothing to the confirmed picks (see `settledResubmission`).
+   */
+  private confirmedBaseline(
+    quizId: string,
+    questionText: string,
+    before: QuestionVerdictState,
+    selectedOptionTexts: readonly string[]
+  ): QuestionVerdictState | null {
+    if (this.settledResubmission(before, selectedOptionTexts) !== 'new')
+      return before;
+    const canonical = canonicalize(questionText);
+    const entry = readPayload(quizId).find(
+      (e) => canonicalize(e.questionText) === canonical
+    );
+    if (!entry) return null;
+    // Only a PARTIAL entry is a fallback here: a confirmed-correct verdict is already held by `before` (it is never skipped, so nothing
+    // transient replaces it), and widening this to every stored entry would change how a failed first answer is judged.
+    if (entry.phase !== 'incomplete') return null;
+    const earned = this.stateFromEarnedEntry(entry);
+    return this.settledResubmission(earned, selectedOptionTexts) !== 'new'
+      ? earned
+      : null;
+  }
+
+  /** Put a previously confirmed verdict back after a failed re-check. Not an arrival: nothing is re-announced or re-saved. */
+  private restoreConfirmed(
+    quizId: string,
+    questionText: string,
+    confirmed: QuestionVerdictState
+  ): void {
+    const next = new Map(this._states());
+    next.set(this.key(quizId, questionText), confirmed);
+    this._states.set(next);
+    this._changed.next({ quizId, questionText });
+  }
+
+  /**
+   * Does this submission add anything to a verdict the server already CONFIRMED as correct (phase `resolved`, `isResolvedCorrect`,
+   * with its own judged picks and revealed answer)?
+   *
+   *  - `identical`: the same picks the server judged. The answer is already known.
+   *  - `subset`: fewer picks than were confirmed, including none (a refresh artifact). Still sent to the server as before (its reply
+   *    is merged, see `applyResult`), but a FAILURE of that request cannot un-confirm the answer.
+   *  - `new`: anything else (a different or additional pick, no confirmed-correct verdict): always validated by the server, and a
+   *    failure is an error.
+   */
+  private settledResubmission(
+    state: QuestionVerdictState,
+    selectedOptionTexts: readonly string[]
+  ): 'identical' | 'subset' | 'new' {
+    // A server-confirmed PARTIAL verdict (`incomplete`, with its judged picks) is protected the same way, but only against a FAILURE: it
+    // is never skipped as identical, because the server still has to say what remains.
+    const partial = state.phase === 'incomplete';
+    if (
+      !partial &&
+      (state.phase !== 'resolved' ||
+        state.isResolvedCorrect !== true ||
+        state.explanation === null ||
+        state.correctOptionTexts.length === 0)
+    )
+      return 'new';
+
+    const confirmed = new Set(
+      [...state.selectedVerdicts.keys()].map((text) => canonicalize(text))
+    );
+    if (confirmed.size === 0) return 'new';
+
+    const submitted = new Set(
+      selectedOptionTexts.map((text) => canonicalize(text))
+    );
+    for (const text of submitted) if (!confirmed.has(text)) return 'new';
+
+    return submitted.size === confirmed.size && !partial
+      ? 'identical'
+      : 'subset';
   }
 
   /** Claim the next request number for this question. */
@@ -449,30 +562,37 @@ export class QuestionVerdictService {
       if (!known.has(canonicalize(entry.questionText))) continue; // fail closed
 
       const mapKey = this.key(quizId, entry.questionText);
-      if (next.has(mapKey)) continue; // a live verdict is authoritative
+      // A live verdict is authoritative, EXCEPT one that only records a failed check: it carries nothing the server confirmed, so it
+      // must not block restoring the verdict this session already earned (a check that failed before the restore ran).
+      const live = next.get(mapKey);
+      if (live && live.phase !== 'error') continue;
 
-      next.set(mapKey, {
-        phase: entry.phase,
-        selectedOptionTexts: entry.selectedVerdicts.map(([text]) => text),
-        selectedVerdicts: new Map(
-          entry.selectedVerdicts.map(([t, c]) => [t, c])
-        ),
-        // Terminal questions have nothing outstanding; a restored partial attempt keeps its own outstanding count.
-        remainingCorrectCount:
-          entry.phase === 'resolved'
-            ? 0
-            : entry.phase === 'incomplete'
-              ? (entry.remainingCorrectCount ?? null)
-              : null,
-        correctOptionTexts: entry.correctOptionTexts ?? [],
-        explanation: entry.explanation ?? null,
-        isResolvedCorrect: entry.isResolvedCorrect
-      });
+      next.set(mapKey, this.stateFromEarnedEntry(entry));
       restored++;
     }
 
     if (restored > 0) this._states.set(next);
     return restored;
+  }
+
+  private stateFromEarnedEntry(
+    entry: ReturnType<typeof readPayload>[number]
+  ): QuestionVerdictState {
+    return {
+      phase: entry.phase,
+      selectedOptionTexts: entry.selectedVerdicts.map(([text]) => text),
+      selectedVerdicts: new Map(entry.selectedVerdicts.map(([t, c]) => [t, c])),
+      // Terminal questions have nothing outstanding; a restored partial attempt keeps its own outstanding count.
+      remainingCorrectCount:
+        entry.phase === 'resolved'
+          ? 0
+          : entry.phase === 'incomplete'
+            ? (entry.remainingCorrectCount ?? null)
+            : null,
+      correctOptionTexts: entry.correctOptionTexts ?? [],
+      explanation: entry.explanation ?? null,
+      isResolvedCorrect: entry.isResolvedCorrect
+    };
   }
 
   /** Drop this quiz's earned snapshot — quiz restart, or leaving the quiz. */
@@ -621,7 +741,8 @@ export class QuestionVerdictService {
           ])
         ),
         remainingCorrectCount: 0,
-        correctOptionTexts: result.correctOptionTexts,
+        // A COPY: the stored verdict must never alias an array a caller holds (and may mutate).
+        correctOptionTexts: [...result.correctOptionTexts],
         explanation: result.explanation,
         isResolvedCorrect: result.correct
       });
@@ -632,7 +753,7 @@ export class QuestionVerdictService {
       ...this.verdictFor(quizId, questionText),
       phase: 'expired',
       selectedOptionTexts: selected,
-      correctOptionTexts: result.correctOptionTexts,
+      correctOptionTexts: [...result.correctOptionTexts],
       explanation: result.explanation
     });
   }

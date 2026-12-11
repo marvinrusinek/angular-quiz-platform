@@ -25,6 +25,8 @@ import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.s
 import { QuizVisibilityRestoreService } from './quiz-visibility-restore.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { SelectionMessageService } from '@features/topic-quiz/session/services/selection-message/selection-message.service';
+import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
+import { verdictStateForDisplayIndex } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
 import { SharedVisibilityService } from '@shared/services/ui/shared-visibility.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 
@@ -72,6 +74,7 @@ export class QuizSetupService {
   private selectionMessageService = inject(SelectionMessageService);
   private sharedVisibilityService = inject(SharedVisibilityService);
   private timerService = inject(TimerService);
+  private verdicts = inject(QuestionVerdictService);
 
   // ── public methods ──────────────────────────────────────────────
 
@@ -258,7 +261,12 @@ export class QuizSetupService {
           // nav-derived message with a first-visit framing on tab return.
           const alreadyTimedOut =
             this.dotStatusService.timedOutFetForced.has(idx);
-          if (!isAnswered && !alreadyTimedOut)
+          // A question whose verdict already holds picks (a partial or finished question restored after a page refresh, whose selections
+          // were cleared and so read as "not answered") is not fresh either: the baseline would replace its "Select N more…" message.
+          const verdictHoldsPicks =
+            (verdictStateForDisplayIndex(this.quizService, idx, this.verdicts)
+              ?.selectedVerdicts?.size ?? 0) > 0;
+          if (!isAnswered && !alreadyTimedOut && !verdictHoldsPicks)
             this.selectionMessageService.forceBaseline(idx);
           const question =
             this.quizService.questions?.[idx] ??

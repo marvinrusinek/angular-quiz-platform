@@ -46,8 +46,13 @@ export class OptionFeedbackEffectsService {
     effect(() => this.restoreFromEarnedVerdict(h));
   }
 
-  // Which question this host last re-ran the restore for (see restoreFromEarnedVerdict), so it runs once per question.
-  private readonly lastEarnedRestore = new WeakMap<Host, string>();
+  // How often this host has re-run the restore for a question (see restoreFromEarnedVerdict): a small cap, so it can never loop.
+  private readonly earnedRestoreAttempts = new WeakMap<
+    Host,
+    Map<string, number>
+  >();
+  // A loose safety net only: a restore that finds nothing writes no signal, so it cannot re-trigger itself.
+  private static readonly MAX_EARNED_RESTORE_ATTEMPTS = 25;
 
   /**
    * Restore a PERFECTLY answered question after a page refresh, once its earned verdict is available.
@@ -55,18 +60,25 @@ export class OptionFeedbackEffectsService {
    * On a refresh the question loads with its selections cleared (the pre-load reset), and the earned-verdict snapshot is read back
    * from sessionStorage separately: the bindings can be built BEFORE the verdict is available, in which case the one-time rehydrate
    * found nothing to restore and nothing ever re-ran it (a finished multi-answer question lost its highlight, checkboxes and lock).
-   * Reading `verdicts.states()` makes the verdict's arrival the trigger. Nothing happens unless the question is resolved correct,
-   * the player has not clicked, and no option is selected yet, so a live click flow and an ordinary revisit (selections present)
-   * are untouched; the existing `rehydrateUiFromState` decides what to paint and returns early when there is nothing to restore.
+   * Two things wake this: the verdict's arrival (`verdicts.states()`) AND the option bindings being built (`optionBindings()`), because
+   * either can come first on a refresh and a refresh no longer re-sends the confirmed check whose arrival used to be the second chance.
+   * Nothing happens unless the question is resolved correct, the player has not clicked, and no option is selected yet, so a live click
+   * flow and an ordinary revisit (selections present) are untouched; the existing `rehydrateUiFromState` decides what to paint and
+   * returns early when there is nothing to restore. Capped at a few attempts per question.
    */
+  private readonly earnedPartialRemaining = new WeakMap<
+    object,
+    Map<string, number | null>
+  >();
+
   private restoreFromEarnedVerdict(h: any): void {
-    // THE DEPENDENCY. Read first and unconditionally.
+    // THE DEPENDENCIES. Read first and unconditionally.
     this.verdicts.states();
+    const bindings: OptionBindings[] = h.optionBindings?.() ?? [];
 
     untracked(() => {
-      const bindings: OptionBindings[] = h.optionBindings?.() ?? [];
       if (!bindings.length || h.hasUserClicked?.()) return;
-      if (bindings.some((b: OptionBindings) => b.isSelected)) return;
+      const anySelected = bindings.some((b: OptionBindings) => b.isSelected);
 
       const qIdx = h.resolveCurrentQuestionIndex?.();
       if (typeof qIdx !== 'number' || qIdx < 0) return;
@@ -75,16 +87,31 @@ export class OptionFeedbackEffectsService {
         qIdx,
         this.verdicts
       );
-      if (
-        !state ||
-        state.phase !== 'resolved' ||
-        state.isResolvedCorrect !== true
-      )
-        return;
+      const restorable =
+        !!state &&
+        ((state.phase === 'resolved' && state.isResolvedCorrect === true) ||
+          (state.phase === 'incomplete' && state.selectedVerdicts.size > 0));
+      if (!restorable) return;
 
       const key = `${h.quizService?.quizId ?? ''}:${qIdx}`;
-      if (this.lastEarnedRestore.get(h) === key) return;
-      this.lastEarnedRestore.set(h, key);
+      // Already painted: a PARTIAL question repaints once more only when its remaining count changed since (the first paint can run on
+      // the count of a transient check, before the earned count arrives), so its message always shows the verdict's own count.
+      const partialKey =
+        state!.phase === 'incomplete' ? state!.remainingCorrectCount : null;
+      const seen =
+        this.earnedPartialRemaining.get(h) ?? new Map<string, number | null>();
+      if (anySelected) {
+        if (partialKey === null || seen.get(key) === partialKey) return;
+      }
+      seen.set(key, partialKey);
+      this.earnedPartialRemaining.set(h, seen);
+      const attempts =
+        this.earnedRestoreAttempts.get(h) ?? new Map<string, number>();
+      const used = attempts.get(key) ?? 0;
+      if (used >= OptionFeedbackEffectsService.MAX_EARNED_RESTORE_ATTEMPTS)
+        return;
+      attempts.set(key, used + 1);
+      this.earnedRestoreAttempts.set(h, attempts);
 
       h.rehydrateUiFromState?.('earned-verdict-arrival');
     });

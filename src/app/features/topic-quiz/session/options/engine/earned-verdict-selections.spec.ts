@@ -10,7 +10,7 @@ const option = (text: string): any => ({ option: { text, optionId: text } });
 
 function rebuild(
   verdict: Record<string, unknown> | null,
-  opts: { multi?: boolean; revisitDisplay?: boolean } = {}
+  opts: { multi?: boolean; revisitDisplay?: boolean; comp?: any } = {}
 ): any[] {
   const fake: any = {
     quizService: {
@@ -27,9 +27,12 @@ function rebuild(
       getRevisitDisplayTexts: () => undefined
     },
     revisitSnapshotIsThesePicks: (SharedOptionBindingService.prototype as any)
-      .revisitSnapshotIsThesePicks
+      .revisitSnapshotIsThesePicks,
+    singleAnswerSelectionFromVerdict: (
+      SharedOptionBindingService.prototype as any
+    ).singleAnswerSelectionFromVerdict
   };
-  const comp = {
+  const comp = opts.comp ?? {
     optionBindings: () => ['a', 'b', 'c', 'd'].map(option)
   };
   return (
@@ -121,10 +124,7 @@ describe('selections rebuilt from the earned verdict', () => {
     ).toEqual([]);
   });
 
-  it('single-answer, unresolved, errored or absent verdicts rebuild nothing', () => {
-    expect(
-      rebuild(verdict('resolved', [['a', true]]), { multi: false })
-    ).toEqual([]);
+  it('unresolved, errored or absent verdicts rebuild nothing', () => {
     expect(rebuild(verdict('checking', [['a', true]]))).toEqual([]);
     expect(rebuild(verdict('error', [['a', true]]))).toEqual([]);
     expect(rebuild(null)).toEqual([]);
@@ -227,5 +227,75 @@ describe('a partial question and the revisit snapshot the restore seeds', () => 
 
   it("leaves it to the revisit path when the snapshot is a revisit's own record (different picks)", () => {
     expect(run(['a'])).toEqual([]);
+  });
+});
+
+describe('single-answer questions rebuilt from the earned verdict', () => {
+  const single = (
+    verdict: Record<string, unknown> | null,
+    comp: any = {
+      optionBindings: () => ['a', 'b', 'c', 'd'].map(option)
+    }
+  ): any[] => rebuild(verdict, { multi: false, comp });
+
+  const resolvedWrong = {
+    phase: 'resolved',
+    isResolvedCorrect: false,
+    remainingCorrectCount: 0,
+    selectedVerdicts: new Map([['b', false]])
+  };
+  const resolvedRight = {
+    phase: 'resolved',
+    isResolvedCorrect: true,
+    remainingCorrectCount: 0,
+    selectedVerdicts: new Map([['c', true]])
+  };
+
+  it('a wrong pick is rebuilt as an incorrect, selected record that leaves the question open (flagged for the retry restore)', () => {
+    const r = single(resolvedWrong);
+    expect(r).toHaveLength(1);
+    expect(r[0]).toEqual(
+      expect.objectContaining({
+        text: 'b',
+        selected: true,
+        correct: false,
+        displayIndex: 1,
+        _fromEarnedVerdict: true,
+        _restoreSingleWrong: true,
+        _hasWrongPick: true
+      })
+    );
+  });
+
+  it('a correct pick is rebuilt as a correct record that is NOT flagged as a wrong pick', () => {
+    const r = single(resolvedRight);
+    expect(r).toHaveLength(1);
+    expect(r[0]).toEqual(
+      expect.objectContaining({
+        text: 'c',
+        correct: true,
+        displayIndex: 2,
+        _restoreSingleWrong: false,
+        _hasWrongPick: false
+      })
+    );
+  });
+
+  it('rebuilds nothing when the options are not built yet, or for an unresolved / expired / pick-less verdict', () => {
+    expect(single(resolvedWrong, { optionBindings: () => [] })).toEqual([]);
+    expect(
+      single({ ...resolvedWrong, phase: 'expired', isResolvedCorrect: null })
+    ).toEqual([]);
+    expect(single({ ...resolvedWrong, phase: 'checking' })).toEqual([]);
+    expect(single({ ...resolvedWrong, selectedVerdicts: new Map() })).toEqual(
+      []
+    );
+    expect(single(null)).toEqual([]);
+  });
+
+  it('a resolved wrong verdict is still NOT rebuilt for a multi-answer question', () => {
+    expect(
+      rebuild({ ...resolvedWrong, isResolvedCorrect: false }, { multi: true })
+    ).toEqual([]);
   });
 });

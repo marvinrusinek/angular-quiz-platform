@@ -89,7 +89,7 @@ export class OptionFeedbackEffectsService {
       );
       const restorable =
         !!state &&
-        ((state.phase === 'resolved' && state.isResolvedCorrect === true) ||
+        ((state.phase === 'resolved' && state.selectedVerdicts.size > 0) ||
           (state.phase === 'incomplete' && state.selectedVerdicts.size > 0));
       if (!restorable) return;
 

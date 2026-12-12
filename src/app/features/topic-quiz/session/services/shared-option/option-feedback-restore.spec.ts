@@ -170,6 +170,28 @@ describe('OptionFeedbackEffectsService — restore from the earned verdict', () 
       expect(h.rehydrateUiFromState).toHaveBeenCalledTimes(1);
     });
 
+    it('restores a single-answer question resolved with a WRONG pick (the question stays open for the retry)', () => {
+      verdictFor.mockReturnValue({
+        phase: 'resolved',
+        isResolvedCorrect: false,
+        selectedVerdicts: new Map([['b', false]])
+      });
+      const h = host();
+      run(h);
+      expect(h.rehydrateUiFromState).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not restore a resolved verdict that holds no pick', () => {
+      verdictFor.mockReturnValue({
+        phase: 'resolved',
+        isResolvedCorrect: false,
+        selectedVerdicts: new Map()
+      });
+      const h = host();
+      run(h);
+      expect(h.rehydrateUiFromState).not.toHaveBeenCalled();
+    });
+
     it('does not restore an incomplete verdict that holds no pick', () => {
       verdictFor.mockReturnValue({
         ...incomplete(3),

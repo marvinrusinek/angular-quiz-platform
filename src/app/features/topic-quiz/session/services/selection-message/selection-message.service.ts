@@ -501,6 +501,27 @@ export class SelectionMessageService {
     }
   }
 
+  /**
+   * Did the player already answer this question WRONG or only PARTIALLY, according to the verdict (an answer made before a page refresh,
+   * whose selections were cleared)? A correctly answered question is excluded: it keeps its own path. Read-only; never throws.
+   */
+  public hasUnfinishedAnswerInVerdict(index: number): boolean {
+    try {
+      const service = this.quizService as any;
+      const quizId = service?.quizId;
+      const questionText =
+        service?.getQuestionsInDisplayOrder?.()?.[index]?.questionText ??
+        service?.questions?.[index]?.questionText;
+      if (!quizId || !questionText) return false;
+      const state = this.verdicts.verdictFor(quizId, questionText);
+      return (
+        state.selectedVerdicts.size > 0 && state.isResolvedCorrect !== true
+      );
+    } catch {
+      return false;
+    }
+  }
+
   private remainingCorrectFromVerdict(index: number): number | null {
     try {
       const service = this.quizService as any;

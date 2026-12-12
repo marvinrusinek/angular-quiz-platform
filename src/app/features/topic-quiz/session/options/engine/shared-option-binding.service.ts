@@ -18,6 +18,7 @@ import { OptionClickHandlerService } from './option-click-handler.service';
 import { OptionService } from '@features/topic-quiz/session/options/view/option.service';
 import { QuestionResolutionService } from './question-resolution.service';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
+import type { QuestionVerdictState } from '@features/topic-quiz/session/services/verdict/question-verdict.types';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 
@@ -668,9 +669,14 @@ export class SharedOptionBindingService {
         fromVerdict &&
         !partialFromVerdict &&
         saved.some((s: any) => s?._hasWrongPick === true);
+      const singleWrongFromVerdict =
+        fromVerdict && saved.some((s: any) => s?._restoreSingleWrong === true);
       const wasPerfect =
         _res.fullyResolvedCorrect ||
-        (fromVerdict && !partialFromVerdict && !resolvedWithWrongPick);
+        (fromVerdict &&
+          !partialFromVerdict &&
+          !resolvedWithWrongPick &&
+          !singleWrongFromVerdict);
 
       // A perfect revisit is a TERMINAL state, so the correct set is
       // legitimately disclosable here — this is the one place the restore path
@@ -680,7 +686,17 @@ export class SharedOptionBindingService {
         ? authorizedCorrectTexts(this.quizService, qIndex, this.verdicts)
         : null;
 
-      if (partialFromVerdict && !_res.fullyResolvedCorrect) {
+      if (singleWrongFromVerdict && !_res.fullyResolvedCorrect) {
+        // A wrong single-answer pick: red, its radio selected and locked, every other option open for the retry.
+        this.restoreResolvedWithWrongPicks(comp, savedByIndex, true);
+        this.unlockQuestionOptions(qIndex);
+        // The selection message comes from the existing logic, asked ONCE per restore: it counts wrong clicks per question.
+        const onceKey = `${this.quizService.quizId ?? ''}:${qIndex}`;
+        if (!this.singleWrongMessageAsked.has(onceKey)) {
+          this.singleWrongMessageAsked.add(onceKey);
+          this.refreshSelectionMessage(comp, qIndex);
+        }
+      } else if (partialFromVerdict && !_res.fullyResolvedCorrect) {
         this.restoreResolvedWithWrongPicks(comp, savedByIndex, true);
         this.unlockQuestionOptions(qIndex);
         // The restored picks must count in the NEXT submission, or the server (which judges the whole selection) never sees them and the
@@ -805,6 +821,19 @@ export class SharedOptionBindingService {
       qIndex,
       this.verdicts
     );
+    // SINGLE-ANSWER: the one pick the verdict judged (right or wrong) is rebuilt too, so a refresh keeps what the player saw: the green
+    // or red pick, its radio, and the feedback. A wrong pick leaves the question open (retry); it is flagged `_restoreSingleWrong`.
+    // (A refresh also re-sends an EMPTY selection, whose `incomplete` reply keeps the pick the question was judged on, so a single-answer
+    // wrong pick is found in either phase.)
+    if (
+      state &&
+      (state.phase === 'resolved' || state.phase === 'incomplete') &&
+      !this.questionResolution.resolveQuestionState(qIndex, {
+        includeSelections: false
+      }).isMultiAnswer
+    ) {
+      return this.singleAnswerSelectionFromVerdict(qIndex, state, comp);
+    }
     const resolved =
       !!state && state.phase === 'resolved' && state.isResolvedCorrect === true;
     const partial = !!state && state.phase === 'incomplete';
@@ -1001,6 +1030,43 @@ export class SharedOptionBindingService {
     } catch {
       /* the message is cosmetic; never break the restore */
     }
+  }
+
+  /** Questions whose restored wrong single-answer pick already asked the selection-message logic for its message. */
+  private readonly singleWrongMessageAsked = new Set<string>();
+
+  /** The single pick of a resolved single-answer verdict, as a selection record (see selectionsFromEarnedVerdict). */
+  private singleAnswerSelectionFromVerdict(
+    qIndex: number,
+    state: QuestionVerdictState,
+    comp?: any
+  ): any[] {
+    const picks = [...state.selectedVerdicts.entries()];
+    if (picks.length !== 1) return [];
+    const [text, pickCorrect] = picks[0];
+    // A single-answer question is never partially answered: an `incomplete` verdict can only hold the wrong pick it was judged on.
+    if (state.phase !== 'resolved' && pickCorrect !== false) return [];
+    const bindings: any[] = comp?.optionBindings?.() ?? [];
+    const idx = bindings.findIndex(
+      (b: any) => norm(b?.option?.text ?? '') === norm(text)
+    );
+    if (comp && idx < 0) return []; // the options are not built yet: nothing to attach the pick to
+    const correct = pickCorrect === true && state.isResolvedCorrect === true;
+    return [
+      {
+        ...(idx >= 0 ? bindings[idx].option : {}),
+        text,
+        selected: true,
+        highlight: true,
+        showIcon: true,
+        correct,
+        questionIndex: qIndex,
+        ...(idx >= 0 ? { displayIndex: idx } : {}),
+        _fromEarnedVerdict: true,
+        _hasWrongPick: !correct,
+        _restoreSingleWrong: !correct
+      }
+    ];
   }
 
   /** Is the revisit snapshot exactly the picks this verdict judged (the snapshot a restore seeded), rather than a revisit's own record? */
@@ -1256,7 +1322,8 @@ export class SharedOptionBindingService {
             qIndex,
             comp.optionsToDisplay,
             // A partial question restored from its verdict: the LAST pick decides "Not this one" / "That's correct", exactly as on the click.
-            activeSelection?._restorePartial === true
+            activeSelection?._restorePartial === true ||
+              activeSelection?._restoreSingleWrong === true
               ? targetBinding.option
               : undefined
           ) || '';

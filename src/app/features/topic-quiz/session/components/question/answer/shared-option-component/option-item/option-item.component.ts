@@ -535,10 +535,12 @@ export class OptionItemComponent implements OnInit {
 
   private getRestoredFromVerdictClasses(
     classes: { [key: string]: boolean },
-    judgment: 'correct' | 'incorrect' | 'unselected' | 'open'
+    judgment: 'correct' | 'incorrect' | 'unselected' | 'open',
+    bindingDisabled = false
   ): { [key: string]: boolean } {
     if (judgment === 'open') {
-      // A partial question: an option not picked yet stays open for the remaining answers.
+      // A question that is still open (partial, or a wrong single-answer pick): an option not picked yet stays open until the question
+      // itself locks it (its own `disabled` state), e.g. once the retry completes the question.
       return {
         ...classes,
         selected: false,
@@ -546,7 +548,7 @@ export class OptionItemComponent implements OnInit {
         'correct-option': false,
         'incorrect-option': false,
         highlighted: false,
-        'disabled-option': false
+        'disabled-option': bindingDisabled
       };
     }
     if (judgment === 'unselected') {
@@ -590,7 +592,11 @@ export class OptionItemComponent implements OnInit {
         | 'open'
         | undefined;
       if (restoredFromVerdict && !this._userHasClicked) {
-        return this.getRestoredFromVerdictClasses(classes, restoredFromVerdict);
+        return this.getRestoredFromVerdictClasses(
+          classes,
+          restoredFromVerdict,
+          !!this.binding()?.disabled
+        );
       }
 
       const questionIndex = this.resolveQuestionIndex();

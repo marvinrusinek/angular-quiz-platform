@@ -24,6 +24,9 @@ describe('SharedOptionBindingService — selections rebuilt from the earned verd
     withBindings?: boolean;
   }) {
     const self: any = {
+      singleAnswerSelectionFromVerdict: (
+        SharedOptionBindingService.prototype as any
+      ).singleAnswerSelectionFromVerdict,
       quizService: {
         quizId: 'quiz-1',
         getQuestionsInDisplayOrder: () =>
@@ -83,7 +86,7 @@ describe('SharedOptionBindingService — selections rebuilt from the earned verd
     ).toBe(true);
   });
 
-  it('rebuilds nothing for a single-answer question (it restores from its persisted dot status and keeps its own feedback)', () => {
+  it('rebuilds nothing for a single-answer question that holds several picks (a single-answer verdict judges exactly one pick; its own rebuild is covered in earned-verdict-selections.spec.ts)', () => {
     expect(rebuild({ verdict: verdict(), isMulti: false })).toEqual([]);
   });
 

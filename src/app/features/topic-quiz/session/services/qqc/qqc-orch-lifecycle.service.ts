@@ -227,6 +227,13 @@ export class QqcOrchLifecycleService {
    */
   private pushInitialSelectionMessage(host: Host): void {
     if (host.currentQuestionIndex() === 0) {
+      // A first question answered WRONG or partially before a page REFRESH (its verdict holds picks, no revisit snapshot) is not fresh:
+      // the restore asks the selection-message logic for its message, and the start prompt would replace it.
+      if (
+        !host.selectedOptionService?.hasRevisitDisplay?.(0) &&
+        host.selectionMessageService.hasUnfinishedAnswerInVerdict?.(0)
+      )
+        return;
       const initialMessage = 'Please start the quiz by selecting an option.';
       if (host.selectionMessage() !== initialMessage) {
         host.selectionMessageService.pushMessage(initialMessage, 0);

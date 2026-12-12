@@ -14,6 +14,8 @@ import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { SelectionMessageService } from '@features/topic-quiz/session/services/selection-message/selection-message.service';
+import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
+import { verdictStateForDisplayIndex } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 
 /** The per-question reset state the component should apply. */
@@ -50,6 +52,7 @@ export class QqcResetManagerService {
   private readonly selectedOptionService = inject(SelectedOptionService);
   private readonly selectionMessageService = inject(SelectionMessageService);
   private readonly timerService = inject(TimerService);
+  private readonly verdicts = inject(QuestionVerdictService);
 
   /**
    * Resets all per-question state for a given index.
@@ -198,6 +201,15 @@ export class QqcResetManagerService {
     // Let selectionMessageSig's own nav-derived computation own the message for
     // an already-timed-out question instead.
     if (this.dotStatusService.timedOutFetForced.has(i0)) return;
+    // A question whose verdict already holds picks (answered before a page REFRESH, its selections cleared) is not fresh: the restore
+    // asks the selection-message logic for its message, and this prompt would replace it. An ordinary revisit (the question has a revisit
+    // snapshot from leaving it) keeps the prompt exactly as before.
+    if (
+      !this.selectedOptionService.hasRevisitDisplay?.(i0) &&
+      (verdictStateForDisplayIndex(this.quizService, i0, this.verdicts)
+        ?.selectedVerdicts?.size ?? 0) > 0
+    )
+      return;
     // Reset the selection message so the stale "Next button" / "Show Results"
     // message from a prior answered question doesn't persist on an unanswered one.
     const msg =

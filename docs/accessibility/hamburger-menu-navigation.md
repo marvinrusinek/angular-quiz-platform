@@ -16,6 +16,27 @@ There are no `menu`/`menuitem` roles. The last entry is the theme switch: moon +
 4. All eight entries show the rounded focus rectangle.
 5. Tab/Shift+Tab, Enter/Space, Escape (focus returns to the menu button) and outside-click dismissal work.
 6. Visual design, fade-only entrance animation and the dynamic theme label/icon are unchanged.
+7. Pressing Down Arrow in Scan Mode past the last entry (Dark Mode / Light Mode) closes the panel automatically and moves on to the hero
+   heading, with one Narrator rectangle on the heading (verified by the owner 2026-12-13; see "Dismissal when the reading cursor leaves the menu").
+
+## Dismissal when the reading cursor leaves the menu (TODO #5, verified 2026-12-13)
+The panel closes on Escape (focus returns to the menu button), an outside click, and when keyboard focus leaves the component (`focusout`
+with a `relatedTarget` outside it: Tab past the last entry, Shift+Tab before the button). The remaining case is Narrator Scan Mode Down Arrow
+from the last entry to the hero heading.
+- **What a real Narrator recording showed** (`Desktop/a11y-focus-recorder/dom-recorder-menu.js`, with polling): Scan Mode moves real DOM focus
+  across FOCUSABLE controls (a `focusout`/`focusin` pair per entry, ending on the last entry), but the step onto a NON-focusable element raises
+  no DOM event at all: no focus change, no `selectionchange`, no polled selection change, no ArrowDown keydown (Narrator consumes arrow keys in
+  Scan Mode). So there is no page-side signal for a virtual-cursor move onto non-focusable content. A `document:selectionchange` dismissal
+  handler was tried and removed for that reason. Do not retry selectionchange, polling, timeouts or forced focus.
+- **The fix:** the hero heading `<h1 id="qd-hero-title">` is focusable (`tabindex="-1"`, no Tab stop, never focused by code). Narrator moves focus
+  onto a focusable element it lands on, so focus leaves the last entry for an element outside the component and the existing `focusout`
+  handler closes the panel. Nothing else was added to the menu.
+- **The focus outline:** a focused heading would get the browser's default `outline: auto` (a stepped outline around the text lines), which
+  overlapped Narrator's own rectangle (two rectangles on the heading). `.qd-hero__title:focus-visible { outline: none; }` removes it for this
+  one heading only; no other heading and no global focus style changed. Keyboard users cannot reach the heading with Tab, and Narrator's rectangle
+  marks the focus for screen-reader users.
+- **Two dismissal paths stay distinct:** the reading cursor moving on closes the panel WITHOUT moving focus to the menu button; Escape closes it
+  AND restores focus to the menu button.
 
 ## Why not the alternatives
 | Option | Result |

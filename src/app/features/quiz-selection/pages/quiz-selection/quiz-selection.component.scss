@@ -313,6 +313,14 @@ aqp-quiz-selection {
     text-wrap: balance;
     color: #fff;
     text-shadow: 0 3px 18px rgba(20, 8, 90, 0.35);
+
+    // The heading is focusable (tabindex="-1", see the template) only so that Narrator can move focus onto it, which is what closes the
+    // hamburger when the reading cursor goes on past its last entry. It is not in the Tab order, so a keyboard user never lands on it. When it
+    // is focused this way the browser would draw its own outline (a stepped shape around the text lines) over Narrator's rectangle, which
+    // already marks the focused element: two overlapping rectangles. Scoped to this one heading; no other focus style changes.
+    &:focus-visible {
+      outline: none;
+    }
   }
 
   // One word of the slogan. Inline-block so it can slide in on its own; the

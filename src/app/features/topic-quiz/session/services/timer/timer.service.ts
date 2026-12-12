@@ -7,6 +7,7 @@ import { Option, QuizQuestion, SelectedOption } from '@shared/models';
 
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
+import { readPayload } from '@features/topic-quiz/session/services/verdict/earned-verdict-storage';
 import {
   allCorrectSelectedFromVerdict,
   selectedVerdictFor
@@ -123,8 +124,7 @@ export class TimerService implements OnDestroy {
       questionIndex: activeQuestionIndex,
       onStop: (elapsed?: number) => {
         if (elapsed != null && activeQuestionIndex != null) {
-          this.elapsedTimes[activeQuestionIndex] = elapsed;
-          this.saveTimerState();
+          this.recordElapsed(activeQuestionIndex, elapsed);
         }
       }
     });
@@ -179,7 +179,7 @@ export class TimerService implements OnDestroy {
    * guards can ever be released. Public so a restart — a new attempt at the
    * same quiz, where the id does not change — can ask for one explicitly.
    */
-  public beginNewRun(): void {
+  public beginNewRun(options?: { keepElapsedTimes?: boolean }): void {
     if (this.timerSubscription) {
       this.timerSubscription.unsubscribe();
       this.timerSubscription = null;
@@ -198,7 +198,8 @@ export class TimerService implements OnDestroy {
     this._lastStartedAtMs = 0;
 
     this._deadlineByQuestion.clear();
-    this.elapsedTimes = [];
+    // Only a page REFRESH of the same run keeps the times recorded so far (see beginRunIfQuizChanged); a restart or another quiz drops them.
+    if (!options?.keepElapsedTimes) this.elapsedTimes = [];
     this.saveTimerState();
 
     this.elapsedTimeSig.set(0);
@@ -220,8 +221,26 @@ export class TimerService implements OnDestroy {
     const quizId = this.quizService?.quizId ?? '';
     if (!quizId || quizId === this._runQuizId) return;
 
+    // A page REFRESH in the middle of a run: this service is brand new (no run recorded yet) but sessionStorage still holds the times
+    // recorded for THIS quiz, and the run is still being resumed (its earned-verdict snapshot exists, which the app clears when the run
+    // ends or restarts). Those times belong to this run; wiping them lost every question answered before the refresh.
+    const resumingSameRun =
+      this._runQuizId === null &&
+      this.elapsedTimes.some((t) => t > 0) &&
+      this.persistedElapsedQuizId() === quizId &&
+      readPayload(quizId).length > 0;
+
     this._runQuizId = quizId;
-    this.beginNewRun();
+    this.beginNewRun(resumingSameRun ? { keepElapsedTimes: true } : undefined);
+  }
+
+  /** The quiz the persisted elapsed times were recorded for ('' when unknown). */
+  private persistedElapsedQuizId(): string {
+    try {
+      return sessionStorage.getItem('elapsedTimesQuizId') ?? '';
+    } catch {
+      return '';
+    }
   }
 
   /** Records the signed deadline for a question. Does not start anything. */
@@ -407,13 +426,8 @@ export class TimerService implements OnDestroy {
         this.quizService?.currentQuestionIndex
       );
       const curElapsed = this.elapsedTimeSig();
-      if (
-        stopIdx >= 0 &&
-        typeof curElapsed === 'number' &&
-        curElapsed > 0 &&
-        !(this.elapsedTimes[stopIdx] > 0)
-      ) {
-        this.elapsedTimes[stopIdx] = curElapsed;
+      if (stopIdx >= 0 && typeof curElapsed === 'number') {
+        this.recordElapsed(stopIdx, curElapsed);
       }
     }
 
@@ -597,8 +611,7 @@ export class TimerService implements OnDestroy {
         questionIndex: normalizedIndex,
         onStop: (elapsed?: number) => {
           if (elapsed != null) {
-            this.elapsedTimes[normalizedIndex] = elapsed;
-            this.saveTimerState();
+            this.recordElapsed(normalizedIndex, elapsed);
           }
         }
       });
@@ -623,8 +636,7 @@ export class TimerService implements OnDestroy {
       questionIndex: idx,
       onStop: (elapsed?: number) => {
         if (elapsed != null) {
-          this.elapsedTimes[idx] = elapsed;
-          this.saveTimerState();
+          this.recordElapsed(idx, elapsed);
         }
       }
     });
@@ -798,14 +810,29 @@ export class TimerService implements OnDestroy {
   public recordElapsedForAnsweredQuestion(questionIndex: number): void {
     if (questionIndex == null || questionIndex < 0) return;
     const current = this.elapsedTimeSig();
-    if (
-      typeof current === 'number' &&
-      current > 0 &&
-      !(this.elapsedTimes[questionIndex] > 0)
-    ) {
-      this.elapsedTimes[questionIndex] = current;
-      this.saveTimerState();
-    }
+    if (typeof current === 'number') this.recordElapsed(questionIndex, current);
+  }
+
+  /**
+   * THE ONE PLACE a question's elapsed time is recorded.
+   *
+   * Every path that learns how long a question took (the stop on a correct answer, leaving the question, going to Results, the
+   * timer effect) comes here, so the time is saved the moment it is known: a page refresh used to lose every time recorded so far,
+   * because only the completion total was ever written to sessionStorage.
+   *
+   * A time that is already recorded for a question is NEVER overwritten or added to: the first positive value is the time taken, and
+   * a later stop or a revisit of an answered question cannot replace it (or count the question twice).
+   *
+   * Returns true when a new time was recorded.
+   */
+  public recordElapsed(questionIndex: number, seconds: number): boolean {
+    if (!Number.isFinite(questionIndex) || questionIndex < 0) return false;
+    if (typeof seconds !== 'number' || !(seconds > 0)) return false;
+    if (this.elapsedTimes[questionIndex] > 0) return false;
+
+    this.elapsedTimes[questionIndex] = seconds;
+    this.saveTimerState();
+    return true;
   }
 
   public resetTimerFlagsFor(questionIndex: number): void {
@@ -931,6 +958,11 @@ export class TimerService implements OnDestroy {
     try {
       sessionStorage.setItem('elapsedTimes', JSON.stringify(this.elapsedTimes));
       sessionStorage.setItem('completionTime', String(this.completionTime));
+      // Which quiz these times belong to, so a refresh of the same run can keep them and another quiz never inherits them.
+      sessionStorage.setItem(
+        'elapsedTimesQuizId',
+        this._runQuizId ?? this.quizService?.quizId ?? ''
+      );
     } catch {
       // ignore
     }
@@ -942,6 +974,7 @@ export class TimerService implements OnDestroy {
     try {
       sessionStorage.removeItem('elapsedTimes');
       sessionStorage.removeItem('completionTime');
+      sessionStorage.removeItem('elapsedTimesQuizId');
     } catch {
       // ignore
     }

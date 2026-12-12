@@ -117,9 +117,7 @@ export class QuizNavigationService {
     if (currentIndex >= 0) {
       // Get elapsed time from the timer's current value if not already stored
       const currentElapsed = this.timerService.elapsedTimeSig() ?? 0;
-      if (!this.timerService.elapsedTimes[currentIndex] && currentElapsed > 0) {
-        this.timerService.elapsedTimes[currentIndex] = currentElapsed;
-      }
+      this.timerService.recordElapsed(currentIndex, currentElapsed);
     }
 
     try {
@@ -859,14 +857,7 @@ export class QuizNavigationService {
     const idx =
       this.quizService.getCurrentQuestionIndex?.() ?? currentQuestionIndex;
     const elapsed = this.timerService.elapsedTimeSig() ?? 0;
-    if (
-      idx != null &&
-      idx >= 0 &&
-      !this.timerService.elapsedTimes[idx] &&
-      elapsed > 0
-    ) {
-      this.timerService.elapsedTimes[idx] = elapsed;
-    }
+    if (idx != null) this.timerService.recordElapsed(idx, elapsed);
     if (this.timerService.isTimerRunning) {
       this.timerService.stopTimer(() => {}, { force: true });
     }

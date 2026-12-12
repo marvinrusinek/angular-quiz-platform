@@ -496,8 +496,7 @@ export class QqcTimerEffectService {
           questionIndex: idx,
           optionsSnapshot: snapshot,
           onStop: (elapsed) => {
-            (this.timerService as any).elapsedTimes ||= [];
-            (this.timerService as any).elapsedTimes[idx] = elapsed ?? 0;
+            this.timerService.recordElapsed(idx, elapsed ?? 0);
           }
         });
       }

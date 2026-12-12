@@ -7,7 +7,9 @@ mid-screen in the normal Chrome session. In Chrome **Incognito** on the same pho
 deployed site (iPhone WebKit, iPhone SE, Pixel 5 Chromium, light and dark) all measured the heading 12 px from the top at 30 ms through 4 s
 with a single scroll event.
 
-**Conclusion (likely, not instrumented):** the normal session was still running the previous version of the app from the service worker /
+**Confirmed by the owner:** after fully restarting Chrome on the phone, Review Answers also opened at the top in the REGULAR Chrome session, not only in Incognito. So the explanation below is confirmed in effect (a restart fixed it), although it was never instrumented directly.
+
+**Conclusion:** the normal session was still running the previous version of the app from the service worker /
 a long-lived tab or installed app, and Incognito (no cached version) loaded the new one. The fix itself is correct and verified on the
 phone. TODO #9 is completed, deployed and manually verified on mobile.
 

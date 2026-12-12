@@ -22,6 +22,7 @@ import {
 } from '@shared/tokens/api-base-url.token';
 
 import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
+import { CountUpDirective } from '../../../../directives/count-up.directive';
 import { QuizSelectionComponent } from './quiz-selection.component';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { AchievementService } from '@features/progress/services/achievements/achievement.service';
@@ -1434,6 +1435,165 @@ describe('QuizSelectionComponent — tile keyboard accessibility', () => {
       expect(sheet).not.toContain(
         'animation: qd-word-in 640ms cubic-bezier(0.22, 1, 0.36, 1) 250ms both'
       );
+    });
+  });
+
+  // TODO #10: the hero numbers counted while their stats were still invisible (the CSS fade-in starts 700-1020 ms after render). Every
+  // counter now follows its own stat's entrance (the CSS animation-delay on .stat), all five count up, and each counts up to exactly
+  // the number its exposed (spoken) text carries, so Narrator only ever hears the final statistics.
+  describe('hero statistics: five counters that follow their stat entrance', () => {
+    it('EVERY statistic (topics, questions and each difficulty level, Advanced included) uses the count-up directive, following its .stat, with no hand-tuned delay', () => {
+      const { fixture } = render();
+      const stats = fixture.nativeElement.querySelectorAll('.stat').length;
+      expect(stats).toBeGreaterThanOrEqual(3); // topics + questions + at least one level (the real catalog has five)
+      const counters = fixture.debugElement.queryAll(
+        By.directive(CountUpDirective)
+      );
+      expect(counters).toHaveLength(stats);
+      for (const counter of counters) {
+        const directive = counter.injector.get(CountUpDirective);
+        expect(directive.countUpFollows()).toBe('.stat');
+        expect(directive.countUpDelay()).toBe(0); // the stagger comes from the CSS delays, not from the template
+        expect(counter.nativeElement.closest('.stat')).not.toBeNull();
+      }
+      expect(
+        fixture.nativeElement.querySelectorAll('.stat .stat-num').length
+      ).toBe(stats);
+    });
+
+    it('each counter counts up to exactly the number its exposed (spoken) text carries', () => {
+      const { fixture } = render();
+      const counters = fixture.debugElement.queryAll(
+        By.directive(CountUpDirective)
+      );
+      const spoken: number[] = [];
+      const targets: number[] = [];
+      for (const counter of counters) {
+        const stat = counter.nativeElement.closest('.stat') as HTMLElement;
+        const phrase = (
+          stat.querySelector('.intro-exposed-text')?.textContent ?? ''
+        ).trim();
+        spoken.push(parseInt(phrase, 10));
+        targets.push(counter.injector.get(CountUpDirective).aqpCountUp());
+      }
+      expect(targets).toEqual(spoken);
+      expect(targets.every((n) => Number.isFinite(n))).toBe(true);
+    });
+
+    it('the animated numbers live only in the hidden visible copy, never in the exposed text', () => {
+      const { fixture } = render();
+      for (const num of Array.from(
+        fixture.nativeElement.querySelectorAll('.stat .stat-num')
+      ) as HTMLElement[]) {
+        expect(num.closest('[data-intro-visible][aria-hidden="true"]')).not.toBeNull();
+        expect(num.closest('.intro-exposed-text')).toBeNull();
+      }
+    });
+  });
+
+  // TODO #18: each hero statistic carries a decorative icon to the LEFT of its animated number (Option B), the label centred underneath.
+  // Topics layers (blue), Questions help_outline (purple), Beginner eco (green), Intermediate trending_up (amber), Advanced
+  // local_fire_department (red; a bundled SVG, because the self-hosted icon font has no flame). The icons never reach assistive technology.
+  describe('hero statistic icons', () => {
+    const EXPECTED: Array<[string, string, string]> = [
+      ['stat--topics', 'layers', '#7dd3fc'],
+      ['stat--questions', 'help_outline', '#c4b5fd'],
+      ['level-beginner', 'eco', '#86efac'],
+      ['level-intermediate', 'trending_up', '#fcd34d'],
+      ['level-advanced', '(flame svg)', '#ff8a80']
+    ];
+    const statByClass = (
+      fixture: ComponentFixture<QuizSelectionComponent>,
+      cls: string
+    ): HTMLElement | null =>
+      fixture.nativeElement.querySelector(`.quiz-stats .stat.${cls}`);
+
+    it('every statistic has its icon to the left of its number, in the figure above the label', () => {
+      const { fixture } = render();
+      let found = 0;
+      for (const [cls, glyph] of EXPECTED) {
+        const stat = statByClass(fixture, cls);
+        if (!stat) continue; // the test catalog may lack a difficulty level; the real one has all five
+        found++;
+        const figure = stat.querySelector('.stat-visible > .stat-figure') as HTMLElement;
+        expect(figure).not.toBeNull();
+        const parts = Array.from(figure.children).map((c) => c.className.split(' ')[0]);
+        expect(parts).toEqual(['stat-icon-slot', 'stat-num']); // the icon's slot first = to the left of the number
+        expect(figure.querySelector('.stat-icon-slot > .stat-icon')).not.toBeNull();
+        const icon = figure.querySelector('mat-icon') as HTMLElement;
+        if (glyph === '(flame svg)') {
+          expect(icon.getAttribute('data-mat-icon-name')).toBe('hero-stat-fire');
+        } else {
+          expect((icon.textContent ?? '').trim()).toBe(glyph);
+        }
+        // the label is the figure's sibling, underneath
+        expect(figure.nextElementSibling?.classList.contains('stat-label')).toBe(true);
+      }
+      expect(found).toBeGreaterThanOrEqual(3);
+    });
+
+    it('every icon is aria-hidden and sits inside the hidden visible copy, never in the exposed (spoken) text', () => {
+      const { fixture } = render();
+      const icons = Array.from(
+        fixture.nativeElement.querySelectorAll('.quiz-stats .stat-icon')
+      ) as HTMLElement[];
+      expect(icons.length).toBeGreaterThanOrEqual(3);
+      for (const icon of icons) {
+        expect(icon.getAttribute('aria-hidden')).toBe('true');
+        expect(icon.closest('[data-intro-visible][aria-hidden="true"]')).not.toBeNull();
+        expect(icon.closest('.intro-exposed-text')).toBeNull();
+      }
+      // the spoken phrases are unchanged: the number and the label only, no icon name
+      for (const stat of Array.from(
+        fixture.nativeElement.querySelectorAll('.quiz-stats .stat')
+      ) as HTMLElement[]) {
+        const spoken = (stat.querySelector('.intro-exposed-text')?.textContent ?? '').split(' ').filter(Boolean).join(' ').trim();
+        expect(spoken).toMatch(/^[0-9]+ [A-Za-z]+$/);
+        expect(spoken).not.toMatch(/layers|help_outline|eco|trending|fire/i);
+      }
+    });
+
+    it('each number reserves its final digit count (tabular numerals), so counting up never shifts the stat', () => {
+      const { fixture, comp } = render();
+      expect(comp.statDigits(0)).toBe(1);
+      expect(comp.statDigits(8)).toBe(1);
+      expect(comp.statDigits(20)).toBe(2);
+      expect(comp.statDigits(186)).toBe(3);
+      expect(comp.statDigits(1000)).toBe(4);
+      expect(comp.statDigits(-3)).toBe(1);
+      for (const num of Array.from(
+        fixture.nativeElement.querySelectorAll('.quiz-stats .stat-num')
+      ) as HTMLElement[]) {
+        const stat = num.closest('.stat') as HTMLElement;
+        const digits = parseInt(
+          (stat.querySelector('.intro-exposed-text')?.textContent ?? '').trim(),
+          10
+        ).toString().length;
+        expect(num.style.minWidth).toBe(`${digits}ch`);
+      }
+    });
+
+    it('the icon colours are the specified ones, the font-less flame is registered once, and dividers/entrance animation hooks are untouched (stylesheet)', () => {
+      const sheet = readFileSync(
+        join(__dirname, 'quiz-selection.component.scss'),
+        'utf8'
+      );
+      for (const [cls, , colour] of EXPECTED) {
+        const selector = cls.startsWith('level-') ? `.stat.${cls} {` : `.${cls} {`;
+        const open = sheet.indexOf(selector);
+        expect(open).toBeGreaterThan(-1);
+        const rule = sheet.slice(open, sheet.indexOf('}', open));
+        expect(rule).toContain(`--stat-icon: ${colour};`);
+      }
+      const divider = sheet.indexOf('.stat-divider {');
+      expect(divider).toBeGreaterThan(-1);
+      expect(sheet.slice(divider, sheet.indexOf('}', divider))).toContain('display: none;'); // the retired dividers stay retired
+      expect(sheet).toContain('.stat-figure {');
+      // the number is centred in its box (the figure is only as wide as the number, centred by .stat), and the icon takes no width of
+      // its own (a zero-width slot)
+      const slot = sheet.indexOf('.stat-icon-slot {');
+      expect(slot).toBeGreaterThan(-1);
+      expect(sheet.slice(slot, sheet.indexOf('}', slot))).toContain('width: 0;');
     });
   });
 
@@ -4008,7 +4168,7 @@ describe('QuizSelectionComponent — catalog stats accessible phrase (grouped ca
     const quizzesStat = statEl(fixture, 'Topics');
     const num = quizzesStat.querySelector('.stat-num');
     expect(num?.getAttribute('aqpCountUp')).toBeNull(); // Angular input, not a static attr
-    // aqpCountUp is still bound on the same element; the number and label keep their order, now inside the hidden
+    // aqpCountUp is still bound on the same element; the figure (icon + number) and the label keep their order, inside the hidden
     // visible wrapper, followed by the one exposed text item.
     const childFirstClass = Array.from(quizzesStat.children).map(
       (c) => c.className.split(' ')[0]
@@ -4017,10 +4177,10 @@ describe('QuizSelectionComponent — catalog stats accessible phrase (grouped ca
     const visibleChildren = Array.from(
       quizzesStat.querySelector('.stat-visible')!.children
     ).map((c) => c.className.split(' ')[0]);
-    expect(visibleChildren).toEqual(['stat-num', 'stat-label']);
+    expect(visibleChildren).toEqual(['stat-figure', 'stat-label']); // Option B: the figure (icon + number) above the centred label
   });
 
-  it('renders the Advanced count directly in the same number element, while the other counters keep aqpCountUp', () => {
+  it('Advanced counts up like the other statistics (TODO #10), in the same number element, and its exposed phrase carries the final count', () => {
     const { fixture } = render();
     const advanced = fixture.nativeElement.querySelector(
       '.quiz-stats .stat.level-advanced'
@@ -4028,15 +4188,20 @@ describe('QuizSelectionComponent — catalog stats accessible phrase (grouped ca
     const visibleChildren = Array.from(
       advanced.querySelector('.stat-visible')!.children
     ).map((c) => c.className.split(' ')[0]);
-    expect(visibleChildren).toEqual(['stat-num', 'stat-label']); // same element, class and order as the others
+    expect(visibleChildren).toEqual(['stat-figure', 'stat-label']); // Option B: the figure (icon + number) above the centred label // same element, class and order as the others
     const num = advanced.querySelector('.stat-num') as HTMLElement;
-    // the final count straight away (no counting animation), the same value the exposed phrase carries
-    expect(num.textContent).toMatch(/^\d+$/);
+    // driven by the counter like every other statistic ...
+    const directive = fixture.debugElement
+      .queryAll(By.directive(CountUpDirective))
+      .find((d) => d.nativeElement === num)
+      ?.injector.get(CountUpDirective);
+    expect(directive).toBeDefined();
+    expect(directive!.countUpFollows()).toBe('.stat');
+    // ... while the exposed phrase already carries the settled value, whatever the counter currently shows
     expect(exposedText(advanced).textContent).toBe(
-      `${num.textContent} Advanced`
+      `${directive!.aqpCountUp()} Advanced`
     );
-    expect(num.classList.contains('count-up-pop')).toBe(false);
-    // the other statistics are still driven by the counter (their number element is the animated node)
+    // every statistic's number element is the animated node
     for (const label of ['Topics', 'Questions', 'Beginner', 'Intermediate']) {
       expect(statEl(fixture, label).querySelector('.stat-num')).not.toBeNull();
     }

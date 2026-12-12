@@ -436,7 +436,9 @@ aqp-quiz-selection {
       flex-direction: column;
       align-items: center;
       min-width: 112px;
-      padding: 15px 20px 12px;
+      // The horizontal padding is a variable only so the icon figure below can tell how much room the box already gives it (same value).
+      --stat-pad-x: 20px;
+      padding: 15px var(--stat-pad-x) 12px;
       border: 1px solid rgba(255, 255, 255, 0.24);
       border-radius: 16px;
       background: linear-gradient(
@@ -471,9 +473,53 @@ aqp-quiz-selection {
         display: contents;
       }
 
+      // Option B: the icon sits immediately to the LEFT of the (animated) number, the label centred underneath.
+      // The figure is only as wide as the NUMBER, and its parent (.stat, a centring flex column) centres it, so the number is centred in
+      // the stat box whatever the icon is. The icon hangs off the number's left edge (see the zero-width slot below). The figure's box
+      // stays the size of the number on purpose: the Narrator rectangle is measured from the visible content's boxes. Both spacing values
+      // come from the variables below (no per-stat offsets).
+      .stat-figure {
+        --stat-icon-size: 26px;
+        --stat-icon-gap: 7px;
+        // The icon may use the box's own padding, but keeps this much clear of the box edge.
+        --stat-icon-clearance: 6px;
+        display: flex;
+        align-items: center;
+        // Equal room on BOTH sides (so the number stays centred), only as much as the icon needs beyond the box's padding: a stat whose
+        // label is already wide enough keeps its width; one that is not (Topics, Questions) grows by just the shortfall. Margins, not
+        // padding, so the figure's own box (and with it the Narrator rectangle) is not widened.
+        margin-inline: max(
+          0px,
+          calc(var(--stat-icon-size) + var(--stat-icon-gap) + var(--stat-icon-clearance) - var(--stat-pad-x))
+        );
+      }
+
+      // A zero-width slot just before the number: it contributes no width of its own, and the icon inside it grows to the LEFT of the
+      // number's edge, the gap away from it.
+      .stat-icon-slot {
+        display: flex;
+        flex: none;
+        justify-content: flex-end;
+        width: 0;
+      }
+
+      // Decorative: aria-hidden in the template, and inside the hidden visible copy.
+      .stat-icon {
+        flex: none;
+        width: var(--stat-icon-size);
+        height: var(--stat-icon-size);
+        margin-right: var(--stat-icon-gap);
+        font-size: var(--stat-icon-size);
+        line-height: var(--stat-icon-size);
+        color: var(--stat-icon, #fff);
+      }
+
+      // The number element's width is reserved in the template (min-width in ch = its final digit count) and its numerals are
+      // tabular, so counting up from 0 never changes the width of the stat; left-aligned so the digits grow away from the icon.
       .stat-num {
         display: inline-block;
         min-width: 1ch;
+        text-align: left;
         font-size: 32px;
         font-weight: 800;
         letter-spacing: -0.02em;
@@ -500,22 +546,27 @@ aqp-quiz-selection {
 
     .stat--topics {
       --stat-accent: #7dd3fc;
+      --stat-icon: #7dd3fc; // blue
     }
 
     .stat--questions {
       --stat-accent: #c4b5fd;
+      --stat-icon: #c4b5fd; // purple
     }
 
     .stat.level-beginner {
       --stat-accent: #86efac;
+      --stat-icon: #86efac; // green
     }
 
     .stat.level-intermediate {
       --stat-accent: #fcd34d;
+      --stat-icon: #fcd34d; // amber
     }
 
     .stat.level-advanced {
       --stat-accent: #fda4af;
+      --stat-icon: #ff8a80; // red
     }
 
     .stat.level-beginner .stat-num {
@@ -1412,11 +1463,18 @@ aqp-quiz-selection {
 
       .stat {
         min-width: 0;
-        padding: 12px 8px 10px;
+        --stat-pad-x: 8px;
+        padding: 12px var(--stat-pad-x) 10px;
       }
 
       .stat .stat-num {
         font-size: 26px;
+      }
+
+      // Compact on a phone: a smaller icon and gap, so the figure fits the narrower block.
+      .stat .stat-figure {
+        --stat-icon-size: 22px;
+        --stat-icon-gap: 5px;
       }
 
       // Row 1: Topics | Questions. Row 2: the three levels side by side.

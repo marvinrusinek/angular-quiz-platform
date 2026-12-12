@@ -78,6 +78,9 @@ import { ScrollDownIndicatorComponent } from '../../../../components/scroll-down
 import { DashboardFeatureCardsComponent } from '../../components/dashboard-feature-cards/dashboard-feature-cards.component';
 import { DashboardProgressComponent } from '../../components/dashboard-progress/dashboard-progress.component';
 import { CountUpDirective } from '../../../../directives/count-up.directive';
+import { MatIconRegistry } from '@angular/material/icon';
+import { DomSanitizer } from '@angular/platform-browser';
+import { HERO_STAT_ICON_FIRE, registerHeroStatIcons } from './hero-stat-icons';
 import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
 
 import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
@@ -138,6 +141,11 @@ export class QuizSelectionComponent implements OnInit {
     InterviewWarmupCoordinatorService
   );
   private readonly router = inject(Router);
+  /** The hero's Advanced icon is a bundled SVG (the self-hosted icon font has no flame): registered once with the icon registry. */
+  private readonly heroStatIcons = registerHeroStatIcons(
+    inject(MatIconRegistry),
+    inject(DomSanitizer)
+  );
   private readonly liveAnnouncer = inject(LiveAnnouncer);
   private readonly weakAreas = inject(WeakAreasService);
   private readonly topicHistory = inject(TopicPerformanceHistoryService);
@@ -529,6 +537,22 @@ export class QuizSelectionComponent implements OnInit {
    * the same signal value the directive is given, not the DOM, so it's
    * always the settled target, never a mid-animation value).
    */
+  /** Registry name of the Advanced stat's flame icon. */
+  readonly heroStatFireIcon = HERO_STAT_ICON_FIRE;
+
+  /** Icon-font ligature for a difficulty level's stat (Advanced uses the bundled flame SVG instead). */
+  levelIcon(key: string): string {
+    return key === 'beginner' ? 'eco' : 'trending_up';
+  }
+
+  /**
+   * How many digits a statistic's FINAL value has. The number element reserves that many digit widths (tabular numerals), so it does not
+   * grow or shift the stat while it counts up from 0.
+   */
+  statDigits(count: number): number {
+    return String(Math.max(0, Math.round(count ?? 0))).length;
+  }
+
   readonly quizCountAccessibleLabelSig = computed(
     () => $localize`${this.quizStats().quizCount} Topics`
   );

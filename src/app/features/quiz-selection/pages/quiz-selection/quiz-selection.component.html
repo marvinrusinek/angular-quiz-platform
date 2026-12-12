@@ -89,7 +89,10 @@
                  copy. -->
             <span class="stat stat--topics" role="group">
               <span class="stat-visible" data-intro-visible aria-hidden="true">
-                <span class="stat-num" [aqpCountUp]="quizStats().quizCount" [countUpDelay]="0"></span>
+                <span class="stat-figure">
+                  <span class="stat-icon-slot"><mat-icon class="stat-icon" aria-hidden="true">layers</mat-icon></span>
+                  <span class="stat-num" [aqpCountUp]="quizStats().quizCount" countUpFollows=".stat" [style.min-width.ch]="statDigits(quizStats().quizCount)"></span>
+                </span>
                 <span class="stat-label" data-intro-font-ref i18n>Topics</span>
               </span>
               <span [aqpIntroExposedText]="quizCountAccessibleLabelSig()" exposedTextMode="cover"></span>
@@ -97,7 +100,10 @@
             <span class="stat-divider" aria-hidden="true"></span>
             <span class="stat stat--questions" role="group">
               <span class="stat-visible" data-intro-visible aria-hidden="true">
-                <span class="stat-num" [aqpCountUp]="quizStats().questionCount" [countUpDelay]="140"></span>
+                <span class="stat-figure">
+                  <span class="stat-icon-slot"><mat-icon class="stat-icon" aria-hidden="true">help_outline</mat-icon></span>
+                  <span class="stat-num" [aqpCountUp]="quizStats().questionCount" countUpFollows=".stat" [style.min-width.ch]="statDigits(quizStats().questionCount)"></span>
+                </span>
                 <span class="stat-label" data-intro-font-ref i18n>Questions</span>
               </span>
               <span [aqpIntroExposedText]="questionCountAccessibleLabelSig()" exposedTextMode="cover"></span>
@@ -111,12 +117,17 @@
                 }
                 <span class="stat" [class]="'level-' + level.key" role="group">
                   <span class="stat-visible" data-intro-visible aria-hidden="true">
-                    <!-- The Advanced count is rendered directly (its settled value); the other counters count up. -->
-                    @if (level.key === 'advanced') {
-                      <span class="stat-num">{{ level.count }}</span>
-                    } @else {
-                      <span class="stat-num" [aqpCountUp]="level.count" [countUpDelay]="(i + 2) * 140"></span>
-                    }
+                    <!-- Every counter follows its own stat's entrance fade (the CSS animation-delay on .stat), so the numbers count up
+                         while the stat fades in, left to right, instead of finishing while it is still invisible. -->
+                    <span class="stat-figure">
+                      <!-- Decorative icons (aria-hidden, inside the hidden visible copy): eco, trending_up, and a bundled flame SVG for Advanced. -->
+                      @if (level.key === 'advanced') {
+                        <span class="stat-icon-slot"><mat-icon class="stat-icon" [svgIcon]="heroStatFireIcon" aria-hidden="true"></mat-icon></span>
+                      } @else {
+                        <span class="stat-icon-slot"><mat-icon class="stat-icon" aria-hidden="true">{{ levelIcon(level.key) }}</mat-icon></span>
+                      }
+                      <span class="stat-num" [aqpCountUp]="level.count" countUpFollows=".stat" [style.min-width.ch]="statDigits(level.count)"></span>
+                    </span>
                     <span class="stat-label" data-intro-font-ref>{{ level.label }}</span>
                   </span>
                   <span [aqpIntroExposedText]="levelAccessibleLabel(level)" exposedTextMode="cover"></span>

@@ -1,8 +1,8 @@
 # Quiz Selection header: logo, slogan and theme toggle with Windows Narrator
 
 Released as `322325bb` (gh-pages `d0ece91`, rollback tag `gh-pages-rollback-2026-12-13c-before-322325bb`).
-TODO #7 (logo and slogan) is verified by the owner with Narrator. TODO #6 (theme toggle) shipped in the same commit but its
-rectangle is still pending the owner's Narrator verification.
+TODO #7 (logo and slogan) and TODO #6 (theme toggle) are both completed and verified by the owner with Narrator (announcements,
+Narrator rectangles and the toggle's rounded focus rectangle).
 
 ## What Narrator does now
 

@@ -1,8 +1,10 @@
 # Topic Quiz Results — "Score Analysis" heading-level repeat
 
-**Status: OPEN, unresolved. Cause undetermined.** The word split in the
-heading is resolved locally (see "What changed"); the repeated
-heading-level speech is not.
+**Status: ACCEPTED (TODO #11, 2026-12-12). No code change.** The owner reviewed the current Narrator Down Arrow announcements on the
+Topic Quiz Results page and accepted them: "Heading level 1, Results, heading level 1" and "Heading level 2, Score Analysis, heading level 2".
+That shape (the level announced before and after the text) is Narrator's normal Scan Mode format for a heading reached with Down Arrow: it
+was also recorded for the verified Interview pages (2026-11-26). The heading is now a native `h2` (it was an `h3` when this record was
+written), the split-word problem was resolved earlier by the native-button logo, and the rest of this document is the historical record.
 
 This is a record of what was observed, not a diagnosis. Nothing here
 establishes a Chrome bug, a Narrator bug, or a defect in the page's markup.
@@ -84,3 +86,16 @@ an established cause.
 - Check whether other headings reached by Down Arrow show the same pattern
   (the Interview Readiness heading is documented with a similar
   unresolved behavior).
+
+## TODO #11 comparison (2026-12-12, read-only, no change)
+
+Probed the real UI Automation tree of the Results `h1` and `h2` on a completed quiz and compared them with the verified Interview Readiness,
+Topic Trends and Interview History headings:
+
+- Every one is a heading element with ONE text child, no ARIA attributes, and a Line unit equal to the whole text (one Down Arrow stop).
+  There is no duplicated name or fragment in the tree. The Interview Readiness exposed-text pattern fixed a *split name*, not a doubled level.
+- Differences that exist only on the Results headings (none shown to matter, owner accepted the announcements): the `h1` runs an infinite
+  `titlePulse` filter animation, has gradient text and a programmatic focus, and its Paragraph unit includes the logo button's name; the `h2`
+  has a -75px top margin (overlapping the header) and only a finished fade (no leftover transform, unlike the TODO #7 slogan/logo).
+- If this ever needs revisiting: apply the Interview Readiness exposed-text pattern to the headings one variable at a time, then try
+  removing the `h1` pulse, then the `h1` focus; test each with Narrator before the next.

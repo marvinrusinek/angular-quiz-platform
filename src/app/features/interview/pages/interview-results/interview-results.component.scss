@@ -164,6 +164,8 @@
     margin: 0 0 14px;
     font-size: 20px;
     font-weight: 800;
+    // Room above the heading when it is scrolled to the top of the viewport on open (see openReviewAtTop()).
+    scroll-margin-top: 12px;
 
     // Programmatically focused on open (see the component's focus-management
     // effect) — same explicit outline as .ir-btn below rather than relying on

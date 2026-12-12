@@ -33,6 +33,7 @@ import { ScrollDownIndicatorComponent } from '../../../../components/scroll-down
 import { InterviewCertificateStatusComponent } from '@features/certificates/components/interview-certificate-status/interview-certificate-status.component';
 import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
 import { AchievementService } from '@features/progress/services/achievements/achievement.service';
+import { swallow } from '@shared/utils/error-logging';
 import { scrollToTopOnEntry } from '@shared/utils/scroll-to-top-on-entry';
 
 /**
@@ -117,7 +118,7 @@ export class InterviewResultsComponent {
       afterNextRender(
         () => {
           if (open) {
-            this.reviewHeading()?.nativeElement.focus();
+            this.openReviewAtTop();
           } else {
             this.reviewToggleBtn()?.nativeElement.focus();
           }
@@ -149,6 +150,27 @@ export class InterviewResultsComponent {
         injector: this.injector
       });
     });
+  }
+
+  /**
+   * Land on the opened Review Answers section: focus its heading (so a screen reader's cursor moves there) and put that heading at the
+   * TOP of the viewport.
+   *
+   * A plain focus() scrolls the heading into view the browser's own way, which for an element that is not yet visible is the CENTRE of the
+   * viewport: on a phone the review used to open mid-screen with the page's buttons still showing above it. So the focus does not scroll
+   * (preventScroll), and the heading is aligned to the start of the viewport explicitly, instantly (a smooth scroll can be cut short by
+   * the render and focus that follow it). The heading's scroll-margin-top leaves a little room above it.
+   */
+  private openReviewAtTop(): void {
+    const heading = this.reviewHeading()?.nativeElement;
+    if (!heading) return;
+    heading.focus({ preventScroll: true });
+    try {
+      heading.scrollIntoView({ block: 'start', behavior: 'instant' });
+    } catch (err: unknown) {
+      // Non-fatal in non-browser test environments (jsdom has no scrollIntoView).
+      swallow('interview-results#open-review-at-top', err);
+    }
   }
 
   /**

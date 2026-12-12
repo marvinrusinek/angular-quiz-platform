@@ -1,4 +1,7 @@
-﻿import { signal } from '@angular/core';
+﻿import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, Router } from '@angular/router';
@@ -569,5 +572,132 @@ describe('InterviewResultsComponent — "Focus changes" reads as one phrase, not
     render(0);
     const p = el.querySelector('.interview-results__focus')!;
     expect(p.getAttribute('aria-live')).toBeNull();
+  });
+});
+
+/**
+ * REGRESSION (TODO #9): "Review Answers" opened mid-screen on a phone. Its heading was focused with a plain focus(), which scrolls an
+ * element that is not yet visible to the CENTRE of the viewport, so the review started halfway down the screen with the page's buttons
+ * still above it. Opening it now focuses the heading WITHOUT scrolling and then aligns it to the top of the viewport; closing it is
+ * unchanged. (The real scroll position is checked in a browser; jsdom does not lay out or scroll.)
+ */
+describe('InterviewResultsComponent — opening Review Answers lands at the top', () => {
+  let fixture: ComponentFixture<InterviewResultsComponent>;
+  let el: HTMLElement;
+  let focusSpy: jest.SpyInstance;
+  let scrollSpy: jest.Mock;
+  const originalScrollIntoView = Element.prototype.scrollIntoView;
+
+  beforeEach(async () => {
+    localStorage.clear();
+    sessionStorage.clear();
+    TestBed.configureTestingModule({
+      imports: [InterviewResultsComponent],
+      providers: [
+        provideRouter([]),
+        provideNoopAnimations(),
+        {
+          provide: BackendInterviewResultService,
+          useValue: {
+            result: signal(RESULT),
+            error: signal(null),
+            loading: signal(false),
+            clear: jest.fn(),
+            reload: jest.fn()
+          }
+        },
+        { provide: BackendInterviewSessionService, useValue: { clearSession: jest.fn() } }
+      ]
+    });
+    fixture = TestBed.createComponent(InterviewResultsComponent);
+    el = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+    await fixture.whenStable();
+    // spies are installed AFTER the page's own entry focus, so only the review's calls are counted
+    scrollSpy = jest.fn();
+    Element.prototype.scrollIntoView = scrollSpy as unknown as typeof Element.prototype.scrollIntoView;
+    focusSpy = jest.spyOn(HTMLElement.prototype, 'focus');
+  });
+
+  afterEach(() => {
+    focusSpy.mockRestore();
+    Element.prototype.scrollIntoView = originalScrollIntoView;
+    localStorage.clear();
+    sessionStorage.clear();
+  });
+
+  const toggle = (): HTMLButtonElement =>
+    el.querySelector('button.ir-btn[aria-expanded]') as HTMLButtonElement;
+  const heading = (): HTMLElement | null =>
+    el.querySelector('#interview-review-heading');
+
+  const click = async (): Promise<void> => {
+    toggle().click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+
+  it('opening focuses the heading WITHOUT scrolling, then aligns it to the top of the viewport (instantly)', async () => {
+    await click();
+    const h = heading();
+    expect(h).not.toBeNull();
+    const headingFocus = focusSpy.mock.calls
+      .map((args, i) => ({ args, target: focusSpy.mock.contexts[i] }))
+      .filter((call) => call.target === h);
+    expect(headingFocus).toHaveLength(1);
+    expect(headingFocus[0].args[0]).toEqual({ preventScroll: true });
+    expect(scrollSpy).toHaveBeenCalledTimes(1);
+    expect(scrollSpy.mock.contexts[0]).toBe(h);
+    expect(scrollSpy).toHaveBeenCalledWith({ block: 'start', behavior: 'instant' });
+    // focus first (the screen reader's cursor), then the scroll
+    const focusOrder = focusSpy.mock.invocationCallOrder[
+      focusSpy.mock.contexts.indexOf(h)
+    ];
+    expect(focusOrder).toBeLessThan(scrollSpy.mock.invocationCallOrder[0]);
+    expect(document.activeElement === h || h!.getAttribute('tabindex') === '-1').toBe(true);
+  });
+
+  it('does nothing to focus or scroll when the page merely mounts', () => {
+    expect(heading()).toBeNull();
+    expect(scrollSpy).not.toHaveBeenCalled();
+    expect(
+      focusSpy.mock.contexts.filter((c: unknown) => c === el.querySelector('#interview-review-heading'))
+    ).toHaveLength(0);
+  });
+
+  it('Hide Review is unchanged: focus returns to the toggle button, with no scroll call', async () => {
+    await click(); // open
+    scrollSpy.mockClear();
+    focusSpy.mockClear();
+    await click(); // close
+    expect(heading()).toBeNull();
+    expect(scrollSpy).not.toHaveBeenCalled();
+    const toToggle = focusSpy.mock.contexts.indexOf(toggle());
+    expect(toToggle).toBeGreaterThanOrEqual(0);
+    // closing keeps the existing plain focus() on the button (no options)
+    expect(focusSpy.mock.calls[toToggle]).toEqual([]);
+  });
+
+  it('opening and closing repeatedly lands at the top every time, once per open', async () => {
+    for (let i = 1; i <= 3; i++) {
+      await click(); // open
+      expect(scrollSpy).toHaveBeenCalledTimes(i);
+      expect(scrollSpy).toHaveBeenLastCalledWith({ block: 'start', behavior: 'instant' });
+      await click(); // close
+      expect(scrollSpy).toHaveBeenCalledTimes(i); // closing never scrolls
+    }
+    expect(heading()).toBeNull();
+  });
+
+  it('the review heading keeps a scroll margin so it sits just under the top edge (stylesheet)', () => {
+    const sheet = readFileSync(
+      join(__dirname, 'interview-results.component.scss'),
+      'utf8'
+    );
+    const open = sheet.indexOf('&__review-heading {');
+    expect(open).toBeGreaterThan(-1);
+    const rule = sheet.slice(open, sheet.indexOf('&:focus-visible', open));
+    expect(rule).toContain('scroll-margin-top: 12px;');
   });
 });

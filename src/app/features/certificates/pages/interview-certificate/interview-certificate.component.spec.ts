@@ -13,6 +13,7 @@ import { InterviewCertificateService } from '@features/certificates/services/int
 import { CertificateClaimService } from '@features/certificates/services/certificate-claim.service';
 import { InterviewReadinessService } from '@features/interview/services/interview-readiness.service';
 import { InterviewHistoryService } from '@features/interview/services/interview-history.service';
+import { InterviewSessionReferenceStorage } from '@features/interview/services/interview-session-reference.storage';
 import { InterviewCertificateComponent } from './interview-certificate.component';
 
 const recordSig = signal<InterviewCertificateRecord | null>(null);
@@ -20,6 +21,7 @@ const readinessSig = signal<InterviewReadiness | null>({
   band: 'interview-ready'
 } as InterviewReadiness);
 const trendsSig = signal<{ best: number | null }>({ best: 95 });
+const historySig = signal<Array<{ sessionId?: string }>>([]);
 const setRecipientName = jest.fn();
 const ensureQualificationStarted = jest.fn();
 
@@ -98,7 +100,10 @@ function render(): ComponentFixture<InterviewCertificateComponent> {
         provide: InterviewReadinessService,
         useValue: { readiness: readinessSig }
       },
-      { provide: InterviewHistoryService, useValue: { trends: trendsSig } }
+      {
+        provide: InterviewHistoryService,
+        useValue: { trends: trendsSig, history: historySig }
+      }
     ]
   });
   const fixture = TestBed.createComponent(InterviewCertificateComponent);
@@ -116,6 +121,272 @@ describe('InterviewCertificateComponent', () => {
     trendsSig.set({ best: 95 });
     setRecipientName.mockClear();
     refresh.mockClear();
+    historySig.set([]);
+    sessionStorage.clear();
+  });
+
+  describe('the award statement is ONE Narrator reading stop', () => {
+    const SENTENCE =
+      'for completing every Angular achievement, mastering the quizzes, and demonstrating strong performance under interview conditions — earning recognition as an Angular Interview Master.';
+    const statement = () => {
+      recordSig.set(issued());
+      const el = render().nativeElement as HTMLElement;
+      return el.querySelector('.ic-cert__statement') as HTMLElement;
+    };
+
+    it('exposes the whole sentence as ONE text node (the bold phrase is not a separate element in the accessibility tree)', () => {
+      const p = statement();
+      const exposed = p.querySelector('.intro-exposed-text') as HTMLElement;
+      expect(exposed).not.toBeNull();
+      expect(exposed.childNodes.length).toBe(1);
+      expect(exposed.childNodes[0].nodeType).toBe(Node.TEXT_NODE);
+      expect(exposed.textContent).toBe(SENTENCE);
+      expect(exposed.querySelector('strong')).toBeNull();
+    });
+
+    it('keeps the visible sentence and its bold phrase, hidden from assistive technology so it is not read twice', () => {
+      const p = statement();
+      const visible = p.querySelector('[data-intro-visible]') as HTMLElement;
+      expect(visible.getAttribute('aria-hidden')).toBe('true');
+      expect(visible.querySelector('strong')?.textContent).toBe(
+        'Angular Interview Master'
+      );
+      expect(
+        (visible.textContent ?? '')
+          .split(' ')
+          .filter((w) => w.trim() !== '')
+          .map((w) => w.trim())
+          .join(' ')
+      ).toBe(SENTENCE);
+    });
+
+    it('adds no role, no tab stop and no accessible name (a plain paragraph with one exposed text node)', () => {
+      const p = statement();
+      expect(p.tagName).toBe('P');
+      expect(p.hasAttribute('role')).toBe(false);
+      expect(p.hasAttribute('aria-label')).toBe(false);
+      expect(p.querySelectorAll('[tabindex]').length).toBe(0);
+    });
+
+    it('is the same for a verified certificate', () => {
+      verifiedCertSig.set(verified());
+      claimStatusSig.set('verified');
+      const el = render().nativeElement as HTMLElement;
+      const exposed = el.querySelector(
+        '.ic-cert__statement .intro-exposed-text'
+      ) as HTMLElement;
+      expect(exposed.textContent).toBe(SENTENCE);
+    });
+  });
+
+  describe('Date Issued, Issuing Authority and Certificate ID are three separate Narrator reading stops', () => {
+    // one line per visible row inside each exposed text node
+    const NL = String.fromCharCode(10);
+    const exposed = (el: HTMLElement, group: string) =>
+      el.querySelector(group + ' .intro-exposed-text') as HTMLElement | null;
+    const stops = (el: HTMLElement) =>
+      Array.from(
+        el.querySelectorAll(
+          '.ic-fact .intro-exposed-text, .ic-cert__foot .intro-exposed-text'
+        )
+      ).map((e) => e.textContent ?? '');
+
+    it('Date Issued and the date are ONE text node, label first; the visible term and definition are hidden from AT', () => {
+      recordSig.set(issued());
+      const el = render().nativeElement as HTMLElement;
+      const stop = exposed(el, '.ic-fact--exposed');
+      expect(stop?.childNodes.length).toBe(1);
+      expect(stop?.childNodes[0].nodeType).toBe(Node.TEXT_NODE);
+      expect(stop?.textContent).toBe('Date Issued:' + NL + 'July 24, 2026');
+      const visible = el.querySelector('.ic-fact__visible') as HTMLElement;
+      expect(visible.getAttribute('aria-hidden')).toBe('true');
+      expect(visible.querySelector('dt')?.textContent?.trim()).toBe(
+        'Date Issued'
+      );
+      expect(visible.querySelector('dd')?.textContent?.trim()).toBe(
+        'July 24, 2026'
+      );
+    });
+
+    it('Certificate ID and the id are ONE text node, label first, the id never split', () => {
+      recordSig.set(issued({ certificateId: 'AQ-2026-000128' }));
+      const el = render().nativeElement as HTMLElement;
+      const stop = exposed(el, '.ic-cert__id');
+      expect(stop?.childNodes.length).toBe(1);
+      expect(stop?.textContent).toBe('Certificate ID:' + NL + 'AQ-2026-000128');
+      const visible = el.querySelector('.ic-cert__id-visible') as HTMLElement;
+      expect(visible.getAttribute('aria-hidden')).toBe('true');
+      expect(visible.querySelector('strong')?.textContent).toBe(
+        'AQ-2026-000128'
+      );
+    });
+
+    it('Issuing Authority is announced BEFORE the name, as ONE text node, whatever the visible order', () => {
+      recordSig.set(issued());
+      const el = render().nativeElement as HTMLElement;
+      const stop = exposed(el, '.ic-cert__signature');
+      expect(stop?.childNodes.length).toBe(1);
+      expect(stop?.textContent).toBe(
+        'Issuing Authority:' + NL + 'Angular Quiz Platform'
+      );
+      const visible = el.querySelector(
+        '.ic-cert__signature-visible'
+      ) as HTMLElement;
+      expect(visible.getAttribute('aria-hidden')).toBe('true');
+      // the visible order is unchanged: the name above the role
+      expect(visible.children[0].className).toContain(
+        'ic-cert__signature-name'
+      );
+      expect(visible.children[1].className).toContain(
+        'ic-cert__signature-role'
+      );
+    });
+
+    it('they stay three SEPARATE stops, in reading order: Date Issued, Issuing Authority, Certificate ID', () => {
+      recordSig.set(issued());
+      const el = render().nativeElement as HTMLElement;
+      expect(stops(el).map((t) => t.split(NL)[0])).toEqual([
+        'Date Issued:',
+        'Issuing Authority:',
+        'Certificate ID:'
+      ]);
+    });
+
+    it('adds no role, no tab stop and no accessible name to any of them', () => {
+      recordSig.set(issued());
+      const el = render().nativeElement as HTMLElement;
+      for (const sel of [
+        '.ic-fact--exposed',
+        '.ic-cert__signature',
+        '.ic-cert__id'
+      ]) {
+        const g = el.querySelector(sel) as HTMLElement;
+        expect(g.hasAttribute('role')).toBe(false);
+        expect(g.hasAttribute('aria-label')).toBe(false);
+        expect(g.querySelectorAll('[tabindex]').length).toBe(0);
+      }
+    });
+
+    it('a VERIFIED certificate (Date Issued is its only fact) reads the same way', () => {
+      verifiedCertSig.set(
+        verified({
+          certificateId: 'AQ-2026-000200-K',
+          issuedAt: '2026-08-01T00:00:00.000Z'
+        })
+      );
+      claimStatusSig.set('verified');
+      const el = render().nativeElement as HTMLElement;
+      const all = stops(el);
+      expect(all.length).toBe(3);
+      expect(all[0].startsWith('Date Issued:' + NL)).toBe(true);
+      expect(all[1]).toBe('Issuing Authority:' + NL + 'Angular Quiz Platform');
+      expect(all[2]).toBe('Certificate ID:' + NL + 'AQ-2026-000200-K');
+    });
+
+    it('the other facts (legacy Interview Readiness and Best Interview Score) are left as they were', () => {
+      recordSig.set(issued());
+      const el = render().nativeElement as HTMLElement;
+      const terms = Array.from(el.querySelectorAll('dt')).map((d) =>
+        d.textContent?.trim()
+      );
+      expect(terms).toEqual([
+        'Interview Readiness',
+        'Best Interview Score',
+        'Date Issued'
+      ]);
+      expect(
+        el.querySelectorAll(
+          '.ic-fact:not(.ic-fact--exposed) .intro-exposed-text'
+        ).length
+      ).toBe(0);
+    });
+  });
+
+  describe('navigation buttons (each label describes where it goes)', () => {
+    const buttonByText = (el: HTMLElement, text: string) =>
+      Array.from(el.querySelectorAll('a.ic-btn, button.ic-btn')).find((b) =>
+        (b.textContent ?? '').trim().includes(text)
+      ) as HTMLAnchorElement | undefined;
+
+    /** The attempt taken in THIS tab: its session reference is in sessionStorage and the attempt is in the recorded history. */
+    const takeInterviewInThisTab = (sessionId = 'sess-42') => {
+      new InterviewSessionReferenceStorage().write(sessionId, 'token');
+      historySig.set([{ sessionId }]);
+    };
+
+    it('Back to Results opens the Results page of THIS attempt (/interview/results/:sessionId), not the Build Your Interview redirect', () => {
+      recordSig.set(issued());
+      takeInterviewInThisTab('sess-42');
+      const el = render().nativeElement as HTMLElement;
+      const back = buttonByText(el, 'Back to Results');
+      expect(back?.getAttribute('href')).toBe('/interview/results/sess-42');
+      expect(buttonByText(el, 'Build Your Interview')).toBeUndefined();
+    });
+
+    it('works the same for a VERIFIED certificate', () => {
+      verifiedCertSig.set(verified());
+      claimStatusSig.set('verified');
+      takeInterviewInThisTab('sess-7');
+      const el = render().nativeElement as HTMLElement;
+      expect(buttonByText(el, 'Back to Results')?.getAttribute('href')).toBe(
+        '/interview/results/sess-7'
+      );
+    });
+
+    it('with no interview taken in this tab (certificate opened directly, or after a refresh in a new tab) the button says where it really goes: Build Your Interview', () => {
+      recordSig.set(issued());
+      const el = render().nativeElement as HTMLElement;
+      expect(buttonByText(el, 'Back to Results')).toBeUndefined();
+      expect(
+        buttonByText(el, 'Build Your Interview')?.getAttribute('href')
+      ).toBe('/interview');
+    });
+
+    it('a session reference that is not a recorded attempt (an unfinished or missing session) is not offered as Results', () => {
+      recordSig.set(issued());
+      new InterviewSessionReferenceStorage().write('sess-unfinished', 'token');
+      historySig.set([{ sessionId: 'someone-else' }]);
+      const el = render().nativeElement as HTMLElement;
+      expect(buttonByText(el, 'Back to Results')).toBeUndefined();
+      expect(buttonByText(el, 'Build Your Interview')).toBeDefined();
+    });
+
+    it('a recorded attempt whose session is not the one in this tab (an older attempt) is not offered either', () => {
+      recordSig.set(issued());
+      historySig.set([{ sessionId: 'older-attempt' }]);
+      const el = render().nativeElement as HTMLElement;
+      expect(buttonByText(el, 'Back to Results')).toBeUndefined();
+      expect(buttonByText(el, 'Build Your Interview')).toBeDefined();
+    });
+
+    it('a malformed session reference falls back instead of throwing', () => {
+      recordSig.set(issued());
+      sessionStorage.setItem('interviewSessionRef:v2', '{not json');
+      const el = render().nativeElement as HTMLElement;
+      expect(buttonByText(el, 'Build Your Interview')).toBeDefined();
+    });
+
+    it('View your progress (locked state) opens Your Progress, not the Build Your Interview redirect', () => {
+      const el = render().nativeElement as HTMLElement;
+      expect(buttonByText(el, 'View your progress')?.getAttribute('href')).toBe(
+        '/progress'
+      );
+    });
+
+    it('the other buttons keep their destinations (Interview History, Claim, Print)', () => {
+      recordSig.set(issued());
+      const el = render().nativeElement as HTMLElement;
+      expect(buttonByText(el, 'Interview History')?.getAttribute('href')).toBe(
+        '/interview/history'
+      );
+      expect(buttonByText(el, 'Print Certificate')).toBeDefined();
+      progressSig.set(progress({ isEligible: true }));
+      recordSig.set(null);
+      const el2 = render().nativeElement as HTMLElement;
+      expect(
+        buttonByText(el2, 'Claim your certificate')?.getAttribute('href')
+      ).toBe('/interview/certificate/claim');
+    });
   });
 
   it('shows a friendly locked state (not eligible, no certificate)', () => {

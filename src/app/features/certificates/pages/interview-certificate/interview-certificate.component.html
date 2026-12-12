@@ -75,10 +75,13 @@
           }
         </div>
 
-        <p class="ic-cert__statement" i18n>
-          for completing every Angular achievement, mastering the quizzes, and
-          demonstrating strong performance under interview conditions — earning
-          recognition as an <strong>Angular Interview Master</strong>.
+        <!-- ONE reading stop for the whole sentence. The bold phrase would otherwise split this paragraph into three UIA text elements
+             (text, strong, text) that Narrator steps through, and outlines, separately. The visible sentence (bold phrase included) is
+             hidden from AT and ONE exposed text node, laid over it, carries the same words (see IntroExposedTextDirective). Keep the
+             visible span tight against its content: whitespace there would add a stray text node. -->
+        <p class="ic-cert__statement">
+          <span class="ic-cert__statement-visible" data-intro-visible aria-hidden="true" i18n>for completing every Angular achievement, mastering the quizzes, and demonstrating strong performance under interview conditions — earning recognition as an <strong>Angular Interview Master</strong>.</span>
+          <span [aqpIntroExposedText]="statementText" exposedTextMode="clone"></span>
         </p>
 
         <!-- LEGACY ONLY below: both Interview Readiness and Best Interview
@@ -103,20 +106,34 @@
               <dd>{{ score() !== null ? score() + '%' : '—' }}</dd>
             </div>
           }
-          <div class="ic-fact">
-            <dt i18n>Date Issued</dt>
-            <dd>{{ issuedDate() }}</dd>
+          <!-- ONE reading stop for "Date Issued" and the date, with one rectangle around both. The visible term and definition are hidden from
+               AT and ONE exposed text node, laid over them, carries both (see IntroExposedTextDirective). The other facts are unchanged. -->
+          <div class="ic-fact ic-fact--exposed">
+            <div class="ic-fact__visible" data-intro-visible aria-hidden="true">
+              <dt i18n>Date Issued</dt>
+              <dd>{{ issuedDate() }}</dd>
+            </div>
+            <span [aqpIntroExposedText]="dateIssuedText()" exposedTextMode="justify"></span>
           </div>
         </dl>
 
         <footer class="ic-cert__foot">
+          <!-- ONE reading stop for the issuing authority, announced "Issuing Authority" then the name (a separate stop from the Certificate ID),
+               with one rectangle around both. The visible name and role are hidden from AT and ONE exposed text node carries both. -->
           <span class="ic-cert__signature">
-            <span class="ic-cert__signature-name" i18n>Angular Quiz Platform</span>
-            <span class="ic-cert__signature-role" i18n>Issuing Authority</span>
+            <span class="ic-cert__signature-visible" data-intro-visible aria-hidden="true">
+              <span class="ic-cert__signature-name" i18n>Angular Quiz Platform</span>
+              <span class="ic-cert__signature-role" i18n>Issuing Authority</span>
+            </span>
+            <span [aqpIntroExposedText]="issuingAuthorityText()" exposedTextMode="justify"></span>
           </span>
+          <!-- ONE reading stop for "Certificate ID" and the id (a separate stop from Date Issued), with one rectangle around both. -->
           <span class="ic-cert__id">
-            <ng-container i18n>Certificate ID</ng-container>
-            <strong>{{ certificateId() }}</strong>
+            <span class="ic-cert__id-visible" data-intro-visible aria-hidden="true">
+              <span class="ic-cert__id-label" i18n>Certificate ID</span>
+              <strong>{{ certificateId() }}</strong>
+            </span>
+            <span [aqpIntroExposedText]="certificateIdText()" exposedTextMode="justify"></span>
           </span>
         </footer>
       </div>
@@ -124,7 +141,12 @@
 
     <div class="ic-actions ic-noprint">
       <button type="button" class="ic-btn ic-btn--primary" (click)="print()" i18n>Print Certificate</button>
-      <a class="ic-btn" routerLink="/interview/results" i18n>Back to Results</a>
+      @if (resultsLink(); as results) {
+        <a class="ic-btn" [routerLink]="results" i18n>Back to Results</a>
+      } @else {
+        <!-- No interview result can be reopened here (a different tab or session, or no recorded attempt): say where the button really goes. -->
+        <a class="ic-btn" routerLink="/interview" i18n>Build Your Interview</a>
+      }
     </div>
   } @else if (isEligible()) {
     <!-- Eligible but not yet claimed — an explicit CTA, never an automatic unlock. -->
@@ -146,7 +168,7 @@
         {{ requiredInterviews }} Interview Mode assessments to earn your Angular
         Interview Master certificate.
       </p>
-      <a class="ic-btn ic-btn--primary" routerLink="/interview/results" i18n>View your progress</a>
+      <a class="ic-btn ic-btn--primary" routerLink="/progress" i18n>View your progress</a>
     </div>
   }
 </div>

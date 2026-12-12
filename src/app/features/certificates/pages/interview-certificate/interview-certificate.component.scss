@@ -167,6 +167,8 @@
   }
 
   &__statement {
+    // Anchors the exposed Narrator text laid over the visible sentence (see the template).
+    position: relative;
     max-width: 620px;
     margin: 0 auto 24px;
     font-size: 15px;
@@ -207,10 +209,16 @@
   }
 
   &__signature {
+    // Anchors the exposed Narrator text laid over the visible name and role (see the template); the visible wrapper generates no box.
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     text-align: left;
+  }
+
+  &__signature-visible {
+    display: contents;
   }
 
   &__signature-name {
@@ -228,7 +236,14 @@
     margin-top: 3px;
   }
 
+  &__id-visible {
+    display: contents;
+  }
+
   &__id {
+    // Anchors the exposed Narrator text laid over the visible label and id (see the template); the visible wrapper generates no box,
+    // so the label and the id stay the flex items they were.
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
@@ -248,6 +263,15 @@
 }
 
 .ic-fact {
+  // The fact's own box anchors the exposed Narrator text; the wrapper around its visible term and definition generates no box.
+  &--exposed {
+    position: relative;
+  }
+
+  &__visible {
+    display: contents;
+  }
+
   dt {
     font-size: 11px;
     font-weight: 700;
@@ -439,6 +463,13 @@
     display: none !important;
   }
   .ic-legacy-badge {
+    display: none !important;
+  }
+  // The invisible Narrator copy of the award statement (see the template): the visible sentence is what prints.
+  .ic-cert__statement .intro-exposed-text,
+  .ic-fact .intro-exposed-text,
+  .ic-cert__id .intro-exposed-text,
+  .ic-cert__signature .intro-exposed-text {
     display: none !important;
   }
 

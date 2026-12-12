@@ -49,11 +49,12 @@ describe('Results template — Quiz Review accordion inputs', () => {
     expect(inputs['analysis']).toBe('scoreAnalysis()');
   });
 
-  it('still passes the questions and the header label', () => {
+  it('still passes the questions', () => {
     const [acc] = findElements(parsed.nodes, 'aqp-results-accordion');
     const inputs: Record<string, string> = {};
     for (const i of acc.inputs) inputs[i.name] = i.value?.source ?? '';
     expect(inputs['questions']).toBe('detailedSummaryQuestions()');
-    expect(inputs['headerLabel']).toBe('headerLabel()');
+    // the old headerLabel input is gone (the count lives in the All filter)
+    expect(inputs['headerLabel']).toBeUndefined();
   });
 });

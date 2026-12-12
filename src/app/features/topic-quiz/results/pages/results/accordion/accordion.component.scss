@@ -43,7 +43,9 @@
     text-decoration: none;
     cursor: pointer;
     outline: none;
-    padding: 0 24px;
+    // The header's side padding, named so the icon below can step back out of .qr-content by exactly this much.
+    --qr-pad-x: 24px;
+    padding: 0 var(--qr-pad-x);
     height: auto !important;
     padding-top: 10px;
     padding-bottom: 10px;
@@ -62,6 +64,8 @@
   }
 
   .qr-content {
+    // Anchors the header's exposed Narrator text, laid over the visible title (see the template).
+    position: relative;
     display: flex;
     flex: 1;
     flex-direction: row;
@@ -162,7 +166,8 @@
 
   .accordion-icon {
     position: absolute;
-    left: 0;
+    // .qr-content (the exposed text's anchor) starts inside the header's padding; the icon is placed against the header's edge, as before.
+    left: calc(-1 * var(--qr-pad-x));
     margin-left: 25px;
     color: vars.$gray;
     font-weight: vars.$font-weight-max;
@@ -250,20 +255,25 @@
   }
 }
 
-.summary-header {
-  // Left-aligned to 0 (was 40px) so the header lines up with the review filters
-  // directly below it.
-  margin: 0 0 15px 0;
-  font-family: vars.$font-stack;
-  color: vars.$dark-blue;
+// Visually hidden, still announced: the filter's result-count status.
+.qr-filter-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .timed-out-summary {
   display: flex;
   align-items: center;
   gap: 6px;
-  // Left-aligned to 0 (was 40px) to match the header + filters.
-  margin: -6px 0 15px 0;
+  // Left-aligned to 0 (was 40px) to match the filters. First element of the section now (the inner heading above it is gone).
+  margin: 0 0 15px 0;
   font-family: vars.$font-stack;
   font-weight: 600;
   color: #b26a00;
@@ -276,6 +286,7 @@
 
 @media (max-width: 600px) {
   :host ::ng-deep .qr-header {
+    --qr-pad-x: 2px !important;
     padding: 8px 2px 8px 2px !important;
   }
 
@@ -318,16 +329,6 @@
     margin-left: 0 !important;
     margin-right: 0 !important;
     margin-bottom: 12px !important;
-  }
-
-  .summary-header {
-    margin: 0 0 12px 0 !important;
-    text-align: center;
-    font-size: 18px;
-    color: vars.$dark-blue;
-    display: block !important;
-    visibility: visible !important;
-    opacity: 1 !important;
   }
 
   .timed-out-summary {

@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, ActivatedRoute } from '@angular/router';
 
@@ -495,7 +498,7 @@ describe('AccordionComponent — CDK accordion semantics (Variant D)', () => {
     );
   };
 
-  it('each header is a native button: aria-expanded=false and aria-controls initially, no body rendered', async () => {
+  it('each header is a native button: aria-expanded=false and NO aria-controls while collapsed (its target does not exist), no body rendered', async () => {
     const { fixture } = await render();
     const headers = headersOf(fixture);
     expect(headers).toHaveLength(2);
@@ -503,7 +506,7 @@ describe('AccordionComponent — CDK accordion semantics (Variant D)', () => {
       expect(h.tagName).toBe('BUTTON');
       expect(h.getAttribute('type')).toBe('button');
       expect(h.getAttribute('aria-expanded')).toBe('false');
-      expect(h.getAttribute('aria-controls')).toBe(`qr-body-${i}`);
+      expect(h.hasAttribute('aria-controls')).toBe(false);
     }
     expect(fixture.nativeElement.querySelectorAll('.qr-body')).toHaveLength(0);
   });
@@ -2158,5 +2161,289 @@ describe('AccordionComponent — Unanswered is distinct from Incorrect (consiste
         .textContent
     ).toContain(', Incorrect');
     expect(attemptedRow.querySelector('i.incorrect')).not.toBeNull();
+  });
+});
+
+/**
+ * TODO #14: Narrator repeated the question after a Quiz Review header. The header button held its question as separate UI Automation text
+ * elements (the "Question #1:" number, the question text, each wrapped line), and Scan Mode's Down Arrow stepped into those pieces after the
+ * button's own announcement. The header's text is now ONE exposed text item: the styled visible title is hidden from assistive technology and
+ * one transparent text node carries the whole sentence (number, question, correct-answer count, timed-out status), which is also the button's
+ * name. The real UIA tree and Narrator behaviour are checked by hand; this pins the structure.
+ */
+describe('AccordionComponent — the header is one exposed text item (TODO #14)', () => {
+  const MULTI = (text: string): QuizQuestion =>
+    ({
+      questionText: text,
+      explanation: 'because',
+      options: [
+        { optionId: 1, text: 'A', correct: true },
+        { optionId: 2, text: 'B', correct: true },
+        { optionId: 3, text: 'C' }
+      ]
+    }) as QuizQuestion;
+  const SINGLE = (text: string): QuizQuestion =>
+    ({
+      questionText: text,
+      explanation: 'because',
+      options: [
+        { optionId: 1, text: 'A', correct: true },
+        { optionId: 2, text: 'B' }
+      ]
+    }) as QuizQuestion;
+
+  async function mount(
+    questions: QuizQuestion[],
+    elapsedTimes: number[] = []
+  ): Promise<ComponentFixture<AccordionComponent>> {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [AccordionComponent],
+      providers: [
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: { get: () => null } }, parent: null }
+        },
+        {
+          provide: QuizService,
+          useValue: {
+            questionsSig: () => questions,
+            userAnswers: [],
+            questions: [],
+            quizId: 'fixture-quiz',
+            setQuizId: jest.fn(),
+            getFinalResultSnapshot: () => null
+          }
+        },
+        {
+          provide: QuizDataService,
+          useValue: {
+            getQuestionsForQuiz: () => ({ pipe: () => ({ subscribe: () => undefined }) })
+          }
+        },
+        {
+          provide: SelectedOptionService,
+          useValue: {
+            recoverAnswersForResults: jest.fn(),
+            rawSelectionsMap: new Map(),
+            selectedOptionsMap: new Map()
+          }
+        },
+        {
+          provide: TimerService,
+          useValue: { elapsedTimes, isCountdown: () => true, timePerQuestion: 30 }
+        }
+      ]
+    });
+    const fixture = TestBed.createComponent(AccordionComponent);
+    fixture.componentRef.setInput('questions', questions);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  const headers = (f: ComponentFixture<AccordionComponent>): HTMLButtonElement[] =>
+    [...f.nativeElement.querySelectorAll('.qr-header')] as HTMLButtonElement[];
+
+  /** Text-bearing leaf elements inside the button that assistive technology can reach (nothing hidden above them). */
+  const reachableText = (button: HTMLElement): HTMLElement[] =>
+    [...button.querySelectorAll('*')].filter(
+      (n) =>
+        n.children.length === 0 &&
+        (n.textContent ?? '').trim() !== '' &&
+        !n.closest('[aria-hidden="true"]')
+    ) as HTMLElement[];
+
+  it('the visible title is hidden from assistive technology and the button has exactly ONE reachable text item', async () => {
+    const f = await mount([SINGLE('First question'), SINGLE('Second question')]);
+    for (const h of headers(f)) {
+      const title = h.querySelector('.qr-title') as HTMLElement;
+      expect(title.getAttribute('aria-hidden')).toBe('true');
+      expect(title.hasAttribute('data-intro-visible')).toBe(true);
+      const reachable = reachableText(h);
+      expect(reachable).toHaveLength(1);
+      expect(reachable[0].classList.contains('intro-exposed-text')).toBe(true);
+      // the one item is a plain text node: no inner spans for Scan Mode to step through
+      expect(reachable[0].children.length).toBe(0);
+    }
+  });
+
+  it('the one item carries the number and the whole question', async () => {
+    const f = await mount([SINGLE('First question'), SINGLE('Second question')]);
+    const texts = headers(f).map((h) => reachableText(h)[0].textContent);
+    expect(texts).toEqual([
+      'Question #1: First question',
+      'Question #2: Second question'
+    ]);
+  });
+
+  it('the complete name: number, question, the correct-answer count and the timed-out status', async () => {
+    const f = await mount([MULTI('Pick both'), SINGLE('Pick one')], [30, 10]);
+    const [first, second] = headers(f);
+    expect(reachableText(first)[0].textContent).toBe(
+      'Question #1: Pick both (2 correct answers) Timed out'
+    );
+    // a single correct answer shows no count, and an answered-in-time question shows no timed-out status
+    expect(reachableText(second)[0].textContent).toBe('Question #2: Pick one');
+    // and it is exactly what the component says (one source for the name)
+    expect(f.componentInstance.questionHeaderName(MULTI('Pick both'), 0)).toBe(
+      'Question #1: Pick both (2 correct answers) Timed out'
+    );
+  });
+
+  it('a long, multi-line question is still ONE item with every word of it', async () => {
+    const long =
+      'Which of the following statements about change detection in Angular is correct when a component uses the OnPush strategy together with signals and an async pipe in its template?';
+    const f = await mount([SINGLE(long)]);
+    const [h] = headers(f);
+    expect(reachableText(h)).toHaveLength(1);
+    expect(reachableText(h)[0].textContent).toBe('Question #1: ' + long);
+  });
+
+  it('expanding keeps the same single item (the name does not change) and still toggles aria-expanded', async () => {
+    const f = await mount([SINGLE('First question')]);
+    const [h] = headers(f);
+    const before = reachableText(h)[0].textContent;
+    h.click();
+    f.detectChanges();
+    expect(h.getAttribute('aria-expanded')).toBe('true');
+    expect(reachableText(h)).toHaveLength(1);
+    expect(reachableText(h)[0].textContent).toBe(before);
+    h.click();
+    f.detectChanges();
+    expect(h.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('keeps the visible pieces for sighted users (number, text, correct count, timed-out badge) inside the hidden title', async () => {
+    const f = await mount([MULTI('Pick both')], [30]);
+    const [h] = headers(f);
+    const title = h.querySelector('.qr-title') as HTMLElement;
+    expect(title.querySelector('.question-leader')?.textContent).toContain('Question #1:');
+    expect(title.querySelector('.question-text')?.textContent).toContain('Pick both');
+    expect(title.querySelector('.question-correct-count')?.textContent).toContain('2 correct answers');
+    expect(title.querySelector('.timed-out-badge')).not.toBeNull();
+  });
+
+  it('aria-controls exists only while expanded, and then points at the real body (TODO #14)', async () => {
+    const f = await mount([SINGLE('First question')]);
+    const [h] = headers(f);
+    expect(h.hasAttribute('aria-controls')).toBe(false);
+    h.click();
+    f.detectChanges();
+    expect(h.getAttribute('aria-controls')).toBe('qr-body-0');
+    expect(f.nativeElement.querySelector('#qr-body-0')).not.toBeNull();
+    h.click();
+    f.detectChanges();
+    expect(h.hasAttribute('aria-controls')).toBe(false);
+  });
+
+  it('the decorative timer_off icons are aria-hidden and "Timed out" stays in the spoken header text', async () => {
+    const f = await mount([SINGLE('Q one'), SINGLE('Q two')], [30, 10]);
+    const icons = [...f.nativeElement.querySelectorAll('i.material-icons')] as HTMLElement[];
+    const timers = icons.filter((i) => i.textContent?.trim() === 'timer_off');
+    expect(timers.length).toBeGreaterThan(0);
+    for (const t of timers) expect(t.getAttribute('aria-hidden')).toBe('true');
+    expect(reachableText(headers(f)[0])[0].textContent).toContain('Timed out');
+  });
+
+  it('changing the filter announces the result count in a polite status, silent at first and never moving focus', async () => {
+    const f = await mount([SINGLE('Q one'), SINGLE('Q two')]);
+    const status = f.nativeElement.querySelector('.qr-filter-status') as HTMLElement;
+    expect(status.getAttribute('role')).toBe('status');
+    expect(status.getAttribute('aria-live')).toBe('polite');
+    expect(status.textContent?.trim()).toBe('');
+    const c = f.componentInstance;
+    c.setReviewFilter('incorrect');
+    f.detectChanges();
+    const n = c.filteredQuestions().length;
+    expect(status.textContent?.trim()).toBe(
+      n === 0 ? 'No incorrect questions to review' : 'Showing ' + n + ' incorrect ' + (n === 1 ? 'question' : 'questions')
+    );
+    const first = status.textContent;
+    c.setReviewFilter('incorrect'); // same filter again: nothing new to say
+    f.detectChanges();
+    expect(status.textContent).toBe(first);
+    c.setReviewFilter('all');
+    f.detectChanges();
+    expect(status.textContent?.trim()).toBe('Showing all 2 questions');
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('the header content box anchors the exposed text (stylesheet)', () => {
+    const sheet = readFileSync(join(__dirname, 'accordion.component.scss'), 'utf8');
+    const open = sheet.indexOf('.qr-content {');
+    expect(open).toBeGreaterThan(-1);
+    expect(sheet.slice(open, sheet.indexOf('}', open))).toContain('position: relative;');
+  });
+});
+
+describe('AccordionComponent — no inner Quiz Review heading; the All filter carries the count (TODO #14)', () => {
+  const mk = (n: number): QuizQuestion[] =>
+    Array.from({ length: n }, (_, i) => ({
+      questionText: 'Q' + (i + 1),
+      explanation: 'because',
+      options: [
+        { optionId: 1, text: 'A', correct: true },
+        { optionId: 2, text: 'B' }
+      ]
+    })) as QuizQuestion[];
+
+  async function mountN(n: number): Promise<ComponentFixture<AccordionComponent>> {
+    const qs = mk(n);
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [AccordionComponent],
+      providers: [
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => null } }, parent: null } },
+        {
+          provide: QuizService,
+          useValue: {
+            questionsSig: () => qs,
+            userAnswers: [],
+            questions: [],
+            quizId: 'fixture-quiz',
+            setQuizId: jest.fn(),
+            getFinalResultSnapshot: () => null
+          }
+        },
+        { provide: QuizDataService, useValue: { getQuestionsForQuiz: () => ({ pipe: () => ({ subscribe: () => undefined }) }) } },
+        {
+          provide: SelectedOptionService,
+          useValue: { recoverAnswersForResults: jest.fn(), rawSelectionsMap: new Map(), selectedOptionsMap: new Map() }
+        },
+        { provide: TimerService, useValue: { elapsedTimes: [], isCountdown: () => false, timePerQuestion: 30 } }
+      ]
+    });
+    const f = TestBed.createComponent(AccordionComponent);
+    f.componentRef.setInput('questions', qs);
+    f.detectChanges();
+    await f.whenStable();
+    f.detectChanges();
+    return f;
+  }
+
+  it('has no inner Quiz Review heading and no separate count line (the outer h2 is the only heading)', async () => {
+    const f = await mountN(10);
+    expect(f.nativeElement.querySelector('.summary-header')).toBeNull();
+    expect(f.nativeElement.querySelector('h1, h2, h3, h4, h5, h6')).toBeNull();
+    expect(f.nativeElement.textContent).not.toContain('Quiz Review');
+  });
+
+  it('each filter button is ONE text node carrying its label and its count ("All (10)"), so they are announced together', async () => {
+    const f = await mountN(10);
+    const buttons = [...f.nativeElement.querySelectorAll('.review-filter-btn')] as HTMLElement[];
+    expect(buttons.map((b) => b.textContent?.trim())).toEqual([
+      'All (10)',
+      'Correct (0)',
+      'Incorrect (0)',
+      'Unanswered (10)'
+    ]);
+    for (const b of buttons) {
+      expect(b.children.length).toBe(0);
+      expect(b.childNodes.length).toBe(1);
+    }
   });
 });

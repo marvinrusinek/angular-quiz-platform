@@ -141,7 +141,6 @@ export class ResultsComponent implements OnInit {
   // ── remaining variables ─────────────────────────────────────────
   readonly quizId = signal('');
   readonly detailedSummaryQuestions = signal<QuizQuestion[]>([]);
-  readonly headerLabel = signal('');
 
   readonly menuOpen = signal(false);
   readonly activeSection = signal<
@@ -256,7 +255,6 @@ export class ResultsComponent implements OnInit {
 
       this.finalResult.set(r);
       this.applyFinalResultSnapshot(r);
-      this.updateHeaderLabel(r.total);
       this.persistResultsToSession(r);
       this.finalizeCompletion(r);
       this.startReviewReveals(r);
@@ -392,11 +390,6 @@ export class ResultsComponent implements OnInit {
       this.quizService.getQuestionsInDisplayOrder()
     );
 
-    this.updateHeaderLabel(
-      this.quizService.totalQuestions() ||
-        this.detailedSummaryQuestions().length
-    );
-
     const routeQuizId = this.quizId();
 
     // Try in-memory snapshot first
@@ -463,7 +456,6 @@ export class ResultsComponent implements OnInit {
       }
       this.finalResult.set(snapshot);
       this.applyFinalResultSnapshot(snapshot);
-      this.updateHeaderLabel(snapshot.total);
       this.persistResultsToSession(snapshot);
       this.finalizeCompletion(snapshot);
       this.startReviewReveals(snapshot);
@@ -735,19 +727,6 @@ export class ResultsComponent implements OnInit {
   private applyFinalResultSnapshot(snapshot: FinalResult): void {
     this.quizService.totalQuestions.set(snapshot.total);
     this.quizService.sendCorrectCountToResults(snapshot.correct);
-  }
-
-  private updateHeaderLabel(totalQuestions: number): void {
-    const questionCount =
-      Number.isFinite(totalQuestions) && totalQuestions > 0
-        ? totalQuestions
-        : this.detailedSummaryQuestions().length;
-
-    this.headerLabel.set(
-      this.quizService.isShuffleEnabled()
-        ? `${questionCount} questions, SHUFFLED`
-        : `${questionCount} questions`
-    );
   }
 
   /**

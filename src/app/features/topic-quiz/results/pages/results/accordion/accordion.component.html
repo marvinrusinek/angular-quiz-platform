@@ -1,10 +1,8 @@
-<h3 class="summary-header" i18n>
-  Quiz Review <i>({{ accordionHeaderLabel() }})</i>
-</h3>
-
+<!-- The section heading is the page's h2 "Quiz Review" (results.component.html). There is no second heading or count line here: the
+     "All (N)" filter below already says how many questions there are. -->
 @if (timedOutCount > 0) {
   <p class="timed-out-summary">
-    <i class="material-icons">timer_off</i>
+    <i class="material-icons" aria-hidden="true">timer_off</i>
     <span i18n>Ran out of time on {{ timedOutCount }} of {{ questions().length }} questions.</span>
   </p>
 }
@@ -79,6 +77,10 @@
   </div>
 }
 
+<!-- One persistent polite status: it speaks the new result count when the filter CHANGES (the text is empty until then, and an
+     unchanged text is not re-announced). Focus stays on the filter button. -->
+<div class="qr-filter-status" role="status" aria-live="polite" aria-atomic="true">{{ filterAnnouncement() }}</div>
+
 @if (questions().length > 0 && filteredQuestions().length === 0) {
   @if (reviewFilter() === 'incorrect') {
     <p class="no-filter-matches" i18n>No incorrect answers — perfect score! 🎉</p>
@@ -108,22 +110,27 @@
         #hdr="aqpReviewHeader"
         [id]="'qr-header-' + i"
         [attr.aria-expanded]="panel.expanded"
-        [attr.aria-controls]="'qr-body-' + i"
+        [attr.aria-controls]="panel.expanded ? 'qr-body-' + i : null"
         (click)="panel.toggle()"
         (focus)="onHeaderFocus(hdr)"
         (keydown)="onHeaderKeydown($event)"
       >
+        <!-- NARRATOR: the header's text is ONE text item. The visible title (number, question, correct-answer count and timed-out badge as
+             separate styled pieces) is hidden from assistive technology and ONE transparent text node, laid over it, carries the whole
+             sentence (see IntroExposedTextDirective): the button's name and its only text are the same single item, so Narrator reads the
+             question once, with the expanded state, and Down Arrow goes on to the answers instead of stepping through the button's own text
+             pieces (the number and each wrapped line of the question were separate stops, which repeated the question). -->
         <span class="qr-content">
-          <span class="qr-title accordion-title">
+          <span class="qr-title accordion-title" data-intro-visible aria-hidden="true">
             <span class="question-leader">Question #{{ i + 1 }}:</span>
-            <span class="question-text">
+            <span class="question-text" data-intro-font-ref>
               {{ question.questionText }}
               @let correctCount = getCorrectOptionIndices(question, i).length;
               @if (correctCount > 1) {
                 <span class="question-correct-count">({{ correctCount }} correct answers)</span>
               }
               @if (isQuestionTimedOut(i)) {
-                <span class="timed-out-badge"><i class="material-icons">timer_off</i><span i18n>Timed out</span></span>
+                <span class="timed-out-badge"><i class="material-icons" aria-hidden="true">timer_off</i><span i18n>Timed out</span></span>
               }
             </span>
           </span>
@@ -133,6 +140,8 @@
               {{ panel.expanded ? 'remove' : 'add' }}
             </i>
           </span>
+
+          <span [aqpIntroExposedText]="questionHeaderName(question, i)" exposedTextMode="cover" exposedTextBox="group"></span>
         </span>
       </button>
 

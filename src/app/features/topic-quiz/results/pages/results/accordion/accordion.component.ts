@@ -111,7 +111,6 @@ export class AccordionComponent implements OnInit {
   // ── inputs ──────────────────────────────────────────────────────
   readonly questionsInput = input<QuizQuestion[]>([], { alias: 'questions' });
   readonly isShuffled = input(false);
-  readonly accordionHeaderLabel = input('', { alias: 'headerLabel' });
   // The Results analysis: its items carry the explanation the player earned
   // (the API question payload has none, by design).
   readonly analysisInput = input<ScoreAnalysisItem[]>([], {
@@ -218,8 +217,22 @@ export class AccordionComponent implements OnInit {
     return this.checkIfAnswersAreCorrectFromService(question, questionIndex);
   }
 
+  /** The spoken result of the last filter CHANGE ("" until the filter first changes), for the status region. */
+  readonly filterAnnouncement = signal('');
+
   setReviewFilter(filter: ReviewFilter): void {
+    const changed = filter !== this.reviewFilter();
     this.reviewFilter.set(filter);
+    if (!changed) return;
+    const n = this.filteredQuestions().length;
+    const noun = n === 1 ? $localize`question` : $localize`questions`;
+    this.filterAnnouncement.set(
+      filter === 'all'
+        ? $localize`Showing all ${n}:count: ${noun}:noun:`
+        : n === 0
+          ? $localize`No ${filter}:filter: questions to review`
+          : $localize`Showing ${n}:count: ${filter}:filter: ${noun}:noun:`
+    );
   }
 
   /**
@@ -437,6 +450,24 @@ export class AccordionComponent implements OnInit {
       state: unanswered ? 'unanswered' : base.state,
       name: oneLine($localize`${base.text}:text:, ${verdict}:verdict:`)
     };
+  }
+
+  /**
+   * The Quiz Review header's one spoken sentence, the same words the visible title shows: the number, the question, the
+   * "(N correct answers)" count when there is more than one, and "Timed out" when the question ran out of time. It is the single
+   * exposed text item of the header button, so it is also the button's accessible name (see the header in the template).
+   */
+  questionHeaderName(question: QuizQuestion, index: number): string {
+    const correctCount = this.getCorrectOptionIndices(question, index).length;
+    const parts: string[] = [
+      // The placeholder is named (":number:"): a colon straight after a bare placeholder would be read as a $localize metadata block.
+      $localize`Question #${index + 1}:number::`,
+      question.questionText
+    ];
+    if (correctCount > 1)
+      parts.push($localize`(${correctCount}:count: correct answers)`);
+    if (this.isQuestionTimedOut(index)) parts.push($localize`Timed out`);
+    return oneLine(parts.join(' '));
   }
 
   /** Splits "<label>: <value>" at the first ": " so the label can be styled separately (bold-label variant). */

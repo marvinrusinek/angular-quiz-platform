@@ -1344,72 +1344,135 @@ describe('QuizSelectionComponent — tile keyboard accessibility', () => {
     expect(activateBtn!.getAttribute('type')).toBe('button');
   });
 
-  // NARRATOR (header slogan): "Learn • Practice • Assess • Improve" is ONE group, read as one phrase with one box. The animated
-  // words and bullets are the visible copy, hidden from assistive technology; one transparent text node holds the whole phrase
-  // (the established exposed-text pattern). Narrator behaviour is verified by hand; this pins the structure that makes it work.
+  // NARRATOR (header slogan): "Learn • Practice • Assess • Improve" is ONE reading stop with ONE rectangle. The coloured words and
+  // bullets are the visible copy, hidden from assistive technology; ONE transparent text node holds the whole phrase (the certificate
+  // statement's approach, mode "clone"). Plain inline spans on their own, and a scaled overlay, were read in fragments (and the logo
+  // repeated). Narrator behaviour is verified by hand; this pins the structure.
   describe('header slogan: one phrase, one stop, one box', () => {
     const SLOGAN = 'Learn • Practice • Assess • Improve';
-    const sloganGroup = (
+    const collapse = (text: string | null): string =>
+      (text ?? '').split(' ').filter(Boolean).join(' ');
+    const slogan = (
       fixture: ComponentFixture<QuizSelectionComponent>
     ): HTMLElement =>
       fixture.nativeElement.querySelector('.qd-brand__tagline') as HTMLElement;
 
-    it('is a group of the aria-hidden animated words and exactly ONE exposed text node holding the whole phrase', () => {
+    it('is a paragraph of the aria-hidden coloured copy and exactly ONE exposed text node holding the whole phrase', () => {
       const { fixture } = render();
-      const group = sloganGroup(fixture);
-      expect(group.getAttribute('role')).toBe('group');
-      // exactly two children: the hidden visible copy and the one exposed node
-      expect(group.children.length).toBe(2);
-      const visible = group.children[0] as HTMLElement;
+      const el = slogan(fixture);
+      expect(el.tagName).toBe('P');
+      expect(el.children.length).toBe(2);
+      const visible = el.children[0] as HTMLElement;
       expect(visible.hasAttribute('data-intro-visible')).toBe(true);
       expect(visible.getAttribute('aria-hidden')).toBe('true');
-      const exposed = group.children[1] as HTMLElement;
+      const exposed = el.children[1] as HTMLElement;
       expect(exposed.classList.contains('intro-exposed-text')).toBe(true);
       expect(exposed.hasAttribute('aria-hidden')).toBe(false);
       expect(exposed.textContent).toBe(SLOGAN);
-      expect(group.querySelectorAll('.intro-exposed-text').length).toBe(1);
+      expect(el.querySelectorAll('.intro-exposed-text').length).toBe(1);
+      // the exposed copy is plain text: no inline spans to be separate stops
+      expect(exposed.children.length).toBe(0);
     });
 
-    it('keeps the exact wording, the bullets and four animated words in the visible copy, none of it a stop of its own', () => {
+    it('keeps four coloured words and three bullets in the visible copy, none of it a stop of its own', () => {
       const { fixture } = render();
-      const group = sloganGroup(fixture);
-      const visible = group.children[0] as HTMLElement;
-      expect(
-        (visible.textContent ?? '').split(/\s+/).filter(Boolean).join(' ')
-      ).toBe(SLOGAN);
+      const el = slogan(fixture);
+      const visible = el.children[0] as HTMLElement;
+      expect(collapse(visible.textContent)).toBe(SLOGAN);
       expect(
         Array.from(visible.querySelectorAll('.tw:not(.tw--dot)')).map(
           (word) => word.textContent
         )
       ).toEqual(['Learn', 'Practice', 'Assess', 'Improve']);
       expect(visible.querySelectorAll('.tw--dot').length).toBe(3);
-      // every word and bullet lives inside the aria-hidden visible copy
-      for (const part of Array.from(group.querySelectorAll('.tw'))) {
+      for (const part of Array.from(el.querySelectorAll('.tw'))) {
         expect(part.closest('[aria-hidden="true"]')).toBe(visible);
       }
       // not a list, no heading level, nothing focusable
       expect(
-        group.querySelector('ul, ol, li, h1, h2, h3, a, button, [tabindex]')
+        el.querySelector('ul, ol, li, h1, h2, h3, a, button, [tabindex]')
       ).toBeNull();
     });
 
-    it('measures the exposed box again once the LAST word has finished its entrance (the words move with a transform)', () => {
+    it('uses the clone layout (the typography of the visible copy, no scaling), like the certificate statement', () => {
       const { fixture } = render();
-      const group = sloganGroup(fixture);
+      const el = slogan(fixture);
       const exposedDirective = fixture.debugElement
         .queryAll(By.directive(IntroExposedTextDirective))
-        .find((element) => element.nativeElement.parentElement === group)
+        .find((element) => element.nativeElement.parentElement === el)
         ?.injector.get(IntroExposedTextDirective);
       expect(exposedDirective).toBeDefined();
-      const refit = jest
-        .spyOn(exposedDirective as IntroExposedTextDirective, 'refit')
-        .mockImplementation(() => undefined);
-      // an earlier word finishing does not refit...
-      group.querySelector('.tw--1')?.dispatchEvent(new Event('animationend'));
-      expect(refit).not.toHaveBeenCalled();
-      // ...the last one does
-      group.querySelector('.tw--4')?.dispatchEvent(new Event('animationend'));
-      expect(refit).toHaveBeenCalledTimes(1);
+      expect(exposedDirective!.mode()).toBe('clone');
+    });
+
+    it('lays the words out inline (not inline-block) and animates the paragraph as a whole (stylesheet)', () => {
+      const sheet = readFileSync(
+        join(__dirname, 'quiz-selection.component.scss'),
+        'utf8'
+      );
+      const word = sheet.indexOf('.qd-brand__tagline .tw {');
+      expect(word).toBeGreaterThan(-1);
+      const rule = sheet.slice(word, sheet.indexOf('}', word));
+      expect(rule).toContain('display: inline;');
+      expect(rule).not.toContain('inline-block');
+      expect(rule).not.toContain('animation');
+    });
+
+    it('releases the logo and the slogan once their entrance has played (fill mode backwards, never both/forwards)', () => {
+      const sheet = readFileSync(
+        join(__dirname, 'quiz-selection.component.scss'),
+        'utf8'
+      );
+      for (const declaration of [
+        'animation: slideUp 0.5s ease-out backwards;',
+        'animation: qd-word-in 640ms cubic-bezier(0.22, 1, 0.36, 1) 250ms backwards;'
+      ]) {
+        expect(sheet).toContain(declaration);
+      }
+      // and no entrance animation on these two keeps a fill of both/forwards
+      expect(sheet).not.toContain('animation: slideUp 0.5s ease-out both');
+      expect(sheet).not.toContain(
+        'animation: qd-word-in 640ms cubic-bezier(0.22, 1, 0.36, 1) 250ms both'
+      );
+    });
+  });
+
+  // NARRATOR (header logo): the logo wrapper is focusable by Narrator (tabindex="-1") the way Star on GitHub, Menu and the hero heading are,
+  // so Narrator moves focus onto it instead of steering a text cursor through text that does not contain a leading image. It is never a Tab
+  // stop. Narrator behaviour is verified by hand; this pins the structure.
+  describe('header logo: native image in a programmatically focusable wrapper', () => {
+    const wrapper = (
+      fixture: ComponentFixture<QuizSelectionComponent>
+    ): HTMLElement =>
+      fixture.nativeElement.querySelector('.qd-brand__name') as HTMLElement;
+
+    it('is a native image with its alt text in a wrapper with tabindex -1 (no Tab stop, no role, no extra text)', () => {
+      const { fixture } = render();
+      const el = wrapper(fixture);
+      expect(el.getAttribute('tabindex')).toBe('-1');
+      expect(el.hasAttribute('role')).toBe(false);
+      expect(el.children.length).toBe(1);
+      const img = el.querySelector('img') as HTMLImageElement;
+      expect(img.getAttribute('alt')).toBe('Angular Quiz Platform');
+      expect(img.hasAttribute('aria-hidden')).toBe(false);
+      expect((el.textContent ?? '').trim()).toBe('');
+    });
+
+    it('is not focused by the page itself', () => {
+      const { fixture } = render();
+      expect(document.activeElement).not.toBe(wrapper(fixture));
+    });
+
+    it('suppresses the browser focus outline on the logo wrapper only (stylesheet)', () => {
+      const sheet = readFileSync(
+        join(__dirname, 'quiz-selection.component.scss'),
+        'utf8'
+      );
+      const open = sheet.indexOf('.qd-brand__name {');
+      // the rule ends at its closing brace after the nested focus-visible block
+      const rule = sheet.slice(open, sheet.indexOf('.qd-brand__tagline', open));
+      expect(rule).toContain('&:focus-visible');
+      expect(rule).toContain('outline: none;');
     });
   });
 
@@ -1427,7 +1490,7 @@ describe('QuizSelectionComponent — tile keyboard accessibility', () => {
       'aqp-theme-toggle button'
     ) as HTMLButtonElement;
     expect(toggle.getAttribute('aria-label')).toMatch(
-      /^Switch to (dark|light) mode$/
+      /^(Dark|Light) Mode$/
     );
     const star = actions.querySelector('button.qd-star') as HTMLButtonElement;
     expect(star.getAttribute('type')).toBe('button');

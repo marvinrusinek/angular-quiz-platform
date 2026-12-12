@@ -114,6 +114,13 @@ aqp-quiz-selection {
   .qd-brand__name {
     margin: 0;
     line-height: 0;
+
+    // Focusable (tabindex="-1", see the template) only so that Narrator can move focus onto the logo. When it does, the browser would
+    // draw its own outline over Narrator's rectangle, which already marks the focused element: two overlapping rectangles. Scoped to the
+    // logo wrapper; no other focus style changes.
+    &:focus-visible {
+      outline: none;
+    }
   }
 
   // The tagline text is untouched; it is one paragraph, so it is still read as
@@ -129,10 +136,10 @@ aqp-quiz-selection {
     color: #4a3fc4;
   }
 
-  // Each word carries its own slice of the violet-to-blue gradient (a gradient
-  // clipped on the paragraph would not follow animated children).
+  // Each word carries its own slice of the violet-to-blue gradient. Plain inline (not inline-block): the words stay in ONE line of text,
+  // so Narrator reads the slogan as one phrase with one rectangle.
   .qd-brand__tagline .tw {
-    display: inline-block;
+    display: inline;
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -1124,47 +1131,22 @@ aqp-quiz-selection {
 
 // One-time header branding entrance. The logo reuses the shared `slideUp` (the
 // same fade + rise the Results card, and so its logo, plays; see styles.scss).
-// The header holds no exposed-text overlay. The slogan words reuse this page's
-// `qd-word-in`, one after another.
+// The header holds no exposed-text overlay. The slogan reuses this page's `qd-word-in`, as one piece.
 .quiz-dashboard {
+  // Fill mode BACKWARDS, not both: the end state of these animations is the natural style, and "both" left the finished animation
+  // applying an identity transform to the logo and the slogan for as long as the page is open (computed transform matrix(1,0,0,1,0,0)
+  // instead of none), on exactly the two elements Narrator traverses badly, while the header buttons (opacity-only animation) have none.
   .qd-brand__name {
-    animation: slideUp 0.5s ease-out both;
+    animation: slideUp 0.5s ease-out backwards;
   }
 
   .qd-brand__tagline::before {
     animation: qd-hero-fade 500ms ease-out 200ms both;
   }
 
-  .qd-brand__tagline .tw {
-    animation: qd-word-in 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  .qd-brand__tagline .tw--1 {
-    animation-delay: 250ms;
-  }
-
-  .qd-brand__tagline .tw--dot:nth-of-type(2) {
-    animation-delay: 320ms;
-  }
-
-  .qd-brand__tagline .tw--2 {
-    animation-delay: 390ms;
-  }
-
-  .qd-brand__tagline .tw--dot:nth-of-type(4) {
-    animation-delay: 460ms;
-  }
-
-  .qd-brand__tagline .tw--3 {
-    animation-delay: 530ms;
-  }
-
-  .qd-brand__tagline .tw--dot:nth-of-type(6) {
-    animation-delay: 600ms;
-  }
-
-  .qd-brand__tagline .tw--4 {
-    animation-delay: 670ms;
+  // The whole slogan enters as one piece (the words are inline text in one line, so they cannot be animated one by one).
+  .qd-brand__tagline {
+    animation: qd-word-in 640ms cubic-bezier(0.22, 1, 0.36, 1) 250ms backwards;
   }
 
   .qd-header__actions {
@@ -1560,7 +1542,7 @@ aqp-quiz-selection {
 @media (prefers-reduced-motion: reduce) {
   .quiz-dashboard .qd-brand__name,
   .quiz-dashboard .qd-brand__tagline::before,
-  .quiz-dashboard .qd-brand__tagline .tw,
+  .quiz-dashboard .qd-brand__tagline,
   .quiz-dashboard .qd-header__actions,
   .quiz-dashboard .qd-word,
   .quiz-dashboard .qd-hero__intro,

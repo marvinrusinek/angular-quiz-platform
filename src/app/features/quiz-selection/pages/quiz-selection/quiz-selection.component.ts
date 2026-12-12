@@ -6,7 +6,6 @@ import {
   inject,
   OnInit,
   signal,
-  viewChild,
   ViewEncapsulation
 } from '@angular/core';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
@@ -495,24 +494,10 @@ export class QuizSelectionComponent implements OnInit {
   });
 
   /**
-   * The header slogan as ONE phrase for Narrator (see the group in the template). The visible words and bullets are
-   * aria-hidden; this text is laid over them by IntroExposedTextDirective, so the slogan is a single stop with a single box.
+   * The header slogan as ONE phrase for Narrator (see the paragraph in the template). The visible words and bullets are aria-hidden;
+   * this text is laid over them by IntroExposedTextDirective, so the slogan is a single stop with a single box.
    */
   readonly taglinePhrase = $localize`Learn • Practice • Assess • Improve`;
-
-  /** The slogan's exposed text, so its box can be measured again once the words have finished sliding in. */
-  private readonly taglineExposed = viewChild('taglineExposed', {
-    read: IntroExposedTextDirective
-  });
-
-  /**
-   * The last slogan word has finished its entrance. The words move with a transform, which the directive's resize observer does not
-   * report, so a box fitted while they were still sliding would sit slightly off; fit it again at rest. (With reduced motion there
-   * is no animation, so no event and nothing to correct.)
-   */
-  onTaglineAnimationEnd(): void {
-    this.taglineExposed()?.refit();
-  }
 
   /**
    * The hero's subtitle and its version note as ONE spoken passage ("Topic quizzes, interview practice, and focused

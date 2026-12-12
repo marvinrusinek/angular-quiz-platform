@@ -163,19 +163,96 @@ describe('ThemeToggleComponent', () => {
       const tooltip = fixture.debugElement
         .query(By.directive(MatTooltip))
         .injector.get(MatTooltip);
-      expect(tooltip.message).toBe('Switch to dark mode');
+      expect(tooltip.message).toBe('Dark Mode');
 
       button().click();
       fixture.detectChanges();
-      expect(tooltip.message).toBe('Switch to light mode');
+      expect(tooltip.message).toBe('Light Mode');
     });
   });
 
-  // The button's accessible name is the same action text as its tooltip, so it names what the button DOES in the current
-  // theme. Material's tooltip adds an aria-describedby for its message unless that message equals the host's aria-label
+  // REGRESSION (Narrator "Button S"): the toggle had an aria-label and an aria-hidden icon but NO text of its own. Narrator's Scan Mode reads by
+  // text-range line, and for such a button Chrome's UI Automation text range has a one-character Line ("S" of "Switch to dark mode"), so
+  // Narrator said "Button S". The name is now ALSO real text content: one line, invisible, inside the button.
+  describe('the name is real text content (one Narrator reading stop)', () => {
+    const text = () =>
+      button().querySelector('.theme-toggle-btn__text') as HTMLElement | null;
+    const source = () =>
+      readFileSync(join(__dirname, 'theme-toggle.component.ts'), 'utf8');
+
+    it('LIGHT theme: the button holds ONE text node, "Dark Mode", and no other text', async () => {
+      await create('light');
+      expect(text()).not.toBeNull();
+      expect(text()!.childNodes).toHaveLength(1);
+      expect(text()!.childNodes[0].nodeType).toBe(Node.TEXT_NODE);
+      expect(text()!.textContent).toBe('Dark Mode');
+      expect(button().textContent!.trim()).toBe('Dark Mode');
+    });
+
+    it('DARK theme: "Light Mode"', async () => {
+      await create('dark');
+      expect(text()!.textContent).toBe('Light Mode');
+      expect(button().textContent!.trim()).toBe('Light Mode');
+    });
+
+    it('follows every toggle, as the name and the tooltip do (never a stale or duplicated label)', async () => {
+      await create('light');
+      for (const expected of ['Light Mode', 'Dark Mode', 'Light Mode']) {
+        button().click();
+        fixture.detectChanges();
+        expect(text()!.textContent).toBe(expected);
+        expect(button().getAttribute('aria-label')).toBe(expected);
+        expect(
+          button().querySelectorAll('.theme-toggle-btn__text')
+        ).toHaveLength(1);
+      }
+    });
+
+    it('the text is exposed (NOT aria-hidden) while the icon stays hidden, so the name is read once', async () => {
+      await create();
+      expect(text()!.closest('[aria-hidden="true"]')).toBeNull();
+      expect(text()!.hasAttribute('role')).toBe(false);
+      expect(icon().getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('uses the hamburger trigger label visually-hidden rule: one line, selectable, 1px (stylesheet)', () => {
+      const css = source();
+      const open = css.indexOf('.theme-toggle-btn__text {');
+      expect(open).toBeGreaterThan(-1);
+      const rule = css.slice(open, css.indexOf('}', open));
+      for (const declaration of [
+        'position: absolute',
+        'width: 1px',
+        'height: 1px',
+        'overflow: hidden',
+        'clip-path: inset(50%)',
+        'left: 0', // starts at the button's edge: the text range must lie inside the circle
+        'font-size: 6.8px',
+        'white-space: nowrap' // one line: a wrapped text would fragment the Line unit
+      ]) {
+        expect(rule).toContain(declaration);
+      }
+      // Narrator moves its selection into text it can select; unselectable, transparent, click-through text was not treated as part of the control
+      for (const declaration of [
+        'user-select',
+        'pointer-events',
+        'color: transparent',
+        'transform'
+      ]) {
+        expect(rule).not.toContain(declaration);
+      }
+      const buttonOpen = css.indexOf('.theme-toggle-btn {');
+      expect(css.slice(buttonOpen, css.indexOf('}', buttonOpen))).toContain(
+        'position: relative'
+      );
+    });
+  });
+
+  // The button's accessible name is the same text as its tooltip (and as its real text content, see below): the mode it switches TO, the
+  // same label as the hamburger menu's theme entry. Material's tooltip adds an aria-describedby for its message unless that message equals the host's aria-label
   // (it skips an identical description so a screen reader does not read the same text twice); these tests pin that no
   // redundant description remains, after rendering and after every toggle, without removing any Material-managed attribute.
-  describe('accessible name follows the tooltip action text', () => {
+  describe('accessible name follows the tooltip text', () => {
     /** Material's tooltip registers its description in a microtask after the message changes: let it run. */
     async function settle(): Promise<void> {
       fixture.detectChanges();
@@ -196,21 +273,21 @@ describe('ThemeToggleComponent', () => {
       ).toHaveLength(0);
     };
 
-    it('LIGHT theme: the name and the tooltip both say "Switch to dark mode", with no redundant description', async () => {
+    it('LIGHT theme: the name and the tooltip both say "Dark Mode", with no redundant description', async () => {
       await create('light');
       await settle();
       expect(themeService.theme()).toBe('light');
-      expect(button().getAttribute('aria-label')).toBe('Switch to dark mode');
-      expect(tooltipMessage()).toBe('Switch to dark mode');
+      expect(button().getAttribute('aria-label')).toBe('Dark Mode');
+      expect(tooltipMessage()).toBe('Dark Mode');
       noRedundantDescription();
     });
 
-    it('DARK theme: the name and the tooltip both say "Switch to light mode", with no redundant description', async () => {
+    it('DARK theme: the name and the tooltip both say "Light Mode", with no redundant description', async () => {
       await create('dark');
       await settle();
       expect(themeService.theme()).toBe('dark');
-      expect(button().getAttribute('aria-label')).toBe('Switch to light mode');
-      expect(tooltipMessage()).toBe('Switch to light mode');
+      expect(button().getAttribute('aria-label')).toBe('Light Mode');
+      expect(tooltipMessage()).toBe('Light Mode');
       noRedundantDescription();
     });
 
@@ -221,25 +298,30 @@ describe('ThemeToggleComponent', () => {
       button().click();
       await settle();
       expect(themeService.theme()).toBe('dark');
-      expect(button().getAttribute('aria-label')).toBe('Switch to light mode');
-      expect(tooltipMessage()).toBe('Switch to light mode');
+      expect(button().getAttribute('aria-label')).toBe('Light Mode');
+      expect(tooltipMessage()).toBe('Light Mode');
       noRedundantDescription();
 
       button().click();
       await settle();
       expect(themeService.theme()).toBe('light');
-      expect(button().getAttribute('aria-label')).toBe('Switch to dark mode');
-      expect(tooltipMessage()).toBe('Switch to dark mode');
+      expect(button().getAttribute('aria-label')).toBe('Dark Mode');
+      expect(tooltipMessage()).toBe('Dark Mode');
       noRedundantDescription();
     });
 
-    it('keeps the name and the tooltip identical to the service text (one source, no second copy)', async () => {
+    it('keeps the name and the tooltip identical to the component label (one source, no second copy)', async () => {
       await create('light');
       await settle();
-      expect(button().getAttribute('aria-label')).toBe(themeService.tooltip());
+      expect(button().getAttribute('aria-label')).toBe(
+        fixture.componentInstance.label()
+      );
       button().click();
       await settle();
-      expect(button().getAttribute('aria-label')).toBe(themeService.tooltip());
+      expect(button().getAttribute('aria-label')).toBe(
+        fixture.componentInstance.label()
+      );
+      expect(fixture.componentInstance.label()).toBe('Light Mode');
     });
 
     it('keeps the 36px circular button and 20px icon box (touch target unchanged)', () => {

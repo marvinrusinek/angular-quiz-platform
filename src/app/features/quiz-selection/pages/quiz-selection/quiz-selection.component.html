@@ -2,7 +2,10 @@
   <header class="qd-header">
     <div class="qd-header__inner">
       <div class="qd-brand">
-        <div class="qd-brand__name">
+        <!-- NARRATOR: tabindex="-1" (never a Tab stop, never focused by code) lets Narrator move focus onto the logo as it does onto Star on GitHub
+             and Menu, instead of steering its text cursor through the page's text, where a leading image sits outside the document text range and
+             was read mixed with fragments of the slogan. Same technique as the hero heading below; the focus outline is suppressed in the stylesheet. -->
+        <div class="qd-brand__name" tabindex="-1">
           <img
             class="qd-brand__img"
             src="assets/images/angular-quiz-platform-logo.webp"
@@ -12,15 +15,22 @@
             i18n-alt
           />
         </div>
-        <!-- NARRATOR: the slogan is ONE group, read as one phrase with one box. The animated words and bullets are the visible
-             copy (aria-hidden, marked data-intro-visible); one transparent text node holding the whole phrase is laid over
-             them (see IntroExposedTextDirective), so there is one stop, no separate word or bullet stops, and one rectangle that
-             surrounds all four words and the bullets. The words slide in with a transform, which the directive's observers do
-             not see, so the box is measured again once the last word has finished (onTaglineAnimationEnd). -->
-        <div class="qd-brand__tagline" role="group">
-          <span class="qd-brand__tagline-visible" data-intro-visible aria-hidden="true" i18n><span class="tw tw--1">Learn</span>&ngsp;<span class="tw tw--dot">•</span>&ngsp;<span class="tw tw--2">Practice</span>&ngsp;<span class="tw tw--dot">•</span>&ngsp;<span class="tw tw--3">Assess</span>&ngsp;<span class="tw tw--dot">•</span>&ngsp;<span class="tw tw--4" (animationend)="onTaglineAnimationEnd()">Improve</span></span>
-          <span #taglineExposed [aqpIntroExposedText]="taglinePhrase" exposedTextMode="cover" exposedSingleRow></span>
-        </div>
+        <!-- NARRATOR: the slogan is ONE reading stop with ONE rectangle around the whole phrase. The coloured words and bullets are the
+             visible copy (aria-hidden, marked data-intro-visible); ONE transparent text node holding the whole phrase is laid over it, in the
+             same typography (the certificate statement's approach: see IntroExposedTextDirective, mode "clone"). Inline spans in the
+             exposed copy would be separate stops, and a scaled or letter-spaced overlay was read in fragments. -->
+        <p class="qd-brand__tagline">
+          <span class="qd-brand__tagline-visible" data-intro-visible aria-hidden="true" i18n>
+            <span class="tw tw--1">Learn</span>&ngsp;
+            <span class="tw tw--dot">&bull;</span>&ngsp;
+            <span class="tw tw--2">Practice</span>&ngsp;
+            <span class="tw tw--dot">&bull;</span>&ngsp;
+            <span class="tw tw--3">Assess</span>&ngsp;
+            <span class="tw tw--dot">&bull;</span>&ngsp;
+            <span class="tw tw--4">Improve</span>
+          </span>
+          <span [aqpIntroExposedText]="taglinePhrase" exposedTextMode="clone"></span>
+        </p>
       </div>
 
       <div class="qd-header__actions">

@@ -1,0 +1,222 @@
+// The component element is the animated panel: GSAP fades and scales it (entrance / exit).
+:host {
+  display: block;
+  // hidden until the GSAP entrance starts: the entrance waits until the title has been measured at full size (see the component), then fades in
+  opacity: 0;
+}
+
+.ipd {
+  display: flex;
+  flex-direction: column;
+  // responsive: about 90vw x 90vh, with desktop limits (the opener sets the container's maxWidth / maxHeight)
+  width: min(90vw, 1100px);
+  height: min(90vh, 820px);
+  max-width: 100%;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.ipd__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 8px 8px 20px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.ipd__title {
+  display: inline-block; // shrink-wraps the visible title: the heading is exactly the text
+  position: relative; // the group the exposed title text is laid out in
+  margin: 0;
+  padding: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-primary);
+  // the dialog heading is a programmatic focus target only: no ring on it
+  &:focus,
+  &:focus-visible {
+    outline: none;
+  }
+
+  // Material adds a ::before spacer to dialog titles; this header has its own padding
+  &::before {
+    display: none;
+  }
+
+  // the directive centres its single line; justifying it makes the exposed text span the whole title box
+  .intro-exposed-text {
+    text-align: justify !important;
+    text-align-last: justify !important;
+  }
+}
+
+.ipd__close {
+  flex: none;
+  color: var(--text-primary);
+}
+
+.ipd__viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  // the image is centred while it is smaller than the viewport, and scrolls (pans) when it is larger
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  box-sizing: border-box;
+  background: color-mix(in srgb, var(--text-primary) 4%, var(--bg-card));
+  // place-items centering would make a larger-than-viewport child unreachable on its start edges: `safe` keeps the start edges scrollable
+  place-content: safe center;
+
+  &.ipd__viewport--pannable {
+    cursor: grab;
+  }
+
+  &.ipd__viewport--panning {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--text-link);
+    outline-offset: -3px;
+  }
+}
+
+.ipd__layer {
+  flex: none;
+  visibility: hidden; // until the image has loaded and been measured (no flash of an unsized image)
+
+  &.ipd__layer--ready {
+    visibility: visible;
+  }
+}
+
+.ipd__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain; // whole image, never cropped or stretched
+  user-select: none;
+}
+
+.ipd__loading,
+.ipd__error {
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.ipd__error {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.ipd__toolbar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--border-color);
+
+  button {
+    color: var(--text-primary);
+  }
+}
+
+.ipd__row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ipd__zoom {
+  display: inline-flex;
+}
+
+.ipd__select,
+.ipd__field input {
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+
+  &:focus-visible {
+    outline: 3px solid var(--text-link);
+    outline-offset: 1px;
+  }
+}
+
+.ipd__select {
+  min-width: 9.5ch;
+  font-weight: 700;
+}
+
+.ipd__dims {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.ipd__native {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.ipd__field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  input {
+    width: 10ch;
+    text-align: right;
+  }
+}
+
+.ipd__dim-error {
+  margin: 0;
+  min-height: 1.2em;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+
+  &:not(:empty) {
+    color: #b3261e;
+  }
+}
+
+.ipd__visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// visually hidden, still announced
+.ipd__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

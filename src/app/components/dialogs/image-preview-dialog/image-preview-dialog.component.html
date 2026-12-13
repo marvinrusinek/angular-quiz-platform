@@ -1,0 +1,154 @@
+<!-- The panel animated by GSAP (entrance / exit). It is the component's own element, so MatDialog's surface and focus trap stay untouched. -->
+<div class="ipd">
+  <header class="ipd__header">
+    <!-- The dialog's name (mat-dialog-title) and its initial focus target (autoFocus: 'first-heading'; not a Tab stop). -->
+    <!-- NARRATOR (the verified heading recipe, see docs/accessibility/dialog-heading-first-exposure.md): the visible copy is hidden from AT and ONE
+         transparent text node holds the whole title (IntroExposedTextDirective, cover / single row), so the focused heading is announced as one phrase
+         inside one rectangle. mat-dialog-title keeps MatDialog's aria-labelledby naming. -->
+    <h2 mat-dialog-title class="ipd__title" tabindex="-1">
+      <span class="ipd__title-visible" data-intro-visible aria-hidden="true"><span data-intro-font-ref>{{ data.title }}</span></span>
+      <span [aqpIntroExposedText]="data.title" exposedTextMode="cover" exposedSingleRow></span>
+    </h2>
+    <button
+      mat-icon-button
+      type="button"
+      class="ipd__close"
+      [attr.aria-label]="'Close ' + data.title + ' image preview'"
+      (click)="close()"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  <!-- The scrollable viewport: keyboard-focusable so a zoomed image can be scrolled with the arrow keys; the mouse can drag it. The header and the
+       toolbar stay where they are; only this area scrolls. -->
+  <div
+    #viewport
+    class="ipd__viewport"
+    [class.ipd__viewport--pannable]="pannable()"
+    [class.ipd__viewport--panning]="panning()"
+    role="group"
+    tabindex="0"
+    [attr.aria-label]="data.title + ' image, scrollable when zoomed'"
+    (pointerdown)="onPanStart($event)"
+    (pointermove)="onPanMove($event)"
+    (pointerup)="onPanEnd($event)"
+    (pointercancel)="onPanEnd($event)"
+  >
+    @if (loadState() === 'error') {
+      <p class="ipd__error" role="alert">This image could not be loaded.</p>
+    } @else {
+      @if (loadState() === 'loading') {
+        <p class="ipd__loading" aria-hidden="true">Loading image…</p>
+      }
+      <!-- Sized in CSS px from the scale signal; GSAP only animates the transform. The ORIGINAL image, requested when the dialog opens. -->
+      <div
+        #layer
+        class="ipd__layer"
+        [class.ipd__layer--ready]="loadState() === 'loaded'"
+        [style.width.px]="loadState() === 'loaded' ? layerSize().w : null"
+        [style.height.px]="loadState() === 'loaded' ? layerSize().h : null"
+      >
+        <img
+          class="ipd__image"
+          [src]="data.imageUrl"
+          [alt]="data.imageAlt ?? data.title + ' illustration'"
+          decoding="async"
+          draggable="false"
+          (load)="onImageLoad($any($event.target))"
+          (error)="onImageError()"
+        />
+      </div>
+    }
+  </div>
+
+  <div class="ipd__toolbar" role="group" aria-label="Zoom controls">
+    <div class="ipd__row">
+      <button mat-icon-button type="button" [disabled]="!canZoomOut()" aria-label="Zoom out" (click)="zoomOut()">
+        <mat-icon aria-hidden="true">zoom_out</mat-icon>
+      </button>
+      <!-- Presets are percentages of the NATIVE size; "Fit" is the fitted size, "Custom" a typed width / height. The visible value is a plain
+           label (not a live region), so intermediate values are never announced. -->
+      <!-- The select carries its own name (aria-label), so Narrator reads "Zoom level, <value>, combo box" as ONE stop. It used to sit in a <label> beside a
+           visually hidden "Zoom level" text, which was a separate stop of its own. The wrapper is a plain span (layout only). -->
+      <span class="ipd__zoom">
+        <select
+          class="ipd__select"
+          data-testid="zoom-select"
+          aria-label="Zoom level"
+          [value]="selectValue()"
+          [disabled]="loadState() !== 'loaded'"
+          (change)="onPresetChange($any($event.target).value)"
+        >
+          @if (selectValue() === 'fit') {
+            <option value="fit" [selected]="true">{{ stateLabel() }}</option>
+          } @else if (selectValue() === 'custom') {
+            <option value="custom" [selected]="true">{{ stateLabel() }}</option>
+          }
+          @for (p of presets; track p) {
+            <option [value]="p" [selected]="selectValue() === '' + p">{{ p }}%</option>
+          }
+        </select>
+      </span>
+      <button mat-icon-button type="button" [disabled]="!canZoomIn()" aria-label="Zoom in" (click)="zoomIn()">
+        <mat-icon aria-hidden="true">zoom_in</mat-icon>
+      </button>
+      <button mat-stroked-button type="button" class="ipd__btn" [disabled]="isFit()" aria-label="Fit to window" (click)="fitToWindow()">
+        Fit
+      </button>
+      <button mat-stroked-button type="button" class="ipd__btn" [disabled]="!canActualSize()" aria-label="Actual size, 100 percent of the original" (click)="actualSize()">
+        Actual size
+      </button>
+      <button mat-stroked-button type="button" class="ipd__btn" [disabled]="!canReset()" aria-label="Reset zoom" (click)="resetZoom()">
+        Reset
+      </button>
+    </div>
+
+    <div class="ipd__row ipd__dims">
+      @if (loadState() === 'loaded') {
+        <span class="ipd__native" data-testid="native-size">Original {{ natural().w }} × {{ natural().h }} px</span>
+        <label class="ipd__field">
+          <span>Width</span>
+          <input
+            type="number"
+            inputmode="numeric"
+            step="1"
+            [attr.min]="widthRange().min"
+            [attr.max]="widthRange().max"
+            [value]="layerSize().w"
+            [attr.aria-invalid]="dimensionError() ? 'true' : null"
+            aria-describedby="ipd-dim-error"
+            aria-label="Displayed width in pixels"
+            data-testid="width-input"
+            (change)="commitDimension('w', $any($event.target))"
+            (keydown.enter)="commitDimension('w', $any($event.target))"
+          />
+          <span aria-hidden="true">px</span>
+        </label>
+        <span aria-hidden="true">×</span>
+        <label class="ipd__field">
+          <span>Height</span>
+          <input
+            type="number"
+            inputmode="numeric"
+            step="1"
+            [attr.min]="heightRange().min"
+            [attr.max]="heightRange().max"
+            [value]="layerSize().h"
+            [attr.aria-invalid]="dimensionError() ? 'true' : null"
+            aria-describedby="ipd-dim-error"
+            aria-label="Displayed height in pixels"
+            data-testid="height-input"
+            (change)="commitDimension('h', $any($event.target))"
+            (keydown.enter)="commitDimension('h', $any($event.target))"
+          />
+          <span aria-hidden="true">px</span>
+        </label>
+      }
+    </div>
+    <p id="ipd-dim-error" class="ipd__dim-error" role="alert" data-testid="dimension-error">{{ dimensionError() }}</p>
+  </div>
+
+  <!-- One polite message after a zoom animation has finished. -->
+  <p class="ipd__status" role="status" aria-live="polite">{{ announcement() }}</p>
+</div>

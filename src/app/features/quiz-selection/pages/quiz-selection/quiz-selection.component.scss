@@ -899,6 +899,26 @@ aqp-quiz-selection {
       pointer-events: none;
     }
 
+    // TODO #19: the whole thumbnail is one native button that opens the image preview. Transparent, above the tile's full-card button (z-index), a separate
+    // element; its focus ring is drawn around the thumbnail, and its box (the Narrator rectangle) is the thumbnail itself.
+    .quiz-tile__zoom {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      cursor: zoom-in;
+      pointer-events: auto; // the media box itself ignores the pointer
+
+      &:focus-visible {
+        outline: 3px solid var(--text-link);
+        outline-offset: 2px;
+      }
+    }
+
     .quiz-tile__image {
       object-fit: cover;
       pointer-events: none;

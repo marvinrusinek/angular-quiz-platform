@@ -827,3 +827,14 @@ button.mat-mdc-menu-trigger {
     margin-left: 5px !important;
   }
 }
+
+// TODO #19: the image preview dialog (components/dialogs/image-preview-dialog). The component draws its own themed panel, so Material's surface is
+// transparent here; the container's own padding and shadow are removed. The overlay sits under <html data-theme>, so the theme variables resolve.
+.image-preview-panel {
+  .mat-mdc-dialog-surface {
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    border-radius: 12px;
+  }
+}

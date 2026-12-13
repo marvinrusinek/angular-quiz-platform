@@ -4,6 +4,7 @@ import {
   computed,
   effect,
   inject,
+  Injector,
   OnInit,
   signal,
   ViewEncapsulation
@@ -83,6 +84,7 @@ import { ScrollDownIndicatorComponent } from '../../../../components/scroll-down
 import { DashboardFeatureCardsComponent } from '../../components/dashboard-feature-cards/dashboard-feature-cards.component';
 import { DashboardProgressComponent } from '../../components/dashboard-progress/dashboard-progress.component';
 import { CountUpDirective } from '../../../../directives/count-up.directive';
+import { openImagePreview } from '../../../../components/dialogs/image-preview-dialog/open-image-preview';
 import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
 import { HERO_STAT_ICON_FIRE, registerHeroStatIcons } from '../../../../shared/utils/hero-stat-icons';
@@ -141,6 +143,7 @@ import {
 })
 export class QuizSelectionComponent implements OnInit {
   // ── injects ─────────────────────────────────────────────────────
+  private readonly injector = inject(Injector);
   private readonly quizService = inject(QuizService);
   private readonly achievementService = inject(AchievementService);
   private readonly progressService = inject(ProgressService);
@@ -1085,6 +1088,21 @@ export class QuizSelectionComponent implements OnInit {
    */
   tileSizes(url: string): string | undefined {
     return this.tileSrcset(url) ? '(max-width: 760px) 300px, 150px' : undefined;
+  }
+
+  /** Accessible name of a tile's image preview button. */
+  zoomLabel(quiz: Quiz): string {
+    return `Enlarge ${quiz?.milestone || 'quiz'} image`;
+  }
+
+  /** Opens the image preview dialog (lazy: the dialog and GSAP are fetched now). The click never reaches the tile's own navigation button. */
+  openPreview(event: Event, quiz: Quiz): void {
+    event.stopPropagation();
+    void openImagePreview(
+      this.injector,
+      { title: quiz?.milestone || 'Quiz', imageUrl: this.tileImageUrl(quiz) },
+      event.currentTarget as HTMLElement // focus returns to the image button
+    );
   }
 
   tileImageUrl(quiz: Quiz): string {

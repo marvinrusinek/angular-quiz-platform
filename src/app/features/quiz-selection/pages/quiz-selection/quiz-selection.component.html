@@ -342,6 +342,15 @@
                     loading="eager"
                   />
                 }
+                <!-- The whole thumbnail is a native button that opens the image preview (TODO #19): named "Enlarge <title> image", reachable by mouse, touch, Enter and
+                     Space, with a zoom-in cursor. A transparent sibling of the tile's full-card button (never nested in it), above it, so its focus ring and its
+                     Narrator rectangle are the thumbnail itself and a click on it never starts the quiz. -->
+                <button
+                  type="button"
+                  class="quiz-tile__zoom"
+                  [attr.aria-label]="zoomLabel(quiz)"
+                  (click)="openPreview($event, quiz)"
+                ></button>
               </span>
             } @else {
               <span class="quiz-tile__media">
@@ -357,6 +366,15 @@
                     aria-hidden="true"
                   />
                 }
+                <!-- The whole thumbnail is a native button that opens the image preview (TODO #19): named "Enlarge <title> image", reachable by mouse, touch, Enter and
+                     Space, with a zoom-in cursor. A transparent sibling of the tile's full-card button (never nested in it), above it, so its focus ring and its
+                     Narrator rectangle are the thumbnail itself and a click on it never starts the quiz. -->
+                <button
+                  type="button"
+                  class="quiz-tile__zoom"
+                  [attr.aria-label]="zoomLabel(quiz)"
+                  (click)="openPreview($event, quiz)"
+                ></button>
               </span>
             }
 

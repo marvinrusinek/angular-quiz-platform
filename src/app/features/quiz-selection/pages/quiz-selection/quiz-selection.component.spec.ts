@@ -23,7 +23,13 @@ import {
 
 import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
 import { CountUpDirective } from '../../../../directives/count-up.directive';
+import { openImagePreview } from '../../../../components/dialogs/image-preview-dialog/open-image-preview';
 import { QuizSelectionComponent } from './quiz-selection.component';
+
+// TODO #19: the lazy opener is mocked: these tests pin the tile button, not the dialog (see image-preview-dialog.component.spec.ts).
+jest.mock('../../../../components/dialogs/image-preview-dialog/open-image-preview', () => ({
+  openImagePreview: jest.fn().mockResolvedValue(undefined)
+}));
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { AchievementService } from '@features/progress/services/achievements/achievement.service';
 import { ProgressService } from '@features/progress/services/progress.service';
@@ -1343,6 +1349,62 @@ describe('QuizSelectionComponent — tile keyboard accessibility', () => {
     expect(activateBtn).not.toBeNull();
     expect(activateBtn!.tagName).toBe('BUTTON');
     expect(activateBtn!.getAttribute('type')).toBe('button');
+  });
+
+  describe('tile image preview button (TODO #19)', () => {
+    const imageButtons = (fixture: ComponentFixture<QuizSelectionComponent>): HTMLButtonElement[] =>
+      Array.from(fixture.nativeElement.querySelectorAll('.quiz-tile:not(.interview-tile) .quiz-tile__zoom'));
+
+    it('puts ONE native button over every thumbnail, named "Enlarge <title> image", with no icon and never nested in the tile button or a link', () => {
+      const { fixture } = render();
+      const buttons = imageButtons(fixture);
+      const tiles = fixture.nativeElement.querySelectorAll('.quiz-tile:not(.interview-tile)');
+      expect(buttons.length).toBeGreaterThan(0);
+      expect(buttons).toHaveLength(tiles.length);
+      for (const b of buttons) {
+        expect(b.tagName).toBe('BUTTON');
+        expect(b.getAttribute('type')).toBe('button');
+        expect(b.getAttribute('aria-label')).toMatch(/^Enlarge .+ image$/);
+        expect(b.closest('button.quiz-tile__activate')).toBeNull();
+        expect(b.closest('a')).toBeNull();
+        expect(b.parentElement?.classList.contains('quiz-tile__media')).toBe(true); // it covers the thumbnail
+        expect(b.querySelector('mat-icon')).toBeNull(); // the magnifier icon is gone
+        expect(b.textContent?.trim()).toBe('');
+      }
+    });
+
+    it('clicking it opens the preview with the tile title and original image, restores focus to itself, and never navigates or selects the quiz', () => {
+      const { fixture, comp } = render();
+      const select = jest.spyOn(comp, 'onSelect');
+      (openImagePreview as jest.Mock).mockClear();
+      const button = imageButtons(fixture)[0];
+      button.click();
+      expect(openImagePreview).toHaveBeenCalledTimes(1);
+      const [, data, trigger] = (openImagePreview as jest.Mock).mock.calls[0];
+      expect(data.title).toBeTruthy();
+      expect(data.imageUrl).toBeTruthy();
+      expect(trigger).toBe(button);
+      expect(select).not.toHaveBeenCalled();
+      expect(router.navigate).not.toHaveBeenCalled();
+    });
+
+    it('leaves exactly two controls per tile (the full-card button and the image button) and no leftover magnifier, hit layer or tooltip trigger', () => {
+      const { fixture } = render();
+      const tile = fixture.nativeElement.querySelector('.quiz-tile:not(.interview-tile)') as HTMLElement;
+      const stops = Array.from(tile.querySelectorAll<HTMLElement>('a[href], button, input, select, [tabindex]')).filter((e) => e.getAttribute('tabindex') !== '-1');
+      expect(stops.map((e) => (e.classList.contains('quiz-tile__activate') ? 'activate' : e.classList.contains('quiz-tile__zoom') ? 'image' : 'other')).sort()).toEqual(['activate', 'image']);
+      expect(tile.querySelector('.quiz-tile__zoom-hit')).toBeNull();
+      expect(tile.querySelector('.quiz-tile__zoom mat-icon')).toBeNull();
+    });
+
+    it('does not change the tile button or its accessible name', () => {
+      const { fixture } = render();
+      const tile = fixture.nativeElement.querySelector('.quiz-tile:not(.interview-tile)') as HTMLElement;
+      const activate = tile.querySelector('button.quiz-tile__activate') as HTMLElement;
+      expect(activate.getAttribute('aria-label')).toBeTruthy();
+      expect(activate.getAttribute('aria-label')).not.toMatch(/Enlarge/);
+      expect(activate.querySelector('.quiz-tile__zoom')).toBeNull();
+    });
   });
 
   // NARRATOR (header slogan): "Learn • Practice • Assess • Improve" is ONE reading stop with ONE rectangle. The coloured words and
@@ -5512,14 +5574,14 @@ describe('QuizSelectionComponent — completed tile has one check', () => {
       .getAttribute('aria-label')!;
 
     expect(name).toMatch(/. Completed(.|$)/);
-    // exactly one control in the tile: the full-card button (nothing in the footer or corner takes focus)
+    // exactly two controls in the tile: the full-card button and the thumbnail's enlarge button (TODO #19); nothing in the footer or corner takes focus
     const stops = Array.from(
       done.querySelectorAll<HTMLElement>(
         'a[href], button, input, select, [tabindex]'
       )
     ).filter((e) => e.getAttribute('tabindex') !== '-1');
-    expect(stops).toHaveLength(1);
-    expect(stops[0].classList.contains('quiz-tile__activate')).toBe(true);
+    expect(stops).toHaveLength(2);
+    expect(stops.map((e) => (e.classList.contains('quiz-tile__activate') ? 'activate' : e.classList.contains('quiz-tile__zoom') ? 'zoom' : 'other')).sort()).toEqual(['activate', 'zoom']);
     // and the decorative footer is hidden so the status is not read twice
     expect(
       done.querySelector('aqp-quiz-card-progress')!.getAttribute('aria-hidden')

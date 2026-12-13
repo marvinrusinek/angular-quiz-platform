@@ -85,7 +85,7 @@ import { DashboardProgressComponent } from '../../components/dashboard-progress/
 import { CountUpDirective } from '../../../../directives/count-up.directive';
 import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
-import { HERO_STAT_ICON_FIRE, registerHeroStatIcons } from './hero-stat-icons';
+import { HERO_STAT_ICON_FIRE, registerHeroStatIcons } from '../../../../shared/utils/hero-stat-icons';
 import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
 
 import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';

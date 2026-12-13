@@ -19,10 +19,21 @@
   // color) measured 3.67:1 on dark and, found while verifying this fix,
   // only 2.96:1 on LIGHT too — both below the 4.5:1 normal-text threshold.
   --intro-accent: #{vars.$chambray-blue};
+
+  // TODO #27: the difficulty label colours, measured against the real card background (WCAG AA needs 4.5:1 for this 15px bold text). The old colours
+  // (#36a34a green 3.23:1, #f0a121 amber 2.14:1, #a03800 rust 1.58:1 on the dark card) failed in places; the same hues, deepened for the light card:
+  --intro-toggle-off: #757575; // 4.61:1 on white
+  --intro-difficulty-beginner: #1b7a30; // 5.42:1 on white
+  --intro-difficulty-intermediate: #9a5900; // 5.52:1 on white
+  --intro-difficulty-advanced: #c0201a; // 6.06:1 on white (a deeper, more saturated red)
 }
 
 :host-context([data-theme='dark']) {
   --intro-accent: #6fb3ff; // 4.94:1 on #3a3d46
+  --intro-toggle-off: #8e939e; // 3.5:1 on #3a3d46
+  --intro-difficulty-beginner: #52cc6b; // 5.27:1 on #3a3d46
+  --intro-difficulty-intermediate: #f0a121; // the existing amber, 5.08:1 on #3a3d46
+  --intro-difficulty-advanced: #ff8f8f; // 4.95:1 on #3a3d46 (a bright red)
 }
 
 mat-card-header {
@@ -168,8 +179,52 @@ mat-card-actions {
       // inside a child component's own encapsulated template), so this is
       // the correct, minimal override rather than reaching for ::ng-deep.
       --mat-slide-toggle-label-text-color: var(--intro-accent);
-      transform: scale(1.02);
-      border: blue;
+      // TODO #27: a compact, minimal 44x24 pill switch from Material's own tokens: solid accent track when on (--intro-accent, theme-aware), a
+      // neutral grey track when off (--intro-toggle-off, >=3:1 against its card in both themes), a white 18px handle, no outline, no icon.
+      --mat-slide-toggle-track-width: 44px;
+      --mat-slide-toggle-track-shape: 9999px; // fully rounded: semicircular ends in both states
+      --mat-slide-toggle-handle-shape: 50%;
+      --mat-slide-toggle-track-height: 24px;
+      --mat-slide-toggle-track-outline-width: 0px;
+      --mat-slide-toggle-selected-track-outline-width: 0px;
+      --mat-slide-toggle-unselected-handle-size: 18px;
+      --mat-slide-toggle-selected-handle-size: 18px;
+      --mat-slide-toggle-pressed-handle-size: 18px;
+      --mat-slide-toggle-with-icon-handle-size: 18px;
+      --mat-slide-toggle-unselected-handle-horizontal-margin: 0 0 0 3px;
+      --mat-slide-toggle-unselected-with-icon-handle-horizontal-margin: 0 0 0 3px;
+      --mat-slide-toggle-unselected-pressed-handle-horizontal-margin: 0 0 0 3px;
+      --mat-slide-toggle-selected-handle-horizontal-margin: 0 3px 0 0;
+      --mat-slide-toggle-selected-with-icon-handle-horizontal-margin: 0 3px 0 0;
+      --mat-slide-toggle-selected-pressed-handle-horizontal-margin: 0 3px 0 0;
+      --mat-slide-toggle-selected-icon-size: 0px;
+      --mat-slide-toggle-unselected-icon-size: 0px;
+      --mat-slide-toggle-unselected-track-color: var(--intro-toggle-off);
+      --mat-slide-toggle-unselected-hover-track-color: var(--intro-toggle-off);
+      --mat-slide-toggle-unselected-focus-track-color: var(--intro-toggle-off);
+      --mat-slide-toggle-unselected-pressed-track-color: var(--intro-toggle-off);
+      --mat-slide-toggle-selected-track-color: var(--intro-accent);
+      --mat-slide-toggle-selected-hover-track-color: var(--intro-accent);
+      --mat-slide-toggle-selected-focus-track-color: var(--intro-accent);
+      --mat-slide-toggle-selected-pressed-track-color: var(--intro-accent);
+      --mat-slide-toggle-selected-handle-color: #ffffff;
+      --mat-slide-toggle-selected-hover-handle-color: #ffffff;
+      --mat-slide-toggle-selected-focus-handle-color: #ffffff;
+      --mat-slide-toggle-selected-pressed-handle-color: #ffffff;
+      --mat-slide-toggle-unselected-handle-color: #ffffff;
+      --mat-slide-toggle-unselected-hover-handle-color: #ffffff;
+      --mat-slide-toggle-unselected-focus-handle-color: #ffffff;
+      --mat-slide-toggle-unselected-pressed-handle-color: #ffffff;
+      // The 48px touch target and the keyboard focus ring are Material's own and untouched. Reduced motion: no track transition.
+      @media (prefers-reduced-motion: reduce) {
+        --mat-slide-toggle-hidden-track-transition: none;
+        --mat-slide-toggle-visible-track-transition: none;
+      }
+      // The visible label stays bold (it is the aria-hidden copy; the switch is named by its aria-label).
+      .shuffle-label {
+        margin-inline-start: 6px; // Material leaves 4px between track and label; +6px = 10px
+        font-weight: 700;
+      }
     }
 
     button {
@@ -177,10 +232,33 @@ mat-card-actions {
       margin: -5px auto 0;
       background-color: vars.$vivid-blue !important;
       color: vars.$black;
-      width: 180px;
+      min-width: 210px;
+      width: auto;
+      height: 46px;
+      padding: 0 28px;
+      // TODO #27: a pill, with a subtle lift on hover (it replaces the old black 2px hover border). The accessible name, the play icon and the
+      // focus ring are untouched.
+      border-radius: 999px;
+      --mat-button-protected-container-shape: 999px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
 
-      &:hover {
-        border: 2px solid vars.$black;
+      @media (prefers-reduced-motion: no-preference) {
+        transition:
+          transform 0.15s ease,
+          box-shadow 0.15s ease,
+          filter 0.15s ease;
+      }
+
+      &:hover:not(:disabled):not(.is-starting) {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
+        filter: brightness(1.07);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        &:hover:not(:disabled):not(.is-starting) {
+          transform: none;
+        }
       }
 
       // While preparing the button is only DIMMED (.is-starting). Its exposed state is deliberately left alone: a
@@ -429,13 +507,13 @@ mat-card-actions {
 
   .meta-difficulty {
     &.difficulty-beginner {
-      color: vars.$green-angular-leaf;
+      color: var(--intro-difficulty-beginner);
     }
     &.difficulty-intermediate {
-      color: vars.$fuel-yellow;
+      color: var(--intro-difficulty-intermediate);
     }
     &.difficulty-advanced {
-      color: vars.$fire-red;
+      color: var(--intro-difficulty-advanced);
     }
   }
 }
@@ -445,7 +523,7 @@ mat-card-actions {
 .start-error {
   margin: 0 0 8px;
   max-width: 420px;
-  color: vars.$fire-red;
+  color: var(--intro-difficulty-advanced); // the same red, now AA on both cards (the old $fire-red was 1.58:1 on the dark card)
   font-size: 13px;
   font-weight: 600;
 }
@@ -460,4 +538,23 @@ mat-card-actions {
   pointer-events: none;
   user-select: none;
   white-space: pre-line;
+}
+
+// TODO #28: on wide screens the topic image gets room. The box is exactly the image (its own width / height, set from the file's ratio, so nothing is
+// letterboxed and nothing is cropped or stretched), as large as fits 560px wide and a height that follows the viewport (270..340px, 42vh): a short laptop
+// screen keeps the page one screen tall and the Start button in view. Narrower windows keep the 400x270 box above; phones stack as before.
+@media (min-width: 900px) {
+  .quiz-topic-box {
+    --intro-box-h: clamp(270px, 42vh, 340px);
+    width: min(560px, calc(var(--intro-box-h) * var(--intro-img-ratio, 1.4815)));
+    height: auto;
+    aspect-ratio: var(--intro-img-ratio, 1.4815) !important; // beats the inline narrow-screen aspect-ratio
+  }
+}
+
+// Very short windows (about 700px tall or less): the larger toggle and Start button need room, so the image gives some back and the Start button stays in view.
+@media (min-width: 900px) and (max-height: 700px) {
+  .quiz-topic-box {
+    --intro-box-h: clamp(190px, 33vh, 270px);
+  }
 }

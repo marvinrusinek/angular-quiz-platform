@@ -43,7 +43,7 @@
       <!-- Image is non-interactive; scan-mode repetition is tracked separately (Issue #18). -->
       <!-- The topic artwork has many different shapes: the box is 400x270 on desktop and takes the artwork's own aspect ratio on
            narrow screens; the image fills it undistorted (object-fit: contain). -->
-      <div class="quiz-topic-box" [style.aspect-ratio]="topicImageAspect()">
+      <div class="quiz-topic-box" [style.aspect-ratio]="topicImageAspect()" [style.--intro-img-ratio]="topicImageRatio()">
         <img
           mat-card-image
           class="quiz-topic-image"
@@ -64,7 +64,12 @@
         <div class="quiz-meta-visible" data-intro-visible aria-hidden="true">
           @if (quiz.difficulty; as difficulty) {
             <span class="meta-item meta-difficulty" [ngClass]="'difficulty-' + difficulty">
-              <mat-icon aria-hidden="true">signal_cellular_alt</mat-icon>
+              <!-- Same icons as the Quiz Selection hero stats: eco, trending_up, and the bundled flame SVG for Advanced. Decorative. -->
+              @if (quiz.difficulty === 'advanced') {
+                <mat-icon [svgIcon]="difficultyFireIcon" aria-hidden="true"></mat-icon>
+              } @else {
+                <mat-icon aria-hidden="true">{{ quiz.difficulty === 'beginner' ? 'eco' : 'trending_up' }}</mat-icon>
+              }
               <span>{{ quizMetaDifficultyTextSig() }}</span>
             </span>
           }
@@ -108,7 +113,7 @@
           (change)="onSlideToggleChange($event)"
           [disableRipple]="true"
         >
-          <span aria-hidden="true">{{ shuffleLabel }}</span>
+          <span class="shuffle-label" aria-hidden="true">{{ shuffleLabel }}</span>
         </mat-slide-toggle>
 
         @if (startFailed()) {

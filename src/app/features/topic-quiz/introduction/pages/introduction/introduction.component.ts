@@ -41,12 +41,17 @@ import { SoundPlayerService } from '@shared/services/ui/sound-player.service';
 import { IntroExposedTextDirective } from '../../../../../directives/intro-exposed-text.directive';
 import {
   introImageAspectRatio,
+  introImageCanvasRatio,
   introImageIsPadded
 } from './intro-image-aspect';
 import {
   QUESTION_COUNT_ICON,
   registerQuestionCountIcon
 } from './question-count-icon';
+import {
+  HERO_STAT_ICON_FIRE,
+  registerHeroStatIcons
+} from '../../../../../shared/utils/hero-stat-icons';
 
 import { QuizDataService } from '@features/topic-quiz/session/data/quizdata.service';
 import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
@@ -248,6 +253,13 @@ export class IntroductionComponent implements OnInit {
     )
   );
 
+  /** The image file's width / height, for the wide-screen box (it is exactly the image, nothing letterboxed). */
+  readonly topicImageRatio = computed(() =>
+    introImageCanvasRatio(
+      this.introImgSig() || 'assets/images/quiz-placeholder.svg'
+    )
+  );
+
   /** Artwork on a padded landscape canvas: narrow screens crop the padding back off (see intro-image-aspect.ts). */
   readonly topicImagePadded = computed(() =>
     introImageIsPadded(this.introImgSig())
@@ -302,6 +314,8 @@ export class IntroductionComponent implements OnInit {
 
   // Exposed for the template's [svgIcon] binding — see question-count-icon.ts.
   readonly questionCountIcon = QUESTION_COUNT_ICON;
+  /** The Advanced flame: the same bundled SVG the Quiz Selection hero stats use (#18). */
+  readonly difficultyFireIcon = HERO_STAT_ICON_FIRE;
 
   constructor() {
     // Open at the top (a Back/Forward return keeps the browser's own position). Registered before the title focus below.
@@ -314,6 +328,7 @@ export class IntroductionComponent implements OnInit {
       this.quizSessionPrefetch.request();
     });
     registerQuestionCountIcon(inject(MatIconRegistry), inject(DomSanitizer));
+    registerHeroStatIcons(inject(MatIconRegistry), inject(DomSanitizer));
 
     // Mirror the toggle into QuizService whenever it changes. The write path is
     // now onSlideToggleChange() alone; this effect only propagates.

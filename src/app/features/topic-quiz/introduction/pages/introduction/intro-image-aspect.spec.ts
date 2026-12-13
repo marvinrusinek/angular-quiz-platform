@@ -5,6 +5,7 @@ import {
   INTRO_IMAGE_DIMENSIONS,
   INTRO_PADDED_IMAGE_BOX,
   introImageAspectRatio,
+  introImageCanvasRatio,
   introImageIsPadded
 } from './intro-image-aspect';
 
@@ -84,5 +85,21 @@ describe('intro image aspect table', () => {
     );
     expect(introImageAspectRatio('')).toBe('400 / 270');
     expect(introImageAspectRatio(null)).toBe('400 / 270');
+  });
+
+  it('introImageCanvasRatio is the whole image width / height as a number (padding included), and the 400:270 ratio for an unknown or empty URL', () => {
+    expect(introImageCanvasRatio('assets/images/dependency-injection.webp')).toBeCloseTo(880 / 382, 3);
+    expect(introImageCanvasRatio('assets/images/typescript.webp')).toBeCloseTo(893 / 603, 3); // the padded canvas, not the 599:603 artwork
+    expect(introImageCanvasRatio('https://x.test/assets/images/pipes.svg?v=2')).toBeCloseTo(600 / 340, 3);
+    expect(introImageCanvasRatio('assets/images/brand-new.webp')).toBeCloseTo(400 / 270, 3);
+    expect(introImageCanvasRatio('')).toBeCloseTo(400 / 270, 3);
+    expect(introImageCanvasRatio(null)).toBeCloseTo(400 / 270, 3);
+    expect(typeof introImageCanvasRatio('assets/images/forms.webp')).toBe('number');
+  });
+  it('every table entry yields a ratio the wide-screen box can use (positive, finite)', () => {
+    for (const file of Object.keys(INTRO_IMAGE_DIMENSIONS)) {
+      const r = introImageCanvasRatio('assets/images/' + file);
+      expect(Number.isFinite(r) && r > 0).toBe(true);
+    }
   });
 });

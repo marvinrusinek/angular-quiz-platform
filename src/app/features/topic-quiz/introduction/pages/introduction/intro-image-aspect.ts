@@ -56,6 +56,15 @@ export function introImageAspectRatio(url: string | null | undefined): string {
   return `${w} / ${h}`;
 }
 
+/**
+ * The FILE's own width / height (the whole canvas, padding included), as a plain number: wide screens size the box from it so the box is exactly
+ * the image and nothing is letterboxed (see the 900px rule in introduction.component.scss). Unknown images use the 400:270 placeholder ratio.
+ */
+export function introImageCanvasRatio(url: string | null | undefined): number {
+  const [w, h] = INTRO_IMAGE_DIMENSIONS[fileOf(url)] ?? FALLBACK;
+  return Math.round((w / h) * 10000) / 10000;
+}
+
 /** True for artwork on a padded landscape canvas (see INTRO_PADDED_IMAGE_BOX). */
 export function introImageIsPadded(url: string | null | undefined): boolean {
   return fileOf(url) in INTRO_PADDED_IMAGE_BOX;

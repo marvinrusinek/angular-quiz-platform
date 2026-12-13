@@ -306,36 +306,107 @@
   margin-top: 12px;
   overflow-x: auto; // table scrolls inside its own box, never the page
 
+  // A table by CSS only (see the template): the same table layout algorithm as the <table> it replaces, with no table semantics.
   &__table {
+    display: table;
     width: 100%;
     border-collapse: collapse;
     font-size: 13px;
+  }
 
-    th,
-    td {
-      text-align: left;
-      padding: 6px 8px;
-      border-bottom: 1px solid var(--ir-border, #e0e0e0);
-      font-variant-numeric: tabular-nums;
-    }
+  // The visible caption above the headings (a <caption> before): centred, as a table caption is by default.
+  &__caption {
+    display: table-caption;
+    caption-side: top;
+    text-align: center;
+    position: relative; // the group its exposed Narrator text is laid out in
+  }
 
-    th {
+  // The heading row is the group of its own exposed text (like each data row); the measurement copy is never painted and takes no
+  // room in the row (out of flow, so the table does not gain a cell for it).
+  &__row-head {
+    position: relative;
+  }
+
+  &__head-ref {
+    position: absolute;
+    visibility: hidden;
+    white-space: nowrap;
+  }
+
+  &__head {
+    display: table-header-group;
+  }
+
+  &__body {
+    display: table-row-group;
+  }
+
+  &__row,
+  &__row-head {
+    display: table-row;
+  }
+
+  &__cell {
+    display: table-cell;
+    vertical-align: middle;
+    text-align: left;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--ir-border, #e0e0e0);
+    font-variant-numeric: tabular-nums;
+
+    &--head {
       color: var(--ir-muted, #6a6a6a);
       font-size: 11px;
+      font-weight: bold;
       text-transform: uppercase;
       letter-spacing: 0.3px;
     }
   }
 
-  &__link {
+  // The visible "View Interview #N": the link's former look, now a styled copy (the link itself is the transparent row overlay below).
+  &__link-text {
     color: var(--ir-accent, #007aff);
     font-weight: 600;
     white-space: nowrap;
+    text-decoration: underline;
+  }
+
+  // The row is the positioning context for its native link.
+  &__row {
+    position: relative;
+  }
+
+  // The NATIVE link, stretched over its whole row so Narrator's stop and rectangle cover the row (the row sentence is its one exposed
+  // text; the visible label is the copy above). Transparent: the row looks exactly as before.
+  &__link {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    color: transparent;
+    text-decoration: none;
 
     &:focus-visible {
       outline: 2px solid var(--ir-accent, #007aff);
-      outline-offset: 2px;
+      outline-offset: -2px;
     }
+  }
+
+  // Measurement copy for the exposed text (never painted).
+  &__link-ref {
+    visibility: hidden;
+  }
+
+  &__row:hover &__link-text {
+    text-decoration-thickness: 2px;
   }
 }
 

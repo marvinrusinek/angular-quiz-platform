@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { InterviewAnalytics, TopicPerformance } from '@shared/models';
@@ -70,5 +72,20 @@ describe('TopicPerformanceListComponent', () => {
   it('renders nothing for empty or null analytics', () => {
     expect(render(analytics([])).querySelector('.topic-row')).toBeNull();
     expect(render(null).querySelector('.topics-heading')).toBeNull();
+  });
+
+  it('aligns names, bars and scores across rows on wide screens: the list owns the three columns and each row adopts them (subgrid)', () => {
+    // Each row used to be its own grid with an auto score column, so the bar's start and width differed from row to row.
+    const sheet = readFileSync(
+      join(__dirname, 'topic-performance-list.component.scss'),
+      'utf8'
+    );
+    const at = sheet.indexOf('@media (min-width: 601px)');
+    expect(at).toBeGreaterThan(-1);
+    const block = sheet.slice(at, sheet.indexOf('// Strongest / Needs Review', at));
+    expect(block).toContain('.topic-list');
+    expect(block).toContain('grid-template-columns: 1fr 2fr max-content;');
+    expect(block).toContain('grid-template-columns: subgrid;');
+    expect(block).toContain('grid-column: 1 / -1;');
   });
 });

@@ -240,34 +240,79 @@
 
               @if (isExpanded(topic.topicId)) {
                 <div class="tt-history" [id]="'tt-history-' + topic.topicId">
-                  <table class="tt-history__table">
-                    <caption class="tt-card__sr">{{ topic.topicName }} appearance history</caption>
-                    <thead>
-                      <tr>
-                        <th scope="col" i18n>Date</th>
-                        <th scope="col" i18n>Score</th>
-                        <th scope="col" i18n>Correct</th>
-                        <th scope="col"><span class="tt-card__sr" i18n>Interview</span></th>
-                      </tr>
-                    </thead>
-                    <tbody>
+                  <!-- NARRATOR (TODO #17B): laid out as a table by CSS (display: table / table-row / table-cell), NOT a <table>. A real
+                       table keeps every data row as an exposed "row" element, which Narrator announced as a stop of its own before the
+                       row's content (two Down Arrow presses per row), and Chrome ignores role="presentation" on rows inside a real
+                       table. As plain divs there is no table, row or cell in the accessibility tree: one named group, then one stop per
+                       row. The topic's name is the group's label (announced once on entering), the visible column headings are visual
+                       only (every row sentence already says date, score, correct count and interview). Trade-off accepted by the owner:
+                       no native table-navigation commands for this list. -->
+                  <!-- UNNAMED group, like the Interview History card groups (verified with Narrator). With a name the FIRST row's
+                       rectangle was partial (rows 2 and 3 were full): the first row is the only one entered from outside the named
+                       group. The topic is already named by the card's heading and the caption. Re-add [attr.aria-label] to revert. -->
+                  <div class="tt-history__table" role="group">
+                    <!-- The caption is ONE stop with ONE rectangle: the visible text is hidden from AT and one exposed text node, laid over
+                         it, says the same words. -->
+                    <div class="tt-history__caption tt-card__sr">
+                      <span class="tt-history__caption-text" data-intro-visible data-intro-font-ref aria-hidden="true">{{ topic.topicName }} appearance history</span>
+                      <span [aqpIntroExposedText]="appearanceCaptionPhrase(topic)" exposedTextMode="cover" exposedSingleRow></span>
+                    </div>
+                    <!-- The column headings are ONE stop ("Date, Score, Correct, Interview") with ONE rectangle around the whole heading
+                         row: the heading row is the group (like each data row), its four visible cells are hidden from AT, and one exposed
+                         text node covers the row. -->
+                    <div class="tt-history__head">
+                      <div class="tt-history__row-head">
+                        <div class="tt-history__cell tt-history__cell--head" aria-hidden="true" i18n>Date</div>
+                        <div class="tt-history__cell tt-history__cell--head" aria-hidden="true" i18n>Score</div>
+                        <div class="tt-history__cell tt-history__cell--head" aria-hidden="true" i18n>Correct</div>
+                        <div class="tt-history__cell tt-history__cell--head" aria-hidden="true"><span class="tt-card__sr" i18n>Interview</span></div>
+                        <span class="tt-history__head-ref" data-intro-visible data-intro-font-ref aria-hidden="true" i18n>Date Score Correct Interview</span>
+                        <span
+                          [aqpIntroExposedText]="appearanceHeadingPhrase()"
+                          exposedTextMode="cover"
+                          exposedTextBox="group"
+                          exposedSingleRow
+                        ></span>
+                      </div>
+                    </div>
+                    <div class="tt-history__body">
                       @for (p of topic.points; track p.attemptId) {
-                        <tr>
-                          <td><time [attr.datetime]="p.completedAt">{{ formatDate(p.completedAt) }}</time></td>
-                          <td>{{ p.percentage }}%</td>
-                          <td>{{ p.correct }}/{{ p.total }}</td>
-                          <td>
-                            <a
+                        <!-- NARRATOR: each row is ONE stop with ONE rectangle, "December 12, 2026, 100 percent, 1 out of 1, View
+                             Interview number 25". The row's date, score and correct-count cells are hidden from AT (an aria-label on a cell
+                             made it a stop of its own, and an emptied cell is exposed as a "?" object stop), so AT sees one cell per
+                             row, the control's; the markup is still a valid table with its headers. A native BUTTON that keeps the
+                             route (like "View Summary" on Interview History) is stretched over the whole row (position:absolute on the
+                             row, see the stylesheet): its one exposed text node is the row sentence, which is also its name. It is a
+                             button, not an anchor, because Narrator's Scan Mode gives real focus (the full rectangle) to a button it
+                             lands on but only a text selection to a link reached right after another link (every row after the first).
+                             The visible "View Interview #25" is a styled copy in the last cell. No "#" is spoken ("hashtag"); no <time> element ("time" role). -->
+                        <div class="tt-history__row">
+                          <div class="tt-history__cell" aria-hidden="true">{{ formatDate(p.completedAt) }}</div>
+                          <div class="tt-history__cell" aria-hidden="true">{{ p.percentage }}%</div>
+                          <div class="tt-history__cell" aria-hidden="true">{{ p.correct }}/{{ p.total }}</div>
+                          <div class="tt-history__cell">
+                            <span class="tt-history__link-text" aria-hidden="true">View Interview #{{ p.attemptNumber }}</span>
+                            <!-- Deliberately a plain button (no role="link"): role="link" made rows 2 and 3 lose their full Narrator rectangle
+                                 (a Hyperlink reached right after another one gets only a text selection), and link semantics on just the
+                                 "View Interview" words would need a second stop per row. -->
+                            <button
+                              type="button"
                               class="tt-history__link"
                               [routerLink]="['/interview/history', p.attemptId]"
-                              [attr.aria-label]="'View Interview number ' + p.attemptNumber"
-                              i18n-aria-label
-                            >View Interview #{{ p.attemptNumber }}</a>
-                          </td>
-                        </tr>
+                            >
+                              <span class="tt-history__link-ref" data-intro-visible data-intro-font-ref aria-hidden="true">View Interview #{{ p.attemptNumber }}</span>
+                              <span
+                                [aqpIntroExposedText]="appearanceRowPhrase(p)"
+                                exposedTextMode="cover"
+                                exposedTextBox="group"
+                                exposedSingleRow
+                              ></span>
+                            </button>
+                          </div>
+                        </div>
                       }
-                    </tbody>
-                  </table>
+                    </div>
+                  </div>
                 </div>
               }
             </li>

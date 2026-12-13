@@ -20,13 +20,16 @@
     </p>
   }
 
+  <!-- NARRATOR (TODO #17A): native BUTTONS that keep the route (the same as "View Summary" on Interview History), not anchors. In Scan
+       Mode Narrator gives real focus (the full rounded rectangle) to a button it lands on, but only a text selection (a text-sized
+       rectangle) to a link reached right after another link, which is what "Topic Trends" was. See hamburger-menu-navigation.md. -->
   <div class="insight-page__links">
-    <a class="insight-btn" routerLink="/interview/history" i18n>Interview History</a>
-    <a class="insight-btn" routerLink="/interview/trends" i18n>Topic Trends</a>
+    <button type="button" class="insight-btn" routerLink="/interview/history" i18n>Interview History</button>
+    <button type="button" class="insight-btn" routerLink="/interview/trends" i18n>Topic Trends</button>
     @if (!readiness()) {
-      <a class="insight-btn insight-btn--primary" routerLink="/interview" i18n>
+      <button type="button" class="insight-btn insight-btn--primary" routerLink="/interview" i18n>
         Build an Interview
-      </a>
+      </button>
     }
   </div>
 </div>

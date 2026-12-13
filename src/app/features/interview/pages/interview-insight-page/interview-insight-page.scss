@@ -85,6 +85,13 @@ aqp-interview-topic-trends-page {
 // History, Interview Readiness, Topic Trends, Build an Interview). The tokens
 // carry fallbacks so a link can never lose its border and collapse to bare
 // text if a token is not inherited.
+// A native <button> that keeps the route takes the surrounding font, like the link it replaces.
+button.insight-btn {
+  font-family: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+}
+
 .insight-btn {
   display: inline-flex;
   align-items: center;

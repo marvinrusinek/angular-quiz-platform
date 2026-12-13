@@ -123,25 +123,29 @@ describe('InterviewReadinessPageComponent', () => {
     expect(el.querySelector('[role="status"]')!.textContent).toContain(
       'first Interview Mode'
     );
-    expect(el.querySelector('a[href="/interview"]')).not.toBeNull();
+    expect(el.querySelector('button[routerlink="/interview"]')).not.toBeNull();
     expect(document.activeElement).toBe(el.querySelector('h1'));
   });
 
-  it('gives every navigation link the same bubble class, so none can differ in style', async () => {
+  it('gives every navigation button the same bubble class, so none can differ in style', async () => {
     const el = await render(READY);
     const classes = Array.from(
-      el.querySelectorAll('.insight-page__links a')
+      el.querySelectorAll('.insight-page__links .insight-btn')
     ).map((a) => a.className);
     expect(classes.length).toBeGreaterThan(1);
     expect(new Set(classes).size).toBe(1);
     expect(classes[0]).toBe('insight-btn');
   });
 
-  it('links to Interview History and Topic Trends with native anchors', async () => {
+  it('goes to Interview History and Topic Trends with native BUTTONS that keep the route (TODO #17A: a link after a link got only a text-sized Narrator rectangle)', async () => {
     const el = await render(READY);
-    const hrefs = Array.from(el.querySelectorAll('.insight-page__links a')).map(
-      (a) => a.getAttribute('href')
+    const buttons = Array.from(
+      el.querySelectorAll<HTMLElement>('.insight-page__links .insight-btn')
     );
+    expect(buttons.map((b) => b.tagName)).toEqual(['BUTTON', 'BUTTON']);
+    expect(buttons.map((b) => b.getAttribute('type'))).toEqual(['button', 'button']);
+    expect(el.querySelector('.insight-page__links a')).toBeNull();
+    const hrefs = buttons.map((b) => b.getAttribute('routerlink'));
     expect(hrefs).toEqual(['/interview/history', '/interview/trends']);
   });
 });

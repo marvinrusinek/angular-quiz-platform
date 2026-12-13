@@ -193,6 +193,39 @@ export class InterviewTopicTrendsComponent {
     return `Overall, ${t.aggregatePercentage} percent`;
   }
 
+  /** The Appearance History cells' names (table navigation), and the whole row's one sentence (the link's name). */
+  appearanceScoreLabel(p: TopicTrendPoint): string {
+    return `${p.percentage} percent`;
+  }
+
+  appearanceCorrectLabel(p: TopicTrendPoint): string {
+    return `${p.correct} out of ${p.total}`;
+  }
+
+  appearanceLinkLabel(p: TopicTrendPoint): string {
+    return `View Interview number ${p.attemptNumber}`;
+  }
+
+  /** The Appearance History caption's one spoken phrase: "Angular Forms appearance history". */
+  appearanceCaptionPhrase(topic: { topicName: string }): string {
+    return `${topic.topicName} appearance history`;
+  }
+
+  /** The column headings as ONE phrase, in column order: "Date, Score, Correct, Interview". */
+  appearanceHeadingPhrase(): string {
+    return 'Date, Score, Correct, Interview';
+  }
+
+  /** "December 12, 2026, 100 percent, 1 out of 1, View Interview number 25": date, score, correct count, link. */
+  appearanceRowPhrase(p: TopicTrendPoint): string {
+    return [
+      this.formatDate(p.completedAt),
+      this.appearanceScoreLabel(p),
+      this.appearanceCorrectLabel(p),
+      this.appearanceLinkLabel(p)
+    ].join(', ');
+  }
+
   formatDate(iso: string): string {
     try {
       const d = new Date(iso);

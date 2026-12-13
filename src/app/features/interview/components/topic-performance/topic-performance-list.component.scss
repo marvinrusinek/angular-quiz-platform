@@ -58,6 +58,23 @@
   }
 }
 
+// Wide screens: the three columns (name | bar | score) are defined ONCE on the list and every row adopts them (subgrid), so all names, bars
+// and scores line up. Each row used to be its own grid whose `auto` score column took that row's own text width ("1/1 · 100%" vs
+// "12/20 · 60%"), which moved the `fr` tracks, and so the bar's start and width, from row to row. The rows stay the same list items
+// (their own box and aria-label); the narrow layout below stacks name/score over the bar and already aligns.
+@media (min-width: 601px) {
+  .topic-list {
+    display: grid;
+    grid-template-columns: 1fr 2fr max-content;
+    column-gap: 12px;
+  }
+
+  .topic-row {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+}
+
 // Strongest / Needs Review — two compact columns that stack on mobile.
 .topic-highlights {
   display: grid;

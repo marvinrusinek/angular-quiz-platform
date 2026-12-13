@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 
 import {
   InterviewAttemptHistoryEntry,
@@ -343,11 +345,13 @@ describe('InterviewTopicTrendsComponent', () => {
     toggle.click();
     fixture.detectChanges();
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
-    const rows = el.querySelectorAll('.tt-history__table tbody tr');
+    const rows = el.querySelectorAll('.tt-history__row');
     expect(rows.length).toBe(2);
-    expect(
-      el.querySelector('.tt-history__link')?.getAttribute('href')
-    ).toContain('/interview/history/a');
+    const navigate = jest
+      .spyOn(TestBed.inject(Router), 'navigateByUrl')
+      .mockResolvedValue(true);
+    (el.querySelector('.tt-history__link') as HTMLButtonElement).click();
+    expect(navigate.mock.calls[0][0].toString()).toContain('/interview/history/a');
   });
 
   it('48. filter buttons expose aria-pressed and filter the list', () => {
@@ -386,6 +390,148 @@ describe('InterviewTopicTrendsComponent', () => {
     expect(svg.getAttribute('viewBox')).toBe('0 0 120 36');
     expect(svg.getAttribute('width')).toBeNull();
   });
+  // TODO #17B: Narrator read each Appearance History row as four stops (the <time> element, "100%", "1/1", the link). Each row is
+  // now ONE stop: the native link stretched over the row, whose single exposed text is the row sentence.
+  describe('Appearance History rows (one stop per row)', () => {
+    function openFirstHistory(): HTMLElement {
+      const el = render(MULTI);
+      (el.querySelector('.tt-card__toggle') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      return el;
+    }
+    const rowsOf = (el: HTMLElement): HTMLElement[] => [
+      ...el.querySelectorAll<HTMLElement>('.tt-history__row')
+    ];
+    /** What assistive technology can reach inside a row: text leaves with no aria-hidden ancestor. */
+    const reachable = (row: HTMLElement): HTMLElement[] =>
+      [...row.querySelectorAll('*')].filter(
+        (n) =>
+          n.children.length === 0 &&
+          (n.textContent ?? '').trim() !== '' &&
+          !n.closest('[aria-hidden="true"]')
+      ) as HTMLElement[];
+
+    it('each row has exactly ONE reachable text item: the row sentence, inside the native link', () => {
+      const el = openFirstHistory();
+      const rows = rowsOf(el);
+      expect(rows).toHaveLength(2);
+      for (const row of rows) {
+        const items = reachable(row);
+        expect(items).toHaveLength(1);
+        expect(items[0].classList.contains('intro-exposed-text')).toBe(true);
+        expect(items[0].closest('button.tt-history__link')).not.toBeNull();
+        expect(items[0].children.length).toBe(0);
+      }
+    });
+
+    it('the sentence is date, percent, "N out of M", then "View Interview number N" ("#" is never spoken)', () => {
+      const el = openFirstHistory();
+      const c = fixture.componentInstance;
+      const spoken = rowsOf(el).map((r) => reachable(r)[0].textContent);
+      expect(spoken).toEqual([
+        c.formatDate('2026-07-10T10:00:00.000Z') + ', 50 percent, 5 out of 10, View Interview number 1',
+        c.formatDate('2026-07-11T10:00:00.000Z') + ', 60 percent, 6 out of 10, View Interview number 2'
+      ]);
+      for (const t of spoken) expect(t).not.toContain('#');
+    });
+
+    it('the group reads, in order: the caption, the column headings, then one item per row (each ONE exposed text item)', () => {
+      const el = openFirstHistory();
+      const group = el.querySelector('.tt-history__table') as HTMLElement;
+      const items = [...group.querySelectorAll('*')].filter(
+        (n) =>
+          n.children.length === 0 &&
+          (n.textContent ?? '').trim() !== '' &&
+          !n.closest('[aria-hidden="true"]')
+      ) as HTMLElement[];
+      expect(items.every((i) => i.classList.contains('intro-exposed-text'))).toBe(true);
+      expect(items.map((i) => i.textContent)).toEqual([
+        'Signals appearance history',
+        'Date, Score, Correct, Interview',
+        ...rowsOf(el).map((r) => reachable(r)[0].textContent)
+      ]);
+      expect(items).toHaveLength(2 + rowsOf(el).length);
+    });
+
+    it('is a native BUTTON that keeps the route (a link after a link got only a text-sized Narrator rectangle), one tab stop per row, no <time> element', () => {
+      const el = openFirstHistory();
+      const links = [...el.querySelectorAll<HTMLButtonElement>('.tt-history__link')];
+      expect(links).toHaveLength(2);
+      expect(links.map((a) => a.tagName)).toEqual(['BUTTON', 'BUTTON']);
+      expect(links.map((a) => a.getAttribute('type'))).toEqual(['button', 'button']);
+      // a plain button: role=link made rows 2 and 3 lose their full Narrator rectangle (TODO #17B)
+      for (const a of links) expect(a.hasAttribute('role')).toBe(false);
+      expect(el.querySelector('.tt-history a')).toBeNull();
+      const navigate = jest
+        .spyOn(TestBed.inject(Router), 'navigateByUrl')
+        .mockResolvedValue(true);
+      links[0].click();
+      links[1].click();
+      expect(navigate.mock.calls.map((c) => c[0].toString())).toEqual([
+        '/interview/history/a0',
+        '/interview/history/a1'
+      ]);
+      for (const a of links) {
+        expect(a.tabIndex).toBe(0); // one natural tab stop per row (RouterLink adds tabindex=0 to a non-anchor host)
+        expect(a.hasAttribute('aria-label')).toBe(false); // its name is its one exposed text
+      }
+      expect(el.querySelector('.tt-history time')).toBeNull();
+    });
+
+    it('is laid out as a table by CSS only: no <table>, row or cell element, ONE unnamed group, visible headings and caption kept for sighted users', () => {
+      const el = openFirstHistory();
+      // TODO #17B: a real <table> keeps each data row as an exposed row element, which Narrator announced as a stop of its own.
+      expect(el.querySelector('.tt-history table, .tt-history tr, .tt-history td, .tt-history th')).toBeNull();
+      expect(el.querySelector('.tt-history [role="table"], .tt-history [role="row"], .tt-history [role="cell"]')).toBeNull();
+      const group = el.querySelector('.tt-history__table') as HTMLElement;
+      expect(group.getAttribute('role')).toBe('group');
+      // unnamed, like the Interview History card groups: a NAMED group left the first row's Narrator rectangle partial
+      expect(group.hasAttribute('aria-label')).toBe(false);
+      expect(group.hasAttribute('aria-labelledby')).toBe(false);
+      // the caption and the column headings keep their visible text for sighted users; each is hidden from AT behind ONE exposed item
+      const caption = group.querySelector('.tt-history__caption') as HTMLElement;
+      expect(caption.querySelector('[data-intro-visible]')?.getAttribute('aria-hidden')).toBe('true');
+      expect(caption.querySelector('[data-intro-visible]')?.textContent).toContain('Signals appearance history');
+      const head = group.querySelector('.tt-history__row-head') as HTMLElement;
+      expect([...head.querySelectorAll(':scope > .tt-history__cell')].map((c) => (c.textContent ?? '').trim())).toEqual(['Date', 'Score', 'Correct', 'Interview']);
+      for (const c of head.querySelectorAll(':scope > .tt-history__cell')) expect(c.getAttribute('aria-hidden')).toBe('true');
+      for (const row of rowsOf(el)) {
+        const cells = row.querySelectorAll(':scope > .tt-history__cell');
+        expect(cells).toHaveLength(4);
+        expect(cells[3].querySelector('button.tt-history__link')).not.toBeNull();
+        // the three data cells are hidden together (an emptied cell would be exposed as its own object stop)
+        for (const i of [0, 1, 2]) expect(cells[i].getAttribute('aria-hidden')).toBe('true');
+      }
+    });
+
+    it('shows the same visible text as before ("View Interview #N" in the last cell, percent and "c/t")', () => {
+      const el = openFirstHistory();
+      const visible = rowsOf(el).map((r) =>
+        [...r.querySelectorAll(':scope > .tt-history__cell')].map((td) => {
+          const copy = td.cloneNode(true) as HTMLElement;
+          copy.querySelectorAll('button').forEach((x) => x.remove());
+          return (copy.textContent ?? '').trim();
+        })
+      );
+      expect(visible[0].slice(1)).toEqual(['50%', '5/10', 'View Interview #1']);
+      expect(visible[1].slice(1)).toEqual(['60%', '6/10', 'View Interview #2']);
+    });
+
+    it('the stylesheet stretches the link over its row and keeps it transparent', () => {
+      const sheet = readFileSync(
+        join(__dirname, 'interview-topic-trends.component.scss'),
+        'utf8'
+      );
+      const rowAt = sheet.indexOf('&__row {');
+      expect(rowAt).toBeGreaterThan(-1);
+      expect(sheet.slice(rowAt, sheet.indexOf('}', rowAt))).toContain('position: relative;');
+      const open = sheet.indexOf('&__link {');
+      const block = sheet.slice(open, sheet.indexOf('&:focus-visible', open));
+      expect(block).toContain('position: absolute;');
+      expect(block).toContain('inset: 0;');
+      expect(block).toContain('color: transparent;');
+    });
+  });
 });
 
 describe('InterviewTopicTrendsComponent — asPage', () => {
@@ -420,4 +566,5 @@ describe('InterviewTopicTrendsComponent — asPage', () => {
       'topic-trends-heading'
     );
   });
+
 });

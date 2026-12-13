@@ -30,6 +30,17 @@ describe('favicon (TODO #26)', () => {
     }
   });
 
+  it('the generator keeps the approved design (logo tucked lower-left, check in the upper-right corner) and renders reproducibly', () => {
+    const script = readFileSync(join(SRC, '..', 'scripts', 'generate-favicon.js'), 'utf8');
+    // the approved "N1": the logo 12.4 px tall at the lower-left (16 px units) and a 2.4 px black check with a 0.9 px white outline
+    expect(script).toContain('const LOGO = { x: 0.2, y: 3.5, h: 12.4 };');
+    expect(script).toContain('points: [[9.8, 3.4], [12.0, 6.0], [15.4, 1.0]], width: 2.4, outline: 0.9');
+    // each size is drawn natively, in all three sizes
+    expect(script).toContain('const SIZES = [16, 32, 96];');
+    // software rasterisation: with the GPU path Chromium anti-aliases the 16 px canvas differently, so the pixels were not reproducible
+    expect(script).toContain("args: ['--disable-gpu']");
+  });
+
   it('the PWA install icons and the manifest are untouched: they still reference icon-*.png, never the favicon files', () => {
     const manifest = read('manifest.webmanifest');
     expect(manifest).not.toContain('favicon');

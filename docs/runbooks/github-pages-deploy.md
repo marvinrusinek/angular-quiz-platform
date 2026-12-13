@@ -59,3 +59,19 @@ Use a short-path clone (e.g. `C:/ghp10`); deep paths break `ngh` on Windows.
 protection; prefer the procedure above on Windows.
 
 Self-test for the staging tool: `npm run stage:ghpages:selftest`.
+
+## Incident 2026-12-12: the service worker was degraded on every deploy (fixed)
+
+- **What happened:** every gh-pages deploy from at least 2026-12-08 to 2026-12-12 (14 commits checked) was staged by hand (clone, copy, `git add`) instead of with
+  `npm run stage:ghpages`. In a clone with `core.autocrlf=true`, Angular's `index.html` (CRLF in the build, 6,588 bytes) was committed as LF (6,495 bytes), so GitHub Pages
+  served bytes that did not match the hash in `ngsw.json`. The worker reported `Driver state: EXISTING_CLIENTS_ONLY (Degraded: Hash mismatch ... index.html)`: no offline
+  support and no service-worker updates (a likely cause of the stale-PWA-session finding in `pwa-update-and-stale-sessions.md`).
+- **Fix:** re-staged the SAME build with `npm run stage:ghpages` (rollback tag `gh-pages-rollback-2026-12-13i-before-sw-hash-fix`, gh-pages `2e7d1f3e`). Result: 137/137 manifest hashes
+  match the staged blobs and the live bytes, `Driver state: NORMAL`, offline works, warm reloads are served by the worker. No source change and no forced reload: sessions already
+  open keep running and pick the update up the normal way.
+- **Permanent safeguards:**
+  1. ALWAYS stage with `npm run stage:ghpages -- --clone C:/ghpNN` (never hand-copy into a clone). It exits non-zero unless every staged blob is byte-identical to the build
+     and every `ngsw.json` hash matches the staged bytes.
+  2. After the push run `npm run verify:live-ngsw` (every manifest hash against the bytes the LIVE site serves; exits non-zero on any mismatch) and open `<site>/ngsw/state`
+     from a page the worker controls: `Driver state: NORMAL`.
+  3. A local static server is NOT a valid service-worker test for GitHub Pages: it serves the build bytes unchanged, so it hides exactly this class of problem.

@@ -18,6 +18,7 @@
     "verify:artifact:selftest": "node scripts/verify-no-bank-in-artifact.selftest.js",
     "stage:ghpages": "node scripts/stage-ghpages.js",
     "stage:ghpages:selftest": "node scripts/stage-ghpages.selftest.js",
+    "verify:live-ngsw": "node scripts/verify-live-ngsw.js",
     "test:parity": "node scripts/parity/run.js"
   },
   "dependencies": {

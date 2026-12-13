@@ -11,18 +11,22 @@ const read = (p: string): string => readFileSync(join(SRC, p), 'utf8');
 describe('favicon (TODO #26)', () => {
   const html = read('index.html');
 
-  it('index.html points the tab icon at the two favicon files, with relative hrefs so the GitHub Pages <base> applies', () => {
+  it('index.html points the tab icon at the three favicon files (16, 32, 96 px, each drawn at its own size), with relative hrefs so the GitHub Pages <base> applies', () => {
+    expect(html).toContain('<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16x16.png"/>');
     expect(html).toContain('<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png"/>');
     expect(html).toContain('<link rel="icon" type="image/png" sizes="96x96" href="icons/favicon-96x96.png"/>');
     expect(html).not.toMatch(/rel="icon"[^>]*href="\//); // never a root-absolute href
     expect(html).not.toContain('href="icons/icon-96x96.png"'); // no longer the PWA install icon (note: "favicon-96x96" also contains "icon-96x96")
   });
 
-  it('both favicon files exist and are PNGs', () => {
-    for (const f of ['favicon-32x32.png', 'favicon-96x96.png']) {
+  it('all three favicon files exist and are PNGs of their own size', () => {
+    for (const f of ['favicon-16x16.png', 'favicon-32x32.png', 'favicon-96x96.png']) {
       const file = join(SRC, 'icons', f);
       expect(existsSync(file)).toBe(true);
-      expect(readFileSync(file).subarray(1, 4).toString('ascii')).toBe('PNG');
+      const bytes = readFileSync(file);
+      expect(bytes.subarray(1, 4).toString('ascii')).toBe('PNG');
+      const size = Number(f.match(/-(\d+)x/)![1]);
+      expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([size, size]); // the PNG header's width and height
     }
   });
 

@@ -707,9 +707,19 @@ aqp-quiz-selection {
     color: var(--qd-accent);
   }
 
+  // The card is stretched to the height of the Your Progress card beside it: a column whose panel fills the card, so the Start Quiz
+  // button can sit at the bottom (the panel is a one-row grid that stretches its content).
+  .qd-continue {
+    display: flex;
+    flex-direction: column;
+  }
+
   .qd-continue aqp-recommended-next-quiz {
-    display: block;
+    display: grid;
+    grid-template-rows: 1fr;
+    flex: 1 1 auto;
     margin-top: 14px;
+    --rec-btn-align: end;
   }
 
   .achievements-summary-row {

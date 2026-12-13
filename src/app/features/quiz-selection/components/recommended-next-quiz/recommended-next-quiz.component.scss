@@ -24,6 +24,8 @@
 .rec__btn {
   grid-column: 2;
   grid-row: 1 / span 3;
+  // Centred by default; the Continue Practicing card sets --rec-btn-align: end so the button sits at the bottom of its panel.
+  align-self: var(--rec-btn-align, center);
 }
 
 .rec--review .rec__btn {

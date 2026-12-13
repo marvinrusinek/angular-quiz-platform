@@ -3,6 +3,10 @@
 }
 
 .dp {
+  // A column, so the action row can sit at the bottom of the card when the card is stretched taller than its content
+  // (the Continue Practicing card beside it is taller).
+  display: flex;
+  flex-direction: column;
   height: 100%;
   padding: 20px 24px;
   border: 1px solid var(--qd-border, #e3e6f3);
@@ -38,7 +42,9 @@
 .dp__actions {
   display: flex;
   justify-content: flex-end;
-  margin-top: 16px;
+  // auto pushes the link to the bottom of a stretched card; the old 16px gap above it is kept as padding.
+  margin-top: auto;
+  padding-top: 16px;
 }
 
 .dp__link {

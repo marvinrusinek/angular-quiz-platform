@@ -18,8 +18,9 @@
       />
 
       <mat-card-title-group>
-        <!-- Programmatic focus target; native heading avoids an unnecessary ARIA role override. -->
-        <h1 matCardTitle #introTitle tabindex="-1" i18n>
+        <!-- Native heading (no ARIA role override). Not focused programmatically on entry: that made Narrator read the subtitle word by word
+             (docs/accessibility/introduction-title-focus-subtitle-narrator.md). -->
+        <h1 matCardTitle tabindex="-1" i18n>
           {{ quiz.milestone }} Quiz
         </h1>
 

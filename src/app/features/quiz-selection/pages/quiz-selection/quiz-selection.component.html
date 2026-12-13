@@ -291,7 +291,8 @@
         </span>
       }
 
-      <div class="quiz-grid">
+      <!-- The tiles fade and rise in once each as they scroll into view (TileEntranceDirective). -->
+      <div class="quiz-grid" [aqpTileEntrance]="displayedQuizzes().length > 0">
         <!-- Interview Mode is separate from topic quiz counts and achievements.
              Same pattern as the topic tiles: ONE native, full-card button named by the
              card's visible text (Interview Mode, the headline and the summary). That text is

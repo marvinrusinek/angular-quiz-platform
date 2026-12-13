@@ -84,6 +84,7 @@ import { ScrollDownIndicatorComponent } from '../../../../components/scroll-down
 import { DashboardFeatureCardsComponent } from '../../components/dashboard-feature-cards/dashboard-feature-cards.component';
 import { DashboardProgressComponent } from '../../components/dashboard-progress/dashboard-progress.component';
 import { CountUpDirective } from '../../../../directives/count-up.directive';
+import { TileEntranceDirective } from '../../../../directives/tile-entrance.directive';
 import { openImagePreview } from '../../../../components/dialogs/image-preview-dialog/open-image-preview';
 import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
@@ -131,7 +132,8 @@ import {
     DashboardFeatureCardsComponent,
     DashboardProgressComponent,
     CountUpDirective,
-    IntroExposedTextDirective
+    IntroExposedTextDirective,
+    TileEntranceDirective
   ],
   // The responsive tile thumbnails (see shared/utils/responsive-image.ts). Provided HERE, not globally: a loader makes NgOptimizedImage
   // generate a srcset for every image it renders, which must not reach the Introduction page's full-resolution images.

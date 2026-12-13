@@ -827,6 +827,12 @@ aqp-quiz-selection {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
     gap: 16px;
     margin: 18px 0 0;
+
+    // TODO #20: a tile below the fold is held at opacity 0 until it scrolls into view (TileEntranceDirective adds this class to those tiles only, and only when
+    // GSAP and IntersectionObserver are available and motion is allowed); the grid itself is never hidden.
+    > .quiz-tile.tile-entrance-hidden {
+      opacity: 0;
+    }
   }
 
   // ── topic cards ──────────────────────────────────────

@@ -1,6 +1,6 @@
 {
   "configVersion": 1,
-  "timestamp": 1797177431626,
+  "timestamp": 1797185840861,
   "index": "/angular-quiz-platform/index.html",
   "assetGroups": [
     {
@@ -160,6 +160,7 @@
         "/angular-quiz-platform/assets/images/typescript.webp",
         "/angular-quiz-platform/assets/sounds/correct.mp3",
         "/angular-quiz-platform/assets/sounds/incorrect.mp3",
+        "/angular-quiz-platform/icons/favicon-16x16.png",
         "/angular-quiz-platform/icons/favicon-32x32.png",
         "/angular-quiz-platform/icons/favicon-96x96.png",
         "/angular-quiz-platform/icons/icon-128x128.png",
@@ -300,8 +301,9 @@
     "/angular-quiz-platform/chunk-jgG8iWEv.js": "93a80a8bf705a39a0608e9fc4402b10e9c1804c5",
     "/angular-quiz-platform/chunk-ujYdq2Vi.js": "177299cde0780ff7f0f76b5cfdc4eb3e2739d6aa",
     "/angular-quiz-platform/chunk-vxFP17NX.js": "bb508856cd4179f720fb505ccaed6db816d54f2b",
-    "/angular-quiz-platform/icons/favicon-32x32.png": "fd73def93995f7ee0ca9460c50e9383cdc28d2be",
-    "/angular-quiz-platform/icons/favicon-96x96.png": "7241703974b9a332d3a9254b50695a4ffa9bca65",
+    "/angular-quiz-platform/icons/favicon-16x16.png": "688df271ff1b17c856de2eb507e040cac4014d75",
+    "/angular-quiz-platform/icons/favicon-32x32.png": "0f7df99aabaea0feec20d56c8441e468547bbe17",
+    "/angular-quiz-platform/icons/favicon-96x96.png": "5e19975678d4117b1857d26a4024bdb48e0f871f",
     "/angular-quiz-platform/icons/icon-128x128.png": "f912963bdc6d5a38d8f1dd0afbaab2ce8d657acb",
     "/angular-quiz-platform/icons/icon-144x144.png": "b155fd5f2fd5d2ea7760721063003c4cd95fd783",
     "/angular-quiz-platform/icons/icon-152x152.png": "eae6e0f0c8afb8aaae339e2a569b43e9238e5e6c",
@@ -310,7 +312,7 @@
     "/angular-quiz-platform/icons/icon-512x512.png": "1de182f76f7329dfa8f9fcdd1fdcdd695bea6a99",
     "/angular-quiz-platform/icons/icon-72x72.png": "aa88a6096bd973be7f6d7a5489bfa6bc2463f8c4",
     "/angular-quiz-platform/icons/icon-96x96.png": "7fb8f59c30ce2ff12c700321a0b39e14b3dc8f95",
-    "/angular-quiz-platform/index.html": "e5f52f9156f9d5ff51d542cab323bc183ece32cf",
+    "/angular-quiz-platform/index.html": "1109ae5090a72368d63e24c278acb880dd77cde7",
     "/angular-quiz-platform/main-5LCKJVEO.js": "38a2e379cd454a3aa5ea97a69ab75f4ed3e791eb",
     "/angular-quiz-platform/manifest.webmanifest": "bfd9385ae2c01bcb04fe934aa2b9f1999ab5683b",
     "/angular-quiz-platform/media/email-HE3G6KQH.svg": "e46897d41697bcfad9487b1ae1cfdcf8fc68008e",

@@ -6,11 +6,11 @@
     <base href="/"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <meta name="theme-color" content="#1e88e5"/>
-    <!-- Reuses an existing PWA icon rather than a separate favicon.ico: the
-         angular.json assets list referenced src/favicon.ico, but that file has
-         never existed, so every page load 404'd on it. Relative href so the
-         GitHub Pages <base> applies. -->
-    <link rel="icon" type="image/png" href="icons/icon-96x96.png"/>
+    <!-- The tab icon: the Angular logo with a white checkmark (scripts/generate-favicon.js), transparent background. A PNG rather than a
+         favicon.ico (src/favicon.ico has never existed, so a .ico reference 404'd). Separate files from the PWA install icons in the
+         manifest (icons/icon-*.png), which are unchanged. Relative hrefs so the GitHub Pages <base> applies. -->
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png"/>
+    <link rel="icon" type="image/png" sizes="96x96" href="icons/favicon-96x96.png"/>
 
     <!-- Content Security Policy. GitHub Pages cannot serve custom HTTP headers,
          so this is delivered as a meta tag — equivalent for every directive the

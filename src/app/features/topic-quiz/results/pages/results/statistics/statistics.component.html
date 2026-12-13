@@ -21,6 +21,9 @@
                 @if (feedbackLevel() === 'excellent') {
                   <img
                     mat-card-image
+                    class="feedback-img feedback-img--excellent"
+                    width="180"
+                    height="180"
                     loading="lazy"
                     [src]="CONGRATULATIONS"
                     alt="Photo of 'Congratulations'"
@@ -30,6 +33,9 @@
                 } @else if (feedbackLevel() === 'good') {
                   <img
                     mat-card-image
+                    class="feedback-img feedback-img--good"
+                    width="180"
+                    height="180"
                     loading="lazy"
                     [src]="NOT_BAD"
                     alt="Photo of 'Not Bad'"
@@ -39,6 +45,9 @@
                 } @else {
                   <img
                     mat-card-image
+                    class="feedback-img feedback-img--try"
+                    width="180"
+                    height="180"
                     loading="lazy"
                     [src]="TRY_AGAIN"
                     alt="Photo of 'Try Again'"

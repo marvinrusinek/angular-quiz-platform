@@ -6,8 +6,9 @@ import {
   inject,
   viewChild
 } from '@angular/core';
-import { NgOptimizedImage } from '@angular/common';
 import { Router } from '@angular/router';
+import { IMAGE_LOADER, NgOptimizedImage } from '@angular/common';
+import { responsiveImageLoader } from '@shared/utils/responsive-image';
 import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -29,6 +30,8 @@ import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
     MatTooltipModule,
     ThemeToggleComponent
   ],
+  // The header logo 330 px thumbnail (shared/utils/responsive-image.ts). Provided per component, not globally.
+  providers: [{ provide: IMAGE_LOADER, useValue: responsiveImageLoader }],
   templateUrl: './quiz-header.component.html',
   styleUrls: ['./quiz-header.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush

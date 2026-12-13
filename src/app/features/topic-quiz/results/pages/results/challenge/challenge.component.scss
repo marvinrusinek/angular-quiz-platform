@@ -37,13 +37,14 @@
 
       &.twitter-share-button {
         background-color: vars.$soft-blue;
-        background-image: url(vars.$twitter-path);
+        // The bundled local icon (src/assets/images/twitter.svg, identical to the remote file it replaces): cached by the service worker, works offline.
+        background-image: url('../../../../../../../assets/images/twitter.svg');
         top: 10px !important;
       }
 
       &.email {
         background-color: vars.$fuel-yellow;
-        background-image: url(vars.$email-path);
+        background-image: url('../../../../../../../assets/images/email.svg');
         top: 10px !important;
       }
     }

@@ -9,7 +9,12 @@ import {
   ViewEncapsulation
 } from '@angular/core';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
-import { NgClass, NgOptimizedImage, TitleCasePipe } from '@angular/common';
+import {
+  IMAGE_LOADER,
+  NgClass,
+  NgOptimizedImage,
+  TitleCasePipe
+} from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
@@ -93,6 +98,11 @@ import {
   matchesTitleTokens
 } from '@shared/utils/quiz-search';
 import { quizTileDescription } from '@shared/utils/quiz-teaser';
+import {
+  hasTileThumbnails,
+  responsiveImageLoader,
+  TILE_SRCSET
+} from '@shared/utils/responsive-image';
 
 @Component({
   selector: 'aqp-quiz-selection',
@@ -121,6 +131,9 @@ import { quizTileDescription } from '@shared/utils/quiz-teaser';
     CountUpDirective,
     IntroExposedTextDirective
   ],
+  // The responsive tile thumbnails (see shared/utils/responsive-image.ts). Provided HERE, not globally: a loader makes NgOptimizedImage
+  // generate a srcset for every image it renders, which must not reach the Introduction page's full-resolution images.
+  providers: [{ provide: IMAGE_LOADER, useValue: responsiveImageLoader }],
   templateUrl: './quiz-selection.component.html',
   styleUrls: ['./quiz-selection.component.scss'],
   encapsulation: ViewEncapsulation.None,
@@ -1057,6 +1070,22 @@ export class QuizSelectionComponent implements OnInit {
    * message for the full numbers.
    */
   readonly priorityTileCount = 6;
+
+  /**
+   * The tile's responsive thumbnails: "300w, 450w, 600w" when the illustration has generated thumbnails, otherwise undefined (SVG tiles, the
+   * placeholder, API images without thumbnails keep their single original file).
+   */
+  tileSrcset(url: string): string | undefined {
+    return hasTileThumbnails(url) ? TILE_SRCSET : undefined;
+  }
+
+  /**
+   * The tile media is 150 px wide on a wide screen and at most 300 px on a phone (<= 760 px, see the stylesheet); a thumbnail is chosen from
+   * this and the screen density.
+   */
+  tileSizes(url: string): string | undefined {
+    return this.tileSrcset(url) ? '(max-width: 760px) 300px, 150px' : undefined;
+  }
 
   tileImageUrl(quiz: Quiz): string {
     this.metadataApi.imageByQuiz(); // track the signal so tiles restyle on load

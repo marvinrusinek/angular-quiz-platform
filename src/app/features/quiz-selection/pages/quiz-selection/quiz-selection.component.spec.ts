@@ -2082,6 +2082,37 @@ describe('QuizSelectionComponent — tile image loading (NgOptimizedImage conver
     );
   });
 
+  // TODO #64: responsive tile thumbnails. The thumbnails are separate files; the originals stay for the Introduction page.
+  it('a tile with generated thumbnails gets a 300w/450w/600w srcset of the THUMBNAILS and a sizes hint; src stays the original', () => {
+    const { fixture } = render();
+    const img = tileImages(fixture).find((i) => (i.getAttribute('src') ?? '').includes('/material.webp'))!;
+    const srcset = img.getAttribute('srcset') ?? '';
+    expect(srcset).toContain('assets/images/thumbs/material-300.webp 300w');
+    expect(srcset).toContain('assets/images/thumbs/material-450.webp 450w');
+    expect(srcset).toContain('assets/images/thumbs/material-600.webp 600w');
+    expect(img.getAttribute('sizes')).toBe('(max-width: 760px) 300px, 150px');
+    expect(img.getAttribute('src')).toBe('assets/images/material.webp');
+  });
+
+  it('a tile without thumbnails (an SVG) keeps ONE original file: no srcset, no tile sizes hint', () => {
+    const { fixture } = render();
+    const img = tileImages(fixture).find((i) => (i.getAttribute('src') ?? '').includes('performance.svg'))!;
+    expect(img.getAttribute('src')).toBe('assets/images/performance.svg');
+    expect(img.hasAttribute('srcset')).toBe(false);
+    // NgOptimizedImage's own default for a fill image, exactly as before: never the tile thumbnails' hint
+    expect(img.getAttribute('sizes')).not.toBe('(max-width: 760px) 300px, 150px');
+  });
+
+  it('tileSrcset / tileSizes: only an image with generated thumbnails is given a srcset; others get undefined', () => {
+    const { comp } = render();
+    expect(comp.tileSrcset('assets/images/forms.webp')).toBe('300w, 450w, 600w');
+    expect(comp.tileSizes('assets/images/forms.webp')).toBe('(max-width: 760px) 300px, 150px');
+    for (const url of ['assets/images/http.svg', 'assets/images/quiz-placeholder.svg', 'https://example.com/a.webp']) {
+      expect(comp.tileSrcset(url)).toBeUndefined();
+      expect(comp.tileSizes(url)).toBeUndefined();
+    }
+  });
+
   it('search still renders the CORRECT image for whichever quiz remains displayed', () => {
     const { fixture, comp } = render();
     comp.searchTerm.set('dep');

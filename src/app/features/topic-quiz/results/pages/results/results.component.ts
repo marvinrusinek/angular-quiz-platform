@@ -14,7 +14,12 @@ import {
   viewChild
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { NgOptimizedImage, NgTemplateOutlet } from '@angular/common';
+import {
+  IMAGE_LOADER,
+  NgOptimizedImage,
+  NgTemplateOutlet
+} from '@angular/common';
+import { responsiveImageLoader } from '@shared/utils/responsive-image';
 import { TopicPerformanceHistoryService } from '@features/progress/services/topic-performance-history.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
@@ -92,10 +97,10 @@ import { swallow } from '@shared/utils/error-logging';
   standalone: true,
   imports: [
     MatCardModule,
+    NgOptimizedImage,
     MatExpansionModule,
     MatIconModule,
     MatTooltipModule,
-    NgOptimizedImage,
     NgTemplateOutlet,
     AchievementUnlockedComponent,
     AchievementsCatalogComponent,
@@ -107,6 +112,8 @@ import { swallow } from '@shared/utils/error-logging';
     StatisticsComponent,
     SummaryReportComponent
   ],
+  // The header logo 330 px thumbnail (shared/utils/responsive-image.ts). Provided per component, not globally.
+  providers: [{ provide: IMAGE_LOADER, useValue: responsiveImageLoader }],
   templateUrl: './results.component.html',
   styleUrls: ['./results.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

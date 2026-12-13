@@ -9,10 +9,12 @@
         mat-card-avatar
         class="header-image"
         ngSrc="assets/images/angular-quiz-platform-logo.webp"
+        ngSrcset="330w, 495w"
+        sizes="172px"
         alt="Angular Quiz Platform"
         width="495"
         height="144"
-        loading="lazy"
+        loading="eager"
       />
 
       <mat-card-title-group>
@@ -50,6 +52,7 @@
           [alt]="topicImageAltSig()"
           fill
           priority
+          disableOptimizedSrcset
         />
       </div>
 

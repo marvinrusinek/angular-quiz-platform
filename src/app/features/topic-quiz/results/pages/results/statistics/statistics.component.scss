@@ -186,6 +186,10 @@
   img {
     width: 180px;
     height: 180px;
+    // Undistorted square crop: the photos are not square (640x540, 300x425, 300x300) and used to be stretched into the circle. cover crops
+    // instead; aspect-ratio keeps the circle round where the global <600px img { height: auto !important } would otherwise take over.
+    object-fit: cover;
+    aspect-ratio: 1 / 1;
     border-radius: 50%;
     margin: 0 auto 16px auto;
     display: block;
@@ -196,6 +200,12 @@
     &:hover {
       transform: scale(1.05);
     }
+  }
+
+  // Where each photo is cropped: "CONGRATULATIONS" runs to the right edge of its 640x540 image, so keep the right side; the portrait "Not Bad"
+  // keeps its centre (the text and the thumb).
+  img.feedback-img--excellent {
+    object-position: 100% 50%;
   }
 
   p {

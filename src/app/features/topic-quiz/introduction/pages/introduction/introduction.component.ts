@@ -13,7 +13,13 @@ import {
   viewChild
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NgClass, NgOptimizedImage, TitleCasePipe } from '@angular/common';
+import {
+  IMAGE_LOADER,
+  NgClass,
+  NgOptimizedImage,
+  TitleCasePipe
+} from '@angular/common';
+import { responsiveImageLoader } from '@shared/utils/responsive-image';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { DomSanitizer, Title } from '@angular/platform-browser';
 import { form } from '@angular/forms/signals';
@@ -76,6 +82,8 @@ export interface QuizPreferencesModel {
     MatSlideToggleModule,
     NgOptimizedImage
   ],
+  // The header logo 330 px thumbnail (shared/utils/responsive-image.ts). Provided per component, not globally: a loader makes NgOptimizedImage build a srcset for every image it renders, so the full-resolution topic image opts out (disableOptimizedSrcset).
+  providers: [{ provide: IMAGE_LOADER, useValue: responsiveImageLoader }],
   templateUrl: './introduction.component.html',
   styleUrls: ['./introduction.component.scss'],
   animations: [SlideLeftToRightAnimation.slideLeftToRight],

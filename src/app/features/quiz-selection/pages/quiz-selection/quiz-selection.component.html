@@ -9,6 +9,8 @@
           <img
             class="qd-brand__img"
             src="assets/images/angular-quiz-platform-logo.webp"
+            srcset="assets/images/angular-quiz-platform-logo-330.webp 330w, assets/images/angular-quiz-platform-logo.webp 495w"
+            sizes="(max-width: 760px) 117px, 172px"
             width="495"
             height="144"
             alt="Angular Quiz Platform"
@@ -324,24 +326,37 @@
             <!-- Use separate eager/lazy image branches: NgOptimizedImage initializes loading only once. Eager tiles do not compete with the priority header logo. -->
             @if (i < priorityTileCount) {
               <span class="quiz-tile__media">
-                <img
-                  class="quiz-tile__image"
-                  [ngSrc]="tileImageUrl(quiz)"
-                  fill
-                  alt=""
-                  aria-hidden="true"
-                  loading="eager"
-                />
+                <!-- The image is keyed on its URL: the URL changes once the API answers (placeholder, then the real image), and
+                     NgOptimizedImage does not allow ngSrcset / sizes / disableOptimizedSrcset to change after init, so a new URL gets a fresh <img>.
+                     $any(): ngSrcset is typed string, but it must be undefined (not "") for tiles without thumbnails. -->
+                @for (url of [tileImageUrl(quiz)]; track url) {
+                  <img
+                    class="quiz-tile__image"
+                    [ngSrc]="url"
+                    [ngSrcset]="$any(tileSrcset(url))"
+                    [sizes]="tileSizes(url)"
+                    [disableOptimizedSrcset]="!tileSrcset(url)"
+                    fill
+                    alt=""
+                    aria-hidden="true"
+                    loading="eager"
+                  />
+                }
               </span>
             } @else {
               <span class="quiz-tile__media">
-                <img
-                  class="quiz-tile__image"
-                  [ngSrc]="tileImageUrl(quiz)"
-                  fill
-                  alt=""
-                  aria-hidden="true"
-                />
+                @for (url of [tileImageUrl(quiz)]; track url) {
+                  <img
+                    class="quiz-tile__image"
+                    [ngSrc]="url"
+                    [ngSrcset]="$any(tileSrcset(url))"
+                    [sizes]="tileSizes(url)"
+                    [disableOptimizedSrcset]="!tileSrcset(url)"
+                    fill
+                    alt=""
+                    aria-hidden="true"
+                  />
+                }
               </span>
             }
 

@@ -37,6 +37,7 @@ import { SelectedOptionService } from '@features/topic-quiz/session/state/select
 import { ThemeService } from '@shared/services/ui/theme.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 import { swallow } from '@shared/utils/error-logging';
+import { clearCelebrated } from '../statistics/congratulations-celebration';
 
 @Component({
   selector: 'aqp-results-return',
@@ -282,5 +283,7 @@ export class ReturnComponent implements OnInit {
     } catch (err: unknown) {
       swallow('return.component.ts', err);
     }
+    // restarting from Results does not mint a new attempt id: forget the celebrated attempt so the next passing completion celebrates again (TODO #22)
+    clearCelebrated();
   }
 }

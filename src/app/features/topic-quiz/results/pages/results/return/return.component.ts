@@ -38,6 +38,7 @@ import { ThemeService } from '@shared/services/ui/theme.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 import { swallow } from '@shared/utils/error-logging';
 import { clearCelebrated } from '../statistics/congratulations-celebration';
+import { clearRingAnimated } from '../statistics/score-visual/ring-animation';
 
 @Component({
   selector: 'aqp-results-return',
@@ -285,5 +286,6 @@ export class ReturnComponent implements OnInit {
     }
     // restarting from Results does not mint a new attempt id: forget the celebrated attempt so the next passing completion celebrates again (TODO #22)
     clearCelebrated();
+    clearRingAnimated(); // and the score ring (TODO #23)
   }
 }

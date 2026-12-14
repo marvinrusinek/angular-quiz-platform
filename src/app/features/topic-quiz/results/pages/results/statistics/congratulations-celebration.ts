@@ -52,7 +52,7 @@ export function clearCelebrated(): void {
  * shown. The animation starts two frames after the hold so the group's exposed-text fit (which measures client rectangles, transforms included) has run at full size.
  * When it ends nothing is left on the image. Returns a cancel function (kills the tweens and clears the image) for component destruction or a re-created image.
  */
-export function celebrateCongratulations(img: HTMLImageElement, gsapPromise: Promise<Gsap | null>): () => void {
+export function celebrateCongratulations(img: HTMLImageElement, gsapPromise: Promise<Gsap | null>, onStart: () => void = () => undefined): () => void {
   let cancelled = false;
   let scaleTween: Tween | null = null;
   let fadeTween: Tween | null = null;
@@ -74,6 +74,7 @@ export function celebrateCongratulations(img: HTMLImageElement, gsapPromise: Pro
     if (cancelled) return;
     if (!gsap) {
       release(); // GSAP slow or failed: the image is shown as it is
+      onStart(); // nothing will play: do not keep the score ring waiting for it (TODO #23)
       return;
     }
     gsapRef = gsap;
@@ -90,6 +91,7 @@ export function celebrateCongratulations(img: HTMLImageElement, gsapPromise: Pro
         }
       }
     );
+    onStart(); // the score ring starts 0.2 s after this (TODO #23)
     fadeTween = gsap.to(img, {
       opacity: 1,
       duration: CELEBRATION_FADE_DURATION,
@@ -108,6 +110,7 @@ export function celebrateCongratulations(img: HTMLImageElement, gsapPromise: Pro
 
   return () => {
     cancelled = true;
+    onStart(); // a cancelled celebration must not keep the ring waiting either
     scaleTween?.kill();
     fadeTween?.kill();
     scaleTween = fadeTween = null;

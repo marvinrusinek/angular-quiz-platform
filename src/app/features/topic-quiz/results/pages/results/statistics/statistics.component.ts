@@ -56,6 +56,15 @@ export class StatisticsComponent implements OnInit {
   /** The Congratulations image (only rendered for an excellent score, i.e. a pass by the existing rules): TODO #22 celebrates it, once per passing attempt. */
   private readonly congratsImg = viewChild<ElementRef<HTMLImageElement>>('congratsImg');
   private cancelCelebration: (() => void) | null = null;
+  /** TODO #23: resolved when the Congratulations animation starts (or can not play); the score ring starts 0.2 s after it. */
+  private congratsStarted: () => void = () => undefined;
+  private readonly congratsStartedPromise = new Promise<void>((resolve) => (this.congratsStarted = resolve));
+  /** Snapshot at creation: will the Congratulations animation play for this attempt (it has not celebrated yet, motion is allowed)? */
+  private readonly congratsMayPlay = this.congratsCanPlayNow();
+  /** The attempt the score ring and the celebration are keyed on. */
+  readonly attemptId = this.quizService.getCurrentAttemptId?.() || 'attempt'; // (optional call: some unit-test doubles of QuizService have no attempt id)
+  /** For the score ring: when the Congratulations animation is going to play, the ring waits for it to begin (then adds 0.2 s); otherwise it starts at once. */
+  readonly ringStartAfter = computed<Promise<void> | null>(() => (this.feedbackLevel() === 'excellent' && this.congratsMayPlay ? this.congratsStartedPromise : null));
 
   // ── inputs ──────────────────────────────────────────────────────
   // Signal input aliased to "quizId" so parent template binding stays the same.
@@ -250,17 +259,21 @@ export class StatisticsComponent implements OnInit {
     this.initComponent();
   }
 
+  private congratsCanPlayNow(): boolean {
+    if (typeof window === 'undefined' || !window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    return !hasCelebrated(this.quizService.getCurrentAttemptId?.() || 'attempt');
+  }
+
   /** Plays the celebration for this attempt's Congratulations image, at most once (the attempt is marked before it plays, so a refresh mid-animation does not replay). */
   private celebrate(img: HTMLImageElement): void {
     this.cancelCelebration?.(); // a re-created image (a section switch) takes over from a running one
     this.cancelCelebration = null;
     // reduced motion is the application's animation preference: no animation, and nothing is hidden
     if (typeof window === 'undefined' || !window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const attemptId = this.quizService.getCurrentAttemptId?.() || 'attempt'; // (optional call: some unit-test doubles of QuizService have no attempt id)
-    if (hasCelebrated(attemptId)) return;
-    markCelebrated(attemptId);
+    if (hasCelebrated(this.attemptId)) return;
+    markCelebrated(this.attemptId);
     const gsapPromise = import('gsap').then((m) => m.gsap).catch(() => null); // the lazy GSAP chunk
-    this.cancelCelebration = celebrateCongratulations(img, gsapPromise);
+    this.cancelCelebration = celebrateCongratulations(img, gsapPromise, () => this.congratsStarted());
   }
 
   calculateElapsedTime(): void {

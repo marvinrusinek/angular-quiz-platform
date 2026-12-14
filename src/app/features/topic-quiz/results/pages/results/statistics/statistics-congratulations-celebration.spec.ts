@@ -210,6 +210,37 @@ describe('Results: the Congratulations image celebrates a passing attempt (TODO 
     expect(cancel).toHaveBeenCalled();
   });
 
+  describe('coordination with the score ring (TODO #23)', () => {
+    it('hands the ring a gate that resolves when the celebration begins, only when it is going to play (an excellent score, not yet celebrated, motion allowed)', async () => {
+      const { fixture } = build(7, 7);
+      const gate = fixture.componentInstance.ringStartAfter();
+      expect(gate).not.toBeNull();
+      let open = false;
+      void gate!.then(() => (open = true));
+      await Promise.resolve();
+      expect(open).toBe(false); // not before the celebration begins
+      const onStart = celebrate.mock.calls[0][2] as () => void; // the callback the celebration calls when it starts
+      onStart();
+      await Promise.resolve();
+      expect(open).toBe(true);
+    });
+
+    it('gives the ring no gate (it starts at once) when no Congratulations animation will play: a Not Bad or Try Again score, an already celebrated attempt, reduced motion', () => {
+      expect(build(5, 7).fixture.componentInstance.ringStartAfter()).toBeNull();
+      expect(build(2, 7).fixture.componentInstance.ringStartAfter()).toBeNull();
+      build(7, 7, 'att_1'); // celebrates and marks
+      expect(build(7, 7, 'att_1').fixture.componentInstance.ringStartAfter()).toBeNull(); // the refreshed page
+      mockMotion(true);
+      expect(build(7, 7, 'att_new').fixture.componentInstance.ringStartAfter()).toBeNull();
+    });
+
+    it('passes the attempt id to the ring', () => {
+      const { root } = build(7, 7, 'att_ring');
+      expect(root.querySelector('aqp-score-visual')).not.toBeNull();
+      expect(sessionStorage.getItem('ringAnimatedAttempt')).toBe('att_ring'); // the ring marked the attempt it was given
+    });
+  });
+
   it('changes nothing else: the feedback group, its exposed text and the score sentence are as before', () => {
     const { root } = build(7, 7);
     const group = root.querySelector('.score-feedback-group') as HTMLElement;

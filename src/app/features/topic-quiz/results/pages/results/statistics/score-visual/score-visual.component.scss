@@ -38,9 +38,8 @@
       fill: none;
       stroke-width: 12;
       stroke-linecap: round;
-      transition:
-        stroke-dashoffset 1.5s ease-out,
-        stroke 0.5s ease;
+      // the fill itself is GSAP (ring-animation.ts, TODO #23): a CSS transition on stroke-dashoffset would fight it, so only the colour transitions here
+      transition: stroke 0.5s ease;
       // Circumference = 2 * PI * 60 ≈ 377
     }
 

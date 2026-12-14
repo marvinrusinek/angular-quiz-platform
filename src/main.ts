@@ -24,6 +24,7 @@ import {
   installGlobalErrorLogging
 } from '@shared/utils/error-logging';
 import { installCloudflareAnalytics } from '@shared/utils/cloudflare-analytics';
+import { isQuizSelectionPath, warmGsap } from './app/features/quiz-selection/pages/quiz-selection/logo-entrance';
 import {
   provideApiBaseUrl,
   provideInterviewApiBaseUrl
@@ -36,6 +37,9 @@ installGlobalErrorLogging();
 // Non-critical and self-contained: loads the Cloudflare beacon on the production host only,
 // never throws, and does not wait on anything before Angular bootstraps.
 installCloudflareAnalytics();
+// TODO #21: opening Quiz Selection directly: start fetching the lazy GSAP chunk now, in parallel with the app starting up, so it is ready before the header logo's
+// first paint (see features/quiz-selection/pages/quiz-selection/logo-entrance.ts). Every other page skips it.
+if (isQuizSelectionPath(location.pathname, new URL(document.baseURI).pathname)) warmGsap();
 
 bootstrapApplication(AppComponent, {
   providers: [

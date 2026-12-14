@@ -1216,17 +1216,13 @@ aqp-quiz-selection {
   }
 }
 
-// One-time header branding entrance. The logo reuses the shared `slideUp` (the
-// same fade + rise the Results card, and so its logo, plays; see styles.scss).
+// One-time header branding entrance. The logo's entrance is GSAP (logo-entrance.ts, TODO #21: opacity and scale on the image inside the wrapper), no longer a CSS
+// animation here; the shared `slideUp` keyframes stay for the Results card (see styles.scss).
 // The header holds no exposed-text overlay. The slogan reuses this page's `qd-word-in`, as one piece.
 .quiz-dashboard {
   // Fill mode BACKWARDS, not both: the end state of these animations is the natural style, and "both" left the finished animation
-  // applying an identity transform to the logo and the slogan for as long as the page is open (computed transform matrix(1,0,0,1,0,0)
-  // instead of none), on exactly the two elements Narrator traverses badly, while the header buttons (opacity-only animation) have none.
-  .qd-brand__name {
-    animation: slideUp 0.5s ease-out backwards;
-  }
-
+  // applying an identity transform to the slogan (and the logo, then also CSS-animated) for as long as the page is open (computed transform
+  // matrix(1,0,0,1,0,0) instead of none), on exactly the two elements Narrator traverses badly. The logo's GSAP entrance clears its props at the end for the same reason.
   .qd-brand__tagline::before {
     animation: qd-hero-fade 500ms ease-out 200ms both;
   }
@@ -1634,7 +1630,6 @@ aqp-quiz-selection {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .quiz-dashboard .qd-brand__name,
   .quiz-dashboard .qd-brand__tagline::before,
   .quiz-dashboard .qd-brand__tagline,
   .quiz-dashboard .qd-header__actions,

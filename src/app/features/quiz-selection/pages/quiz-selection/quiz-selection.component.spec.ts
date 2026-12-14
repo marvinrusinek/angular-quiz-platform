@@ -1481,19 +1481,16 @@ describe('QuizSelectionComponent — tile keyboard accessibility', () => {
       expect(rule).not.toContain('animation');
     });
 
-    it('releases the logo and the slogan once their entrance has played (fill mode backwards, never both/forwards)', () => {
+    it('releases the slogan once its entrance has played (fill mode backwards, never both/forwards), and the logo wrapper has no CSS animation (its entrance is GSAP)', () => {
       const sheet = readFileSync(
         join(__dirname, 'quiz-selection.component.scss'),
         'utf8'
       );
-      for (const declaration of [
-        'animation: slideUp 0.5s ease-out backwards;',
-        'animation: qd-word-in 640ms cubic-bezier(0.22, 1, 0.36, 1) 250ms backwards;'
-      ]) {
-        expect(sheet).toContain(declaration);
-      }
-      // and no entrance animation on these two keeps a fill of both/forwards
-      expect(sheet).not.toContain('animation: slideUp 0.5s ease-out both');
+      expect(sheet).toContain('animation: qd-word-in 640ms cubic-bezier(0.22, 1, 0.36, 1) 250ms backwards;');
+      // the logo wrapper is animated by GSAP (logo-entrance.ts), not by a CSS animation layered under it
+      expect(sheet).not.toContain('animation: slideUp');
+      expect(sheet).not.toMatch(/\.qd-brand__name\s*\{[^}]*animation:/);
+      // and no entrance animation on the slogan keeps a fill of both/forwards
       expect(sheet).not.toContain(
         'animation: qd-word-in 640ms cubic-bezier(0.22, 1, 0.36, 1) 250ms both'
       );
@@ -1683,6 +1680,51 @@ describe('QuizSelectionComponent — tile keyboard accessibility', () => {
     it('is not focused by the page itself', () => {
       const { fixture } = render();
       expect(document.activeElement).not.toBe(wrapper(fixture));
+    });
+
+    describe('GSAP entrance (TODO #21)', () => {
+      const realMatchMedia = window.matchMedia;
+      const mockMotion = (reduced: boolean): void => {
+        window.matchMedia = ((q: string) => ({ matches: q.includes('prefers-reduced-motion') ? reduced : false, media: q, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined, onchange: null, dispatchEvent: () => false })) as unknown as typeof window.matchMedia;
+      };
+      afterEach(() => {
+        window.matchMedia = realMatchMedia;
+        jest.restoreAllMocks();
+      });
+
+      it('animates the IMAGE once (never the focusable wrapper), however often the page updates, and changes nothing the wrapper or the image carries for Narrator', async () => {
+        mockMotion(false);
+        const { gsap } = await import('gsap');
+        const fromTo = jest.spyOn(gsap, 'fromTo');
+        const { fixture } = render();
+        const img = wrapper(fixture).querySelector('img') as HTMLImageElement;
+        const attrsBefore = [wrapper(fixture).outerHTML.replace(/ style="[^"]*"/g, '')];
+        for (let i = 0; i < 20 && !fromTo.mock.calls.some((c) => c[0] === img); i++) await new Promise((r) => setTimeout(r, 20));
+        expect(fromTo.mock.calls.filter((c) => c[0] === img)).toHaveLength(1);
+        expect(fromTo.mock.calls.some((c) => c[0] === wrapper(fixture))).toBe(false); // the wrapper (Narrator's focus target and rectangle) is never transformed
+        // theme changes, repeated change detection and unrelated updates do not replay it
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.documentElement.setAttribute('data-theme', 'light');
+        fixture.detectChanges();
+        fixture.detectChanges();
+        await new Promise((r) => setTimeout(r, 60));
+        expect(fromTo.mock.calls.filter((c) => c[0] === img)).toHaveLength(1);
+        expect([wrapper(fixture).outerHTML.replace(/ style="[^"]*"/g, '')]).toEqual(attrsBefore);
+        expect(wrapper(fixture).getAttribute('tabindex')).toBe('-1');
+        expect(img.getAttribute('alt')).toBe('Angular Quiz Platform');
+        expect(wrapper(fixture).getAttribute('style')).toBeNull();
+      });
+
+      it('reduced motion: no entrance, the logo is untouched', async () => {
+        mockMotion(true);
+        const { gsap } = await import('gsap');
+        const fromTo = jest.spyOn(gsap, 'fromTo');
+        const { fixture } = render();
+        await new Promise((r) => setTimeout(r, 60));
+        const img = wrapper(fixture).querySelector('img') as HTMLImageElement;
+        expect(fromTo.mock.calls.some((c) => c[0] === img)).toBe(false);
+        expect(img.getAttribute('style')).toBeNull();
+      });
     });
 
     it('suppresses the browser focus outline on the logo wrapper only (stylesheet)', () => {

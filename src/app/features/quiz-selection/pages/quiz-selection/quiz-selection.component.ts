@@ -1,8 +1,11 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
+  ElementRef,
   inject,
   Injector,
   OnInit,
@@ -85,6 +88,7 @@ import { DashboardFeatureCardsComponent } from '../../components/dashboard-featu
 import { DashboardProgressComponent } from '../../components/dashboard-progress/dashboard-progress.component';
 import { CountUpDirective } from '../../../../directives/count-up.directive';
 import { TileEntranceDirective } from '../../../../directives/tile-entrance.directive';
+import { gsapIfLoaded, playLogoEntrance } from './logo-entrance';
 import { openImagePreview } from '../../../../components/dialogs/image-preview-dialog/open-image-preview';
 import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
@@ -146,6 +150,11 @@ import {
 export class QuizSelectionComponent implements OnInit {
   // ── injects ─────────────────────────────────────────────────────
   private readonly injector = inject(Injector);
+  /** Null when the component is created outside a view (some unit tests): there is then no logo to animate. */
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef, { optional: true });
+  private readonly destroyRef = inject(DestroyRef);
+  /** TODO #21: the header logo's GSAP entrance (see logo-entrance.ts); runs once, in this component's first render. */
+  private readonly logoEntrance = this.startLogoEntrance();
   private readonly quizService = inject(QuizService);
   private readonly achievementService = inject(AchievementService);
   private readonly progressService = inject(ProgressService);
@@ -1090,6 +1099,26 @@ export class QuizSelectionComponent implements OnInit {
    */
   tileSizes(url: string): string | undefined {
     return this.tileSrcset(url) ? '(max-width: 760px) 300px, 150px' : undefined;
+  }
+
+  private startLogoEntrance(): void {
+    // no entrance under prefers-reduced-motion (the application's own animation preference is that media query), or without matchMedia
+    if (!this.host || typeof window === 'undefined' || !window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const gsapPromise = import('gsap').then((m) => m.gsap).catch(() => null); // the lazy GSAP chunk; the logo is never hidden while it loads
+    let painted = false;
+    requestAnimationFrame(() => (painted = true)); // set at the start of the frame that first paints this component's DOM
+    const play = (): boolean => {
+      const img = this.host?.nativeElement.querySelector<HTMLElement>('.qd-brand__img');
+      if (!img) return false;
+      this.destroyRef.onDestroy(playLogoEntrance(img, gsapPromise, () => painted, gsapIfLoaded()));
+      return true;
+    };
+    // A microtask, not a render hook: the component's template is created in the same task as its constructor, and a microtask runs before the browser paints it,
+    // whereas afterNextRender fires a tick later, after the logo has already been painted (measured: about 90 ms), which made the entrance start too late.
+    // If the logo is not there yet for any reason, the first render hook tries once more.
+    queueMicrotask(() => {
+      if (!play()) afterNextRender(() => void play(), { injector: this.injector });
+    });
   }
 
   /** Accessible name of a tile's image preview button. */

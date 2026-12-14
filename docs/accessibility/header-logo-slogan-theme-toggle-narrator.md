@@ -68,3 +68,34 @@ Up Arrow goes back the same way. The logo is not a Tab stop; the first Tab stop 
 
 Issue #18 (`issue-18-narrator-image-repeat.md`): a topic image is sometimes announced several times. The leading-image finding above is a
 possible related mechanism but is not proven for that page.
+
+## Logo entrance: GSAP (TODO #21)
+
+The header logo's entrance is GSAP (`features/quiz-selection/pages/quiz-selection/logo-entrance.ts`, wired in `quiz-selection.component.ts`), replacing the CSS
+`animation: slideUp 0.5s ease-out backwards` that used to sit on `.qd-brand__name`. The shared `slideUp` keyframes stay (the Results card uses them), and the slogan's
+CSS entrance is untouched.
+
+- **What animates:** the `<img class="qd-brand__img">` inside the wrapper, never the focusable wrapper `.qd-brand__name` (the element Narrator moves focus onto, whose box is
+  its rectangle). Measured in the real page: the wrapper's transform stays `none` and its width constant for the whole entrance. When it ends nothing is left on the image
+  (`clearProps`: no opacity, no transform, not even an identity matrix, the failure mode recorded above for `animation-fill-mode: both`). `tabindex="-1"`, the alt text and the
+  slogan overlay are unchanged.
+- **Configuration:** scale 0.85 to 1, opacity to 1, **850 ms, `power3.inOut`**, centred (`transformOrigin: 50% 50%`). No bounce, rotation or overshoot.
+- **Plays once** per component instance: not on theme changes, the hamburger menu, search / sort / filter or the image preview dialog (none of them recreates the header).
+  `prefers-reduced-motion` (the app's animation preference): no entrance and no GSAP warm-up. The tween is killed and the image cleared on destroy.
+- **LCP:** the LCP element on `/quiz` is the hero `<h1>` (measured on desktop and phone, dev server and the live build), not the logo, so the fade cannot affect LCP.
+- **Never hidden while GSAP loads, never blank.** If GSAP can be used before the logo's first paint, the entrance runs from opacity 0. If GSAP arrives after the logo has
+  already painted (the usual case when the API answers faster than the GSAP chunk downloads), the same 850 ms ease runs from a gentler start (scale 0.92, opacity 0.7: a 3 px,
+  30 % step) so there is no abrupt shrink or blink. If GSAP cannot be loaded the logo simply shows.
+
+### Why the start timing looks the way it does (findings)
+
+- `afterNextRender` fires about 90 ms AFTER the browser has painted the logo (component DOM is created in one task, the first change-detection tick comes later), so the
+  start is queued as a microtask in the constructor's task instead, with the first render hook as a fallback.
+- `await import('gsap')` settles after the first frame even when the chunk is already loaded, so the component also reads the module synchronously (`gsapIfLoaded()`) once an
+  early fetch has finished. `main.ts` calls `warmGsap()` at bootstrap, only when the page being opened is Quiz Selection (`isQuizSelectionPath`), so no other page pays for it.
+- GSAP renders a new tween's first frame lazily (next tick); `lazy: false` writes the starting state at once so no frame can show the logo at full size before it starts.
+- Locally the entrance usually takes the gentle path (the API is faster than the chunk); on a real network with a slower API the clean opacity-0 path should be more common.
+  The earlier variant that SKIPPED the entrance when GSAP was late made it invisible in practice, which is why the gentle path exists.
+
+Tests: `logo-entrance.spec.ts` (both paths, the end state with nothing left, GSAP failure, cancel / cleanup, the base-path logic) and the logo block in
+`quiz-selection.component.spec.ts` (the image is animated once and never the wrapper, no replay on theme changes or repeated change detection, reduced motion).

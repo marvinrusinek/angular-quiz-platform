@@ -198,9 +198,9 @@
 <h2>⚡ Performance Optimization</h2>
 
 <ul>
-  <li><strong>Lazy loading:</strong> Route-level code splitting and injectAsync() for optional services.</li>
+  <li><strong>Lazy loading:</strong> Route-level code splitting and <code>injectAsync()</code> for optional services.</li>
   <li><strong>Intelligent prefetching:</strong> Topic Quiz session prefetching that respects Save-Data and slow connections.</li>
-  <li><strong>Efficient rendering:</strong> Angular Signals, zoneless change detection, OnPush and selective @defer usage.</li>
+  <li><strong>Efficient rendering:</strong> Angular Signals, zoneless change detection, OnPush and selective <code>@defer</code> usage.</li>
   <li><strong>Animation efficiency:</strong> Lazy-loaded GSAP, reduced-motion support and lifecycle cleanup.</li>
   <li><strong>Offline and repeat-visit performance:</strong> PWA service worker caching.</li>
   <li><strong>Production optimization:</strong> Angular build optimization and tree shaking.</li>
@@ -403,7 +403,7 @@ npm install</code></pre>
   <li><strong>Accessibility:</strong> Improve Windows Narrator compatibility, keyboard navigation, focus management, and accessible animations.</li>
   <li><strong>Interview Analytics:</strong> Expand performance insights and personalized practice recommendations.</li>
   <li><strong>Quiz Content:</strong> Add advanced Angular questions, practical code examples, and real-world scenarios.</li>
-  <li><strong>Angular APIs:</strong> Evaluate Resource APIs (resource(), rxResource(), httpResource()) and appropriate reactive patterns.</li>
+  <li><strong>Angular APIs:</strong> Evaluate Resource APIs (<code>resource()</code>, <code>rxResource()</code>, <code>httpResource()</code>) and appropriate reactive patterns.</li>
   <li><strong>API Documentation:</strong> Evaluate OpenAPI/Swagger for the Node/Express and Spring Boot REST APIs.</li>
   <li><strong>Backend Architecture:</strong> Evaluate service boundaries, API Model-Adapter patterns, and selective microservice improvements.</li>
   <li><strong>Quality:</strong> Expand automated accessibility, security, performance, and regression testing.</li>

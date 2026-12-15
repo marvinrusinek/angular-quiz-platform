@@ -124,4 +124,17 @@ describe('score counters: counted up by the ring tween (TODO #24)', () => {
     (animate.mock.calls[0][5] as (r: number) => void)(0.3);
     expect(icons()).toEqual(before);
   });
+
+  it('a final score of 100 % gets the smaller three-digit size from the FINAL value (set while the visible number is still 0, so it cannot jump when the count reaches 100); other scores do not', () => {
+    const full = render({ pct: 100, correct: 7, incorrect: 0, timedOut: 0, unanswered: 0 });
+    const pctEl = full.root.querySelector('.percentage') as HTMLElement;
+    expect(pctEl.textContent!.trim()).toBe('0%'); // held at 0
+    expect(pctEl.classList.contains('percentage--full')).toBe(true);
+    (animate.mock.calls[0][5] as (r: number) => void)(0.5);
+    expect(pctEl.classList.contains('percentage--full')).toBe(true); // unchanged mid-count
+    for (const pct of [0, 82, 99]) {
+      const other = render({ pct, correct: 5, incorrect: 1, timedOut: 0, unanswered: 0 }, `att_full_${pct}`);
+      expect(other.root.querySelector('.percentage')!.classList.contains('percentage--full')).toBe(false);
+    }
+  });
 });

@@ -13,9 +13,11 @@ import {
   viewChild
 } from '@angular/core';
 
+type Gsap = typeof import('gsap').gsap;
 import { MatIcon } from '@angular/material/icon';
 
 import { IntroExposedTextDirective } from '../../../../../../../directives/intro-exposed-text.directive';
+import { revealStars, STARS_GSAP_WAIT_MS } from './star-reveal';
 import { animateRing, hasRingAnimated, markRingAnimated, ringOffsetFor } from './ring-animation';
 
 /**
@@ -51,6 +53,9 @@ export class ScoreVisualComponent implements OnInit {
   private readonly unansweredEl = viewChild<ElementRef<HTMLElement>>('unansweredEl');
   /** True while the ring is held EMPTY for its fill animation (decided before the first render, so the final ring never flashes first). */
   protected readonly ringHeld = signal(false);
+  /** TODO #25: true while the stars wait for the ring / counters to finish and then reveal one by one (held from the start together with the ring). */
+  protected readonly starsHeld = signal(false);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   /** The dash offset bound in the template: empty while held, else the final progress. GSAP writes the style itself while it fills. */
   readonly ringOffset = computed(() => (this.ringHeld() ? ringOffsetFor(0) : ringOffsetFor(this.percentage())));
   /** The visible percentage: 0 while held, else the final value. (The text Narrator reads, circleAria, is always final.) */
@@ -84,27 +89,89 @@ export class ScoreVisualComponent implements OnInit {
   readonly circleAria = computed(() => $localize`${this.percentage()}% Score`);
 
   private cancelRing: (() => void) | null = null;
+  private cancelStars: (() => void) | null = null;
+
+  private destroyed = false;
+  private starsStarted = false;
+  private starsTimer: ReturnType<typeof setTimeout> | null = null;
+
+  private clearStarsTimer(): void {
+    if (this.starsTimer !== null) clearTimeout(this.starsTimer);
+    this.starsTimer = null;
+  }
 
   ngOnInit(): void {
     // TODO #23: decided here, before the first render, so a ring that will animate starts empty instead of flashing full. Reduced motion (the application's animation
     // preference), a ring already animated for this attempt (a refresh, a theme change, a section switch) and a 0 % ring all just show the final ring.
+    if (typeof window === 'undefined' || !window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const attemptId = this.attemptId();
-    if (!attemptId || typeof window === 'undefined' || !window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (hasRingAnimated(attemptId)) return;
-    markRingAnimated(attemptId); // before it plays: a refresh mid-animation does not replay it
-    if (!this.hasAnythingToAnimate()) return; // every value is 0: nothing to fill or count
+    // The ring and the counters play once per attempt (the persistent marker); the STARS (TODO #25) are decoupled from it: they play for every new component instance (a
+    // completed quiz AND a refresh / revisit), once per instance, and never again for a theme change (no new instance). When the ring plays, the stars wait for it to finish.
+    const ringPlays = !!attemptId && !hasRingAnimated(attemptId);
+    if (ringPlays) markRingAnimated(attemptId); // before it plays: a refresh mid-animation does not replay it
+    const gsapPromise = import('gsap').then((m) => m.gsap).catch(() => null); // the lazy GSAP chunk, shared by the ring, the counters and the stars
+    this.starsHeld.set(true);
+    this.destroyRef.onDestroy(() => {
+      this.destroyed = true;
+      this.clearStarsTimer();
+      this.cancelRing?.();
+      this.cancelStars?.();
+    });
+    if (!ringPlays || !this.hasAnythingToAnimate()) {
+      // no ring / counter animation (a refresh, or nothing to count): the stars start as soon as the component has rendered and GSAP is ready
+      afterNextRender(() => this.startStars(gsapPromise), { injector: this.injector });
+      return;
+    }
     this.ringHeld.set(true);
-    const gsapPromise = import('gsap').then((m) => m.gsap).catch(() => null); // the lazy GSAP chunk
     afterNextRender(() => {
       const ring = this.ringEl()?.nativeElement;
       if (!ring) {
         this.ringHeld.set(false);
+        this.starsHeld.set(false);
         return;
       }
-      this.cancelRing = animateRing(ring, ringOffsetFor(this.percentage()), gsapPromise, this.ringStartAfter(), () => this.ringHeld.set(false), (ratio) => this.writeCounters(ratio));
+      this.cancelRing = animateRing(
+        ring,
+        ringOffsetFor(this.percentage()),
+        gsapPromise,
+        this.ringStartAfter(),
+        (animated) => {
+          this.ringHeld.set(false);
+          // the stars start when the ring has ACTUALLY finished (not on a timer); if the ring / GSAP failed, or the fill was skipped, the final stars are shown at once
+          if (animated) this.startStars(gsapPromise);
+          else this.starsHeld.set(false);
+        },
+        (ratio) => this.writeCounters(ratio)
+      );
     }, { injector: this.injector }); // ngOnInit is not an injection context
-    this.destroyRef.onDestroy(() => this.cancelRing?.());
   }
+  /** Runs the sequential star reveal with the SAME GSAP promise as the ring (no second load); any problem shows the final stars. */
+  private startStars(gsapPromise: Promise<Gsap | null>): void {
+    if (this.starsStarted) return; // once per component instance
+    this.starsStarted = true;
+    // bounded wait: the stars are never held invisible for longer than this while GSAP loads (after it, the final stars are shown)
+    // The timer is cleared as soon as GSAP settles (resolved or rejected) and when the component is destroyed, so it never outlives its purpose.
+    const timeout = new Promise<null>((resolve) => {
+      this.starsTimer = setTimeout(() => resolve(null), STARS_GSAP_WAIT_MS);
+    });
+    const bounded = Promise.race([gsapPromise.catch(() => null), timeout]);
+    void bounded.then((gsap) => {
+      this.clearStarsTimer();
+      const stars = Array.from(this.host.nativeElement.querySelectorAll<HTMLElement>('.star-visible .star'));
+      if (!gsap || stars.length === 0 || this.destroyed) {
+        this.starsHeld.set(false);
+        return;
+      }
+      this.cancelStars = revealStars(
+        stars,
+        this.starCount(),
+        gsap,
+        () => this.starsHeld.set(false),
+        () => this.starsHeld.set(false)
+      );
+    });
+  }
+
   private hasAnythingToAnimate(): boolean {
     return [this.percentage(), this.correctCount(), this.incorrectCount(), this.timedOutCount(), this.unansweredCount()].some((n) => n > 0);
   }

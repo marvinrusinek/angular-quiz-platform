@@ -67,6 +67,7 @@
       font-weight: 800;
       color: vars.$dark-blue;
       line-height: 1;
+      padding: 5px 0; // a little vertical breathing room around the value; the value + label are still centred together by .score-value
       font-variant-numeric: tabular-nums;
 
       // TODO #24: width reserved at the final value (zero-height hidden copy), so counting never shifts the ring's number.
@@ -76,6 +77,12 @@
         height: 0;
         overflow: hidden;
         visibility: hidden;
+      }
+
+      // A final score of 100 % (decided from the FINAL percentage input, never the animated counter, so the size cannot change when the count reaches 100) is
+      // three digits wide and would touch the ring's stroke at the normal size: 36px (about 6/7 of 42px), scaled the same way at the smaller breakpoints below.
+      &.percentage--full {
+        font-size: 36px;
       }
 
       // Animated count-up effect handled by component
@@ -124,26 +131,13 @@
     display: contents;
   }
 
+  // TODO #25: while the sequential reveal is pending (GSAP animates the stars once the ring and counters have finished) the stars keep their boxes but are not drawn.
+  &.stars-held .star {
+    visibility: hidden;
+  }
+
   .star {
     font-size: 32px;
-    transition: transform 0.3s ease;
-    animation: starReveal 0.3s ease-out both;
-
-    &:nth-child(1) {
-      animation-delay: 0.6s;
-    }
-    &:nth-child(2) {
-      animation-delay: 0.7s;
-    }
-    &:nth-child(3) {
-      animation-delay: 0.8s;
-    }
-    &:nth-child(4) {
-      animation-delay: 0.9s;
-    }
-    &:nth-child(5) {
-      animation-delay: 1s;
-    }
 
     &.filled {
       filter: drop-shadow(0 2px 4px rgba(240, 161, 33, 0.4));
@@ -153,17 +147,6 @@
       opacity: 0.3;
       filter: grayscale(1);
     }
-  }
-}
-
-@keyframes starReveal {
-  from {
-    opacity: 0;
-    transform: scale(0) rotate(-30deg);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) rotate(0);
   }
 }
 
@@ -327,6 +310,10 @@
 @media (max-width: 600px) {
   .circular-score .score-value .percentage {
     font-size: 34px;
+
+    &.percentage--full {
+      font-size: 29px;
+    }
   }
 }
 
@@ -337,6 +324,10 @@
 
     .score-value .percentage {
       font-size: 32px;
+
+      &.percentage--full {
+        font-size: 27px;
+      }
     }
   }
 

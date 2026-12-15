@@ -27,7 +27,7 @@
       />
     </svg>
     <div class="score-value">
-      <div class="percentage" #pctEl [attr.data-final]="percentage() + '%'">{{ shownPercentage() }}%</div>
+      <div class="percentage" [class.percentage--full]="percentage() >= 100" #pctEl [attr.data-final]="percentage() + '%'">{{ shownPercentage() }}%</div>
       <div class="label" data-intro-font-ref>Score</div>
     </div>
   </div>
@@ -65,7 +65,7 @@
      stars are hidden from AT as one unit and the wrapper holds ONE text node, "N Stars" ("1 Star" for one),
      from starsAria() (see IntroExposedTextDirective), so Narrator reads just the rating, once, and the
      highlight is sized to the visible star row. -->
-<div class="star-rating">
+<div class="star-rating" [class.stars-held]="starsHeld()">
   <span class="star-icons">
     <span class="star-visible" data-intro-visible aria-hidden="true">
       @for (star of [1, 2, 3, 4, 5]; track star; let first = $first) {

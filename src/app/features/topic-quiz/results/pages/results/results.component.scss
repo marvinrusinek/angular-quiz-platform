@@ -10,7 +10,8 @@
   justify-content: center;
   width: 100%; // Ensure full width in flex container
   min-height: 100vh;
-  background: linear-gradient(135deg, #74ebd5 0%, #9face6 100%);
+  // The shared theme variables (src/styles.scss), like the Quiz page.
+  background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
   padding: 20px;
   box-sizing: border-box;
   animation: fadeIn 0.6s ease-out;
@@ -35,12 +36,13 @@ mat-card {
   padding: 20px 24px; // Reduced top padding to move header up
 
   // Glassmorphism - Consistent with QuizComponent
-  background: rgba(255, 255, 255, 0.75) !important;
+  background: var(--bg-card-alpha) !important;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.6);
+  border: 1px solid var(--bg-card-border);
   border-radius: 16px;
-  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+  box-shadow: var(--shadow-glass);
+  color: var(--text-primary);
 
   animation: slideUp 0.5s ease-out;
 }
@@ -52,8 +54,8 @@ mat-card {
 // ============================================================
 .results-header {
   display: grid;
-  // Allocation: Hamburger | Title (Flexible) | Logo
-  grid-template-columns: 80px 1fr 170px;
+  // Allocation: Hamburger + theme toggle (48 + 8 + 36, with a little room) | Title (Flexible) | Logo
+  grid-template-columns: 100px 1fr 170px;
   align-items: center;
   margin-top: -100px !important;
   padding: 20px 12px 10px 12px; // Top padding 20px as requested
@@ -61,6 +63,18 @@ mat-card {
   // ============================================================
   // HAMBURGER MENU (Left)
   // ===========================================================
+  // The hamburger and the theme toggle, side by side (the toggle keeps its own 36px size).
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-self: start;
+
+    .results-theme-toggle {
+      flex: none;
+    }
+  }
+
   .hamburger-menu {
     position: relative;
     z-index: 100;
@@ -119,10 +133,10 @@ mat-card {
       left: 0;
       margin-top: 12px;
       margin-top: 12px;
-      background: rgba(255, 255, 255, 0.98);
+      background: var(--bg-card);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--bg-card-border);
       border-radius: 16px;
       box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
       min-width: min(240px, calc(100vw - 32px));
@@ -137,7 +151,7 @@ mat-card {
         width: 100%;
         text-align: left;
         padding: 16px 20px;
-        color: vars.$dark-blue;
+        color: var(--nav-item-color, #{vars.$dark-blue});
         background: none;
         border: none;
         text-decoration: none;
@@ -146,7 +160,7 @@ mat-card {
         font-weight: 500;
         cursor: pointer;
         transition: all 0.2s ease;
-        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        border-bottom: 1px solid var(--border-header);
 
         &:last-child {
           border-bottom: none;
@@ -173,7 +187,7 @@ mat-card {
 
       .nav-divider {
         height: 1px;
-        background: rgba(0, 0, 0, 0.1);
+        background: var(--border-header);
         margin: 4px 0;
       }
     }
@@ -321,7 +335,7 @@ mat-card {
     font-size: 28px;
     font-weight: 700;
     text-align: center;
-    color: vars.$dark-blue;
+    color: var(--section-heading-color, #{vars.$dark-blue});
     margin: -75px 0 20px 0; // Move UP 10px further (was -65px)
     padding-bottom: 12px;
     border-bottom: 2px solid rgba(vars.$dodger-blue, 0.2);
@@ -340,11 +354,11 @@ mat-card {
     animation: fadeIn 0.5s ease-out 0.5s both;
 
     details {
-      background: rgba(255, 255, 255, 0.6);
+      background: var(--bg-card-alpha);
       border-radius: 16px;
       padding: 0;
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.8);
+      border: 1px solid var(--bg-card-border);
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
       transition: all 0.3s ease;
 
@@ -353,11 +367,11 @@ mat-card {
       }
 
       &[open] {
-        background: rgba(255, 255, 255, 0.8);
+        background: var(--bg-card);
         padding-bottom: 20px; // Added padding when open
 
         summary {
-          border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+          border-bottom: 1px solid var(--border-header);
           margin-bottom: 20px;
         }
 
@@ -488,9 +502,12 @@ mat-card {
     gap: 12px;
     margin-top: 0 !important;
 
-    .hamburger-menu {
+    .header-left {
       grid-column: 1;
       grid-row: 1;
+    }
+
+    .hamburger-menu {
       justify-self: start;
       display: block !important;
       visibility: visible !important;
@@ -600,4 +617,16 @@ mat-card {
   &:focus-visible {
     background: color.adjust(vars.$dodger-blue, $lightness: -10%);
   }
+}
+
+// Dark theme: the shared [data-theme='dark'] custom properties drive the card, gradient, borders and shadow (above). These two text colours were a fixed
+// dark blue, unreadable on the dark card.
+:host-context([data-theme='dark']) {
+  --nav-item-color: #eaeaea;
+  --section-heading-color: #eaeaea;
+}
+
+// Dark theme: lighter gradient for the section headings (the light-theme purple was ~3:1 on the dark card).
+:host-context([data-theme='dark']) .results h2 {
+  background-image: linear-gradient(135deg, #a5b4fc 0%, #d8b4fe 100%);
 }

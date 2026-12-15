@@ -50,3 +50,8 @@
     }
   }
 }
+
+// Dark theme: the heading was fixed black.
+:host-context([data-theme='dark']) .challenge__heading {
+  color: var(--text-primary);
+}

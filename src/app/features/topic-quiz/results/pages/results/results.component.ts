@@ -71,6 +71,7 @@ import {
 } from '@features/topic-quiz/results/services/review-reveal.service';
 import { norm } from '@shared/utils/text-norm';
 import { ThemeService } from '@shared/services/ui/theme.service';
+import { ThemeToggleComponent } from '../../../../../components/theme-toggle/theme-toggle.component';
 
 import { QuizCompletionService } from '@features/progress/services/quiz-completion.service';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
@@ -102,6 +103,7 @@ import { swallow } from '@shared/utils/error-logging';
     MatIconModule,
     MatTooltipModule,
     NgTemplateOutlet,
+    ThemeToggleComponent,
     AchievementUnlockedComponent,
     AchievementsCatalogComponent,
     ScrollDownIndicatorComponent,

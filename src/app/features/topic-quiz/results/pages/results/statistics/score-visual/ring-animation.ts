@@ -63,7 +63,9 @@ export function animateRing(
   finalOffset: number,
   gsapPromise: Promise<Gsap | null>,
   startAfter: Promise<void> | null,
-  onDone: (animated: boolean) => void
+  onDone: (animated: boolean) => void,
+  /** TODO #24: called on every frame with the EASED progress (0 to 1) of the same tween, so the counters stay in lockstep with the ring. */
+  onProgress?: (ratio: number) => void
 ): () => void {
   let cancelled = false;
   let tween: Tween | null = null;
@@ -92,6 +94,9 @@ export function animateRing(
         duration: RING_DURATION,
         ease: RING_EASE,
         delay: startAfter ? RING_AFTER_CONGRATULATIONS_S : 0,
+        onUpdate(this: { ratio: number }) {
+          onProgress?.(this.ratio);
+        },
         onComplete: () => {
           tween = null;
           finish(true);

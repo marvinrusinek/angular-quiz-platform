@@ -14,6 +14,8 @@
   <!-- Custom Header to ensure Grid Layout works perfectly -->
   <div class="results-header">
     <!-- HAMBURGER MENU (Left) -->
+    <!-- LEFT: the hamburger first, the shared theme toggle immediately to its right (Tab order follows the visual order). -->
+    <div class="header-left">
     <div class="hamburger-menu">
       <button 
         #menuToggle
@@ -101,6 +103,8 @@
           </button>
         </nav>
       }
+    </div>
+    <aqp-theme-toggle class="results-theme-toggle" />
     </div>
 
     <!-- TITLE (Center) -->

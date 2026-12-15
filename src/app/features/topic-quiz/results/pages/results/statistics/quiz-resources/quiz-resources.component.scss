@@ -11,12 +11,17 @@ aqp-quiz-resources {
 // RESOURCES — the always-visible list (.resources-view context)
 // ============================================================
 .resources-view {
+  // Theme-aware colours for the introduction and the links (light: #1e293b text, #1d4ed8 links; dark: #e2e8f0 and #93c5fd, see the end of this file).
+  --resources-text: #1e293b;
+  --resources-link: #1d4ed8;
+  --resources-row-bg: rgba(255, 255, 255, 0.5);
+
   .resources-introduction {
     display: block;
     width: fit-content;
     max-width: 100%;
     margin: 0 auto 16px;
-    color: vars.$dark-blue;
+    color: var(--resources-text);
     font-weight: 600;
     line-height: 1.5;
     text-align: center;
@@ -26,7 +31,7 @@ aqp-quiz-resources {
   .resources-status {
     margin: 16px 0;
     text-align: center;
-    color: vars.$dark-blue;
+    color: var(--resources-text);
     line-height: 1.5;
 
     p {
@@ -79,9 +84,9 @@ aqp-quiz-resources {
       cursor: pointer;
       position: relative;
       padding: 8px 12px 8px 34px;
-      background: rgba(255, 255, 255, 0.5);
+      background: var(--resources-row-bg);
       border-radius: 8px;
-      color: vars.$dodger-blue;
+      color: var(--resources-link);
       text-decoration: none;
 
       // Decorative icon: empty alt text keeps it out of the accessibility tree (no separate stop).
@@ -113,4 +118,10 @@ aqp-quiz-resources {
       }
     }
   }
+}
+
+[data-theme='dark'] .resources-view {
+  --resources-text: #e2e8f0;
+  --resources-link: #93c5fd;
+  --resources-row-bg: rgba(255, 255, 255, 0.08);
 }

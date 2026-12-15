@@ -8,6 +8,16 @@ import { ScoreVisualComponent } from './score-visual.component';
  * built from the same signals that render the visible rows. (It was a
  * role="img", which Narrator spoke as "graphic".)
  */
+// The rows now draw a decorative Material icon (replacing the old ✔ ✖ ⏱ ○ symbols); these tests compare "symbol + text" so they still pin the visible text.
+const ICON_SYMBOL: Record<string, string> = {
+  check_circle_outline: '✔',
+  highlight_off: '✖',
+  schedule: '⏱',
+  radio_button_unchecked: '○'
+};
+const rowText = (r: Element): string =>
+  ICON_SYMBOL[(r.querySelector('.bd-icon')?.textContent ?? '').trim()] + ' ' + (r.querySelector('.bd-text')?.textContent ?? '').trim();
+
 describe('ScoreVisualComponent — score breakdown group', () => {
   let fixture: ComponentFixture<ScoreVisualComponent>;
   let root: HTMLElement;
@@ -27,9 +37,7 @@ describe('ScoreVisualComponent — score breakdown group', () => {
   const exposed = (): HTMLElement =>
     group().querySelector('.intro-exposed-text')!;
   const visibleRows = (): string[] =>
-    Array.from(group().querySelectorAll('.breakdown-item')).map((r) =>
-      (r.textContent ?? '').trim()
-    );
+    Array.from(group().querySelectorAll('.breakdown-item')).map(rowText);
 
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [ScoreVisualComponent] });
@@ -62,6 +70,16 @@ describe('ScoreVisualComponent — score breakdown group', () => {
     for (const cls of ['correct', 'incorrect', 'timed-out', 'unanswered']) {
       expect(visible.querySelector('.breakdown-item.' + cls)).not.toBeNull();
     }
+  });
+
+  it('draws the four decorative Material icons (TODO #24): hidden from AT, not focusable, in the hidden visible copy only', () => {
+    const icons = Array.from(group().querySelectorAll('.breakdown-item .bd-icon'));
+    expect(icons.map((i) => (i.textContent ?? '').trim())).toEqual(['check_circle_outline', 'highlight_off', 'schedule', 'radio_button_unchecked']);
+    for (const i of icons) {
+      expect(i.getAttribute('aria-hidden')).toBe('true');
+      expect(i.closest('[data-intro-visible]')).not.toBeNull();
+    }
+    expect(exposed().textContent).not.toMatch(/check_circle|highlight_off|schedule|radio_button/);
   });
 
   it('exposes exactly ONE text node, one line per row, outside the hidden wrapper', () => {
@@ -119,9 +137,7 @@ describe('ScoreVisualComponent — Unanswered row', () => {
   let fixture: ComponentFixture<ScoreVisualComponent>;
   let root: HTMLElement;
   const rows = (): string[] =>
-    Array.from(root.querySelectorAll('.score-breakdown .breakdown-item')).map(
-      (r) => (r.textContent ?? '').trim()
-    );
+    Array.from(root.querySelectorAll('.score-breakdown .breakdown-item')).map(rowText);
   const exposed = (): string =>
     root.querySelector('.score-breakdown .intro-exposed-text')!.textContent ??
     '';

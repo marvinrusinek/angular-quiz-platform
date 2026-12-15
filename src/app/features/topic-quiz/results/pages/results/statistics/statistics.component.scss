@@ -231,3 +231,19 @@
     font-weight: 700;
   }
 }
+
+// Dark theme: the score sentence and the elapsed time were fixed greys for the light card.
+:host-context([data-theme='dark']) {
+  .your-score,
+  .elapsed-time {
+    color: var(--text-primary);
+  }
+
+  .resources-view .section-title {
+    color: var(--text-primary);
+  }
+
+  .resources-view p {
+    color: var(--text-secondary);
+  }
+}

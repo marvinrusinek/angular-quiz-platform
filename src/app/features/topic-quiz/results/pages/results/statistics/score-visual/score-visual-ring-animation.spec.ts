@@ -149,7 +149,8 @@ describe('score ring: animated fill, once per attempt (TODO #23)', () => {
     expect(group.querySelector('[role="img"]')).toBeNull();
     const visible = group.querySelector('[data-intro-visible]') as HTMLElement;
     expect(visible.getAttribute('aria-hidden')).toBe('true');
-    expect(visible.querySelector('.percentage')!.textContent!.trim()).toBe('64%'); // static, not a counter
+    expect(visible.querySelector('.percentage')!.textContent!.trim()).toBe('0%'); // the visible number is held at 0 and counted up by the same tween (TODO #24)
+    expect(visible.querySelector('.percentage')!.getAttribute('data-final')).toBe('64%');
     const exposed = group.querySelector('.intro-exposed-text') as HTMLElement;
     expect(exposed.childNodes).toHaveLength(1);
     expect(exposed.textContent).toBe('64% Score'); // announced at once, never an intermediate value

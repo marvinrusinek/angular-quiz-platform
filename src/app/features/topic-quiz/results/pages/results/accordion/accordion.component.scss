@@ -400,3 +400,76 @@
   color: vars.$dark-blue;
   font-style: italic;
 }
+
+// Dark theme: the review header, question text, filters and answer rows were fixed black / dark blue for the light card. Contrast is measured on the
+// dark card (~#33363f): #8ab4ff, #9dc3ff and #eaeaea are 6:1 or better, #4ade80 about 7:1, #ff6b6b about 5:1.
+:host-context([data-theme='dark']) {
+  .qr-panel {
+    border-color: #6a6d75;
+  }
+
+  .qr-title {
+    color: var(--text-primary);
+
+    .question-leader {
+      color: #8ab4ff;
+    }
+
+    .question-text {
+      color: var(--text-primary);
+    }
+
+    .question-correct-count {
+      color: #9dc3ff;
+    }
+  }
+
+  .accordion-icon {
+    color: #b8b8b8;
+  }
+
+  .quiz-summary-question {
+    border-color: var(--border-color);
+    color: var(--text-primary);
+
+    .quiz-summary-fields .quiz-summary-row {
+      color: #9dc3ff;
+
+      .quiz-summary-label {
+        color: var(--text-primary);
+      }
+
+      .correct {
+        color: #4ade80;
+      }
+
+      .incorrect {
+        color: #ff6b6b;
+      }
+    }
+  }
+
+  .timed-out-summary {
+    color: #f0ad4e;
+  }
+
+  .review-filter-btn {
+    border-color: #9dc3ff;
+    color: #9dc3ff;
+
+    &:hover {
+      border-color: #cfe0ff;
+      color: #cfe0ff;
+    }
+
+    &.active {
+      background: #3b6fd4;
+      border-color: #3b6fd4;
+      color: #fff;
+    }
+  }
+
+  .no-filter-matches {
+    color: var(--text-secondary);
+  }
+}

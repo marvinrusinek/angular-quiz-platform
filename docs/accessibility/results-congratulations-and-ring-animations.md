@@ -1,4 +1,4 @@
-# Results page animations: Congratulations image (#22) and percentage ring (#23)
+# Results page animations: Congratulations image (#22), percentage ring (#23), score counters (#24)
 
 Both are GSAP (the lazily loaded chunk the app already uses), keyed on the ATTEMPT, and decorative: nothing is added to the accessibility tree and the exposed-text
 groups (Narrator rectangles) are unchanged.
@@ -23,15 +23,51 @@ groups (Narrator rectangles) are unchanged.
 - Coordination: when the Congratulations animation will play (an excellent score, not yet celebrated, motion allowed) the ring waits for it to begin and starts 0.2 s later
   (`celebrateCongratulations` got an `onStart` callback; its own settings are unchanged). Otherwise it starts at once. The wait is bounded (2 s), so the ring can never stay empty.
 
+## Score counters (TODO #24): `statistics/score-visual/score-visual.component.ts`
+
+- The percentage in the ring and the four breakdown counts (Correct, Incorrect, Timed Out, Unanswered) count up from 0 on the SAME tween as the #23 ring: `animateRing` takes an optional
+  `onProgress(ratio)` (the eased progress, called every frame), so ring and numbers cannot drift apart, share one GSAP load, one 2 s `power2.inOut`, one start gate (0.2 s after the
+  Congratulations animation when it plays) and the same `ringAnimatedAttempt` marker. `CountUpDirective` (the hero counters) was deliberately not extended.
+- The numbers are written straight into the existing text nodes of the hidden visible copy (no Angular work per frame). Before the animation the visible numbers are held at 0
+  (`shown*` computeds), exactly like the ring. When the tween ends, or GSAP fails or times out, or the component is destroyed, `ringHeld` is released and Angular renders the final
+  values, so a counter is never left at 0 or at an intermediate value. A counter whose final value is 0 is never written. If every value is 0 nothing is held or tweened; with a 0 %
+  score but unanswered questions the (ring 377 to 377) tween still runs so the breakdown counts up.
+- Accessibility: the exposed text ("82% Score" and the four breakdown lines) always carries the FINAL values; counting only touches the aria-hidden visible copy. Grouping, wording and
+  the exposed-text structure are unchanged, there are no new focusable items.
+- Width reserved at the final value: each number element carries `data-final` and a zero-height hidden `::after` copy sets its width, with tabular numerals, so counting never changes
+  a width, the alignment or the group's Narrator rectangle (row widths measured constant: 102.6 / 114.9 / 125.9 / 152.7 px).
+- Breakdown icons: decorative Material icons (aria-hidden, inside the hidden copy, static) replace the old symbols: `check_circle_outline` green, `highlight_off` red, `schedule` amber,
+  `radio_button_unchecked` gray; 22 px, 6 px gap, centred on the text.
+- Correct green: `#15803d` in light mode (4.5:1 on the card), `#4ade80` in dark mode; Incorrect `#ff6b6b` and the gray rows `#b8b8b8` in dark mode only.
+- **The "50 px layout shift" is NOT a shift**: it is two intentional CSS entrance rises (the card's `slideUp` 30 px, 0.5 s, in `results.component.scss`, plus `.score-grid`'s `slideInUp` 20 px,
+  0.5 s after 0.2 s, in `statistics.component.scss`). Both are transforms; nothing reflows. Left as is.
+- **Percentage centring bug fixed**: the `scorePopIn` keyframes (applied to `.percentage`) contained `translate(-50%, -50%)`, which belongs to its parent `.score-value`, so the number
+  sat about 49 px left and 21 px up of centre after the animation (pre-existing; present on the #23 release). The keyframes now only scale.
+
+## Results page: theme toggle and dark mode (with TODO #24)
+
+- The shared `aqp-theme-toggle` (same component and service as the other pages) sits at the left of the Results header, immediately right of the hamburger (grid column 100 px | title | 170 px logo;
+  Tab order hamburger, toggle, logo). Switching theme does not touch the score components, so no GSAP animation restarts (0 DOM mutations measured).
+- Why the page ignored dark mode: the card was a hard-coded `rgba(255,255,255,.75) !important`, the page gradient fixed, and many text colours fixed dark blue / black. They now use the shared
+  theme variables (`--bg-card-alpha`, `--bg-card-border`, `--shadow-glass`, `--bg-gradient-*`, `--text-*`) plus `:host-context([data-theme='dark'])` blocks in the results, statistics,
+  score-visual, accordion (Quiz Review), summary report/stats and challenge styles. Resources: `#1e293b` / `#1d4ed8` (light) and `#e2e8f0` / `#93c5fd` (dark) as local custom properties; the 🔗 emoji
+  markers are unchanged.
+
+## Outstanding manual verification (NOT yet passed)
+
+- Windows Narrator: the score breakdown group rectangle with the new icons; "82% Score" and the breakdown read at their final values during the animation; the theme toggle announced as
+  "Dark Mode, button" in light and "Light Mode, button" in dark; the toggle's Narrator rectangle and rounded focus ring; heading announcements and the Results h1 alignment after the header change;
+  the Resources links in both themes.
+- Dark-mode visual review of every Results section on a real device (headless screenshots only so far); a full dark-mode redesign of the Results card remains a separate future TODO.
+- The hero count-up spec failed once under full-suite load (passes alone, 14/14); tracked separately, not investigated.
+
 ## Known limitations and follow-ups (found while testing, not fixed)
 
 1. **Cold-load delay.** GSAP is not preloaded on the Results page. The ring (and the Congratulations image) are held empty / invisible until the chunk arrives, and the ring then
    starts 0.2 s after the Congratulations animation begins. On a cold dev server that was measured at 2-3 s after the page appears (warm loads start sooner); both holds are
    bounded (1.5 s for GSAP, 2 s for the ring's gate), after which the final state is simply shown. Possible follow-up: warm the GSAP chunk at bootstrap on the Results URL (as
    `main.ts` does for Quiz Selection with `warmGsap()`), or when the last question is reached.
-2. **Possible layout shift.** In a headless run of the real Results page the score ring's box moved up by about 50 px over the first ~2 s (its size, the SVG size and the exposed-text
-   rectangle stayed constant, and everything moved together). It was NOT compared with the build before #23, so it is unknown whether it predates the animation (something above the ring
-   settling, for example a lazily loaded picture). Worth a before/after measurement.
+2. **The ~50 px movement at load** was investigated: it is the intentional card and score-grid entrance rises (see the #24 section), not a layout shift.
 3. Narrator was verified by the owner for #22 and #23 with the markup unchanged; the headless checks here cannot see Narrator's own rectangles.
 
 ## Tests

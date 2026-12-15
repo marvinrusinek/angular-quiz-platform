@@ -29,3 +29,16 @@
     }
   }
 }
+
+// Dark theme: pale glass rows with green text were unreadable on the dark card.
+:host-context([data-theme='dark']) .summary-stats li {
+  background: rgba(255, 255, 255, 0.08);
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .summary-stats-leader {
+    color: #4ade80;
+  }
+}

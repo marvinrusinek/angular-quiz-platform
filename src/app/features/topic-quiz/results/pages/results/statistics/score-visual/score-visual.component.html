@@ -27,7 +27,7 @@
       />
     </svg>
     <div class="score-value">
-      <div class="percentage">{{ percentage() }}%</div>
+      <div class="percentage" #pctEl [attr.data-final]="percentage() + '%'">{{ shownPercentage() }}%</div>
       <div class="label" data-intro-font-ref>Score</div>
     </div>
   </div>
@@ -41,10 +41,22 @@
      All four rows are always shown, including when a value is zero. -->
 <div class="score-breakdown" role="group">
   <div class="score-breakdown-visible" data-intro-visible aria-hidden="true">
-    <span class="breakdown-item correct">✔ {{ correctText() }}</span>
-    <span class="breakdown-item incorrect">✖ {{ incorrectText() }}</span>
-    <span class="breakdown-item timed-out">⏱ {{ timedOutText() }}</span>
-    <span class="breakdown-item unanswered">○ {{ unansweredText() }}</span>
+    <span class="breakdown-item correct">
+      <mat-icon class="bd-icon" aria-hidden="true">check_circle_outline</mat-icon>
+      <span class="bd-text" #correctEl [attr.data-final]="correctText()">{{ shownCorrectText() }}</span>
+    </span>
+    <span class="breakdown-item incorrect">
+      <mat-icon class="bd-icon" aria-hidden="true">highlight_off</mat-icon>
+      <span class="bd-text" #incorrectEl [attr.data-final]="incorrectText()">{{ shownIncorrectText() }}</span>
+    </span>
+    <span class="breakdown-item timed-out">
+      <mat-icon class="bd-icon" aria-hidden="true">schedule</mat-icon>
+      <span class="bd-text" #timedOutEl [attr.data-final]="timedOutText()">{{ shownTimedOutText() }}</span>
+    </span>
+    <span class="breakdown-item unanswered">
+      <mat-icon class="bd-icon" aria-hidden="true">radio_button_unchecked</mat-icon>
+      <span class="bd-text" #unansweredEl [attr.data-final]="unansweredText()">{{ shownUnansweredText() }}</span>
+    </span>
   </div>
   <span [aqpIntroExposedText]="breakdownExposedText()" exposedTextMode="justify"></span>
 </div>

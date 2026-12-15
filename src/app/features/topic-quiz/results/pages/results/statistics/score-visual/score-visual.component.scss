@@ -67,6 +67,16 @@
       font-weight: 800;
       color: vars.$dark-blue;
       line-height: 1;
+      font-variant-numeric: tabular-nums;
+
+      // TODO #24: width reserved at the final value (zero-height hidden copy), so counting never shifts the ring's number.
+      &::after {
+        content: attr(data-final);
+        display: block;
+        height: 0;
+        overflow: hidden;
+        visibility: hidden;
+      }
 
       // Animated count-up effect handled by component
       animation: scorePopIn 0.5s ease-out 0.8s both;
@@ -85,11 +95,11 @@
 @keyframes scorePopIn {
   from {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(0.5);
+    transform: scale(0.5);
   }
   to {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    transform: scale(1);
   }
 }
 
@@ -180,24 +190,44 @@
   }
 
   .breakdown-item {
+    --bd-correct-green: #15803d;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--bd-icon-gap, 6px);
     font-size: 17px;
     font-weight: 600;
 
-    &.correct {
-      color: vars.$green;
-    }
+    // #15803d on the light card (4.5:1); the dark theme uses #4ade80 (see the dark block at the end of this file).
+    &.correct { color: var(--bd-correct-green); --bd-icon-color: var(--bd-correct-green); }
+    &.incorrect { color: vars.$red; --bd-icon-color: #{vars.$red}; }
+    &.timed-out { color: vars.$gray; --bd-icon-color: #{vars.$fuel-yellow}; }
+    &.unanswered { color: vars.$gray; --bd-icon-color: #{vars.$gray}; }
+  }
 
-    &.incorrect {
-      color: vars.$red;
-    }
+  // Decorative icon (aria-hidden in the template, inside the hidden visible copy). Static: GSAP only writes the number's text node.
+  .bd-icon {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    font-size: 22px;
+    line-height: 22px;
+    color: var(--bd-icon-color);
+  }
 
-    &.timed-out {
-      color: vars.$gray;
-    }
+  // TODO #24: the number counts up inside this element. Its box is reserved at the FINAL text's width (a zero-height hidden copy from data-final)
+  // and the digits are tabular, so counting never changes the width, the alignment or the Narrator rectangle.
+  .bd-text {
+    display: inline-block;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
 
-    &.unanswered {
-      color: vars.$gray;
-    }
+  .bd-text::after {
+    content: attr(data-final);
+    display: block;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
   }
 }
 
@@ -312,5 +342,38 @@
 
   .star-rating .star {
     font-size: 24px;
+  }
+}
+
+// Dark theme (the Results card is now dark: see results.component.scss). Contrast is measured against the real card (~#33363f).
+:host-context([data-theme='dark']) {
+  .ring-bg {
+    stroke: rgba(255, 255, 255, 0.16);
+  }
+
+  .score-value .percentage {
+    color: #eaeaea;
+  }
+
+  .score-value .label {
+    color: #b8b8b8;
+  }
+
+  .score-breakdown .breakdown-item {
+    --bd-correct-green: #4ade80;
+
+    &.incorrect {
+      color: #ff6b6b;
+      --bd-icon-color: #ff6b6b;
+    }
+
+    &.timed-out {
+      color: #b8b8b8;
+    }
+
+    &.unanswered {
+      color: #b8b8b8;
+      --bd-icon-color: #b8b8b8;
+    }
   }
 }

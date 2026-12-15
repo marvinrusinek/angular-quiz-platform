@@ -66,6 +66,19 @@ describe('score ring animation (TODO #23)', () => {
     expect(done).not.toHaveBeenCalled(); // not before it has filled
   });
 
+  it('reports the EASED progress of the same tween on every frame (TODO #24: the counters follow it), ending at exactly 1', async () => {
+    const seen: number[] = [];
+    const done = jest.fn();
+    jest.spyOn(gsap, 'fromTo').mockRestore();
+    animateRing(ring, ringOffsetFor(50), Promise.resolve(gsap), null, done, (r) => seen.push(r));
+    await until(() => done.mock.calls.length > 0, 6000);
+    expect(done).toHaveBeenCalledWith(true);
+    expect(seen.length).toBeGreaterThan(5);
+    expect(seen[seen.length - 1]).toBe(1);
+    expect(Math.min(...seen)).toBeGreaterThanOrEqual(0);
+    expect([...seen].sort((x, y) => x - y)).toEqual(seen); // monotonic
+  }, 10000);
+
   it('waits for the Congratulations animation to begin, then starts 0.2 s later', async () => {
     let begin!: () => void;
     const gate = new Promise<void>((resolve) => (begin = resolve));

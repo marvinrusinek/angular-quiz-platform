@@ -5,7 +5,11 @@
 </p>
 
 <p align="center">
-  Built with Angular 22, TypeScript, Signals, RxJS, and Angular Material (with NgRx SignalStore for Interview History view state), integrating Node.js/Express and Spring Boot REST APIs with PostgreSQL for secure quiz data management and backend-driven interview sessions.
+  Built with Angular 22, TypeScript, Signals, RxJS, Signal Forms,
+  zoneless change detection, and Angular Material, with selective
+  NgRx SignalStore adoption for Interview History view state.
+  Integrates Node.js/Express and Spring Boot REST APIs with PostgreSQL
+  for secure quiz data management and backend-driven assessments.
 </p>
 
 <p align="center">
@@ -13,7 +17,24 @@
   <img src="https://img.shields.io/badge/TypeScript-6-blue" alt="TypeScript 6">
   <img src="https://img.shields.io/badge/Spring_Boot-Java_21-6DB33F" alt="Spring Boot with Java 21">
   <img src="https://img.shields.io/badge/PostgreSQL-Database-4169E1" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/Node.js-22-43853D" alt="Node.js 22">
+  <img src="https://img.shields.io/badge/PWA-Enabled-7549AB" alt="Progressive Web App">
   <img src="https://img.shields.io/badge/Status-Active_Development-brightgreen" alt="Active Development">
+</p>
+
+<p align="center">
+  <a href="https://github.com/marvinrusinek/angular-quiz-platform/actions/workflows/frontend-ci.yml">
+    <img src="https://github.com/marvinrusinek/angular-quiz-platform/actions/workflows/frontend-ci.yml/badge.svg"
+         alt="Frontend CI">
+  </a>
+  <a href="https://github.com/marvinrusinek/angular-quiz-platform/actions/workflows/backend-spring-ci.yml">
+    <img src="https://github.com/marvinrusinek/angular-quiz-platform/actions/workflows/backend-spring-ci.yml/badge.svg"
+         alt="Backend Spring CI">
+  </a>
+  <a href="https://github.com/marvinrusinek/angular-quiz-platform/actions/workflows/cross-runtime-parity.yml">
+    <img src="https://github.com/marvinrusinek/angular-quiz-platform/actions/workflows/cross-runtime-parity.yml/badge.svg"
+         alt="Cross-Runtime Parity">
+  </a>
 </p>
 
 <p align="center">
@@ -69,7 +90,7 @@
 <ul>
   <li><strong>Topic Quizzes:</strong> Single- and multiple-answer questions, code snippets, per-question timers, option shuffling, immediate feedback, explanations, and detailed result review.</li>
   <li><strong>Interview Mode:</strong> Configurable mixed-topic assessments with difficulty-based presets, timed sessions, deferred feedback, session recovery, server-side scoring, and protected result retrieval.</li>
-  <li><strong>Performance Insights:</strong> Interview history, performance trends, topic-level analysis, progress tracking, and achievements that help users understand their results over time.</li>
+  <li><strong>Performance Insights:</strong> Interview History, Interview Readiness, Topic Trends, topic-level performance analysis, progress tracking, and achievements that help users evaluate their knowledge and identify areas for improvement.</li>
   <li><strong>Weak Areas Practice:</strong> Uses previous performance data to identify weaker topics and generate targeted practice opportunities without affecting Interview Mode history.</li>
   <li><strong>Modern Angular Architecture:</strong> Standalone components, Signals, RxJS, Signal Forms, zoneless change detection, modular application domains, and focused service layers.</li>
   <li><strong>Performance and Loading:</strong> Route-level lazy loading for the Introduction, Topic Quiz session, Results, Interview Mode and Weak Areas Practice; selective prefetching of the Topic Quiz session code after the Introduction page has rendered (skipped on Save-Data and slow connections); lazy loading of optional services such as sound playback through <code>injectAsync()</code>; and <code>@defer</code> sections only where they help. Together these keep the Topic Quiz session, results and audio code out of the initial JavaScript payload.</li>
@@ -81,6 +102,30 @@
 
 <hr>
 
+<h2>♿ Accessibility</h2>
+
+<p>
+  The Angular Quiz Platform prioritizes accessible and
+  inclusive user experiences across Topic Quizzes and
+  Interview Mode.
+</p>
+
+<ul>
+  <li>Keyboard navigation and accessible interactive controls</li>
+  <li>Screen reader support with Windows Narrator testing</li>
+  <li>Semantic HTML and appropriate ARIA attributes</li>
+  <li>Accessible radio groups, checkboxes and dialogs</li>
+  <li>Focus management across navigation and dynamic content</li>
+  <li>Grouped screen reader announcements for quiz results,
+      scores and performance statistics</li>
+  <li>Reduced-motion support for GSAP and CSS animations</li>
+  <li>Light and dark themes with accessible color contrast</li>
+  <li>Responsive layouts across desktop, tablet and mobile</li>
+  <li>Automated accessibility regression testing and
+      manual screen reader verification</li>
+</ul>
+
+<hr>
 <h2>🔄 Continuous Integration</h2>
 
 <p>GitHub Actions provides automated verification through three workflows, each scoped to the files it covers:</p>
@@ -135,6 +180,79 @@
 
 <hr>
 
+<h2>⚙️ Engineering Highlights</h2>
+
+<ul>
+  <li>Modern Angular architecture using standalone components,
+      Signals and zoneless change detection</li>
+  <li>Reactive state management using Signals, RxJS and
+      selective NgRx SignalStore adoption</li>
+  <li>Signal Forms for dynamic interview configuration</li>
+  <li>Feature-based modular architecture with separation
+      of concerns</li>
+  <li>Lazy-loaded routes and deferred component rendering</li>
+  <li>RESTful API integration with Node.js/Express
+      and Java/Spring Boot backends</li>
+  <li>PostgreSQL persistence with database migrations</li>
+  <li>Progressive Web App (PWA) with service worker
+      caching and update management</li>
+  <li>GSAP animations with reduced-motion support
+      and lifecycle cleanup</li>
+  <li>Comprehensive unit, integration and end-to-end testing
+      using Jest and Playwright</li>
+  <li>Automated CI/CD workflows using GitHub Actions</li>
+  <li>Cross-runtime API contract and behavioral parity
+      testing</li>
+</ul>
+
+<hr>
+
+<hr>
+
+<h2>⚡ Performance Optimization</h2>
+
+<ul>
+  <li>Route-level lazy loading across application features</li>
+  <li>Selective Topic Quiz Session prefetching</li>
+  <li>Network-aware prefetching that respects Save-Data
+      and slow connections</li>
+  <li>Lazy-loaded optional services using
+      <code>injectAsync()</code></li>
+  <li>Selective deferred rendering using
+      <code>@defer</code></li>
+  <li>Fine-grained reactive state using Angular Signals</li>
+  <li>Zoneless change detection for efficient UI updates</li>
+  <li>OnPush change detection strategy</li>
+  <li>Lazy-loaded GSAP animation library</li>
+  <li>Optimized animation lifecycle and resource cleanup</li>
+  <li>Progressive Web App (PWA) service worker caching
+      for improved repeat visits</li>
+  <li>Production bundle optimization and tree shaking</li>
+</ul>
+
+<p>Performance optimizations are adopted selectively to
+reduce unnecessary initial loading while preserving
+application behavior and maintainability.</p>
+
+<hr>
+
+<h2>🔒 Security</h2>
+
+<ul>
+  <li>Server-side quiz answer validation and scoring</li>
+  <li>Protection of correct answers from client-side exposure</li>
+  <li>Content Security Policy (CSP) enforcement</li>
+  <li>Cross-Origin Resource Sharing (CORS) allowlists</li>
+  <li>Parameterized database queries to prevent SQL injection</li>
+  <li>Server-side request validation</li>
+  <li>Environment-based configuration and secret management</li>
+  <li>Secure HTTPS communication</li>
+  <li>Cryptographically signed quiz completion receipts</li>
+  <li>Secure and idempotent certificate issuance</li>
+  <li>Automated security regression testing</li>
+</ul>
+
+<hr>
 <h2>📁 Project Structure</h2>
 <p>The project is organized into an Angular frontend, dedicated Node/Express and Spring Boot APIs, automated end-to-end testing, and deployment infrastructure, with focused service layers and clear separation between application domains.</p>
 <pre><code>

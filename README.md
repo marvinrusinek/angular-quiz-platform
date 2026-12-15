@@ -199,35 +199,14 @@
 
 <ul>
   <li><strong>Lazy loading:</strong> Route-level code splitting and injectAsync() for optional services.</li>
-  <li><strong>Intelligent prefetching:</strong>strong> Topic Quiz session prefetching that respects Save-Data and slow connections.</li>
-  <li><strong>Efficient rendering:</strong>strong> Angular Signals, zoneless change detection, OnPush and selective @defer usage.</li>
-  <li><strong>Animation efficiency:</strong>strong> Lazy-loaded GSAP, reduced-motion support and lifecycle cleanup.</li>
-  <li><strong>Offline and repeat-visit performance:</strong>strong> PWA service worker caching.</li>
+  <li><strong>Intelligent prefetching:</strong> Topic Quiz session prefetching that respects Save-Data and slow connections.</li>
+  <li><strong>Efficient rendering:</strong> Angular Signals, zoneless change detection, OnPush and selective @defer usage.</li>
+  <li><strong>Animation efficiency:</strong> Lazy-loaded GSAP, reduced-motion support and lifecycle cleanup.</li>
+  <li><strong>Offline and repeat-visit performance:</strong> PWA service worker caching.</li>
   <li><strong>Production optimization:</strong> Angular build optimization and tree shaking.</li>
 </ul>
 
-<ul>
-  <li>Route-level lazy loading across application features</li>
-  <li>Selective Topic Quiz Session prefetching</li>
-  <li>Network-aware prefetching that respects Save-Data
-      and slow connections</li>
-  <li>Lazy-loaded optional services using
-      <code>injectAsync()</code></li>
-  <li>Selective deferred rendering using
-      <code>@defer</code></li>
-  <li>Fine-grained reactive state using Angular Signals</li>
-  <li>Zoneless change detection for efficient UI updates</li>
-  <li>OnPush change detection strategy</li>
-  <li>Lazy-loaded GSAP animation library</li>
-  <li>Optimized animation lifecycle and resource cleanup</li>
-  <li>Progressive Web App (PWA) service worker caching
-      for improved repeat visits</li>
-  <li>Production bundle optimization and tree shaking</li>
-</ul>
-
-<p>Performance optimizations are adopted selectively to
-reduce unnecessary initial loading while preserving
-application behavior and maintainability.</p>
+<p>Performance optimizations are adopted selectively to reduce unnecessary initial loading while preserving application behavior and maintainability.</p>
 
 <hr>
 
@@ -417,18 +396,17 @@ npm install</code></pre>
 
 <h2>🗺️ Roadmap</h2>
 
-<p><strong>Done:</strong> a feature-based folder structure (<code>core</code>, <code>shared</code>, <code>features</code>) with boundary tests, lazy-loaded routes (Introduction, Topic Quiz session, Results, Interview Mode, Weak Areas Practice and more) with selective prefetching of the Quiz Session code from the Introduction, lazy-loaded sound (<code>injectAsync()</code>), <code>@defer</code> sections evaluated and kept where they help, and Topic Trends and Weak Areas Practice.</p>
+<p>Planned improvements focus on maintainability, accessibility, performance, and advanced Angular development.</p>
 
 <ul>
-  <li>Split the largest Topic Quiz Session services along their existing seams and untangle the remaining circular service dependency, now that features live in their own folders</li>
-  <li>Make the Topic Quiz timeout-revisit error reproducible and harden verdict handling for it</li>
-  <li>Expand the quiz bank with additional scenario-based, code-focused, and advanced Angular questions</li>
-  <li>Continue improving accessibility, screen reader compatibility, keyboard navigation, and mobile responsiveness</li>
-  <li>Enhance Interview Mode with deeper performance analytics and more personalized practice recommendations</li>
-  <li>Evaluate Angular Resource APIs (<code>resource()</code>, <code>rxResource()</code>, <code>httpResource()</code>) for appropriate REST API integrations</li>
-  <li>Review API Model-Adapter patterns to strengthen frontend/backend separation and maintainability</li>
-  <li>Expand automated security, performance, accessibility, and cross-platform regression coverage</li>
-  <li>Continue evaluating new Angular APIs, Signals, and reactive patterns, adopting them only where they provide measurable benefits</li>
+  <li><strong>Architecture:</strong> Continue decomposing large Topic Quiz services, reducing coupling, and strengthening component and service boundaries.</li>
+  <li><strong>Accessibility:</strong> Improve Windows Narrator compatibility, keyboard navigation, focus management, and accessible animations.</li>
+  <li><strong>Interview Analytics:</strong> Expand performance insights and personalized practice recommendations.</li>
+  <li><strong>Quiz Content:</strong> Add advanced Angular questions, practical code examples, and real-world scenarios.</li>
+  <li><strong>Angular APIs:</strong> Evaluate Resource APIs (resource(), rxResource(), httpResource()) and appropriate reactive patterns.</li>
+  <li><strong>API Documentation:</strong> Evaluate OpenAPI/Swagger for the Node/Express and Spring Boot REST APIs.</li>
+  <li><strong>Backend Architecture:</strong> Evaluate service boundaries, API Model-Adapter patterns, and selective microservice improvements.</li>
+  <li><strong>Quality:</strong> Expand automated accessibility, security, performance, and regression testing.</li>
 </ul>
 
 <hr>

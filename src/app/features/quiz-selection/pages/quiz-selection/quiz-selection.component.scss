@@ -74,8 +74,11 @@ aqp-quiz-selection {
 
   // ── header ──────────────────────────────────────────────────────────
   .qd-header {
-    // Above the page content, so the menu panel opens over the hero.
-    position: relative;
+    // TODO #65: the header stays at the top of the viewport while the page scrolls (native CSS sticky, no script). It stays in the normal flow, so nothing shifts, and its
+    // background is opaque, so the content never shows through. The viewport (html) is the scroller and nothing between it and the header clips or transforms, so sticky works.
+    // Above the page content (z-index 30), so the menu panel opens over the hero. Switched off on short viewports (see the max-height media query at the end of this file).
+    position: sticky;
+    top: 0;
     z-index: 30;
     // A thin brand-gradient edge along the bottom, echoing the hero.
     background:
@@ -1655,6 +1658,35 @@ aqp-quiz-selection {
 
 // Keyboard focus scrolls into view above the fixed scroll chevron (this page
 // only; :has() keeps the rule from touching other routes).
+//
+// TODO #65: and below the sticky header, so a focused control is never hidden under it (WCAG 2.4.11 Focus Not Obscured), and the Browse action's scrollIntoView lands under it.
+// The values are the header's measured heights WITH the 8 s "Thanks for supporting" line shown (+22 px; +40 px where it wraps to two lines at 320 px):
+// above 760 px 75 / 97, 601-760 px 94 / 116, up to 600 px 78-95 / 100-117, 320 px 95 / 135.
 :root:has(.quiz-dashboard) {
+  scroll-padding-top: 100px;
   scroll-padding-bottom: 88px;
+}
+
+@media (max-width: 760px) {
+  :root:has(.quiz-dashboard) {
+    scroll-padding-top: 120px;
+  }
+}
+
+@media (max-width: 360px) {
+  :root:has(.quiz-dashboard) {
+    scroll-padding-top: 140px;
+  }
+}
+
+// Short viewports (landscape phones): a sticky header of 75-117 px would take a quarter or more of the height and cover focused controls, so it scrolls away as before
+// and the extra top padding is reset.
+@media (max-height: 520px) {
+  .quiz-dashboard .qd-header {
+    position: relative;
+  }
+
+  :root:has(.quiz-dashboard) {
+    scroll-padding-top: 0;
+  }
 }

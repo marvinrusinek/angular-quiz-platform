@@ -24,15 +24,15 @@
 
 <p align="center">
   <a href="https://github.com/marvinrusinek/angular-quiz-platform/actions/workflows/frontend-ci.yml">
-    <img src="https://github.com/marvinrusinek/angular-quiz-platform/actions/workflows/frontend-ci.yml/badge.svg"
+    <img src="https://github.com/marvinrusinek/angular-quiz-platform/actions/workflows/frontend-ci.yml/badge.svg?branch=main"
          alt="Frontend CI">
   </a>
   <a href="https://github.com/marvinrusinek/angular-quiz-platform/actions/workflows/backend-spring-ci.yml">
-    <img src="https://github.com/marvinrusinek/angular-quiz-platform/actions/workflows/backend-spring-ci.yml/badge.svg"
+    <img src="https://github.com/marvinrusinek/angular-quiz-platform/actions/workflows/backend-spring-ci.yml/badge.svg?branch=main"
          alt="Backend Spring CI">
   </a>
   <a href="https://github.com/marvinrusinek/angular-quiz-platform/actions/workflows/cross-runtime-parity.yml">
-    <img src="https://github.com/marvinrusinek/angular-quiz-platform/actions/workflows/cross-runtime-parity.yml/badge.svg"
+    <img src="https://github.com/marvinrusinek/angular-quiz-platform/actions/workflows/cross-runtime-parity.yml/badge.svg?branch=main"
          alt="Cross-Runtime Parity">
   </a>
 </p>
@@ -92,10 +92,6 @@
   <li><strong>Interview Mode:</strong> Configurable mixed-topic assessments with difficulty-based presets, timed sessions, deferred feedback, session recovery, server-side scoring, and protected result retrieval.</li>
   <li><strong>Performance Insights:</strong> Interview History, Interview Readiness, Topic Trends, topic-level performance analysis, progress tracking, and achievements that help users evaluate their knowledge and identify areas for improvement.</li>
   <li><strong>Weak Areas Practice:</strong> Uses previous performance data to identify weaker topics and generate targeted practice opportunities without affecting Interview Mode history.</li>
-  <li><strong>Modern Angular Architecture:</strong> Standalone components, Signals, RxJS, Signal Forms, zoneless change detection, modular application domains, and focused service layers.</li>
-  <li><strong>Performance and Loading:</strong> Route-level lazy loading for the Introduction, Topic Quiz session, Results, Interview Mode and Weak Areas Practice; selective prefetching of the Topic Quiz session code after the Introduction page has rendered (skipped on Save-Data and slow connections); lazy loading of optional services such as sound playback through <code>injectAsync()</code>; and <code>@defer</code> sections only where they help. Together these keep the Topic Quiz session, results and audio code out of the initial JavaScript payload.</li>
-  <li><strong>Secure Full-Stack Design:</strong> Node/Express handles Topic Quiz answer validation, while Spring Boot manages Interview Mode sessions and server-side scoring. Both backends use PostgreSQL as the authoritative data store, keeping correctness-sensitive operations off the frontend.</li>
-  <li><strong>Testing and Reliability:</strong> Automated coverage across Angular, Node/Express, Spring Boot, database integration, API contract parity, and end-to-end workflows using Jest, Playwright, JUnit 5, MockMvc, and Testcontainers.</li>
   <li><strong>Accessible, Responsive Experience:</strong> Angular Material, keyboard navigation, screen reader support tested with Windows Narrator in Chrome, mobile-responsive layouts, dark and light themes, and Progressive Web App support.</li>
   <li><strong>Interview Certificate Claims (Production Rollout Pending):</strong> Implemented email-verified certificate claiming, recovery, and owner notifications using the Node/Express backend and PostgreSQL. Validated through automated browser tests and controlled email-delivery testing. Production enablement remains pending. See the <a href="./docs/runbooks/certificate-claims-runbook.md">certificate claims runbook</a> for implementation details.</li>
 </ul>
@@ -183,33 +179,32 @@
 <h2>⚙️ Engineering Highlights</h2>
 
 <ul>
-  <li>Modern Angular architecture using standalone components,
-      Signals and zoneless change detection</li>
-  <li>Reactive state management using Signals, RxJS and
-      selective NgRx SignalStore adoption</li>
+  <li>Modern Angular architecture using standalone components, Signals and zoneless change detection</li>
+  <li>Reactive state management using Signals, RxJS and selective NgRx SignalStore adoption</li>
   <li>Signal Forms for dynamic interview configuration</li>
-  <li>Feature-based modular architecture with separation
-      of concerns</li>
+  <li>Feature-based modular architecture with separation of concerns</li>
   <li>Lazy-loaded routes and deferred component rendering</li>
-  <li>RESTful API integration with Node.js/Express
-      and Java/Spring Boot backends</li>
+  <li>RESTful API integration with Node.js/Express and Java/Spring Boot backends</li>
   <li>PostgreSQL persistence with database migrations</li>
-  <li>Progressive Web App (PWA) with service worker
-      caching and update management</li>
-  <li>GSAP animations with reduced-motion support
-      and lifecycle cleanup</li>
-  <li>Comprehensive unit, integration and end-to-end testing
-      using Jest and Playwright</li>
-  <li>Automated CI/CD workflows using GitHub Actions</li>
-  <li>Cross-runtime API contract and behavioral parity
-      testing</li>
+  <li>Progressive Web App (PWA) with service worker caching and update management</li>
+  <li>GSAP animations with reduced-motion support and lifecycle cleanup</li>
+  <li>Comprehensive unit, integration and end-to-end testing using Jest and Playwright</li>
+  <li>Automated CI verification using GitHub Actions, with separately managed deployment.</li>
+  <li>Cross-runtime API contract and behavioral parity testing</li>
 </ul>
 
 <hr>
 
-<hr>
-
 <h2>⚡ Performance Optimization</h2>
+
+<ul>
+  <li><strong>Lazy loading:</strong> Route-level code splitting and injectAsync() for optional services.</li>
+  <li><strong>Intelligent prefetching:</strong>strong> Topic Quiz session prefetching that respects Save-Data and slow connections.</li>
+  <li><strong>Efficient rendering:</strong>strong> Angular Signals, zoneless change detection, OnPush and selective @defer usage.</li>
+  <li><strong>Animation efficiency:</strong>strong> Lazy-loaded GSAP, reduced-motion support and lifecycle cleanup.</li>
+  <li><strong>Offline and repeat-visit performance:</strong>strong> PWA service worker caching.</li>
+  <li><strong>Production optimization:</strong> Angular build optimization and tree shaking.</li>
+</ul>
 
 <ul>
   <li>Route-level lazy loading across application features</li>

@@ -883,7 +883,29 @@ export class QuizSelectionComponent implements OnInit {
     const target =
       document.querySelector('.qd-browse') ??
       document.querySelector('.quiz-grid');
-    target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Smooth scrolling unless the user prefers reduced motion.
+    const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const behavior: ScrollBehavior = reduce ? 'auto' : 'smooth';
+
+    // TODO #74: focus moves with the view. The first rendered Topic Quiz (the grid's first tile is the Interview Mode card, which is not one) gets focus, so a
+    // screen reader's cursor (Narrator Scan Mode activating the card with Space) follows the page instead of staying on the card that was activated. With no quiz
+    // to show (the filters match nothing) the section heading, programmatically focusable (tabindex="-1" in the template), takes it. preventScroll: the scroll
+    // below is the only one, and it honours the scroll-padding-top of the sticky header (TODO #65).
+    const firstQuiz = document.querySelector<HTMLElement>('.qd-browse .quiz-tile:not(.interview-tile) .quiz-tile__activate');
+    const focusTarget = firstQuiz ?? document.getElementById('qd-browse-title');
+
+    // Scroll to the section; but if the first quiz would then sit below the fold (a phone, where the section's heading and toolbar take much of the screen), scroll
+    // to that quiz instead, so the focused tile is always on screen, below the sticky header.
+    let scrollTo: Element | null = target;
+    if (firstQuiz && target) {
+      const header = document.querySelector('.qd-header');
+      const headerHeight = header ? header.getBoundingClientRect().height : 0;
+      const room = window.innerHeight - headerHeight - 88; // 88 px: the scroll-chevron clearance (scroll-padding-bottom)
+      const tile = firstQuiz.getBoundingClientRect();
+      if (tile.bottom - target.getBoundingClientRect().top > room) scrollTo = firstQuiz;
+    }
+    scrollTo?.scrollIntoView({ behavior, block: 'start' });
+    focusTarget?.focus({ preventScroll: true });
   }
 
   // Weak Areas Practice card. The practice route is GUARDED (a session must

@@ -70,18 +70,22 @@ for (const [name, width, height] of [
       expect(obscured).toEqual([]);
     });
 
-    test('Browse Quizzes scrolls the grid to just below the header', async ({ page }) => {
+    test('Browse Quizzes scrolls the grid to just below the header (or, where the section heading and toolbar fill the screen, the first quiz)', async ({ page }) => {
       await open(page, width, height);
       await page.locator('.qd-menu__trigger, aqp-quiz-nav-menu button').first().click();
       await page.getByRole('button', { name: /all topic quizzes/i }).first().click();
       await page.waitForTimeout(1500); // smooth scroll
       const m = await page.evaluate(() => {
         const t = (document.querySelector('.qd-browse') ?? document.querySelector('.quiz-grid'))!.getBoundingClientRect();
-        return { top: t.top, hb: document.querySelector('.qd-header')!.getBoundingClientRect().bottom, sy: scrollY };
+        const q = document.querySelector('.qd-browse .quiz-tile:not(.interview-tile)')!.getBoundingClientRect();
+        return { top: t.top, qTop: q.top, qBottom: q.bottom, vh: innerHeight, hb: document.querySelector('.qd-header')!.getBoundingClientRect().bottom, sy: scrollY };
       });
       expect(m.sy).toBeGreaterThan(0);
-      expect(m.top).toBeGreaterThanOrEqual(m.hb - 1); // not under the header
-      expect(m.top).toBeLessThan(m.hb + 130); // and close below it
+      // TODO #74: the section lands just below the header, unless the first quiz would then be off screen (a phone): the quiz is scrolled to instead. Either way nothing is under the header.
+      const sectionJustBelow = m.top >= m.hb - 1 && m.top < m.hb + 130;
+      const quizBelowHeader = m.qTop >= m.hb - 1 && m.qBottom <= m.vh + 1;
+      expect(sectionJustBelow || quizBelowHeader).toBe(true);
+      expect(m.qTop >= m.hb - 1 || m.top >= m.hb - 1).toBe(true);
     });
 
     test('the menu panel opens in the same place relative to the stuck header as when the page is not scrolled, inside the viewport', async ({ page }) => {

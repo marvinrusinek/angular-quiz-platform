@@ -29,6 +29,7 @@
 
 // Reuse the topic quiz's light-gray option surface (--bg-option global token).
 .io-option {
+  position: relative; // the anchor of the full-row input below (TODO #73)
   display: flex;
   align-items: center;
   gap: 12px;
@@ -66,20 +67,6 @@
   outline-offset: 2px;
 }
 
-.io-input {
-  accent-color: var(--io-accent, #007aff);
-  width: 18px;
-  height: 18px;
-  flex: 0 0 auto;
-
-  // The wrapper's outline above is the ONE visible focus indicator.
-  // Suppressing the input's own default ring avoids a second, inner ring
-  // stacking with the outer one around the whole rectangle.
-  &:focus-visible {
-    outline: none;
-  }
-}
-
 .io-text {
   flex: 1 1 auto;
   min-width: 0; // let the flex item shrink so long text wraps
@@ -115,5 +102,153 @@
   // reads lower-contrast against the dark option background.
   .io-option:has(input:focus-visible) {
     outline-color: #4c9dff;
+  }
+}
+
+// ── TODO #73: the native input covers the WHOLE option row (Narrator rectangle) — Interview Mode and Weak Areas Practice ──────────────────────
+// Narrator's Scan Mode draws its rectangle around the UI Automation bounding box of the radio / checkbox, which was the 18 px control: only the circle
+// was outlined. The Topic Quiz options stretch the native input over the entire option row and draw the control separately (quiz-question.component.scss,
+// "ensure click region covers full option box"); the same is done here for the two components that use this partial.
+//
+// The native <input> stays the one control: its name, checked / disabled state, focus, arrow-key and Space behaviour are untouched; it is only larger and
+// invisible. The VISIBLE radio / checkbox is drawn by the label's ::before (the box) and ::after (the dot or tick), which are not in the accessibility tree.
+// Both are 18 px flex items exactly where the input used to be (::after is pulled back over ::before by its negative margin: 18 + 12 gap - 30 = the same
+// 18 px + gap before the text), so spacing and dimensions are unchanged.
+.io-option {
+  position: relative;
+}
+
+.io-input {
+  position: absolute;
+  inset: -1px; // the border box (the row's 1 px border is outside its padding box), so the input is exactly the row
+  z-index: 2;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.io-input:disabled {
+  cursor: default;
+}
+
+.io-option::before,
+.io-option::after {
+  content: '';
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+
+.io-option::before {
+  order: -2;
+  border: 1px solid var(--io-control-border, #767676);
+  background-color: var(--io-control-bg, #fff);
+}
+
+.io-option::after {
+  order: -1;
+  margin-left: -30px; // back over the box: the 12 px flex gap + the box's own 18 px
+  background-color: transparent;
+}
+
+// radio: a circle; checked: accent ring with an accent dot
+.io-option:has(.io-input[type='radio'])::before {
+  border-radius: 50%;
+}
+
+.io-option:has(.io-input[type='radio']:checked)::before {
+  border-color: var(--io-accent, #007aff);
+}
+
+.io-option:has(.io-input[type='radio']:checked)::after {
+  background-color: var(--io-accent, #007aff);
+  clip-path: circle(5px at 50% 50%);
+}
+
+// checkbox: a small rounded square; checked: accent fill with a white tick
+.io-option:has(.io-input[type='checkbox'])::before {
+  border-radius: 3px;
+}
+
+.io-option:has(.io-input[type='checkbox']:checked)::before {
+  border-color: var(--io-accent, #007aff);
+  background-color: var(--io-accent, #007aff);
+}
+
+.io-option:has(.io-input[type='checkbox']:checked)::after {
+  background-color: #fff;
+  clip-path: polygon(22% 52%, 33% 42%, 44% 54%, 71% 24%, 82% 34%, 44% 74%);
+}
+
+// disabled (an answered / locked question): the dimmed look the native control had
+.io-option:has(.io-input:disabled)::before {
+  border-color: #b9b9b9;
+  background-color: #ececec;
+}
+
+.io-option:has(.io-input:disabled:checked)::before {
+  border-color: #8f8f8f;
+}
+
+.io-option:has(.io-input[type='checkbox']:disabled:checked)::before {
+  background-color: #8f8f8f;
+}
+
+.io-option:has(.io-input[type='radio']:disabled:checked)::after {
+  background-color: #8f8f8f;
+}
+
+[data-theme='dark'] .io-option::before {
+  --io-control-border: #9a9a9a;
+  --io-control-bg: #3b3d46;
+}
+
+[data-theme='dark'] .io-option:has(.io-input:disabled)::before {
+  border-color: #6b6e78;
+  background-color: #34363e;
+}
+
+[data-theme='dark'] .io-option:has(.io-input[type='radio']:checked)::before {
+  border-color: #4c9dff;
+}
+
+[data-theme='dark'] .io-option:has(.io-input[type='radio']:checked)::after {
+  background-color: #4c9dff;
+}
+
+[data-theme='dark'] .io-option:has(.io-input[type='checkbox']:checked)::before {
+  border-color: #4c9dff;
+  background-color: #4c9dff;
+}
+
+// Windows forced-colors (High Contrast): system colours only, and shapes drawn with borders / clip-path (which survive), never a gradient or shadow.
+@media (forced-colors: active) {
+  .io-option::before {
+    border-color: ButtonText;
+    background-color: Canvas;
+  }
+
+  .io-option:has(.io-input:checked)::before {
+    border-color: Highlight;
+  }
+
+  .io-option:has(.io-input[type='checkbox']:checked)::before {
+    background-color: Highlight;
+  }
+
+  .io-option:has(.io-input[type='radio']:checked)::after {
+    background-color: Highlight;
+  }
+
+  .io-option:has(.io-input[type='checkbox']:checked)::after {
+    background-color: HighlightText;
+  }
+
+  .io-option:has(.io-input:disabled)::before {
+    border-color: GrayText;
   }
 }

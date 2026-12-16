@@ -276,14 +276,20 @@ aqp-quiz-selection {
     overflow: hidden;
   }
 
-  // Decorative accents (never intercept input, sit under the content):
-  // a dot grid fading out to the left, and a soft ring behind the laptop.
-  .qd-hero::before {
-    content: '';
+  // Decorative accents (never intercept input, sit under the content): a dot grid fading out to the left, and a soft ring behind the laptop. They are real aria-hidden
+  // elements (TODO #66) so GSAP ScrollTrigger can drift them 50 px / 80 px while the hero scrolls; before that they look exactly as the former ::before / ::after did.
+  .qd-hero__bg {
     position: absolute;
     inset: 0;
+    pointer-events: none;
+  }
+
+  .qd-hero__dots {
+    position: absolute;
+    // 120 px (exactly five tiles of the 24 px dot grid) taller at the top: the grid keeps its alignment, and moving down by 100 px never reveals a blank edge (the hero clips it).
+    inset: -120px 0 0 0;
     background-image: radial-gradient(
-      rgba(255, 255, 255, 0.22) 1.2px,
+      rgba(255, 255, 255, 0.35) 1.2px,
       transparent 1.6px
     );
     background-size: 24px 24px;
@@ -291,16 +297,16 @@ aqp-quiz-selection {
     pointer-events: none;
   }
 
-  .qd-hero::after {
-    content: '';
+  .qd-hero__ring {
     position: absolute;
     right: -90px;
     top: 50%;
     width: 440px;
     height: 440px;
-    transform: translateY(-50%);
+    // Vertically centred with a margin (half of the 440 px height), NOT transform: translateY(-50%), so the transform is free for GSAP and the centring cannot be lost.
+    margin-top: -220px;
     border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.28);
     box-shadow:
       0 0 0 46px rgba(255, 255, 255, 0.04),
       0 0 0 92px rgba(255, 255, 255, 0.025);
@@ -1445,7 +1451,7 @@ aqp-quiz-selection {
       border-radius: 20px;
     }
 
-    .qd-hero::after {
+    .qd-hero__ring {
       right: -170px;
     }
   }

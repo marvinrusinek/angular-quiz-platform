@@ -88,6 +88,7 @@ import { DashboardFeatureCardsComponent } from '../../components/dashboard-featu
 import { DashboardProgressComponent } from '../../components/dashboard-progress/dashboard-progress.component';
 import { CountUpDirective } from '../../../../directives/count-up.directive';
 import { TileEntranceDirective } from '../../../../directives/tile-entrance.directive';
+import { DOT_TRAVEL_PX, LAPTOP_TRAVEL_PX, RING_TRAVEL_PX, startHeroParallax } from './hero-parallax';
 import { gsapIfLoaded, playLogoEntrance } from './logo-entrance';
 import { openImagePreview } from '../../../../components/dialogs/image-preview-dialog/open-image-preview';
 import { MatIconRegistry } from '@angular/material/icon';
@@ -155,6 +156,7 @@ export class QuizSelectionComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   /** TODO #21: the header logo's GSAP entrance (see logo-entrance.ts); runs once, in this component's first render. */
   private readonly logoEntrance = this.startLogoEntrance();
+  private readonly heroParallax = this.startHeroParallaxAfterRender();
   private readonly quizService = inject(QuizService);
   private readonly achievementService = inject(AchievementService);
   private readonly progressService = inject(ProgressService);
@@ -1099,6 +1101,32 @@ export class QuizSelectionComponent implements OnInit {
    */
   tileSizes(url: string): string | undefined {
     return this.tileSrcset(url) ? '(max-width: 760px) 300px, 150px' : undefined;
+  }
+
+  /** TODO #66: after the first render, the hero's decorative layers get their scroll parallax (desktop / tablet only, never under reduced motion). Cleaned up with the component. */
+  private startHeroParallaxAfterRender(): void {
+    afterNextRender(
+      () => {
+        const root = this.host?.nativeElement;
+        const hero = root?.querySelector<HTMLElement>('.qd-hero');
+        const dots = root?.querySelector<HTMLElement>('.qd-hero__dots');
+        const ring = root?.querySelector<HTMLElement>('.qd-hero__ring');
+        const laptop = root?.querySelector<HTMLElement>('.qd-hero__art .qd-laptop');
+        if (!hero || !dots || !ring) return;
+        const gsapPromise = import('gsap').then((m) => m.gsap).catch(() => null); // the chunk the page already uses (module cache); ScrollTrigger itself is fetched only if eligible
+        const header = root?.querySelector<HTMLElement>('.qd-header');
+        this.destroyRef.onDestroy(startHeroParallax(
+            hero,
+            [
+              { el: dots, travel: DOT_TRAVEL_PX },
+              { el: ring, travel: RING_TRAVEL_PX },
+              ...(laptop ? [{ el: laptop, travel: LAPTOP_TRAVEL_PX }] : [])
+            ],
+            gsapPromise,
+            undefined, () => header?.getBoundingClientRect().height ?? 0));
+      },
+      { injector: this.injector }
+    );
   }
 
   private startLogoEntrance(): void {

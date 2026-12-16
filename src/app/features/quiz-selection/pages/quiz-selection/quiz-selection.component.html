@@ -62,6 +62,11 @@
 
   <div class="qd-page">
     <section class="qd-hero">
+      <!-- Decorative background layers (TODO #66): the dot grid and the soft ring, formerly ::before / ::after. Real elements so GSAP ScrollTrigger can drift them; no text, no controls. -->
+      <div class="qd-hero__bg" aria-hidden="true">
+        <span class="qd-hero__dots"></span>
+        <span class="qd-hero__ring"></span>
+      </div>
       <div class="qd-hero__copy">
         <!-- The slogan is unchanged; each word is its own inline span only so it can enter in turn. The words stay in one text
              flow separated by plain spaces, so assistive technology still reads one heading. -->

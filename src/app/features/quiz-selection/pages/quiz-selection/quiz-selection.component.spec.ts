@@ -2194,24 +2194,26 @@ describe('QuizSelectionComponent — tile image loading (NgOptimizedImage conver
     expect(srcset).toContain('assets/images/thumbs/material-300.webp 300w');
     expect(srcset).toContain('assets/images/thumbs/material-450.webp 450w');
     expect(srcset).toContain('assets/images/thumbs/material-600.webp 600w');
-    expect(img.getAttribute('sizes')).toBe('(max-width: 760px) 300px, 150px');
+    expect(img.getAttribute('sizes')).toContain('(max-width: 760px) 300px, 150px'); // lazy images carry NgOptimizedImage's own 'auto, ' prefix
     expect(img.getAttribute('src')).toBe('assets/images/material.webp');
   });
 
-  it('a tile without thumbnails (an SVG) keeps ONE original file: no srcset, no tile sizes hint', () => {
+  it('an SVG tile (TODO #64) gets the same normalised thumbnails as a WebP tile, while its src stays the original SVG (the enlargement dialog keeps it)', () => {
     const { fixture } = render();
     const img = tileImages(fixture).find((i) => (i.getAttribute('src') ?? '').includes('performance.svg'))!;
-    expect(img.getAttribute('src')).toBe('assets/images/performance.svg');
-    expect(img.hasAttribute('srcset')).toBe(false);
-    // NgOptimizedImage's own default for a fill image, exactly as before: never the tile thumbnails' hint
-    expect(img.getAttribute('sizes')).not.toBe('(max-width: 760px) 300px, 150px');
+    expect(img.getAttribute('src')).toBe('assets/images/performance.svg'); // the original, unchanged
+    expect(img.getAttribute('srcset')).toContain('assets/images/thumbs/performance-300.webp 300w');
+    expect(img.getAttribute('srcset')).toContain('assets/images/thumbs/performance-600.webp 600w');
+    expect(img.getAttribute('sizes')).toContain('(max-width: 760px) 300px, 150px'); // lazy images carry NgOptimizedImage's own 'auto, ' prefix
   });
 
   it('tileSrcset / tileSizes: only an image with generated thumbnails is given a srcset; others get undefined', () => {
     const { comp } = render();
-    expect(comp.tileSrcset('assets/images/forms.webp')).toBe('300w, 450w, 600w');
-    expect(comp.tileSizes('assets/images/forms.webp')).toBe('(max-width: 760px) 300px, 150px');
-    for (const url of ['assets/images/http.svg', 'assets/images/quiz-placeholder.svg', 'https://example.com/a.webp']) {
+    for (const url of ['assets/images/forms.webp', 'assets/images/http.svg']) {
+      expect(comp.tileSrcset(url)).toBe('300w, 450w, 600w');
+      expect(comp.tileSizes(url)).toBe('(max-width: 760px) 300px, 150px');
+    }
+    for (const url of ['assets/images/quiz-placeholder.svg', 'https://example.com/a.webp', 'assets/images/http.webp']) {
       expect(comp.tileSrcset(url)).toBeUndefined();
       expect(comp.tileSizes(url)).toBeUndefined();
     }

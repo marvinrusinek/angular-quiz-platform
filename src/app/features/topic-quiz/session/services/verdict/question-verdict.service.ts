@@ -582,6 +582,7 @@ export class QuestionVerdictService {
       phase: entry.phase,
       selectedOptionTexts: entry.selectedVerdicts.map(([text]) => text),
       selectedVerdicts: new Map(entry.selectedVerdicts.map(([t, c]) => [t, c])),
+      earlierPickVerdicts: new Map(entry.earlierPickVerdicts ?? []),
       // Terminal questions have nothing outstanding; a restored partial attempt keeps its own outstanding count.
       remainingCorrectCount:
         entry.phase === 'resolved'

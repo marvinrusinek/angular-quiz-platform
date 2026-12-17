@@ -66,6 +66,8 @@ export interface EarnedVerdictEntry {
   readonly correctOptionTexts?: readonly string[];
   /** Present ONLY when the server already released it for this question. */
   readonly explanation?: string;
+  /** Single-answer display history: how EARLIER picks the player replaced were judged (see QuestionVerdictState.earlierPickVerdicts). What they already saw. */
+  readonly earlierPickVerdicts?: readonly (readonly [string, boolean])[];
 }
 
 interface EarnedVerdictPayload {
@@ -122,8 +124,27 @@ function validEntry(raw: unknown): raw is EarnedVerdictEntry {
   }
   if (e['explanation'] !== undefined && typeof e['explanation'] !== 'string')
     return false;
+  // The display history is optional and cosmetic: anything malformed is dropped with it, never the verdict (see readPayload).
 
   return true;
+}
+
+/** Keep the optional display history only when every pair is well formed; otherwise drop just the history. */
+function withValidHistory(entry: EarnedVerdictEntry): EarnedVerdictEntry {
+  const h = entry.earlierPickVerdicts as unknown;
+  if (h === undefined) return entry;
+  const ok =
+    Array.isArray(h) &&
+    h.every(
+      (p) =>
+        Array.isArray(p) &&
+        p.length === 2 &&
+        typeof p[0] === 'string' &&
+        typeof p[1] === 'boolean'
+    );
+  if (ok) return entry;
+  const { earlierPickVerdicts: _dropped, ...rest } = entry;
+  return rest;
 }
 
 /**
@@ -145,6 +166,7 @@ export function toEarnedEntry(
     remainingCorrectCount?: number;
     correctOptionTexts?: readonly string[];
     explanation?: string;
+    earlierPickVerdicts?: (readonly [string, boolean])[];
   } = {
     questionText,
     phase: state.phase,
@@ -153,6 +175,12 @@ export function toEarnedEntry(
     ),
     isResolvedCorrect: state.isResolvedCorrect ?? null
   };
+
+  if (state.earlierPickVerdicts && state.earlierPickVerdicts.size > 0) {
+    entry.earlierPickVerdicts = [...state.earlierPickVerdicts].map(
+      ([text, correct]) => [text, correct] as const
+    );
+  }
 
   if (state.phase === 'incomplete') {
     // A partial attempt is only an attempt while something is selected and correct answers are still outstanding.
@@ -243,7 +271,7 @@ export function readPayload(quizId: string): readonly EarnedVerdictEntry[] {
     if (payload['quizId'] !== quizId) return [];
     if (!Array.isArray(payload['entries'])) return [];
 
-    return payload['entries'].filter(validEntry);
+    return payload['entries'].filter(validEntry).map(withValidHistory);
   } catch {
     return []; // malformed JSON — discard
   }

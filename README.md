@@ -413,7 +413,7 @@ npm install</code></pre>
 
 ## ⭐ Support
 
-<p>If you find this project useful for learning Angular, practicing your skills, or preparing for technical interviews, please consider giving it a ⭐ on GitHub.</p>
+<p>If you find this project useful for learning Angular, practicing your skills, or preparing for technical interviews, please give it a ⭐ on GitHub.</p>
 <p>Your support helps increase the project's visibility and encourages continued development, new features, and ongoing improvements.</p>
 <p>This project continues to evolve, with a focus on modern Angular development, accessibility, interactive assessments, and a better learning experience for the Angular community.</p>
 

@@ -160,6 +160,14 @@ export class QuizProgressionService {
   }
 
   /**
+   * Is there a VALID progression record for `quizId` — one bound to this quiz and to the CURRENT attempt id? Reuses the same validated read as
+   * every other check here (TODO #80: lets a full page load tell an attempt still in progress in this tab from a genuine fresh start).
+   */
+  hasValidRecord(quizId: string): boolean {
+    return !!quizId && this.readValidRecord(quizId) !== null;
+  }
+
+  /**
    * Drop the marker entirely — a new attempt has nothing to inherit. Called
    * on every Restart path (both the in-quiz button and the Results-page
    * button's separate reset sequence) and safe to call when nothing is

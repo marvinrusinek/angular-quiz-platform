@@ -30,7 +30,11 @@ export class SelectionPersistenceService {
 
   // ── Load from sessionStorage ───────────────────────────────
 
-  loadState(ctx: SelectionStateContext): void {
+  /**
+   * `existingAttempt` (TODO #80): the page load is NOT a reload, but an attempt is still in progress in this tab (a typed / pasted URL or Back/Forward
+   * within it; see SelectedOptionService.isExistingAttemptLoad), so it restores exactly like a refresh instead of being wiped as a fresh start.
+   */
+  loadState(ctx: SelectionStateContext, existingAttempt = false): void {
     try {
       const raw = sessionStorage.getItem('rawSelectionsMap');
       if (raw) {
@@ -81,7 +85,8 @@ export class SelectionPersistenceService {
         'navigation'
       ) as PerformanceNavigationTiming[];
       let isPageRefresh =
-        navEntries.length > 0 && navEntries[0].type === 'reload';
+        existingAttempt ||
+        (navEntries.length > 0 && navEntries[0].type === 'reload');
       if (!isPageRefresh && navEntries.length === 0) {
         for (let i = 0; i < 100; i++) {
           if (sessionStorage.getItem(SK_SEL_Q + i)) {

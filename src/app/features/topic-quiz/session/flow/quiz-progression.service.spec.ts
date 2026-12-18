@@ -386,3 +386,38 @@ describe('QuizProgressionService', () => {
     });
   });
 });
+
+describe('QuizProgressionService.hasValidRecord (TODO #80)', () => {
+  const QUIZ = 'forms';
+  let svc: QuizProgressionService;
+  let attempt = '';
+  let mint = 0;
+  const startNewAttempt = () => (attempt = 'att_' + ++mint);
+  beforeEach(() => {
+    sessionStorage.clear();
+    attempt = '';
+    mint = 0;
+    TestBed.configureTestingModule({
+      providers: [{ provide: QuizService, useValue: { getCurrentAttemptId: () => attempt, startNewAttempt } }]
+    });
+    svc = TestBed.inject(QuizProgressionService);
+  });
+  afterEach(() => sessionStorage.clear());
+
+  it('false with nothing stored, and for a record of another quiz or another attempt (reuses the validated read)', () => {
+    expect(svc.hasValidRecord(QUIZ)).toBe(false);
+    startNewAttempt();
+    svc.unlockThrough(QUIZ, 3, 10);
+    expect(svc.hasValidRecord(QUIZ)).toBe(true);
+    expect(svc.hasValidRecord('router')).toBe(false); // other quiz
+    startNewAttempt(); // Restart / a new attempt mints a new id: the old record stops matching
+    expect(svc.hasValidRecord(QUIZ)).toBe(false);
+  });
+
+  it('false after clear()', () => {
+    startNewAttempt();
+    svc.unlockThrough(QUIZ, 2, 10);
+    svc.clear();
+    expect(svc.hasValidRecord(QUIZ)).toBe(false);
+  });
+});

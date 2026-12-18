@@ -13,6 +13,8 @@ import { SelectedOptionService } from '@features/topic-quiz/session/state/select
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { resolveIsMultiAnswer } from '@shared/utils/question-type-authority';
 import { norm } from '@shared/utils/text-norm';
+import { readPayload } from '@features/topic-quiz/session/services/verdict/earned-verdict-storage';
+import { canonicalize } from '@features/topic-quiz/session/services/verdict/local-verdict.adapter';
 import { swallow } from '@shared/utils/error-logging';
 
 type DotStatus = 'correct' | 'wrong' | 'pending';
@@ -966,6 +968,12 @@ export class QuizDotStatusService {
     );
     if (restored) return restored;
 
+    const earned = this.dotFromEarnedVerdict(quizId, index);
+    if (earned) {
+      dotStatusCache.set(index, earned);
+      return earned;
+    }
+
     dotStatusCache.set(index, 'pending');
     return 'pending';
   }
@@ -1284,7 +1292,38 @@ export class QuizDotStatusService {
       swallow('quiz-dot-status.service.ts', err);
     }
 
+    const earned = this.dotFromEarnedVerdict(c.quizId, c.index);
+    if (earned) return this.cacheAndReturn(c, earned);
+
     return 'pending';
+  }
+
+  /**
+   * The dot status the AUTHORIZED verdict gives a question (TODO #80): 'correct' / 'wrong' from a RESOLVED earned verdict, else null. A single-answer wrong click
+   * persists no dot_confirmed_* until the player leaves (a pending verdict persists nothing by design), so after a typed URL or a refresh the red dot fell back
+   * to pending. The earned-verdict snapshot is written when the server answers and survives both. Only a resolved verdict counts: pending, partial, expired
+   * and unknown questions stay as they were. Read-only; nothing is guessed from the answer key.
+   */
+  dotFromEarnedVerdict(quizId: string, index: number): DotResolved | null {
+    try {
+      const text =
+        this.quizService?.getQuestionsInDisplayOrder?.()?.[index]
+          ?.questionText ?? this.quizService?.questions?.[index]?.questionText;
+      if (!quizId || !text) return null;
+      const canonical = canonicalize(text);
+      const entry = readPayload(quizId).find(
+        (e) => canonicalize(e.questionText) === canonical
+      );
+      // An EXPIRED question the player had already picked a (wrong) option on keeps that wrong dot (TODO #81); an expired one with no pick is untouched.
+      if (entry?.phase === 'expired')
+        return entry.selectedVerdicts.some(([, c]) => c === false) ? 'wrong' : null;
+      if (!entry || entry.phase !== 'resolved') return null;
+      if (entry.isResolvedCorrect === true) return 'correct';
+      if (entry.isResolvedCorrect === false) return 'wrong';
+      return null;
+    } catch {
+      return null;
+    }
   }
 
   /** No-scored-state, no-eval restore: previous cache, persisted, confirmed, else pending. Extracted verbatim. */
@@ -1301,6 +1340,8 @@ export class QuizDotStatusService {
     if (confirmed2 === 'correct' || confirmed2 === 'wrong') {
       return this.cacheAndReturn(c, confirmed2);
     }
+    const earned = this.dotFromEarnedVerdict(c.quizId, c.index);
+    if (earned) return this.cacheAndReturn(c, earned);
     return this.cacheAndReturn(c, 'pending');
   }
 
@@ -1350,6 +1391,9 @@ export class QuizDotStatusService {
         if (confirmedStatus === 'correct' || confirmedStatus === 'wrong') {
           return `${confirmedStatus} current`;
         }
+        // TODO #80/#81: the interaction state is lost on a refresh / typed URL, but the AUTHORIZED verdict still says how the question was judged.
+        const earned = this.dotFromEarnedVerdict(quizId, index);
+        if (earned) return `${earned} current`;
         if (timerExpiredUnanswered.has(index)) return 'pending';
 
         return 'current';
@@ -1367,6 +1411,10 @@ export class QuizDotStatusService {
       if (persistedStatus === 'correct' || persistedStatus === 'wrong') {
         return `${persistedStatus} current`;
       }
+
+      // TODO #81: the interaction state survived the refresh but nothing else did: the authorized verdict still says how the question was judged.
+      const earnedInteracted = this.dotFromEarnedVerdict(quizId, index);
+      if (earnedInteracted) return `${earnedInteracted} current`;
 
       if (timerExpiredUnanswered.has(index)) return 'pending';
 

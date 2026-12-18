@@ -32,6 +32,7 @@ import { SoundPlayerService } from '@shared/services/ui/sound-player.service';
 import { questionTextForDisplayIndex } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
 import type { QuestionCheckResult } from '@features/topic-quiz/session/services/verdict/question-verdict.types';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuizProgressionService } from '@features/topic-quiz/session/flow/quiz-progression.service';
 import { SelectionCrudService } from './selection-crud.service';
 import { SelectionPersistenceService } from './selection-persistence.service';
 import { swallow } from '@shared/utils/error-logging';
@@ -46,6 +47,7 @@ export class SelectedOptionService {
   private nextButtonStateService = inject(NextButtonStateService);
   private persistence = inject(SelectionPersistenceService);
   private quizService = inject(QuizService);
+  private progression = inject(QuizProgressionService);
   private verdicts = inject(QuestionVerdictService);
   private readonly sound = inject(SoundPlayerService);
   private selectionCrud = inject(SelectionCrudService);
@@ -1145,8 +1147,34 @@ export class SelectedOptionService {
     return this.isAnsweredSig();
   }
 
-  private loadState(): void {
-    this.persistence.loadState(this as any);
+/**
+   * TODO #80: a typed / pasted URL (or Back/Forward) is a full page load of type `navigate`, which the persistence layer treated as a FRESH start and wiped, so the
+   * dots (and answers) of an attempt still in progress in this tab were lost. The attempt is identified by the EXISTING validated progression record (this quiz +
+   * the current attempt id), read through QuizProgressionService. A fresh start (new tab, another quiz, Start/Restart, which clear the record or mint a new attempt
+   * id) has no valid record, and a COMPLETED attempt (results reached) keeps its existing behaviour. The quiz id is parsed from the question route so it works under
+   * any base href (localhost and the GitHub Pages sub-path alike). A reload is left to the existing reload handling.
+   */
+  isExistingAttemptLoad(): boolean {
+    try {
+      const nav = performance.getEntriesByType(
+        'navigation'
+      ) as PerformanceNavigationTiming[];
+      const type = nav.length > 0 ? nav[0].type : '';
+      if (type !== 'navigate' && type !== 'back_forward') return false;
+      const match = /\/quiz\/question\/([^/?#]+)\/\d+/.exec(
+        globalThis.location?.pathname ?? ''
+      );
+      if (!match) return false;
+      const quizId = decodeURIComponent(match[1]);
+      if (!this.progression.hasValidRecord(quizId)) return false;
+      return !this.quizService.hasValidResultFor(quizId);
+    } catch {
+      return false;
+    }
+  }
+
+    private loadState(): void {
+    this.persistence.loadState(this as any, this.isExistingAttemptLoad());
   }
 
   saveState(): void {

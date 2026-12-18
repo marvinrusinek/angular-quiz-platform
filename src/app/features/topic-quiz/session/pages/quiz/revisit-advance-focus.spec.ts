@@ -165,7 +165,9 @@ describe('QuizComponent wiring of the revisit focus (pinned in the source)', () 
     expect(ts).toContain('private readonly focusAdvanceOnCorrectResolution = effect(() => {');
     expect(flat(ts)).toContain(flat("if (!answeredNow && !restoredByReload) return;"));
     expect(flat(ts)).toContain(flat('advanceCue(): boolean {'));
-    expect(flat(ts)).toContain(flat("if (!(state?.phase === 'resolved' && state.isResolvedCorrect === true))"));
+    // TODO #81: the pulse also marks an EXPIRED question; the confirmed-correct condition itself is unchanged.
+    expect(flat(ts)).toContain(flat("state?.phase === 'resolved' && state.isResolvedCorrect === true"));
+    expect(flat(ts)).toContain(flat("if (!resolvedCorrect && !expired) return false;"));
   });
 
   it('is Topic Quiz only: Interview Mode is not touched', () => {

@@ -8,6 +8,8 @@ import {
 } from '@shared/models';
 
 import { ExplanationTextService } from '@features/topic-quiz/session/services/explanation/explanation-text.service';
+import { readPayload } from '@features/topic-quiz/session/services/verdict/earned-verdict-storage';
+import { canonicalize } from '@features/topic-quiz/session/services/verdict/local-verdict.adapter';
 import { NextButtonStateService } from '@features/topic-quiz/session/state/next-button-state.service';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 import { QqcQlFetchService } from './qqc-ql-fetch.service';
@@ -587,7 +589,18 @@ export class QqcQuestionLoaderService {
           params.currentQuestionIndex
         ) ?? ''
       );
-      if (allCorrectSelectedFromVerdict(verdict) === true) {
+      // TODO #81: an EXPIRED question never blocks progression; right after a refresh the live store is still empty, so the persisted verdict decides too.
+      if (
+        allCorrectSelectedFromVerdict(verdict) === true ||
+        verdict?.phase === 'expired' ||
+        this.isExpiredInPersistedVerdict(
+          this.quizService.quizId ?? '',
+          questionTextForDisplayIndex(
+            this.quizService,
+            params.currentQuestionIndex
+          ) ?? ''
+        )
+      ) {
         this.nextButtonStateService.setNextButtonState(true);
       } else {
         this.nextButtonStateService.reset();
@@ -596,6 +609,14 @@ export class QqcQuestionLoaderService {
       this.selectedOptionService.setAnswered(true, true);
       this.nextButtonStateService.setNextButtonState(true);
     }
+  }
+
+  private isExpiredInPersistedVerdict(quizId: string, questionText: string): boolean {
+    if (!quizId || !questionText) return false;
+    const canonical = canonicalize(questionText);
+    return readPayload(quizId).some(
+      (e) => e.phase === 'expired' && canonicalize(e.questionText) === canonical
+    );
   }
 
   /**

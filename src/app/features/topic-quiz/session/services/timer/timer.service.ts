@@ -8,6 +8,7 @@ import { Option, QuizQuestion, SelectedOption } from '@shared/models';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 import { readPayload } from '@features/topic-quiz/session/services/verdict/earned-verdict-storage';
+import { canonicalize } from '@features/topic-quiz/session/services/verdict/local-verdict.adapter';
 import {
   allCorrectSelectedFromVerdict,
   selectedVerdictFor
@@ -33,6 +34,8 @@ export class TimerService implements OnDestroy {
   isTimerRunning = false; // tracks whether the timer is currently running
   isTimerStoppedForCurrentQuestion = false;
   stoppedForQuestion = new Set<number>();
+  /** Questions that expired (live or on arrival) during THIS page load; empty after a refresh (TODO #81). Declared with the other run state, before anything can call beginNewRun. */
+  private readonly expiredThisPage = new Set<number>();
 
   // Signals
   private isStop = new Subject<void>();
@@ -193,6 +196,7 @@ export class TimerService implements OnDestroy {
     this.hasExpiredForRun = false;
     this.expiredForQuestionIndexSig.set(-1);
     this.expiredOnArrivalSig.set(-1);
+    this.expiredThisPage?.clear();
 
     this._runningForQuestion = null;
     this._lastStartedAtMs = 0;
@@ -297,7 +301,9 @@ export class TimerService implements OnDestroy {
    * countdown — it is already over, so announce that and let the normal
    * authorized timeout path run.
    */
-  private expireImmediately(): void {
+  private expireImmediately(
+    questionIndex: number = this.quizService.currentQuestionIndex
+  ): void {
     if (this.timerSubscription) {
       this.timerSubscription.unsubscribe();
       this.timerSubscription = null;
@@ -308,8 +314,9 @@ export class TimerService implements OnDestroy {
     // ALREADY OVER WHEN WE GOT HERE — not a timeout the user just watched
     // happen. Recorded before the expiry signal so any consumer reacting to
     // that signal sees the distinction on its first read.
-    this.expiredOnArrivalSig.set(this.quizService.currentQuestionIndex);
-    this.expiredForQuestionIndexSig.set(this.quizService.currentQuestionIndex);
+    this.expiredOnArrivalSig.set(questionIndex);
+    this.expiredForQuestionIndexSig.set(questionIndex);
+    this.expiredThisPage?.add(questionIndex);
     this.expiredSubject.next();
   }
 
@@ -391,6 +398,7 @@ export class TimerService implements OnDestroy {
           this.expiredForQuestionIndexSig.set(
             this.quizService.currentQuestionIndex
           );
+          this.expiredThisPage?.add(this.quizService.currentQuestionIndex);
           this.expiredSubject.next();
           if (isCountdown) this.stopTimer(undefined, { force: true });
         }
@@ -692,6 +700,46 @@ export class TimerService implements OnDestroy {
     return allCorrectSelectedFromVerdict(verdict) === true;
   }
 
+  /**
+   * TODO #81: the question expired BEFORE a page refresh. Everything the player saw at that moment is restored: the timer stays at 0, and the question is marked
+   * expired exactly as a live expiry marks it, so the heading shows the explanation, the pick stays red, the correct answer is revealed and the options stay locked.
+   * The expiry pipeline runs again to restore Next, the lock and the reveal painting, but it sends no request (the verdict is already expired) and the score and
+   * dot are not touched again.
+   */
+  private restoreExpiredAfterRefresh(questionIndex: number): void {
+    if (this.timerSubscription) {
+      this.timerSubscription.unsubscribe();
+      this.timerSubscription = null;
+    }
+    this.isTimerRunning = false;
+    this.elapsedTimeSig.set(this.timePerQuestion);
+    this.hasExpiredForRun = true;
+    this.expiredOnArrivalSig.set(-1);
+    this.expiredForQuestionIndexSig.set(questionIndex);
+    this.expiredThisPage?.add(questionIndex);
+    // The normal expiry pipeline restores the rest (Next enabled, the durable lock, the reveal painting). It sends NO request: the verdict is already expired, so
+    // QuestionVerdictService.revealExpiredQuestion answers from it.
+    this.expiredSubject.next();
+  }
+
+  /**
+   * Has the player's DURABLE verdict for this question already EXPIRED (the live store, or the earned-verdict snapshot that survives a refresh)? Read-only.
+   * The snapshot is read directly because the store can still be empty when the question is first started after a refresh.
+   */
+  public isExpiredInDurableVerdict(questionIndex: number): boolean {
+    const quizId = this.quizService?.quizId;
+    const questionText =
+      this.quizService?.getQuestionsInDisplayOrder?.()?.[questionIndex]
+        ?.questionText ?? this.quizService?.questions?.[questionIndex]?.questionText;
+    if (!quizId || !questionText) return false;
+    if (this.verdicts.verdictFor(quizId, questionText).phase === 'expired')
+      return true;
+    const canonical = canonicalize(questionText);
+    return readPayload(quizId).some(
+      (e) => e.phase === 'expired' && canonicalize(e.questionText) === canonical
+    );
+  }
+
   public restartForQuestion(questionIndex: number): void {
     // BEFORE the guards below. Every one of them reads run state that a quiz
     // switch leaves stale, so checking identity afterwards never runs at all.
@@ -742,6 +790,18 @@ export class TimerService implements OnDestroy {
       if (this.expiredOnArrivalSig() !== questionIndex) {
         this.expiredOnArrivalSig.set(questionIndex);
       }
+      return;
+    }
+
+    // TODO #81: a question whose DURABLE verdict is already expired (a page refresh: the receipts are stateless, so a restart would hand out a brand-new
+    // 30 s) comes back expired on arrival, like returning to a question after its deadline. No new run, no new countdown.
+    // ONLY after a refresh: nothing has expired for this question in THIS page load. Returning to an expired question WITHIN the session (it expired here) goes through the existing returned-after-the-deadline path below (expired on arrival: a revisit is not a reveal), untouched.
+    if (
+      !this.expiredThisPage?.has(questionIndex) &&
+      this.isExpiredInDurableVerdict(questionIndex)
+    ) {
+      this._runningForQuestion = questionIndex;
+      this.restoreExpiredAfterRefresh(questionIndex);
       return;
     }
 

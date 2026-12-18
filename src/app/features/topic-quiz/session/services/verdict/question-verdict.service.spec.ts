@@ -89,6 +89,8 @@ const check = (
 ) => firstValueFrom(service.checkAnswer(quizId, questionText, selected));
 
 beforeEach(() => {
+  // The service persists earned verdicts to sessionStorage; a fresh store per test (an expired entry from an earlier test must not leak into the next).
+  sessionStorage.clear();
   // Fresh copy per test — jsdom here has no structuredClone.
   setQuizDataCache(JSON.parse(JSON.stringify(BANK)) as Quiz[], []);
   TestBed.configureTestingModule({ providers: [QuestionVerdictService] });

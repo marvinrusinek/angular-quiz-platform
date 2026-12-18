@@ -121,6 +121,8 @@ function selectAndRecord(texts: string[]): void {
 const analyse = () => analysisService.buildAnalysis(QUESTIONS)[0]!;
 
 beforeEach(() => {
+  // The service persists earned verdicts to sessionStorage; a fresh store per test (an expired entry from an earlier test must not leak into the next).
+  sessionStorage.clear();
   setQuizDataCache(JSON.parse(JSON.stringify(BANK)) as Quiz[], []);
 
   TestBed.configureTestingModule({

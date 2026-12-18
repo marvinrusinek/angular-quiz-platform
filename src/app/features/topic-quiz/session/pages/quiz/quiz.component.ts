@@ -210,15 +210,19 @@ export class QuizComponent implements OnInit, AfterViewInit {
    */
   /**
    * The persistent visual cue on Next / Show Results (a gentle CSS pulse, see quiz.component.scss): ON while this question is
-   * backend-confirmed CORRECT and its way forward is open. Derived entirely from signals that already exist (the verdict, the timer,
+   * backend-confirmed CORRECT, or EXPIRED, and its way forward is open. Derived entirely from signals that already exist (the verdict, the timer,
    * the buttons' own enabled rules), so nothing new is stored and it comes back by itself when a refresh restores the verdict. It does
    * not depend on keyboard focus, and a wrong answer, a partial selection or a timer expiry never turn it on.
    */
   advanceCue(): boolean {
     const state = this.currentVerdictState();
-    if (!(state?.phase === 'resolved' && state.isResolvedCorrect === true))
-      return false;
-    if (this.currentQuestionTimerExpired()) return false;
+    const resolvedCorrect =
+      state?.phase === 'resolved' && state.isResolvedCorrect === true;
+    // TODO #81: an EXPIRED question (a normal expiry, or the expiry restored after a refresh) also marks its open way forward. A wrong or partial selection
+    // while the timer is running, a pending check and a verification error never do.
+    const expired = state?.phase === 'expired';
+    if (!resolvedCorrect && !expired) return false;
+    if (resolvedCorrect && this.currentQuestionTimerExpired()) return false;
     return this.shouldShowNextButton()
       ? this.nextButtonEnabled()
       : this.shouldShowResultsButton && this.resultsButtonEnabled;

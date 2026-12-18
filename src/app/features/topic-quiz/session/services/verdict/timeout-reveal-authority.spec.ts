@@ -100,6 +100,8 @@ function flushReveal(): void {
 }
 
 beforeEach(() => {
+  // The service persists earned verdicts to sessionStorage; a fresh store per test (an expired entry from an earlier test must not leak into the next).
+  sessionStorage.clear();
   setQuizDataCache(JSON.parse(JSON.stringify(LYING_BANK)) as Quiz[], []);
 
   TestBed.configureTestingModule({
@@ -305,15 +307,13 @@ describe('duplicate expiry and revisit', () => {
       method: 'POST',
       url: `${BASE}/quizzes/${QUIZ}/questions/start`
     });
-    http
-      .expectOne({ method: 'POST', url: `${BASE}/quizzes/${QUIZ}/check` })
-      .flush({
-        status: 'expired',
-        correctOptionTexts: AUTHORIZED_CORRECT,
-        explanation: AUTHORIZED_EXPLANATION
-      });
+    // TODO #81: an expiry that was already settled is answered from the stored verdict: NO request at all (it used to ask the server again).
+    http.expectNone({ method: 'POST', url: `${BASE}/quizzes/${QUIZ}/check` });
 
     expect(verdicts.verdictFor(QUIZ, QUESTION).phase).toBe('expired');
+    expect(verdicts.verdictFor(QUIZ, QUESTION).explanation).toBe(
+      AUTHORIZED_EXPLANATION
+    );
   });
 
   it('the authorized expired state SURVIVES a revisit', () => {

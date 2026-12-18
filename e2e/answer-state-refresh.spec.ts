@@ -14,6 +14,9 @@ const GRAY = 'rgb(160, 160, 160)';
 
 const rowsOf = (page: Page): Locator => page.locator('.option-row');
 
+const dots = (page: Page) =>
+  page.evaluate(() => Array.from(document.querySelectorAll('.paging-dots .dot')).map((d) => (/correct/.test(d.className) ? 'correct' : /wrong/.test(d.className) ? 'wrong' : 'other')));
+
 type Look = { incorrect: boolean; correct: boolean; bg: string; disabled: boolean };
 
 /** The PAINTED colour of a row: a pixel from its own screenshot (the red/green is drawn on a layer the row's computed background does not show). */
@@ -231,11 +234,8 @@ test.describe('answer option colours survive a refresh: multiple answer (fixture
   });
 });
 
-// KNOWN, PRE-EXISTING FAILURE (documented in docs/runbooks/known-issues/timeout-refresh-restoration.md, not part of TODO #76): after a wrong pick and the question timer
-// running out, a refresh does not restore the wrong pick's red and the timer restarts. It fails identically on the code from before #76. Kept as an EXPECTED FAILURE
-// (test.fail): it keeps running, and when the underlying issue is fixed it will start passing and Playwright will flag it so this marker is removed.
-test('a timed-out question looks the same after a refresh (a wrong pick, then the timer runs out)', async ({ page }) => {
-  test.fail(true, 'Known pre-existing issue: timeout state is not restored after a refresh (see docs/runbooks/known-issues/timeout-refresh-restoration.md)');
+// TODO #81 (was a known pre-existing failure): after a wrong pick and the timer running out, a refresh keeps the question expired.
+test('a timed-out question stays expired after a refresh (timer at 0, explanation shown, red pick kept, options locked, Next enabled), also after a second refresh', async ({ page }) => {
   test.setTimeout(150_000);
   await start(page);
   const { wrong } = await split(page);
@@ -243,10 +243,21 @@ test('a timed-out question looks the same after a refresh (a wrong pick, then th
   await expect(page.locator(HEADING)).toContainText(/correct because/i, { timeout: 90_000 }); // the explanation appears when the timer expires
   await page.waitForTimeout(1000);
   const before = await looks(page);
-  await refresh(page);
-  const after = await looks(page);
-  expect(after.map((l) => l.incorrect)).toEqual(before.map((l) => l.incorrect));
-  expect(after.map((l) => l.correct)).toEqual(before.map((l) => l.correct));
+  expect(before[wrong[0]].incorrect).toBe(true);
+  await expect(page.locator(NEXT_BTN), 'Next pulses on a live expiry').toHaveClass(/advance-cue/);
+  const dotBefore = (await dots(page))[0];
+  expect(dotBefore).not.toBe('correct');
+  for (const label of ['first refresh', 'second refresh']) {
+    await refresh(page);
+    const after = await looks(page);
+    expect(after.map((l) => l.incorrect), label + ': the wrong pick stays red').toEqual(before.map((l) => l.incorrect));
+    expect(after.every((l) => l.disabled), label + ': every option stays locked').toBe(true);
+    await expect(page.locator(HEADING), label + ': the explanation stays visible').toContainText(/correct because/i);
+    await expect(page.locator('.scoreboard-timer .scoreboard'), label + ': the timer stays expired, no restart').toContainText('0:00');
+    await expect(page.locator(NEXT_BTN), label + ': Next stays enabled').toBeEnabled();
+    await expect(page.locator(NEXT_BTN), label + ': Next pulses (the existing advance cue) like a normal expiry').toHaveClass(/advance-cue/);
+    await expect.poll(async () => (await dots(page))[0], { timeout: 5000, message: label + ': the dot is the same as before the refresh' }).toBe(dotBefore);
+  }
 });
 
 test.describe('single answer: one and two DISTINCT wrong picks before the right one (exact identities, before and after a refresh)', () => {
@@ -301,4 +312,124 @@ test.describe('single answer: one and two DISTINCT wrong picks before the right 
     expect(l[wrong[1]].incorrect).toBe(true);
     expect(l[correct[0]]).toMatchObject({ correct: true, bg: GREEN });
   });
+});
+
+test('TODO #76 follow-up: after a refresh every restored colour appears TOGETHER on the first render, even while the re-check is slow, with no fade-in', async ({ page }) => {
+  await start(page);
+  const { correct, wrong } = await split(page);
+  await click(page, wrong[0]);
+  await click(page, wrong[1]);
+  await page.addInitScript(() => {
+    (window as any).__frames = [];
+    let last = '';
+    const sample = () => {
+      const rows = Array.from(document.querySelectorAll<HTMLElement>('.option-row'));
+      if (rows.length) {
+        const s = rows.map((r) => (r.classList.contains('incorrect-option') ? 'R' : '-') + ':' + getComputedStyle(r).backgroundColor).join('|');
+        if (s !== last) { last = s; (window as any).__frames.push(s); }
+      }
+      requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+  });
+  // a slow re-check (the live backend answers in about a second), so any dependence on its reply would show
+  await page.route(/\/check/, async (route) => { await new Promise((r) => setTimeout(r, 1500)); await route.continue(); });
+  await page.reload();
+  await rowsOf(page).first().waitFor({ state: 'visible', timeout: 20_000 });
+  await page.waitForTimeout(3500);
+  const frames = await page.evaluate(() => (window as any).__frames as string[]);
+  const parsed = frames.map((f) => f.split('|').map((x) => ({ red: x.startsWith('R'), bg: x.slice(2) })));
+  const firstWithRed = parsed.findIndex((rows) => rows.some((r) => r.red));
+  expect(firstWithRed).toBeGreaterThanOrEqual(0);
+  // the first frame that shows any red already shows BOTH wrong picks, fully red (no fade, no later arrival)
+  const first = parsed[firstWithRed];
+  for (const w of wrong.slice(0, 2)) {
+    expect(first[w].red, `row ${w} is red in the first frame that shows red`).toBe(true);
+    expect(first[w].bg).toBe('rgb(255, 0, 0)');
+  }
+  expect(first[correct[0]].red).toBe(false);
+});
+
+test.describe('TODO #76 follow-up: a pending check never shows an incorrect verdict that was not judged', () => {
+  test('a NEW pick is neutral (not red) while its check is in flight, and red only once the verdict lands', async ({ page }) => {
+    await start(page);
+    const { wrong } = await split(page);
+    await page.route(/\/check/, async (route) => { await new Promise((r) => setTimeout(r, 2000)); await route.continue(); });
+    await rowsOf(page).nth(wrong[0]).click();
+    await page.waitForTimeout(500);
+    expect((await looks(page))[wrong[0]].incorrect, 'unjudged pick is not red while checking').toBe(false);
+    await page.waitForTimeout(2500);
+    expect((await looks(page))[wrong[0]].incorrect, 'red once judged').toBe(true);
+  });
+
+  test('refresh while the re-check FAILS (network error): the judged wrong pick stays red, nothing else turns red or is revealed', async ({ page }) => {
+    await start(page);
+    const { correct, wrong } = await split(page);
+    await click(page, wrong[0]);
+    await page.route(/\/check/, (route) => route.abort());
+    await refresh(page);
+    const l = await looks(page);
+    expect(l[wrong[0]].incorrect).toBe(true);
+    for (const i of [wrong[1], correct[0]]) expect(l[i], `row ${i} neither red nor revealed`).toMatchObject({ incorrect: false, correct: false });
+  });
+
+  test('refresh with a slow re-check after the RIGHT answer: the right row stays green, no row turns red', async ({ page }) => {
+    await start(page);
+    const { correct } = await split(page);
+    await click(page, correct[0]);
+    await page.route(/\/check/, async (route) => { await new Promise((r) => setTimeout(r, 1500)); await route.continue(); });
+    await page.reload();
+    await rowsOf(page).first().waitFor({ state: 'visible', timeout: 20_000 });
+    for (const wait of [400, 1500, 2500]) {
+      await page.waitForTimeout(wait);
+      const l = await looks(page);
+      expect(l[correct[0]].incorrect, 'the right answer is never red').toBe(false);
+      expect(l.filter((x) => x.incorrect).length, 'no row is red').toBe(0);
+    }
+    expect((await looks(page))[correct[0]]).toMatchObject({ correct: true, bg: GREEN });
+  });
+});
+
+test('TODO #81: an UNANSWERED question that expired, refreshed, then left and returned shows no "couldn\'t verify" notice, keeps Next enabled and sends no reveal request', async ({ page }) => {
+  test.setTimeout(150_000);
+  await start(page);
+  await expect(page.locator(HEADING)).toContainText(/correct because/i, { timeout: 90_000 }); // expired with no answer
+  const checks: string[] = [];
+  page.on('request', (r) => { if (/\/check/.test(r.url())) checks.push(r.url()); });
+  await refresh(page);
+  await expect(page.locator(NEXT_BTN), 'Next stays enabled after the refresh').toBeEnabled();
+  await expect(page.locator('.scoreboard-timer .scoreboard')).toContainText('0:00');
+  await page.locator(NEXT_BTN).click();
+  await expect(page).toHaveURL(/\/2$/);
+  await rowsOf(page).first().waitFor({ state: 'visible', timeout: 20_000 });
+  await page.getByRole('button', { name: /previous question/i }).click();
+  await expect(page).toHaveURL(/\/1$/);
+  await rowsOf(page).first().waitFor({ state: 'visible', timeout: 20_000 });
+  await page.waitForTimeout(2500);
+  await expect(page.getByText(/couldn.t verify your answer/i)).toHaveCount(0);
+  expect(checks, 'no verification request for the already-expired question').toEqual([]);
+});
+
+test('TODO #81: a MULTIPLE-answer question with one correct and one wrong pick that expires, then refreshes: no "couldn\'t verify" notice, picks kept, timer 0, Next enabled', async ({ page }) => {
+  test.setTimeout(240_000);
+  await start(page);
+  await goTo(page, 7);
+  const { correct, wrong } = await split(page);
+  await click(page, correct[0]);
+  await click(page, wrong[0]);
+  await expect(page.locator(HEADING)).toContainText(/correct because/i, { timeout: 90_000 }); // the question expires with a partial selection
+  await page.waitForTimeout(1000);
+  const before = await looks(page);
+  expect(before[wrong[0]].incorrect).toBe(true);
+  const checks: string[] = [];
+  page.on('request', (r) => { if (/\/check/.test(r.url())) checks.push(r.url()); });
+  await refresh(page);
+  await expect(page.getByText(/couldn.t verify your answer/i)).toHaveCount(0);
+  await expect(page.locator('.scoreboard-timer .scoreboard')).toContainText('0:00');
+  await expect(page.locator(NEXT_BTN)).toBeEnabled();
+  await expect(page.locator(NEXT_BTN), 'Next pulses after the refresh too (multiple answer)').toHaveClass(/advance-cue/);
+  const after = await looks(page);
+  expect(after[wrong[0]].incorrect, 'the wrong pick stays red').toBe(true);
+  expect(after[correct[0]].correct, 'the correct pick stays green').toBe(true);
+  expect(checks, 'no verification request for the already-expired question').toEqual([]);
 });

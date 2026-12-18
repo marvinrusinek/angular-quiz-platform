@@ -221,6 +221,13 @@ export class QuestionVerdictService {
     // and, if the request was throttled or failed, to `error`, losing the answer. A NEW, CHANGED or SMALLER selection (including the
     // empty one a refresh also leaves) still goes to the server exactly as before.
     const before = this.verdictFor(quizId, questionText);
+    // TODO #81: an EXPIRED question cannot be answered any more. After a refresh the page re-sends the restored pick, and the server (stateless receipts) would
+    // answer it as a fresh, in-time "resolved wrong", overwriting the expired verdict: the next refresh then restarted the timer. It is answered from the
+    // expired verdict instead: no request, nothing changes.
+    const expiredBefore = this.settledExpiry(quizId, questionText);
+    if (expiredBefore) {
+      return of({ status: 'expired', ...expiredBefore } as QuestionCheckResult);
+    }
     const settled = this.settledResubmission(before, selectedOptionTexts);
     if (settled === 'identical') {
       // Exactly what the server answered for this selection, so the callers (score credit, multi-answer completion, cues) behave as
@@ -374,6 +381,32 @@ export class QuestionVerdictService {
   }
 
   /**
+   * The reveal of a question whose expiry was ALREADY settled, from the live verdict or, right after a refresh (the store is rehydrated later), from the persisted
+   * earned-verdict snapshot; null when it has not expired or was never revealed. Read-only (TODO #81).
+   */
+  private settledExpiry(
+    quizId: string,
+    questionText: string
+  ): { correctOptionTexts: string[]; explanation: string } | null {
+    const live = this.verdictFor(quizId, questionText);
+    if (live.phase === 'expired' && live.explanation !== null) {
+      return {
+        correctOptionTexts: [...live.correctOptionTexts],
+        explanation: live.explanation
+      };
+    }
+    const canonical = canonicalize(questionText);
+    const entry = readPayload(quizId).find(
+      (e) => e.phase === 'expired' && canonicalize(e.questionText) === canonical
+    );
+    if (!entry || typeof entry.explanation !== 'string') return null;
+    return {
+      correctOptionTexts: [...(entry.correctOptionTexts ?? [])],
+      explanation: entry.explanation
+    };
+  }
+
+  /**
    * Reveal a question because its timer expired.
    *
    * Local-only in this stage: the caller's timer decides. After the API flip
@@ -384,6 +417,14 @@ export class QuestionVerdictService {
     quizId: string,
     questionText: string
   ): Observable<QuestionExpiredResult> {
+    // TODO #81: an expiry that was ALREADY settled (the verdict is expired, with its reveal) is not verified again. After a refresh the page holds a brand-new
+    // receipt whose deadline has not passed, so asking the server to reveal it would be answered "incomplete", fail, and show "We couldn't verify your answer" for a
+    // question the player already saw expire. A question that has not been revealed still asks the server, and a genuine failure is still an error.
+    const settled = this.settledExpiry(quizId, questionText);
+    if (settled) {
+      return of({ status: 'expired', ...settled } as QuestionExpiredResult);
+    }
+
     // Expiry OUTRANKS any in-flight check: the deadline has passed, so a
     // selection response still on its way must not overwrite the reveal.
     const generation = this.nextGeneration(quizId, questionText);

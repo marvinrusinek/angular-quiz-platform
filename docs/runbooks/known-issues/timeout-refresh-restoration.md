@@ -1,27 +1,29 @@
-# Known issue: a timed-out question is not restored after a refresh
+# Timeout state after a refresh (TODO #81): RESOLVED, with remaining pre-existing e2e failures listed
 
-**Status:** open, pre-existing (found 2026-12-16 while verifying TODO #76; not caused by it).
+**Status:** fixed in the #76 follow-up / #80 / #81 release (2026-12-17). Originally found 2026-12-16 while verifying TODO #76.
 
-## Observed
-On a single-answer question: pick a wrong option, let the question timer run out (the explanation appears), then refresh the page.
+## The bug (resolved)
+Pick an answer (or none), let the question timer expire, refresh. The wrong pick lost its red, the timer restarted at 0:29, the explanation and locks were lost, Next could be
+disabled, and returning to the question could show "We couldn't verify your answer".
 
-- the wrong pick **loses its red** (it is rendered as an untouched option), and
-- the **timer restarts** (it shows about 0:29 again) instead of the question staying expired.
+## Root causes and fixes
+- The server's receipts are stateless: a refresh obtains a brand-new `/questions/start` deadline, so the page restarted a fresh countdown. A question whose durable
+  (earned-verdict) snapshot is expired now comes back expired after a refresh (`TimerService.restoreExpiredAfterRefresh`, only when it did not expire in this page load).
+- The restored page re-sent an empty `/check` (the timeout reveal) with the new, unexpired receipt; the server answered `incomplete`, the client rejected it and set the
+  verdict to `error` (the notice). An already-settled expiry is now answered from the stored verdict with no request (`QuestionVerdictService.settledExpiry`, live store or
+  persisted snapshot, used by `revealExpiredQuestion` and `checkAnswer`). Genuine failures are still errors.
+- Picks made before the expiry (single and multiple answer) are restored and repainted, Next stays enabled (`performPreLoadReset`), the dot keeps its status, and the existing
+  advance-cue pulse (`advanceCue()`) also marks an expired question, live or restored, on Next and Show Results.
+- Regression coverage: `e2e/answer-state-refresh.spec.ts` (the former expected-failure test now passes and is a normal test; unanswered, single-answer and multiple-answer
+  expiry-refresh cases), plus the Jest specs added with each fix.
 
-## Evidence
-`e2e/answer-state-refresh.spec.ts` > "a timed-out question looks the same after a refresh" fails identically on the code from before TODO #76
-(run with the TODO #76 changes stashed), and with them. The test is kept as an explicit expected failure (`test.fail`) so it keeps running and
-will flag itself when the issue is fixed.
+## Remaining PRE-EXISTING failures (not caused by #76 / #80 / #81; identical on the code from before them)
+These existing e2e tests failed before this work (verified by running them with the changes stashed) and are tracked with the older "pre-existing e2e failures" item:
+- `fet-visibility-restore.spec.ts`: "Next then Previous returns to this question, with no foreign FET"
+- `timeout-fet-refresh-restore.spec.ts`: tests 2 and 3 (tests 1 and 7 now pass)
+- `timeout-fet-revisit.spec.ts`: "revisit to an expired-but-unanswered question: correct nav-derived message"
 
-## Not in scope of #76
-TODO #76 persists how earlier wrong picks were judged (`earlierPickVerdicts`) in the earned-verdict snapshot. Expiry is a different path: the expired state
-(timer flags, the reveal) is not part of what a refresh restores for a question that was answered wrong and then timed out.
+Anything failing outside this list in a future run is a NEW regression.
 
-## Next step
-Decide what a refresh of an expired question should show (the reveal and explanation, locked options, no timer restart), then fix the restoration path and
-remove the `test.fail` marker.
-
-## Related pre-existing e2e failures (same area, confirmed 2026-12-16)
-These six existing tests fail identically with and without the TODO #76 change (verified by running them with the change stashed): `fet-visibility-restore.spec.ts`
-"Next then Previous returns to this question, with no foreign FET", `timeout-fet-refresh-restore.spec.ts` tests 1, 2, 3 and 7, and `timeout-fet-revisit.spec.ts`
-"revisit to an expired-but-unanswered question". They belong to the existing "pre-existing e2e failures" item, not to #76.
+## Known, by design (not part of this work)
+A new browser tab shares localStorage with the original, so the persisted dot statuses (`quiz_dot_status_<quizId>`) are inherited there; session state is not.

@@ -71,6 +71,8 @@ function beginCheck(quiz: string, question: string, texts: string[]) {
 }
 
 beforeEach(() => {
+  // The service persists earned verdicts to sessionStorage; a fresh store per test (an expired entry from an earlier test must not leak into the next).
+  sessionStorage.clear();
   TestBed.configureTestingModule({
     providers: [
       provideHttpClient(),

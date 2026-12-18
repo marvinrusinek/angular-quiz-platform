@@ -281,6 +281,14 @@ export class OptionItemComponent implements OnInit {
     return this.binding().optionIcon || '';
   }
 
+  /** TODO #76 follow-up: this option was repainted by the post-refresh restore (set only by that restore, never once the player clicks again). */
+  isRestoredFromVerdict(): boolean {
+    return (
+      !!(this.binding()?.option as { _restoredFromVerdict?: string } | undefined)
+        ?._restoredFromVerdict && !this._userHasClicked
+    );
+  }
+
   getOptionClasses(): { [key: string]: boolean } {
     const classes = { ...this.binding().cssClasses };
 

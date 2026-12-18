@@ -283,10 +283,19 @@ describe('single-answer questions rebuilt from the earned verdict', () => {
 
   it('rebuilds nothing when the options are not built yet, or for an unresolved / expired / pick-less verdict', () => {
     expect(single(resolvedWrong, { optionBindings: () => [] })).toEqual([]);
+    // TODO #81: an EXPIRED question that holds a judged pick keeps it (flagged _restoreExpired, never the open retry); with nothing judged it restores nothing.
+    const expiredPick = single({ ...resolvedWrong, phase: 'expired', isResolvedCorrect: null });
+    expect(expiredPick).toHaveLength(1);
+    expect(expiredPick[0]).toMatchObject({ _restoreExpired: true, _restoreSingleWrong: false });
     expect(
-      single({ ...resolvedWrong, phase: 'expired', isResolvedCorrect: null })
+      single({ ...resolvedWrong, phase: 'expired', isResolvedCorrect: null, selectedVerdicts: new Map() })
     ).toEqual([]);
-    expect(single({ ...resolvedWrong, phase: 'checking' })).toEqual([]);
+    // TODO #76 follow-up: a pending re-check (`checking`) keeps the pick it already judged restored, so the restored colours do not wait for the reply; with nothing judged it
+    // still rebuilds nothing (see the pick-less case below).
+    expect(single({ ...resolvedWrong, phase: 'checking' })).toHaveLength(1);
+    expect(
+      single({ ...resolvedWrong, phase: 'checking', selectedVerdicts: new Map() })
+    ).toEqual([]);
     expect(single({ ...resolvedWrong, selectedVerdicts: new Map() })).toEqual(
       []
     );
@@ -297,5 +306,21 @@ describe('single-answer questions rebuilt from the earned verdict', () => {
     expect(
       rebuild({ ...resolvedWrong, isResolvedCorrect: false }, { multi: true })
     ).toEqual([]);
+  });
+});
+
+describe('a multi-answer question that EXPIRED keeps the picks the player made (TODO #81)', () => {
+  const expired = { phase: 'expired', isResolvedCorrect: null, selectedVerdicts: new Map([['good', true], ['bad', false]]), selectedOptionTexts: [] };
+
+  it('every judged pick is rebuilt, each with its own judgment, flagged _restoreExpired', () => {
+    const picks = rebuild(expired, { multi: true });
+    expect(picks.map((p) => p.text).sort()).toEqual(['bad', 'good']);
+    expect(picks.every((p) => p._restoreExpired === true)).toBe(true);
+    expect(picks.find((p) => p.text === 'good')!.correct).toBe(true);
+    expect(picks.find((p) => p.text === 'bad')!.correct).toBe(false);
+  });
+
+  it('an expired multi-answer question with no pick rebuilds nothing', () => {
+    expect(rebuild({ ...expired, selectedVerdicts: new Map() }, { multi: true })).toEqual([]);
   });
 });

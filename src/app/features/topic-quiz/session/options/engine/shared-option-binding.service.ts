@@ -686,7 +686,11 @@ export class SharedOptionBindingService {
         ? authorizedCorrectTexts(this.quizService, qIndex, this.verdicts)
         : null;
 
-      if (singleWrongFromVerdict && !_res.fullyResolvedCorrect) {
+      if (saved.some((s: any) => s?._restoreExpired === true)) {
+        // TODO #81: an expired question refreshed: only the player's own pick is flagged (red comes from the timer-expired painting, the reveal and the
+        // lock are already restored by the timer); nothing is unlocked and no other option is touched.
+        this.markExpiredPicks(comp, savedByIndex);
+      } else if (singleWrongFromVerdict && !_res.fullyResolvedCorrect) {
         // A wrong single-answer pick: red, its radio selected and locked, every other option open for the retry.
         this.restoreResolvedWithWrongPicks(comp, savedByIndex, true);
         this.unlockQuestionOptions(qIndex);
@@ -825,9 +829,14 @@ export class SharedOptionBindingService {
     // or red pick, its radio, and the feedback. A wrong pick leaves the question open (retry); it is flagged `_restoreSingleWrong`.
     // (A refresh also re-sends an EMPTY selection, whose `incomplete` reply keeps the pick the question was judged on, so a single-answer
     // wrong pick is found in either phase.)
+    // TODO #76 follow-up: while that re-check is in flight the verdict is in the `checking` phase and still carries the pick it judged; the pick is kept restored
+    // (not cleared and repainted when the reply lands, which turned the options red one after another instead of together).
     if (
       state &&
-      (state.phase === 'resolved' || state.phase === 'incomplete') &&
+      (state.phase === 'resolved' ||
+        state.phase === 'incomplete' ||
+        state.phase === 'checking' ||
+        state.phase === 'expired') &&
       !this.questionResolution.resolveQuestionState(qIndex, {
         includeSelections: false
       }).isMultiAnswer
@@ -837,7 +846,10 @@ export class SharedOptionBindingService {
     const resolved =
       !!state && state.phase === 'resolved' && state.isResolvedCorrect === true;
     const partial = !!state && state.phase === 'incomplete';
-    if (!state || (!resolved && !partial)) return [];
+    // TODO #81: a multi-answer question that EXPIRED keeps the picks the player made (each with its own judgment); the reveal and lock come from the timer restore.
+    const expiredMulti =
+      !!state && state.phase === 'expired' && state.selectedVerdicts.size > 0;
+    if (!state || (!resolved && !partial && !expiredMulti)) return [];
     // A partial question is rebuilt only when nothing else remembers it (a refresh): an ordinary revisit keeps its own path.
     if (
       partial &&
@@ -880,7 +892,8 @@ export class SharedOptionBindingService {
         ...(idx >= 0 ? { displayIndex: idx } : {}),
         _fromEarnedVerdict: true,
         _hasWrongPick: hasWrongPick,
-        _restorePartial: partial
+        _restorePartial: partial,
+        _restoreExpired: expiredMulti
       };
     });
   }
@@ -1032,6 +1045,23 @@ export class SharedOptionBindingService {
     }
   }
 
+  private markExpiredPicks(comp: any, savedByIndex: Map<number, any>): void {
+    for (const idx of savedByIndex.keys()) {
+      const display = comp.optionsToDisplay?.[idx];
+      if (display) {
+        display.selected = true;
+        display.highlight = true;
+        display.showIcon = true;
+      }
+      const b = comp.optionBindings()?.[idx];
+      if (!b?.option) continue;
+      b.option.selected = true;
+      b.option.highlight = true;
+      b.option.showIcon = true;
+      b.isSelected = true;
+    }
+  }
+
   /** Questions whose restored wrong single-answer pick already asked the selection-message logic for its message. */
   private readonly singleWrongMessageAsked = new Set<string>();
 
@@ -1045,7 +1075,8 @@ export class SharedOptionBindingService {
     if (picks.length !== 1) return [];
     const [text, pickCorrect] = picks[0];
     // A single-answer question is never partially answered: an `incomplete` verdict can only hold the wrong pick it was judged on.
-    if (state.phase !== 'resolved' && pickCorrect !== false) return [];
+    if (state.phase === 'incomplete' && pickCorrect !== false) return [];
+    const expired = state.phase === 'expired';
     const bindings: any[] = comp?.optionBindings?.() ?? [];
     const idx = bindings.findIndex(
       (b: any) => norm(b?.option?.text ?? '') === norm(text)
@@ -1064,7 +1095,9 @@ export class SharedOptionBindingService {
         ...(idx >= 0 ? { displayIndex: idx } : {}),
         _fromEarnedVerdict: true,
         _hasWrongPick: !correct,
-        _restoreSingleWrong: !correct
+        // TODO #81: an EXPIRED question keeps its own pick, but stays locked and revealed (the timer-expired painting): it is not the open retry of a live wrong pick.
+        _restoreExpired: expired,
+        _restoreSingleWrong: !correct && !expired
       }
     ];
   }

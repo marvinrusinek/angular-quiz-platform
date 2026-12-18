@@ -90,7 +90,14 @@ export class OptionFeedbackEffectsService {
       const restorable =
         !!state &&
         ((state.phase === 'resolved' && state.selectedVerdicts.size > 0) ||
-          (state.phase === 'incomplete' && state.selectedVerdicts.size > 0));
+          (state.phase === 'incomplete' && state.selectedVerdicts.size > 0) ||
+          // TODO #76 follow-up: the page's re-check of the restored answer is in flight; the verdict still carries the pick it judged. A single-answer question
+          // keeps that pick painted (the bindings can be rebuilt in this window) instead of waiting for the reply, so every restored colour shows together.
+          (state.phase === 'checking' &&
+            state.selectedVerdicts.size > 0 &&
+            !h.isMultiMode) ||
+          // TODO #81: an EXPIRED question keeps the picks the player made after a refresh (single or multiple answer); the verdict can arrive after the bindings are built.
+          (state.phase === 'expired' && state.selectedVerdicts.size > 0));
       if (!restorable) return;
 
       const key = `${h.quizService?.quizId ?? ''}:${qIdx}`;

@@ -122,9 +122,15 @@ describe('SharedOptionBindingService — selections rebuilt from the earned verd
   });
 
   it('rebuilds nothing for an unresolved, expired, incorrect, pick-less or unknown question', () => {
+    // TODO #81: an EXPIRED multi-answer question with judged picks IS rebuilt (flagged _restoreExpired); with no picks it rebuilds nothing.
+    const expiredPicks = rebuild({
+      verdict: verdict({ phase: 'expired', isResolvedCorrect: null })
+    });
+    expect(expiredPicks.length).toBeGreaterThan(0);
+    expect(expiredPicks.every((s) => s._restoreExpired === true)).toBe(true);
     expect(
       rebuild({
-        verdict: verdict({ phase: 'expired', isResolvedCorrect: null })
+        verdict: verdict({ phase: 'expired', isResolvedCorrect: null, selectedVerdicts: new Map() })
       })
     ).toEqual([]);
     expect(

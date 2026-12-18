@@ -12,6 +12,11 @@
   margin-bottom: 0 !important;
 }
 
+// TODO #76 follow-up: an option repainted by the post-refresh restore appears at once; the 0.2s colour transition below made the restored picks fade in one after another.
+.option-row.restored-instant {
+  transition: none !important;
+}
+
 .option-row {
   display: flex !important;
   width: 100% !important;

@@ -34,6 +34,32 @@
   <span [aqpIntroExposedText]="circleAria()" exposedTextMode="cover" exposedTextBox="group"></span>
 </div>
 
+<!-- Star Rating: a NEUTRAL wrapper (no role, so nothing like "group" or "graphic" is announced). The five
+     stars are hidden from AT as one unit and the wrapper holds ONE text node, "N Stars" ("1 Star" for one),
+     from starsAria() (see IntroExposedTextDirective), so Narrator reads just the rating, once, and the
+     highlight is sized to the visible star row. -->
+<div class="star-rating" [class.stars-held]="starsHeld()">
+  <span class="star-icons">
+    <span class="star-visible" data-intro-visible aria-hidden="true">
+      @for (star of [1, 2, 3, 4, 5]; track star; let first = $first) {
+        <span
+          class="star"
+          [attr.data-intro-font-ref]="first ? '' : null"
+          [class.filled]="star <= starCount()"
+          [class.empty]="star > starCount()"
+        >
+          ⭐
+        </span>
+      }
+    </span>
+    <span [aqpIntroExposedText]="starsAria()" exposedTextMode="cover" exposedTextBox="group" exposedSingleRow></span>
+  </span>
+</div>
+
+<!-- TODO #78: the feedback heading + score sentence group (projected from the Results statistics) sits here, between the stars and the breakdown, so the DOM reading order matches
+     the visual layout: ring, stars, feedback, then the breakdown column. -->
+<ng-content />
+
 <!-- Score Breakdown: one group, one exposed text item. The visible rows are
      hidden from AT; the group exposes ONE text node sized to them (see
      IntroExposedTextDirective), so Narrator reads "N Correct, N Incorrect,
@@ -59,44 +85,4 @@
     </span>
   </div>
   <span [aqpIntroExposedText]="breakdownExposedText()" exposedTextMode="justify"></span>
-</div>
-
-<!-- Star Rating: a NEUTRAL wrapper (no role, so nothing like "group" or "graphic" is announced). The five
-     stars are hidden from AT as one unit and the wrapper holds ONE text node, "N Stars" ("1 Star" for one),
-     from starsAria() (see IntroExposedTextDirective), so Narrator reads just the rating, once, and the
-     highlight is sized to the visible star row. -->
-<div class="star-rating" [class.stars-held]="starsHeld()">
-  <span class="star-icons">
-    <span class="star-visible" data-intro-visible aria-hidden="true">
-      @for (star of [1, 2, 3, 4, 5]; track star; let first = $first) {
-        <span
-          class="star"
-          [attr.data-intro-font-ref]="first ? '' : null"
-          [class.filled]="star <= starCount()"
-          [class.empty]="star > starCount()"
-        >
-          ⭐
-        </span>
-      }
-    </span>
-    <span [aqpIntroExposedText]="starsAria()" exposedTextMode="cover" exposedTextBox="group" exposedSingleRow></span>
-  </span>
-</div>
-
-<!-- Achievement Badge: one group for every level. The icon and the text are hidden
-     from AT as one unit and the group exposes ONE text node, the badge text (see
-     IntroExposedTextDirective), so Narrator reads "Keep Practicing!" once, as a
-     group, never as a graphic, and never the emoji on its own. -->
-<div
-  class="achievement-badge"
-  role="group"
-  [class.excellent]="feedbackLevel() === 'excellent'"
-  [class.good]="feedbackLevel() === 'good'"
-  [class.needs-work]="feedbackLevel() === 'poor'"
->
-  <div class="badge-visible" data-intro-visible aria-hidden="true">
-    <span class="badge-icon">{{ badgeIcon() }}</span>
-    <span class="badge-text" data-intro-font-ref>{{ badgeText() }}</span>
-  </div>
-  <span [aqpIntroExposedText]="badgeText()" exposedTextMode="cover" exposedTextBox="group" exposedSingleRow></span>
 </div>

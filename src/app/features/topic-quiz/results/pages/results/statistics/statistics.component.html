@@ -3,87 +3,39 @@
     <!-- === SCORE ANALYSIS SECTION === -->
     @if (viewMode() === 'all' || viewMode() === 'score') {
       <div class="score-view">
+        <!-- TODO #78: one CSS grid. Left column: ring, stars, then the feedback heading + score sentence (projected into the score visual, so the DOM order matches the picture);
+             right column: the breakdown, centred vertically. The feedback heading and the sentence are ONE Narrator group: both are hidden from AT and the group exposes ONE text
+             item (see IntroExposedTextDirective). With the resource links showing (low score, 'all' view) it stays ungrouped as before. -->
         <div class="score-grid">
-          <!-- LEFT COLUMN: Feedback Image, Score Text -->
-          <!-- One group when it holds no links: the image and the sentence are
-               hidden from AT and the group exposes ONE text item sized to them
-               (see IntroExposedTextDirective), so Narrator reads the feedback and
-               the score sentence once as a group and moves on. With the resource
-               links showing (low score, 'all' view) it stays as it was. -->
-          <div class="score-col-feedback">
-           <div class="score-feedback-group" [attr.role]="feedbackGrouped() ? 'group' : null">
-            <div
-              class="score-feedback-visible"
-              [attr.data-intro-visible]="feedbackGrouped() ? '' : null"
-              [attr.aria-hidden]="feedbackGrouped() ? 'true' : null"
-            >
-              <div class="quiz-feedback">
-                @if (feedbackLevel() === 'excellent') {
-                  <img
-                    #congratsImg
-                    mat-card-image
-                    class="feedback-img feedback-img--excellent"
-                    width="180"
-                    height="180"
-                    loading="lazy"
-                    [src]="CONGRATULATIONS"
-                    alt="Photo of 'Congratulations'"
-                    i18n-title
-                    title="Congratulations"
-                  />
-                } @else if (feedbackLevel() === 'good') {
-                  <img
-                    mat-card-image
-                    class="feedback-img feedback-img--good"
-                    width="180"
-                    height="180"
-                    loading="lazy"
-                    [src]="NOT_BAD"
-                    alt="Photo of 'Not Bad'"
-                    i18n-title
-                    title="Not Bad"
-                  />
-                } @else {
-                  <img
-                    mat-card-image
-                    class="feedback-img feedback-img--try"
-                    width="180"
-                    height="180"
-                    loading="lazy"
-                    [src]="TRY_AGAIN"
-                    alt="Photo of 'Try Again'"
-                    i18n-title
-                    title="Try Again"
-                  />
+          <aqp-score-visual
+            [percentage]="percentage()"
+            [feedbackLevel]="feedbackLevel()"
+            [correctCount]="correctCount()"
+            [incorrectCount]="incorrectCount()"
+            [timedOutCount]="timedOutCount()"
+            [unansweredCount]="unansweredCount()"
+            [starCount]="starCount()"
+            [attemptId]="attemptId"
+          >
+            <div class="score-col-feedback">
+              <div class="score-feedback-group" [attr.role]="feedbackGrouped() ? 'group' : null">
+                <div
+                  class="score-feedback-visible"
+                  [attr.data-intro-visible]="feedbackGrouped() ? '' : null"
+                  [attr.aria-hidden]="feedbackGrouped() ? 'true' : null"
+                >
+                  <div class="score-text-container">
+                    <span class="feedback-heading" [class.feedback-heading--excellent]="feedbackLevel() === 'excellent'" [class.feedback-heading--good]="feedbackLevel() === 'good'" [class.feedback-heading--poor]="feedbackLevel() === 'poor'" data-intro-font-ref>{{ feedbackTitle() }}</span>
+                    <span class="your-score" data-intro-width-ref>{{ feedbackScoreText() }}</span>
+                  </div>
+                </div>
+
+                @if (feedbackGrouped()) {
+                  <span [aqpIntroExposedText]="feedbackExposedText()" exposedTextMode="spread" fitGroupWidth></span>
                 }
               </div>
-
-              <!-- Score Text -->
-              <div class="score-text-container">
-                <span class="your-score" data-intro-width-ref>{{ feedbackScoreText() }}</span>
-              </div>
             </div>
-
-            @if (feedbackGrouped()) {
-              <span [aqpIntroExposedText]="feedbackExposedText()" exposedTextMode="spread" fitGroupWidth></span>
-            }
-           </div>
-          </div>
-
-          <!-- RIGHT COLUMN: Circle, Stars, Badge -->
-          <div class="score-col-visuals">
-            <aqp-score-visual
-              [percentage]="percentage()"
-              [feedbackLevel]="feedbackLevel()"
-              [correctCount]="correctCount()"
-              [incorrectCount]="incorrectCount()"
-              [timedOutCount]="timedOutCount()"
-              [unansweredCount]="unansweredCount()"
-              [starCount]="starCount()"
-              [attemptId]="attemptId"
-              [ringStartAfter]="ringStartAfter()"
-            />
-          </div>
+          </aqp-score-visual>
         </div>
 
         <!-- TIME SECTION: the clock icon and the sentence are one Narrator group.

@@ -7,6 +7,32 @@
   display: contents;
 }
 
+// TODO #78: the host is layout-transparent, so the ring, stars, projected feedback and breakdown are grid items of the statistics' .score-grid (left column: ring, stars, feedback;
+// right column: the breakdown, centred vertically against the left). On a phone everything stacks in DOM order.
+.circular-score {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: center;
+}
+.star-rating {
+  grid-column: 1;
+  grid-row: 2;
+}
+.score-breakdown {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  align-self: center;
+  justify-self: center;
+}
+@media (max-width: 600px) {
+  .circular-score,
+  .star-rating,
+  .score-breakdown {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+
 // ============================================================
 // CIRCULAR SCORE INDICATOR
 // ============================================================
@@ -21,7 +47,7 @@
 
   width: 160px;
   height: 160px;
-  margin: 0 auto 4px auto;
+  margin: 0 auto;
 
   .score-ring {
     width: 100%;
@@ -116,7 +142,7 @@
 .star-rating {
   display: flex;
   justify-content: center;
-  margin: 2px 0 16px; // pulled up ~14px to line up with the "You scored…" text
+  margin: 14px 0 16px; // 12-16px under the ring, 16px above the feedback heading
 
   .star-icons {
     position: relative; // anchors the exposed text (IntroExposedTextDirective)
@@ -158,7 +184,7 @@
   // Padding and the cancelling negative top margin are unchanged, so the
   // visible layout is too; the group's exposed text follows the visible rows.
   padding: 4px 12px;
-  margin: -4px auto 0;
+  margin: 0;
   // Opacity-only entrance (same 0.5s duration and 0.5s delay as before). The old slideInUp held this
   // element at translateY(20px) during the delay, and UI Automation kept that stale offset for the
   // wrapper's bounding rectangle (~15px low), so Narrator's highlight clipped the top rows.
@@ -168,8 +194,8 @@
   .score-breakdown-visible {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 6px;
+    align-items: flex-start; // TODO #78: the statistics are left-aligned
+    gap: 16px;
   }
 
   .breakdown-item {
@@ -234,75 +260,7 @@
   }
 }
 
-// ============================================================
-// ACHIEVEMENT BADGES
-// ============================================================
-.achievement-badge {
-  position: relative; // anchors the exposed text (IntroExposedTextDirective)
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border-radius: 20px;
-  font-size: 14px;
-  font-weight: 600;
-  margin-top: 4px; // Reduced margin (was 12px)
-  // Opacity-only entrance (same 0.5s duration and 1.2s delay). badgePopIn scaled this from 0.5, and UI
-  // Automation kept a stale, undersized bounding rectangle (~32px tall vs the real 44px), so Narrator's
-  // highlight did not enclose the text.
-  animation: badgeFadeIn 0.5s ease-out 1.2s both;
-
-  &.excellent {
-    background: linear-gradient(135deg, #ffd700, #ffb700);
-    color: #5a4500;
-    box-shadow: 0 4px 12px rgba(255, 183, 0, 0.4);
-  }
-
-  &.good {
-    background: linear-gradient(135deg, #c0c0c0, #a0a0a0);
-    color: #444;
-    box-shadow: 0 4px 12px rgba(160, 160, 160, 0.4);
-  }
-
-  &.needs-work {
-    background: linear-gradient(135deg, #cd7f32, #a66528);
-    color: white;
-    box-shadow: 0 4px 12px rgba(166, 101, 40, 0.4);
-  }
-
-  // Holds the icon and the text so they can be hidden from AT as one unit; it
-  // generates no box, so the pill lays them out exactly as before.
-  .badge-visible {
-    display: contents;
-  }
-
-  .badge-icon {
-    font-size: 20px;
-  }
-}
-
-@keyframes badgeFadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes badgePopIn {
-  from {
-    opacity: 0;
-    transform: scale(0.5);
-  }
-  70% {
-    transform: scale(1.1);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
+// (TODO #78: the achievement badge was replaced by the feedback heading in the Results statistics.)
 
 // ============================================================
 // RESPONSIVE

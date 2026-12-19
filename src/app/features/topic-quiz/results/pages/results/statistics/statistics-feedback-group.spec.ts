@@ -90,12 +90,13 @@ function build(
 }
 
 describe('Results feedback image + score sentence — Narrator group', () => {
+  // TODO #78: no feedback image at any score (Congratulations and Not Bad moved to the Achievements page, Try Again removed): every score exposes just the score sentence.
   it.each([
-    [7, 7, 'Congratulations'],
-    [5, 7, 'Not Bad'],
-    [2, 7, 'Try Again']
+    [7, 7, 'Great job!'],
+    [5, 7, 'Not bad!'],
+    [2, 7, 'Keep practicing!']
   ])(
-    '%i of %i: a role="group" with one exposed text starting "%s!"',
+    '%i of %i: a role="group" with one exposed text (heading "%s")',
     (correct, total, title) => {
       const t = build(correct, total);
       expect(t.group().getAttribute('role')).toBe('group');
@@ -104,7 +105,7 @@ describe('Results feedback image + score sentence — Narrator group', () => {
       expect(exposed.childNodes).toHaveLength(1);
       expect(exposed.firstChild?.nodeType).toBe(Node.TEXT_NODE);
       expect(exposed.textContent).toBe(
-        `${title}!\nYou scored ${correct} out of ${total} questions correctly.`
+        `${title}\nYou scored ${correct} out of ${total} questions correctly.`
       );
     }
   );
@@ -113,7 +114,7 @@ describe('Results feedback image + score sentence — Narrator group', () => {
     const t = build(2, 7);
     const visible = t.group().querySelector('[data-intro-visible]')!;
     expect(visible.getAttribute('aria-hidden')).toBe('true');
-    expect(visible.querySelector('img')).not.toBeNull();
+    expect(visible.querySelector('img')).toBeNull(); // no feedback image at any score (TODO #78)
     expect(visible.querySelector('.your-score')).not.toBeNull();
     // The exposed text is outside the hidden wrapper.
     expect(t.exposed()!.closest('[aria-hidden="true"]')).toBeNull();
@@ -127,7 +128,8 @@ describe('Results feedback image + score sentence — Narrator group', () => {
     );
     expect(t.visibleSentence()).toBe(c.feedbackScoreText());
     expect(t.exposed()!.textContent).toBe(c.feedbackExposedText());
-    expect(c.feedbackExposedText().split('\n')[1]).toBe(c.feedbackScoreText());
+    expect(c.feedbackExposedText()).toBe(`${c.feedbackTitle()}
+${c.feedbackScoreText()}`); // TODO #78: heading + sentence
   });
 
   it('uses the singular "question" for a one-question quiz', () => {
@@ -136,7 +138,7 @@ describe('Results feedback image + score sentence — Narrator group', () => {
       'You scored 1 out of 1 question correctly.'
     );
     expect(t.exposed()!.textContent).toBe(
-      'Congratulations!\nYou scored 1 out of 1 question correctly.'
+      'Great job!\nYou scored 1 out of 1 question correctly.'
     );
   });
 
@@ -147,13 +149,13 @@ describe('Results feedback image + score sentence — Narrator group', () => {
     expect(ref.textContent?.trim()).toBe(
       'You scored 2 out of 7 questions correctly.'
     );
-    // The reference sits inside the hidden visible wrapper, with the image.
+    // The reference sits inside the hidden visible wrapper.
     expect(
       t.group().querySelector('[data-intro-visible] [data-intro-width-ref]')
     ).toBe(ref);
     // The COMPLETE text stays exposed: title, count and "correctly".
     expect(t.exposed()!.textContent).toBe(
-      'Try Again!\nYou scored 2 out of 7 questions correctly.'
+      'Keep practicing!\nYou scored 2 out of 7 questions correctly.'
     );
   });
 

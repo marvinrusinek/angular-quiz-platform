@@ -8,7 +8,8 @@ import {
 
 import { Router, RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
-import { MatListModule } from '@angular/material/list';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 
 import {
   SK_COMPLETED_QUIZ_IDS,
@@ -37,13 +38,12 @@ import { SelectedOptionService } from '@features/topic-quiz/session/state/select
 import { ThemeService } from '@shared/services/ui/theme.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 import { swallow } from '@shared/utils/error-logging';
-import { clearCelebrated } from '../statistics/congratulations-celebration';
 import { clearRingAnimated } from '../statistics/score-visual/ring-animation';
 
 @Component({
   selector: 'aqp-results-return',
   standalone: true,
-  imports: [MatCardModule, MatListModule, RouterLink],
+  imports: [MatCardModule, MatButtonModule, MatIconModule, RouterLink],
   templateUrl: './return.component.html',
   styleUrls: ['./return.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -284,8 +284,6 @@ export class ReturnComponent implements OnInit {
     } catch (err: unknown) {
       swallow('return.component.ts', err);
     }
-    // restarting from Results does not mint a new attempt id: forget the celebrated attempt so the next passing completion celebrates again (TODO #22)
-    clearCelebrated();
     clearRingAnimated(); // and the score ring (TODO #23)
   }
 }

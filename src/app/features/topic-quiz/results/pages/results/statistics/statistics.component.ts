@@ -23,7 +23,6 @@ import {
   type ResourcesResult
 } from '@shared/services/api/topic-quiz-resources.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
-import { celebrateCongratulations, hasCelebrated, markCelebrated } from './congratulations-celebration';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 import { wasQuestionAttempted } from '@shared/utils/question-attempt';
@@ -53,19 +52,8 @@ export class StatisticsComponent implements OnInit {
   private readonly resourcesApi = inject(TopicQuizResourcesService);
   private readonly cdRef = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
-  /** The Congratulations image (only rendered for an excellent score, i.e. a pass by the existing rules): TODO #22 celebrates it, once per passing attempt. */
-  private readonly congratsImg = viewChild<ElementRef<HTMLImageElement>>('congratsImg');
-  private cancelCelebration: (() => void) | null = null;
-  /** TODO #23: resolved when the Congratulations animation starts (or can not play); the score ring starts 0.2 s after it. */
-  private congratsStarted: () => void = () => undefined;
-  private readonly congratsStartedPromise = new Promise<void>((resolve) => (this.congratsStarted = resolve));
-  /** Snapshot at creation: will the Congratulations animation play for this attempt (it has not celebrated yet, motion is allowed)? */
-  private readonly congratsMayPlay = this.congratsCanPlayNow();
   /** The attempt the score ring and the celebration are keyed on. */
   readonly attemptId = this.quizService.getCurrentAttemptId?.() || 'attempt'; // (optional call: some unit-test doubles of QuizService have no attempt id)
-  /** For the score ring: when the Congratulations animation is going to play, the ring waits for it to begin (then adds 0.2 s); otherwise it starts at once. */
-  readonly ringStartAfter = computed<Promise<void> | null>(() => (this.feedbackLevel() === 'excellent' && this.congratsMayPlay ? this.congratsStartedPromise : null));
-
   // ── inputs ──────────────────────────────────────────────────────
   // Signal input aliased to "quizId" so parent template binding stays the same.
   // Internal code may reassign the backing field, so we mirror via effect().
@@ -194,9 +182,10 @@ export class StatisticsComponent implements OnInit {
   /** Congratulations / Not Bad / Try Again — matches the feedback image's wording. */
   readonly feedbackTitle = computed(() => {
     const level = this.feedbackLevel();
-    if (level === 'excellent') return $localize`Congratulations`;
-    if (level === 'good') return $localize`Not Bad`;
-    return $localize`Try Again`;
+    // TODO #78: the encouraging heading that replaced the feedback images (same thresholds).
+    if (level === 'excellent') return $localize`Great job!`;
+    if (level === 'good') return $localize`Not bad!`;
+    return $localize`Keep practicing!`;
   });
 
   // 'all' mode shows the resource links inside the feedback block for low
@@ -217,8 +206,8 @@ export class StatisticsComponent implements OnInit {
    * then "You scored 2 out of 7 questions correctly.". Exposed as ONE text
    * item by the group (see IntroExposedTextDirective).
    */
-  readonly feedbackExposedText = computed(() =>
-    [`${this.feedbackTitle()}!`, this.feedbackScoreText()].join('\n')
+  readonly feedbackExposedText = computed(
+    () => `${this.feedbackTitle()}\n${this.feedbackScoreText()}`
   );
 
   /** The elapsed-time sentence: the visible text and the exposed text share it. */
@@ -227,22 +216,7 @@ export class StatisticsComponent implements OnInit {
       $localize`Completed in ${this.elapsedMinutes()} ${this.minuteLabel()} and ${this.elapsedSeconds()} ${this.secondLabel()}.`
   );
 
-  CONGRATULATIONS =
-    'https://raw.githubusercontent.com/marvinrusinek/angular-9-quiz-app/master/src/assets/images/congratulations.jpg';
-  NOT_BAD =
-    'https://raw.githubusercontent.com/marvinrusinek/angular-9-quiz-app/master/src/assets/images/not-bad.jpg';
-  TRY_AGAIN =
-    'https://raw.githubusercontent.com/marvinrusinek/angular-9-quiz-app/master/src/assets/images/try-again.jpeg';
-
   constructor() {
-    // TODO #22: when the Congratulations image appears for an attempt that has not celebrated yet, play the GSAP celebration (see congratulations-celebration.ts).
-    // Keyed on the attempt, not the element: switching Results sections re-creates the image, a refresh reloads it, and neither replays it.
-    effect(() => {
-      const img = this.congratsImg()?.nativeElement;
-      if (img) untracked(() => this.celebrate(img));
-    });
-    this.destroyRef.onDestroy(() => this.cancelCelebration?.());
-
     let firstRun = true;
     effect(() => {
       const incoming = this.quizIdInput();
@@ -257,23 +231,6 @@ export class StatisticsComponent implements OnInit {
 
   ngOnInit(): void {
     this.initComponent();
-  }
-
-  private congratsCanPlayNow(): boolean {
-    if (typeof window === 'undefined' || !window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
-    return !hasCelebrated(this.quizService.getCurrentAttemptId?.() || 'attempt');
-  }
-
-  /** Plays the celebration for this attempt's Congratulations image, at most once (the attempt is marked before it plays, so a refresh mid-animation does not replay). */
-  private celebrate(img: HTMLImageElement): void {
-    this.cancelCelebration?.(); // a re-created image (a section switch) takes over from a running one
-    this.cancelCelebration = null;
-    // reduced motion is the application's animation preference: no animation, and nothing is hidden
-    if (typeof window === 'undefined' || !window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (hasCelebrated(this.attemptId)) return;
-    markCelebrated(this.attemptId);
-    const gsapPromise = import('gsap').then((m) => m.gsap).catch(() => null); // the lazy GSAP chunk
-    this.cancelCelebration = celebrateCongratulations(img, gsapPromise, () => this.congratsStarted());
   }
 
   calculateElapsedTime(): void {

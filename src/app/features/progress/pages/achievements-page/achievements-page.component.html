@@ -11,6 +11,25 @@
     <aqp-theme-toggle />
   </header>
 
+  <!-- TODO #78: a celebration for the achievement(s) unlocked since the last visit (the "Good Job!" image moved here from the Results Score Analysis). The picture is
+       decorative; the status line is announced once, by role="status", and nothing here takes focus. Never shown for achievements earned before. -->
+  @if (newlyUnlockedNames; as names) {
+    <div class="achievements-page__celebration">
+      <img
+        #celebrationImg
+        class="achievements-page__celebration-img"
+        [src]="CELEBRATION_IMAGE"
+        alt=""
+        aria-hidden="true"
+        width="120"
+        height="120"
+      />
+      <p class="achievements-page__celebration-text" role="status" i18n>
+        Achievement unlocked: {{ names.join(', ') }}. Good job!
+      </p>
+    </div>
+  }
+
   <!-- The Results catalog, unchanged: its own heading carries the earned count
        and each row is one Narrator group. -->
   <div class="achievements-page__card">

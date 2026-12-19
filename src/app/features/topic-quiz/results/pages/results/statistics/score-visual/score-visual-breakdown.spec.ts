@@ -127,9 +127,7 @@ describe('ScoreVisualComponent — score breakdown group', () => {
       'group'
     ); // see score-visual-ring.spec.ts
     expect(root.querySelector('.star-icons')?.hasAttribute('role')).toBe(false); // a neutral wrapper, see score-visual-stars.spec.ts
-    expect(root.querySelector('.achievement-badge')?.getAttribute('role')).toBe(
-      'group'
-    ); // now a group (see score-visual-badge.spec.ts)
+    expect(root.querySelector('.achievement-badge')).toBeNull(); // TODO #78: replaced by the feedback heading in the statistics
   });
 });
 

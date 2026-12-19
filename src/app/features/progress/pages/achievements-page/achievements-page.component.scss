@@ -29,6 +29,33 @@
     }
   }
 
+  // TODO #78: the celebration for newly unlocked achievements (the image's entrance is the GSAP tween; no CSS animation here).
+  &__celebration {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 14px;
+    padding: 10px 16px;
+    border: 1px solid var(--border-color, #e0e0e0);
+    border-radius: 12px;
+    background: var(--bg-secondary, rgba(255, 255, 255, 0.6));
+  }
+
+  &__celebration-img {
+    flex: none;
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    border-radius: 8px;
+  }
+
+  &__celebration-text {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
   &__card {
     padding: 16px 20px;
     border: 1px solid var(--border-color, #e0e0e0);

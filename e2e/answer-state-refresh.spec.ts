@@ -433,3 +433,42 @@ test('TODO #81: a MULTIPLE-answer question with one correct and one wrong pick t
   expect(after[correct[0]].correct, 'the correct pick stays green').toBe(true);
   expect(checks, 'no verification request for the already-expired question').toEqual([]);
 });
+
+test('TODO #81: an UNANSWERED multiple-answer question that expires, then refreshes: timer 0, explanation and answers shown, options locked, Next enabled and pulsing, timed-out dot kept, no notice', async ({ page }) => {
+  test.setTimeout(240_000);
+  await start(page);
+  await goTo(page, 7); // fixture-widgets Q7 is multiple answer
+  await expect(page.locator(HEADING)).toContainText(/correct because/i, { timeout: 90_000 }); // expires with nothing selected
+  await page.waitForTimeout(1000);
+  await expect(page.locator(NEXT_BTN), 'Next pulses on a live expiry').toHaveClass(/advance-cue/);
+  const timedOutDot = (): Promise<boolean> => page.evaluate(() => Array.from(document.querySelectorAll('.paging-dots .dot')).some((d) => /timed-out/.test(d.className)));
+  expect(await timedOutDot(), 'the dot is marked timed-out live').toBe(true);
+  const checks: string[] = [];
+  page.on('request', (r) => { if (/\/check/.test(r.url())) checks.push(r.url()); });
+  await refresh(page);
+  await expect(page.getByText(/couldn.t verify your answer/i)).toHaveCount(0);
+  await expect(page.locator('.scoreboard-timer .scoreboard')).toContainText('0:00');
+  await expect(page.locator(HEADING)).toContainText(/correct because/i);
+  const after = await looks(page);
+  expect(after.every((l) => l.disabled), 'every option stays locked').toBe(true);
+  expect(after.some((l) => l.correct), 'the correct answers stay revealed').toBe(true);
+  await expect(page.locator(NEXT_BTN), 'Next is enabled after the refresh').toBeEnabled();
+  await expect(page.locator(NEXT_BTN), 'Next pulses after the refresh (the existing advance cue)').toHaveClass(/advance-cue/);
+  expect(await timedOutDot(), 'the timed-out dot is kept after the refresh').toBe(true);
+  expect(checks, 'no verification request for the already-expired question').toEqual([]);
+});
+
+test('TODO #81: the FINAL question expired and refreshed: Show Results is enabled and pulses, no notice, timer 0', async ({ page }) => {
+  test.setTimeout(300_000);
+  await start(page);
+  await goTo(page, tsQuiz.questions.length); // the last question of fixture-widgets
+  await expect(page.locator(HEADING)).toContainText(/correct because/i, { timeout: 90_000 });
+  await page.waitForTimeout(1000);
+  await expect(page.locator('.show-results-btn'), 'Show Results is enabled on a live expiry').toBeEnabled();
+  await expect(page.locator('.show-results-btn'), 'and pulses').toHaveClass(/advance-cue/);
+  await refresh(page);
+  await expect(page.getByText(/couldn.t verify your answer/i)).toHaveCount(0);
+  await expect(page.locator('.scoreboard-timer .scoreboard')).toContainText('0:00');
+  await expect(page.locator('.show-results-btn'), 'Show Results stays enabled after the refresh').toBeEnabled();
+  await expect(page.locator('.show-results-btn'), 'and keeps the existing pulse').toHaveClass(/advance-cue/);
+});

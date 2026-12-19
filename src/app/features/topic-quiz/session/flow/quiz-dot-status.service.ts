@@ -1326,6 +1326,28 @@ export class QuizDotStatusService {
     }
   }
 
+  /**
+   * Did this question EXPIRE with no answer, according to the durable earned verdict (TODO #81)? The in-memory timerExpiredUnanswered set is lost on a refresh,
+   * which dropped the timed-out dot marker of an unanswered expired question. Read-only.
+   */
+  isExpiredUnanswered(quizId: string, index: number): boolean {
+    try {
+      const text =
+        this.quizService?.getQuestionsInDisplayOrder?.()?.[index]
+          ?.questionText ?? this.quizService?.questions?.[index]?.questionText;
+      if (!quizId || !text) return false;
+      const canonical = canonicalize(text);
+      return readPayload(quizId).some(
+        (e) =>
+          e.phase === 'expired' &&
+          e.selectedVerdicts.length === 0 &&
+          canonicalize(e.questionText) === canonical
+      );
+    } catch {
+      return false;
+    }
+  }
+
   /** No-scored-state, no-eval restore: previous cache, persisted, confirmed, else pending. Extracted verbatim. */
   private resolveUnscoredNoEval(c: ScoredDotCtx): DotStatus {
     if (c.previousCached === 'correct' || c.previousCached === 'wrong') {

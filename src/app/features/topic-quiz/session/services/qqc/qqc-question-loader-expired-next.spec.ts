@@ -39,3 +39,39 @@ describe('QqcQuestionLoaderService.performPreLoadReset Next for an expired quest
     expect(n.setNextButtonState).not.toHaveBeenCalledWith(true);
   });
 });
+
+describe('QqcQuestionLoaderService.applyInitialNextState (TODO #81: Next is not disabled again once the options render, for an expired question)', () => {
+  const QUIZ = 'dependency-injection';
+  const TEXT = 'Which of the following are true?';
+  function build(persisted: boolean, livePhase = 'idle') {
+    sessionStorage.clear();
+    if (persisted) sessionStorage.setItem('earnedVerdicts:v1:' + QUIZ, JSON.stringify({ v: 1, quizId: QUIZ, entries: [{ questionText: TEXT, phase: 'expired', selectedVerdicts: [], isResolvedCorrect: null }] }));
+    const svc = Object.create(QqcQuestionLoaderService.prototype) as any;
+    Object.assign(svc, {
+      quizStateService: { setAnswerSelected: jest.fn() },
+      selectedOptionService: { setAnswered: jest.fn() },
+      nextButtonStateService: { setNextButtonState: jest.fn() },
+      questionVerdictService: { verdictFor: () => ({ phase: livePhase }) },
+      quizService: { quizId: QUIZ, getQuestionsInDisplayOrder: () => [{ questionText: 'a' }, { questionText: 'b' }, { questionText: TEXT }] }
+    });
+    svc.applyInitialNextState(2);
+    return svc;
+  }
+
+  it('a normal question still starts with Next disabled until the first selection (unchanged)', () => {
+    const s = build(false);
+    expect(s.nextButtonStateService.setNextButtonState).toHaveBeenCalledWith(false);
+    expect(s.quizStateService.setAnswerSelected).toHaveBeenCalledWith(false);
+    expect(s.selectedOptionService.setAnswered).not.toHaveBeenCalled();
+  });
+  it('an expired question (persisted: the store is empty right after a refresh, unanswered multiple answer) ENABLES Next without touching the answered state', () => {
+    const s = build(true);
+    expect(s.nextButtonStateService.setNextButtonState).not.toHaveBeenCalledWith(false);
+    expect(s.nextButtonStateService.setNextButtonState).toHaveBeenCalledWith(true);
+    expect(s.selectedOptionService.setAnswered).not.toHaveBeenCalled(); // the answered state is left alone (it would wake the Next stream)
+  });
+  it('the live store saying expired counts too', () => {
+    const s = build(false, 'expired');
+    expect(s.nextButtonStateService.setNextButtonState).not.toHaveBeenCalledWith(false);
+  });
+});

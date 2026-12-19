@@ -70,6 +70,19 @@ describe('QuizDotStatusService dot from the earned verdict (TODO #80)', () => {
     expect(svc.getDotClass(params)).toBe('correct current');
   });
 
+  it('isExpiredUnanswered (TODO #81): the timed-out dot marker comes back after a refresh for an expired question with NO pick only', () => {
+    const svc = build();
+    store([{ ...entry('expired', null), selectedVerdicts: [] }]);
+    expect(svc.isExpiredUnanswered(QUIZ, 0)).toBe(true);
+    store([entry('expired', false)]); // it has a wrong pick: not "unanswered"
+    expect(svc.isExpiredUnanswered(QUIZ, 0)).toBe(false);
+    store([entry('resolved', true)]);
+    expect(svc.isExpiredUnanswered(QUIZ, 0)).toBe(false);
+    sessionStorage.clear();
+    expect(svc.isExpiredUnanswered(QUIZ, 0)).toBe(false);
+    expect(svc.isExpiredUnanswered('', 0)).toBe(false);
+  });
+
   it('with no evidence anywhere the dot is still pending', () => {
     const svc = build();
     const ctx: any = { index: 0, quizId: QUIZ, dotStatusCache: new Map(), pendingDotStatusOverrides: new Map(), previousCached: undefined, localStatus: null };

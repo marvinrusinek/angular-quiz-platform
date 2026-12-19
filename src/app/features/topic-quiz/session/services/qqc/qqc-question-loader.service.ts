@@ -611,6 +611,28 @@ export class QqcQuestionLoaderService {
     }
   }
 
+  /**
+   * Start with Next disabled for ALL questions until the first selection, EXCEPT a question that has already expired (TODO #81): an expired question never blocks
+   * progression, and after a refresh this runs once the options have rendered, i.e. AFTER the expiry restore had enabled Next, which switched it off again
+   * (an unanswered multiple-answer question was the case that stayed disabled).
+   */
+  applyInitialNextState(questionIndex: number): void {
+    const quizId = this.quizService.quizId ?? '';
+    const text =
+      questionTextForDisplayIndex(this.quizService, questionIndex) ?? '';
+    const expired =
+      this.questionVerdictService.verdictFor(quizId, text)?.phase ===
+        'expired' || this.isExpiredInPersistedVerdict(quizId, text);
+    this.quizStateService.setAnswerSelected(false);
+    if (!expired) {
+      this.nextButtonStateService.setNextButtonState(false);
+      return;
+    }
+    // Expired: it is OVER, so Next stays open. Only the button is set: changing the answered state here would wake the reactive Next stream (answered && !loading),
+    // which switches the button off while the load flag is still up (an unanswered multiple-answer question after a refresh).
+    this.nextButtonStateService.setNextButtonState(true);
+  }
+
   private isExpiredInPersistedVerdict(quizId: string, questionText: string): boolean {
     if (!quizId || !questionText) return false;
     const canonical = canonicalize(questionText);
@@ -696,9 +718,7 @@ export class QqcQuestionLoaderService {
     // Reset click dedupe and explanation flight state
     const resetState = this.computePostOptionsLoadState();
 
-    // Start with Next disabled for ALL questions until first selection
-    this.quizStateService.setAnswerSelected(false);
-    this.nextButtonStateService.setNextButtonState(false);
+    this.applyInitialNextState(params.currentQuestionIndex);
 
     // Emit the passive message from the same array the UI just rendered
     const pendingPassiveRaf = requestAnimationFrame(() =>

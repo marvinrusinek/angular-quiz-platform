@@ -27,3 +27,9 @@ Anything failing outside this list in a future run is a NEW regression.
 
 ## Known, by design (not part of this work)
 A new browser tab shares localStorage with the original, so the persisted dot statuses (`quiz_dot_status_<quizId>`) are inherited there; session state is not.
+
+## Additional PRE-EXISTING e2e failures found 2026-12-18 (identical on d52ef076, verified in an isolated worktree with the same harness)
+- `completion-checkmark.spec.ts`: expects the tile icon text `done`; the app renders `check_circle` (STALE test expectation; the app icon is correct and was not changed).
+- `expired-revisit-option-state.spec.ts` CASE A, B, C: after Next then Previous the heading shows the explanation (FET) instead of the question text; same class as the "FET heading" failures above.
+- `quiz-selection-tile-a11y.spec.ts:88` "after a REAL completion...": times out waiting for `.start-btn` (page stays on "Loading…"; the harness logs "Quiz was not found or failed to load").
+- `quiz-selection-progress-gate.spec.ts` Case A: the `Submit Assessment?` duplicate-locator failure (already baseline).

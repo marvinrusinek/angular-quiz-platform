@@ -98,6 +98,7 @@ import {
   questionBlocksResults
 } from '@features/topic-quiz/session/services/verdict/progression-gate';
 import { topicQuizDocumentTitle } from '@shared/utils/topic-quiz-document-title';
+import { isNextEnabled } from './next-enabled';
 import { VerdictNoticeComponent } from '../../components/verdict-notice/verdict-notice.component';
 
 const INFO_ICON_COLOR = '#1e90ff';
@@ -539,10 +540,12 @@ export class QuizComponent implements OnInit, AfterViewInit {
    * is the override: it is backend-verdict-only and wins whenever it says no,
    * regardless of what the click-time signal already set.
    */
-  readonly nextButtonEnabled = computed(
-    () =>
-      this.nextButtonStateService.isButtonEnabled() &&
-      !this.currentVerdictBlocksProgression()
+  readonly nextButtonEnabled = computed(() =>
+    isNextEnabled(
+      this.nextButtonStateService.isButtonEnabled(),
+      this.currentVerdictBlocksProgression(),
+      this.currentVerdictState()?.phase
+    )
   );
   animationStateSig = signal<AnimationState>('none');
 
@@ -1359,7 +1362,10 @@ export class QuizComponent implements OnInit, AfterViewInit {
   // True only when this question's countdown ran out with no answer
   // committed — distinct from the generic 'pending' (unanswered) state.
   isDotTimedOut(index: number): boolean {
-    return this.dotStatusService.timerExpiredUnanswered.has(index);
+    return (
+      this.dotStatusService.timerExpiredUnanswered.has(index) ||
+      this.dotStatusService.isExpiredUnanswered(this.quizId(), index)
+    );
   }
 
   navigateToDot(index: number): void {

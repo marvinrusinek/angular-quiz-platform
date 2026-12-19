@@ -1,43 +1,39 @@
+<!-- TODO #79: the "Continue Learning" group. View Your Progress is the primary (filled) action; Restart Quiz and Select Quiz are outlined. All three are the same native
+     buttons, actions and destinations as before (the icons are decorative; each button's name is its visible label). -->
 <section class="return">
-  <mat-card-actions>
-    <mat-nav-list>
-      <button
-        type="button"
-        class="btn hvr-radial-out mdc-button mdc-button--outlined"
-        title="restart"
-        i18n-title
-        (click)="restartQuiz()"
-      >
-        <div class="mdc-button__ripple"></div>
-        <i class="material-icons mdc-button__icon" aria-hidden="true"
-          >power_settings_new</i
-        >&nbsp;&nbsp;
-        <span class="mdc-button__label"><strong i18n>Restart Quiz</strong></span>
-      </button>
-      <button
-        type="button"
-        class="btn hvr-radial-out mdc-button mdc-button--outlined"
-        title="select quiz"
-        i18n-title
-        (click)="selectQuiz()"
-      >
-        <div class="mdc-button__ripple"></div>
-        <i class="material-icons mdc-button__icon" aria-hidden="true"
-          >select_all</i
-        >&nbsp;&nbsp;
-        <span class="mdc-button__label"><strong i18n>Select Quiz</strong></span>
-      </button>
-      <!-- Navigation only; leave this attempt's result and session intact.
-           A native button (routerLink="/progress") with one visible label and the existing icon-to-label CSS spacing. -->
-      <button
-        type="button"
-        class="btn hvr-radial-out mdc-button mdc-button--outlined progress-link"
-        routerLink="/progress"
-      >
-        <div class="mdc-button__ripple"></div>
-        <i class="material-icons mdc-button__icon" aria-hidden="true">score</i>
-        <span class="mdc-button__label"><strong i18n>View Your Progress</strong></span>
-      </button>
-    </mat-nav-list>
-  </mat-card-actions>
+  <h2 class="return__heading" i18n>Continue Learning</h2>
+  <div class="return__buttons">
+    <!-- Navigation only; leave this attempt's result and session intact. A native button (routerLink="/progress"). -->
+    <button
+      type="button"
+      mat-flat-button
+      class="return-btn return-btn--primary progress-link"
+      routerLink="/progress"
+    >
+      <mat-icon aria-hidden="true">score</mat-icon>
+      <span i18n>View Your Progress</span>
+    </button>
+    <button
+      type="button"
+      mat-stroked-button
+      class="return-btn"
+      title="restart"
+      i18n-title
+      (click)="restartQuiz()"
+    >
+      <mat-icon aria-hidden="true">power_settings_new</mat-icon>
+      <span i18n>Restart Quiz</span>
+    </button>
+    <button
+      type="button"
+      mat-stroked-button
+      class="return-btn"
+      title="select quiz"
+      i18n-title
+      (click)="selectQuiz()"
+    >
+      <mat-icon aria-hidden="true">select_all</mat-icon>
+      <span i18n>Select Quiz</span>
+    </button>
+  </div>
 </section>

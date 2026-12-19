@@ -15,6 +15,15 @@
     outline: none;
   }
 
+  // The X logo matches the Material icons beside it (24px, the link colour).
+  .x-logo {
+    display: block;
+    width: 22px;
+    height: 22px;
+    margin: 1px;
+    fill: currentColor;
+  }
+
   a.cdk-keyboard-focused {
     outline: 2px solid var(--text-link, #3b98fd);
     outline-offset: 2px;

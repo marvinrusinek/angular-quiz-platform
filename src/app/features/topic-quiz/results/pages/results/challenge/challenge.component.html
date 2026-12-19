@@ -1,37 +1,31 @@
 @if (currentQuizId === quizName && quizName) {
-  <div class="challenge">
-    <h2 class="challenge__heading" i18n>Challenge your friends!</h2>
+  <section class="challenge">
+    <!-- TODO #79: Both share controls have the same structure (an inline SVG icon + a label, which Material puts inside ONE label wrapper), so the Narrator rectangle spans icon + label for each.
+         The e-mail icon used to be a <mat-icon> (a font ligature OUTSIDE that wrapper), which left its rectangle covering the label only. The "Share Your Results" group (was "Challenge your friends!"). Native links (target=_blank) as before; the icons are decorative. -->
+    <h2 class="challenge__heading" i18n>Share Your Results</h2>
 
     <div class="social-buttons">
       <a
-        class="btn twitter-share-button hvr-shutter-out-horizontal mdc-button mdc-button--outlined"
-        data-size="large"
+        mat-stroked-button
+        class="share-btn share-x"
         target="_blank"
         rel="noopener noreferrer"
-        href="https://twitter.com/intent/tweet?text=I%20scored%20{{
-          quizMetadata.percentage
-        }}/100%20on%20this%20awesome%20quiz%20about%20Angular%20{{
-          milestoneName()
-        }}.%20Try%20to%20beat%20my%20score%20at%20&amp;hashtag=quiz&amp;url={{
-          shareUrl
-        }}!"
+        [href]="xHref()"
       >
-        <strong i18n>Tweet your score</strong>
+        <svg class="x-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path [attr.d]="X_LOGO_PATH" /></svg>
+        <span i18n>Share on X</span>
       </a>
 
       <a
-        class="btn email hvr-shutter-out-horizontal mdc-button mdc-button--outlined"
-        data-size="large"
+        mat-stroked-button
+        class="share-btn share-email"
         target="_blank"
         rel="noopener noreferrer"
-        href="mailto:?subject=Try to beat my quiz score!&amp;body=I scored {{
-          quizMetadata.percentage
-        }}% on this awesome quiz about Angular {{
-          milestoneName()
-        }}. Try to beat my score at {{ shareUrl }}"
+        [href]="emailHref()"
       >
-        <strong i18n>Email a friend</strong>
+        <svg class="mail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" /></svg>
+        <span i18n>Email a Friend</span>
       </a>
     </div>
-  </div>
+  </section>
 }

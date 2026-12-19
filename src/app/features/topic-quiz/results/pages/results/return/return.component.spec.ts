@@ -31,7 +31,7 @@ describe('ReturnComponent — Results actions', () => {
   afterEach(() => sessionStorage.clear());
 
   const anchors = (): HTMLElement[] =>
-    Array.from(el.querySelectorAll<HTMLElement>('.btn'));
+    Array.from(el.querySelectorAll<HTMLElement>('.return-btn'));
   const byTitle = (title: string): HTMLElement | undefined =>
     anchors().find((a) => a.getAttribute('title') === title);
   // Find the progress action independently of the Restart/Select titles.
@@ -99,14 +99,12 @@ describe('ReturnComponent — Results actions', () => {
     ).toBe('true');
   });
 
-  it('keeps the icon-to-label spacing in CSS (scoped to the progress action), not in a text node', () => {
-    const scss = fs
-      .readFileSync(path.join(__dirname, 'return.component.scss'), 'utf8')
-      .replace(/\s+/g, ' ');
-    expect(progressButton()!.classList.contains('progress-link')).toBe(true);
-    expect(scss).toContain(
-      '.progress-link .mdc-button__label { margin-inline-start: calc(0.556em + 4px); }'
-    );
+  it('TODO #79: View Your Progress is the primary (filled) button, first in the group; the other two are outlined; groups are headed Continue Learning', () => {
+    const btns = anchors();
+    expect(btns[0]).toBe(progressButton());
+    expect(btns[0].hasAttribute('mat-flat-button')).toBe(true);
+    expect(btns.slice(1).every((b) => b.hasAttribute('mat-stroked-button'))).toBe(true);
+    expect(el.querySelector('h2')?.textContent?.trim()).toBe('Continue Learning');
   });
 
   it('leaves Restart Quiz and Select Quiz unchanged (native buttons with their titles)', () => {
@@ -176,7 +174,7 @@ describe('ReturnComponent — Restart and Select are native buttons', () => {
   });
 
   const button = (title: string): HTMLButtonElement =>
-    el.querySelector<HTMLButtonElement>(`button.btn[title="${title}"]`)!;
+    el.querySelector<HTMLButtonElement>(`button.return-btn[title="${title}"]`)!;
 
   it.each(['restart', 'select quiz'])(
     '"%s" is a <button type="button">',

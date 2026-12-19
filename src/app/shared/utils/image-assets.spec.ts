@@ -62,34 +62,16 @@ describe('image optimisation pins (TODO #64)', () => {
     });
   });
 
-  describe('Results feedback photos are undistorted square crops', () => {
-    const html = read('features/topic-quiz/results/pages/results/statistics/statistics.component.html');
-    const scss = read('features/topic-quiz/results/pages/results/statistics/statistics.component.scss');
-
-    it('each photo carries its 180x180 dimensions and a level class', () => {
-      for (const lvl of ['excellent', 'good', 'try']) expect(html).toContain('feedback-img--' + lvl);
-      expect(html.split('width="180"').length - 1).toBe(3);
-      expect(html.split('height="180"').length - 1).toBe(3);
-    });
-
-    it('the circle crops instead of stretching and stays square where the global mobile height:auto applies', () => {
-      const at = scss.indexOf('QUIZ FEEDBACK SECTION');
-      const block = scss.slice(at, scss.indexOf('p {', at));
-      expect(block).toContain('object-fit: cover;');
-      expect(block).toContain('aspect-ratio: 1 / 1;');
-      expect(block).toContain('border-radius: 50%;');
-      expect(block).toContain('object-position: 100% 50%;'); // CONGRATULATIONS runs to the right edge
-    });
-  });
+  // TODO #78: the Results feedback photos were removed (the Score Analysis has no images any more), so their crop pins are gone.
 
   describe('share icons are local', () => {
     const scss = read('features/topic-quiz/results/pages/results/challenge/challenge.component.scss');
-    it('the Twitter and email icons are the bundled SVGs, not remote files', () => {
-      expect(scss).toContain('assets/images/twitter.svg');
-      expect(scss).toContain('assets/images/email.svg');
+    it('TODO #79: the X logo is an inline SVG and the e-mail icon a Material icon; no remote icon files or the old Twitter bird', () => {
+      const html = read('features/topic-quiz/results/pages/results/challenge/challenge.component.html');
+      expect(html).toContain('x-logo');
+      expect(html).not.toMatch(/https?:\/\/[^"]*\.(svg|png|jpe?g)/);
+      expect(scss).not.toContain('twitter.svg');
       expect(scss).not.toContain('twitter-path');
-      expect(scss).not.toContain('email-path');
       expect(read('../_variables.scss')).not.toMatch(/twitter-path|email-path/);
-    });
-  });
+    });  });
 });

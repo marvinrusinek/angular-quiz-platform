@@ -17,20 +17,21 @@ describe('SummaryIconsComponent', () => {
     expect(links.map((a) => a.getAttribute('aria-label'))).toEqual([
       'Print',
       'E-mail',
-      'Share on Twitter'
+      'Share on X'
     ]);
     links.forEach((a) => expect(a.hasAttribute('href')).toBe(true));
   });
 
-  it('renders each icon as a visible Material Icons ligature (one glyph per link)', () => {
+  it('renders print and e-mail as Material Icons ligatures and the share link as the X logo', () => {
     const glyphs = Array.from(
       fixture.nativeElement.querySelectorAll('a i.material-icons')
     ) as HTMLElement[];
     expect(glyphs.map((g) => g.textContent?.trim())).toEqual([
       'print',
-      'email',
-      'share'
-    ]);
+      'email'
+    ]); // TODO #79: the share link is the X logo (an inline SVG), not a ligature
+    const x = fixture.nativeElement.querySelector('a svg.x-logo') as SVGElement;
+    expect(x.getAttribute('aria-hidden')).toBe('true');
     glyphs.forEach((g) => expect(g.getAttribute('aria-hidden')).toBeNull());
   });
 

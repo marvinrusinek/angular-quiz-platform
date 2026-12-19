@@ -1,95 +1,86 @@
-@use '../../../../../../../variables' as vars;
-
+// TODO #79: the "Continue Learning" group. Same look as the "Share Your Results" group (challenge component): an understated heading, 12px between buttons, equal 44px buttons.
 .return {
   clear: left;
+  padding-top: 20px;
   text-align: center;
-  margin-top: 0;
-  padding-top: 20px; // Added top padding
-  display: flex;
-  justify-content: center;
-  width: 100%;
 
-  mat-card-actions {
-    display: flex;
-    justify-content: center;
-    width: 100%;
+  .return__heading {
+    margin: 0 0 12px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-secondary, #555);
   }
 
-  mat-nav-list {
+  .return__buttons {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 10px;
-    padding: 0;
+    gap: 12px;
   }
 
-  // Native <button>s (Restart / Select) and the progress <a> share one look.
-  .btn {
-    margin-right: 15px;
-    padding: 5px 10px;
-    background-color: vars.$light-sea-green;
-    color: vars.$white;
-    border: 1px solid vars.$black;
-    border-radius: 5px;
-    text-decoration: none;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    font: inherit;
-    cursor: pointer;
-  }
+  .return-btn {
+    --mdc-outlined-button-container-height: 44px;
+    --mat-button-outlined-container-height: 44px;
+    // TODO #79: a visible border: #767676 is 4.5:1 on the white card (dark theme below: 4.6:1 on the dark card); both clear the 3:1 non-text contrast minimum.
+    --mat-button-outlined-outline-color: #767676;
+    --mdc-outlined-button-outline-color: #767676;
+    --mat-button-outlined-label-text-color: var(--text-primary, #212121);
+    --mat-button-outlined-ripple-color: rgba(128, 128, 128, 0.15);
+    --mat-button-filled-container-height: 44px;
+    // Filled: white on this blue is 6.5:1 (the app's $dodger-blue-text, #0062cc), in light and dark.
+    --mat-button-filled-container-color: #0062cc;
+    --mat-button-filled-label-text-color: #fff;
+    min-width: 168px;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 
-  .mdc-button {
-    display: inline-flex;
-    vertical-align: middle;
-  }
-}
+    &:hover:not(.return-btn--primary) {
+      background-color: rgba(128, 128, 128, 0.1);
+      border-color: var(--text-primary, #212121);
+    }
 
-// Add ripple effect to buttons
-.btn {
-  position: relative;
-  overflow: hidden;
+    &.return-btn--primary:hover {
+      box-shadow: 0 2px 8px rgba(0, 98, 204, 0.4);
+    }
 
-  &::after {
-    display: none;
-    content: '';
-    position: absolute;
-    border-radius: 50%;
-    background-color: rgba(0, 0, 0, 0.3);
+    &:focus-visible {
+      outline: 2px solid var(--text-link, #0062cc);
+      outline-offset: 2px;
+    }
 
-    width: 100px;
-    height: 100px;
-    margin-top: -50px;
-    margin-left: -50px;
-
-    // Center the ripple
-    top: 50%;
-    left: 50%;
-
-    animation: ripple 1s;
-    opacity: 0;
-  }
-
-  &:focus:not(:active)::after {
-    display: block;
+    .mat-icon {
+      width: 20px;
+      height: 20px;
+      font-size: 20px;
+      margin-right: 8px;
+    }
   }
 }
 
-@keyframes ripple {
-  from {
-    opacity: 1;
-    transform: scale(0);
-  }
+@media (max-width: 600px) {
+  .return .return__buttons {
+    flex-direction: column;
+    align-items: stretch;
+    max-width: 320px;
+    margin: 0 auto;
 
-  to {
-    opacity: 0;
-    transform: scale(10);
+    .return-btn {
+      width: 100%;
+    }
   }
 }
 
-// The "View Your Progress" link has no "&nbsp;&nbsp;" text node between its icon and label (a blank text line
-// inside the link made Narrator's scan mode stop on it twice). This margin reproduces that spacing exactly:
-// the pair of no-break spaces were a 0.556em-wide flex item between two 4px flex gaps (0.556em + 4px).
-.progress-link .mdc-button__label {
-  margin-inline-start: calc(0.556em + 4px);
+@media (prefers-reduced-motion: reduce) {
+  .return .return-btn {
+    transition: none;
+  }
+}
+
+// Dark theme: a lighter border for the dark card.
+:host-context([data-theme='dark']) .return .return-btn {
+  --mat-button-outlined-outline-color: #a0a6b0;
+  --mdc-outlined-button-outline-color: #a0a6b0;
 }

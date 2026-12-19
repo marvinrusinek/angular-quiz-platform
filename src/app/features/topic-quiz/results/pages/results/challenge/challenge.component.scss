@@ -1,57 +1,95 @@
 @use '../../../../../../../variables' as vars;
 
+// TODO #79: the "Share Your Results" group. Understated heading, outlined Material buttons (12px apart); the whole look is shared with the Continue Learning group (return component).
 .challenge {
+  margin-top: 24px; // 24px between the two groups
   text-align: center;
-  padding-bottom: 5px; // Compact layout
 
-  // Keeps the heading's former <h4> appearance (it is now an h2 for the page outline): 1em, bold, 1.33em margins —
-  // the browser's default h4 rendering — instead of the larger default h2 size and smaller h2 margins.
   .challenge__heading {
-    color: #000;
+    margin: 0 0 12px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-secondary, #555);
     -webkit-text-fill-color: currentColor;
-    font-size: 1em;
-    font-weight: bold;
-    width: fit-content;
-    max-width: 100%;
-    margin-block: 1.33em;
-    margin-inline: auto;
   }
 
   .social-buttons {
-    display: inline-flex;
-    vertical-align: middle;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
 
-    a.btn {
-      text-decoration: none;
-      margin-right: 20px;
-      padding: 9px 15px 8px 42px;
-      background: no-repeat 10px 5px;
-      background-size: 25px 25px;
-      color: vars.$white;
+  .share-btn {
+    --mdc-outlined-button-container-height: 44px;
+    --mat-button-outlined-container-height: 44px;
+    // TODO #79: a visible border: #767676 is 4.5:1 on the white card (dark theme below: 4.6:1 on the dark card); both clear the 3:1 non-text contrast minimum.
+    --mat-button-outlined-outline-color: #767676;
+    --mdc-outlined-button-outline-color: #767676;
+    --mat-button-outlined-label-text-color: var(--text-primary, #212121);
+    --mat-button-outlined-ripple-color: rgba(128, 128, 128, 0.15);
+    min-width: 168px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 
-      &.facebook {
-        background-color: vars.$dark-blue;
-        background-image: url(vars.$facebook-path);
-        top: 10px !important;
-      }
+    &:hover {
+      background-color: rgba(128, 128, 128, 0.1);
+      border-color: var(--text-primary, #212121);
+    }
 
-      &.twitter-share-button {
-        background-color: vars.$soft-blue;
-        // The bundled local icon (src/assets/images/twitter.svg, identical to the remote file it replaces): cached by the service worker, works offline.
-        background-image: url('../../../../../../../assets/images/twitter.svg');
-        top: 10px !important;
-      }
+    &:focus-visible {
+      outline: 2px solid var(--text-link, #0062cc);
+      outline-offset: 2px;
+    }
 
-      &.email {
-        background-color: vars.$fuel-yellow;
-        background-image: url('../../../../../../../assets/images/email.svg');
-        top: 10px !important;
-      }
+    .x-logo,
+    .mail-icon {
+      vertical-align: middle;
+    }
+
+    .x-logo {
+      width: 18px;
+      height: 18px;
+      margin-right: 8px;
+      fill: currentColor;
+      flex: none;
+    }
+
+    .mail-icon {
+      width: 20px;
+      height: 20px;
+      margin-right: 8px;
+      fill: currentColor;
+      flex: none;
     }
   }
 }
 
-// Dark theme: the heading was fixed black.
-:host-context([data-theme='dark']) .challenge__heading {
-  color: var(--text-primary);
+@media (max-width: 600px) {
+  .challenge .social-buttons {
+    flex-direction: column;
+    align-items: stretch;
+    max-width: 320px;
+    margin: 0 auto;
+
+    .share-btn {
+      width: 100%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .challenge .share-btn {
+    transition: none;
+  }
+}
+
+// Dark theme: a lighter border for the dark card.
+:host-context([data-theme='dark']) .challenge .share-btn {
+  --mat-button-outlined-outline-color: #a0a6b0;
+  --mdc-outlined-button-outline-color: #a0a6b0;
 }

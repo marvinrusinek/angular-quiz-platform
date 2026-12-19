@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 
 import { Quiz, QuizMetadata } from '@shared/models';
+import { emailShareHref, X_LOGO_PATH, xShareHref } from '@shared/utils/share-links';
 
 @Component({
   selector: 'aqp-summary-icons',
@@ -45,24 +46,11 @@ export class SummaryIconsComponent {
   readonly shareUrl = input('');
 
   // ── remaining variables ─────────────────────────────────────────
-  readonly mailtoHref = computed<string>(() => {
-    const { percentage, milestone, shareUrl } = this.getShareValues();
-    const subject = 'Try to beat my quiz score!';
-    const body = `I scored ${percentage}% on this awesome quiz about Angular ${milestone}.
-      Try to beat my score at ${shareUrl}`;
+  // TODO #79: the links come from the shared share-links helpers (also used by the bottom Share buttons).
+  readonly mailtoHref = computed<string>(() => emailShareHref(this.getShareValues()));
 
-    return `mailto:?subject=${encodeURIComponent(subject)}&body=
-      ${this.encodeShareText(body)}`;
-  });
-
-  readonly twitterHref = computed<string>(() => {
-    const { percentage, milestone, shareUrl } = this.getShareValues();
-    const tweetText = `I scored ${percentage}/100 on this awesome quiz about Angular ${milestone}.
-      Try to beat my score at`;
-
-    return `https://twitter.com/intent/tweet?text=${this.encodeShareText(tweetText)}
-      &hashtags=quiz&url=${encodeURIComponent(shareUrl)}`;
-  });
+  readonly twitterHref = computed<string>(() => xShareHref(this.getShareValues()));
+  readonly X_LOGO_PATH = X_LOGO_PATH;
 
   // Print the results. This replaces an href="javascript:window.print()" URL.
   // A `javascript:` URL is a hard blocker for any Content-Security-Policy (it
@@ -72,14 +60,6 @@ export class SummaryIconsComponent {
   onPrint(event: Event): void {
     event.preventDefault();
     window.print();
-  }
-
-  // Custom URI encoding that preserves % and / for better readability
-  // in email and social media shares
-  private encodeShareText(text: string): string {
-    return encodeURIComponent(text)
-      .replace(/%25/g, '%') // restore % signs
-      .replace(/%2F/g, '/'); // restore forward slashes
   }
 
   private getShareValues(): {

@@ -1397,6 +1397,20 @@ describe('QuizSelectionComponent — tile keyboard accessibility', () => {
       expect(tile.querySelector('.quiz-tile__zoom mat-icon')).toBeNull();
     });
 
+    // TODO #75: Narrator's Down Arrow follows the DOM, so the tile button comes BEFORE the thumbnail's Enlarge button (Tab order too); the Enlarge button stays a separate, reachable control.
+    it('puts the full-tile button BEFORE the thumbnail image button in the DOM (and so in the Tab order), for every tile', () => {
+      const { fixture } = render();
+      const tiles = Array.from(fixture.nativeElement.querySelectorAll('.quiz-tile:not(.interview-tile)') as NodeListOf<HTMLElement>);
+      expect(tiles.length).toBeGreaterThan(0);
+      for (const tile of tiles) {
+        const activate = tile.querySelector('.quiz-tile__activate') as HTMLElement;
+        const zoom = tile.querySelector('.quiz-tile__zoom') as HTMLElement;
+        expect(activate.compareDocumentPosition(zoom) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(zoom.getAttribute('tabindex')).not.toBe('-1'); // still keyboard reachable
+        expect(zoom.hasAttribute('aria-hidden')).toBe(false); // and not hidden from assistive technology
+      }
+    });
+
     it('does not change the tile button or its accessible name', () => {
       const { fixture } = render();
       const tile = fixture.nativeElement.querySelector('.quiz-tile:not(.interview-tile)') as HTMLElement;
@@ -1740,16 +1754,16 @@ describe('QuizSelectionComponent — tile keyboard accessibility', () => {
     });
   });
 
-  // The theme toggle comes BEFORE the GitHub control (DOM = visual = Tab order). The GitHub control is a native button
+  // TODO #84: the header icons read, left to right and in DOM / Tab order: GitHub, theme toggle, hamburger menu. The GitHub control is a native button
   // that opens the repository through window.open; Narrator behaviour is verified by hand.
-  it('puts the shared theme toggle before the GitHub button, then the menu, in the header actions, with the first two controls intact', () => {
+  it('puts the GitHub button first, then the shared theme toggle, then the menu, in the header actions, with the first two controls intact', () => {
     const { fixture } = render();
     const actions = fixture.nativeElement.querySelector(
       '.qd-header__actions'
     ) as HTMLElement;
     expect(
       Array.from(actions.children).map((c) => c.tagName.toLowerCase())
-    ).toEqual(['aqp-theme-toggle', 'button', 'aqp-quiz-nav-menu']); // the menu button is last, on the right
+    ).toEqual(['button', 'aqp-theme-toggle', 'aqp-quiz-nav-menu']); // GitHub, theme toggle, then the menu button last, on the right
     const toggle = actions.querySelector(
       'aqp-theme-toggle button'
     ) as HTMLButtonElement;
@@ -1775,8 +1789,9 @@ describe('QuizSelectionComponent — tile keyboard accessibility', () => {
     expect(star.querySelector('#qd-star-new-tab')?.hasAttribute('hidden')).toBe(
       true
     );
+    // DOM order (and so Tab order): the GitHub button PRECEDES the theme toggle.
     expect(
-      toggle.compareDocumentPosition(star) & Node.DOCUMENT_POSITION_FOLLOWING
+      star.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
   });
 

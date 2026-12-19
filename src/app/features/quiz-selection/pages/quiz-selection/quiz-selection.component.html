@@ -36,7 +36,6 @@
       </div>
 
       <div class="qd-header__actions">
-        <aqp-theme-toggle class="selection-theme-toggle" />
         <!-- A native button that opens GitHub in a new tab (a button rather than a link, so a link no longer directly
              precedes the hero heading). Opening GitHub does not confirm a star, so the message below only thanks the user. -->
         <button
@@ -49,6 +48,7 @@
           <span id="qd-star-label" class="qd-star__label" i18n>Star on GitHub</span>
           <span id="qd-star-new-tab" hidden i18n>Opens in a new tab</span>
         </button>
+        <aqp-theme-toggle class="selection-theme-toggle" />
         <aqp-quiz-nav-menu (browseAll)="browseQuizzes('all')" />
       </div>
     </div>
@@ -329,6 +329,21 @@
             [class.completed]="isCompleted(quiz)"
             routerLinkActive="active"
           >
+            <!-- TODO #75: the full-tile button comes FIRST in the DOM, so Narrator's Down Arrow and the Tab order reach the tile (its whole content) before the
+                 thumbnail's "Enlarge image" button, which stays a separate, independently reachable secondary action. Stacking does not depend on this order: the
+                 thumbnail button keeps its own higher z-index, so the thumbnail is still above the full-tile button. -->
+            <!-- Full-tile button is named by visible content and stays separate from the status link.
+                 Its aria-label is the title, summary, question count, difficulty and progress (best score) as one
+                 punctuated string (tileAriaLabel); the
+                 count, difficulty and progress text, like the title and summary, is aria-hidden so it is not read a
+                 second time after the button (hidden text that aria-labelledby names still names the button). -->
+            <button
+              type="button"
+              class="quiz-tile__activate"
+              [attr.aria-label]="tileAriaLabel(quiz)"
+              (click)="onSelect(quiz.quizId, i)"
+            ></button>
+
             <!-- Use separate eager/lazy image branches: NgOptimizedImage initializes loading only once. Eager tiles do not compete with the priority header logo. -->
             @if (i < priorityTileCount) {
               <span class="quiz-tile__media">
@@ -383,18 +398,6 @@
                 ></button>
               </span>
             }
-
-            <!-- Full-tile button is named by visible content and stays separate from the status link.
-                 Its aria-label is the title, summary, question count, difficulty and progress (best score) as one
-                 punctuated string (tileAriaLabel); the
-                 count, difficulty and progress text, like the title and summary, is aria-hidden so it is not read a
-                 second time after the button (hidden text that aria-labelledby names still names the button). -->
-            <button
-              type="button"
-              class="quiz-tile__activate"
-              [attr.aria-label]="tileAriaLabel(quiz)"
-              (click)="onSelect(quiz.quizId, i)"
-            ></button>
 
             <div class="quiz-info">
               <h3

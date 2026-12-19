@@ -204,6 +204,7 @@ aqp-quiz-selection {
     white-space: nowrap;
     // Now a native <button>: reset its UA look so it keeps the link's appearance.
     appearance: none;
+    cursor: pointer;
     font-family: inherit;
     line-height: inherit;
 
@@ -968,6 +969,13 @@ aqp-quiz-selection {
       overflow-wrap: anywhere;
       -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
+
+      // TODO #82: where tiles share a row (the multi-column grid), reserve the height of TWO lines (the summary's own 1.45 line height, in em so it follows font size
+      // and browser zoom, never a fixed px height) so a one-line teaser does not pull the badges and progress up out of line with a two-line neighbour. A taller
+      // teaser still grows (up to the existing clamp); mobile and the one-column tablet list keep their natural height.
+      @media (min-width: 901px) {
+        min-block-size: calc(2 * 1.45em);
+      }
     }
 
     .quiz-meta {

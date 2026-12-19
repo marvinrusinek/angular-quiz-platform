@@ -45,10 +45,11 @@ aqp-interview-topic-trends-page {
     border-top: 0;
   }
 
+  // Left-aligned with the page heading and the buttons below (TODO #83): the same left edge (no horizontal inset), the same vertical spacing as before.
   &__empty {
     margin: 0 0 16px;
-    padding: 24px 16px;
-    text-align: center;
+    padding: 24px 0;
+    text-align: left;
   }
 
   &__title {

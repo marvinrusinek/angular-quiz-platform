@@ -1,6 +1,15 @@
 // Interview History — read-only record of completed Interview Mode attempts.
 // Reuses the same `--ir-*` theme tokens as the Results page (defined locally so
 // this route is self-contained), flipping under [data-theme='dark'].
+
+// <main> is a centred flex row (app.component.scss), so this routed host is a flex item that is only as wide as its content: the page was 588px
+// wide when empty and 715px otherwise, never the 760px cap. The host fills the column instead, as the Topic Trends / Readiness hosts do
+// (interview-insight-page.scss). The component uses ViewEncapsulation.None, so the host's tag selector is used, not :host.
+aqp-interview-history {
+  display: block;
+  width: 100%;
+}
+
 .interview-history {
   --ir-surface: #fff;
   --ir-border: #e0e0e0;

@@ -58,15 +58,25 @@ const MULTI_ANSWER_IDX = [1, 5].filter((i) =>
   doohickeys.questions[i].options.filter((o: any) => o.correct === true || o.correct === 'true').length > 1
 );
 
+async function questionTextFocused(page: Page): Promise<boolean> {
+  return page.evaluate((sel) => {
+    const el = document.querySelector(sel) as HTMLElement | null;
+    return !!el && document.activeElement === el;
+  }, `${HEADING}[tabindex="-1"]`);
+}
+
 async function announcerText(page: Page): Promise<string> {
   return ((await page.locator(ANNOUNCER_SELECTOR).textContent()) ?? '').trim();
 }
 
-test.describe('Topic Quiz navigation-arrival announcement (Next/Previous only, confirmed by real Narrator retest)', () => {
-  test('Introduction -> Q1: logo receives focus and the announcer stays empty', async ({ page }) => {
-    // Preserve cold-entry silence with the newly requested logo focus.
-    // The historical Narrator result covered question-heading focus;
-    // this new target requires its own manual retest.
+/**
+ * Since fc4e3109 (verified manually with Narrator) an arrival at an UNRESOLVED question focuses the question text, and that focus is the
+ * announcement: the live region stays empty, so nothing is read twice. A revisit of a correctly answered or timed-out question keeps the
+ * header logo and the live-region arrival announcement.
+ */
+test.describe('Topic Quiz navigation-arrival announcement (focus announces an unresolved question; a resolved revisit announces through the live region)', () => {
+  test('Introduction -> Q1: the question text receives focus and the announcer stays empty', async ({ page }) => {
+    // Cold-entry silence: the focused question text is the announcement, so the live region stays empty.
     const qIdx = SINGLE_ANSWER_IDX[0];
     await startQuizViaUi(page, 'fixture-doohickeys', /fixture doohickeys/i);
     await page.waitForTimeout(600);
@@ -75,9 +85,8 @@ test.describe('Topic Quiz navigation-arrival announcement (Next/Previous only, c
     expect(headingText.length).toBeGreaterThan(0);
     expect(headingText).toContain(doohickeys.questions[qIdx].questionText.slice(0, 20));
 
-    await expect(page.locator(
-      'aqp-quiz-header button.quiz-header__logo'
-    )).toBeFocused();
+    expect(await questionTextFocused(page)).toBe(true);
+    await expect(page.locator('aqp-quiz-header button.quiz-header__logo')).not.toBeFocused();
 
     const announced = await announcerText(page);
     expect(announced).toBe('');
@@ -121,7 +130,7 @@ test.describe('Topic Quiz navigation-arrival announcement (Next/Previous only, c
     expect(trace.every((entry) => entry.text === '')).toBe(true);
   });
 
-  test('Next: the announcer carries the NEW question\'s text, not the previous question\'s feedback/FET', async ({ page }) => {
+  test('Next to an unresolved question: its text takes focus and the announcer is cleared of the previous feedback/FET (no second announcement)', async ({ page }) => {
     const qIdx = SINGLE_ANSWER_IDX[0];
     await startQuizViaUi(page, 'fixture-doohickeys', /fixture doohickeys/i);
 
@@ -137,27 +146,28 @@ test.describe('Topic Quiz navigation-arrival announcement (Next/Previous only, c
     await page.locator('.option-row').first().waitFor({ state: 'visible', timeout: 20_000 });
     await page.waitForTimeout(600);
 
-    const afterNext = await announcerText(page);
-    expect(afterNext.length).toBeGreaterThan(0);
-    expect(afterNext).toContain(doohickeys.questions[1].questionText.slice(0, 20));
-    // Not still carrying Q1's verdict/explanation.
-    expect(afterNext).not.toContain(doohickeys.questions[qIdx].questionText.slice(0, 20));
+    // The NEW question's text holds focus and is what Narrator reads.
+    expect(await questionTextFocused(page)).toBe(true);
+    expect((await page.locator(HEADING).first().textContent()) ?? '').toContain(doohickeys.questions[1].questionText.slice(0, 20));
+    // The live region carries nothing: not Q1's verdict/explanation, and no duplicate of the focused text.
+    expect(await announcerText(page)).toBe('');
   });
 
-  test('multi-answer: the navigation announcement includes the "(N answers are correct)" banner', async ({ page }) => {
+  test('multi-answer: the focused question text includes the "(N answers are correct)" banner', async ({ page }) => {
     const qIdx = MULTI_ANSWER_IDX[0];
     await startQuizViaUi(page, 'fixture-doohickeys', /fixture doohickeys/i);
     await advanceToQuestion(page, doohickeys, qIdx + 1);
     await page.waitForTimeout(600);
 
-    const announced = await announcerText(page);
-    expect(announced).toContain(doohickeys.questions[qIdx].questionText.slice(0, 20));
-    expect(/\(\d+ answers? (is|are) correct\)/i.test(announced)).toBe(true);
+    expect(await questionTextFocused(page)).toBe(true);
+    const focusedText = ((await page.locator(HEADING).first().textContent()) ?? '').trim();
+    expect(focusedText).toContain(doohickeys.questions[qIdx].questionText.slice(0, 20));
+    expect(/\(\d+ answers? (is|are) correct\)/i.test(focusedText)).toBe(true);
+    expect(await announcerText(page)).toBe('');
   });
 
-  test('a navigation announcement is correctly superseded by a subsequent answer-outcome announcement', async ({ page }) => {
-    // Uses a Next transition (not the cold start) to produce the navigation
-    // announcement being superseded — the cold start never writes one.
+  test('an answer-outcome announcement is written after an arrival that announced nothing through the live region', async ({ page }) => {
+    // A Next transition to an unresolved question writes no arrival announcement (the focused text is the announcement).
     const qIdx = SINGLE_ANSWER_IDX[0];
     await startQuizViaUi(page, 'fixture-doohickeys', /fixture doohickeys/i);
 
@@ -171,7 +181,8 @@ test.describe('Topic Quiz navigation-arrival announcement (Next/Previous only, c
     await page.waitForTimeout(600);
 
     const navAnnounced = await announcerText(page);
-    expect(navAnnounced).toContain(doohickeys.questions[1].questionText.slice(0, 20));
+    expect(navAnnounced).toBe('');
+    expect(await questionTextFocused(page)).toBe(true);
 
     const correctIdx = doohickeys.questions[1].options.findIndex(
       (o: any) => o.correct === true || o.correct === 'true'
@@ -208,7 +219,7 @@ test.describe('Topic Quiz navigation-arrival announcement (Next/Previous only, c
     expect(announced).not.toContain(doohickeys.questions[1].questionText.slice(0, 20));
   });
 
-  test('rapid repeated Next clicks: the announcer lands on the FINAL question only, never a stale intermediate one', async ({ page }) => {
+  test('rapid repeated Next clicks: focus lands on the FINAL question text only, and the announcer never carries a stale intermediate question', async ({ page }) => {
     await startQuizViaUi(page, 'fixture-doohickeys', /fixture doohickeys/i);
 
     for (let q = 0; q < 2; q++) {
@@ -224,8 +235,12 @@ test.describe('Topic Quiz navigation-arrival announcement (Next/Previous only, c
     await page.locator('.option-row').first().waitFor({ state: 'visible', timeout: 20_000 });
     await page.waitForTimeout(800);
 
+    expect(await questionTextFocused(page)).toBe(true);
+    const finalText = ((await page.locator(HEADING).first().textContent()) ?? '').trim();
+    expect(finalText).toContain(doohickeys.questions[2].questionText.slice(0, 20));
+    expect(finalText).not.toContain(doohickeys.questions[0].questionText.slice(0, 20));
+    expect(finalText).not.toContain(doohickeys.questions[1].questionText.slice(0, 20));
     const announced = await announcerText(page);
-    expect(announced).toContain(doohickeys.questions[2].questionText.slice(0, 20));
     expect(announced).not.toContain(doohickeys.questions[0].questionText.slice(0, 20));
     expect(announced).not.toContain(doohickeys.questions[1].questionText.slice(0, 20));
   });

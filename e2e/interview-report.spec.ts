@@ -1,5 +1,6 @@
 import { test, expect, Page, request } from '@playwright/test';
 import { SPRING_HEALTH_URL } from './support/e2e-backends';
+import { expectSubmitDialogOpen } from './support/submit-dialog';
 
 /**
  * Interview Report — the print-friendly record of the CURRENT finalized attempt.
@@ -49,7 +50,7 @@ async function answerAndSubmit(page: Page, count = 10): Promise<void> {
     }
   }
   await page.locator('.show-results-btn').click();
-  await expect(page.getByText('Submit Assessment?')).toBeVisible();
+  await expectSubmitDialogOpen(page);
   await page.locator('button:has-text("Submit Assessment")').last().click();
   await page.waitForURL(RESULTS_URL);
 }
@@ -92,12 +93,13 @@ test.describe('Interview Report', () => {
     expect(summary['Score']).toMatch(/^\d+ \/ 10$/);
     expect(Number(summary['Correct']) + Number(summary['Incorrect']) + Number(summary['Unanswered'])).toBe(10);
 
-    // ── Performance by Topic (accessible table) ──
+    // ── Performance by Topic (a CSS grid since the Narrator redesign: one row per topic, six cells, a visual-only header row) ──
     await expect(page.getByRole('heading', { level: 2, name: 'Performance by Topic' })).toBeVisible();
-    const topicRows = page.locator('table.rp-topics tbody tr');
+    const topicRows = page.locator('.rp-topics .rp-topics__row');
     expect(await topicRows.count()).toBeGreaterThan(0);
-    await expect(page.locator('table.rp-topics thead th')).toHaveCount(6);
-    const topicTotal = await topicRows.evaluateAll((rows) => rows.reduce((s, r) => s + Number(r.children[4].textContent), 0));
+    await expect(page.locator('.rp-topics .rp-topics__head > span')).toHaveCount(6);
+    await expect(topicRows.first().locator('.rp-topics__cell')).toHaveCount(6);
+    const topicTotal = await topicRows.evaluateAll((rows) => rows.reduce((s, r) => s + Number(r.children[4].querySelector('[data-intro-visible]')!.textContent), 0));
     expect(topicTotal).toBe(10);                                              // topic totals cover every question
 
     // ── Question Review: every question, with TEXT indicators and no filter control ──

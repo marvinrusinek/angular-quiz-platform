@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { expectSubmitDialogOpen } from './support/submit-dialog';
 
 /**
  * Mark for Review (Interview Mode only) — end-to-end coverage.
@@ -102,7 +103,7 @@ test.describe('Mark for Review', () => {
 
     await page.locator('.pg-page[aria-label^="Go to question 10,"]').click();
     await page.locator('.show-results-btn').click();
-    await expect(page.getByText('Submit Assessment?')).toBeVisible();
+    await expectSubmitDialogOpen(page);
 
     // Informational only — never disables Submit.
     await expect(page.locator('.submit-marked-notice')).toBeVisible();
@@ -138,7 +139,7 @@ test.describe('Mark for Review', () => {
       }
     }
     await page.locator('.show-results-btn').click();
-    await expect(page.getByText('Submit Assessment?')).toBeVisible();
+    await expectSubmitDialogOpen(page);
     await page.locator('button:has-text("Submit Assessment")').last().click();
     await page.waitForURL(RESULTS_URL);
 

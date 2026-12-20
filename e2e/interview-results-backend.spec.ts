@@ -1,6 +1,7 @@
 import { test, expect, Page, request } from '@playwright/test';
 
 import { SPRING_HEALTH_URL } from './support/e2e-backends';
+import { expectSubmitDialogOpen } from './support/submit-dialog';
 
 /**
  * Stage 9E: the RESULTS half of the backend migration, against a real backend.
@@ -59,7 +60,7 @@ async function completeInterview(page: Page, count = 10): Promise<void> {
   }
 
   await page.locator('.show-results-btn').click();
-  await expect(page.getByText('Submit Assessment?')).toBeVisible();
+  await expectSubmitDialogOpen(page);
   await page.locator('button:has-text("Submit Assessment")').last().click();
   await page.waitForURL(RESULTS_URL);
 }

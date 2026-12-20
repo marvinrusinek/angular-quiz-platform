@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { expectSubmitDialogOpen } from './support/submit-dialog';
 
 /**
  * Focused reproduction for a manually-observed regression: an Interview
@@ -29,7 +30,7 @@ async function configureTypeScriptOnly(page: Page) {
 
 async function submitAndOpenReview(page: Page) {
   await page.locator('.show-results-btn').click();
-  await expect(page.getByText('Submit Assessment?')).toBeVisible();
+  await expectSubmitDialogOpen(page);
   await page.locator('button:has-text("Submit Assessment")').last().click();
   await page.waitForURL(RESULTS_URL);
   await page.locator('button:has-text("Review Answers")').click();

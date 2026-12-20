@@ -112,15 +112,19 @@ async function readScore(page: Page): Promise<{ correct: number; total: number; 
   if (await scoreTab.count()) {
     await scoreTab.click().catch(() => {});
   }
-  // The Results summary exposes its numbers through accessible names: "You scored 8 out of 8 questions correctly." and "100% Score".
-  const scored = page.locator('[aria-label*="You scored"]').first();
+  // The Results summary exposes its numbers as grouped text nodes (IntroExposedTextDirective, no aria-label): "<title>\nYou scored 8 out of 8
+  // questions correctly." in the score-feedback group and "100% Score" in the ring group.
+  const scored = page.locator('.score-feedback-group .intro-exposed-text').first();
   await scored.waitFor({ state: 'attached', timeout: 15_000 });
-  const match = /You scored ([0-9]+) out of ([0-9]+)/.exec((await scored.getAttribute('aria-label')) ?? '');
+  const match = /You scored ([0-9]+) out of ([0-9]+)/.exec((await scored.textContent()) ?? '');
   if (!match) throw new Error('Results summary did not state the score');
   const correct = Number(match[1]);
   const total = Number(match[2]);
-  const pctLabel = (await page.locator('[aria-label$=" Score"]').first().getAttribute('aria-label')) ?? '';
-  const pct = Number(pctLabel.replace('% Score', '').trim());
+  // The ring group's exposed text is written after the first render, so wait for it instead of reading it once.
+  const ringText = page.locator('.circular-score .intro-exposed-text').first();
+  await expect(ringText).toHaveText(/\d+%\s+Score/, { timeout: 15_000 }); // "100%" and "Score" are on two lines
+  const pctLabel = (await ringText.textContent()) ?? '';
+  const pct = Number(/(\d+)%/.exec(pctLabel)?.[1]);
   return { correct, total, pct };
 }
 

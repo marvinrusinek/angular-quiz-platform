@@ -290,7 +290,26 @@ angular-quiz-platform/
   <a href="src/app/features"><code>src/app/features</code></a> ·
   <a href="src/app/features/topic-quiz/session"><code>src/app/features/topic-quiz/session</code></a> ·
   <a href="src/app/shared"><code>src/app/shared</code></a> ·
-  <a href="src/app/router"><code>src/app/router</code></a>
+  <a href="src/app/app.routes.ts"><code>src/app/app.routes.ts</code></a>
+</p>
+
+<h3>Architecture boundaries</h3>
+<p>
+  Dependencies point one way: <code>app</code> may use <code>core</code>, <code>features</code> and <code>shared</code>; <code>features</code> may use <code>core</code> and <code>shared</code>; <code>core</code> may use <code>shared</code>; and <code>shared</code> uses nothing above it.
+  Code that only one feature uses (its dialogs, directives, services and models) lives in that feature.
+  Features do not import each other freely: only these cross-feature dependencies are permitted, and a Jest spec (<code>src/architecture/dependency-boundaries.spec.ts</code>) fails on any other:
+</p>
+<ul>
+  <li><code>results</code> → <code>quiz-session</code>, <code>progress</code></li>
+  <li><code>introduction</code> → <code>quiz-session</code></li>
+  <li><code>selection</code> → <code>progress</code>, <code>quiz-session</code>, <code>interview</code>, <code>certificates</code>, <code>practice</code></li>
+  <li><code>practice</code> → <code>quiz-session</code>, <code>progress</code></li>
+  <li><code>certificates</code> → <code>interview</code>, <code>progress</code></li>
+  <li><code>progress</code> → <code>interview</code>, <code>practice</code>, <code>results</code></li>
+  <li><code>interview</code> → <code>certificates</code>, <code>progress</code></li>
+</ul>
+<p>
+  Some of these pairs depend on each other in both directions (for example <code>progress</code> and <code>interview</code>); that mutual coupling is known and tracked in <code>docs/architecture/architecture-audit-2026-12-19.md</code>.
 </p>
 
 <h3>Root files</h3>

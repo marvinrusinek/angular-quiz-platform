@@ -223,7 +223,7 @@ test.describe('Topic Quiz answer-outcome announcer — ONE coordinated message p
     expect(/next button|show results/i.test(announced)).toBe(false);
   });
 
-  test('navigating to the next question clears the OLD verdict — the announcer carries the NEW question\'s own arrival text, never the stale one', async ({ page }) => {
+  test('navigating to the next question clears the OLD verdict — the announcer carries nothing stale, and the new question text takes focus', async ({ page }) => {
     const qIdx = SINGLE_ANSWER_IDX[0];
     await reachQuestion(page, qIdx + 1);
 
@@ -239,12 +239,17 @@ test.describe('Topic Quiz answer-outcome announcer — ONE coordinated message p
     await page.locator('.option-row').first().waitFor({ state: 'visible', timeout: 20_000 });
     await page.waitForTimeout(600);
 
-    // Not the stale Q1 verdict — but the navigation-arrival announcement
-    // (see a11y-navigation-announcement.spec.ts) legitimately writes Q2's
-    // OWN question text, so the announcer is not empty either.
+    // Not the stale Q1 verdict. Since fc4e3109 an arrival at an unresolved question focuses its text, which is the announcement, so the
+    // live region is cleared and stays empty (see a11y-navigation-announcement.spec.ts).
     const after = await announcerText(page);
     expect(after).not.toBe(before);
-    expect(after).toContain(doohickeys.questions[1].questionText.slice(0, 20));
+    expect(after).toBe('');
+    const focused = await page.evaluate((sel) => {
+      const el = document.querySelector(sel) as HTMLElement | null;
+      return !!el && document.activeElement === el ? (el.textContent ?? '') : null;
+    }, 'aqp-quiz-content h3[tabindex="-1"]');
+    expect(focused).not.toBeNull();
+    expect(focused!).toContain(doohickeys.questions[1].questionText.slice(0, 20));
   });
 
   test('two DIFFERENT wrong picks whose feedback text happens to read identically still both produce a real, re-announceable mutation', async ({ page }) => {
@@ -406,13 +411,11 @@ test.describe('Topic Quiz answer-outcome announcer — ONE coordinated message p
 
     // Wait well past 100ms — if cancellation had failed, the Q1 verdict's
     // stale timer would have fired by now and overwritten whatever Q2 had
-    // written with Q1's OLD text. The navigation-arrival announcement
-    // (see a11y-navigation-announcement.spec.ts) legitimately writes Q2's
-    // OWN question text in the meantime, so the announcer is not empty.
+    // written with Q1's OLD text. Q2's own text is announced by taking focus (fc4e3109), so the live region stays empty.
     await page.waitForTimeout(600);
     const after = await announcerText(page);
     expect(after).not.toContain(doohickeys.questions[qIdx].questionText.slice(0, 20));
-    expect(after).toContain(doohickeys.questions[1].questionText.slice(0, 20));
+    expect(after).toBe('');
   });
 
   test('"Select N more..." guidance remains visible and unchanged, but the selection-message region no longer self-announces', async ({ page }) => {

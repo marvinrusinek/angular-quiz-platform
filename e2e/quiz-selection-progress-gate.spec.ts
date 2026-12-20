@@ -1,5 +1,6 @@
 import { test, expect, Page, request } from '@playwright/test';
 import { SPRING_HEALTH_URL } from './support/e2e-backends';
+import { expectSubmitDialogOpen } from './support/submit-dialog';
 
 /**
  * Your Progress visibility gate — the fix for the Custom Interview
@@ -71,7 +72,7 @@ async function completeCustomInterview(page: Page, count = 10): Promise<void> {
     }
   }
   await page.locator('.show-results-btn').click();
-  await expect(page.getByText('Submit Assessment?')).toBeVisible();
+  await expectSubmitDialogOpen(page);
   await page.locator('button:has-text("Submit Assessment")').last().click();
   await page.waitForURL(RESULTS_URL);
 }
@@ -147,7 +148,7 @@ test.describe('Your Progress visibility — Interview history alone is sufficien
 
     const insights = page.locator(INSIGHTS);
     await expect(insights).toContainText('Interview Mode');
-    await expect(insights).toContainText(/\d+ \/ 10 questions · 1 attempt/);
+    await expect(insights).toContainText(/\d+ \/ 10 questions\s*·\s*1 attempt/);
     await expect(insights).not.toContainText('Topic Quiz');
     await expect(insights).not.toContainText('Weak Areas Practice');
   });

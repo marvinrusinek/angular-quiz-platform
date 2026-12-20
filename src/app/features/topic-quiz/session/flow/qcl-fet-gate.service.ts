@@ -5,7 +5,7 @@ import { FET_UNLOCK_WATCHDOG_MS } from '@shared/constants/timing';
 import { QuizQuestion } from '@shared/models';
 
 import { ExplanationTextService } from '@features/topic-quiz/session/services/explanation/explanation-text.service';
-import { QuestionStateResult } from './quiz-content-loader.service';
+import type { QuestionStateResult } from './qcl.types';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { swallow } from '@shared/utils/error-logging';

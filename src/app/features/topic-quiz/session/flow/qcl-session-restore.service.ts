@@ -8,7 +8,7 @@ import { QuizScoringService } from './quiz-scoring.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
-import { SessionSnapshotResult } from './quiz-content-loader.service';
+import type { SessionSnapshotResult } from './qcl.types';
 import { swallow } from '@shared/utils/error-logging';
 
 /**

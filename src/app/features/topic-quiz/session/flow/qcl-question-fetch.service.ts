@@ -13,11 +13,11 @@ import {
 } from '@shared/models';
 
 import { ExplanationTextService } from '@features/topic-quiz/session/services/explanation/explanation-text.service';
-import {
+import type {
   FetchQuestionResult,
   RouteChangeQuestionResult,
   RouteQuestionResult
-} from './quiz-content-loader.service';
+} from './qcl.types';
 import { QqcQuestionLoaderService } from '@features/topic-quiz/session/services/qqc/qqc-question-loader.service';
 import { QuizDataService } from '@features/topic-quiz/session/data/quizdata.service';
 import { QuizDotStatusService } from './quiz-dot-status.service';

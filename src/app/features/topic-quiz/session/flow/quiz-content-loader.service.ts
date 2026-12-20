@@ -16,6 +16,13 @@ import { ExplanationTextService } from '@features/topic-quiz/session/services/ex
 import { QclFetGateService } from './qcl-fet-gate.service';
 import { QclQuestionFetchService } from './qcl-question-fetch.service';
 import { QclSessionRestoreService } from './qcl-session-restore.service';
+import type {
+  FetchQuestionResult,
+  QuestionStateResult,
+  RouteChangeQuestionResult,
+  RouteQuestionResult,
+  SessionSnapshotResult
+} from './qcl.types';
 import { TopicQuizTypeRegistry } from '@features/topic-quiz/session/services/api/topic-quiz-type-registry.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
@@ -25,68 +32,13 @@ import { bannerCorrectCount } from '@shared/utils/question-type-authority';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { swallow } from '@shared/utils/error-logging';
 
-/**
- * Result from fetchAndSetQuestionData preparation.
- */
-export interface FetchQuestionResult {
-  success: boolean;
-  question: QuizQuestion | null;
-  currentQuestion: QuizQuestion | null;
-  trimmedText: string;
-  clonedOptions: Option[];
-  finalOptions: Option[];
-  explanationText: string;
-  isAnswered: boolean;
-  questionPayload: QuestionPayload | null;
-  shouldStartTimer: boolean;
-}
-
-/**
- * Result from loadQuestionByRouteIndex preparation.
- */
-export interface RouteQuestionResult {
-  success: boolean;
-  question: QuizQuestion | null;
-  questionText: string;
-  optionsWithIds: Option[];
-  questionIndex: number;
-  totalCount: number;
-}
-
-/**
- * Result from syncQuestionSnapshotFromSession.
- */
-export interface SessionSnapshotResult {
-  isEmpty: boolean;
-  normalizedIndex: number;
-  question: QuizQuestion | null;
-  trimmedQuestionText: string;
-  normalizedOptions: Option[];
-  trimmedExplanation: string;
-}
-
-/**
- * Result from updateQuestionStateAndExplanation.
- */
-export interface QuestionStateResult {
-  handled: boolean;
-  explanationText: string;
-  showExplanation: boolean;
-  shouldLockExplanation: boolean;
-  shouldDisableExplanation: boolean;
-}
-
-/**
- * Result from loadQuestionFromRouteChange.
- */
-export interface RouteChangeQuestionResult {
-  success: boolean;
-  question: QuizQuestion | null;
-  options: Option[];
-  explanation: string;
-  totalQuestions: number;
-  hasValidSelections: boolean;
-}
+export type {
+  FetchQuestionResult,
+  QuestionStateResult,
+  RouteChangeQuestionResult,
+  RouteQuestionResult,
+  SessionSnapshotResult
+} from './qcl.types';
 
 /**
  * Handles heavy data-fetching and preparation logic for quiz questions.

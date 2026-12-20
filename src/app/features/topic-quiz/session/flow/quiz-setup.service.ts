@@ -306,27 +306,41 @@ export class QuizSetupService {
       })
     );
 
-    this.selectedOptionService.selectedOption$.subscribe(
-      (selections: any[]) => {
-        const qIndex =
-          selections?.[0]?.questionIndex ?? host.currentQuestionIndex();
-        if (selections && selections.length > 0)
-          host.markQuestionAnswered(qIndex);
-        host.updateDotStatus(qIndex);
-        host.cdRef.markForCheck();
-      }
+    // T4b: both streams come from root services that outlive this component, so they belong to host.subscriptions (unsubscribed by runOnDestroy). Without that every
+    // QuizComponent ever created kept updating its dots and question after it was destroyed.
+    host.subscriptions.add(
+      this.selectedOptionService.selectedOption$.subscribe(
+        (selections: any[]) => {
+          const qIndex =
+            selections?.[0]?.questionIndex ?? host.currentQuestionIndex();
+          if (selections && selections.length > 0)
+            host.markQuestionAnswered(qIndex);
+          host.updateDotStatus(qIndex);
+          host.cdRef.markForCheck();
+        }
+      )
     );
 
-    this.quizService.currentQuestion$.subscribe({
-      next: (newQuestion: QuizQuestion | null) => {
-        if (!newQuestion) return;
-        host.currentQuestion.set(null);
-        setTimeout(() => {
-          host.currentQuestion.set({ ...newQuestion });
-        }, 10);
-      },
-      error: () => {}
+    // The 10 ms deferral below is cancelled with the host: a question applied just before destruction must not run its callback on the destroyed component.
+    const pendingQuestionTimers = new Set<ReturnType<typeof setTimeout>>();
+    host.subscriptions.add(() => {
+      pendingQuestionTimers.forEach((id) => clearTimeout(id));
+      pendingQuestionTimers.clear();
     });
+    host.subscriptions.add(
+      this.quizService.currentQuestion$.subscribe({
+        next: (newQuestion: QuizQuestion | null) => {
+          if (!newQuestion) return;
+          host.currentQuestion.set(null);
+          const id = setTimeout(() => {
+            pendingQuestionTimers.delete(id);
+            host.currentQuestion.set({ ...newQuestion });
+          }, 10);
+          pendingQuestionTimers.add(id);
+        },
+        error: () => {}
+      })
+    );
   }
 
   // ── onOptionSelected ──────────────────────────────────────────

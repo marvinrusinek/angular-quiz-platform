@@ -171,3 +171,7 @@ The target is refined by the migration plan: ownership is verified per file, fea
 
 ## 6. Method and limits
 Five parallel read-only inspectors plus direct checks (architecture specs, `BaseQuestion`). Counts are approximate. Unverified: where page titles are set, server-side idempotency of interview `/submit`, the consumers of `shared/services/ui`, the writers of each `model()`, a bundle stats build, and the leak candidates (not confirmed leaks).
+
+## 7. Progress log
+- **2026-12-20, T5 (safe part) complete** (commit `b0c7c8a3`): 26 unused import statements and 4 unused `const` locals removed (emitted JavaScript identical for 22 of 25 files; the other 3 differ only by the uncalled arrow functions). The remaining `--noUnusedLocals` hits (43 class members, 3 parameters, 3 others: injected dependencies, private effect handles) are intentionally left. The "convert 6 class guards to functional guards" half of T5 stays optional.
+- **2026-12-20, QCL type-only cycle complete** (commit `059fce0d`): see [circular-dependencies-baseline-2026-12-20.md](circular-dependencies-baseline-2026-12-20.md). That file also records the new pending item "Project-wide Circular Dependency Audit and CI Enforcement" and the remaining baseline (7 groups, 40 files).

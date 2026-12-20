@@ -11,7 +11,7 @@ import { OptionClickHandlerService } from '@features/topic-quiz/session/options/
 import { SharedOptionBindingService } from '@features/topic-quiz/session/options/engine/shared-option-binding.service';
 import { SocOptionUiService } from '@features/topic-quiz/session/options/engine/soc-option-ui.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
-import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 
 /**
  * CLASS C GROUP 1 — CARDINALITY IS NO LONGER A TYPE ORACLE.

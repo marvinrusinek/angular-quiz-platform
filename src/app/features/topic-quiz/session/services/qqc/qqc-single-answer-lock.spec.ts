@@ -6,7 +6,7 @@ import { of } from 'rxjs';
 
 import { QqcOrchClickService } from './qqc-orch-click.service';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
-import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import {
   IDLE_VERDICT_STATE,
   type QuestionVerdictState

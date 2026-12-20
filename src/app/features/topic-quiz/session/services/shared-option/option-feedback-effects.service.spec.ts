@@ -12,7 +12,7 @@ import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 import { setQuizDataCache } from '@shared/quiz-data-cache';
-import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import type { Option, Quiz } from '@shared/models';
 
 /**

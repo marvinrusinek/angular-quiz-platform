@@ -5,7 +5,7 @@ import { catchError, map, shareReplay, tap } from 'rxjs/operators';
 import {
   TopicQuizQuestionsService,
   type TopicQuizQuestionType
-} from './topic-quiz-questions.service';
+} from '@core/api/topic-quiz-questions.service';
 import { QuestionType } from '@shared/models';
 import type { QuizQuestion } from '@shared/models';
 

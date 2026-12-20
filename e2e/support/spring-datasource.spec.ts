@@ -348,7 +348,7 @@ describe('launch-spring.js — the REAL launcher refuses unsafe targets before a
 
 describe('the harness cannot drift from the app\'s routing again', () => {
   const root = join(__dirname, '..', '..');
-  const tokenSource: string = readFileSync(join(root, 'src/app/shared/tokens/api-base-url.token.ts'), 'utf8');
+  const tokenSource: string = readFileSync(join(root, 'src/app/core/tokens/api-base-url.token.ts'), 'utf8');
   const indexHtml: string = readFileSync(join(root, 'src/index.html'), 'utf8');
 
   const constant = (name: string): string => {

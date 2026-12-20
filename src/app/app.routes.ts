@@ -1,11 +1,11 @@
 import { Routes } from '@angular/router';
 
-import { CERTIFICATES_ROUTES } from '../features/certificates/certificates.routes';
-import { INTERVIEW_ROUTES } from '../features/interview/interview.routes';
-import { PROGRESS_ROUTES } from '../features/progress/progress.routes';
-import { QUIZ_SELECTION_ROUTES } from '../features/quiz-selection/quiz-selection.routes';
-import { TOPIC_QUIZ_ROUTES } from '../features/topic-quiz/topic-quiz.routes';
-import { WEAK_AREAS_PRACTICE_ROUTES } from '../features/weak-areas-practice/weak-areas-practice.routes';
+import { CERTIFICATES_ROUTES } from '@features/certificates/certificates.routes';
+import { INTERVIEW_ROUTES } from '@features/interview/interview.routes';
+import { PROGRESS_ROUTES } from '@features/progress/progress.routes';
+import { QUIZ_SELECTION_ROUTES } from '@features/quiz-selection/quiz-selection.routes';
+import { TOPIC_QUIZ_ROUTES } from '@features/topic-quiz/topic-quiz.routes';
+import { WEAK_AREAS_PRACTICE_ROUTES } from '@features/weak-areas-practice/weak-areas-practice.routes';
 
 /**
  * The application route table, composed from one route file per feature. ORDER MATTERS (the first match wins), so the features are

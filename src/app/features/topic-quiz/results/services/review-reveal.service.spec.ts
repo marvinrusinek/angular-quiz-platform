@@ -7,7 +7,7 @@ import {
 } from '@angular/common/http/testing';
 
 import { QuizQuestion, ScoreAnalysisItem } from '@shared/models';
-import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 import { TOPIC_QUIZ_VERDICT_ADAPTER } from '@features/topic-quiz/session/services/verdict/verdict-adapter';
 import { ApiTopicQuizVerdictAdapter } from '@features/topic-quiz/session/services/verdict/api-verdict.adapter';

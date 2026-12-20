@@ -1,4 +1,4 @@
-import { routes } from './quiz-routing.routes';
+import { routes } from '../../app.routes';
 
 /**
  * Interview Builder and Interview History Detail are lazy-loaded (each its own chunk, like Your Progress and the

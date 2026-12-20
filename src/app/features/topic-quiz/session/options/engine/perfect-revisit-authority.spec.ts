@@ -5,7 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 
 import { SharedOptionBindingService } from './shared-option-binding.service';
-import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import type { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 /**

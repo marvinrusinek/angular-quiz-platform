@@ -7,7 +7,7 @@ import {
   UrlTree
 } from '@angular/router';
 
-import { routes } from '../../../router/quiz-routing.routes';
+import { routes } from '../../../app.routes';
 import { BackendInterviewResultGuard } from './backend-interview-result-guard';
 import { BackendInterviewResultService } from '@features/interview/services/backend-interview-result.service';
 

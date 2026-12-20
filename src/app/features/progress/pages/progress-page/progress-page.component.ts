@@ -17,7 +17,7 @@ import { ProgressSummaryComponent } from '../../components/progress-summary/prog
 import { ScrollDownIndicatorComponent } from '../../../../components/scroll-down-indicator/scroll-down-indicator.component';
 import { ThemeToggleComponent } from '../../../../components/theme-toggle/theme-toggle.component';
 import { Quiz, QuizDifficulty } from '@shared/models';
-import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
+import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
 import { PerformanceInsightsService } from '@features/progress/services/performance-insights.service';
 import { ProgressService } from '@features/progress/services/progress.service';
 import { swallow } from '@shared/utils/error-logging';

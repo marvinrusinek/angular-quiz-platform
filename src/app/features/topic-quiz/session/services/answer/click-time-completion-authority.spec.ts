@@ -6,7 +6,7 @@ import { of } from 'rxjs';
 
 import { AnswerSelectionService } from './answer-selection.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
-import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { answerStateStub } from '@shared/testing/answer-state-stub';
 
 /**

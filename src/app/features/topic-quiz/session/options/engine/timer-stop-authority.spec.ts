@@ -8,7 +8,7 @@ import { SharedOptionClickService } from './shared-option-click.service';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
-import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import {
   IDLE_VERDICT_STATE,
   type QuestionVerdictState

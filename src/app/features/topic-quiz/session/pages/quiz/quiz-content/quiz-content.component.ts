@@ -43,7 +43,7 @@ import { FeedbackPolicyService } from '@core/feedback/feedback-policy.service';
 import { QuizQuestionComponent } from '@features/topic-quiz/session/components/question/quiz-question/quiz-question.component';
 
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
-import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
+import { TopicQuizTypeRegistry } from '@core/api/topic-quiz-type-registry.service';
 
 import { buildHeadingInputs } from '@features/topic-quiz/session/services/verdict/heading-inputs';
 import { AnswerAnnouncementCoordinatorService } from '@features/topic-quiz/session/services/shared-option/answer-announcement-coordinator.service';

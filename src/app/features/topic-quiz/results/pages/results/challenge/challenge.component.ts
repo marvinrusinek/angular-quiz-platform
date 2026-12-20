@@ -17,7 +17,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { QuizMetadata } from '@shared/models';
 import { emailShareHref, X_LOGO_PATH, xShareHref } from '@shared/utils/share-links';
 
-import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
+import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 

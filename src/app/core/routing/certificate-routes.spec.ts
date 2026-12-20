@@ -1,4 +1,4 @@
-import { routes } from './quiz-routing.routes';
+import { routes } from '../../app.routes';
 
 /**
  * The three Angular Interview Master Certificate pages are lazy-loaded (each its own chunk, like Your Progress). Only HOW

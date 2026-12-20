@@ -122,7 +122,7 @@ describe('main.ts no longer pulls the quiz-session code into the initial bundle'
       'progress/progress'
     ].map((f) => `src/app/features/${f}.routes.ts`);
     for (const file of [
-      'src/app/router/quiz-routing.routes.ts',
+      'src/app/app.routes.ts',
       ...routeFiles,
       'src/main.ts',
       'src/app/app.component.ts'

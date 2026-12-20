@@ -20,9 +20,9 @@ import {
   provideInterviewApiBaseUrl,
   resolveApiBaseUrl,
   resolveInterviewApiBaseUrl
-} from './api-base-url.token';
+} from '@core/tokens/api-base-url.token';
 import { InterviewApiService } from '@features/interview/services/api/interview-api.service';
-import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
+import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
 
 /**
  * REGRESSION: `resolveApiBaseUrl` used to THROW when production had no

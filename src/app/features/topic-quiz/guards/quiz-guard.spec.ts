@@ -8,7 +8,7 @@ import {
 import { of } from 'rxjs';
 
 import { QuizGuard } from './quiz-guard';
-import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
+import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuizProgressionService } from '@features/topic-quiz/session/flow/quiz-progression.service';
 

@@ -3,10 +3,10 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, type Route } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
-import { routes } from './quiz-routing.routes';
-import { QuizGuard } from '../features/topic-quiz/guards/quiz-guard';
-import { QuizResultGuard } from '../features/topic-quiz/guards/quiz-result-guard';
-import { QUIZ_SESSION_ROUTES } from '../features/topic-quiz/session/quiz-session.routes';
+import { routes } from '../../app.routes';
+import { QuizGuard } from '@features/topic-quiz/guards/quiz-guard';
+import { QuizResultGuard } from '@features/topic-quiz/guards/quiz-result-guard';
+import { QUIZ_SESSION_ROUTES } from '@features/topic-quiz/session/quiz-session.routes';
 import { QuizResolverService } from '@features/topic-quiz/session/flow/quiz-resolver.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 

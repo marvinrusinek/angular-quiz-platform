@@ -5,12 +5,12 @@ import {
   provideHttpClientTesting
 } from '@angular/common/http/testing';
 
-import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import {
   TopicQuizQuestionsError,
   TopicQuizQuestionsService,
   type TopicQuizQuestionView
-} from './topic-quiz-questions.service';
+} from '@core/api/topic-quiz-questions.service';
 
 /**
  * Topic Quiz question loading from the API.

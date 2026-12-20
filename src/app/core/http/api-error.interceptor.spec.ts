@@ -16,8 +16,8 @@ import {
   INTERVIEW_API_BASE_URL,
   PROD_API_BASE_URL,
   INTERVIEW_PROD_API_BASE_URL
-} from '@shared/tokens/api-base-url.token';
-import { apiErrorInterceptor } from './api-error.interceptor';
+} from '@core/tokens/api-base-url.token';
+import { apiErrorInterceptor } from '@core/http/api-error.interceptor';
 
 const BASE = 'http://api.test/api';
 const INTERVIEW_BASE = 'http://interview-api.test/api';

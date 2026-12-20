@@ -41,7 +41,7 @@ import { InterviewCatalogService } from '@features/interview/services/interview-
 import { BackendInterviewSessionService } from '@features/interview/services/backend-interview-session.service';
 import { AssessmentIntegrityService } from '@features/interview/services/assessment-integrity.service';
 import { buildInterviewSessionRequest } from '@features/interview/services/interview-builder-request.mapper';
-import { isInterviewApiConfigured } from '@shared/tokens/api-base-url.token';
+import { isInterviewApiConfigured } from '@core/tokens/api-base-url.token';
 import type { CreateInterviewSessionRequest } from '@shared/models/api/interview-api.dto';
 import {
   QuizStartSpinnerHandle,

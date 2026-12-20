@@ -96,7 +96,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { HERO_STAT_ICON_FIRE, registerHeroStatIcons } from '../../../../shared/utils/hero-stat-icons';
 import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
 
-import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
+import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
 
 import { swallow } from '@shared/utils/error-logging';
 import { selectReviewCandidate } from '@shared/utils/review-candidate';

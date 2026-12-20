@@ -9,7 +9,7 @@ import type { Option, QuizQuestion } from '@shared/models';
 
 import { QuizQuestionManagerService } from '@features/topic-quiz/session/flow/quizquestionmgr.service';
 import { QqcOrchQuestionLoadService } from '@features/topic-quiz/session/services/qqc/qqc-orch-question-load.service';
-import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 
 /**
  * CLASS C GROUP 3 — SPLITTING INTERACTION TYPE FROM THE BANNER'S COUNT.

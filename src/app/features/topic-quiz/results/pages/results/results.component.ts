@@ -89,7 +89,7 @@ import { ReturnComponent } from './return/return.component';
 import { StatisticsComponent } from './statistics/statistics.component';
 import { SummaryReportComponent } from './summary-report/summary-report.component';
 
-import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
+import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
 
 import { swallow } from '@shared/utils/error-logging';
 

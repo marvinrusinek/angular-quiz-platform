@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
 
-import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { TopicQuizAttemptService } from './topic-quiz-attempt.service';
 import { toQuestionCheckResult } from './question-check-result';
 import type { TopicQuizVerdictAdapter } from './verdict-adapter';

@@ -18,7 +18,7 @@ import { E2E_STATE_DIR } from './support/global-setup';
  * Proves the harness writes to a throwaway database — and that the two-backend
  * architecture is the one under test.
  *
- * The app routes to TWO backends (src/app/shared/tokens/api-base-url.token.ts):
+ * The app routes to TWO backends (src/app/core/tokens/api-base-url.token.ts):
  *
  *   Topic Quiz + the Interview builder's topic list → Node   :3000
  *   Interview session lifecycle                     → Spring :8080

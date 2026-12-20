@@ -122,7 +122,7 @@ Interview Mode broken, and the CSP failure is silent — the browser blocks the
 request before it is sent, so there is nothing in the network tab and no error
 in the app.
 
-**a. `src/app/shared/tokens/api-base-url.token.ts`**
+**a. `src/app/core/tokens/api-base-url.token.ts`**
 
 ```ts
 export const PROD_API_BASE_URL = 'https://<your-service>.onrender.com/api';

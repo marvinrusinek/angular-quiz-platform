@@ -628,7 +628,7 @@ authentication, no invite code, and no server-side eligibility check on
 this path. Confirmed directly in both places that would enforce it:
 
 - **Routing**: `interview/certificate/claim`
-  (`src/app/router/quiz-routing.routes.ts`) has no route guard at all —
+  (`src/app/app.routes.ts`) has no route guard at all —
   unlike, for example, the guarded Weak Areas Practice route.
 - **Backend**: `CertificateClaimService.submitClaim` validates only that
   `name` and `email` are well-formed strings; `eligibilitySnapshot` is

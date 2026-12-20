@@ -9,7 +9,7 @@ import { of, throwError } from 'rxjs';
 
 import { QuizResolverService } from './quiz-resolver.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
-import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
+import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
 import { Quiz } from '@shared/models';
 
 /**

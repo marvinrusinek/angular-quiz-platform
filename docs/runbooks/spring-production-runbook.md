@@ -12,7 +12,7 @@ remains a permanent production service for Topic Quizzes, not a temporary
 rollback target scheduled for retirement.
 
 Every statement below was checked directly against the repository
-(`render.yaml`, `src/index.html`, `src/app/shared/tokens/api-base-url.token.ts`,
+(`render.yaml`, `src/index.html`, `src/app/core/tokens/api-base-url.token.ts`,
 every Angular service that calls the API, `backend/src/config.ts`,
 `backend-spring/src/main/resources/application.properties`, the two
 `.github/workflows/*.yml` files, and `package.json`) plus live, non-destructive
@@ -42,7 +42,7 @@ documentation only.
   Spring. **This is not the desired final architecture and must not be
   deployed to `gh-pages` as-is.** The routing audit below confirms every
   current API-calling service injects the same single `API_BASE_URL` token
-  (`src/app/shared/tokens/api-base-url.token.ts`) — there is no per-feature
+  (`src/app/core/tokens/api-base-url.token.ts`) — there is no per-feature
   split in the *committed* code, only this one global value. (See the
   Intended-target bullet below: the split now exists in the local working
   tree, uncommitted as of this writing.)
@@ -50,7 +50,7 @@ documentation only.
   split routing** — Topic Quiz traffic to Node, Interview Mode session
   lifecycle to Spring, both reading the same Neon database. The mechanism
   is two separate `InjectionToken`s in
-  `src/app/shared/tokens/api-base-url.token.ts`: `API_BASE_URL` (Node —
+  `src/app/core/tokens/api-base-url.token.ts`: `API_BASE_URL` (Node —
   `PROD_API_BASE_URL` / `DEV_API_BASE_URL`, port 3000 locally) and
   `INTERVIEW_API_BASE_URL` (Spring — `INTERVIEW_PROD_API_BASE_URL` /
   `INTERVIEW_DEV_API_BASE_URL`, port 8080 locally), both registered in
@@ -524,7 +524,7 @@ has been running the whole time.
 
 1. **Once split routing is committed and deployed**, rolling back Interview
    Mode means changing `INTERVIEW_PROD_API_BASE_URL` in
-   `src/app/shared/tokens/api-base-url.token.ts` (or the `url` argument
+   `src/app/core/tokens/api-base-url.token.ts` (or the `url` argument
    passed to `provideInterviewApiBaseUrl()` in `main.ts`) back to Node's
    origin — `INTERVIEW_API_BASE_URL` is a separate token from `API_BASE_URL`
    by construction, so this is the **only** constant that needs to change;

@@ -275,7 +275,7 @@ describe('architecture boundaries: classifier and resolver', () => {
     expect(areaOf('core/feedback/feedback-policy.service.ts')).toBe('core');
     expect(areaOf('directives/intro-exposed-text.directive.ts')).toBe('shared');
     expect(areaOf('shared/utils/focus-ring.ts')).toBe('shared');
-    expect(areaOf('router/quiz-routing.routes.ts')).toBe('app-shell');
+    expect(areaOf('app.routes.ts')).toBe('app-shell');
   });
 
   it('reads runtime specifiers only: static, re-export and dynamic imports count, type-only ones do not', () => {

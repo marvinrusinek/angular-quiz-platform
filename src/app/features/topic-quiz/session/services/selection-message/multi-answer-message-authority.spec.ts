@@ -12,7 +12,7 @@ import { QuestionVerdictService } from '@features/topic-quiz/session/services/ve
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuestionType } from '@shared/models';
 import type { Option } from '@shared/models';
-import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import {
   IDLE_VERDICT_STATE,
   type QuestionVerdictState

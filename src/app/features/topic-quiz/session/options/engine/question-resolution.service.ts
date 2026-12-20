@@ -16,7 +16,7 @@ import {
   verdictStateForDisplayIndex
 } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
-import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
+import { TopicQuizTypeRegistry } from '@core/api/topic-quiz-type-registry.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 
 import { isOptionCorrect } from '@shared/utils/is-option-correct';

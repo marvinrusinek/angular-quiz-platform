@@ -9,7 +9,7 @@ import { of } from 'rxjs';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
-import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { QuestionTimingService } from './question-timing.service';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';

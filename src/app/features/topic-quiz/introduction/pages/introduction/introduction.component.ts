@@ -52,7 +52,7 @@ import {
 } from '../../../../../shared/utils/hero-stat-icons';
 
 import { QuizDataService } from '@features/topic-quiz/session/data/quizdata.service';
-import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
+import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
 import { QuizDotStatusService } from '@features/topic-quiz/session/flow/quiz-dot-status.service';
 import { QuizNavigationService } from '@features/topic-quiz/session/flow/quiz-navigation.service';
 import { QuizPersistenceService } from '@features/topic-quiz/session/state/quiz-persistence.service';

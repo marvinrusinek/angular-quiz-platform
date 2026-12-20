@@ -9,12 +9,12 @@ import {
   questionFromApiView,
   questionsFromApiViews,
   questionTypeFromApi
-} from './topic-quiz-content';
+} from '@core/api/topic-quiz-content';
 import {
   TopicQuizQuestionsService,
   type TopicQuizQuestionView
-} from '@shared/services/api/topic-quiz-questions.service';
-import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
+} from '@core/api/topic-quiz-questions.service';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { QuestionType } from '@shared/models';
 import * as quizDataCache from '@shared/quiz-data-cache';
 

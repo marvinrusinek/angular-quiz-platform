@@ -21,7 +21,7 @@ import { QqcQuestionLoaderService } from '@features/topic-quiz/session/services/
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 import { QuizDataService } from '@features/topic-quiz/session/data/quizdata.service';
 import { QuizQuestionManagerService } from '@features/topic-quiz/session/flow/quizquestionmgr.service';
-import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
+import { TopicQuizTypeRegistry } from '@core/api/topic-quiz-type-registry.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';

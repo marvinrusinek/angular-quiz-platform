@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { AssessmentBuilderService } from './assessment-builder.service';
 import { QuestionType, QuizQuestion } from '@shared/models';
-import { questionsFromApiViews } from '@shared/utils/topic-quiz-content';
+import { questionsFromApiViews } from '@core/api/topic-quiz-content';
 import { setQuizDataCache } from '@shared/quiz-data-cache';
 
 /**

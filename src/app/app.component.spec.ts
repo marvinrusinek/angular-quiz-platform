@@ -11,7 +11,7 @@ import { BuildYourInterviewComponent } from './features/interview/pages/build-yo
 import { InterviewApiService } from '@features/interview/services/api/interview-api.service';
 import { InterviewWarmupCoordinatorService } from '@features/interview/services/interview-warmup-coordinator.service';
 import { ThemeService } from '@shared/services/ui/theme.service';
-import { INTERVIEW_API_BASE_URL } from '@shared/tokens/api-base-url.token';
+import { INTERVIEW_API_BASE_URL } from '@core/tokens/api-base-url.token';
 
 const KEY = 'quiz-app-theme';
 

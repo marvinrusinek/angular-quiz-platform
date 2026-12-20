@@ -19,7 +19,7 @@ import {
 import {
   API_BASE_URL,
   INTERVIEW_API_BASE_URL
-} from '@shared/tokens/api-base-url.token';
+} from '@core/tokens/api-base-url.token';
 
 import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
 import { CountUpDirective } from '../../../../directives/count-up.directive';
@@ -37,7 +37,7 @@ import { BestScoreService } from '@features/progress/services/best-score.service
 import { LearningPathService } from '@features/progress/services/learning-path/learning-path.service';
 import { DifficultyRecommendationService } from '@features/progress/services/learning-path/difficulty-recommendation.service';
 import { SessionEngagementService } from '@features/topic-quiz/session/state/session-engagement.service';
-import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
+import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
 import { InterviewWarmupCoordinatorService } from '@features/interview/services/interview-warmup-coordinator.service';
 import { QuizStatus } from '@shared/models';
 

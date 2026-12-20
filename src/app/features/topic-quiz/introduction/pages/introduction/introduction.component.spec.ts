@@ -12,7 +12,7 @@ import { IntroductionComponent } from './introduction.component';
 import { QUESTION_COUNT_ICON } from './question-count-icon';
 import { Quiz, QuizDifficulty, QuizQuestion } from '@shared/models';
 import { QuizDotStatusService } from '@features/topic-quiz/session/flow/quiz-dot-status.service';
-import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
+import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
 import { QuizDataService } from '@features/topic-quiz/session/data/quizdata.service';
 import { QuizNavigationService } from '@features/topic-quiz/session/flow/quiz-navigation.service';
 import { QuizPersistenceService } from '@features/topic-quiz/session/state/quiz-persistence.service';

@@ -6,7 +6,7 @@ import { signal } from '@angular/core';
 
 import { of } from 'rxjs';
 
-import { INTERVIEW_API_BASE_URL } from '@shared/tokens/api-base-url.token';
+import { INTERVIEW_API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { InterviewApiService } from '@features/interview/services/api/interview-api.service';
 
 import { BuildYourInterviewComponent } from './build-your-interview.component';

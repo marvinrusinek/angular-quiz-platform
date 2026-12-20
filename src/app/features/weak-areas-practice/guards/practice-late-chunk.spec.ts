@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, type Routes } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
-import { routes } from '../../../router/quiz-routing.routes';
+import { routes } from '../../../app.routes';
 import { PracticeSessionService } from '@features/weak-areas-practice/services/practice-session.service';
 
 /**

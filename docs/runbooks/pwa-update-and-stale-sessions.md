@@ -16,7 +16,7 @@ phone. TODO #9 is completed, deployed and manually verified on mobile.
 ## Why a normal session can stay on an old version
 
 - `manifest.webmanifest` has `display: standalone`, so the app can be installed or kept alive for a long time on a phone.
-- `PwaUpdateService` (`src/app/shared/services/pwa-update.service.ts`) asks the service worker for an update **once at app start** and
+- `PwaUpdateService` (`src/app/core/pwa/pwa-update.service.ts`) asks the service worker for an update **once at app start** and
   then **every hour** (`CHECK_INTERVAL_MS`, a `setInterval`). On `VERSION_READY` it activates the new version and **silently reloads**.
 - It never checks when the app returns to the foreground. A tab or installed app that is resumed from the background is not started
   again, so no startup check runs, and phone browsers suspend timers while the page is in the background, so the hourly poll may not fire

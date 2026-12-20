@@ -3,7 +3,7 @@ import type { Option, QuizQuestion } from '@shared/models';
 import type {
   TopicQuizQuestionType,
   TopicQuizQuestionView
-} from '@shared/services/api/topic-quiz-questions.service';
+} from '@core/api/topic-quiz-questions.service';
 
 /**
  * Turning API question CONTENT into the app's `QuizQuestion` shape.

@@ -7,7 +7,7 @@ import { PracticeSessionGuard } from './practice-session-guard';
 import { PracticeResultGuard } from './practice-result-guard';
 import { PracticeSessionService } from '@features/weak-areas-practice/services/practice-session.service';
 import { QuizSelectionComponent } from '../../quiz-selection/pages/quiz-selection/quiz-selection.component';
-import { routes } from '../../../router/quiz-routing.routes';
+import { routes } from '../../../app.routes';
 
 const hasSession = signal(false);
 const hasResult = signal(false);

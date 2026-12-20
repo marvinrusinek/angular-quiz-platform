@@ -17,7 +17,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { QuizMetadata, QuizScore } from '@shared/models';
 
-import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
+import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 

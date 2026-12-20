@@ -27,7 +27,7 @@ import {
   bannerCorrectCount,
   declaredIsMultiAnswer
 } from '@shared/utils/question-type-authority';
-import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
+import { TopicQuizTypeRegistry } from '@core/api/topic-quiz-type-registry.service';
 import { swallow } from '@shared/utils/error-logging';
 
 type Host = QuizComponent;

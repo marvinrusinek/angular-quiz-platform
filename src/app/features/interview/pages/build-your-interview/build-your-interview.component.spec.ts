@@ -10,7 +10,7 @@ import { Router } from '@angular/router';
 import {
   API_BASE_URL,
   INTERVIEW_API_BASE_URL
-} from '@shared/tokens/api-base-url.token';
+} from '@core/tokens/api-base-url.token';
 import { Observable, of, throwError } from 'rxjs';
 
 import { InterviewApiService } from '@features/interview/services/api/interview-api.service';

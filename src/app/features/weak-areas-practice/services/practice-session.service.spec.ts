@@ -6,7 +6,7 @@ import { PracticeSessionService } from './practice-session.service';
 import { AssessmentBuilderService } from '@shared/services/features/assessment/assessment-builder.service';
 import { TopicPerformanceHistoryService } from '@features/progress/services/topic-performance-history.service';
 import { WeakAreasService } from '@features/progress/services/weak-areas.service';
-import { TopicQuizQuestionsService } from '@shared/services/api/topic-quiz-questions.service';
+import { TopicQuizQuestionsService } from '@core/api/topic-quiz-questions.service';
 import { PracticeVerdictService } from './practice-verdict.service';
 import {
   SK_PRACTICE_SESSION,

@@ -12,7 +12,7 @@ import { catchError, map } from 'rxjs/operators';
 import { Quiz, QuizDifficulty } from '@shared/models';
 
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
-import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
+import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
 
 /**
  * S6f: identity/existence only, from the safe metadata endpoint — never the

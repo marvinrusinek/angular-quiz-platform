@@ -21,7 +21,7 @@ import { InterviewReadinessService } from '@features/interview/services/intervie
 import { DifficultyRecommendationService } from '@features/progress/services/learning-path/difficulty-recommendation.service';
 import { InterviewWarmupCoordinatorService } from '@features/interview/services/interview-warmup-coordinator.service';
 import { SessionEngagementService } from '@features/topic-quiz/session/state/session-engagement.service';
-import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
+import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuizDotStatusService } from '@features/topic-quiz/session/flow/quiz-dot-status.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';

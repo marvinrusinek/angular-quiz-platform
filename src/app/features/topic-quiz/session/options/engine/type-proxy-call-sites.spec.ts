@@ -7,7 +7,7 @@ import { of } from 'rxjs';
 import { OptionInteractionService } from './option-interaction.service';
 import { QuestionType } from '@shared/models';
 import type { QuizQuestion } from '@shared/models';
-import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 
 /**
  * THE CALL SITES, NOT THE HELPER.

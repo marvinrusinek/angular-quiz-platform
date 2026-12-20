@@ -2,8 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
 
-import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
-import { TopicQuizMetadataService } from './topic-quiz-metadata.service';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
+import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
 
 const BASE = 'http://api.test/api';
 

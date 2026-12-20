@@ -14,8 +14,8 @@ import {
 
 import { QuizShuffleService } from '@features/topic-quiz/session/flow/quiz-shuffle.service';
 
-import { TopicQuizQuestionsService } from '@shared/services/api/topic-quiz-questions.service';
-import { questionsFromApiViews } from '@shared/utils/topic-quiz-content';
+import { TopicQuizQuestionsService } from '@core/api/topic-quiz-questions.service';
+import { questionsFromApiViews } from '@core/api/topic-quiz-content';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { ArrayUtils } from '@shared/utils/array-utils';
 import { swallow } from '@shared/utils/error-logging';

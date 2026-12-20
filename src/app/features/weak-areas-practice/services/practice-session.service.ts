@@ -20,9 +20,9 @@ import {
 
 import { firstValueFrom } from 'rxjs';
 
-import { TopicQuizQuestionsService } from '@shared/services/api/topic-quiz-questions.service';
-import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
-import { questionsFromApiViews } from '@shared/utils/topic-quiz-content';
+import { TopicQuizQuestionsService } from '@core/api/topic-quiz-questions.service';
+import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
+import { questionsFromApiViews } from '@core/api/topic-quiz-content';
 import { PracticeVerdictService } from './practice-verdict.service';
 import { AssessmentBuilderService } from '@shared/services/features/assessment/assessment-builder.service';
 import { TopicPerformanceHistoryService } from '@features/progress/services/topic-performance-history.service';

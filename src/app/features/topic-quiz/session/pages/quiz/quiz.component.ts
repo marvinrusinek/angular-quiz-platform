@@ -51,7 +51,7 @@ import { TopicQuizAttemptService } from '@features/topic-quiz/session/services/v
 import { QuizResetService } from '@features/topic-quiz/session/flow/quiz-reset.service';
 import { QuizRouteService } from '@features/topic-quiz/session/flow/quiz-route.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
-import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
+import { TopicQuizTypeRegistry } from '@core/api/topic-quiz-type-registry.service';
 import { QuizQuestionManagerService } from '@features/topic-quiz/session/flow/quizquestionmgr.service';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 import { AnswerAnnouncementCoordinatorService } from '@features/topic-quiz/session/services/shared-option/answer-announcement-coordinator.service';

@@ -2,13 +2,13 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Route, Routes } from '@angular/router';
 
-import { CERTIFICATES_ROUTES } from '../features/certificates/certificates.routes';
-import { INTERVIEW_ROUTES } from '../features/interview/interview.routes';
-import { PROGRESS_ROUTES } from '../features/progress/progress.routes';
-import { QUIZ_SELECTION_ROUTES } from '../features/quiz-selection/quiz-selection.routes';
-import { TOPIC_QUIZ_ROUTES } from '../features/topic-quiz/topic-quiz.routes';
-import { WEAK_AREAS_PRACTICE_ROUTES } from '../features/weak-areas-practice/weak-areas-practice.routes';
-import { routes } from './quiz-routing.routes';
+import { CERTIFICATES_ROUTES } from '@features/certificates/certificates.routes';
+import { INTERVIEW_ROUTES } from '@features/interview/interview.routes';
+import { PROGRESS_ROUTES } from '@features/progress/progress.routes';
+import { QUIZ_SELECTION_ROUTES } from '@features/quiz-selection/quiz-selection.routes';
+import { TOPIC_QUIZ_ROUTES } from '@features/topic-quiz/topic-quiz.routes';
+import { WEAK_AREAS_PRACTICE_ROUTES } from '@features/weak-areas-practice/weak-areas-practice.routes';
+import { routes } from '../../app.routes';
 
 /**
  * Per-feature route files (architecture restructuring, M5). The application route table is composed from one file per feature.
@@ -103,7 +103,7 @@ describe('feature route files', () => {
 
   it('the composition root declares no lazy loading or guards itself (they live in the feature files)', () => {
     const code = readFileSync(
-      join(process.cwd(), 'src/app/router/quiz-routing.routes.ts'),
+      join(process.cwd(), 'src/app/app.routes.ts'),
       'utf8'
     )
       .replace(/\/\*[\s\S]*?\*\//g, '')

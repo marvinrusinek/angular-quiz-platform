@@ -5,10 +5,10 @@ import {
   provideHttpClientTesting
 } from '@angular/common/http/testing';
 
-import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { QuestionType } from '@shared/models';
 import type { QuizQuestion } from '@shared/models';
-import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
+import { TopicQuizTypeRegistry } from '@core/api/topic-quiz-type-registry.service';
 import {
   declaredIsMultiAnswer,
   isDeclaredTrueFalse,

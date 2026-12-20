@@ -15,10 +15,10 @@ import {
 } from '@angular/core';
 import { provideServiceWorker } from '@angular/service-worker';
 
-import { routes } from './app/router/quiz-routing.routes';
+import { routes } from './app/app.routes';
 import { QuizSessionPrefetchStrategy } from './app/core/routing/quiz-session-prefetch';
 import { AppComponent } from './app/app.component';
-import { PwaUpdateService } from '@shared/services/pwa-update.service';
+import { PwaUpdateService } from '@core/pwa/pwa-update.service';
 import {
   GlobalErrorHandler,
   installGlobalErrorLogging
@@ -28,8 +28,8 @@ import { isQuizSelectionPath, warmGsap } from './app/features/quiz-selection/pag
 import {
   provideApiBaseUrl,
   provideInterviewApiBaseUrl
-} from '@shared/tokens/api-base-url.token';
-import { apiErrorInterceptor } from '@shared/http/api-error.interceptor';
+} from '@core/tokens/api-base-url.token';
+import { apiErrorInterceptor } from '@core/http/api-error.interceptor';
 import { provideApiTopicQuizVerdictAdapter } from '@features/topic-quiz/session/services/verdict/verdict-adapter';
 import { InterviewSessionReferenceStorage } from '@features/interview/services/interview-session-reference.storage';
 

@@ -10,7 +10,7 @@ import {
   resolveApiBaseUrl,
   DEV_API_BASE_URL,
   PROD_API_BASE_URL
-} from '@shared/tokens/api-base-url.token';
+} from '@core/tokens/api-base-url.token';
 import type {
   ActiveInterviewSessionDto,
   InterviewResultDto,

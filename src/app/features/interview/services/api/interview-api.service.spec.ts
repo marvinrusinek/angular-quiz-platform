@@ -9,8 +9,8 @@ import { of } from 'rxjs';
 
 import { InterviewApiService } from './interview-api.service';
 import { InterviewApiError } from './interview-api.errors';
-import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
-import { INTERVIEW_API_BASE_URL } from '@shared/tokens/api-base-url.token';
+import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
+import { INTERVIEW_API_BASE_URL } from '@core/tokens/api-base-url.token';
 import type {
   ActiveInterviewSessionDto,
   InterviewResultDto

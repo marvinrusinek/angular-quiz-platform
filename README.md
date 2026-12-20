@@ -233,7 +233,7 @@
 angular-quiz-platform/
 ├── src/                             # Angular 22 frontend
 │   ├── app/
-│   │   ├── core/                    # App-wide infrastructure (feedback policy, selective Quiz Session prefetch)
+│   │   ├── core/                    # App-wide infrastructure: http/ (error interceptor), tokens/ (API base URLs), pwa/ (update service), routing/ (selective Quiz Session prefetch + route specs), feedback/
 │   │   ├── features/                # One folder per feature (see below)
 │   │   │   ├── quiz-selection/      # Quiz Selection and its dashboard
 │   │   │   ├── topic-quiz/
@@ -247,11 +247,11 @@ angular-quiz-platform/
 │   │   ├── animations/              # Shared Angular animation triggers
 │   │   ├── components/              # Cross-feature components (dialogs, theme toggle, code snippet, spinner)
 │   │   ├── directives/              # Shared directives
-│   │   ├── router/                  # Route table composed from the feature route files
+│   │   ├── app.routes.ts            # Route table composed from the feature route files
 │   │   └── shared/
 │   │       ├── services/            # API clients, UI services, assessment builder
 │   │       ├── models/
-│   │       ├── tokens/              # Injection tokens, plus constants/ and http/
+│   │       ├── tokens/              # Component-scoped tokens, plus constants/
 │   │       ├── styles/              # Shared SCSS partials
 │   │       └── utils/
 │   ├── architecture/                # Architecture boundary and path-alias tests

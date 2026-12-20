@@ -8,7 +8,7 @@ import { QuestionType } from '@shared/models';
 import type { Option, QuizQuestion } from '@shared/models';
 
 import { QqcOrchQuestionLoadService } from '@features/topic-quiz/session/services/qqc/qqc-orch-question-load.service';
-import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 
 /**
  * CLASS C GROUP 2 — THE COLD-LOAD TYPE FALLBACK.

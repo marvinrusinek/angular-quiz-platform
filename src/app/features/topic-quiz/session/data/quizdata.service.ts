@@ -13,13 +13,13 @@ import {
 import { Option, QuestionType, Quiz, QuizQuestion } from '@shared/models';
 import { resolveIsMultiAnswer } from '@shared/utils/question-type-authority';
 
-import { TopicQuizQuestionsService } from '@shared/services/api/topic-quiz-questions.service';
-import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
+import { TopicQuizQuestionsService } from '@core/api/topic-quiz-questions.service';
+import { TopicQuizTypeRegistry } from '@core/api/topic-quiz-type-registry.service';
 import { QuizService } from './quiz.service';
 import { QuizShuffleService } from '@features/topic-quiz/session/flow/quiz-shuffle.service';
 
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
-import { questionsFromApiViews } from '@shared/utils/topic-quiz-content';
+import { questionsFromApiViews } from '@core/api/topic-quiz-content';
 import { swallow } from '@shared/utils/error-logging';
 
 @Service()

@@ -14,7 +14,7 @@ import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.s
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { SelectionMessageService } from '@features/topic-quiz/session/services/selection-message/selection-message.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
-import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
+import { TopicQuizTypeRegistry } from '@core/api/topic-quiz-type-registry.service';
 import { QuestionType } from '@shared/models/question-type.enum';
 
 /**

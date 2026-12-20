@@ -245,7 +245,7 @@ to Oracle.
 
 | Location | Prior value | Cutover action (Stage E) |
 |---|---|---|
-| `src/app/shared/tokens/api-base-url.token.ts` | `INTERVIEW_PROD_API_BASE_URL = 'https://interview-api-spring.onrender.com/api'` | → `https://interview-api-spring.marvinrusinek.com/api` — **done** |
+| `src/app/core/tokens/api-base-url.token.ts` | `INTERVIEW_PROD_API_BASE_URL = 'https://interview-api-spring.onrender.com/api'` | → `https://interview-api-spring.marvinrusinek.com/api` — **done** |
 | `src/index.html` CSP `connect-src` | Listed `https://interview-api-spring.onrender.com` (and Node's origin, and local dev ports) | REPLACED with `https://interview-api-spring.marvinrusinek.com` (no duplicate Spring origin retained) — **done** |
 | `docs/runbooks/spring-production-runbook.md` | Referenced `interview-api-spring.onrender.com` in §1, §4 (health check commands) as production | Updated to describe Oracle as current production, Render as intact rollback — **done** |
 | `render.yaml` | `interview-api-spring` service definition | Unchanged — Render remains the rollback target (§Stage F); this file is not touched by the migration |
@@ -798,7 +798,7 @@ live via Stage C's direct-fetch lifecycle proof and Stage D's browser
 acceptance test, so Render's origin is REPLACED outright rather than kept
 as a temporary CSP duplicate):
 
-1. `src/app/shared/tokens/api-base-url.token.ts`:
+1. `src/app/core/tokens/api-base-url.token.ts`:
    `INTERVIEW_PROD_API_BASE_URL` → `https://interview-api-spring.marvinrusinek.com/api`
    (was `https://interview-api-spring.onrender.com/api`).
 2. `src/index.html` CSP `connect-src`: REPLACED

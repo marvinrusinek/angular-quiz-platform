@@ -22,7 +22,7 @@ import { AnswerSelectionService } from '@features/topic-quiz/session/services/an
 
 import { QqcQuestionLoaderService } from '@features/topic-quiz/session/services/qqc/qqc-question-loader.service';
 import { QuizQuestionManagerService } from '@features/topic-quiz/session/flow/quizquestionmgr.service';
-import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
+import { TopicQuizTypeRegistry } from '@core/api/topic-quiz-type-registry.service';
 
 import { SharedOptionComponent } from '../shared-option-component/shared-option.component';
 

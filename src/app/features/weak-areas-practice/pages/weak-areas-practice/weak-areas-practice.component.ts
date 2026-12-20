@@ -15,7 +15,7 @@ import { Router, RouterLink } from '@angular/router';
 import { PracticeSessionService } from '@features/weak-areas-practice/services/practice-session.service';
 import { PracticeOptionsComponent } from '../../components/practice-options/practice-options.component';
 import { PracticeVerdictService } from '@features/weak-areas-practice/services/practice-verdict.service';
-import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
+import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
 import { capitalizeLead } from '@shared/utils/capitalize-lead';
 import { ThemeToggleComponent } from '../../../../components/theme-toggle/theme-toggle.component';
 import { ScrollDownIndicatorComponent } from '../../../../components/scroll-down-indicator/scroll-down-indicator.component';

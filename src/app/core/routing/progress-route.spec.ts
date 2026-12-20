@@ -1,4 +1,4 @@
-import { routes } from './quiz-routing.routes';
+import { routes } from '../../app.routes';
 
 /**
  * Your Progress is lazy-loaded (its own chunk, like Interview Readiness and Topic Trends). The route's path, its

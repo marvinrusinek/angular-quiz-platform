@@ -8,7 +8,7 @@ import {
   type QuestionCheckResult,
   type QuestionExpiredResult
 } from './question-verdict.types';
-import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 
 /**
  * Topic Quiz attempt and per-question timing receipts.

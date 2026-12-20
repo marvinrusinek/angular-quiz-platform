@@ -8,7 +8,7 @@ import {
 import { of } from 'rxjs';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideApiBaseUrl } from '@shared/tokens/api-base-url.token';
+import { provideApiBaseUrl } from '@core/tokens/api-base-url.token';
 
 import { InterviewAttemptHistoryEntry } from '@shared/models';
 import { SK_INTERVIEW_HISTORY } from '@shared/constants/session-keys';

@@ -7,7 +7,7 @@ import { of } from 'rxjs';
 import { SelectedOptionService } from './selectedoption.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import type { QuestionCheckResult } from '@features/topic-quiz/session/services/verdict/question-verdict.types';
-import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { answerStateStub } from '@shared/testing/answer-state-stub';
 
 /**

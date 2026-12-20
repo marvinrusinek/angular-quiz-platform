@@ -16,7 +16,7 @@ import type {
   QuizQuestion,
   ScoreAnalysisItem
 } from '@shared/models';
-import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { QuizDotStatusService } from '@features/topic-quiz/session/flow/quiz-dot-status.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuizDataService } from '@features/topic-quiz/session/data/quizdata.service';
@@ -27,7 +27,7 @@ import { ScoreAnalysisService } from '@features/topic-quiz/results/services/scor
 import { AchievementService } from '@features/progress/services/achievements/achievement.service';
 import { TopicPerformanceHistoryService } from '@features/progress/services/topic-performance-history.service';
 import { ThemeService } from '@shared/services/ui/theme.service';
-import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
+import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
 import { TopicQuizAttemptService } from '@features/topic-quiz/session/services/verdict/topic-quiz-attempt.service';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 import { ApiTopicQuizVerdictAdapter } from '@features/topic-quiz/session/services/verdict/api-verdict.adapter';

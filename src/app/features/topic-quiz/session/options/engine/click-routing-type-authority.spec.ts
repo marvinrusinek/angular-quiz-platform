@@ -6,8 +6,8 @@ import { of } from 'rxjs';
 
 import { SharedOptionClickService } from './shared-option-click.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
-import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
-import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
+import { TopicQuizTypeRegistry } from '@core/api/topic-quiz-type-registry.service';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 
 /**
  * SINGLE vs MULTI IS A TYPE QUESTION, NOT AN ANSWER-KEY ONE.

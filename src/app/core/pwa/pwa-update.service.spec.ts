@@ -6,7 +6,7 @@ import {
 } from '@angular/service-worker';
 import { Subject } from 'rxjs';
 
-import { PwaUpdateService } from './pwa-update.service';
+import { PwaUpdateService } from '@core/pwa/pwa-update.service';
 
 /**
  * Unit coverage for the PWA update flow (added 2026-06-14). Mocks SwUpdate with

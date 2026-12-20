@@ -17,7 +17,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { KeyboardShortcutsDialogComponent } from '../../../../../../components/dialogs/keyboard-shortcuts-dialog/keyboard-shortcuts-dialog.component';
 import { ThemeToggleComponent } from '../../../../../../components/theme-toggle/theme-toggle.component';
 
-import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
+import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 
 @Component({

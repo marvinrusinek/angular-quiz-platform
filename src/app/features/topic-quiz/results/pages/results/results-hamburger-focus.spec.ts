@@ -13,7 +13,7 @@ import { ResultsComponent } from './results.component';
 import { BestScoreService } from '@features/progress/services/best-score.service';
 import { ProgressService } from '@features/progress/services/progress.service';
 import { InterviewReadinessService } from '@features/interview/services/interview-readiness.service';
-import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
+import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuizDotStatusService } from '@features/topic-quiz/session/flow/quiz-dot-status.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';

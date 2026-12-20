@@ -16,7 +16,7 @@ import type { QuestionVerdictState } from './question-verdict.types';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
-import { API_BASE_URL } from '@shared/tokens/api-base-url.token';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { QuestionType } from '@shared/models';
 import type { QuizQuestion } from '@shared/models';
 import { answerStateStub } from '@shared/testing/answer-state-stub';

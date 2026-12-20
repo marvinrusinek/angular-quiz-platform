@@ -2,7 +2,7 @@
  * The ONE definition of where Playwright's controlled backends live.
  *
  * The Angular app routes to two permanent backends and, in a dev build served
- * from localhost, to FIXED local ports (src/app/shared/tokens/api-base-url.token.ts):
+ * from localhost, to FIXED local ports (src/app/core/tokens/api-base-url.token.ts):
  *
  *   Topic Quiz + Interview-builder metadata → Node/Express  http://localhost:3000/api
  *   Interview session lifecycle             → Spring Boot   http://localhost:8080/api

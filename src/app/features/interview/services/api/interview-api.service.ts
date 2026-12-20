@@ -3,7 +3,7 @@ import { inject, Service } from '@angular/core';
 import { catchError, map, type Observable } from 'rxjs';
 import { of, throwError } from 'rxjs';
 
-import { INTERVIEW_API_BASE_URL } from '@shared/tokens/api-base-url.token';
+import { INTERVIEW_API_BASE_URL } from '@core/tokens/api-base-url.token';
 import type {
   ActiveInterviewSessionDto,
   CreateInterviewSessionRequest,
@@ -20,7 +20,7 @@ import type {
 } from '@shared/models/interview/interview-view-models';
 import { InterviewApiError, toInterviewApiError } from './interview-api.errors';
 import { toResultViewModel, toSessionViewModel } from './interview-api.mappers';
-import { TopicQuizMetadataService } from '@shared/services/api/topic-quiz-metadata.service';
+import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
 
 /**
  * The ONLY place Interview SESSION-LIFECYCLE HTTP calls are made — create,

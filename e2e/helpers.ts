@@ -162,6 +162,36 @@ export async function correctRowsForHeading(
 // from the SAME synthetic fixture the seeded backend already serves.
 
 /**
+ * Scrolls a Quiz Selection tile into view and waits until its entrance animation (TODO #20) has FINISHED before it is clicked.
+ * A tile below the fold is held at opacity 0 and then slides in; a click aimed at it while it is still moving misses the
+ * activate button, so the test would be racing the animation. State-based: opacity at 1 and a stable box.
+ */
+export async function clickSettledTile(tile: Locator): Promise<void> {
+  await tile.scrollIntoViewIfNeeded();
+  await expect(tile).toHaveCSS('opacity', '1');
+  // Settled = the tile's box is identical on two consecutive animation frames (the slide-in has finished).
+  let last = '';
+  await expect
+    .poll(async () => {
+      const box = await tile.evaluate(
+        (el) => new Promise<string>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => {
+          const r = el.getBoundingClientRect();
+          resolve([r.x, r.y, r.width, r.height].join(','));
+        })))
+      );
+      const stable = box === last;
+      last = box;
+      return stable;
+    })
+    .toBe(true);
+  // The title, not the tile's centre: on a phone the centre is the thumbnail, whose click deliberately opens the image preview.
+  // (The full-tile activate button sits above the title, so the click is aimed at the title's position.)
+  const box = await tile.locator('.quiz-title').first().boundingBox();
+  if (!box) throw new Error('clickSettledTile: the tile has no visible title');
+  await tile.page().mouse.click(box.x + Math.min(box.width / 2, 40), box.y + box.height / 2);
+}
+
+/**
  * Starts a fresh attempt the way a real user does: quiz-selection tile →
  * Introduction → the same "Start the Quiz!" click every user makes. Ends on
  * question 1, with the quiz id and index verified against the URL.
@@ -171,8 +201,7 @@ export async function startQuizViaUi(page: Page, quizId: string, tileMatcher: Re
   await page.locator('.quiz-tile').first().waitFor({ state: 'visible', timeout: 30_000 });
 
   const tile = page.locator('.quiz-tile').filter({ hasText: tileMatcher }).first();
-  await tile.scrollIntoViewIfNeeded();
-  await tile.click();
+  await clickSettledTile(tile);
   await page.waitForTimeout(1200); // Introduction's own settle — matches every existing spec's pattern
 
   const start = page.locator('.start-btn').first();

@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { clickSettledTile } from './helpers';
 
 /**
  * THE REGRESSION: every quiz tile's clickable surface was a plain
@@ -89,10 +90,9 @@ test.describe('Quiz Selection tile — keyboard accessibility', () => {
     await page.goto('/select');
     const tile = page.locator(TILE).first();
     await tile.waitFor({ state: 'visible', timeout: 30_000 });
-    const title = ((await tile.locator('.quiz-title').textContent()) ?? '').trim();
 
     // Finish the quiz for real: Start, answer every question, Show Results (any pick lets the player move on).
-    await tile.locator('.quiz-tile__activate').click();
+    await clickSettledTile(tile);
     await page.locator('.start-btn').click();
     await page.locator('.option-row').first().waitFor({ state: 'visible', timeout: 30_000 });
     for (let i = 0; i < 40; i++) {
@@ -109,8 +109,12 @@ test.describe('Quiz Selection tile — keyboard accessibility', () => {
 
     // Back on Quiz Selection (same tab session, so the stored result is available).
     await page.getByTitle('select quiz').click();
-    const done = page.locator(TILE).filter({ hasText: title }).first();
+    // The completed tile is found by its state, and its title is read from it now: the title shown before the quiz catalog metadata
+    // arrives is not always the one shown after, so a title read at the start is not a stable key.
+    const done = page.locator(TILE + '.completed');
     await done.waitFor({ state: 'visible', timeout: 30_000 });
+    await expect(done).toHaveCount(1);
+    const title = ((await done.locator('.quiz-title').textContent()) ?? '').trim();
 
     // exactly one check, no corner Results link beside the footer badge
     const checks = (await done.locator('mat-icon').allTextContents()).map((t) => t.trim());

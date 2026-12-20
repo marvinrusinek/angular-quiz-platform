@@ -49,5 +49,7 @@ test('a non-perfect completion still shows the tile checkmark on Quiz Selection'
   // The completed quiz tile shows the checkmark despite the imperfect score.
   const completedTile = page.locator('.quiz-tile.completed');
   await expect(completedTile).toHaveCount(1);
-  await expect(completedTile.locator('mat-icon').first()).toHaveText('done');
+  // Exactly one check icon; the tile's check is the check_circle glyph (the older plain "done" glyph is gone).
+  const icons = (await completedTile.locator('mat-icon').allTextContents()).map((s) => s.trim());
+  expect(icons.filter((s) => s === 'done' || s === 'check_circle')).toEqual(['check_circle']);
 });

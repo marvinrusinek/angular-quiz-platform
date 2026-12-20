@@ -60,7 +60,10 @@ test.describe('pagination dots open the exact question', () => {
     expect(norm(await heading())).toBe(norm(q5Heading));
     await dot(4).click();
     await onQuestion(4);
-    expect(norm(await heading())).toBe(norm(q4Heading));
+    // Q4 was answered correctly, so its revisit shows its explanation in the heading (the verified revisit contract), not Q5's text.
+    const q4Revisit = norm(await heading());
+    expect(q4Revisit).toMatch(/correct because/);
+    expect(q4Revisit).not.toBe(norm(q5Heading));
     await dot(1).click();
     await onQuestion(1);
     expect(norm(await heading())).toBe(norm(q1Heading));

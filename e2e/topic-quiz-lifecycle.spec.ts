@@ -1,6 +1,6 @@
 import { test, expect, Page } from '@playwright/test';
 
-import { HEADING, NEXT_BTN, PREV_BTN, correctIndexForHeading, quizData, correctIndicesForHeading } from './helpers';
+import { clickSettledTile, HEADING, NEXT_BTN, PREV_BTN, correctIndexForHeading, quizData, correctIndicesForHeading } from './helpers';
 
 /**
  * TOPIC QUIZ LIFECYCLE BOUNDARIES.
@@ -121,8 +121,7 @@ async function backToSelectionInSpa(page: Page): Promise<void> {
 /** Picks a quiz from the selection page and starts it. Already on it. */
 async function pickQuiz(page: Page, needle: RegExp): Promise<void> {
   const tile = page.locator(TILE).filter({ hasText: needle }).first();
-  await tile.scrollIntoViewIfNeeded();
-  await tile.click();
+  await clickSettledTile(tile);
   await page.waitForTimeout(1200);
   const start = page.locator('.start-btn').first();
   if (await start.count() > 0) await start.click().catch(() => {});
@@ -137,8 +136,7 @@ async function startViaUi(page: Page, needle: RegExp): Promise<void> {
   await page.goto('/quiz');
   await page.locator(TILE).first().waitFor({ state: 'visible', timeout: 30_000 });
   const tile = page.locator(TILE).filter({ hasText: needle }).first();
-  await tile.scrollIntoViewIfNeeded();
-  await tile.click();
+  await clickSettledTile(tile);
   await page.waitForTimeout(1200);
   const start = page.locator('.start-btn').first();
   if (await start.count() > 0) await start.click().catch(() => {});

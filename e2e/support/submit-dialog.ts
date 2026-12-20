@@ -22,3 +22,12 @@ export async function expectSubmitDialogClosed(page: Page): Promise<void> {
   await expect(card).toHaveAttribute('inert', '');
   await expect(card).toHaveCSS('opacity', '0');
 }
+
+/**
+ * The dialog's actions (Continue / Submit) are `inert` for the first SUBMIT_DIALOG_SETTLE_MS after it opens, so that the heading is
+ * announced alone. Until that is released they cannot be focused or Tabbed to; wait for the state, never a fixed delay.
+ */
+export async function expectSubmitDialogActionsReady(page: Page): Promise<void> {
+  await expectSubmitDialogOpen(page);
+  await expect(submitDialog(page).locator('.isc-actions')).not.toHaveAttribute('inert', '');
+}

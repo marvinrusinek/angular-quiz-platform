@@ -239,7 +239,8 @@ test.describe('Code snippet — Topic Quiz', () => {
     // default landing section.
     await page.locator('.hamburger-btn').click();
     await page.locator('.nav-item', { hasText: 'Quiz Review' }).click();
-    await expect(page.locator('.summary-header')).toBeVisible({ timeout: 15_000 });
+    // The section is identified by its page-level h2 (the accordion has no separate count/summary header any more).
+    await expect(page.getByRole('heading', { level: 2, name: 'Quiz Review' })).toBeVisible({ timeout: 15_000 });
 
     const firstHeader = page.locator('.qr-header').first();
     await expect(firstHeader).toContainText('Which whatsit code unlocks feature 1');

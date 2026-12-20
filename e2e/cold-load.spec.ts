@@ -40,23 +40,18 @@ test.describe('cold load — options render on direct deep-link', () => {
   });
 
   /**
-   * UPDATED for the direct-route progression-bypass fix (2026-09-28): a
-   * mid-quiz index with NO earned progress is no longer "a question the app
-   * renders on cold load" — it is exactly the bypass QuizGuard now closes.
-   * This used to assert the requested question rendered; it now asserts the
-   * guard's actual, intended policy instead — the unearned request is
-   * corrected back to question 1, and merely REQUESTING that URL (a guard
-   * READ) creates or advances nothing. Not preserving the old "renders the
-   * requested mid-quiz question with zero progress" behavior — that was the
-   * bug, not a feature to keep working.
+   * QuizGuard's current policy (see quiz-guard.ts, "direct entry to any valid index"; the pagination dots rely on it): a direct request
+   * for an in-range question opens exactly that question and is not redirected. What the guard must NOT do is create or advance
+   * anything: merely REQUESTING the URL (a guard READ) mints no attempt and persists no unlock. (An earlier version of this spec
+   * asserted a redirect to question 1; that policy was replaced by the exact-question rule, so the redirect expectation was stale.)
    */
-  test('an unearned direct request for a mid-quiz question redirects to question 1, and the guard read alone creates or advances no attempt', async ({ page }) => {
+  test('an unearned direct request for a mid-quiz question opens that question, and the guard read alone creates or advances no attempt', async ({ page }) => {
     const idx = Math.min(4, tsQuiz.questions.length);
     await page.goto(`/quiz/question/fixture-widgets/${idx}`);
 
-    // The URL itself is corrected — not merely "some content rendered".
-    await expect(page).toHaveURL(new RegExp(`/quiz/question/fixture-widgets/1$`), { timeout: 15_000 });
-    await assertOptionsRender(page, 'fixture-widgets', 1, tsQuiz);
+    // The requested question itself opens: the URL stays and its options render.
+    await expect(page).toHaveURL(new RegExp(`/quiz/question/fixture-widgets/${idx}$`), { timeout: 15_000 });
+    await assertOptionsRender(page, 'fixture-widgets', idx, tsQuiz);
 
     // A pure guard READ (this request never answered anything, never
     // clicked Next) must never mint an attempt or persist any unlock —

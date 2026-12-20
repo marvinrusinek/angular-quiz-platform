@@ -16,6 +16,9 @@ async function openSelection(page: Page, theme: 'light' | 'dark' = 'light'): Pro
     }
   }, theme);
   await page.goto('/quiz');
+  // The tile list is re-rendered once the quiz catalog / metadata responses arrive (the first tile is then a different element, and a trigger
+  // captured earlier is detached, so focus cannot return to it). Let that settle before the first tile is used.
+  await page.waitForLoadState('networkidle');
   const tile = page.locator(TILE).first();
   await tile.waitFor({ state: 'visible', timeout: 30_000 });
   return tile;

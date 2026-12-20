@@ -1,6 +1,6 @@
 import { test, expect, Page } from '@playwright/test';
 import { quizData, findQuestionIn, isCorrect, norm } from './helpers';
-import { expectSubmitDialogClosed, expectSubmitDialogOpen, submitDialog } from './support/submit-dialog';
+import { expectSubmitDialogActionsReady, expectSubmitDialogClosed, expectSubmitDialogOpen, submitDialog } from './support/submit-dialog';
 
 /**
  * Full keyboard-only Interview flow: Builder -> Session -> Results -> Export
@@ -57,7 +57,7 @@ async function dismissIntegrityDialogIfPresent(page: Page): Promise<boolean> {
   return false;
 }
 
-async function tabUntil(page: Page, predicate: () => Promise<boolean>, maxPresses = 60): Promise<void> {
+async function tabUntil(page: Page, predicate: () => Promise<boolean>, maxPresses = 60, key: 'Tab' | 'Shift+Tab' = 'Tab'): Promise<void> {
   let presses = 0;
   // A dialog dismiss doesn't advance Tab order and isn't a failed search
   // attempt, so it's retried without spending the Tab-press budget — a
@@ -74,7 +74,7 @@ async function tabUntil(page: Page, predicate: () => Promise<boolean>, maxPresse
       continue;
     }
     if (await predicate()) return;
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(key);
     presses++;
   }
   const diag = await page.evaluate(() => ({
@@ -205,6 +205,8 @@ test.describe('Full keyboard-only Interview flow', () => {
       await expect(page.locator('.io-option').first()).toHaveClass(/io-selected/);
       if (i < 10) {
         await dismissIntegrityDialogIfPresent(page);
+        // Navigation is disabled (and so out of the Tab order) while the answer is being saved: wait for that to finish.
+        await expect(page.locator('.pg-next')).toBeEnabled();
         await tabUntil(page, async () => page.evaluate(() => (document.activeElement as HTMLElement)?.classList?.contains('pg-next')));
         await pressKey(page, 'Enter');
         await expect(page.locator('.interview-progress')).toContainText(`Question ${i + 1}`);
@@ -214,6 +216,8 @@ test.describe('Full keyboard-only Interview flow', () => {
     // Submit: Show Results -> confirmation dialog -> Submit Assessment, all
     // real buttons, Enter is safe throughout.
     await dismissIntegrityDialogIfPresent(page);
+    // Navigation is disabled (and so out of the Tab order) while the answer is being saved: wait for that to finish.
+    await expect(page.locator('.show-results-btn')).toBeEnabled();
     await tabUntil(page, async () => page.evaluate(() => (document.activeElement as HTMLElement)?.classList?.contains('show-results-btn')));
     await pressKey(page, 'Enter');
     await expectSubmitDialogOpen(page);
@@ -223,7 +227,8 @@ test.describe('Full keyboard-only Interview flow', () => {
     // `.last()`. `.press('Enter')` focuses this exact element first, so it's
     // still a real keyboard activation, just an unambiguous one.
     await dismissIntegrityDialogIfPresent(page);
-    await page.locator('button:has-text("Submit Assessment")').last().press('Enter');
+    await expectSubmitDialogActionsReady(page);
+    await submitDialog(page).getByRole('button', { name: 'Submit Assessment' }).press('Enter');
     await page.waitForURL(/\/interview\/results\/[^/?#]+/, { timeout: 20_000 });
 
     // Results: Export Report reachable, visible focus, Enter opens it.
@@ -296,7 +301,12 @@ async function focusedOptionState(page: Page): Promise<{ text: string; checked: 
  * each its own Tab stop, Space toggles. The type is read off the first
  * reached input rather than assumed.
  */
-async function answerQuestionViaKeyboard(page: Page, wantCorrect: boolean): Promise<void> {
+/**
+ * `fromMarkForReview`: focus is on "Mark for Review", which is the LAST control in the page's Tab order (the options come before it). A
+ * keyboard user gets back to the options with Shift+Tab; tabbing forward would leave the page (and trigger the Assessment Integrity
+ * focus-lost warning). Shift+Tab is used until the FIRST option is focused, then the normal forward flow below applies.
+ */
+async function answerQuestionViaKeyboard(page: Page, wantCorrect: boolean, fromMarkForReview = false): Promise<void> {
   const headingText = (await page.locator('.interview-question-box h3').first().textContent()) ?? '';
   const q = findQuestionAcrossTopics(headingText);
   if (!q) throw new Error(`No synthetic-bank match for interview question heading: "${headingText}"`);
@@ -305,7 +315,19 @@ async function answerQuestionViaKeyboard(page: Page, wantCorrect: boolean): Prom
     throw new Error(`Question has no ${wantCorrect ? 'correct' : 'incorrect'} option to pick: "${headingText}"`);
   }
 
-  await tabUntil(page, async () => page.evaluate(() => (document.activeElement as HTMLElement)?.classList?.contains('io-input') ?? false));
+  if (fromMarkForReview) {
+    await tabUntil(
+      page,
+      async () => page.evaluate(() => {
+        const el = document.activeElement as HTMLElement | null;
+        return !!el?.classList?.contains('io-input') && el.closest('.io-option') === document.querySelector('.io-option');
+      }),
+      60,
+      'Shift+Tab'
+    );
+  } else {
+    await tabUntil(page, async () => page.evaluate(() => (document.activeElement as HTMLElement)?.classList?.contains('io-input') ?? false));
+  }
   const inputType = await page.evaluate(() => (document.activeElement as HTMLInputElement)?.type);
 
   if (inputType === 'radio') {
@@ -378,8 +400,10 @@ test.describe('Interview Review — all three outcomes, keyboard only', () => {
           }),
         );
         await pressKey(page, 'Enter');
-        await answerQuestionViaKeyboard(page, true);
+        await answerQuestionViaKeyboard(page, true, true);
         await expect(page.locator('.pg-next')).toBeEnabled({ timeout: 10_000 });
+        // Navigation is disabled (and so out of the Tab order) while the answer is being saved: wait for that to finish.
+        await expect(page.locator('.pg-next')).toBeEnabled();
         await tabUntil(page, async () => page.evaluate(() => (document.activeElement as HTMLElement)?.classList?.contains('pg-next')));
         await pressKey(page, 'Enter');
         await expect(page.locator('.interview-progress')).toContainText('Question 2');
@@ -409,6 +433,8 @@ test.describe('Interview Review — all three outcomes, keyboard only', () => {
               // fixed delay, which a differently-themed render's extra
               // repaint cost can occasionally outrun.
               await expect(page.locator('.pg-next')).toBeEnabled({ timeout: 10_000 });
+              // Navigation is disabled (and so out of the Tab order) while the answer is being saved: wait for that to finish.
+              await expect(page.locator('.pg-next')).toBeEnabled();
               await tabUntil(page, async () => page.evaluate(() => (document.activeElement as HTMLElement)?.classList?.contains('pg-next')));
               await pressKey(page, 'Enter');
             }
@@ -418,6 +444,8 @@ test.describe('Interview Review — all three outcomes, keyboard only', () => {
 
         // Submit with 2 unanswered — the confirmation dialog permits it.
         await dismissIntegrityDialogIfPresent(page);
+        // Navigation is disabled (and so out of the Tab order) while the answer is being saved: wait for that to finish.
+        await expect(page.locator('.show-results-btn')).toBeEnabled();
         await tabUntil(page, async () => page.evaluate(() => (document.activeElement as HTMLElement)?.classList?.contains('show-results-btn')));
         await pressKey(page, 'Enter');
         await expectSubmitDialogOpen(page);
@@ -425,7 +453,8 @@ test.describe('Interview Review — all three outcomes, keyboard only', () => {
         // same text, so the label is addressed by its own tag).
         await expect(submitDialog(page).locator('dt', { hasText: 'Unanswered' })).toBeVisible();
         await dismissIntegrityDialogIfPresent(page);
-        await page.locator('button:has-text("Submit Assessment")').last().press('Enter');
+        await expectSubmitDialogActionsReady(page);
+    await submitDialog(page).getByRole('button', { name: 'Submit Assessment' }).press('Enter');
         await page.waitForURL(/\/interview\/results\/[^/?#]+/, { timeout: 20_000 });
 
         const resultsScore = (await page.locator('.score-pct').innerText()).trim();
@@ -664,6 +693,7 @@ test.describe('Interview Submit dialog focus management (new coverage)', () => {
 
   test('Cancel via keyboard (Tab to it, Enter) restores focus the same way', async ({ page }) => {
     await reachSubmitDialog(page);
+    await expectSubmitDialogActionsReady(page);
 
     // Don't assume which button MatDialog's autofocus lands on first — Tab
     // within the dialog's own focus trap until "Continue Assessment" itself
@@ -709,7 +739,8 @@ test.describe('Interview Review focus management (fix regression)', () => {
     }
     await page.locator('.show-results-btn').click();
     await expectSubmitDialogOpen(page);
-    await page.locator('button:has-text("Submit Assessment")').last().click();
+    await expectSubmitDialogActionsReady(page);
+    await submitDialog(page).getByRole('button', { name: 'Submit Assessment' }).click();
     await page.waitForURL(/\/interview\/results\/[^/?#]+/);
   }
 

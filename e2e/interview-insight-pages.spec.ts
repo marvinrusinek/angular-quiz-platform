@@ -77,17 +77,18 @@ test.describe('Interview History / Readiness / Topic Trends pages', () => {
     await page.goto('/interview/history');
     await page.locator('.interview-history__footer a', { hasText: 'Interview Readiness' }).click();
     await expect(page).toHaveURL(/\/interview\/readiness$/);
-    await expect(page.locator(H1)).toBeFocused();
+    await expect(page.getByRole('heading', { level: 1, name: 'Interview Readiness' })).toBeFocused(); // by name: the outgoing page's h1 can still be in the DOM for a moment
     await expect(page.locator('.readiness__factor')).toHaveCount(4); // the full presentation
 
-    await page.locator('.insight-page__links a', { hasText: 'Topic Trends' }).click();
+    // Readiness' links are native buttons (TODO #17A, Narrator); Topic Trends' are still anchors.
+    await page.locator('.insight-page__links button.insight-btn', { hasText: 'Topic Trends' }).click();
     await expect(page).toHaveURL(/\/interview\/trends$/);
-    await expect(page.locator(H1)).toBeFocused();
+    await expect(page.getByRole('heading', { level: 1, name: 'Topic Trends' })).toBeFocused(); // by name: the outgoing page's h1 can still be in the DOM for a moment
     await expect(page.locator('.tt-card').first()).toBeVisible(); // rendered at once, no placeholder
 
     await page.locator('.insight-page__links a', { hasText: 'Interview History' }).click();
     await expect(page).toHaveURL(/\/interview\/history$/);
-    await expect(page.locator(H1)).toBeFocused();
+    await expect(page.getByRole('heading', { level: 1, name: 'Interview History' })).toBeFocused(); // by name: the outgoing page's h1 can still be in the DOM for a moment
 
     await page.goBack();
     await expect(page).toHaveURL(/\/interview\/trends$/);

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { quizData } from './helpers';
+import { clickSettledTile, quizData } from './helpers';
 
 /**
  * Regression coverage for a SEPARATE, scoped focus-only mitigation on
@@ -89,21 +89,23 @@ async function introTitleState(page: import('@playwright/test').Page) {
 }
 
 test.describe('Quiz Selection -> Introduction focus (scoped candidate, Narrator retest pending)', () => {
-  test('clicking a quiz tile focuses the Introduction title, with that quiz\'s own non-empty text', async ({ page }) => {
+  // The title is deliberately NOT focused on entry (TODO #27/#28 follow-up, verified with Narrator: focusing it made Down Arrow step through the
+  // subtitle word by word; see docs/accessibility/introduction-title-focus-subtitle-narrator.md). The contract is therefore: the Introduction
+  // opens with that quiz's own non-empty title, and nothing programmatically focuses it.
+  test("clicking a quiz tile opens the Introduction with that quiz's own non-empty title, NOT focused", async ({ page }) => {
     const quiz = quizData.find((q: any) => (q.quizId || q.id) === 'fixture-doohickeys');
 
     await page.goto('/quiz');
     await page.locator('.quiz-tile').first().waitFor({ state: 'visible', timeout: 30_000 });
     const tile = page.locator('.quiz-tile').filter({ hasText: /fixture doohickeys/i }).first();
-    await tile.scrollIntoViewIfNeeded();
-    await tile.click();
+    await clickSettledTile(tile);
 
     await page.locator('h1[tabindex="-1"]').waitFor({ state: 'visible', timeout: 20_000 });
     await page.waitForTimeout(300);
 
     const state = await introTitleState(page);
     if (!state.found) throw new Error('intro title element not found');
-    expect(state.isFocused).toBe(true);
+    expect(state.isFocused).toBe(false);
     expect(state.text.length).toBeGreaterThan(0);
     expect(state.text).toContain(quiz.milestone);
   });

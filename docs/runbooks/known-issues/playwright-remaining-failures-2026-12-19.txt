@@ -1,3 +1,5 @@
+SUPERSEDED 2026-12-20: all 26 entries below were resolved; see playwright-resolution-2026-12-20.md (full run 490 passed, 1 failed [fixed, retested], 1 skipped by decision). The list below is kept as the starting record.
+
 REMAINING PLAYWRIGHT FAILURES after the 2026-12-19 release (main 3c92e28f / gh-pages 6c0f32ff)
 Source: full run of 492 tests on the integrated tree (62 failed, 1 skipped, 429 passed), baseline-compared on 73b4e237 (58 of 62 also failed there), then spec corrections verified by targeted runs.
 All entries below ALSO FAIL on the deployed baseline 73b4e237 (pre-existing) unless noted. Never weaken assertions, skip tests, or raise timeouts to get them green.

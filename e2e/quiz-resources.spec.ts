@@ -23,7 +23,7 @@ import { HEADING, NEXT_BTN, RESULTS_BTN, correctIndicesForHeading, diQuiz, start
 const QUIZ = 'fixture-gadgets';
 
 /** Resources the seeded bank holds for this quiz, in source order. */
-const EXPECTED: readonly { title: string; url: string }[] =
+const EXPECTED: readonly { title: string; url: string; host?: string }[] =
   (JSON.parse(
     require('node:fs').readFileSync('backend/test/helpers/synthetic-quiz-bank.json', 'utf8')
   ).resources ?? [])
@@ -77,29 +77,28 @@ test('the Results resources panel is served by the API, not the local asset', as
   resourceCalls.length = 0;
   localAssetCalls.length = 0;
 
-  // The Results page is sectioned, and the section nav lives inside the
-  // hamburger dropdown — it is not rendered at all until the menu is opened
-  // (`@if (menuOpen())`). Open it, then pick the Resources section.
-  //
-  // The score section ALSO renders this panel, but only for a sub-60% score,
-  // where it is the "go read something" prompt. This section shows it
-  // unconditionally, which is the stable place to assert.
+  // The Results page is sectioned and the section nav lives inside the hamburger dropdown: open it and pick Resources.
   await page.locator('.hamburger-btn').click();
   await page.locator('.nav-dropdown').waitFor({ state: 'visible' });
   await page.getByRole('button', { name: 'Resources' }).click();
 
-  // The panel itself starts collapsed.
-  const header = page.locator('.resources-header').first();
-  await header.waitFor({ state: 'visible', timeout: 20_000 });
-  await header.click();
-
-  const items = page.locator('.resources-section li');
+  // The list is then always visible (there is no collapsed panel any more). Each item is ONE
+  // native button that opens its link with window.open, so the destination is observed by recording that call.
+  await page.evaluate(() => {
+    (window as any).__opened = [];
+    window.open = ((url?: string | URL) => { (window as any).__opened.push(String(url)); return null; }) as typeof window.open;
+  });
+  const items = page.locator('.resources-rows li');
+  await items.first().locator('button.resource-row').waitFor({ state: 'visible', timeout: 20_000 });
   await expect(items).toHaveCount(EXPECTED.length);
 
-  // Same links, in the same order the source lists them.
+  // Same links, in the same order the source lists them: the visible row text, and where each button goes.
   for (const [i, resource] of EXPECTED.entries()) {
-    await expect(items.nth(i).locator('.resource-title')).toHaveText(resource.title);
-    await expect(items.nth(i).locator('a')).toHaveAttribute('href', resource.url);
+    const visible = resource.host ? resource.title + ' — ' + resource.host : resource.title;
+    await expect(items.nth(i).locator('.resource-visible')).toHaveText(visible);
+    await items.nth(i).locator('button.resource-row').click();
+    await expect.poll(() => page.evaluate(() => (window as any).__opened.length)).toBe(i + 1);
+    expect(await page.evaluate((n) => (window as any).__opened[n], i)).toBe(resource.url);
   }
 
   // THE SOURCE. The API was asked for these links...

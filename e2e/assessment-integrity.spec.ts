@@ -67,15 +67,15 @@ test.describe('Assessment Integrity Mode', () => {
 
     await simulateFocusAway(page);
     // No dialog while away.
-    await expect(page.getByText('Assessment focus lost')).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Assessment focus lost' })).toHaveCount(0);
 
     await simulateFocusReturn(page);
     // Warning shown on return.
-    await expect(page.getByText('Assessment focus lost')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Assessment focus lost' })).toBeVisible();
 
     // Continue the assessment.
     await page.locator('button:has-text("Return to Assessment")').click();
-    await expect(page.getByText('Assessment focus lost')).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Assessment focus lost' })).toHaveCount(0);
     await expect(page.locator('.interview-question-box')).toBeVisible();
 
     // Exactly one recorded (paired blur+visibilitychange did not double-count).

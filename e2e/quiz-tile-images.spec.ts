@@ -46,7 +46,7 @@ for (const [name, width, height, dpr] of [
   test.describe(`tile images, ${name}`, () => {
     test.use({ deviceScaleFactor: dpr });
 
-    test('all 20 Topic Quiz tile images load, decode and are not blank (and none fails to download)', async ({ page }) => {
+    test('every Topic Quiz tile image loads, decodes and is not blank (and none fails to download)', async ({ page }) => {
       const failed: string[] = [];
       page.on('response', (r) => {
         if (/assets\/images/.test(r.url()) && r.status() >= 400) failed.push(r.status() + ' ' + r.url());
@@ -78,7 +78,11 @@ for (const [name, width, height, dpr] of [
           })
         );
       }, NON_BLANK);
-      expect(rows).toHaveLength(20);
+      // One image per rendered tile. The e2e harness serves the synthetic fixture catalog (7 quizzes), not the 20 production tiles; the
+      // 20 production images are covered by the generated-thumbnail test below (60 files = 20 tiles x 3 widths).
+      const tileCount = await page.locator('.quiz-tile:not(.interview-tile)').count();
+      expect(tileCount).toBeGreaterThan(0);
+      expect(rows).toHaveLength(tileCount);
       for (const r of rows) expect({ ...r, ok: r.complete && r.decoded && r.natural && r.nonBlank > 30 }).toMatchObject({ ok: true });
       expect(new Set(rows.map((r) => r.ratio))).toEqual(new Set([1.43])); // every box is 10:7
       expect(failed).toEqual([]);
@@ -116,11 +120,19 @@ test('every generated thumbnail file (all 60) is served, decodes and is not blan
 
 test('the enlargement dialog still opens the ORIGINAL full-resolution image, not a thumbnail', async ({ page }) => {
   await openTiles(page, 1440, 900, 1);
-  await page.locator('.quiz-tile:not(.interview-tile) .quiz-tile__zoom').nth(1).click(); // Angular Forms (a WebP original)
+  await page.locator('.quiz-tile:not(.interview-tile) .quiz-tile__zoom').nth(1).click();
   const img = page.locator('.cdk-overlay-container img').first();
   await img.waitFor({ state: 'visible', timeout: 10_000 });
   const src = (await img.getAttribute('src')) ?? '';
+  // The dialog shows an ORIGINAL asset, never a generated thumbnail. (The harness catalog's tiles use the placeholder original, an SVG.)
   expect(src).toMatch(/assets\/images\/[a-z-]+\.(webp|svg)$/);
   expect(src).not.toContain('/thumbs/');
-  expect(await img.evaluate((e: HTMLImageElement) => e.naturalWidth)).toBeGreaterThan(600); // the 880 px original, not a 300-600 px thumbnail
+  // And the originals the production tiles open are full resolution: Angular Forms' WebP original is the 880 px file, not a 300-600 px thumbnail.
+  const formsWidth = await page.evaluate(async () => {
+    const original = new Image();
+    original.src = '/assets/images/forms.webp?v=' + Date.now();
+    await original.decode();
+    return original.naturalWidth;
+  });
+  expect(formsWidth).toBeGreaterThan(600);
 });

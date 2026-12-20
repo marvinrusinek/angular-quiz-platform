@@ -46,6 +46,7 @@ import { QuestionVerdictService } from '@features/topic-quiz/session/services/ve
 import { isSelectedForCurrentQuestion as isSelForCurrentQ } from './helpers/option-item-selection-matcher';
 
 import { norm } from '@shared/utils/text-norm';
+import { questionTextForDisplayIndex } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
 
 import { correctAnswerAnim } from '../../../../../../../../animations/animations';
 import { HighlightOptionDirective } from '../../../../../../../../directives/highlight-option.directive';
@@ -259,6 +260,10 @@ export class OptionItemComponent implements OnInit {
     ) {
       return 'check';
     }
+    // An expired question shows its icons from the authorized verdict too (check on every authorized correct option, cross on the player's own wrong picks).
+    const expiredClasses = this.getExpiredRevealClasses({});
+    if (expiredClasses?.['correct-option']) return 'check';
+    if (expiredClasses?.['incorrect-option']) return 'close';
     if (this.isTimerStamped()) {
       return this.isStampedCorrect() ? 'check' : 'close';
     }
@@ -327,6 +332,11 @@ export class OptionItemComponent implements OnInit {
 
     const earlierWrongClasses = this.getEarlierWrongPickClasses(classes);
     if (earlierWrongClasses) return earlierWrongClasses;
+
+    // An EXPIRED question (the authoritative verdict says so) keeps its expiry reveal whenever it is shown: live, after a refresh, and on Next / Previous. This reads the
+    // verdict itself, not the binding stamp, because the stamp is (rightly) not trusted on a revisit.
+    const expiredClasses = this.getExpiredRevealClasses(classes);
+    if (expiredClasses) return expiredClasses;
 
     const revisitClasses = this.getRevisitOptionClasses(classes);
     if (revisitClasses) return revisitClasses;
@@ -506,6 +516,39 @@ export class OptionItemComponent implements OnInit {
     };
   }
 
+  /**
+   * The expiry reveal, from the AUTHORIZED verdict (phase 'expired'): every authorized correct option is green, the player's own wrong picks are red, every other option stays
+   * neutral (locked by the question's own lock). null when the verdict is not expired (or has not arrived: time running out alone authorizes nothing), so every other
+   * state keeps its existing rules. Correctness for a picked option is its own verdict; for an unpicked one it is membership in the authorized correct set.
+   */
+  private getExpiredRevealClasses(classes: {
+    [key: string]: boolean;
+  }): { [key: string]: boolean } | null {
+    try {
+      const option = this.binding()?.option;
+      if (!option?.text) return null;
+      const qIdx = this.resolveQuestionIndex();
+      if (!isTimeoutRevealAuthorized(this.quizService, qIdx, this.verdicts))
+        return null;
+      const quizId = (this.quizService as any)?.quizId as string | undefined;
+      const questionText = questionTextForDisplayIndex(this.quizService, qIdx);
+      if (!quizId || !questionText) return null;
+      const own = this.verdicts.verdictForOption(quizId, questionText, option.text);
+      const picked = own !== null;
+      const correct = this.currentOptionCorrectness() === true;
+      return {
+        ...classes,
+        selected: picked,
+        'selected-option': picked,
+        highlighted: picked,
+        'correct-option': correct,
+        'incorrect-option': own === false
+      };
+    } catch {
+      return null;
+    }
+  }
+
   // A single-answer pick that was judged wrong and later REPLACED by another pick stays red, as it does on first visit. Driven by the
   // verdict service's display history (not by the current selection), so it also holds after a revisit and after a later correct
   // answer. Never for multi-answer questions.
@@ -646,7 +689,13 @@ export class OptionItemComponent implements OnInit {
         );
       }
 
-      if (fullyResolvedWrong && !this._userHasClicked) {
+      // A LIVE expiry is a reveal, not a revisit: isTimerStamped() is true only while the question expires under the player's eyes (a revisit or arrival does not trust the
+      // stamp), and the stamp has already given the correct option its correct-option class. Clearing it here removed that green from the option the player never clicked.
+      if (
+        fullyResolvedWrong &&
+        !this._userHasClicked &&
+        !this.isTimerStamped()
+      ) {
         return this.clearRevisitClasses(classes);
       }
 
@@ -1015,6 +1064,10 @@ export class OptionItemComponent implements OnInit {
     ) {
       return true;
     }
+    // An expired question shows its icons from the authorized verdict (every authorized correct option, and the player's own wrong picks), live or on a revisit.
+    const expiredClasses = this.getExpiredRevealClasses({});
+    if (expiredClasses?.['correct-option'] || expiredClasses?.['incorrect-option'])
+      return true;
     if (this.isTimerStamped()) {
       if (this.isStampedCorrect()) return true;
       return !!this.binding()?.isSelected || this._wasSelected;

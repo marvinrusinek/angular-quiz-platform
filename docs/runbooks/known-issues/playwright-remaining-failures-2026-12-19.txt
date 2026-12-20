@@ -1,0 +1,42 @@
+REMAINING PLAYWRIGHT FAILURES after the 2026-12-19 release (main 3c92e28f / gh-pages 6c0f32ff)
+Source: full run of 492 tests on the integrated tree (62 failed, 1 skipped, 429 passed), baseline-compared on 73b4e237 (58 of 62 also failed there), then spec corrections verified by targeted runs.
+All entries below ALSO FAIL on the deployed baseline 73b4e237 (pre-existing) unless noted. Never weaken assertions, skip tests, or raise timeouts to get them green.
+
+Fixed and verified green on 2026-12-19: interview-answer-persistence (6), interview-results-backend (7), mark-for-review (2), interview-report, quiz-selection-progress-gate:112, a11y-route-focus (4), a11y-navigation-announcement (6, incl. :233 = dev-server WebSocket flake), a11y-topic-quiz-live-regions (2), dependency-injection (2), shuffle-correctness (2). Flaky, passed on rerun: a11y-keyboard-focus:107, image-preview-dialog:37 and :78.
+
+STILL FAILING (26 results):
+  a11y-deep-verification.spec.ts:391  touch tap: selecting a checkbox option paints no decorative overlay  ::  TimeoutError: locator.waitFor: Timeout 30000ms exceeded.
+  a11y-interview-keyboard.spec.ts:161  Builder -> Session -> Results -> Export Report, keyboard only  ::  Error: Condition not met within 60 Tab presses
+  a11y-interview-keyboard.spec.ts:344  Builder -> Session -> Results -> Review -> Results -> Export Report, keyboard only (dark,   ::  Error: Condition not met within 60 Tab presses
+  a11y-interview-keyboard.spec.ts:344  Builder -> Session -> Results -> Review -> Results -> Export Report, keyboard only (dark,   ::  Error: Condition not met within 60 Tab presses
+  a11y-interview-keyboard.spec.ts:344  Builder -> Session -> Results -> Review -> Results -> Export Report, keyboard only (light,  ::  Error: Condition not met within 60 Tab presses
+  a11y-interview-keyboard.spec.ts:344  Builder -> Session -> Results -> Review -> Results -> Export Report, keyboard only (light,  ::  Error: Condition not met within 60 Tab presses
+  a11y-interview-keyboard.spec.ts:665  Cancel via keyboard (Tab to it, Enter) restores focus the same way  ::  Error: Condition not met within 5 Tab presses
+  a11y-selection-to-introduction-focus.spec.ts:92  clicking a quiz tile focuses the Introduction title, with that quiz's own non-empty text  ::  Error: expect(received).toBe(expected) // Object.is equality | Expected: true | Received: false
+  assessment-integrity.spec.ts:64  a single simulated focus change records ONE event + warns on return + can continue  ::  Error: expect(locator).toBeVisible() failed | Locator: getByText('Assessment focus lost') | Expected: visible
+  code-snippet.spec.ts:235  Results accordion shows the original question text, the code snippet with highlighting, an  ::  Error: expect(locator).toBeVisible() failed | Locator: locator('.summary-header') | Expected: visible
+  cold-load.spec.ts:53  an unearned direct request for a mid-quiz question redirects to question 1, and the guard   ::  Error: expect(page).toHaveURL(expected) failed | Expected pattern: /\/quiz\/question\/fixture-widgets\/1$/ | Received string: "http://localhost:4200/quiz/question/fixture-widgets/4"
+  completion-checkmark.spec.ts:9  a non-perfect completion still shows the tile checkmark on Quiz Selection  ::  Error: expect(locator).toHaveText(expected) failed | Locator: locator('.quiz-tile.completed').locator('mat-icon').first() | Expected: "done"
+  dot-jump-redirect.spec.ts:10  unanswered Q1 -> dot 5 -> unanswered Q5 -> dot 4, then answer and revisit  ::  Error: expect(received).toBe(expected) // Object.is equality | Expected: "which widget shape has four equal sides?" | Received: "option 1 is correct because fixture explanation: a square has 
+  image-preview-dialog.spec.ts:209  Escape, the close button and the backdrop each close it, and focus returns to the image bu  ::  Error: expect(locator).toBeFocused() failed | Locator: locator('.quiz-tile:not(.interview-tile)').first().locator('.quiz-tile__zoom') | Expected: focused
+  image-preview-dialog.spec.ts:264  reduced motion: opens and closes at once, still restoring focus  ::  Error: expect(locator).toBeFocused() failed | Locator: locator('.quiz-tile:not(.interview-tile)').first().locator('.quiz-tile__zoom') | Expected: focused
+  image-preview-dialog.spec.ts:64  Enter and Space on the focused image button open the preview, and focus returns to it  ::  Error: expect(locator).toBeFocused() failed | Locator: locator('.quiz-tile:not(.interview-tile)').first().locator('.quiz-tile__zoom') | Expected: focused
+  interview-insight-pages.spec.ts:75  navigates History → Readiness → Trends → History with focus on each h1, and Back/Forward w  ::  Test timeout of 60000ms exceeded. | Error: locator.click: Test timeout of 60000ms exceeded.
+  quiz-resources.spec.ts:33  the Results resources panel is served by the API, not the local asset  ::  TimeoutError: locator.waitFor: Timeout 20000ms exceeded.
+  quiz-selection-tile-a11y.spec.ts:88  after a REAL completion the tile shows one check, only the Completed badge links to Result  ::  Test timeout of 60000ms exceeded. | Error: locator.waitFor: Test timeout of 60000ms exceeded.
+  quiz-tile-images.spec.ts:117  the enlargement dialog still opens the ORIGINAL full-resolution image, not a thumbnail  ::  Error: expect(received).toBeGreaterThan(expected) | Expected: > 600 | Received: 222
+  quiz-tile-images.spec.ts:49  all 20 Topic Quiz tile images load, decode and are not blank (and none fails to download)  ::  Error: expect(received).toHaveLength(expected) | Expected length: 20 | Received length: 7
+  quiz-tile-images.spec.ts:49  all 20 Topic Quiz tile images load, decode and are not blank (and none fails to download)  ::  Error: expect(received).toHaveLength(expected) | Expected length: 20 | Received length: 7
+  quiz-tile-images.spec.ts:49  all 20 Topic Quiz tile images load, decode and are not blank (and none fails to download)  ::  Error: expect(received).toHaveLength(expected) | Expected length: 20 | Received length: 7
+  topic-quiz-lifecycle.spec.ts:204  G: starting a different quiz shows no 0:00 flash and no prior-quiz state  ::  TimeoutError: locator.waitFor: Timeout 30000ms exceeded.
+  topic-quiz-lifecycle.spec.ts:257  M: a quiz started after a timeout is not born expired  ::  TimeoutError: locator.waitFor: Timeout 30000ms exceeded.
+  topic-quiz-lifecycle.spec.ts:305  N: a quiz started after finishing another one gets its own clock  ::  TimeoutError: locator.waitFor: Timeout 30000ms exceeded.
+
+SKIPPED (1): interview.spec.ts:360 "Interview Mode > timer expiry auto-submits once" is an intentional test.fixme: the page can no longer shorten a session with ?interviewSeconds=3, the behaviour is covered by interview-session.component.spec.ts and backend/test/interview-submission, and the source comment says to re-enable it only if the API gains a signed, non-production short-session affordance. Tomorrow: decide whether to keep it parked or add that affordance.
+
+Likely groupings for tomorrow (to be proven, not assumed):
+ - Interview keyboard/focus: a11y-interview-keyboard (161, 344 x4, 665), assessment-integrity:64, interview-insight-pages:75. The page snapshot shows the "Assessment Keyboard Shortcuts" dialog open with Close focused (opened from the Interview header button); how it opens is unproven.
+ - Fixture-catalog assumption: quiz-tile-images:49 (expects 20 tiles, harness serves 7 fixtures) and :117 (nth(1) is a fixture tile, not Angular Forms).
+ - Quiz start from a tile in the SPA times out waiting for .option-row: topic-quiz-lifecycle (204, 257, 305), quiz-resources:33, quiz-selection-tile-a11y:88, a11y-deep-verification:391.
+ - image-preview-dialog (64, 209, 264, 5 results in the full run): focus does not return to the tile image button.
+ - Others: a11y-keyboard-focus (Timer menu outline), a11y-selection-to-introduction-focus:92 (documented stale, intro title no longer focused), cold-load:53, code-snippet:235, completion-checkmark:9 (done vs check_circle), dot-jump-redirect:10, quiz-selection-progress-gate (none left).

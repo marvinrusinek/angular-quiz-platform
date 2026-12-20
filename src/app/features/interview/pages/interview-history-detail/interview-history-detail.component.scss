@@ -2,6 +2,15 @@
 // is its own route (the live Results / History components aren't mounted), it
 // carries the shared `--ir-*` theme tokens + score-hero + button styles it uses.
 // The Topic Performance block brings its own styles (shared component).
+
+// <main> is a centred flex row (app.component.scss), so this routed host is a flex item. With width: auto it is only as wide as its content, and
+// this page's compact card shrank to about 400px (313px with sparse data, on phones too) instead of filling up to the 760px cap of the container.
+// (The component uses ViewEncapsulation.None, so :host does not apply; the host's tag selector does.)
+aqp-interview-history-detail {
+  display: block;
+  width: 100%;
+}
+
 .interview-history-detail {
   --ir-surface: #fff;
   --ir-border: #e0e0e0;
@@ -16,7 +25,9 @@
   --ir-band-strong-text: #2f8f4a;
   --ir-band-weak-text: #c0392b;
 
-  max-width: 680px;
+  // 760px like the pages it is opened from (Interview History, Topic Trends, Readiness); it was 680px, copied from Interview Results, so drilling
+  // in from History made the page visibly narrower. Interview Results and the session stay at 680px (the assessment card).
+  max-width: 760px;
   margin: 20px auto;
   padding: 0 12px;
   color: var(--ir-text);

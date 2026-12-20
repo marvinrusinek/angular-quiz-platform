@@ -158,23 +158,53 @@
     outline-offset: -3px;
   }
 
-  // The page the user is on: tinted, bold, with a gradient bar on the left.
+  // The page the user is on: tinted and bold (the gradient bar no longer marks it: the bar follows hover and focus, below).
   &.is-current {
     background: var(--qd-accent-soft, #eef0ff);
     color: var(--qd-accent-strong, #3730a3);
     font-weight: 800;
-
-    &::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      top: 9px;
-      bottom: 9px;
-      width: 4px;
-      border-radius: 4px;
-      background: linear-gradient(180deg, #5b34d8, #22d3ee);
-    }
   }
+
+  // The gradient bar on the left marks the entry that is hovered or focused (keyboard, or a screen reader's focus, so :focus and not
+  // :focus-visible). CSS only, no markup or script: every entry draws its own bar, hidden until it is hovered or focused. Section
+  // headings are not entries, so they never get one.
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 9px;
+    bottom: 9px;
+    width: 4px;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #5b34d8, #22d3ee);
+    opacity: 0;
+    transform: scaleY(0.4);
+    transition:
+      opacity 0.15s ease,
+      transform 0.15s ease;
+    pointer-events: none;
+  }
+
+  &:hover::before,
+  &:focus::before {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+// By default, while nothing in the panel is hovered or focused (also each time the panel is reopened, as the hover and focus are gone), the bar
+// sits beside the first entry, All Topic Quizzes.
+.qd-menu__panel:not(:has(.qd-menu__item:hover, .qd-menu__item:focus))
+  > .qd-menu__group:first-of-type
+  > .qd-menu__item:first-of-type::before {
+  opacity: 1;
+  transform: none;
+}
+
+// One bar at a time: a hovered entry wins over a keyboard focus left on another entry.
+.qd-menu__panel:has(.qd-menu__item:hover) .qd-menu__item:focus:not(:hover)::before {
+  opacity: 0;
+  transform: scaleY(0.4);
 }
 
 .qd-menu__visual {
@@ -225,7 +255,8 @@
   }
 
   .qd-menu__trigger,
-  .qd-menu__item {
+  .qd-menu__item,
+  .qd-menu__item::before {
     transition: none;
   }
 }
@@ -233,6 +264,11 @@
 @media (forced-colors: active) {
   .qd-menu__item.is-current {
     outline: 2px solid Highlight;
+  }
+
+  // The gradient is dropped in forced-colors mode: keep the bar visible as a solid system colour.
+  .qd-menu__item::before {
+    background: Highlight;
   }
 
   .qd-menu__panel {

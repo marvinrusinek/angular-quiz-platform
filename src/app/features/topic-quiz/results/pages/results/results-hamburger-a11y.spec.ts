@@ -36,9 +36,18 @@ describe('Results hamburger menu — template contract', () => {
 
   it('every decorative emoji is hidden from assistive technology', () => {
     const icons = html.match(/<span class="nav-icon"[^>]*>/g) ?? [];
-    expect(icons).toHaveLength(6);
+    expect(icons).toHaveLength(7); // five sections, Return to Quiz Selection and the Appearance entry
     for (const icon of icons) expect(icon).toContain('aria-hidden="true"');
     expect(html).not.toMatch(/<span class="nav-icon">/);
+  });
+
+  it('has no standalone theme button in the header; the theme switch lives in the menu under a Preferences heading', () => {
+    expect(html).not.toContain('aqp-theme-toggle');
+    expect(html).not.toContain('results-theme-toggle');
+    expect(html).toMatch(/<h2[^>]*id="results-menu-heading-preferences"[^>]*class="nav-heading"/);
+    expect(html).toContain('aria-labelledby="results-menu-heading-preferences"');
+    expect(html).toContain('(click)="toggleAppearance()"');
+    expect(html).toContain('{{ appearanceLabel() }}');
   });
 
   it('the menu items keep their handlers and visible text', () => {

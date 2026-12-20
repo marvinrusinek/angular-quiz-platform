@@ -14,9 +14,9 @@
   <!-- Custom Header to ensure Grid Layout works perfectly -->
   <div class="results-header">
     <!-- HAMBURGER MENU (Left) -->
-    <!-- LEFT: the hamburger first, the shared theme toggle immediately to its right (Tab order follows the visual order). -->
+    <!-- LEFT: the hamburger. The theme switch lives inside its menu (Preferences > Appearance), as on Quiz Selection. -->
     <div class="header-left">
-    <div class="hamburger-menu">
+    <div class="hamburger-menu" (focusout)="onMenuFocusOut($event)">
       <button 
         #menuToggle
         class="hamburger-btn" 
@@ -101,10 +101,34 @@
             <span class="nav-icon" aria-hidden="true">🔙</span>
             <span i18n>Return to Quiz Selection</span>
           </button>
+
+          <!-- Same section as the Quiz Selection menu: a real heading, then the Appearance entry (moon + Dark Mode / sun + Light Mode). -->
+          <div
+            role="group"
+            class="nav-group"
+            aria-labelledby="results-menu-heading-preferences"
+          >
+            <h2
+              id="results-menu-heading-preferences"
+              class="nav-heading"
+              i18n
+            >
+              Preferences
+            </h2>
+            <button
+              type="button"
+              class="nav-item"
+              (click)="toggleAppearance()"
+            >
+              <span class="nav-icon" aria-hidden="true">
+                <mat-icon [svgIcon]="themeService.icon()"></mat-icon>
+              </span>
+              <span>{{ appearanceLabel() }}</span>
+            </button>
+          </div>
         </nav>
       }
     </div>
-    <aqp-theme-toggle class="results-theme-toggle" />
     </div>
 
     <!-- TITLE (Center) -->

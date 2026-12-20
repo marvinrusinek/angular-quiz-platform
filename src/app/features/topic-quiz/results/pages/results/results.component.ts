@@ -24,7 +24,8 @@ import { TopicPerformanceHistoryService } from '@features/progress/services/topi
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatExpansionModule } from '@angular/material/expansion';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
+import { DomSanitizer } from '@angular/platform-browser';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
 import {
@@ -71,7 +72,7 @@ import {
 } from '@features/topic-quiz/results/services/review-reveal.service';
 import { norm } from '@shared/utils/text-norm';
 import { ThemeService } from '@shared/services/ui/theme.service';
-import { ThemeToggleComponent } from '@shared/ui/theme-toggle/theme-toggle.component';
+import { registerThemeIcons } from '@shared/ui/theme-toggle/theme-icons';
 
 import { QuizCompletionService } from '@features/progress/services/quiz-completion.service';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
@@ -103,7 +104,6 @@ import { swallow } from '@shared/utils/error-logging';
     MatIconModule,
     MatTooltipModule,
     NgTemplateOutlet,
-    ThemeToggleComponent,
     AchievementUnlockedComponent,
     AchievementsCatalogComponent,
     ScrollDownIndicatorComponent,
@@ -140,7 +140,17 @@ export class ResultsComponent implements OnInit {
   private readonly topicPerformanceHistory = inject(
     TopicPerformanceHistoryService
   );
-  private readonly themeService = inject(ThemeService);
+  readonly themeService = inject(ThemeService);
+  // The Appearance entry shows the bundled moon/sun SVG (the icon font has no dark_mode/light_mode glyphs); idempotent, shared with the other theme controls.
+  private readonly themeIcons = registerThemeIcons(
+    inject(MatIconRegistry),
+    inject(DomSanitizer)
+  );
+
+  /** The Appearance entry names the mode it SWITCHES TO, like the Quiz Selection menu. */
+  readonly appearanceLabel = computed(() =>
+    this.themeService.isDark() ? $localize`Light Mode` : $localize`Dark Mode`
+  );
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly cdRef = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
@@ -537,6 +547,24 @@ export class ResultsComponent implements OnInit {
     afterNextRender(() => this.menuToggle()?.nativeElement.focus(), {
       injector: this.injector
     });
+  }
+
+  /** Switch the theme from the menu, then close it and return focus to the toggle (as Quiz Selection does). */
+  toggleAppearance(): void {
+    this.themeService.toggle();
+    this.closeMenuKeepingFocus();
+  }
+
+  /**
+   * Focus left the menu: close it WITHOUT moving focus. This is the Quiz Selection menu's exit (its `onFocusOut`), reused as is. In Narrator
+   * Scan Mode, Down Arrow past the last entry (Appearance) moves to the next focusable element, the tabindex=-1 Results heading, which takes
+   * real focus; that focusout closes the menu and the reading position stays on the heading. A Tab past the last entry or a Shift+Tab back out
+   * closes it the same way. A null relatedTarget (the window losing focus) is ignored.
+   */
+  onMenuFocusOut(event: FocusEvent): void {
+    if (!this.menuOpen()) return;
+    const next = event.relatedTarget as Node | null;
+    if (next && !(event.currentTarget as HTMLElement).contains(next)) this.closeMenu();
   }
 
   /** Escape closes the open menu (keyboard accessibility), nothing more. */

@@ -63,16 +63,11 @@ mat-card {
   // ============================================================
   // HAMBURGER MENU (Left)
   // ===========================================================
-  // The hamburger and the theme toggle, side by side (the toggle keeps its own 36px size).
   .header-left {
     display: flex;
     align-items: center;
     gap: 8px;
     justify-self: start;
-
-    .results-theme-toggle {
-      flex: none;
-    }
   }
 
   .hamburger-menu {
@@ -145,6 +140,7 @@ mat-card {
       z-index: 1000;
 
       .nav-item {
+        position: relative;
         display: flex;
         align-items: center;
         gap: 16px;
@@ -173,16 +169,75 @@ mat-card {
         &:hover {
           background: rgba(vars.$dodger-blue, 0.08);
           color: vars.$dodger-blue;
-          padding-left: 24px;
         }
 
+        // The current section: tinted and bold. The bar no longer marks it; the bar follows hover and focus (as on Quiz Selection).
         &.active {
           background: rgba(vars.$dodger-blue, 0.12);
           color: vars.$dodger-blue;
           font-weight: 700;
-          border-left: 5px solid vars.$dodger-blue;
-          padding-left: 15px;
         }
+
+        // The moving vertical indicator, the same as the Quiz Selection menu's: every entry draws its own bar, hidden until the entry is hovered
+        // or focused (keyboard, or a screen reader's focus, so :focus and not :focus-visible). CSS only, no markup or script.
+        &::before {
+          content: '';
+          position: absolute;
+          left: 0;
+          top: 9px;
+          bottom: 9px;
+          width: 4px;
+          border-radius: 4px;
+          background: linear-gradient(180deg, #5b34d8, #22d3ee);
+          opacity: 0;
+          transform: scaleY(0.4);
+          transition:
+            opacity 0.15s ease,
+            transform 0.15s ease;
+          pointer-events: none;
+        }
+
+        &:hover::before,
+        &:focus::before {
+          opacity: 1;
+          transform: none;
+        }
+
+        &:focus-visible {
+          outline: 3px solid vars.$dodger-blue;
+          outline-offset: -3px;
+        }
+      }
+
+      // While nothing in the menu is hovered or focused (also each time it is reopened), the bar sits beside the first entry.
+      &:not(:has(.nav-item:hover, .nav-item:focus)) > .nav-item:first-of-type::before {
+        opacity: 1;
+        transform: none;
+      }
+
+      // One bar at a time: a hovered entry wins over a keyboard focus left on another entry.
+      &:has(.nav-item:hover) .nav-item:focus:not(:hover)::before {
+        opacity: 0;
+        transform: scaleY(0.4);
+      }
+
+      // PREFERENCES: a real heading (its own reading stop in Narrator Scan Mode, never focusable), like the Quiz Selection sections.
+      .nav-heading {
+        margin: 0;
+        padding: 10px 20px 4px;
+        font-family: 'Roboto', sans-serif;
+        font-size: 11.5px;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--nav-item-color, #{vars.$dark-blue});
+        opacity: 0.75;
+        background: none;
+        -webkit-text-fill-color: currentColor;
+      }
+
+      .nav-group .nav-item {
+        border-bottom: none;
       }
 
       .nav-divider {
@@ -208,6 +263,12 @@ mat-card {
   // TITLE (Center)
   // ============================================================
   .results-title {
+    // The heading takes programmatic focus (the first result load, and Narrator's Down Arrow out of the menu): it is not a control, so no ring
+    // (as .qd-hero__title on Quiz Selection).
+    &:focus-visible {
+      outline: none;
+    }
+
     font-family: 'Roboto', arial, sans-serif;
     font-size: 80px !important; // Reduced from 140px
     font-style: italic;

@@ -182,6 +182,46 @@ describe('Results hamburger menu — focus management', () => {
       expect(toggle().hasAttribute('aria-controls')).toBe(false);
     });
 
+    it('Preferences > Appearance switches the theme, closes the menu and returns focus to the toggle', () => {
+      const themeService = results.themeService as unknown as { toggle: jest.Mock };
+      themeService.toggle = jest.fn();
+      open();
+      expect(host.querySelector('#results-menu-heading-preferences')?.textContent?.trim()).toBe('Preferences');
+      item('Dark Mode').focus();
+      item('Dark Mode').click();
+      settle();
+      expect(themeService.toggle).toHaveBeenCalledTimes(1);
+      expect(menu()).toBeNull();
+      expect(document.activeElement).toBe(toggle());
+    });
+
+    it('Narrator Down Arrow past the last entry: focus moves to the Results heading, the menu closes and focus STAYS on the heading', () => {
+      const heading = host.querySelector<HTMLElement>('h1.results-title')!;
+      expect(heading.getAttribute('tabindex')).toBe('-1');
+      open();
+      item('Dark Mode').focus();
+      heading.focus();
+      settle();
+      expect(menu()).toBeNull();
+      expect(toggle().getAttribute('aria-expanded')).toBe('false');
+      expect(document.activeElement).toBe(heading);
+    });
+
+    it('Tab past the last entry closes the menu without stealing focus; moving between entries keeps it open', () => {
+      open();
+      item('Quiz Review').focus();
+      item('Dark Mode').focus();
+      settle();
+      expect(menu()).not.toBeNull();
+      const outside = document.createElement('button');
+      document.body.appendChild(outside);
+      outside.focus();
+      settle();
+      expect(menu()).toBeNull();
+      expect(document.activeElement).toBe(outside);
+      outside.remove();
+    });
+
     it('still switches the section and scrolls to the top, as before', () => {
       open();
       item('Quiz Review').click();

@@ -5,9 +5,7 @@ import { of, throwError } from 'rxjs';
 
 import { INTERVIEW_API_BASE_URL } from '@core/tokens/api-base-url.token';
 import type {
-  ActiveInterviewSessionDto,
   CreateInterviewSessionRequest,
-  InterviewResultDto,
   SaveInterviewAnswerRequest,
   SaveInterviewAnswerResponse,
   SetReviewFlagRequest,
@@ -20,6 +18,12 @@ import type {
 } from '@shared/models/interview/interview-view-models';
 import { InterviewApiError, toInterviewApiError } from './interview-api.errors';
 import { toResultViewModel, toSessionViewModel } from './interview-api.mappers';
+import {
+  parseActiveSession,
+  parseResult,
+  parseReviewFlagResponse,
+  parseSaveAnswerResponse
+} from './interview-api.validators';
 import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
 import { apiContext } from '@core/http/api-target';
 
@@ -49,6 +53,9 @@ export interface CreatedInterviewSession {
   /** Returned by creation ONLY. The caller stores it; it is never logged. */
   readonly sessionToken: string;
 }
+
+/** The one place a result body is validated and mapped: `getResult`, `submitSession` and `resultResource` all use it. */
+const toValidatedResult = (body: unknown) => toResultViewModel(parseResult(body));
 
 @Service()
 export class InterviewApiService {
@@ -113,13 +120,14 @@ export class InterviewApiService {
       ? new HttpHeaders({ 'Idempotency-Key': idempotencyKey })
       : undefined;
     return this.http
-      .post<ActiveInterviewSessionDto>(
+      .post<unknown>(
         `${this.baseUrl}/interview-sessions`,
         request,
         { context: apiContext('spring'), headers }
       )
       .pipe(
-        map((dto) => {
+        map((body) => {
+          const dto = parseActiveSession(body);
           if (!dto.sessionToken) {
             // Without a token the session is unusable; fail loudly rather than
             // storing a half-reference the user can never resume.
@@ -165,12 +173,12 @@ export class InterviewApiService {
   ): Observable<InterviewSessionViewModel> {
     if (!this.configured) return this.notConfigured();
     return this.http
-      .get<ActiveInterviewSessionDto>(this.sessionUrl(sessionId), {
+      .get<unknown>(this.sessionUrl(sessionId), {
         context: apiContext('spring'),
         headers: this.auth(token)
       })
       .pipe(
-        map(toSessionViewModel),
+        map((body) => toSessionViewModel(parseActiveSession(body))),
         catchError((err: unknown) => throwError(() => toInterviewApiError(err)))
       );
   }
@@ -187,12 +195,13 @@ export class InterviewApiService {
     };
 
     return this.http
-      .put<SaveInterviewAnswerResponse>(
+      .put<unknown>(
         `${this.sessionUrl(sessionId)}/answers/${encodeURIComponent(questionId)}`,
         body,
         { context: apiContext('spring'), headers: this.auth(token) }
       )
       .pipe(
+        map(parseSaveAnswerResponse),
         catchError((err: unknown) => throwError(() => toInterviewApiError(err)))
       );
   }
@@ -208,12 +217,13 @@ export class InterviewApiService {
     const body: SetReviewFlagRequest = { flagged };
 
     return this.http
-      .put<SetReviewFlagResponse>(
+      .put<unknown>(
         `${this.sessionUrl(sessionId)}/review/${encodeURIComponent(questionId)}`,
         body,
         { context: apiContext('spring'), headers: this.auth(token) }
       )
       .pipe(
+        map(parseReviewFlagResponse),
         catchError((err: unknown) => throwError(() => toInterviewApiError(err)))
       );
   }
@@ -225,13 +235,13 @@ export class InterviewApiService {
   ): Observable<InterviewResultViewModel> {
     if (!this.configured) return this.notConfigured();
     return this.http
-      .post<InterviewResultDto>(
+      .post<unknown>(
         `${this.sessionUrl(sessionId)}/submit`,
         {},
         { context: apiContext('spring'), headers: this.auth(token) }
       )
       .pipe(
-        map(toResultViewModel),
+        map(toValidatedResult),
         catchError((err: unknown) => throwError(() => toInterviewApiError(err)))
       );
   }
@@ -242,12 +252,12 @@ export class InterviewApiService {
   ): Observable<InterviewResultViewModel> {
     if (!this.configured) return this.notConfigured();
     return this.http
-      .get<InterviewResultDto>(`${this.sessionUrl(sessionId)}/result`, {
+      .get<unknown>(`${this.sessionUrl(sessionId)}/result`, {
         context: apiContext('spring'),
         headers: this.auth(token)
       })
       .pipe(
-        map(toResultViewModel),
+        map(toValidatedResult),
         catchError((err: unknown) => throwError(() => toInterviewApiError(err)))
       );
   }
@@ -276,7 +286,7 @@ export class InterviewApiService {
           context: apiContext('spring')
         };
       },
-      { parse: (body) => toResultViewModel(body as InterviewResultDto) }
+      { parse: toValidatedResult }
     );
   }
 

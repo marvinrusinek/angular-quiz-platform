@@ -432,6 +432,61 @@ describe('resultResource (the reactive getResult)', () => {
   });
 });
 
+describe('response bodies are validated before any mapper or state sees them (T11)', () => {
+  const code = (obs: import('rxjs').Observable<unknown>): Promise<string> =>
+    new Promise((resolve) =>
+      obs.subscribe({ next: () => resolve('NO ERROR'), error: (e: InterviewApiError) => resolve(e.code) })
+    );
+
+  it('createSession rejects a malformed session body as UNKNOWN (retryable), never as a half-built session', async () => {
+    const outcome = code(api.createSession({ mode: 'custom', difficulty: 'mixed', topicIds: ['rxjs'], questionCount: 2 }));
+    http.expectOne(`${BASE}/interview-sessions`).flush({ ...activeDto(), questions: 'nope' });
+    expect(await outcome).toBe('UNKNOWN');
+  });
+
+  it('resumeSession rejects a nested wrong type', async () => {
+    const dto = activeDto() as unknown as { questions: { options: { optionId: unknown }[] }[] };
+    dto.questions[0].options[0].optionId = '101';
+    const outcome = code(api.resumeSession(SESSION, TOKEN));
+    http.expectOne(`${BASE}/interview-sessions/${SESSION}`).flush(dto);
+    expect(await outcome).toBe('UNKNOWN');
+  });
+
+  it('getResult, submitSession and resultResource all reject the same malformed result', async () => {
+    const bad = { ...resultDto(), performance: { byTopic: 'x' } };
+
+    const a = code(api.getResult(SESSION, TOKEN));
+    http.expectOne(`${BASE}/interview-sessions/${SESSION}/result`).flush(bad);
+    expect(await a).toBe('UNKNOWN');
+
+    const b = code(api.submitSession(SESSION, TOKEN));
+    http.expectOne(`${BASE}/interview-sessions/${SESSION}/submit`).flush(bad);
+    expect(await b).toBe('UNKNOWN');
+
+    const ref = signal({ sessionId: SESSION, token: TOKEN });
+    const resource = TestBed.runInInjectionContext(() => api.resultResource(() => ref()));
+    TestBed.tick();
+    http.expectOne(`${BASE}/interview-sessions/${SESSION}/result`).flush(bad);
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(resource.status()).toBe('error');
+  });
+
+  it('saveAnswer and setReviewFlag reject malformed bodies', async () => {
+    const a = code(api.saveAnswer(SESSION, TOKEN, 'q1', [1]));
+    http.expectOne(`${BASE}/interview-sessions/${SESSION}/answers/q1`).flush({ saved: true, questionId: 'q1' });
+    expect(await a).toBe('UNKNOWN');
+    const b = code(api.setReviewFlag(SESSION, TOKEN, 'q1', true));
+    http.expectOne(`${BASE}/interview-sessions/${SESSION}/review/q1`).flush({ questionId: 'q1', flagged: 'yes' });
+    expect(await b).toBe('UNKNOWN');
+  });
+
+  it('a valid body still passes, and an unknown extra field is ignored', async () => {
+    const outcome = code(api.getResult(SESSION, TOKEN));
+    http.expectOne(`${BASE}/interview-sessions/${SESSION}/result`).flush({ ...resultDto(), futureField: { a: 1 } });
+    expect(await outcome).toBe('NO ERROR');
+  });
+});
+
 describe('the token never appears in a URL', () => {
   it('for any session-scoped call', () => {
     api.resumeSession(SESSION, TOKEN).subscribe();

@@ -1,6 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
 import type { ApiErrorBodyDto } from '@shared/models/api/interview-api.dto';
+import { DtoShapeError } from '@core/http/dto-guards';
+import { swallow } from '@shared/utils/error-logging';
 
 /**
  * Typed Interview API errors.
@@ -68,6 +70,13 @@ function readBackendCode(error: HttpErrorResponse): string {
  */
 export function toInterviewApiError(error: unknown): InterviewApiError {
   if (error instanceof InterviewApiError) return error;
+
+  // A body that failed validation: logged for the developer (dev builds only; the message holds the DTO name and path, never a value),
+  // and reported like any other unexplained failure, as before.
+  if (error instanceof DtoShapeError) {
+    swallow('interview-api#response-shape', error);
+    return new InterviewApiError('UNKNOWN', 0);
+  }
 
   if (!(error instanceof HttpErrorResponse)) {
     return new InterviewApiError('UNKNOWN', 0);

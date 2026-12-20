@@ -8,6 +8,7 @@ import {
   CertificateClaimApiError,
   toCertificateClaimApiError
 } from './certificate-claim-api.errors';
+import { apiContext } from '@core/http/api-target';
 
 /**
  * The ONLY place certificate-claim HTTP calls are made. Node-owned, like
@@ -65,18 +66,24 @@ export class CertificateClaimApiService {
     eligibilitySnapshot: EligibilitySnapshotDto
   ): Observable<void> {
     const url = `${this.apiBaseUrl}/certificate-claims`;
-    return this.http.post(url, { name, email, eligibilitySnapshot }).pipe(
-      map(() => undefined),
-      catchError((err: unknown) => {
-        throw toCertificateClaimApiError(err);
-      })
-    );
+    return this.http
+      .post(
+        url,
+        { name, email, eligibilitySnapshot },
+        { context: apiContext('node') }
+      )
+      .pipe(
+        map(() => undefined),
+        catchError((err: unknown) => {
+          throw toCertificateClaimApiError(err);
+        })
+      );
   }
 
   /** Same request/response shape as submitClaim's initial call — see resendClaim's own anti-enumeration guarantee server-side. */
   resendClaim(email: string): Observable<void> {
     const url = `${this.apiBaseUrl}/certificate-claims/resend`;
-    return this.http.post(url, { email }).pipe(
+    return this.http.post(url, { email }, { context: apiContext('node') }).pipe(
       map(() => undefined),
       catchError((err: unknown) => {
         throw toCertificateClaimApiError(err);
@@ -87,21 +94,29 @@ export class CertificateClaimApiService {
   /** Read-only. Never consumes the token — see this app's confirmation-page design (no auto-verify on load). */
   previewToken(token: string): Observable<PreviewTokenResult> {
     const url = `${this.apiBaseUrl}/certificate-claims/verify/preview`;
-    return this.http.post<PreviewTokenResult>(url, { token }).pipe(
-      catchError((err: unknown) => {
-        throw toCertificateClaimApiError(err);
-      })
-    );
+    return this.http
+      .post<PreviewTokenResult>(url, { token }, { context: apiContext('node') })
+      .pipe(
+        catchError((err: unknown) => {
+          throw toCertificateClaimApiError(err);
+        })
+      );
   }
 
   /** The ONE mutating step — only ever called from an explicit user-triggered button click, never on page load. */
   confirmToken(token: string): Observable<ConfirmedCertificateDto> {
     const url = `${this.apiBaseUrl}/certificate-claims/verify/confirm`;
-    return this.http.post<ConfirmedCertificateDto>(url, { token }).pipe(
-      catchError((err: unknown) => {
-        throw toCertificateClaimApiError(err);
-      })
-    );
+    return this.http
+      .post<ConfirmedCertificateDto>(
+        url,
+        { token },
+        { context: apiContext('node') }
+      )
+      .pipe(
+        catchError((err: unknown) => {
+          throw toCertificateClaimApiError(err);
+        })
+      );
   }
 
   /** Re-fetches the certificate by its long-lived retrieval credential — used on page load/refresh once verified. */
@@ -110,12 +125,14 @@ export class CertificateClaimApiService {
   ): Observable<VerifiedCertificate> {
     const url = `${this.apiBaseUrl}/certificates/me`;
     return this.http
-      .get<{ certificateId: string; recipientName: string; issuedAt: number }>(
-        url,
-        {
-          headers: { Authorization: `Bearer ${retrievalToken}` }
-        }
-      )
+      .get<{
+        certificateId: string;
+        recipientName: string;
+        issuedAt: number;
+      }>(url, {
+        context: apiContext('node'),
+        headers: { Authorization: `Bearer ${retrievalToken}` }
+      })
       .pipe(
         map((dto) => ({
           certificateId: dto.certificateId,

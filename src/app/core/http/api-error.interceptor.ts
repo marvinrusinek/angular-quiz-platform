@@ -6,6 +6,7 @@ import {
   API_BASE_URL,
   INTERVIEW_API_BASE_URL
 } from '@core/tokens/api-base-url.token';
+import { API_TARGET, ApiTarget, matchBackendUrl } from '@core/http/api-target';
 import { swallow } from '@shared/utils/error-logging';
 
 /**
@@ -40,16 +41,21 @@ import { swallow } from '@shared/utils/error-logging';
  * builds, so this introduces no production console noise.
  */
 export const apiErrorInterceptor: HttpInterceptorFn = (req, next) => {
-  const apiBaseUrl = inject(API_BASE_URL);
-  const interviewApiBaseUrl = inject(INTERVIEW_API_BASE_URL);
+  const bases: Record<ApiTarget, string> = {
+    node: inject(API_BASE_URL),
+    spring: inject(INTERVIEW_API_BASE_URL)
+  };
 
-  // Only requests to one of THIS app's own backend APIs are observed. An
-  // empty base (that API not configured for this build) must never match
-  // every request via an empty-string prefix.
-  const matchedBase = [apiBaseUrl, interviewApiBaseUrl].find(
-    (base) => base && req.url.startsWith(base)
+  // Only requests to one of THIS app's own backend APIs are observed, and the real URL decides (parsed origin and path boundary, see
+  // matchBackendUrl), never a string prefix. API_TARGET is only a hint from the calling service: a tag that disagrees with the URL, an
+  // unrelated destination and a backend that is not configured in this build (empty base) are all simply not observed. In every case the
+  // request goes out untouched.
+  const observed = resolveObservedBackend(
+    req.url,
+    req.context.get(API_TARGET),
+    bases
   );
-  if (!matchedBase) {
+  if (!observed) {
     return next(req);
   }
 
@@ -58,7 +64,7 @@ export const apiErrorInterceptor: HttpInterceptorFn = (req, next) => {
       if (error instanceof HttpErrorResponse) {
         swallow('apiErrorInterceptor', {
           method: req.method,
-          path: requestPath(req.url, matchedBase),
+          path: observed.path,
           status: error.status,
           classification: classifyStatus(error.status)
         });
@@ -70,12 +76,25 @@ export const apiErrorInterceptor: HttpInterceptorFn = (req, next) => {
   );
 };
 
-/** Strip the matched base URL and any query string; query params may carry sensitive values. */
-function requestPath(url: string, apiBaseUrl: string): string {
-  const withoutBase = url.startsWith(apiBaseUrl)
-    ? url.slice(apiBaseUrl.length)
-    : url;
-  return withoutBase.split('?')[0];
+/**
+ * Which backend, if any, is this request really for, and what is its path below that backend's base (query string dropped; query params may
+ * carry sensitive values)? A tagged request is checked against the tagged backend only (a mismatch means not observed); an untagged request
+ * falls back to the URL alone, Node first and then Spring, exactly as before but with the strict URL match.
+ */
+function resolveObservedBackend(
+  url: string,
+  tag: ApiTarget | null,
+  bases: Record<ApiTarget, string>
+): { readonly target: ApiTarget; readonly path: string } | null {
+  if (tag) {
+    const path = matchBackendUrl(url, bases[tag] ?? '');
+    return path === null ? null : { target: tag, path };
+  }
+  for (const target of ['node', 'spring'] as const) {
+    const path = matchBackendUrl(url, bases[target]);
+    if (path !== null) return { target, path };
+  }
+  return null;
 }
 
 /** A coarse, non-sensitive failure classification for diagnostics only. */

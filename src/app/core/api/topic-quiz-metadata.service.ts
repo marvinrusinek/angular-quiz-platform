@@ -5,6 +5,7 @@ import { catchError, map, shareReplay, tap } from 'rxjs/operators';
 
 import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { QUIZ_CATALOG_METADATA } from '@shared/data/quiz-catalog-metadata';
+import { apiContext } from '@core/http/api-target';
 
 /**
  * PUBLIC quiz metadata from `GET /api/quizzes`.
@@ -163,7 +164,9 @@ export class TopicQuizMetadataService {
     if (this.inFlight) return this.inFlight;
 
     this.inFlight = this.http
-      .get<QuizMetadataListBody>(`${this.apiBaseUrl}/quizzes`)
+      .get<QuizMetadataListBody>(`${this.apiBaseUrl}/quizzes`, {
+        context: apiContext('node')
+      })
       .pipe(
         map((body) => body?.quizzes ?? []),
         tap((entries) => this.applyEntries(entries)),

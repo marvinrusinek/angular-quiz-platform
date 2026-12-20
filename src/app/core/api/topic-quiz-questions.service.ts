@@ -4,6 +4,7 @@ import { Observable, throwError } from 'rxjs';
 import { catchError, map, shareReplay } from 'rxjs/operators';
 
 import { API_BASE_URL } from '@core/tokens/api-base-url.token';
+import { apiContext } from '@core/http/api-target';
 
 /**
  * Topic Quiz question loading from the private API.
@@ -165,20 +166,22 @@ export class TopicQuizQuestionsService {
 
     const url = `${this.apiBaseUrl}/quizzes/${encodeURIComponent(quizId)}/questions`;
 
-    const request = this.http.get<TopicQuizQuestionsDto>(url).pipe(
-      map((body) => this.toViews(body)),
-      catchError((err: unknown) => {
-        // A failure is NOT cached — the next attempt re-requests. Caching it
-        // would make one flaky response permanent for the session.
-        this.cache.delete(quizId);
-        return throwError(() =>
-          err instanceof TopicQuizQuestionsError
-            ? err
-            : new TopicQuizQuestionsError('Could not load questions')
-        );
-      }),
-      shareReplay({ bufferSize: 1, refCount: false })
-    );
+    const request = this.http
+      .get<TopicQuizQuestionsDto>(url, { context: apiContext('node') })
+      .pipe(
+        map((body) => this.toViews(body)),
+        catchError((err: unknown) => {
+          // A failure is NOT cached — the next attempt re-requests. Caching it
+          // would make one flaky response permanent for the session.
+          this.cache.delete(quizId);
+          return throwError(() =>
+            err instanceof TopicQuizQuestionsError
+              ? err
+              : new TopicQuizQuestionsError('Could not load questions')
+          );
+        }),
+        shareReplay({ bufferSize: 1, refCount: false })
+      );
 
     this.cache.set(quizId, request);
     return request;

@@ -12,6 +12,7 @@ import {
   type QuestionCheckResult,
   type QuestionExpiredResult
 } from './question-verdict.types';
+import { apiContext } from '@core/http/api-target';
 
 /**
  * The production verdict source: `POST /api/quizzes/:quizId/check`.
@@ -66,7 +67,7 @@ export class ApiTopicQuizVerdictAdapter implements TopicQuizVerdictAdapter {
           // rendered order — the server resolves both question and options from
           // these strings.
           { questionText, selectedOptionTexts: [...selectedOptionTexts] },
-          { headers }
+          { context: apiContext('node'), headers }
         )
       )
       .pipe(

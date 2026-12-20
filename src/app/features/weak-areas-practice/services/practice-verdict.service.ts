@@ -9,6 +9,7 @@ import {
   QuestionVerdictError,
   type QuestionCheckResult
 } from '@features/topic-quiz/session/services/verdict/question-verdict.types';
+import { apiContext } from '@core/http/api-target';
 
 /**
  * The correctness authority for Weak Areas Practice.
@@ -168,7 +169,7 @@ export class PracticeVerdictService {
         this.http.post<QuestionCheckResult>(
           url,
           { questionText, selectedOptionTexts: [...selectedOptionTexts] },
-          { headers }
+          { context: apiContext('node'), headers }
         )
       )
       .pipe(

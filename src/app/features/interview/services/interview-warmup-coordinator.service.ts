@@ -11,6 +11,7 @@ import {
 } from 'rxjs';
 
 import { INTERVIEW_API_BASE_URL } from '@core/tokens/api-base-url.token';
+import { apiContext } from '@core/http/api-target';
 
 /**
  * App-lifecycle-scoped coordinator for the Spring free-tier container
@@ -93,27 +94,29 @@ export class InterviewWarmupCoordinatorService {
     if (this.inFlight) return this.inFlight;
 
     let ok = false;
-    this.inFlight = this.http.get(`${this.baseUrl}/health`).pipe(
-      map(() => undefined),
-      tap(() => {
-        ok = true;
-      }),
-      catchError(() => of(undefined)),
-      finalize(() => {
-        if (ok) {
-          // Success is permanent for this application lifecycle — no
-          // in-memory reset short of a full reload creates a fresh
-          // coordinator instance.
-          this.succeeded = true;
-        } else {
-          // Failure/timeout is NEVER cached — clear so exactly one later
-          // caller can retry. Deliberately not `succeeded = false` (it
-          // already is) — this only ever needs to clear `inFlight`.
-          this.inFlight = null;
-        }
-      }),
-      shareReplay({ bufferSize: 1, refCount: false })
-    );
+    this.inFlight = this.http
+      .get(`${this.baseUrl}/health`, { context: apiContext('spring') })
+      .pipe(
+        map(() => undefined),
+        tap(() => {
+          ok = true;
+        }),
+        catchError(() => of(undefined)),
+        finalize(() => {
+          if (ok) {
+            // Success is permanent for this application lifecycle — no
+            // in-memory reset short of a full reload creates a fresh
+            // coordinator instance.
+            this.succeeded = true;
+          } else {
+            // Failure/timeout is NEVER cached — clear so exactly one later
+            // caller can retry. Deliberately not `succeeded = false` (it
+            // already is) — this only ever needs to clear `inFlight`.
+            this.inFlight = null;
+          }
+        }),
+        shareReplay({ bufferSize: 1, refCount: false })
+      );
     return this.inFlight;
   }
 }

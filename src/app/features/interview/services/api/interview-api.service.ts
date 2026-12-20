@@ -21,6 +21,7 @@ import type {
 import { InterviewApiError, toInterviewApiError } from './interview-api.errors';
 import { toResultViewModel, toSessionViewModel } from './interview-api.mappers';
 import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
+import { apiContext } from '@core/http/api-target';
 
 /**
  * The ONLY place Interview SESSION-LIFECYCLE HTTP calls are made — create,
@@ -115,7 +116,7 @@ export class InterviewApiService {
       .post<ActiveInterviewSessionDto>(
         `${this.baseUrl}/interview-sessions`,
         request,
-        { headers }
+        { context: apiContext('spring'), headers }
       )
       .pipe(
         map((dto) => {
@@ -150,10 +151,12 @@ export class InterviewApiService {
    */
   warmUp(): Observable<void> {
     if (!this.configured) return of(undefined);
-    return this.http.get(`${this.baseUrl}/health`).pipe(
-      map(() => undefined),
-      catchError(() => of(undefined))
-    );
+    return this.http
+      .get(`${this.baseUrl}/health`, { context: apiContext('spring') })
+      .pipe(
+        map(() => undefined),
+        catchError(() => of(undefined))
+      );
   }
 
   resumeSession(
@@ -163,6 +166,7 @@ export class InterviewApiService {
     if (!this.configured) return this.notConfigured();
     return this.http
       .get<ActiveInterviewSessionDto>(this.sessionUrl(sessionId), {
+        context: apiContext('spring'),
         headers: this.auth(token)
       })
       .pipe(
@@ -186,7 +190,7 @@ export class InterviewApiService {
       .put<SaveInterviewAnswerResponse>(
         `${this.sessionUrl(sessionId)}/answers/${encodeURIComponent(questionId)}`,
         body,
-        { headers: this.auth(token) }
+        { context: apiContext('spring'), headers: this.auth(token) }
       )
       .pipe(
         catchError((err: unknown) => throwError(() => toInterviewApiError(err)))
@@ -207,7 +211,7 @@ export class InterviewApiService {
       .put<SetReviewFlagResponse>(
         `${this.sessionUrl(sessionId)}/review/${encodeURIComponent(questionId)}`,
         body,
-        { headers: this.auth(token) }
+        { context: apiContext('spring'), headers: this.auth(token) }
       )
       .pipe(
         catchError((err: unknown) => throwError(() => toInterviewApiError(err)))
@@ -224,7 +228,7 @@ export class InterviewApiService {
       .post<InterviewResultDto>(
         `${this.sessionUrl(sessionId)}/submit`,
         {},
-        { headers: this.auth(token) }
+        { context: apiContext('spring'), headers: this.auth(token) }
       )
       .pipe(
         map(toResultViewModel),
@@ -239,6 +243,7 @@ export class InterviewApiService {
     if (!this.configured) return this.notConfigured();
     return this.http
       .get<InterviewResultDto>(`${this.sessionUrl(sessionId)}/result`, {
+        context: apiContext('spring'),
         headers: this.auth(token)
       })
       .pipe(

@@ -9,6 +9,7 @@ import {
   type QuestionExpiredResult
 } from './question-verdict.types';
 import { API_BASE_URL } from '@core/tokens/api-base-url.token';
+import { apiContext } from '@core/http/api-target';
 
 /**
  * Topic Quiz attempt and per-question timing receipts.
@@ -133,7 +134,11 @@ export class TopicQuizAttemptService {
       this.attempt$ = this.http
         .post<{
           attemptReceipt: string;
-        }>(`${this.baseUrl(quizId)}/attempts`, {})
+        }>(
+          `${this.baseUrl(quizId)}/attempts`,
+          {},
+          { context: apiContext('node') }
+        )
         .pipe(
           map((body) => body.attemptReceipt),
           tap((receipt) => {
@@ -170,7 +175,10 @@ export class TopicQuizAttemptService {
         this.http.post<QuestionStartResponse>(
           `${this.baseUrl(quizId)}/questions/start`,
           { questionText },
-          { headers: { 'X-Attempt-Receipt': attemptReceipt } }
+          {
+            context: apiContext('node'),
+            headers: { 'X-Attempt-Receipt': attemptReceipt }
+          }
         )
       ),
       map((body) => {
@@ -269,7 +277,10 @@ export class TopicQuizAttemptService {
       .post<QuestionCheckResult>(
         `${this.baseUrl(quizId)}/check`,
         { questionText, selectedOptionTexts: [] },
-        { headers: { 'X-Question-Receipt': issued.receipt } }
+        {
+          context: apiContext('node'),
+          headers: { 'X-Question-Receipt': issued.receipt }
+        }
       )
       .pipe(
         map((result) => {
@@ -397,6 +408,7 @@ export class TopicQuizAttemptService {
         `${this.baseUrl(quizId)}/attempts/finalize`,
         {},
         {
+          context: apiContext('node'),
           headers: {
             'X-Attempt-Receipt': credentials.attemptReceipt,
             'X-Finalization-Proof': credentials.proof
@@ -472,6 +484,7 @@ export class TopicQuizAttemptService {
             `${this.baseUrl(quizId)}/review`,
             {},
             {
+              context: apiContext('node'),
               headers: {
                 'X-Attempt-Receipt': credentials.attemptReceipt,
                 'X-Attempt-Finalization': finalization
@@ -578,7 +591,10 @@ export class TopicQuizAttemptService {
         this.http.post<QuestionStartResponse>(
           `${this.baseUrl(quizId)}/questions/start`,
           { questionText },
-          { headers: { 'X-Attempt-Receipt': attemptReceipt } }
+          {
+            context: apiContext('node'),
+            headers: { 'X-Attempt-Receipt': attemptReceipt }
+          }
         )
       ),
       switchMap((body) =>
@@ -608,7 +624,9 @@ export class TopicQuizAttemptService {
     if (cached) return cached;
 
     const request$ = this.http
-      .post<{ attemptReceipt: string }>(`${this.baseUrl(quizId)}/attempts`, {})
+      .post<{
+        attemptReceipt: string;
+      }>(`${this.baseUrl(quizId)}/attempts`, {}, { context: apiContext('node') })
       .pipe(
         map((body) => body.attemptReceipt),
         catchError((err: unknown) => {

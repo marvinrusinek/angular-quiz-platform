@@ -5,6 +5,7 @@ import { catchError, map } from 'rxjs/operators';
 
 import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import type { Resource } from '@shared/models';
+import { apiContext } from '@core/http/api-target';
 
 /**
  * The Results-page "Brush up your knowledge" links, from the private API.
@@ -75,15 +76,17 @@ export class TopicQuizResourcesService {
 
     const url = `${this.apiBaseUrl}/quizzes/${encodeURIComponent(quizId)}/resources`;
 
-    return this.http.get<QuizResourcesBody>(url).pipe(
-      map(
-        (body): ResourcesResult => ({
-          status: 'ok',
-          resources: this.toResources(body)
-        })
-      ),
-      catchError(() => of<ResourcesResult>({ status: 'failed' }))
-    );
+    return this.http
+      .get<QuizResourcesBody>(url, { context: apiContext('node') })
+      .pipe(
+        map(
+          (body): ResourcesResult => ({
+            status: 'ok',
+            resources: this.toResources(body)
+          })
+        ),
+        catchError(() => of<ResourcesResult>({ status: 'failed' }))
+      );
   }
 
   /**

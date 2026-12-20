@@ -9,7 +9,7 @@ import {
   provideHttpClient,
   withInterceptors
 } from '@angular/common/http';
-import { firstValueFrom } from 'rxjs';
+import { Observable, firstValueFrom } from 'rxjs';
 
 import {
   API_BASE_URL,
@@ -18,6 +18,7 @@ import {
   INTERVIEW_PROD_API_BASE_URL
 } from '@core/tokens/api-base-url.token';
 import { apiErrorInterceptor } from '@core/http/api-error.interceptor';
+import { API_TARGET, apiContext } from '@core/http/api-target';
 
 const BASE = 'http://api.test/api';
 const INTERVIEW_BASE = 'http://interview-api.test/api';
@@ -201,4 +202,229 @@ describe('apiErrorInterceptor', () => {
   // interceptor's contract is only that it logs THROUGH swallow() and
   // nothing else, which the "never logs ... only method/path/status" test
   // above already proves by forcing the gate open via __swallowVerbose.
+});
+
+describe('apiErrorInterceptor: API_TARGET is a hint, the real URL decides', () => {
+  const NODE = 'http://api.test/api';
+  const SPRING = 'http://interview-api.test/api';
+
+  let http: HttpClient;
+  let backend: HttpTestingController;
+  let logSpy: jest.SpyInstance;
+
+  function setup(
+    bases: { node: string; spring: string } = { node: NODE, spring: SPRING }
+  ): void {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(withInterceptors([apiErrorInterceptor])),
+        provideHttpClientTesting(),
+        { provide: API_BASE_URL, useValue: bases.node },
+        { provide: INTERVIEW_API_BASE_URL, useValue: bases.spring }
+      ]
+    });
+    http = TestBed.inject(HttpClient);
+    backend = TestBed.inject(HttpTestingController);
+  }
+
+  /** Runs one request that fails with a 500; reports whether the interceptor observed it (swallow() logged), what the backend received and what the caller got. */
+  async function failing(url: string, make: () => Observable<unknown>) {
+    logSpy.mockClear();
+    const caught = firstValueFrom(make()).then(
+      () => null,
+      (error: unknown) => error
+    );
+    const req = backend.expectOne(url); // exactly one attempt: no retry
+    req.flush({ message: 'boom' }, { status: 500, statusText: 'Server Error' });
+    const error = (await caught) as HttpErrorResponse;
+    return {
+      observed: logSpy.mock.calls.length > 0,
+      logged: JSON.stringify(logSpy.mock.calls),
+      request: req.request,
+      error
+    };
+  }
+
+  beforeEach(() => {
+    setup();
+    logSpy = jest.spyOn(console, 'debug').mockImplementation(() => undefined);
+    (globalThis as any).__swallowVerbose = true; // force swallow() to log, so "observed" is visible
+  });
+
+  afterEach(() => {
+    backend.verify(); // no request left over and none retried
+    logSpy.mockRestore();
+    delete (globalThis as any).__swallowVerbose;
+  });
+
+  describe('both backends, correctly tagged', () => {
+    it('observes a node-tagged request to the Node backend, logging only its path below the base', async () => {
+      const url = NODE + '/quizzes/di/check?token=secret';
+      const r = await failing(url, () =>
+        http.get(url, { context: apiContext('node') })
+      );
+      expect(r.observed).toBe(true);
+      expect(r.logged).toContain('/quizzes/di/check');
+      expect(r.logged).not.toContain('secret');
+      expect(r.error).toBeInstanceOf(HttpErrorResponse);
+      expect(r.error.status).toBe(500);
+      expect(r.error.error).toEqual({ message: 'boom' });
+    });
+
+    it('observes a spring-tagged request to the Spring backend', async () => {
+      const url = SPRING + '/interview-sessions/is_1';
+      const r = await failing(url, () =>
+        http.get(url, { context: apiContext('spring') })
+      );
+      expect(r.observed).toBe(true);
+      expect(r.logged).toContain('/interview-sessions/is_1');
+      expect(r.error.status).toBe(500);
+    });
+  });
+
+  describe('a tag that disagrees with the URL is ignored (not observed, never blocked or changed)', () => {
+    it('spring tag on a Node URL', async () => {
+      const url = NODE + '/quizzes';
+      const r = await failing(url, () =>
+        http.get(url, { context: apiContext('spring') })
+      );
+      expect(r.observed).toBe(false);
+      expect(r.request.url).toBe(url);
+      expect(r.request.context.get(API_TARGET)).toBe('spring'); // the request was passed on exactly as it was
+      expect(r.error.status).toBe(500);
+      expect(r.error.error).toEqual({ message: 'boom' });
+    });
+
+    it('node tag on a Spring URL', async () => {
+      const url = SPRING + '/interview-sessions/is_1';
+      const r = await failing(url, () =>
+        http.get(url, { context: apiContext('node') })
+      );
+      expect(r.observed).toBe(false);
+      expect(r.error.status).toBe(500);
+    });
+
+    it('a tag on an unrelated destination', async () => {
+      const url = 'https://cdn.example.com/some-asset.json';
+      const r = await failing(url, () =>
+        http.get(url, { context: apiContext('node') })
+      );
+      expect(r.observed).toBe(false);
+      expect(r.error.status).toBe(500);
+    });
+  });
+
+  describe('deceptive URLs are not observed, tagged or untagged, and still go out untouched', () => {
+    const deceptive: readonly string[] = [
+      'http://api.test.evil.example/api/quizzes', // host that starts with the real host
+      'http://api.test@evil.example/api/quizzes', // user-info that looks like the host
+      'http://api.test:8080/api/quizzes', // another port
+      'http://api.test/api-evil/quizzes', // sibling path sharing the prefix
+      'http://api.test/apis', // longer segment with the same start
+      'http://api.test/api/../admin', // dot-dot escape
+      'https://api.test/api/quizzes' // another scheme
+    ];
+    for (const url of deceptive) {
+      it('untagged: ' + url, async () => {
+        const r = await failing(url, () => http.get(url));
+        expect(r.observed).toBe(false);
+        expect(r.request.url).toBe(url);
+        expect(r.error.status).toBe(500);
+      });
+      it('tagged node: ' + url, async () => {
+        const r = await failing(url, () =>
+          http.get(url, { context: apiContext('node') })
+        );
+        expect(r.observed).toBe(false);
+        expect(r.request.url).toBe(url);
+        expect(r.error.status).toBe(500);
+      });
+    }
+  });
+
+  describe('untagged requests keep a safe URL-based fallback', () => {
+    it('observes an untagged request to the Node backend', async () => {
+      const url = NODE + '/quizzes';
+      const r = await failing(url, () => http.get(url));
+      expect(r.observed).toBe(true);
+      expect(r.logged).toContain('/quizzes');
+    });
+
+    it('observes an untagged request to the Spring backend', async () => {
+      const url = SPRING + '/health';
+      const r = await failing(url, () => http.get(url));
+      expect(r.observed).toBe(true);
+      expect(r.logged).toContain('/health');
+    });
+
+    it('does not observe an untagged request to an unrelated destination', async () => {
+      const url = 'https://cdn.example.com/some-asset.json';
+      const r = await failing(url, () => http.get(url));
+      expect(r.observed).toBe(false);
+    });
+  });
+
+  describe('a backend that is not configured in this build (empty base URL)', () => {
+    it('a tagged request is not observed, and an empty base never matches every URL', async () => {
+      setup({ node: '', spring: SPRING });
+      const url = NODE + '/quizzes';
+      const tagged = await failing(url, () =>
+        http.get(url, { context: apiContext('node') })
+      );
+      expect(tagged.observed).toBe(false);
+      const untagged = await failing(url, () => http.get(url));
+      expect(untagged.observed).toBe(false);
+      const other = await failing('https://cdn.example.com/x', () =>
+        http.get('https://cdn.example.com/x')
+      );
+      expect(other.observed).toBe(false);
+      const spring = await failing(SPRING + '/health', () =>
+        http.get(SPRING + '/health', { context: apiContext('spring') })
+      );
+      expect(spring.observed).toBe(true); // the configured backend is unaffected
+    });
+
+    it('an unset Spring base: a spring-tagged request is not observed', async () => {
+      setup({ node: NODE, spring: '' });
+      const url = SPRING + '/health';
+      const r = await failing(url, () =>
+        http.get(url, { context: apiContext('spring') })
+      );
+      expect(r.observed).toBe(false);
+      expect(r.error.status).toBe(500);
+    });
+  });
+
+  describe('the request itself and its failure are never modified', () => {
+    it('keeps the headers, idempotency key, body and method, logs none of them, and propagates the same error', async () => {
+      const url = SPRING + '/interview-sessions';
+      const body = { difficulty: 'beginner', secretField: 'do-not-log' };
+      const r = await failing(url, () =>
+        http.post(url, body, {
+          context: apiContext('spring'),
+          headers: { 'Idempotency-Key': 'key-123', Authorization: 'Bearer abc' }
+        })
+      );
+      expect(r.observed).toBe(true);
+      expect(r.request.method).toBe('POST');
+      expect(r.request.body).toEqual(body);
+      expect(r.request.headers.get('Idempotency-Key')).toBe('key-123');
+      expect(r.request.headers.get('Authorization')).toBe('Bearer abc');
+      expect(r.logged).not.toContain('key-123');
+      expect(r.logged).not.toContain('Bearer');
+      expect(r.logged).not.toContain('do-not-log');
+      expect(r.error).toBeInstanceOf(HttpErrorResponse);
+      expect(r.error.status).toBe(500);
+    });
+
+    it('a successful response to a tagged request passes through unchanged', async () => {
+      const url = NODE + '/quizzes';
+      const promise = firstValueFrom(
+        http.get(url, { context: apiContext('node') })
+      );
+      backend.expectOne(url).flush({ quizzes: ['x'] });
+      expect(await promise).toEqual({ quizzes: ['x'] });
+    });
+  });
 });

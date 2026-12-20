@@ -119,8 +119,9 @@ test.describe('Timer-expiry FET formatting + Previous-revisit selection message'
     await page.waitForURL(/\/1$/);
     await rows.first().waitFor({ state: 'visible', timeout: 20_000 });
 
-    // Revisit is not a reveal: the heading shows the question, not the FET.
-    await expect(page.locator(HEADING)).toHaveText(cdQuiz.questions[0].questionText, { timeout: 10_000 });
+    // Contract since b9c9a342 / cb465867 (both manually verified): returning to a TIMED-OUT or a CORRECTLY ANSWERED question brings its explanation back; unanswered, wrong and partial questions without an authorized expiry still show the question text.
+    // The question timed out (its verdict is `expired`), so the explanation stays visible on the revisit.
+    await expect(page.locator(HEADING)).toContainText(/correct because/i, { timeout: 10_000 });
     // The message must be the honest "please select" prompt, not a stale
     // "click Next" override, and not "Answered ✓" (it was never answered).
     await expect(page.locator(MSG)).toHaveText('Please select an option to continue...', { timeout: 10_000 });

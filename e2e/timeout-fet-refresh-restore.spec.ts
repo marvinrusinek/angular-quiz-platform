@@ -66,7 +66,7 @@ test.describe('Refresh after a legitimate FET reveal restores the FET, from dura
     expect(afterReload).not.toBe(cdQuiz.questions[0].questionText);
   });
 
-  test('2. expire -> Next -> Previous still shows the question, not the FET (revisit is not a reveal, unaffected by the fix)', async ({ page }) => {
+  test('2. expire -> Next -> Previous still shows its own explanation (a timed-out question keeps its FET on revisit, unaffected by the fix)', async ({ page }) => {
     test.setTimeout(90_000);
     // Public UI, not a direct goto — the Next click after expiry needs a
     // real attempt to persist its unlock (Root Cause A, direct-route P1).
@@ -75,6 +75,7 @@ test.describe('Refresh after a legitimate FET reveal restores the FET, from dura
     await rows.first().waitFor({ state: 'visible', timeout: 20_000 });
 
     await expect(page.locator(HEADING)).toContainText(/correct because/i, { timeout: 60_000 });
+    const expiredFet = (await page.locator(HEADING).innerText()).trim();
 
     await page.locator(NEXT_BTN).click();
     await page.waitForURL(/\/2$/);
@@ -84,11 +85,12 @@ test.describe('Refresh after a legitimate FET reveal restores the FET, from dura
     await page.waitForURL(/\/1$/);
     await rows.first().waitFor({ state: 'visible', timeout: 20_000 });
 
-    await expect(page.locator(HEADING)).toHaveText(cdQuiz.questions[0].questionText, { timeout: 10_000 });
+    // b9c9a342: the timed-out question's explanation comes back with it, the same text the expiry showed.
+    await expect(page.locator(HEADING)).toHaveText(expiredFet, { timeout: 10_000 });
     await expect(page.locator(MSG)).toHaveText('Please select an option to continue...', { timeout: 10_000 });
   });
 
-  test('3. expire -> refresh (FET restored) -> Next -> Previous: still question text, not a leaked FET from the restore', async ({ page }) => {
+  test('3. expire -> refresh (FET restored) -> Next -> Previous: still the same explanation (restored, then revisited), no foreign FET', async ({ page }) => {
     test.setTimeout(90_000);
     // Public UI, not a direct goto — the Next click needs a real attempt to
     // persist its unlock (Root Cause A, direct-route P1).
@@ -101,6 +103,7 @@ test.describe('Refresh after a legitimate FET reveal restores the FET, from dura
     await page.reload();
     await rows.first().waitFor({ state: 'visible', timeout: 20_000 });
     await expect(page.locator(HEADING)).toContainText(/correct because/i, { timeout: 15_000 });
+    const restoredFet = (await page.locator(HEADING).innerText()).trim();
 
     await page.locator(NEXT_BTN).click();
     await page.waitForURL(/\/2$/);
@@ -110,7 +113,8 @@ test.describe('Refresh after a legitimate FET reveal restores the FET, from dura
     await page.waitForURL(/\/1$/);
     await rows.first().waitFor({ state: 'visible', timeout: 20_000 });
 
-    await expect(page.locator(HEADING)).toHaveText(cdQuiz.questions[0].questionText, { timeout: 10_000 });
+    // The explanation restored after the refresh stays with the question across Next and Previous.
+    await expect(page.locator(HEADING)).toHaveText(restoredFet, { timeout: 10_000 });
     await expect(page.locator(MSG)).toHaveText('Please select an option to continue...', { timeout: 10_000 });
   });
 

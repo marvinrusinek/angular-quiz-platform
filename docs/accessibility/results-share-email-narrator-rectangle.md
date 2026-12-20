@@ -22,3 +22,20 @@ Accept (usable by keyboard and Narrator; only the highlight is missing), or sepa
 2. Compare the previous and current sharing implementations.
 3. In an isolated diagnostic variant (live DOM only, no source change), REVERSE the two share links (Email first, Share on X second) to see whether the missing rectangle follows the control (Email) or its position (second consecutive link).
 4. Do not repeat the rejected experiments listed above.
+
+## 2026-12-19 diagnostic experiments A–D (all UNSUCCESSFUL; all reverted, nothing committed or deployed)
+Manual Windows Narrator + Chrome, Scan Mode ON, Down Arrow. In every experiment Share on X passed (full rectangle, rounded focus ring, correct announcement) and Email a Friend failed the rectangle and ring.
+
+| Exp | Change (diagnostic only) | Result for Email a Friend |
+|---|---|---|
+| A | Reversed the DOM and visual order (Email first, Share on X second) | Email still failed in first position; Share on X still passed in second. The problem FOLLOWS THE CONTROL, not the position: the consecutive-link hypothesis alone is insufficient. Announcement was also wrong. |
+| B | Visible label "Send Email" (accessible name follows) | Still failed. Announced "link Send Email". Label wording / Word-unit expansion of "Email a …" is not the cause. |
+| C | Same https x.com href as Share on X (original label, SVG, classes) | Still failed. Announced "link Email a Friend". The `mailto:` scheme is not the cause. |
+| D | Exact structural clone of the Share on X anchor (classes, X SVG, wrappers, attributes); only the label and the mailto href differ. Rendered DOM verified: identical normalized outerHTML, zero computed-style differences on the anchor and all descendants, no pseudo-element differences, identical Material wrappers, 168x44 | Still failed. |
+
+Combined with the earlier findings (yesterday's SVG-instead-of-ligature change, the native `<button>` experiment that produced "Email a button Friend", and UIA inspections showing identical Hyperlink/Text structures and full-control rectangles), order, label wording, href scheme, icon, classes, CSS and DOM/wrapper structure are each ruled out individually. In experiment D only the label text and the href differed from the working control, and B and C already tried each alone; the combination was never tried (label AND mailto together is exactly what D left).
+
+Possibly relevant, unverified: the failure appears tied to something about the Email a Friend link that the DOM/UIA structure does not show (for example how Narrator/Chrome treat a `mailto:` link target, or its label text, in combination). The passive DOM/UIA recorders (`dom-recorder.js`, `focus.exe`) were prepared for a real Narrator session (HWND 1837396) but the owner chose manual comparisons instead and no recording was taken.
+
+## Status
+TODO #79 is PARTIALLY COMPLETE: the Results navigation modernization, X sharing and borders are done and deployed (main 73b4e237 / gh-pages 5cb236d1). The Email a Friend Narrator rectangle, rounded focus ring and announcement issue is OUTSTANDING. Further experimentation stopped for 2026-12-19. Do not retry A–D.

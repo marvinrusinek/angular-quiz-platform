@@ -30,7 +30,7 @@ test.describe('single-source heading (flag on)', () => {
     await page.locator('.option-row').first().waitFor({ state: 'visible', timeout: 20_000 });
   }
 
-  test('single-answer: correct click -> FET; revisit -> question text', async ({ page }) => {
+  test('single-answer: correct click -> FET; revisit -> the same explanation (cb465867)', async ({ page }) => {
     await startTs(page);
     const rows = page.locator('.option-row');
     let h = (await page.locator(HEADING).textContent()) ?? '';
@@ -44,12 +44,11 @@ test.describe('single-source heading (flag on)', () => {
     await page.locator(PREV_BTN).click();
     await expect(page).toHaveURL(/\/1$/);
     await rows.first().waitFor({ state: 'visible' });
-    // Revisit shows question text, not the FET.
-    await expect(page.locator(HEADING)).not.toContainText(/is correct because/i);
-    await expect(page.locator(HEADING)).toContainText(tsQuiz.questions[0].questionText.slice(0, 20));
+    // A correctly answered question brings its explanation back on a revisit (cb465867, manually verified).
+    await expect(page.locator(HEADING)).toContainText(/is correct because/i);
   });
 
-  test('multi-answer: partial keeps question+banner; complete -> FET; revisit -> question', async ({ page }) => {
+  test('multi-answer: partial keeps question+banner; complete -> FET; revisit -> the same explanation (cb465867)', async ({ page }) => {
     await startDi(page);
     const rows = page.locator('.option-row');
     const total = diQuiz.questions.length;
@@ -82,13 +81,13 @@ test.describe('single-source heading (flag on)', () => {
     }
     await expect(page.locator(HEADING)).toContainText(/are correct because/i, { timeout: 8000 });
 
-    // Revisit -> question text.
+    // Revisit -> a fully correct multi-answer question brings its explanation back (cb465867, manually verified).
     await page.locator(NEXT_BTN).click();
     await page.locator('.option-row').first().waitFor({ state: 'visible' });
     await page.locator(PREV_BTN).click();
     await page.locator('.option-row').first().waitFor({ state: 'visible' });
     await page.waitForTimeout(500);
-    await expect(page.locator(HEADING)).not.toContainText(/are correct because/i);
+    await expect(page.locator(HEADING)).toContainText(/are correct because/i);
   });
 
   test('cold-load: deep-link mid-quiz renders question text (no stale FET)', async ({ page }) => {
@@ -122,12 +121,12 @@ test.describe('single-source heading (flag on)', () => {
     await expect(page.locator(HEADING)).toContainText(/is correct because|are correct because/i);
   });
 
-  test('timer expiry -> FET on live view; persists are question-text on revisit', async ({ page }) => {
+  test('timer expiry -> FET on live view; a timed-out question keeps its explanation on revisit (b9c9a342)', async ({ page }) => {
     await startTs(page);
     const rows = page.locator('.option-row');
     // Let Q1's 30s timer expire with no interaction -> live FET.
     await expect(page.locator(HEADING)).toContainText(/is correct because/i, { timeout: 45_000 });
-    // Navigate away and back -> question text on revisit.
+    // Navigate away and back -> the timed-out question's explanation comes back with it (its verdict is expired; b9c9a342, manually verified).
     await page.locator(NEXT_BTN).click();
     await expect(page).toHaveURL(/\/2$/);
     await rows.first().waitFor({ state: 'visible' });
@@ -135,7 +134,7 @@ test.describe('single-source heading (flag on)', () => {
     await expect(page).toHaveURL(/\/1$/);
     await rows.first().waitFor({ state: 'visible' });
     await page.waitForTimeout(500);
-    await expect(page.locator(HEADING)).not.toContainText(/is correct because/i);
+    await expect(page.locator(HEADING)).toContainText(/is correct because/i);
   });
 
   test('reload of an answered question keeps the heading populated (no blank)', async ({ page }) => {

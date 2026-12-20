@@ -146,11 +146,9 @@ test.describe('composed FET survives a real tab switch', () => {
 
 test.describe('revisit navigation does not leak explanations', () => {
   /**
-   * A revisit deliberately shows QUESTION TEXT, not the FET — pinned by
-   * `single-source-heading.spec.ts` ("correct click -> FET; revisit -> question
-   * text") and `heading-model.spec.ts` ("on a revisit the FET is suppressed for
-   * a RESOLVED question"). So the guard here is that the heading returns to the
-   * RIGHT question's text and never to another question's explanation.
+   * A revisit of a CORRECTLY ANSWERED question brings its own explanation back (cb465867, manually verified; the old rule that a revisit always
+   * shows the question text no longer holds for a correct or timed-out question). So the guard here is that the heading returns to the RIGHT
+   * question's explanation and never to another question's.
    */
   test('Next then Previous returns to this question, with no foreign FET', async ({ page }) => {
     // Public UI, not a direct goto — this test's own Next click needs a real
@@ -170,7 +168,9 @@ test.describe('revisit navigation does not leak explanations', () => {
 
     await page.locator(PREV_BTN).click();
 
-    await expect(page.locator(HEADING)).toHaveText(questionText, { timeout: 15_000 });
+    // Q1's OWN explanation, exactly as it was after the correct click (not Q2's, not a placeholder).
+    await expect(page.locator(HEADING)).toHaveText(composed, { timeout: 15_000 });
+    expect(composed).not.toBe(questionText);
 
     const heading = (await page.locator(HEADING).textContent())?.trim() ?? '';
     for (const placeholder of PLACEHOLDERS) expect(heading).not.toMatch(placeholder);

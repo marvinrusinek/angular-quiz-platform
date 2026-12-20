@@ -58,7 +58,7 @@ async function letQ1Expire(page: any) {
   return rows;
 }
 
-test('CASE A: unanswered timeout -> Next -> Previous: no manufactured reveal, stays locked', async ({ page }) => {
+test('CASE A: unanswered timeout -> Next -> Previous: the expiry reveal stays (authorized correct option green), stays locked', async ({ page }) => {
   const rows = await letQ1Expire(page);
 
   await page.locator(NEXT_BTN).click();
@@ -70,18 +70,22 @@ test('CASE A: unanswered timeout -> Next -> Previous: no manufactured reveal, st
   await rows.first().waitFor({ state: 'visible', timeout: 20_000 });
   await page.waitForTimeout(300);
 
-  // The established revisit contract: question text, not the FET.
-  await expect(page.locator(HEADING)).toHaveText(cdQuiz.questions[0].questionText, { timeout: 10_000 });
+  // Contract since b9c9a342 / cb465867 (both manually verified): returning to a TIMED-OUT or a CORRECTLY ANSWERED question brings its explanation back; unanswered, wrong and partial questions without an authorized expiry still show the question text.
+  // Its verdict is `expired`, so the explanation stays visible on the revisit.
+  await expect(page.locator(HEADING)).toContainText(/correct because/i, { timeout: 10_000 });
 
   const classes = await rows.evaluateAll((els: Element[]) => els.map((el) => el.className));
-  for (const cls of classes) {
-    // No manufactured selection or reveal — the user picked nothing.
+  const correctIdxA = cdQuiz.questions[0].options.findIndex((o: any) => o.correct === true);
+  classes.forEach((cls: string, i: number) => {
+    // The user picked nothing: no selection and nothing red.
     expect(cls).not.toMatch(/\bselected\b/);
-    expect(cls).not.toMatch(/\bcorrect-option\b/);
     expect(cls).not.toMatch(/\bincorrect-option\b/);
+    // The expiry reveal persists on a revisit (authorized verdict): the correct option stays green, every other option stays neutral.
+    if (i === correctIdxA) expect(cls).toMatch(/\bcorrect-option\b/);
+    else expect(cls).not.toMatch(/\bcorrect-option\b/);
     // The question is over: every option stays locked, not just visually.
     expect(cls).toMatch(/mat-mdc-radio-disabled/);
-  }
+  });
 
   // A click on a genuinely disabled Material option cannot register at all —
   // Playwright's own actionability check refuses to force it through
@@ -135,7 +139,8 @@ test('CASE B: partial selection before timeout -> Next -> Previous: restores exa
   await rows.first().waitFor({ state: 'visible', timeout: 20_000 });
   await page.waitForTimeout(300);
 
-  await expect(page.locator(HEADING)).not.toContainText(/correct because/i);
+  // A timed-out question (partial multi-answer pick included) brings its explanation back (b9c9a342).
+  await expect(page.locator(HEADING)).toContainText(/correct because/i, { timeout: 10_000 });
 
   const revisitClasses = await rows.evaluateAll((els: Element[]) => els.map((el) => el.className));
 
@@ -145,18 +150,16 @@ test('CASE B: partial selection before timeout -> Next -> Previous: restores exa
     .filter((i) => i >= 0);
   expect(selectedNow).toEqual([pickedIdx]);
 
-  // No UNSELECTED option is painted as an authorized-correct reveal — that
-  // would be the timeout's temporary presentation leaking in, not the user's
-  // own earned state. The user's OWN pick may legitimately still show
-  // correct-option (it colors green the moment a correct option is picked,
-  // independent of timeout — same as any live multi-answer interaction);
-  // what must NOT happen is an option the user never touched being painted
-  // as if it were also picked/correct.
+  // The expiry reveal persists on a revisit (authorized verdict): EVERY authorized correct option is green, picked or not; no other option is; and only the
+  // user's own pick is selected.
+  const gadgetsQ3 = ((quizData as any[]).find((q) => (q.quizId || q.id) === 'fixture-gadgets') as any).questions[2];
+  const correctIdxsB = gadgetsQ3.options
+    .map((o: any, i: number) => (o.correct === true ? i : -1))
+    .filter((i: number) => i >= 0);
   revisitClasses.forEach((cls, i) => {
-    if (i !== pickedIdx) {
-      expect(cls).not.toMatch(/\bcorrect-option\b/);
-      expect(cls).not.toMatch(/\bselected\b/);
-    }
+    if (i !== pickedIdx) expect(cls).not.toMatch(/\bselected\b/);
+    if (correctIdxsB.includes(i)) expect(cls).toMatch(/\bcorrect-option\b/);
+    else expect(cls).not.toMatch(/\bcorrect-option\b/);
     expect(cls).toMatch(/mat-mdc-(radio|checkbox)-disabled/);
   });
 
@@ -189,7 +192,8 @@ test('CASE C: normal completed question -> Next -> Previous: established revisit
   await rows.first().waitFor({ state: 'visible', timeout: 20_000 });
   await page.waitForTimeout(300);
 
-  await expect(page.locator(HEADING)).toHaveText(q1.questionText, { timeout: 10_000 });
+  // A correctly answered question brings its explanation back on a revisit (cb465867), still its own question's.
+  await expect(page.locator(HEADING)).toContainText(/correct because/i, { timeout: 10_000 });
 
   const classes = await rows.evaluateAll((els: Element[]) => els.map((el) => el.className));
   expect(classes[correctIdx]).toMatch(/\bselected\b/);

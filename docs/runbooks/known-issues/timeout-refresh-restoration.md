@@ -33,3 +33,6 @@ A new browser tab shares localStorage with the original, so the persisted dot st
 - `expired-revisit-option-state.spec.ts` CASE A, B, C: after Next then Previous the heading shows the explanation (FET) instead of the question text; same class as the "FET heading" failures above.
 - `quiz-selection-tile-a11y.spec.ts:88` "after a REAL completion...": times out waiting for `.start-btn` (page stays on "Loading…"; the harness logs "Quiz was not found or failed to load").
 - `quiz-selection-progress-gate.spec.ts` Case A: the `Submit Assessment?` duplicate-locator failure (already baseline).
+
+## Stale selector, found 2026-12-19 (NOT related to #87; identical on d52ef076)
+`e2e/multi-answer-incremental-highlight.spec.ts:284` ("completing a 3-correct question once, then re-entering the SAME quiz…", test at :241) and `e2e/quiz-reentry-presentation-reset.spec.ts:107,142` click `a[matTooltip="Back to Quiz Selection"]`. The quiz-header logo is a `<button class="quiz-header__logo">` (`quiz-header.component.html:3-7`), so the selector can never match. Confirmed on baseline (same TimeoutError). The application is correct; the specs need a selector update (not done: not part of #87). `quiz-reentry-presentation-reset.spec.ts` was not run in this session.

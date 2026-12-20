@@ -104,6 +104,15 @@
 			<artifactId>testcontainers-postgresql</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<!-- T12: OpenAPI contract export. TEST SCOPE ONLY: springdoc is never in the production jar (and so no /v3/api-docs or Swagger UI can
+		     exist in production); it only runs inside OpenApiExportTest, which generates docs/api/spring-openapi.json and fails if the committed
+		     file is stale. No Swagger UI artifact is used at all. -->
+		<dependency>
+			<groupId>org.springdoc</groupId>
+			<artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
+			<version>3.3.0</version>
+			<scope>test</scope>
+		</dependency>
 	</dependencies>
 
 	<build>

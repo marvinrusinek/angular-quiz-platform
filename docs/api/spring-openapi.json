@@ -1,0 +1,1332 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "description" : "Interview Mode sessions, public quiz metadata and the Topic Quiz attempt flow. Generated from the controllers; the Node API documents its own routes in docs/api/node-openapi.yaml.",
+    "title" : "Angular Quiz Platform - Spring API",
+    "version" : "1"
+  },
+  "servers" : [ {
+    "url" : "/"
+  } ],
+  "paths" : {
+    "/api/health" : {
+      "get" : {
+        "operationId" : "health",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "health-controller" ]
+      }
+    },
+    "/api/interview-sessions" : {
+      "post" : {
+        "operationId" : "create",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ActiveInterviewSessionDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "interview-session-controller" ]
+      }
+    },
+    "/api/interview-sessions/{sessionId}" : {
+      "get" : {
+        "operationId" : "resume",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sessionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Authorization",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ActiveInterviewSessionDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "interview-session-controller" ]
+      }
+    },
+    "/api/interview-sessions/{sessionId}/answers/{questionId}" : {
+      "put" : {
+        "operationId" : "saveAnswer",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sessionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "questionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Authorization",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnswerSaveResponseDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "interview-session-controller" ]
+      }
+    },
+    "/api/interview-sessions/{sessionId}/result" : {
+      "get" : {
+        "operationId" : "result",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sessionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Authorization",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InterviewResultDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "interview-session-controller" ]
+      }
+    },
+    "/api/interview-sessions/{sessionId}/review/{questionId}" : {
+      "put" : {
+        "operationId" : "setFlagged",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sessionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "questionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Authorization",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FlagResponseDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "interview-session-controller" ]
+      }
+    },
+    "/api/interview-sessions/{sessionId}/submit" : {
+      "post" : {
+        "operationId" : "submit",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sessionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Authorization",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InterviewResultDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "interview-session-controller" ]
+      }
+    },
+    "/api/quizzes" : {
+      "get" : {
+        "operationId" : "list",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuizzesListBody"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "quiz-controller" ]
+      }
+    },
+    "/api/quizzes/{quizId}" : {
+      "get" : {
+        "operationId" : "getOne",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuizMetadataDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "quiz-controller" ]
+      }
+    },
+    "/api/quizzes/{quizId}/attempts" : {
+      "post" : {
+        "operationId" : "attempts",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AttemptIssuedDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "topic-quiz-controller" ]
+      }
+    },
+    "/api/quizzes/{quizId}/check" : {
+      "post" : {
+        "operationId" : "check",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "X-Question-Receipt",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "oneOf" : [ {
+                    "$ref" : "#/components/schemas/ExpiredCheckOutcome"
+                  }, {
+                    "$ref" : "#/components/schemas/IncompleteCheckOutcome"
+                  }, {
+                    "$ref" : "#/components/schemas/ResolvedCheckOutcome"
+                  } ]
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "topic-quiz-controller" ]
+      }
+    },
+    "/api/quizzes/{quizId}/questions" : {
+      "get" : {
+        "operationId" : "questions",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TopicQuizQuestionsDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "topic-quiz-controller" ]
+      }
+    },
+    "/api/quizzes/{quizId}/questions/start" : {
+      "post" : {
+        "operationId" : "start",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "X-Attempt-Receipt",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuestionStartedDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "topic-quiz-controller" ]
+      }
+    },
+    "/api/quizzes/{quizId}/resources" : {
+      "get" : {
+        "operationId" : "resources",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuizResourcesBody"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "topic-quiz-controller" ]
+      }
+    },
+    "/test/response-policy/active/forbidden-explanation" : {
+      "get" : {
+        "operationId" : "forbiddenExplanation",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "response-policy-probe-controller" ]
+      }
+    },
+    "/test/response-policy/active/forbidden-nested" : {
+      "get" : {
+        "operationId" : "forbiddenNested",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "response-policy-probe-controller" ]
+      }
+    },
+    "/test/response-policy/active/forbidden-session-token" : {
+      "get" : {
+        "operationId" : "forbiddenSessionTokenOnActiveAssessment",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "response-policy-probe-controller" ]
+      }
+    },
+    "/test/response-policy/active/forbidden-top-level" : {
+      "get" : {
+        "operationId" : "forbiddenTopLevel",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "response-policy-probe-controller" ]
+      }
+    },
+    "/test/response-policy/active/map-bypass" : {
+      "get" : {
+        "operationId" : "mapBypass",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "response-policy-probe-controller" ]
+      }
+    },
+    "/test/response-policy/active/safe" : {
+      "get" : {
+        "operationId" : "safeActive",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "response-policy-probe-controller" ]
+      }
+    },
+    "/test/response-policy/public-metadata/forbidden-explanation" : {
+      "get" : {
+        "operationId" : "forbiddenExplanationOnPublicMetadata",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "response-policy-probe-controller" ]
+      }
+    },
+    "/test/response-policy/public-metadata/safe" : {
+      "get" : {
+        "operationId" : "safePublicMetadata",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "response-policy-probe-controller" ]
+      }
+    },
+    "/test/response-policy/session-created/forbidden-explanation" : {
+      "get" : {
+        "operationId" : "forbiddenExplanationOnSessionCreated",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "response-policy-probe-controller" ]
+      }
+    },
+    "/test/response-policy/session-created/safe" : {
+      "get" : {
+        "operationId" : "safeSessionCreated",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "response-policy-probe-controller" ]
+      }
+    },
+    "/test/response-policy/submitted-review/forbidden" : {
+      "get" : {
+        "operationId" : "forbiddenSubmittedReview",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "response-policy-probe-controller" ]
+      }
+    },
+    "/test/response-policy/submitted-review/safe" : {
+      "get" : {
+        "operationId" : "safeSubmittedReview",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "response-policy-probe-controller" ]
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "ActiveInterviewAnswerDto" : {
+        "type" : "object",
+        "properties" : {
+          "questionId" : {
+            "type" : "string"
+          },
+          "selectedOptionIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          }
+        }
+      },
+      "ActiveInterviewConfigDto" : {
+        "type" : "object",
+        "properties" : {
+          "difficulty" : {
+            "type" : "string"
+          },
+          "mode" : {
+            "type" : "string"
+          },
+          "presetId" : {
+            "type" : "string"
+          },
+          "questionCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "topicIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "ActiveInterviewOptionDto" : {
+        "type" : "object",
+        "properties" : {
+          "optionId" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "text" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ActiveInterviewQuestionDto" : {
+        "type" : "object",
+        "properties" : {
+          "codeSnippet" : {
+            "$ref" : "#/components/schemas/CodeSnippetDto"
+          },
+          "flagged" : {
+            "type" : "boolean"
+          },
+          "options" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ActiveInterviewOptionDto"
+            }
+          },
+          "questionId" : {
+            "type" : "string"
+          },
+          "questionText" : {
+            "type" : "string"
+          },
+          "sourceQuizId" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ActiveInterviewSessionDto" : {
+        "type" : "object",
+        "properties" : {
+          "answers" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ActiveInterviewAnswerDto"
+            }
+          },
+          "config" : {
+            "$ref" : "#/components/schemas/ActiveInterviewConfigDto"
+          },
+          "createdAt" : {
+            "type" : "string"
+          },
+          "durationSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "expiresAt" : {
+            "type" : "string"
+          },
+          "questions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ActiveInterviewQuestionDto"
+            }
+          },
+          "remainingSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sessionId" : {
+            "type" : "string"
+          },
+          "sessionToken" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          }
+        }
+      },
+      "AnswerSaveResponseDto" : {
+        "type" : "object",
+        "properties" : {
+          "answeredCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "questionCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "questionId" : {
+            "type" : "string"
+          },
+          "saved" : {
+            "type" : "boolean"
+          },
+          "selectedOptionIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          }
+        }
+      },
+      "AttemptIssuedDto" : {
+        "type" : "object",
+        "properties" : {
+          "attemptReceipt" : {
+            "type" : "string"
+          },
+          "durationSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "expiresAt" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "quizId" : {
+            "type" : "string"
+          },
+          "startedAt" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "CheckOutcome" : { },
+      "CodeSnippetDto" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "filename" : {
+            "type" : "string"
+          },
+          "language" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ExpiredCheckOutcome" : {
+        "allOf" : [ {
+          "$ref" : "#/components/schemas/CheckOutcome"
+        }, {
+          "type" : "object",
+          "properties" : {
+            "correctOptionTexts" : {
+              "type" : "array",
+              "items" : {
+                "type" : "string"
+              }
+            },
+            "explanation" : {
+              "type" : "string"
+            },
+            "status" : {
+              "type" : "string"
+            }
+          }
+        } ]
+      },
+      "FlagResponseDto" : {
+        "type" : "object",
+        "properties" : {
+          "flagged" : {
+            "type" : "boolean"
+          },
+          "questionId" : {
+            "type" : "string"
+          }
+        }
+      },
+      "HealthResponse" : {
+        "type" : "object",
+        "properties" : {
+          "status" : {
+            "type" : "string"
+          },
+          "uptimeSeconds" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "IncompleteCheckOutcome" : {
+        "allOf" : [ {
+          "$ref" : "#/components/schemas/CheckOutcome"
+        }, {
+          "type" : "object",
+          "properties" : {
+            "remainingCorrectCount" : {
+              "type" : "integer",
+              "format" : "int32"
+            },
+            "selectedVerdicts" : {
+              "type" : "array",
+              "items" : {
+                "$ref" : "#/components/schemas/SelectedVerdict"
+              }
+            },
+            "status" : {
+              "type" : "string"
+            }
+          }
+        } ]
+      },
+      "InterviewPerformanceBucketDto" : {
+        "type" : "object",
+        "properties" : {
+          "correct" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "incorrect" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "percentage" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "topicId" : {
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "unanswered" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "InterviewPerformanceDto" : {
+        "type" : "object",
+        "properties" : {
+          "byTopic" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/InterviewPerformanceBucketDto"
+            }
+          }
+        }
+      },
+      "InterviewResultDto" : {
+        "type" : "object",
+        "properties" : {
+          "answered" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "config" : {
+            "$ref" : "#/components/schemas/ActiveInterviewConfigDto"
+          },
+          "correct" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "durationSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "incorrect" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "percentage" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "performance" : {
+            "$ref" : "#/components/schemas/InterviewPerformanceDto"
+          },
+          "review" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/InterviewReviewQuestionDto"
+            }
+          },
+          "sessionId" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "submittedAt" : {
+            "type" : "string"
+          },
+          "submittedByExpiry" : {
+            "type" : "boolean"
+          },
+          "timeRemainingSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "timeUsedSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "unanswered" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "InterviewReviewOptionDto" : {
+        "type" : "object",
+        "properties" : {
+          "optionId" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "text" : {
+            "type" : "string"
+          }
+        }
+      },
+      "InterviewReviewQuestionDto" : {
+        "type" : "object",
+        "properties" : {
+          "codeSnippet" : {
+            "$ref" : "#/components/schemas/CodeSnippetDto"
+          },
+          "correctOptionIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "explanation" : {
+            "type" : "string"
+          },
+          "flagged" : {
+            "type" : "boolean"
+          },
+          "options" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/InterviewReviewOptionDto"
+            }
+          },
+          "questionId" : {
+            "type" : "string"
+          },
+          "questionText" : {
+            "type" : "string"
+          },
+          "selectedOptionIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "sourceQuizId" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
+      "QuestionStartedDto" : {
+        "type" : "object",
+        "properties" : {
+          "durationSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "expiresAt" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "questionReceipt" : {
+            "type" : "string"
+          },
+          "questionText" : {
+            "type" : "string"
+          },
+          "quizId" : {
+            "type" : "string"
+          },
+          "startedAt" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "QuizMetadataDto" : {
+        "type" : "object",
+        "properties" : {
+          "difficulty" : {
+            "type" : "string"
+          },
+          "facts" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "image" : {
+            "type" : "string"
+          },
+          "milestone" : {
+            "type" : "string"
+          },
+          "questionCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "quizId" : {
+            "type" : "string"
+          },
+          "summary" : {
+            "type" : "string"
+          },
+          "teaser" : {
+            "type" : "string"
+          }
+        }
+      },
+      "QuizResourceDto" : {
+        "type" : "object",
+        "properties" : {
+          "host" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "url" : {
+            "type" : "string"
+          }
+        }
+      },
+      "QuizResourcesBody" : {
+        "type" : "object",
+        "properties" : {
+          "quizId" : {
+            "type" : "string"
+          },
+          "resources" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizResourceDto"
+            }
+          }
+        }
+      },
+      "QuizzesListBody" : {
+        "type" : "object",
+        "properties" : {
+          "quizzes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizMetadataDto"
+            }
+          }
+        }
+      },
+      "ResolvedCheckOutcome" : {
+        "allOf" : [ {
+          "$ref" : "#/components/schemas/CheckOutcome"
+        }, {
+          "type" : "object",
+          "properties" : {
+            "correct" : {
+              "type" : "boolean"
+            },
+            "correctOptionTexts" : {
+              "type" : "array",
+              "items" : {
+                "type" : "string"
+              }
+            },
+            "explanation" : {
+              "type" : "string"
+            },
+            "status" : {
+              "type" : "string"
+            }
+          }
+        } ]
+      },
+      "SelectedVerdict" : {
+        "type" : "object",
+        "properties" : {
+          "correct" : {
+            "type" : "boolean"
+          },
+          "text" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TopicQuizOptionDto" : {
+        "type" : "object",
+        "properties" : {
+          "text" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TopicQuizQuestionDto" : {
+        "type" : "object",
+        "properties" : {
+          "codeSnippet" : {
+            "$ref" : "#/components/schemas/CodeSnippetDto"
+          },
+          "correctCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "difficulty" : {
+            "type" : "string"
+          },
+          "options" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TopicQuizOptionDto"
+            }
+          },
+          "questionText" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TopicQuizQuestionsDto" : {
+        "type" : "object",
+        "properties" : {
+          "questions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TopicQuizQuestionDto"
+            }
+          },
+          "quizId" : {
+            "type" : "string"
+          }
+        }
+      }
+    }
+  }
+}

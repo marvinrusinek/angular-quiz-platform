@@ -1,3 +1,4 @@
+import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import {
@@ -7,6 +8,8 @@ import {
 
 import { of } from 'rxjs';
 
+import { signal } from '@angular/core';
+import { API_TARGET } from '@core/http/api-target';
 import { InterviewApiService } from './interview-api.service';
 import { InterviewApiError } from './interview-api.errors';
 import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
@@ -319,6 +322,113 @@ describe('session-scoped calls attach the bearer token', () => {
     const req = http.expectOne(`${BASE}/interview-sessions/${SESSION}/result`);
     expect(req.request.headers.get('Authorization')).toBe(`Bearer ${TOKEN}`);
     req.flush(resultDto());
+  });
+});
+
+describe('resultResource (the reactive getResult)', () => {
+  const RESULT_URL = `${BASE}/interview-sessions/${SESSION}/result`;
+  type Ref = { sessionId: string; token: string } | undefined;
+
+  function create(initial: Ref) {
+    const ref = signal<Ref>(initial);
+    const resource = TestBed.runInInjectionContext(() => api.resultResource(() => ref()));
+    TestBed.tick();
+    return { ref, resource };
+  }
+  const settle = async () => {
+    await TestBed.inject(ApplicationRef).whenStable();
+    TestBed.tick();
+  };
+
+  it('GETs the result with the bearer header and the spring tag, and maps it like getResult', async () => {
+    const { resource } = create({ sessionId: SESSION, token: TOKEN });
+    const req = http.expectOne(RESULT_URL);
+    expect(req.request.method).toBe('GET');
+    expect(req.request.headers.get('Authorization')).toBe(`Bearer ${TOKEN}`);
+    expect(req.request.context.get(API_TARGET)).toBe('spring');
+    req.flush(resultDto());
+    await settle();
+    expect(resource.status()).toBe('resolved');
+    expect(resource.value()?.sessionId).toBe(SESSION);
+    expect(resource.value()?.review.length).toBe(2);
+  });
+
+  it('encodes the session id and never puts the token in the URL', () => {
+    create({ sessionId: 'is a/b', token: TOKEN });
+    const req = http.expectOne(`${BASE}/interview-sessions/is%20a%2Fb/result`);
+    expect(req.request.urlWithParams).not.toContain(TOKEN);
+    req.flush(resultDto());
+  });
+
+  it('makes no request, and stays idle, without a session reference', () => {
+    const { resource } = create(undefined);
+    http.expectNone(RESULT_URL);
+    expect(resource.status()).toBe('idle');
+  });
+
+  it('makes no request, and stays idle, when no Spring origin is configured (the notConfigured behavior)', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: INTERVIEW_API_BASE_URL, useValue: '' },
+        { provide: TopicQuizMetadataService, useValue: { load: jest.fn(() => of([])) } },
+        InterviewApiService
+      ]
+    });
+    const unconfigured = TestBed.inject(InterviewApiService);
+    const noHttp = TestBed.inject(HttpTestingController);
+    const resource = TestBed.runInInjectionContext(() =>
+      unconfigured.resultResource(() => ({ sessionId: SESSION, token: TOKEN }))
+    );
+    TestBed.tick();
+    noHttp.expectNone(() => true);
+    expect(resource.status()).toBe('idle');
+    // getResult itself still reports it the old way.
+    let code = '';
+    unconfigured.getResult(SESSION, TOKEN).subscribe({ error: (e: InterviewApiError) => (code = e.code) });
+    expect(code).toBe('BACKEND_UNAVAILABLE');
+  });
+
+  it('a different session id cancels the first request and its value is empty while the next loads', async () => {
+    const { ref, resource } = create({ sessionId: SESSION, token: TOKEN });
+    const first = http.expectOne(RESULT_URL);
+    ref.set({ sessionId: 'is_other', token: TOKEN });
+    TestBed.tick();
+    expect(first.cancelled).toBe(true);
+    expect(resource.status()).toBe('loading');
+    expect(resource.value()).toBeUndefined();
+    const second = http.expectOne(`${BASE}/interview-sessions/is_other/result`);
+    second.flush({ ...resultDto(), sessionId: 'is_other' });
+    await settle();
+    expect(resource.value()?.sessionId).toBe('is_other');
+  });
+
+  it('clearing the reference leaves nothing behind: the late response of the old request is ignored', async () => {
+    const { ref, resource } = create({ sessionId: SESSION, token: TOKEN });
+    const req = http.expectOne(RESULT_URL);
+    ref.set(undefined);
+    TestBed.tick();
+    expect(resource.status()).toBe('idle');
+    // The runtime may not abort the request when the params become undefined, but it never applies its response.
+    if (!req.cancelled) req.flush(resultDto());
+    await Promise.resolve();
+    TestBed.tick();
+    expect(resource.status()).toBe('idle');
+    expect(resource.value()).toBeUndefined();
+  });
+
+  it('an HTTP failure is the error status, and a body the mapper rejects is too', async () => {
+    const a = create({ sessionId: SESSION, token: TOKEN });
+    http.expectOne(RESULT_URL).flush('gone', { status: 404, statusText: 'Not Found' });
+    await settle();
+    expect(a.resource.status()).toBe('error');
+
+    const b = create({ sessionId: 'is_bad', token: TOKEN });
+    http.expectOne(`${BASE}/interview-sessions/is_bad/result`).flush({ unexpected: true });
+    await settle();
+    expect(b.resource.status()).toBe('error');
   });
 });
 

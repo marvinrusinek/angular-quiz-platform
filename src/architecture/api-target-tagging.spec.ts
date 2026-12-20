@@ -157,7 +157,12 @@ describe('API_TARGET tagging of httpResource requests', () => {
   }
 
   it('finds the httpResource request sites (the scan itself works)', () => {
-    expect(sites.length).toBeGreaterThanOrEqual(1);
+    // TopicQuizResourcesService (node) and InterviewApiService.resultResource (spring).
+    expect(sites.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('covers both targets', () => {
+    expect(new Set(sites.map((s) => s.tag))).toEqual(new Set(['node', 'spring']));
   });
 
   it('every httpResource request carries an API_TARGET tag naming the backend the file talks to', () => {

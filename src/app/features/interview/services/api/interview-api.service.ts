@@ -1,4 +1,4 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpResourceRef, httpResource } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { catchError, map, type Observable } from 'rxjs';
 import { of, throwError } from 'rxjs';
@@ -250,6 +250,34 @@ export class InterviewApiService {
         map(toResultViewModel),
         catchError((err: unknown) => throwError(() => toInterviewApiError(err)))
       );
+  }
+
+  /**
+   * The reactive form of {@link getResult}: an `httpResource` for one session's frozen result, for a view that shows it as it arrives
+   * (call it in an injection context, such as a component field).
+   *
+   *  - `reference()` returning `undefined` (no session or token), or no configured Spring origin: no request, the resource stays idle
+   *    (the same "nothing to show" as the `BACKEND_UNAVAILABLE` error of `getResult`).
+   *  - A different session id: the request for the previous one is cancelled, its late response is never applied, and `value()` is
+   *    empty while the new one loads.
+   *  - Same URL, bearer header, `API_TARGET` tag and mapping (`toResultViewModel`) as `getResult`, and it goes through the interceptors.
+   *    An HTTP failure, or a body the mapper rejects, is the resource's `error` status.
+   */
+  resultResource(
+    reference: () => { readonly sessionId: string; readonly token: string } | undefined
+  ): HttpResourceRef<InterviewResultViewModel | undefined> {
+    return httpResource<InterviewResultViewModel>(
+      () => {
+        const ref = reference();
+        if (!ref || !this.configured) return undefined;
+        return {
+          url: `${this.sessionUrl(ref.sessionId)}/result`,
+          headers: this.auth(ref.token),
+          context: apiContext('spring')
+        };
+      },
+      { parse: (body) => toResultViewModel(body as InterviewResultDto) }
+    );
   }
 
   // ── internals ─────────────────────────────────────────────────────

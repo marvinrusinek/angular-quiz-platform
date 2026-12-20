@@ -5,13 +5,11 @@ import {
   computed,
   effect,
   inject,
-  signal,
   ViewEncapsulation
 } from '@angular/core';
 import { TitleCasePipe, ViewportScroller } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { firstValueFrom } from 'rxjs';
 
 import { formatDuration } from '@shared/utils/format-time';
 import { swallow } from '@shared/utils/error-logging';
@@ -80,9 +78,12 @@ export class InterviewHistoryDetailComponent {
     // #review deep link below, so that shortcut still scrolls to the answers afterwards.
     scrollToTopOnEntry();
 
-    // The review lives on the server; ask for it as soon as the attempt is
-    // known, so the page fills in without the user doing anything.
-    effect(() => void this.loadPastReview());
+    // Silent on failure by design (see `pastResultLoad`), but still logged for the developer.
+    effect(() => {
+      if (this.pastResultLoad.status() === 'error') {
+        swallow('interview-history-detail#loadPastReview', this.pastResultLoad.error());
+      }
+    });
 
     // Deep-link support: arriving with #review (e.g. the "Review Answers"
     // shortcut on a History card) scrolls straight to the answers once rendered.
@@ -138,46 +139,38 @@ export class InterviewHistoryDetailComponent {
    * browser. What history keeps is a durable POINTER (session id + read-only
    * token), so the review can be asked for from the server instead.
    */
-  private readonly _pastResult = signal<InterviewResultViewModel | null>(null);
-  readonly reviewQuestions = computed(() => this._pastResult()?.review ?? []);
-  readonly pastResult = this._pastResult.asReadonly();
+  /**
+   * The review request, as an `httpResource` (created by the API service, which owns the URL, bearer header, API tag and mapping): it
+   * runs as soon as the attempt is known, so the page fills in without the user doing anything.
+   *
+   * Only the ACTIVE session reference can authorize it, and it lives in sessionStorage. With no matching reference (the tab is gone, or
+   * another session is stored) nothing is requested and the attempt is summary-only. Choosing another attempt cancels the request for the
+   * previous one, so its late response is never applied and its review is never shown for the new attempt.
+   *
+   * Silent on failure by design: the attempt's summary is already on screen and still correct, so a missing review degrades to the
+   * explanatory note rather than an error banner. It legitimately goes missing when the backend has dropped the session — on the free
+   * tier that happens on every restart.
+   */
+  private readonly pastResultLoad = this.api.resultResource(() => {
+    const sessionId = this.entry()?.sessionId;
+    if (!sessionId) return undefined;
+    const reference = this.sessionRef.read();
+    return reference?.sessionId === sessionId
+      ? { sessionId, token: reference.sessionToken }
+      : undefined;
+  });
+
+  readonly pastResult = computed<InterviewResultViewModel | null>(() =>
+    this.pastResultLoad.status() === 'resolved' ? (this.pastResultLoad.value() ?? null) : null
+  );
+  readonly reviewQuestions = computed(() => this.pastResult()?.review ?? []);
   readonly hasReview = computed(() => this.reviewQuestions().length > 0);
 
   /** Distinguishes "still loading" from "genuinely unavailable" in the view. */
-  private readonly _reviewLoading = signal(false);
-  readonly reviewLoading = this._reviewLoading.asReadonly();
-
-  /**
-   * Fetch the review for the attempt currently being viewed.
-   *
-   * Silent on failure by design: the attempt's summary is already on screen and
-   * still correct, so a missing review degrades to the explanatory note rather
-   * than an error banner. It legitimately goes missing when the backend has
-   * dropped the session — on the free tier that happens on every restart.
-   */
-  private async loadPastReview(): Promise<void> {
-    const sessionId = this.entry()?.sessionId;
-    if (!sessionId || this._pastResult()?.sessionId === sessionId) return;
-
-    // Only the ACTIVE session reference can authorize this, and it lives in
-    // sessionStorage. Once the tab is gone the attempt is summary-only.
-    const reference = this.sessionRef.read();
-    if (reference?.sessionId !== sessionId) return;
-
-    this._reviewLoading.set(true);
-    try {
-      this._pastResult.set(
-        await firstValueFrom(
-          this.api.getResult(sessionId, reference.sessionToken)
-        )
-      );
-    } catch (err: unknown) {
-      this._pastResult.set(null);
-      swallow('interview-history-detail#loadPastReview', err);
-    } finally {
-      this._reviewLoading.set(false);
-    }
-  }
+  readonly reviewLoading = computed(() => {
+    const status = this.pastResultLoad.status();
+    return status === 'loading' || status === 'reloading';
+  });
 
   // Performance context — reuse the shared trends (no independent recalculation).
   readonly trends = this.history.trends;

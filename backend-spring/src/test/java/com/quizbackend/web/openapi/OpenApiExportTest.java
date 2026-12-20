@@ -37,6 +37,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @ActiveProfiles("test")
 @TestPropertySource(properties = {
         "springdoc.api-docs.enabled=true",
+        "springdoc.paths-to-match=/api/**",
         "springdoc.writer-with-default-pretty-printer=true",
         "springdoc.writer-with-order-by-keys=true"
 })

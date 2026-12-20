@@ -1,0 +1,731 @@
+openapi: 3.1.0
+info:
+  title: Angular Quiz Platform - Node API
+  version: '1'
+  description: |
+    Hand-written contract of the Node/Express API (Topic Quizzes, Interview sessions, certificate claims). The Spring API documents its own
+    routes in spring-openapi.json (generated). A test (backend/test/openapi-contract.test.ts) keeps this file valid, keeps it in step with
+    the Express routes, validates real responses against these schemas and compares the shared schemas with the Spring document.
+
+    Deliberately NOT here: real question text, answers, explanations, receipts, tokens or personal data. No schema carries an `example`.
+servers:
+  - url: /
+security: []
+tags:
+  - name: health
+  - name: quizzes
+  - name: topic-quiz-attempt
+  - name: interview
+  - name: certificates
+paths:
+  /api/health:
+    get:
+      tags: [health]
+      operationId: health
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HealthResponse' }
+  /api/quizzes:
+    get:
+      tags: [quizzes]
+      operationId: listQuizzes
+      description: Public quiz metadata (no questions, options, correctness or explanations).
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/QuizzesListBody' }
+  /api/quizzes/{quizId}:
+    get:
+      tags: [quizzes]
+      operationId: getQuiz
+      parameters: [{ $ref: '#/components/parameters/quizId' }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/QuizMetadataDto' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/quizzes/{quizId}/questions:
+    get:
+      tags: [quizzes]
+      operationId: getQuestions
+      description: Question content before answering. Never carries which option is correct, only how many (`correctCount`).
+      parameters: [{ $ref: '#/components/parameters/quizId' }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TopicQuizQuestionsDto' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/quizzes/{quizId}/resources:
+    get:
+      tags: [quizzes]
+      operationId: getResources
+      parameters: [{ $ref: '#/components/parameters/quizId' }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/QuizResourcesBody' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/quizzes/{quizId}/attempts:
+    post:
+      tags: [topic-quiz-attempt]
+      operationId: startAttempt
+      parameters: [{ $ref: '#/components/parameters/quizId' }]
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AttemptIssuedDto' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/quizzes/{quizId}/attempts/finalize:
+    post:
+      tags: [topic-quiz-attempt]
+      operationId: finalizeAttempt
+      description: Needs the finalization proof carried by a resolved or expired check outcome.
+      parameters:
+        - { $ref: '#/components/parameters/quizId' }
+        - { $ref: '#/components/parameters/attemptReceipt' }
+        - { $ref: '#/components/parameters/finalizationProof' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AttemptFinalizedDto' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/quizzes/{quizId}/questions/start:
+    post:
+      tags: [topic-quiz-attempt]
+      operationId: startQuestion
+      parameters:
+        - { $ref: '#/components/parameters/quizId' }
+        - { $ref: '#/components/parameters/attemptReceipt' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/QuestionStartRequest' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/QuestionStartedDto' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/quizzes/{quizId}/check:
+    post:
+      tags: [topic-quiz-attempt]
+      operationId: checkAnswer
+      parameters:
+        - { $ref: '#/components/parameters/quizId' }
+        - { $ref: '#/components/parameters/questionReceipt' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CheckRequest' }
+      responses:
+        '200':
+          description: One of three outcomes (incomplete, resolved, expired).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CheckOutcome' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+  /api/quizzes/{quizId}/review:
+    post:
+      tags: [topic-quiz-attempt]
+      operationId: reviewAttempt
+      description: Releases the correct options and explanations for a FINALIZED attempt only.
+      parameters:
+        - { $ref: '#/components/parameters/quizId' }
+        - { $ref: '#/components/parameters/attemptReceipt' }
+        - { $ref: '#/components/parameters/attemptFinalization' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TopicQuizReview' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/interview-sessions:
+    post:
+      tags: [interview]
+      operationId: createInterviewSession
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: false
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateInterviewSessionRequest' }
+      responses:
+        '201':
+          description: Created. The only response that carries `sessionToken`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ActiveInterviewSessionDto' }
+        '400': { $ref: '#/components/responses/Error' }
+  /api/interview-sessions/{sessionId}:
+    get:
+      tags: [interview]
+      operationId: resumeInterviewSession
+      security: [{ sessionToken: [] }]
+      parameters: [{ $ref: '#/components/parameters/sessionId' }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ActiveInterviewSessionDto' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/interview-sessions/{sessionId}/answers/{questionId}:
+    put:
+      tags: [interview]
+      operationId: saveInterviewAnswer
+      security: [{ sessionToken: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/sessionId' }
+        - { $ref: '#/components/parameters/questionId' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SaveAnswerRequest' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AnswerSaveResponseDto' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/interview-sessions/{sessionId}/review/{questionId}:
+    put:
+      tags: [interview]
+      operationId: setInterviewReviewFlag
+      security: [{ sessionToken: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/sessionId' }
+        - { $ref: '#/components/parameters/questionId' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReviewFlagRequest' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FlagResponseDto' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+  /api/interview-sessions/{sessionId}/submit:
+    post:
+      tags: [interview]
+      operationId: submitInterviewSession
+      security: [{ sessionToken: [] }]
+      parameters: [{ $ref: '#/components/parameters/sessionId' }]
+      responses:
+        '200':
+          description: OK. The frozen result, with the review (correct options and explanations are authorized only now).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InterviewResultDto' }
+        '401': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/interview-sessions/{sessionId}/result:
+    get:
+      tags: [interview]
+      operationId: getInterviewResult
+      security: [{ sessionToken: [] }]
+      parameters: [{ $ref: '#/components/parameters/sessionId' }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InterviewResultDto' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/certificate-claims:
+    post:
+      tags: [certificates]
+      operationId: submitCertificateClaim
+      description: Always answers the same way whether the email is new, pending or already has a certificate (anti-enumeration).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ClaimRequest' }
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClaimAccepted' }
+        '400': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/certificate-claims/resend:
+    post:
+      tags: [certificates]
+      operationId: resendCertificateClaim
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResendRequest' }
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClaimAccepted' }
+        '400': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/certificate-claims/verify/preview:
+    post:
+      tags: [certificates]
+      operationId: previewCertificateToken
+      description: Read-only; never consumes the token.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TokenRequest' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PreviewTokenResult' }
+        '404': { $ref: '#/components/responses/Error' }
+        '410': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/certificate-claims/verify/confirm:
+    post:
+      tags: [certificates]
+      operationId: confirmCertificateToken
+      description: The one mutating step, taken only from an explicit user action.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TokenRequest' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ConfirmedCertificate' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '410': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/certificates/me:
+    get:
+      tags: [certificates]
+      operationId: getMyCertificate
+      security: [{ retrievalToken: [] }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CertificateByRetrieval' }
+        '404': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    sessionToken:
+      type: http
+      scheme: bearer
+      description: The Interview session token returned once by session creation.
+    retrievalToken:
+      type: http
+      scheme: bearer
+      description: The long-lived certificate retrieval credential returned by claim confirmation.
+  parameters:
+    quizId: { in: path, name: quizId, required: true, schema: { type: string } }
+    sessionId: { in: path, name: sessionId, required: true, schema: { type: string } }
+    questionId: { in: path, name: questionId, required: true, schema: { type: string } }
+    attemptReceipt: { in: header, name: X-Attempt-Receipt, required: true, schema: { type: string } }
+    questionReceipt: { in: header, name: X-Question-Receipt, required: true, schema: { type: string } }
+    finalizationProof: { in: header, name: X-Finalization-Proof, required: true, schema: { type: string } }
+    attemptFinalization: { in: header, name: X-Attempt-Finalization, required: true, schema: { type: string } }
+  responses:
+    Error:
+      description: The single error envelope every route uses.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+  schemas:
+    ApiError:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+    HealthResponse:
+      type: object
+      required: [status, uptimeSeconds]
+      properties:
+        status: { type: string }
+        uptimeSeconds: { type: integer }
+    QuizMetadataDto:
+      type: object
+      required: [quizId, milestone, summary, teaser, image, difficulty, facts, questionCount]
+      properties:
+        quizId: { type: string }
+        milestone: { type: string }
+        summary: { type: string }
+        teaser: { type: [string, 'null'] }
+        image: { type: string }
+        difficulty: { type: [string, 'null'] }
+        facts: { type: array, items: { type: string } }
+        questionCount: { type: integer }
+    QuizzesListBody:
+      type: object
+      required: [quizzes]
+      properties:
+        quizzes: { type: array, items: { $ref: '#/components/schemas/QuizMetadataDto' } }
+    QuizResourceDto:
+      type: object
+      required: [title, url, host]
+      properties:
+        title: { type: string }
+        url: { type: string }
+        host: { type: string }
+    QuizResourcesBody:
+      type: object
+      required: [quizId, resources]
+      properties:
+        quizId: { type: string }
+        resources: { type: array, items: { $ref: '#/components/schemas/QuizResourceDto' } }
+    CodeSnippetDto:
+      type: object
+      required: [language, code]
+      properties:
+        language: { type: string }
+        code: { type: string }
+        filename: { type: string }
+    TopicQuizOptionDto:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string }
+    TopicQuizQuestionDto:
+      type: object
+      required: [questionText, type, difficulty, correctCount, options]
+      properties:
+        questionText: { type: string }
+        type: { type: string }
+        difficulty: { type: [string, 'null'] }
+        correctCount: { type: integer, description: How many options are correct (a count, never which ones). }
+        options: { type: array, items: { $ref: '#/components/schemas/TopicQuizOptionDto' } }
+        codeSnippet: { $ref: '#/components/schemas/CodeSnippetDto' }
+    TopicQuizQuestionsDto:
+      type: object
+      required: [quizId, questions]
+      properties:
+        quizId: { type: string }
+        questions: { type: array, items: { $ref: '#/components/schemas/TopicQuizQuestionDto' } }
+    AttemptIssuedDto:
+      type: object
+      required: [quizId, durationSeconds, startedAt, expiresAt, attemptReceipt]
+      properties:
+        quizId: { type: string }
+        durationSeconds: { type: integer }
+        startedAt: { type: integer }
+        expiresAt: { type: integer }
+        attemptReceipt: { type: string }
+    AttemptFinalizedDto:
+      type: object
+      required: [quizId, finalizationReceipt]
+      properties:
+        quizId: { type: string }
+        finalizationReceipt: { type: string }
+    QuestionStartRequest:
+      type: object
+      required: [questionText]
+      properties:
+        questionText: { type: string }
+    QuestionStartedDto:
+      type: object
+      required: [quizId, questionText, durationSeconds, startedAt, expiresAt, questionReceipt]
+      properties:
+        quizId: { type: string }
+        questionText: { type: string }
+        durationSeconds: { type: integer }
+        startedAt: { type: integer }
+        expiresAt: { type: integer }
+        questionReceipt: { type: string }
+    CheckRequest:
+      type: object
+      required: [questionText, selectedOptionTexts]
+      properties:
+        questionText: { type: string }
+        selectedOptionTexts: { type: array, items: { type: string } }
+    SelectedVerdict:
+      type: object
+      required: [text, correct]
+      properties:
+        text: { type: string }
+        correct: { type: boolean }
+    IncompleteCheckOutcome:
+      type: object
+      required: [selectedVerdicts, remainingCorrectCount]
+      properties:
+        selectedVerdicts: { type: array, items: { $ref: '#/components/schemas/SelectedVerdict' } }
+        remainingCorrectCount: { type: integer }
+        finalizationProof: { type: string }
+    ResolvedCheckOutcome:
+      type: object
+      required: [correct, correctOptionTexts, explanation]
+      properties:
+        correct: { type: boolean }
+        correctOptionTexts: { type: array, items: { type: string } }
+        explanation: { type: string }
+        finalizationProof: { type: string }
+    ExpiredCheckOutcome:
+      type: object
+      required: [correctOptionTexts, explanation]
+      properties:
+        correctOptionTexts: { type: array, items: { type: string } }
+        explanation: { type: string }
+        finalizationProof: { type: string }
+    CheckOutcome:
+      anyOf:
+        - { $ref: '#/components/schemas/IncompleteCheckOutcome' }
+        - { $ref: '#/components/schemas/ResolvedCheckOutcome' }
+        - { $ref: '#/components/schemas/ExpiredCheckOutcome' }
+    TopicQuizReview:
+      type: object
+      required: [quizId, questions]
+      properties:
+        quizId: { type: string }
+        questions:
+          type: array
+          items:
+            type: object
+            required: [questionText, correctOptionTexts, explanation]
+            properties:
+              questionText: { type: string }
+              correctOptionTexts: { type: array, items: { type: string } }
+              explanation: { type: string }
+    CreateInterviewSessionRequest:
+      oneOf:
+        - type: object
+          required: [mode, presetId]
+          properties:
+            mode: { type: string, enum: [preset] }
+            presetId: { type: string }
+        - type: object
+          required: [mode, difficulty, topicIds, questionCount]
+          properties:
+            mode: { type: string, enum: [custom] }
+            difficulty: { type: string }
+            topicIds: { type: array, items: { type: string } }
+            questionCount: { type: integer }
+    SaveAnswerRequest:
+      type: object
+      required: [selectedOptionIds]
+      properties:
+        selectedOptionIds: { type: array, items: { type: integer } }
+    ReviewFlagRequest:
+      type: object
+      required: [flagged]
+      properties:
+        flagged: { type: boolean }
+    ActiveInterviewOptionDto:
+      type: object
+      required: [optionId, text]
+      properties:
+        optionId: { type: integer }
+        text: { type: string }
+    ActiveInterviewQuestionDto:
+      type: object
+      required: [questionId, sourceQuizId, questionText, type, options, flagged]
+      properties:
+        questionId: { type: string }
+        sourceQuizId: { type: string }
+        questionText: { type: string }
+        type: { type: string }
+        options: { type: array, items: { $ref: '#/components/schemas/ActiveInterviewOptionDto' } }
+        flagged: { type: boolean }
+        codeSnippet: { $ref: '#/components/schemas/CodeSnippetDto' }
+    ActiveInterviewAnswerDto:
+      type: object
+      required: [questionId, selectedOptionIds]
+      properties:
+        questionId: { type: string }
+        selectedOptionIds: { type: array, items: { type: integer } }
+    ActiveInterviewConfigDto:
+      type: object
+      required: [mode, topicIds, questionCount]
+      properties:
+        mode: { type: string }
+        presetId: { type: string }
+        difficulty: { type: string }
+        topicIds: { type: array, items: { type: string } }
+        questionCount: { type: integer }
+    ActiveInterviewSessionDto:
+      type: object
+      required: [sessionId, status, createdAt, expiresAt, durationSeconds, remainingSeconds, config, questions, answers]
+      properties:
+        sessionId: { type: string }
+        sessionToken: { type: string, description: Returned ONCE, by session creation. }
+        status: { type: string }
+        createdAt: { type: string }
+        expiresAt: { type: string }
+        durationSeconds: { type: integer }
+        remainingSeconds: { type: integer }
+        config: { $ref: '#/components/schemas/ActiveInterviewConfigDto' }
+        questions: { type: array, items: { $ref: '#/components/schemas/ActiveInterviewQuestionDto' } }
+        answers: { type: array, items: { $ref: '#/components/schemas/ActiveInterviewAnswerDto' } }
+    AnswerSaveResponseDto:
+      type: object
+      required: [saved, questionId, selectedOptionIds, answeredCount, questionCount]
+      properties:
+        saved: { type: boolean }
+        questionId: { type: string }
+        selectedOptionIds: { type: array, items: { type: integer } }
+        answeredCount: { type: integer }
+        questionCount: { type: integer }
+    FlagResponseDto:
+      type: object
+      required: [questionId, flagged]
+      properties:
+        questionId: { type: string }
+        flagged: { type: boolean }
+    InterviewReviewOptionDto:
+      type: object
+      required: [optionId, text]
+      properties:
+        optionId: { type: integer }
+        text: { type: string }
+    InterviewReviewQuestionDto:
+      type: object
+      required: [questionId, sourceQuizId, questionText, type, options, selectedOptionIds, correctOptionIds, explanation, flagged]
+      properties:
+        questionId: { type: string }
+        sourceQuizId: { type: string }
+        questionText: { type: string }
+        type: { type: string }
+        options: { type: array, items: { $ref: '#/components/schemas/InterviewReviewOptionDto' } }
+        selectedOptionIds: { type: array, items: { type: integer } }
+        correctOptionIds: { type: array, items: { type: integer } }
+        explanation: { type: string }
+        flagged: { type: boolean }
+        codeSnippet: { $ref: '#/components/schemas/CodeSnippetDto' }
+    InterviewPerformanceBucketDto:
+      type: object
+      required: [topicId, title, correct, incorrect, unanswered, total, percentage]
+      properties:
+        topicId: { type: string }
+        title: { type: string }
+        correct: { type: integer }
+        incorrect: { type: integer }
+        unanswered: { type: integer }
+        total: { type: integer }
+        percentage: { type: integer }
+    InterviewPerformanceDto:
+      type: object
+      required: [byTopic]
+      properties:
+        byTopic: { type: array, items: { $ref: '#/components/schemas/InterviewPerformanceBucketDto' } }
+    InterviewResultDto:
+      type: object
+      required: [sessionId, status, submittedAt, submittedByExpiry, total, answered, unanswered, correct, incorrect, percentage, durationSeconds, timeUsedSeconds, timeRemainingSeconds, config, performance, review]
+      properties:
+        sessionId: { type: string }
+        status: { type: string }
+        submittedAt: { type: string }
+        submittedByExpiry: { type: boolean }
+        total: { type: integer }
+        answered: { type: integer }
+        unanswered: { type: integer }
+        correct: { type: integer }
+        incorrect: { type: integer }
+        percentage: { type: integer }
+        durationSeconds: { type: integer }
+        timeUsedSeconds: { type: integer }
+        timeRemainingSeconds: { type: integer }
+        config: { $ref: '#/components/schemas/ActiveInterviewConfigDto' }
+        performance: { $ref: '#/components/schemas/InterviewPerformanceDto' }
+        review: { type: array, items: { $ref: '#/components/schemas/InterviewReviewQuestionDto' } }
+    EligibilitySnapshot:
+      type: object
+      required: [achievementIds, qualifyingInterviewCount, qualificationStartedAt]
+      properties:
+        achievementIds: { type: array, items: { type: string } }
+        qualifyingInterviewCount: { type: integer }
+        qualificationStartedAt: { type: [integer, 'null'] }
+    ClaimRequest:
+      type: object
+      required: [name, email, eligibilitySnapshot]
+      properties:
+        name: { type: string }
+        email: { type: string }
+        eligibilitySnapshot: { $ref: '#/components/schemas/EligibilitySnapshot' }
+    ResendRequest:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string }
+    TokenRequest:
+      type: object
+      required: [token]
+      properties:
+        token: { type: string }
+    ClaimAccepted:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [pending_verification] }
+    PreviewTokenResult:
+      type: object
+      required: [claimedName, emailMasked]
+      properties:
+        claimedName: { type: string }
+        emailMasked: { type: string }
+    ConfirmedCertificate:
+      type: object
+      required: [certificateId, recipientName, issuedAt, retrievalToken]
+      properties:
+        certificateId: { type: string }
+        recipientName: { type: string }
+        issuedAt: { type: integer, description: Epoch milliseconds. }
+        retrievalToken: { type: string }
+    CertificateByRetrieval:
+      type: object
+      required: [certificateId, recipientName, issuedAt]
+      properties:
+        certificateId: { type: string }
+        recipientName: { type: string }
+        issuedAt: { type: integer, description: Epoch milliseconds. }

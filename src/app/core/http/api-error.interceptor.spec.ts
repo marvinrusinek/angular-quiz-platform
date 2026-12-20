@@ -428,3 +428,96 @@ describe('apiErrorInterceptor: API_TARGET is a hint, the real URL decides', () =
     });
   });
 });
+
+describe('apiErrorInterceptor: the response request ID (T7)', () => {
+  const NODE = 'http://api.test/api';
+  const SPRING = 'http://interview-api.test/api';
+  const ID = '3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e';
+
+  let http: HttpClient;
+  let backend: HttpTestingController;
+  let logSpy: jest.SpyInstance;
+
+  beforeEach(() => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(withInterceptors([apiErrorInterceptor])),
+        provideHttpClientTesting(),
+        { provide: API_BASE_URL, useValue: NODE },
+        { provide: INTERVIEW_API_BASE_URL, useValue: SPRING }
+      ]
+    });
+    http = TestBed.inject(HttpClient);
+    backend = TestBed.inject(HttpTestingController);
+    logSpy = jest.spyOn(console, 'debug').mockImplementation(() => undefined);
+    (globalThis as any).__swallowVerbose = true;
+  });
+
+  afterEach(() => {
+    backend.verify();
+    logSpy.mockRestore();
+    delete (globalThis as any).__swallowVerbose;
+  });
+
+  async function fail(url: string, headers: Record<string, string>) {
+    logSpy.mockClear();
+    const caught = firstValueFrom(http.get(url)).then(
+      () => null,
+      (e: unknown) => e as HttpErrorResponse
+    );
+    const req = backend.expectOne(url);
+    req.flush(
+      { message: 'boom' },
+      { status: 500, statusText: 'Server Error', headers }
+    );
+    const error = (await caught) as HttpErrorResponse;
+    return {
+      error,
+      request: req.request,
+      logged: JSON.stringify(logSpy.mock.calls)
+    };
+  }
+
+  it('puts a valid response request ID next to the failure in the dev log', async () => {
+    const r = await fail(NODE + '/quizzes', { 'X-Request-Id': ID });
+    expect(r.logged).toContain(ID);
+    expect(r.logged).toContain('requestId');
+    expect(r.error.status).toBe(500);
+    expect(r.error.error).toEqual({ message: 'boom' });
+  });
+
+  it('reads it from either backend', async () => {
+    const r = await fail(SPRING + '/interview-sessions/is_1', {
+      'X-Request-Id': ID
+    });
+    expect(r.logged).toContain(ID);
+  });
+
+  it('a missing header is harmless: the failure is still logged and propagated, without a requestId', async () => {
+    const r = await fail(NODE + '/quizzes', {});
+    expect(logSpy).toHaveBeenCalled();
+    expect(r.logged).not.toContain('requestId');
+    expect(r.error).toBeInstanceOf(HttpErrorResponse);
+    expect(r.error.status).toBe(500);
+  });
+
+  it('ignores a value that is not UUID-shaped (nothing arbitrary reaches the log)', async () => {
+    for (const bad of [
+      'not-a-uuid',
+      'x'.repeat(300),
+      ID + '-extra',
+      ID.slice(0, 30)
+    ]) {
+      const r = await fail(NODE + '/quizzes', { 'X-Request-Id': bad });
+      expect(r.logged).not.toContain('requestId');
+      expect(r.logged).not.toContain('not-a-uuid');
+      expect(r.error.status).toBe(500);
+    }
+  });
+
+  it('sends no request ID of its own: the outgoing request carries no X-Request-Id header', async () => {
+    const r = await fail(NODE + '/quizzes', { 'X-Request-Id': ID });
+    expect(r.request.headers.has('X-Request-Id')).toBe(false);
+  });
+});

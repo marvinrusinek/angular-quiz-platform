@@ -40,6 +40,20 @@ import { swallow } from '@shared/utils/error-logging';
  * the app's existing dev-only diagnostic logger — a no-op in production
  * builds, so this introduces no production console noise.
  */
+/**
+ * The response header both backends use to return a request's ID (server-generated UUID). The client NEVER sends one (no new request header, so
+ * no extra CORS preflight); it only reads it, to put it next to a failure in the dev log so the failure can be found in the server's log.
+ */
+const REQUEST_ID_HEADER = 'X-Request-Id';
+const REQUEST_ID_SHAPE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** The request ID of a failed response, or null when the header is missing (an older backend, a proxy error, a network failure) or not UUID-shaped. */
+function readRequestId(error: HttpErrorResponse): string | null {
+  const value = error.headers?.get(REQUEST_ID_HEADER);
+  return value && REQUEST_ID_SHAPE.test(value) ? value : null;
+}
+
 export const apiErrorInterceptor: HttpInterceptorFn = (req, next) => {
   const bases: Record<ApiTarget, string> = {
     node: inject(API_BASE_URL),
@@ -62,11 +76,13 @@ export const apiErrorInterceptor: HttpInterceptorFn = (req, next) => {
   return next(req).pipe(
     catchError((error: unknown) => {
       if (error instanceof HttpErrorResponse) {
+        const requestId = readRequestId(error);
         swallow('apiErrorInterceptor', {
           method: req.method,
           path: observed.path,
           status: error.status,
-          classification: classifyStatus(error.status)
+          classification: classifyStatus(error.status),
+          ...(requestId ? { requestId } : {})
         });
       }
       // Rethrow the ORIGINAL, untouched error — this interceptor never

@@ -1,6 +1,7 @@
 import { Service } from '@angular/core';
 
-import { FeedbackProps, OptionBindings } from '@shared/models';
+import { FeedbackProps } from '@shared/models';
+import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 import { feedbackAnchorMatches } from '@shared/utils/feedback-anchor';
 
 import type { SharedOptionComponent } from '@features/topic-quiz/session/components/question/answer/shared-option-component/shared-option.component';

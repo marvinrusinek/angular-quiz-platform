@@ -45,9 +45,9 @@ import { QuizQuestionComponent } from '@features/topic-quiz/session/components/q
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 import { TopicQuizTypeRegistry } from '@shared/services/api/topic-quiz-type-registry.service';
 
-import { buildHeadingInputs } from '@shared/utils/heading-inputs';
+import { buildHeadingInputs } from '@features/topic-quiz/session/services/verdict/heading-inputs';
 import { AnswerAnnouncementCoordinatorService } from '@features/topic-quiz/session/services/shared-option/answer-announcement-coordinator.service';
-import { deriveHeadingHtml, shouldShowFet } from '@shared/utils/heading-model';
+import { deriveHeadingHtml, shouldShowFet } from '@features/topic-quiz/session/services/verdict/heading-model';
 
 @Component({
   selector: 'aqp-quiz-content',

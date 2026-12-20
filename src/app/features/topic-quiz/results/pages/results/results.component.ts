@@ -76,7 +76,7 @@ import { ThemeToggleComponent } from '../../../../../components/theme-toggle/the
 import { QuizCompletionService } from '@features/progress/services/quiz-completion.service';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 import { isFullyAnswered } from '@features/progress/utils/quiz-completion-progress';
-import { countAnsweredQuestions } from '@shared/utils/question-attempt';
+import { countAnsweredQuestions } from '@features/topic-quiz/session/services/verdict/question-attempt';
 import { AchievementService } from '@features/progress/services/achievements/achievement.service';
 
 import { AccordionComponent } from './accordion/accordion.component';

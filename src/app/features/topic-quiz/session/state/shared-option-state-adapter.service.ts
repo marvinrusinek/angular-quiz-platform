@@ -1,11 +1,7 @@
 import { Service, WritableSignal } from '@angular/core';
 
-import {
-  FeedbackProps,
-  Option,
-  OptionBindings,
-  QuizQuestion
-} from '@shared/models';
+import { FeedbackProps, Option, QuizQuestion } from '@shared/models';
+import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 import { OptionInteractionState } from '@features/topic-quiz/session/options/engine/option-interaction.service';
 

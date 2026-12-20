@@ -1,13 +1,7 @@
 import { Service, inject } from '@angular/core';
 
-import {
-  FeedbackProps,
-  Option,
-  OptionBindings,
-  QuestionType,
-  QuizQuestion,
-  SelectedOption
-} from '@shared/models';
+import { FeedbackProps, Option, QuestionType, QuizQuestion, SelectedOption } from '@shared/models';
+import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 import {
   SK_DOT_CONFIRMED,

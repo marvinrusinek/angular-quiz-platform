@@ -1,6 +1,6 @@
 import { inject, Service } from '@angular/core';
 
-import { OptionBindings } from '@shared/models';
+import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 import { QuizDotStatusService } from '@features/topic-quiz/session/flow/quiz-dot-status.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';

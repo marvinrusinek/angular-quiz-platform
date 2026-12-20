@@ -17,7 +17,8 @@ import {
   isCurrentOptionCorrect,
   isTimeoutRevealAuthorized
 } from '@features/topic-quiz/session/components/question/answer/shared-option-component/option-item/helpers/option-item-correctness';
-import type { OptionBindings, Quiz } from '@shared/models';
+import type { Quiz } from '@shared/models';
+import type { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 /**
  * TIMEOUT REVEAL AUTHORITY (Stage 10F).

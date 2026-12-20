@@ -6,7 +6,7 @@ import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 
-import { shouldShowFet, type HeadingInputs } from '@shared/utils/heading-model';
+import { shouldShowFet, type HeadingInputs } from '@features/topic-quiz/session/services/verdict/heading-model';
 
 /**
  * NAVIGATING BACK MUST SHOW THE QUESTION TEXT.

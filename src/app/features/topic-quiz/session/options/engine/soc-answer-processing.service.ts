@@ -2,12 +2,8 @@ import { Service, inject } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { filter, take } from 'rxjs/operators';
 
-import {
-  FeedbackProps,
-  Option,
-  OptionBindings,
-  QuestionType
-} from '@shared/models';
+import { FeedbackProps, Option, QuestionType } from '@shared/models';
+import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 import { SK_MULTI_PERFECT, SK_SEL_Q } from '@shared/constants/session-keys';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';

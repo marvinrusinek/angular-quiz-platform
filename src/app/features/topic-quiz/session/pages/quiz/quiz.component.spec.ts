@@ -27,7 +27,7 @@ import { NextButtonStateService } from '@features/topic-quiz/session/state/next-
 import { TopicQuizAttemptService } from '@features/topic-quiz/session/services/verdict/topic-quiz-attempt.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
-import { CURRENT_CHECK_FAILED_MESSAGE } from '@shared/utils/verdict-notice';
+import { CURRENT_CHECK_FAILED_MESSAGE } from '@features/topic-quiz/session/services/verdict/verdict-notice';
 import { AnswerAnnouncementCoordinatorService } from '@features/topic-quiz/session/services/shared-option/answer-announcement-coordinator.service';
 
 import { VerdictNoticeComponent } from '../../components/verdict-notice/verdict-notice.component';

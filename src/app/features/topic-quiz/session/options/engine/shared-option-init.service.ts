@@ -15,14 +15,8 @@ import {
 } from 'rxjs';
 import { distinctUntilChanged, filter, observeOn } from 'rxjs/operators';
 
-import {
-  FeedbackProps,
-  Option,
-  OptionBindings,
-  QuizQuestion,
-  SelectedOption,
-  SharedOptionConfig
-} from '@shared/models';
+import { FeedbackProps, Option, QuizQuestion, SelectedOption, SharedOptionConfig } from '@shared/models';
+import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 import { QUESTION_ROUTE_REGEX } from '@shared/constants/route-patterns';
 

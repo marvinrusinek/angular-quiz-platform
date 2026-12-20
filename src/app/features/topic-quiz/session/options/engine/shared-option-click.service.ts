@@ -1,6 +1,7 @@
 import { Service, inject } from '@angular/core';
 
-import { FeedbackProps, OptionBindings, SelectedOption } from '@shared/models';
+import { FeedbackProps, SelectedOption } from '@shared/models';
+import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 import { NextButtonStateService } from '@features/topic-quiz/session/state/next-button-state.service';
 import { OptionClickHandlerService } from './option-click-handler.service';

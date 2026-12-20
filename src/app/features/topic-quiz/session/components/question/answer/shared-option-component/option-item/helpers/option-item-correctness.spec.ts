@@ -9,7 +9,8 @@ import {
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 import { TOPIC_QUIZ_VERDICT_ADAPTER } from '@features/topic-quiz/session/services/verdict/verdict-adapter';
 import { setQuizDataCache } from '@shared/quiz-data-cache';
-import type { OptionBindings, Quiz } from '@shared/models';
+import type { Quiz } from '@shared/models';
+import type { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 import type { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 
 /**

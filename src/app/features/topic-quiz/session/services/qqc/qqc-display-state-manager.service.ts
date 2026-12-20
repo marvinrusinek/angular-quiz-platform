@@ -1,12 +1,8 @@
 import { Service } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 
-import {
-  Option,
-  OptionBindings,
-  QuestionPayload,
-  QuizQuestion
-} from '@shared/models';
+import { Option, QuestionPayload, QuizQuestion } from '@shared/models';
+import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 

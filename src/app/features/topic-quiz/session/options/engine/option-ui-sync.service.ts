@@ -2,12 +2,8 @@ import { Service, inject } from '@angular/core';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { MatRadioChange } from '@angular/material/radio';
 
-import {
-  Option,
-  OptionBindings,
-  QuestionType,
-  QuizQuestion
-} from '@shared/models';
+import { Option, QuestionType, QuizQuestion } from '@shared/models';
+import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 import {
   SK_DISPLAY_MODE,

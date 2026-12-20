@@ -92,7 +92,7 @@ import { verdictStateForDisplayIndex } from '@features/topic-quiz/session/servic
 import {
   buildVerdictNotice,
   type VerdictNotice
-} from '@shared/utils/verdict-notice';
+} from '@features/topic-quiz/session/services/verdict/verdict-notice';
 import {
   blocksIntermediateProgression,
   questionBlocksResults

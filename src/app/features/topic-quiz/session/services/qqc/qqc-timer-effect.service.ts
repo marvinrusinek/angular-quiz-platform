@@ -2,12 +2,8 @@ import { inject, Service } from '@angular/core';
 import { Observable, firstValueFrom } from 'rxjs';
 import { filter, map, take, timeout } from 'rxjs/operators';
 
-import {
-  Option,
-  OptionBindings,
-  QuestionType,
-  QuizQuestion
-} from '@shared/models';
+import { Option, QuestionType, QuizQuestion } from '@shared/models';
+import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 import { ExplanationTextService } from '@features/topic-quiz/session/services/explanation/explanation-text.service';
 import { NextButtonStateService } from '@features/topic-quiz/session/state/next-button-state.service';

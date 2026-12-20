@@ -1,4 +1,4 @@
-import { OptionBindings } from '@shared/models';
+import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import type { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';

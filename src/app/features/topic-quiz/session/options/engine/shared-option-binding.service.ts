@@ -1,12 +1,7 @@
 import { Service, inject } from '@angular/core';
 
-import {
-  FeedbackProps,
-  Option,
-  OptionBindings,
-  SelectedOption,
-  SharedOptionConfig
-} from '@shared/models';
+import { FeedbackProps, Option, SelectedOption, SharedOptionConfig } from '@shared/models';
+import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 import { SK_SEL_Q } from '@shared/constants/session-keys';
 

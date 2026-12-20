@@ -1,6 +1,6 @@
 import { Service, effect } from '@angular/core';
 
-import { OptionBindings } from '@shared/models';
+import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 import type { SharedOptionComponent } from '@features/topic-quiz/session/components/question/answer/shared-option-component/shared-option.component';
 

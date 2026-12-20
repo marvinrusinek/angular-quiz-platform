@@ -1,6 +1,7 @@
 import { Service } from '@angular/core';
 
-import { Option, OptionBindings } from '@shared/models';
+import { Option } from '@shared/models';
+import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 @Service()
 export class OptionService {

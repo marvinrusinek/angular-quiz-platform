@@ -1,7 +1,8 @@
 import { Component, input, ViewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { Option, OptionBindings, SharedOptionConfig } from '@shared/models';
+import { Option, SharedOptionConfig } from '@shared/models';
+import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 import { HighlightOptionDirective } from './highlight-option.directive';
 

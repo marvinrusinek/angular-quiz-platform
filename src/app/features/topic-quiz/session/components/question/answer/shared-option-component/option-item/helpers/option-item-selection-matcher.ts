@@ -1,4 +1,5 @@
-import { OptionBindings, SelectedOption } from '@shared/models';
+import { SelectedOption } from '@shared/models';
+import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 
 import { QUESTION_ROUTE_REGEX } from '@shared/constants/route-patterns';

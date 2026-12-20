@@ -4,7 +4,7 @@ import {
   buildVerdictNotice,
   CURRENT_CHECK_FAILED_MESSAGE,
   EARLIER_CHECK_FAILED_MESSAGE
-} from '@shared/utils/verdict-notice';
+} from '@features/topic-quiz/session/services/verdict/verdict-notice';
 import { VerdictNoticeComponent } from './verdict-notice.component';
 
 describe('buildVerdictNotice', () => {

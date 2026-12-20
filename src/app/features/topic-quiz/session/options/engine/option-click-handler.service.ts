@@ -1,12 +1,7 @@
 import { Service, inject } from '@angular/core';
 
-import {
-  FeedbackProps,
-  Option,
-  OptionBindings,
-  QuestionType,
-  QuizQuestion
-} from '@shared/models';
+import { FeedbackProps, Option, QuestionType, QuizQuestion } from '@shared/models';
+import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';

@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 
 import { Option } from '@shared/models/Option.model';
-import { OptionBindings } from '@shared/models/OptionBindings.model';
+import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 import { SharedOptionConfig } from '@shared/models/SharedOptionConfig.model';
 
 @Directive({

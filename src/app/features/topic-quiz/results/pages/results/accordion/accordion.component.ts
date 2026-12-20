@@ -40,7 +40,7 @@ import { TimerService } from '@features/topic-quiz/session/services/timer/timer.
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 
 import { norm } from '@shared/utils/text-norm';
-import { wasQuestionAttempted } from '@shared/utils/question-attempt';
+import { wasQuestionAttempted } from '@features/topic-quiz/session/services/verdict/question-attempt';
 import { swallow } from '@shared/utils/error-logging';
 import { CodeSnippetComponent } from '../../../../../../components/code-snippet/code-snippet.component';
 import { ReviewFilterVerticalKeysDirective } from './review-filter-vertical-keys.directive';

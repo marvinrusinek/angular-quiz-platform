@@ -1,15 +1,8 @@
 import { inject, Service } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
-import {
-  FeedbackConfig,
-  FeedbackProps,
-  Option,
-  OptionBindings,
-  QuestionType,
-  QuizQuestion,
-  SelectedOption
-} from '@shared/models';
+import { FeedbackConfig, FeedbackProps, Option, QuestionType, QuizQuestion, SelectedOption } from '@shared/models';
+import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 import { ExplanationTextService } from '@features/topic-quiz/session/services/explanation/explanation-text.service';
 import { FeedbackService } from '@features/topic-quiz/session/services/feedback/feedback.service';

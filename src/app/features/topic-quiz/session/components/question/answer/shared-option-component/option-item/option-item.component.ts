@@ -18,13 +18,8 @@ import { MatRadioModule } from '@angular/material/radio';
 import { MatIconModule } from '@angular/material/icon';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import {
-  FeedbackProps,
-  Option,
-  OptionBindings,
-  SelectedOption,
-  SharedOptionConfig
-} from '@shared/models';
+import { FeedbackProps, Option, SelectedOption, SharedOptionConfig } from '@shared/models';
+import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 import { OptionService } from '@features/topic-quiz/session/options/view/option.service';
 import { QuestionResolutionService } from '@features/topic-quiz/session/options/engine/question-resolution.service';
@@ -49,8 +44,8 @@ import { norm } from '@shared/utils/text-norm';
 import { questionTextForDisplayIndex } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
 
 import { correctAnswerAnim } from '../../../../../../../../animations/animations';
-import { HighlightOptionDirective } from '../../../../../../../../directives/highlight-option.directive';
-import { SharedOptionConfigDirective } from '../../../../../../../../directives/shared-option-config.directive';
+import { HighlightOptionDirective } from '../../../../../directives/highlight-option.directive';
+import { SharedOptionConfigDirective } from '../../../../../directives/shared-option-config.directive';
 
 // Option background colors — matches SCSS variables in _variables.scss
 const CORRECT_COLOR = '#43e756';

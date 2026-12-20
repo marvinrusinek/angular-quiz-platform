@@ -3,15 +3,15 @@ import {
   selectedVerdictFor,
   verdictStateForDisplayIndex
 } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
-import { withCorrectCountBanner } from './correct-count-banner';
-import { loadedNavigationType } from './direct-entry';
+import { withCorrectCountBanner } from '@shared/utils/correct-count-banner';
+import { loadedNavigationType } from '@shared/utils/direct-entry';
 import {
   bannerCorrectCount,
   declaredIsMultiAnswer
-} from './question-type-authority';
+} from '@shared/utils/question-type-authority';
 import { HeadingInputs } from './heading-model';
-import { withTerminalPeriod } from './terminal-period';
-import { norm } from './text-norm';
+import { withTerminalPeriod } from '@shared/utils/terminal-period';
+import { norm } from '@shared/utils/text-norm';
 
 /**
  * Shared gatherer for the heading model's inputs (Phase 3 step 1).

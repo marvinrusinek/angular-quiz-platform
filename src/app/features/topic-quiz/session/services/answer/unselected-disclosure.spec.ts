@@ -13,7 +13,8 @@ import {
   IDLE_VERDICT_STATE,
   type QuestionVerdictState
 } from '@features/topic-quiz/session/services/verdict/question-verdict.types';
-import type { OptionBindings, SelectedOption } from '@shared/models';
+import type { SelectedOption } from '@shared/models';
+import type { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 /**
  * What a wrong answer is allowed to reveal about the options you did NOT pick.

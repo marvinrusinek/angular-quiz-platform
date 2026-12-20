@@ -1,11 +1,7 @@
 import { inject, Service } from '@angular/core';
 
-import {
-  Option,
-  OptionBindings,
-  QuizQuestion,
-  SharedOptionConfig
-} from '@shared/models';
+import { Option, QuizQuestion, SharedOptionConfig } from '@shared/models';
+import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 import { ExplanationTextService } from '@features/topic-quiz/session/services/explanation/explanation-text.service';
 import { readPayload } from '@features/topic-quiz/session/services/verdict/earned-verdict-storage';

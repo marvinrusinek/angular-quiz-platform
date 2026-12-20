@@ -4,7 +4,7 @@ import { OptionLockPolicyService } from './option-lock-policy.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 import { QuestionType } from '@shared/models';
-import type { OptionBindings } from '@shared/models';
+import type { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 import {
   IDLE_VERDICT_STATE,
   type QuestionVerdictState

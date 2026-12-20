@@ -23,18 +23,8 @@ import { Observable, of, Subscription } from 'rxjs';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatRadioModule } from '@angular/material/radio';
 
-import {
-  FeedbackConfig,
-  FeedbackKey,
-  Option,
-  OptionBindings,
-  QuestionPayload,
-  Quiz,
-  QuizQuestion,
-  QuizQuestionEvent,
-  SelectedOption,
-  SharedOptionConfig
-} from '@shared/models';
+import { FeedbackConfig, FeedbackKey, Option, QuestionPayload, Quiz, QuizQuestion, QuizQuestionEvent, SelectedOption, SharedOptionConfig } from '@shared/models';
+import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 import { ExplanationTextService } from '@features/topic-quiz/session/services/explanation/explanation-text.service';
 import { NextButtonStateService } from '@features/topic-quiz/session/state/next-button-state.service';

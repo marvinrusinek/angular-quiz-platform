@@ -9,7 +9,7 @@
  *  - These modules also keep DIRECT model-file imports (never this barrel), because
  *    routing them through it forms a (type-level) cycle:
  *      shared/utils/difficulty-quota, shared/utils/weak-areas,
- *      shared/utils/interview-topic-history, directives/highlight-option.directive
+ *      shared/utils/interview-topic-history, features/topic-quiz/session/directives/highlight-option.directive
  *  - Deliberately NOT exported: models/api/** (wire DTOs), models/interview/**
  *    (session-reference and view models), spec files, and anything that is not a
  *    top-level model file (services, components, directives, utils).
@@ -37,7 +37,6 @@ export * from './InterviewResult.model';
 export * from './InterviewSession.model';
 export * from './learning-path.model';
 export * from './Option.model';
-export * from './OptionBindings.model';
 export * from './OptionClickedPayload.model';
 export * from './performance-insights.model';
 export * from './PracticeResult.model';

@@ -27,15 +27,8 @@ import {
 } from '@angular/forms';
 import { Observable } from 'rxjs';
 
-import {
-  FeedbackProps,
-  Option,
-  OptionBindings,
-  OptionClickedPayload,
-  QuizQuestion,
-  SelectedOption,
-  SharedOptionConfig
-} from '@shared/models';
+import { FeedbackProps, Option, OptionClickedPayload, QuizQuestion, SelectedOption, SharedOptionConfig } from '@shared/models';
+import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 import { AnswerAnnouncementCoordinatorService } from '@features/topic-quiz/session/services/shared-option/answer-announcement-coordinator.service';
 import { OptionClickHandlerService } from '@features/topic-quiz/session/options/engine/option-click-handler.service';
@@ -76,7 +69,7 @@ import { OptionItemComponent } from './option-item/option-item.component';
 import type { OptionUIEvent } from './option-item/option-item.component';
 
 import { correctAnswerAnim } from '../../../../../../../animations/animations';
-import { SharedOptionConfigDirective } from '../../../../../../../directives/shared-option-config.directive';
+import { SharedOptionConfigDirective } from '../../../../directives/shared-option-config.directive';
 
 @Component({
   selector: 'aqp-shared-option',

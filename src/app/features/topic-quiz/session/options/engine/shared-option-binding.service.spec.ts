@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 
-import { Option, OptionBindings } from '@shared/models';
+import { Option } from '@shared/models';
+import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 import { SK_SEL_Q } from '@shared/constants/session-keys';
 

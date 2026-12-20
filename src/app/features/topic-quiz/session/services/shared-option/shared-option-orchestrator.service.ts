@@ -1,11 +1,7 @@
 import { Service } from '@angular/core';
 
-import {
-  Option,
-  OptionBindings,
-  QuizQuestion,
-  SelectedOption
-} from '@shared/models';
+import { Option, QuizQuestion, SelectedOption } from '@shared/models';
+import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 import { FeedbackContext } from './shared-option-feedback.service';
 

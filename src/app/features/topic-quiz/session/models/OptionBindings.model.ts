@@ -1,9 +1,10 @@
 import { MatCheckbox } from '@angular/material/checkbox';
 import { MatRadioButton } from '@angular/material/radio';
 
-import { Option } from './Option.model';
+import { Option } from '@shared/models/Option.model';
 
-import { HighlightOptionDirective } from '../../../app/directives/highlight-option.directive';
+// type-only: this model only annotates a field with the directive, so there is no runtime import and no OptionBindings <-> highlight-option cycle (B1)
+import type { HighlightOptionDirective } from '../directives/highlight-option.directive';
 
 export interface OptionBindings {
   aqpHighlightOption: boolean;

@@ -13,13 +13,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { filter } from 'rxjs/operators';
 
-import {
-  Option,
-  OptionBindings,
-  QuizQuestion,
-  SelectedOption,
-  SharedOptionConfig
-} from '@shared/models';
+import { Option, QuizQuestion, SelectedOption, SharedOptionConfig } from '@shared/models';
+import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 import { DynamicComponentService } from '@shared/services/ui/dynamic-component.service';
 import { FeedbackService } from '@features/topic-quiz/session/services/feedback/feedback.service';

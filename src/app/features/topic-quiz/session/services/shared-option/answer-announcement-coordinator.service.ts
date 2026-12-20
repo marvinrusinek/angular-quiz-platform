@@ -3,8 +3,8 @@ import { Service, inject, signal } from '@angular/core';
 import {
   buildHeadingInputs,
   HeadingInputDeps
-} from '@shared/utils/heading-inputs';
-import { HeadingInputs, shouldShowFet } from '@shared/utils/heading-model';
+} from '@features/topic-quiz/session/services/verdict/heading-inputs';
+import { HeadingInputs, shouldShowFet } from '@features/topic-quiz/session/services/verdict/heading-model';
 import {
   composeAnswerAnnouncement,
   htmlToAnnouncementText

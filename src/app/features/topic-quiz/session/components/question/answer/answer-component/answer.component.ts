@@ -13,14 +13,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 
-import {
-  Option,
-  OptionBindings,
-  OptionClickedPayload,
-  QuizQuestion,
-  SelectedOption,
-  SharedOptionConfig
-} from '@shared/models';
+import { Option, OptionClickedPayload, QuizQuestion, SelectedOption, SharedOptionConfig } from '@shared/models';
+import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 import { AnswerBindingsService } from '@features/topic-quiz/session/services/answer/answer-bindings.service';
 import { AnswerOptionsService } from '@features/topic-quiz/session/services/answer/answer-options.service';

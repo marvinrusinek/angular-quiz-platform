@@ -4,7 +4,8 @@ import { filter, take } from 'rxjs/operators';
 
 import { SK_SEL_Q } from '@shared/constants/session-keys';
 
-import { Option, OptionBindings, QuizQuestion } from '@shared/models';
+import { Option, QuizQuestion } from '@shared/models';
+import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 import { ExplanationTextService } from '@features/topic-quiz/session/services/explanation/explanation-text.service';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';

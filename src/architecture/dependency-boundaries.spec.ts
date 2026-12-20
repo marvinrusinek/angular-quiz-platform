@@ -217,17 +217,11 @@ export const ALLOWED_FEATURE_DEPENDENCIES: Record<string, readonly string[]> = {
 };
 
 /**
- * TODO T2: nothing under shared/ (shared/ui and shared/styles included) may depend on a feature area or on core, counting type-only imports. The four exceptions below
- * are the dependencies that exist today, all into the Topic Quiz verdict code that the shared utilities were written around. They are TEMPORARY: the folder
- * restructure (T8/T9) moves those utilities next to the verdict services, which removes every entry. Each entry is an exact "from -> to" pair (paths relative to src/app); an entry that
- * is no longer used fails the test, and any other shared -> feature / shared -> core edge fails it.
+ * TODO T2: nothing under shared/ (shared/ui and shared/styles included) may depend on a feature area or on core, counting type-only imports. B1 moved the four utilities that
+ * used to be recorded here next to the verdict services they depend on, so the list is empty. An entry is an exact "from -> to" pair (paths relative to src/app); an entry that is no longer
+ * used fails the test, and any shared -> feature / shared -> core edge that is not listed fails it.
  */
-export const TEMPORARY_SHARED_TO_FEATURE: readonly string[] = [
-  'shared/utils/heading-inputs.ts -> features/topic-quiz/session/services/verdict/authorized-correctness.ts',
-  'shared/utils/question-attempt.ts -> features/topic-quiz/session/services/verdict/authorized-correctness.ts',
-  'shared/utils/question-attempt.ts -> features/topic-quiz/session/services/verdict/question-verdict.service.ts', // import type
-  'shared/utils/verdict-notice.ts -> features/topic-quiz/session/services/verdict/question-verdict.types.ts' // import type
-];
+export const TEMPORARY_SHARED_TO_FEATURE: readonly string[] = [];
 
 /**
  * "from -> to" for every edge that leaves shared/ for a feature or for core. The target is judged by where it LIVES (features/ or core/), not by areaOf():
@@ -473,8 +467,8 @@ describe('architecture boundaries: shared must not depend on features or core (T
       );
     });
 
-    it('records exactly four temporary exceptions', () => {
-      expect(TEMPORARY_SHARED_TO_FEATURE).toHaveLength(4);
+    it('records no temporary exceptions (B1 removed the four that existed)', () => {
+      expect(TEMPORARY_SHARED_TO_FEATURE).toHaveLength(0);
     });
   });
 });

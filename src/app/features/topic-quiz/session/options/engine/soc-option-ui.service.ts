@@ -3,7 +3,8 @@ import { Service, inject } from '@angular/core';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { resolveIsMultiAnswer } from '@shared/utils/question-type-authority';
 
-import { OptionBindings, SelectedOption } from '@shared/models';
+import { SelectedOption } from '@shared/models';
+import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 import { OptionLockService } from '@features/topic-quiz/session/options/policy/option-lock.service';
 import { OptionSelectionPolicyService } from '@features/topic-quiz/session/options/policy/option-selection-policy.service';

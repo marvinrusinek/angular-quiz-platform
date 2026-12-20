@@ -1,5 +1,7 @@
 package com.quizbackend.security.responsepolicy;
 
+import com.quizbackend.web.RequestLoggingFilter;
+import com.quizbackend.web.RouteTemplate;
 import com.quizbackend.web.SecurityHeaders;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
@@ -10,6 +12,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
@@ -102,8 +105,9 @@ public class ResponsePolicyGuardFilter extends OncePerRequestFilter {
         // Log the ROUTE, POLICY and KEY NAME only — never the value, never the
         // body. Logging the payload here would recreate the exact leak this
         // filter exists to prevent.
+        // (The route is the TEMPLATE, never the raw URI: the URI carries quiz and session ids and a query string.)
         log.error("[response-policy] blocked {} {} — policy {} forbids property \"{}\" at {}",
-                request.getMethod(), request.getRequestURI(), found.policy(), found.key(), found.path());
+                request.getMethod(), RouteTemplate.of(request), found.policy(), found.key(), found.path());
 
         // The buffered (unsafe) body is discarded entirely — it was never
         // written to the real, unwrapped response, so nothing more than
@@ -121,6 +125,11 @@ public class ResponsePolicyGuardFilter extends OncePerRequestFilter {
         // own res.json() calls.
         for (Map.Entry<String, String> header : SecurityHeaders.ALL) {
             response.setHeader(header.getKey(), header.getValue());
+        }
+        // reset() also dropped the request ID that RequestLoggingFilter set; the sanitized error must still carry it.
+        String requestId = MDC.get(RequestLoggingFilter.MDC_REQUEST_ID);
+        if (requestId != null) {
+            response.setHeader(RequestLoggingFilter.REQUEST_ID_HEADER, requestId);
         }
         response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
         response.setContentType("application/json;charset=UTF-8");

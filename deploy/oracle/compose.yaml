@@ -48,6 +48,9 @@ services:
       # with ALLOWED_ORIGINS empty or scoped to a throwaway test origin —
       # before the real production frontend origin is ever set at Stage E.
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
+      # Production logs are JSON lines (timestamp, level, message, requestId, method, route, status, durationMs), the same field names as the
+      # Node backend (T7). Local development keeps the human-readable format because this variable is not set there.
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: logstash
     # No `ports:` — deliberately not published to the host at all. Only
     # reachable from other containers on this compose project's own
     # network (Caddy, and the Docker healthcheck below), never from the

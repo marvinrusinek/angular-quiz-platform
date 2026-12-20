@@ -97,6 +97,9 @@ public class ApiCorsConfigurationSource implements CorsConfigurationSource {
         config.setAllowedOrigins(List.of(origin));
         config.setAllowedMethods(ALLOWED_METHODS);
         config.setAllowedHeaders(ALLOWED_HEADERS);
+        // The browser may READ the request ID of a cross-origin response. A response header only: the allowed origins and the allowed REQUEST
+        // headers above are unchanged and the client sends no new header (so no new preflight). Mirrors Node's exposedHeaders.
+        config.setExposedHeaders(List.of("X-Request-Id"));
         config.setAllowCredentials(false);
         config.setMaxAge(MAX_AGE_SECONDS);
         return config;

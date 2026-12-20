@@ -101,3 +101,13 @@ Conclusions:
 - Not captured: the Tab pass (recording stopped early at the owner's request). With Tab, Chrome gives real keyboard focus to each link and the app's own rounded `:focus-visible` ring shows; that part is unaffected.
 
 Decision: no application change. The Results page design, icons, mailto link and keyboard behaviour are preserved. TODO #79 stays OPEN (partially complete). If it is ever reopened the question is no longer "what is wrong with this link" but whether Narrator can be made to focus a link that follows another link, which would need a Narrator-side change or a different control pattern the owner has already rejected (filler, buttons).
+
+## 2026-12-20 real-page UIA inspection + manual tests: investigation CLOSED for today, #79 stays PENDING
+
+**Manual test 1 (real Results page, Narrator, Scan Mode OFF, Tab):** Email a Friend shows BOTH the Narrator rectangle and the rounded focus ring. So the link element, its focus, its announcement and its styling are correct; the defect is specific to **Down Arrow in Scan Mode**.
+
+**One-shot read-only UIA inspection of the REAL page (Share on X vs Email a Friend):** identical control type (Hyperlink), patterns (Invoke, Value, ScrollItem), focusability, zero children, same parent group and ancestors. One structural difference: Email a Friend is the last element before the fixed "Scroll down" button (`.scroll-indicator`), so its enclosing text paragraph was `Email a Friend | Scroll down | <object marker>`, while Share on X's was just `Share on X`.
+
+**Manual test 2 (hide the Scroll down indicator via the console, then Down Arrow in Scan Mode):** FAILED. Email a Friend still gets no rectangle. The indicator is therefore not the (sole) cause. The follow-up inspection to confirm the paragraph became isolated could not run (the page had been closed), so that point is unverified. Per the owner's instruction, nothing further was tried.
+
+**Status:** no markup or CSS change was made for #79. Native link, announcement, activation, Tab navigation and visual design are unchanged. Remaining facts for a future attempt: Tab works; Scan Mode Down Arrow moves a text selection, not element focus, for a link that follows a link (standalone reproductions); the failure also occurs with the indicator hidden. Do not repeat experiments A-D, rounds 1-3, or the indicator-hiding test.

@@ -9,6 +9,11 @@ import {
   toCertificateClaimApiError
 } from './certificate-claim-api.errors';
 import { apiContext } from '@core/http/api-target';
+import {
+  parseCertificateByRetrieval,
+  parseConfirmedCertificate,
+  parsePreviewToken
+} from './certificate-claim-api.validators';
 
 /**
  * The ONLY place certificate-claim HTTP calls are made. Node-owned, like
@@ -95,8 +100,10 @@ export class CertificateClaimApiService {
   previewToken(token: string): Observable<PreviewTokenResult> {
     const url = `${this.apiBaseUrl}/certificate-claims/verify/preview`;
     return this.http
-      .post<PreviewTokenResult>(url, { token }, { context: apiContext('node') })
+      
+      .post<unknown>(url, { token }, { context: apiContext('node') })
       .pipe(
+        map((body): PreviewTokenResult => parsePreviewToken(body)),
         catchError((err: unknown) => {
           throw toCertificateClaimApiError(err);
         })
@@ -107,12 +114,9 @@ export class CertificateClaimApiService {
   confirmToken(token: string): Observable<ConfirmedCertificateDto> {
     const url = `${this.apiBaseUrl}/certificate-claims/verify/confirm`;
     return this.http
-      .post<ConfirmedCertificateDto>(
-        url,
-        { token },
-        { context: apiContext('node') }
-      )
+      .post<unknown>(url, { token }, { context: apiContext('node') })
       .pipe(
+        map((body): ConfirmedCertificateDto => parseConfirmedCertificate(body)),
         catchError((err: unknown) => {
           throw toCertificateClaimApiError(err);
         })
@@ -125,15 +129,12 @@ export class CertificateClaimApiService {
   ): Observable<VerifiedCertificate> {
     const url = `${this.apiBaseUrl}/certificates/me`;
     return this.http
-      .get<{
-        certificateId: string;
-        recipientName: string;
-        issuedAt: number;
-      }>(url, {
+            .get<unknown>(url, {
         context: apiContext('node'),
         headers: { Authorization: `Bearer ${retrievalToken}` }
       })
       .pipe(
+        map(parseCertificateByRetrieval),
         map((dto) => ({
           certificateId: dto.certificateId,
           recipientName: dto.recipientName,

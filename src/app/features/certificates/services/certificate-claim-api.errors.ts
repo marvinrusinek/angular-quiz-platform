@@ -1,5 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
+import { DtoShapeError } from '@core/http/dto-guards';
+import { swallow } from '@shared/utils/error-logging';
+
 /**
  * Typed certificate-claim API errors — same discipline as
  * interview-api.errors.ts: backend messages are never shown to users
@@ -58,6 +61,8 @@ export function toCertificateClaimApiError(
   error: unknown
 ): CertificateClaimApiError {
   if (error instanceof CertificateClaimApiError) return error;
+  // A body that failed validation: logged for the developer (dev builds only; DTO name and path, never a value), reported as before.
+  if (error instanceof DtoShapeError) swallow('certificate-claim-api#response-shape', error);
   if (!(error instanceof HttpErrorResponse))
     return new CertificateClaimApiError('UNKNOWN', 0);
   if (error.status === 0)

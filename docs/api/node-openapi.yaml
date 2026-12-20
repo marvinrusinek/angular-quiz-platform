@@ -578,7 +578,7 @@ components:
         questionId: { type: string }
         sourceQuizId: { type: string }
         questionText: { type: string }
-        type: { type: string }
+        type: { type: string, enum: [single, multiple, trueFalse] }
         options: { type: array, items: { $ref: '#/components/schemas/ActiveInterviewOptionDto' } }
         flagged: { type: boolean }
         codeSnippet: { $ref: '#/components/schemas/CodeSnippetDto' }
@@ -592,7 +592,7 @@ components:
       type: object
       required: [mode, topicIds, questionCount]
       properties:
-        mode: { type: string }
+        mode: { type: string, enum: [preset, custom] }
         presetId: { type: string }
         difficulty: { type: string }
         topicIds: { type: array, items: { type: string } }
@@ -603,7 +603,7 @@ components:
       properties:
         sessionId: { type: string }
         sessionToken: { type: string, description: Returned ONCE, by session creation. }
-        status: { type: string }
+        status: { type: string, enum: [active] }
         createdAt: { type: string }
         expiresAt: { type: string }
         durationSeconds: { type: integer }
@@ -639,7 +639,7 @@ components:
         questionId: { type: string }
         sourceQuizId: { type: string }
         questionText: { type: string }
-        type: { type: string }
+        type: { type: string, enum: [single, multiple, trueFalse] }
         options: { type: array, items: { $ref: '#/components/schemas/InterviewReviewOptionDto' } }
         selectedOptionIds: { type: array, items: { type: integer } }
         correctOptionIds: { type: array, items: { type: integer } }
@@ -667,7 +667,7 @@ components:
       required: [sessionId, status, submittedAt, submittedByExpiry, total, answered, unanswered, correct, incorrect, percentage, durationSeconds, timeUsedSeconds, timeRemainingSeconds, config, performance, review]
       properties:
         sessionId: { type: string }
-        status: { type: string }
+        status: { type: string, enum: [submitted] }
         submittedAt: { type: string }
         submittedByExpiry: { type: boolean }
         total: { type: integer }

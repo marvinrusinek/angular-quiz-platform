@@ -305,6 +305,11 @@
 .tt-history {
   margin-top: 12px;
   overflow-x: auto; // table scrolls inside its own box, never the page
+  // A 1px gutter on the right. The exposed Narrator text of the heading, caption and rows is deliberately 0.25px wider than its group (see
+  // IntroExposedTextDirective: slack so the text does not re-wrap on rounding). When the table's right edge falls on a fractional pixel that
+  // quarter pixel snaps to a whole device pixel and overflows this box, so a horizontal scrollbar appeared although the table fits. The gutter
+  // gives that sliver room; content that is really wider than the box (narrow phones) still scrolls.
+  padding-right: 1px;
 
   // A table by CSS only (see the template): the same table layout algorithm as the <table> it replaces, with no table semantics.
   &__table {
@@ -330,6 +335,10 @@
 
   &__head-ref {
     position: absolute;
+    // Anchored to the row's START. Without left/top it sat at its static position (the END of the heading row), so this hidden nowrap text
+    // widened the scrollable area of .tt-history and a horizontal scrollbar showed under the table even when the table fitted.
+    left: 0;
+    top: 0;
     visibility: hidden;
     white-space: nowrap;
   }
@@ -423,6 +432,11 @@
   // its minimum width still widens the page (min-width: 0 does not stop it).
   .tt-history {
     contain: inline-size;
+  }
+  // Tighter cell padding so the table fits a normal phone (390px) without scrolling; narrower screens still scroll inside the table's own box.
+  .tt-history__cell {
+    padding-left: 5px;
+    padding-right: 5px;
   }
 }
 

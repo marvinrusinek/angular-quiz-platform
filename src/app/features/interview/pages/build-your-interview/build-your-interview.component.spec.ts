@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import {
@@ -57,8 +57,6 @@ const CREATED: CreatedInterviewSession = {
 
 import { Quiz, QuizDifficulty } from '@shared/models';
 import { setQuizDataCache } from '@shared/quiz-data-cache';
-
-import { QuizDataService } from '@features/topic-quiz/session/data/quizdata.service';
 import { QuizStartSpinnerService } from '@shared/services/ui/quiz-start-spinner.service';
 
 import { BuildYourInterviewComponent } from './build-your-interview.component';

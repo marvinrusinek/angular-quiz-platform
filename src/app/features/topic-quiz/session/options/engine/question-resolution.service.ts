@@ -18,8 +18,6 @@ import {
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { TopicQuizTypeRegistry } from '@features/topic-quiz/session/services/api/topic-quiz-type-registry.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
-
-import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { declaredIsMultiAnswer } from '@shared/utils/question-type-authority';
 import { norm } from '@shared/utils/text-norm';
 import { swallow } from '@shared/utils/error-logging';

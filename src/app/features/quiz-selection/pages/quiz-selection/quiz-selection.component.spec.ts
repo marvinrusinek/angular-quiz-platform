@@ -2564,9 +2564,6 @@ describe('QuizSelectionComponent — sort controls (Difficulty / A–Z toggle bu
     'components',
     'bindings'
   ];
-
-  const titleOf = (id: string): string =>
-    CATALOG.find(([qid]) => qid === id)![1];
   const AZ = 'A–Z';
   const ZA = 'Z–A';
 

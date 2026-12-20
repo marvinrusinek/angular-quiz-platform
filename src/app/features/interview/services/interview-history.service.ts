@@ -12,7 +12,6 @@ import {
   InterviewTrendDirection,
   InterviewTrendPoint,
   InterviewTrends,
-  QuestionType,
   QuizQuestion
 } from '@shared/models';
 import {

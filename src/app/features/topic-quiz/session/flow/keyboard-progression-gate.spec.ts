@@ -7,7 +7,6 @@ import { QuizSetupService } from './quiz-setup.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
-import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 
 /**

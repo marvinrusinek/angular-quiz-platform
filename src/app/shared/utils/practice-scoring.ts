@@ -1,5 +1,4 @@
 import {
-  Option,
   PracticeResult,
   PracticeReviewEntry,
   PracticeTopicScore,

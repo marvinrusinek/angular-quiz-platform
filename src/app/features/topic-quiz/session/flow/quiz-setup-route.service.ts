@@ -28,7 +28,6 @@ import {
   declaredIsMultiAnswer
 } from '@shared/utils/question-type-authority';
 import { TopicQuizTypeRegistry } from '@features/topic-quiz/session/services/api/topic-quiz-type-registry.service';
-import { swallow } from '@shared/utils/error-logging';
 
 type Host = QuizComponent;
 

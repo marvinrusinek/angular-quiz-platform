@@ -35,8 +35,6 @@ describe('DashboardProgressComponent', () => {
     fixture.detectChanges();
   };
   const root = (): HTMLElement => fixture.nativeElement;
-  const stats = (): HTMLElement[] =>
-    Array.from(root().querySelectorAll<HTMLElement>('.dp__stats > .dp__stat'));
   /** Each statistic with a value is ONE plain paragraph (a single text node). The only group left is the average's unavailable state. */
   const plainStats = (): HTMLElement[] =>
     Array.from(
@@ -44,8 +42,6 @@ describe('DashboardProgressComponent', () => {
         '.dp__stats > .dp__stat > p.dp__plain-stat'
       )
     );
-  const plainStat = (): HTMLElement =>
-    root().querySelector('.dp__stat--done > p.dp__plain-stat') as HTMLElement;
   const groups = (): HTMLElement[] =>
     Array.from(root().querySelectorAll<HTMLElement>('.dp__stats .dp__group'));
   const NBSP = / /g;

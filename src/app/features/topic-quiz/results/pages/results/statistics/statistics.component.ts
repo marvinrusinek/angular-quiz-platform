@@ -5,13 +5,10 @@ import {
   computed,
   DestroyRef,
   effect,
-  ElementRef,
   inject,
   input,
   OnInit,
-  signal,
-  untracked,
-  viewChild
+  signal
 } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 

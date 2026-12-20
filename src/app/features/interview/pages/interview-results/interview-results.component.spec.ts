@@ -345,11 +345,6 @@ describe('InterviewResultsComponent — statistics read as one coherent group ea
     fixture.detectChanges();
   }
 
-  const groupText = (selector: string): string | null =>
-    (el.querySelector(`${selector} .intro-exposed-text`)?.textContent ?? null)
-      ?.replace(/\s+/g, ' ')
-      .trim() ?? null;
-
   it('exposes the score hero as one named object, using the actual values', () => {
     // role="img" (not "group" + hidden text — see scoreAccessibleSummary's
     // own comment): the name comes from aria-label so Narrator's highlight

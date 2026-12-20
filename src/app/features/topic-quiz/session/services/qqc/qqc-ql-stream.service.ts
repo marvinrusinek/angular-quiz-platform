@@ -9,7 +9,6 @@ import {
   QAPayload,
   QuestionPayload,
   QuestionType,
-  Quiz,
   QuizQuestion
 } from '@shared/models';
 

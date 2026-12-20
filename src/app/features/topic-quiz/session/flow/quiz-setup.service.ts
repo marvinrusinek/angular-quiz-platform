@@ -3,11 +3,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { filter } from 'rxjs/operators';
 
-import {
-  FET_WRITE_RETRY_CASCADE_MS,
-  FET_WRITE_RETRY_LONG_CASCADE_MS
-} from '@shared/constants/timing';
-
 import { QuestionPayload, QuizQuestion } from '@shared/models';
 
 import { ExplanationTextService } from '@features/topic-quiz/session/services/explanation/explanation-text.service';

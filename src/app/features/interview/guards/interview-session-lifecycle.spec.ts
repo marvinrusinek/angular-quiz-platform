@@ -8,7 +8,6 @@ import { of, Subject, throwError } from 'rxjs';
 
 import { routes } from '../../../app.routes';
 import { BackendInterviewSessionGuard } from './backend-interview-session-guard';
-import { BackendInterviewResultGuard } from './backend-interview-result-guard';
 import { InterviewSessionComponent } from '../pages/interview-session/interview-session.component';
 import { BackendInterviewSessionService } from '@features/interview/services/backend-interview-session.service';
 import { BackendInterviewResultService } from '@features/interview/services/backend-interview-result.service';

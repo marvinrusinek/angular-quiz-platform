@@ -11,8 +11,6 @@ import {
   selectedVerdictFor,
   verdictStateForDisplayIndex
 } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
-import { norm } from '@shared/utils/text-norm';
-import { swallow } from '@shared/utils/error-logging';
 import { declaredIsMultiAnswer } from '@shared/utils/question-type-authority';
 
 type Host = QuizQuestionComponent;

@@ -7,7 +7,6 @@ import {
   validateInterviewPresets
 } from './interview-preset.model';
 import { isValidDistribution } from '@shared/utils/difficulty-quota';
-import { getQuizData } from '@shared/quiz-data-cache';
 // S6p (Angular Stage 14): src/assets/data/quiz.json was deleted — see
 // shared/testing/quiz-catalog-fixture.json (test-only, never bundled).
 //

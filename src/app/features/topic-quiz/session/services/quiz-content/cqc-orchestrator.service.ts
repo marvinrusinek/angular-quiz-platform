@@ -1,15 +1,6 @@
 ﻿import { inject, Service } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ParamMap } from '@angular/router';
-import {
-  BehaviorSubject,
-  combineLatest,
-  firstValueFrom,
-  forkJoin,
-  Observable,
-  of,
-  Subject
-} from 'rxjs';
+import { combineLatest, Observable, of } from 'rxjs';
 import {
   catchError,
   distinctUntilChanged,

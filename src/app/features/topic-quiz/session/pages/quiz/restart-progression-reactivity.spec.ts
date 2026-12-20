@@ -13,7 +13,6 @@ import { QuestionVerdictService } from '@features/topic-quiz/session/services/ve
 import type { QuestionCheckResult } from '@features/topic-quiz/session/services/verdict/question-verdict.types';
 import { TOPIC_QUIZ_VERDICT_ADAPTER } from '@features/topic-quiz/session/services/verdict/verdict-adapter';
 import { NextButtonStateService } from '@features/topic-quiz/session/state/next-button-state.service';
-import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 
 import { VerdictNoticeComponent } from '../../components/verdict-notice/verdict-notice.component';

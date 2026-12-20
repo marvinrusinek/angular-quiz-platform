@@ -5,7 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { firstValueFrom, from, Observable, of } from 'rxjs';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 
-import { Quiz, QuizQuestion, QuizResource, Resource } from '@shared/models';
+import { Quiz, QuizQuestion, Resource } from '@shared/models';
 
 import {
   SK_SHUFFLED_QUESTIONS,

@@ -72,6 +72,7 @@ describe('TimerService.restartForQuestion scoping (TODO #81)', () => {
     svc.resetTimer = jest.fn();
     svc.resetTimerFlagsFor = jest.fn();
     svc.startTimerUntil = jest.fn();
+    svc.expireImmediately = jest.fn();
     return svc;
   }
 
@@ -82,10 +83,11 @@ describe('TimerService.restartForQuestion scoping (TODO #81)', () => {
     expect(svc.startTimerUntil).not.toHaveBeenCalled();
   });
 
-  it('a revisit WITHIN the session (it expired in this page load) is left to the existing returned-after-the-deadline path', () => {
+  it('a revisit WITHIN the session (it expired in this page load) is NOT a refresh restore: it expires on arrival, never a countdown (TODO #87 follow-up: no longer left to the stored deadline, which a refresh re-issues as a future one)', () => {
     const svc = build(true);
     svc.restartForQuestion(0);
     expect(svc.restoreExpiredAfterRefresh).not.toHaveBeenCalled();
-    expect(svc.startTimerUntil).toHaveBeenCalled(); // the existing path
+    expect(svc.expireImmediately).toHaveBeenCalledWith(0);
+    expect(svc.startTimerUntil).not.toHaveBeenCalled();
   });
 });

@@ -64,7 +64,8 @@ export class TimerService implements OnDestroy {
   public stop$ = toObservable(this.stopSig);
 
   private timerSubscription: Subscription | null = null;
-  private stopTimerSignalSubscription: Subscription | null = null;
+  // T4a: owns BOTH stopTimer$ subscriptions (setupTimer and listenForCorrectSelections). They used to share one field, so the first was orphaned and ngOnDestroy released only the last.
+  private readonly stopTimerSignalSubscriptions = new Subscription();
 
   private expiredSubject = new Subject<void>();
   public expired$ = this.expiredSubject.asObservable();
@@ -84,11 +85,12 @@ export class TimerService implements OnDestroy {
   }
 
   private setupTimer(): void {
-    this.stopTimerSignalSubscription =
+    this.stopTimerSignalSubscriptions.add(
       this.selectedOptionService.stopTimer$.subscribe(() => {
         if (!this.isTimerRunning) return;
         this.stopTimer(undefined, { force: true });
-      });
+      })
+    );
   }
 
   // NOTE: this service is providedIn: 'root', so ngOnDestroy only runs at app
@@ -98,15 +100,16 @@ export class TimerService implements OnDestroy {
   // stopTimer() and takeUntil(this.isStop).
   ngOnDestroy(): void {
     this.timerSubscription?.unsubscribe();
-    this.stopTimerSignalSubscription?.unsubscribe();
+    this.stopTimerSignalSubscriptions.unsubscribe();
   }
 
   private listenForCorrectSelections(): void {
-    this.stopTimerSignalSubscription =
+    this.stopTimerSignalSubscriptions.add(
       this.selectedOptionService.stopTimer$.subscribe(() => {
         if (!this.isTimerRunning) return;
         this.handleStopTimerSignal();
-      });
+      })
+    );
   }
 
   private handleStopTimerSignal(): void {
@@ -802,6 +805,15 @@ export class TimerService implements OnDestroy {
     ) {
       this._runningForQuestion = questionIndex;
       this.restoreExpiredAfterRefresh(questionIndex);
+      return;
+    }
+
+    // A question whose durable verdict is expired is OVER: returning to it (Previous) after it expired in this page, live or restored after a refresh, never starts a countdown,
+    // whatever deadline a re-issued receipt left for it. After a refresh the new page load stores a FRESH, future deadline for the question; falling through to startTimerUntil
+    // resumed a countdown (about 0:24) on a question that had already expired. Without a refresh the stored deadline is the old, past one and the fall-through already ended in expireImmediately.
+    if (this.isExpiredInDurableVerdict(questionIndex)) {
+      this._runningForQuestion = questionIndex;
+      this.expireImmediately(questionIndex);
       return;
     }
 

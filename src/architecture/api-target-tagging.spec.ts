@@ -63,7 +63,8 @@ describe('API_TARGET tagging of HttpClient requests', () => {
   }
 
   it('finds the HttpClient request sites (the scan itself works)', () => {
-    expect(sites.length).toBeGreaterThanOrEqual(25);
+    // 25 until TopicQuizResourcesService moved to httpResource (checked by the httpResource scan below): 24 here + 1 there.
+    expect(sites.length).toBeGreaterThanOrEqual(24);
   });
 
   it('every request carries an API_TARGET tag', () => {
@@ -93,5 +94,82 @@ describe('API_TARGET tagging of HttpClient requests', () => {
     expect(new Set(sites.map((s) => s.tag))).toEqual(
       new Set(['node', 'spring'])
     );
+  });
+});
+
+/**
+ * The same rule for `httpResource()`, which sends its requests through HttpClient too but never names `this.http`, so the scan above cannot
+ * see it. A call to `httpResource(...)` or `httpResource.text(...)` (and the other sub-constructors) must carry `apiContext('node'|'spring')`
+ * inside the call, matching the backend base URL the file injects. Scoped to those calls only; the HttpClient scan above is unchanged.
+ */
+describe('API_TARGET tagging of httpResource requests', () => {
+  const root = join(process.cwd(), 'src', 'app');
+
+  function sourceFiles(dir: string): string[] {
+    return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) return sourceFiles(full);
+      return /\.ts$/.test(entry.name) && !/\.spec\.ts$/.test(entry.name) ? [full] : [];
+    });
+  }
+
+  interface Site {
+    readonly file: string;
+    readonly line: number;
+    readonly tag: string | null;
+    readonly expected: 'node' | 'spring' | 'ambiguous';
+  }
+
+  const isHttpResourceCall = (n: ts.CallExpression): boolean => {
+    const callee = n.expression;
+    if (ts.isIdentifier(callee)) return callee.text === 'httpResource';
+    return (
+      ts.isPropertyAccessExpression(callee) &&
+      ts.isIdentifier(callee.expression) &&
+      callee.expression.text === 'httpResource'
+    );
+  };
+
+  const sites: Site[] = [];
+  for (const file of sourceFiles(root)) {
+    const text = readFileSync(file, 'utf8');
+    if (!text.includes('httpResource')) continue;
+    const spring = text.includes('inject(INTERVIEW_API_BASE_URL)');
+    const node = text.includes('inject(API_BASE_URL)');
+    const expected = spring && node ? 'ambiguous' : spring ? 'spring' : 'node';
+    const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+    const visit = (n: ts.Node): void => {
+      if (ts.isCallExpression(n) && isHttpResourceCall(n)) {
+        const match = /apiContext\('(node|spring)'\)/.exec(n.getText(sf));
+        sites.push({
+          file: file
+            .slice(root.length + 1)
+            .split('\\')
+            .join('/'),
+          line: sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1,
+          tag: match ? match[1] : null,
+          expected
+        });
+      }
+      ts.forEachChild(n, visit);
+    };
+    visit(sf);
+  }
+
+  it('finds the httpResource request sites (the scan itself works)', () => {
+    expect(sites.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('every httpResource request carries an API_TARGET tag naming the backend the file talks to', () => {
+    const problems = sites.flatMap((s) =>
+      s.tag === null
+        ? [`${s.file}:${s.line} is untagged`]
+        : s.expected === 'ambiguous'
+          ? [`${s.file}:${s.line} mixes both backends`]
+          : s.tag !== s.expected
+            ? [`${s.file}:${s.line} tagged ${s.tag}, expected ${s.expected}`]
+            : []
+    );
+    expect(problems).toEqual([]);
   });
 });

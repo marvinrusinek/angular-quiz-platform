@@ -10,15 +10,12 @@ import {
   OnInit,
   signal
 } from '@angular/core';
-import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { QuizMetadata, QuizStatus, Resource } from '@shared/models';
 
 import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
-import {
-  TopicQuizResourcesService,
-  type ResourcesResult
-} from '@features/topic-quiz/session/services/api/topic-quiz-resources.service';
+import { TopicQuizResourcesService } from '@features/topic-quiz/session/services/api/topic-quiz-resources.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
@@ -73,21 +70,16 @@ export class StatisticsComponent implements OnInit {
 
   readonly quizMetadata = signal<Partial<QuizMetadata>>({});
   /**
-   * The Learning Resources load. The existing service stays the one place that requests, validates and maps the response
-   * (`ok` with a list, or `failed`); this only decides WHEN it runs and what is shown meanwhile.
+   * The Learning Resources load, an `httpResource` created by the service (which owns the URL, the API tag and the response mapping). This
+   * only decides WHEN it runs and what is shown meanwhile.
    *
    *  - No quiz id: no request (the resource stays idle).
    *  - A new quiz id: the request for the previous one is cancelled, and its late response is never applied.
    *  - `reload()` (Try again) is the retry. The installed runtime refuses it while a load is already running.
    */
-  private readonly resourcesLoad = rxResource<
-    ResourcesResult,
-    string | undefined
-  >({
-    params: () => this.quizId() || undefined,
-    stream: ({ params }) =>
-      this.resourcesApi.loadResourcesResult(params as string)
-  });
+  private readonly resourcesLoad = this.resourcesApi.loadResources(
+    () => this.quizId() || undefined
+  );
 
   /** What the Resources view says: loading, ready (links or none) or could-not-load. */
   readonly resourcesStatus = computed<'loading' | 'ready' | 'failed'>(() => {
@@ -95,21 +87,18 @@ export class StatisticsComponent implements OnInit {
     if (!this.quizId()) return 'ready';
 
     const status = this.resourcesLoad.status();
-    // `value()` is read ONLY once the load has resolved, never in the error state (where it throws) and never while a
-    // different quiz's load, or a reload, is still running.
-    if (status === 'resolved') {
-      return this.resourcesLoad.value()?.status === 'ok' ? 'ready' : 'failed';
-    }
+    // A resolved load is ready even when the list is empty (a quiz with no links, or an unexpected body that maps to none); only an
+    // HTTP failure is `error`.
+    if (status === 'resolved') return 'ready';
     if (status === 'error') return 'failed';
     // idle (the request is about to start), loading and reloading all show the existing loading state.
     return 'loading';
   });
 
-  /** The links to show: only a resolved, successful load for the CURRENT quiz id. */
+  /** The links to show: only a resolved load for the CURRENT quiz id. `value()` is read ONLY once resolved (it throws in the error state). */
   readonly resources = computed<Resource[]>(() => {
     if (!this.quizId() || this.resourcesLoad.status() !== 'resolved') return [];
-    const result = this.resourcesLoad.value();
-    return result?.status === 'ok' ? result.resources : [];
+    return this.resourcesLoad.value() ?? [];
   });
 
   readonly completionTimeSig = signal(0);

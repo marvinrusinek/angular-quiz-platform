@@ -1,7 +1,5 @@
 import { Service, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { HttpResourceRef, httpResource } from '@angular/common/http';
 
 import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import type { Resource } from '@shared/models';
@@ -31,14 +29,6 @@ import { apiContext } from '@core/http/api-target';
  * `topic-quiz-resources.service.spec.ts`.
  */
 
-/**
- * What a load came to. `failed` is kept apart from an empty `ok` so the view can say "could not be loaded" for an
- * unreachable API and "none for this quiz" for a quiz that genuinely has no links.
- */
-export type ResourcesResult =
-  | { readonly status: 'ok'; readonly resources: Resource[] }
-  | { readonly status: 'failed' };
-
 interface QuizResourceDto {
   readonly title: string;
   readonly url: string;
@@ -50,66 +40,55 @@ interface QuizResourcesBody {
   readonly resources: readonly QuizResourceDto[];
 }
 
+/**
+ * Map the response, dropping anything malformed. Never throws: an unexpected body is an EMPTY list (the normal empty state), which is how it
+ * stays apart from an HTTP failure (the resource's `error` status, shown as "could not be loaded").
+ *
+ * Named field by field rather than spread, matching the questions service: a field the server later added would not reach a consumer.
+ * Server order is preserved — the endpoint sorts by `display_order` and nothing re-sorts here.
+ */
+export function parseResources(body: unknown): Resource[] {
+  const list = (body as QuizResourcesBody | null | undefined)?.resources;
+  if (!Array.isArray(list)) return [];
+
+  const out: Resource[] = [];
+  for (const resource of list as readonly (QuizResourceDto | null | undefined)[]) {
+    if (!resource || typeof resource.title !== 'string' || !resource.title) continue;
+    if (typeof resource.url !== 'string' || !resource.url) continue;
+    out.push({
+      title: resource.title,
+      url: resource.url,
+      host: typeof resource.host === 'string' ? resource.host : ''
+    });
+  }
+  return out;
+}
+
 @Service()
 export class TopicQuizResourcesService {
-  private readonly http = inject(HttpClient);
   private readonly apiBaseUrl = inject(API_BASE_URL);
 
   /**
-   * Load one quiz's resource links, in display order.
+   * The reactive load of one quiz's resource links, as an `httpResource` (call it in an injection context, such as a component field).
    *
-   * Never errors. An unknown quiz, an unreachable API and a malformed body all
-   * resolve to `[]`.
+   *  - No quiz id: no request (the resource stays idle).
+   *  - A new quiz id: the request for the previous one is cancelled, and its late response is never applied.
+   *  - `reload()` is the retry; the runtime refuses it while a load is already running.
+   *  - `resolved` carries the (possibly empty) list; an HTTP failure is `error`. Never reads the local bank.
+   *
+   * The request still goes through HttpClient, so the interceptors run, and it carries the `API_TARGET` tag.
    */
-  loadResources(quizId: string): Observable<Resource[]> {
-    return this.loadResourcesResult(quizId).pipe(
-      map((r) => (r.status === 'ok' ? r.resources : []))
+  loadResources(quizId: () => string | undefined): HttpResourceRef<Resource[] | undefined> {
+    return httpResource<Resource[]>(
+      () => {
+        const id = quizId();
+        if (!id) return undefined;
+        return {
+          url: `${this.apiBaseUrl}/quizzes/${encodeURIComponent(id)}/resources`,
+          context: apiContext('node')
+        };
+      },
+      { parse: parseResources }
     );
-  }
-
-  /**
-   * The same load, but a failure is reported as `failed` instead of an empty list, for a view that has to tell
-   * "could not be loaded" from "this quiz has no links". Never errors, and never reads the local bank.
-   */
-  loadResourcesResult(quizId: string): Observable<ResourcesResult> {
-    if (!quizId) return of({ status: 'ok', resources: [] });
-
-    const url = `${this.apiBaseUrl}/quizzes/${encodeURIComponent(quizId)}/resources`;
-
-    return this.http
-      .get<QuizResourcesBody>(url, { context: apiContext('node') })
-      .pipe(
-        map(
-          (body): ResourcesResult => ({
-            status: 'ok',
-            resources: this.toResources(body)
-          })
-        ),
-        catchError(() => of<ResourcesResult>({ status: 'failed' }))
-      );
-  }
-
-  /**
-   * Map the response, dropping anything malformed.
-   *
-   * Named field by field rather than spread, matching the questions service: a
-   * field the server later added would not reach a consumer. Server order is
-   * preserved — the endpoint sorts by `display_order` and nothing re-sorts here.
-   */
-  private toResources(body: QuizResourcesBody): Resource[] {
-    if (!body || !Array.isArray(body.resources)) return [];
-
-    const out: Resource[] = [];
-    for (const resource of body.resources) {
-      if (!resource || typeof resource.title !== 'string' || !resource.title)
-        continue;
-      if (typeof resource.url !== 'string' || !resource.url) continue;
-      out.push({
-        title: resource.title,
-        url: resource.url,
-        host: typeof resource.host === 'string' ? resource.host : ''
-      });
-    }
-    return out;
   }
 }

@@ -153,19 +153,25 @@
         (selectionChange)="onSelectionChange($event)"
       />
 
-      <!-- Save status. Never correctness. -->
-      @if (isSavingCurrent()) {
-        <p class="interview-save interview-save--pending" role="status" aria-live="polite" i18n>
-          Saving&hellip;
-        </p>
-      } @else if (hasFailedCurrent()) {
-        <!-- The display has been rolled back to the confirmed server answer, so
-             say so: otherwise the restored selection reads as lost data. -->
-        <p class="interview-save interview-save--error" role="alert">
-          <span i18n>Your answer could not be saved — your previous answer is shown.</span>
-          <button type="button" class="interview-save__btn" (click)="retrySave()" i18n>Retry</button>
-        </p>
-      }
+      <!-- Save status. Never correctness.
+           The slot always occupies the height of the "Saving…" line (a hidden, aria-hidden sizer shares its grid cell), so the status
+           appearing and disappearing never changes the page height. In full screen the session is vertically centred, and a line that came
+           and went moved every option by half its height for the length of the save (Narrator's rectangle was drawn at the old position). -->
+      <div class="interview-save-slot">
+        <p class="interview-save interview-save--sizer" aria-hidden="true" i18n>Saving&hellip;</p>
+        @if (isSavingCurrent()) {
+          <p class="interview-save interview-save--pending" role="status" aria-live="polite" i18n>
+            Saving&hellip;
+          </p>
+        } @else if (hasFailedCurrent()) {
+          <!-- The display has been rolled back to the confirmed server answer, so
+               say so: otherwise the restored selection reads as lost data. -->
+          <p class="interview-save interview-save--error" role="alert">
+            <span i18n>Your answer could not be saved — your previous answer is shown.</span>
+            <button type="button" class="interview-save__btn" (click)="retrySave()" i18n>Retry</button>
+          </p>
+        }
+      </div>
     </div>
 
     <aqp-interview-paginator

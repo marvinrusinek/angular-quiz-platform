@@ -535,6 +535,7 @@ describe('saving', () => {
     expect(component.isSavingCurrent()).toBe(true);
     expect(component.navigationBlocked()).toBe(true);
     expect(fixture.nativeElement.textContent).toContain('Saving');
+    expect(fixture.nativeElement.querySelector('.interview-save--pending')).not.toBeNull();
 
     gate.next(saved('rxjs:q:0', [101]));
     gate.complete();
@@ -542,6 +543,15 @@ describe('saving', () => {
     fixture.detectChanges();
 
     expect(component.navigationBlocked()).toBe(false);
+  });
+
+  it('reserves the space of the Saving line at all times, so the status appearing never changes the layout (full screen centres the page)', () => {
+    render();
+    const slot = fixture.nativeElement.querySelector('.interview-save-slot') as HTMLElement;
+    expect(slot).not.toBeNull();
+    const sizer = slot.querySelector('.interview-save--sizer') as HTMLElement;
+    expect(sizer.getAttribute('aria-hidden')).toBe('true'); // never announced and not in the accessibility tree
+    expect(slot.querySelector('[role="status"], [role="alert"]')).toBeNull(); // idle: no live region content
   });
 
   it('blocks paginator, keyboard and submit while a save is pending', async () => {

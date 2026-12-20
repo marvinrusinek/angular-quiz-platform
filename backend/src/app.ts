@@ -5,6 +5,8 @@ import type { AppConfig } from './config';
 import type { AppDependencies } from './dependencies';
 import { createErrorHandler, notFoundHandler } from './shared/error-handler';
 import { securityHeaders } from './shared/security-headers';
+import { REQUEST_ID_HEADER, requestContext } from './shared/request-context';
+import { accessLog, captureRouteBase } from './shared/access-log';
 import { createResponseGuard } from './api/response-guard';
 import { isStackBlitzPreviewOrigin } from './api/preview-origins';
 import { createHealthRouter } from './routes/health.route';
@@ -26,6 +28,10 @@ export function createApp(config: AppConfig, dependencies: AppDependencies): Exp
   // Don't advertise the stack.
   app.disable('x-powered-by');
 
+  // FIRST, before CORS and the security headers, so a preflight and a rejected request carry an ID and are logged too.
+  app.use(requestContext);
+  app.use(accessLog);
+
   app.use(securityHeaders);
   app.use(cors(buildCorsOptions(config)));
 
@@ -36,6 +42,9 @@ export function createApp(config: AppConfig, dependencies: AppDependencies): Exp
   // Sessions carry at most a short array of option ids; a small cap makes
   // oversized-body abuse a 413 rather than memory pressure.
   app.use(express.json({ limit: '32kb' }));
+
+  // Before every router mounted at /api: keeps the mount path for the log's route template (see captureRouteBase).
+  app.use('/api', captureRouteBase);
 
   app.use('/api', createHealthRouter());
   /**
@@ -136,6 +145,9 @@ function buildCorsOptions(config: AppConfig): CorsOptions {
       'X-Finalization-Proof',
       'X-Attempt-Finalization'
     ],
+    // The browser may READ the request ID of a cross-origin response (a response header is hidden from the page otherwise). This exposes a
+    // response header only: the allowed origins and the allowed REQUEST headers above are unchanged, and the client sends no new header.
+    exposedHeaders: [REQUEST_ID_HEADER],
     credentials: false,
     maxAge: 600
   };

@@ -1,5 +1,7 @@
 import { Pool, type PoolClient, type QueryResultRow } from 'pg';
 
+import { errorFields, logger } from '../shared/logger';
+
 /**
  * PostgreSQL lifecycle.
  *
@@ -128,7 +130,7 @@ export function openDatabase(options: OpenOptions): DatabaseHandle {
   // A pool emits errors for IDLE clients too. With no handler, one dropped
   // backend connection takes the whole process down.
   pool.on('error', (err) => {
-    console.error('[db] idle client error:', err.message);
+    logger.error('database idle client error', errorFields(err));
   });
 
   return fromPool(pool, describeConnection(options.databaseUrl));

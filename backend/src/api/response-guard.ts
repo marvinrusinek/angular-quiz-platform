@@ -1,6 +1,8 @@
 import type { RequestHandler, Response } from 'express';
 
 import { findPolicyViolation, type ResponsePolicyName } from './response-policy';
+import { routeTemplate } from '../shared/access-log';
+import { logger } from '../shared/logger';
 
 /**
  * Enforces the response policy on the ACTUAL serialization path.
@@ -48,10 +50,14 @@ export function createResponseGuard(): RequestHandler {
       // Log the ROUTE, POLICY and KEY NAME only. Never the value, never the
       // body — logging the payload here would recreate the exact leak the
       // guard exists to prevent.
-      console.error(
-        `[response-guard] blocked ${req.method} ${req.path} — policy ${violation.policy} ` +
-          `forbids property "${violation.key}" at ${violation.path}`
-      );
+      // (The route is the TEMPLATE, never the raw path: the path carries quiz and session ids.)
+      logger.error('response blocked by policy', {
+        method: req.method.slice(0, 16),
+        route: routeTemplate(req, res),
+        policy: violation.policy,
+        key: violation.key,
+        path: violation.path
+      });
 
       // Restore the real writer so the error envelope can be sent without
       // re-entering the guard and recursing.

@@ -1,6 +1,8 @@
-import type { ErrorRequestHandler, RequestHandler } from 'express';
+import type { ErrorRequestHandler, Request, RequestHandler, Response } from 'express';
 
 import { ApiError, isApiError, type ApiErrorBody } from './errors';
+import { routeTemplate } from './access-log';
+import { errorFields, logger } from './logger';
 
 /**
  * Terminal 404 for unmatched routes, so an unknown path returns the SAME body
@@ -19,7 +21,7 @@ export const notFoundHandler: RequestHandler = (_req, _res, next): void => {
  * file path, a thrown row can carry `is_correct`.
  */
 export function createErrorHandler(options: { isProduction: boolean }): ErrorRequestHandler {
-  return (err, _req, res, next): void => {
+  return (err, req, res, next): void => {
     // Delegate to Express if the response has already started streaming.
     if (res.headersSent) {
       next(err);
@@ -44,17 +46,20 @@ export function createErrorHandler(options: { isProduction: boolean }): ErrorReq
       return;
     }
 
-    logUnexpected(err, options.isProduction);
+    logUnexpected(err, req, res, options.isProduction);
     res.status(500).json(new ApiError('INTERNAL', 'Internal server error').toBody());
   };
 }
 
-function logUnexpected(err: unknown, isProduction: boolean): void {
-  if (isProduction) {
-    // Message only — a stack can contain absolute paths and embedded values.
-    const message = err instanceof Error ? err.message : String(err);
-    console.error('[error] unexpected:', message);
-    return;
-  }
-  console.error('[error] unexpected:', err);
+/**
+ * An unexpected error becomes ONE structured line: the request's ID (added by the logger), the method and route TEMPLATE, the error's class,
+ * its short code when it has one and its message text sanitized (no values, addresses, tokens or paths). The stack, which can hold absolute
+ * paths and values, is logged only outside production.
+ */
+function logUnexpected(err: unknown, req: Request, res: Response, isProduction: boolean): void {
+  logger.error('unexpected error', {
+    method: req.method.slice(0, 16),
+    route: routeTemplate(req, res),
+    ...errorFields(err, !isProduction)
+  });
 }

@@ -13,6 +13,7 @@ import { InMemoryEmailSender, type EmailSender } from './certificate/email-sende
 import { describeSmtpConfig, SmtpEmailSender } from './certificate/smtp-email-sender';
 import { describePostmarkConfig, PostmarkEmailSender } from './certificate/postmark-email-sender';
 import { parseOutboxEncryptionKey } from './certificate/certificate-outbox-crypto';
+import { errorFields, logger } from './shared/logger';
 
 /**
  * Process entry point. Kept separate from `createApp` so tests never bind a
@@ -71,7 +72,7 @@ async function main(): Promise<void> {
   const certificateClaimsPoller = certificateDispatcher
     ? setInterval(() => {
         certificateDispatcher.runOnce().catch((err: unknown) => {
-          console.error('[certificate-claims] outbox poll failed:', err instanceof Error ? err.message : err);
+          logger.error('certificate outbox poll failed', errorFields(err));
         });
       }, 30_000)
     : null;

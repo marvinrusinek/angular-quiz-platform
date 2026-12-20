@@ -5,6 +5,7 @@ import { SessionServiceError } from '../interview/session.service';
 import { extractBearerToken } from '../interview/session.token';
 import { setResponsePolicy } from '../api/response-guard';
 import { ApiError } from '../shared/errors';
+import { logger } from '../shared/logger';
 
 /**
  * Interview session routes — a THIN adapter.
@@ -25,9 +26,10 @@ export function createInterviewSessionsRouter(service: InterviewSessionService):
     try {
       const session = await service.createSession(req.body ?? {});
       // Safe log: no token, no ids, no content.
-      console.log(
-        `[interview] created ${session.config.mode} session with ${session.questions.length} questions`
-      );
+      logger.info('interview session created', {
+        mode: session.config.mode,
+        questionCount: session.questions.length
+      });
       res.status(201).json(session);
     } catch (err: unknown) {
       next(translate(err));
@@ -56,7 +58,10 @@ export function createInterviewSessionsRouter(service: InterviewSessionService):
         req.body ?? {}
       );
       // Safe log: counts only — never the selection, the question or the ids.
-      console.log(`[interview] answer saved (${saved.answeredCount}/${saved.questionCount})`);
+      logger.info('interview answer saved', {
+        answeredCount: saved.answeredCount,
+        questionCount: saved.questionCount
+      });
       res.status(200).json({
         saved: true,
         questionId: saved.questionId,
@@ -80,7 +85,7 @@ export function createInterviewSessionsRouter(service: InterviewSessionService):
         req.body ?? {}
       );
       // Safe log: a boolean flag only — never the question or its content.
-      console.log(`[interview] review flag ${result.flagged ? 'set' : 'cleared'}`);
+      logger.info('interview review flag changed', { flagged: result.flagged });
       res.status(200).json({ questionId: result.questionId, flagged: result.flagged });
     } catch (err: unknown) {
       next(translate(err));
@@ -96,9 +101,10 @@ export function createInterviewSessionsRouter(service: InterviewSessionService):
       const token = extractBearerToken(req.header('authorization'));
       const result = await service.submitSession(req.params.sessionId ?? '', token, req.body);
       // Safe log: counts and the expiry flag only.
-      console.log(
-        `[interview] submitted ${result.total} questions (byExpiry=${result.submittedByExpiry})`
-      );
+      logger.info('interview session submitted', {
+        total: result.total,
+        submittedByExpiry: result.submittedByExpiry
+      });
       res.status(200).json(result);
     } catch (err: unknown) {
       next(translate(err));

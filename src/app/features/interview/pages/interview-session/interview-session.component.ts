@@ -29,7 +29,7 @@ import { BackendInterviewResultService } from '@features/interview/services/back
 import { BackendInterviewSessionService } from '@features/interview/services/backend-interview-session.service';
 import { BackendInterviewTimerService } from '@features/interview/services/backend-interview-timer.service';
 import { toggleOption } from '@features/interview/services/interview-answer-transitions';
-import { AssessmentIntegrityWarningDialogComponent } from '../../../../components/dialogs/assessment-integrity-warning-dialog/assessment-integrity-warning-dialog.component';
+import { AssessmentIntegrityWarningDialogComponent } from '@features/interview/components/assessment-integrity-warning-dialog/assessment-integrity-warning-dialog.component';
 import {
   KeyboardShortcutsDialogComponent,
   KeyboardShortcutsDialogData

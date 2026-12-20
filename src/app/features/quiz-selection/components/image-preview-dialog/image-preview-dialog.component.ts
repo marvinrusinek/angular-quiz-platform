@@ -18,7 +18,7 @@ import {
 } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 
-import { IntroExposedTextDirective } from '../../../directives/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
 
 type Gsap = typeof import('gsap').gsap;
 

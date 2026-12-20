@@ -9,8 +9,8 @@ and rejected by the owner because the picture was still too small: a GSAP hover 
 | Piece | File |
 | --- | --- |
 | The thumbnail as a native image button | `quiz-selection.component.{html,scss,ts}` (`button.quiz-tile__zoom`, `openPreview()`) |
-| Lazy opener (MatDialog, the component and GSAP all by `import()`) | `src/app/components/dialogs/image-preview-dialog/open-image-preview.ts` |
-| The dialog (reusable; takes `{ title, imageUrl, imageAlt? }`) | `src/app/components/dialogs/image-preview-dialog/image-preview-dialog.component.{ts,html,scss,spec.ts}` |
+| Lazy opener (MatDialog, the component and GSAP all by `import()`) | `src/app/features/quiz-selection/components/image-preview-dialog/open-image-preview.ts` |
+| The dialog (reusable; takes `{ title, imageUrl, imageAlt? }`) | `src/app/features/quiz-selection/components/image-preview-dialog/image-preview-dialog.component.{ts,html,scss,spec.ts}` |
 
 It is not wired into IntroductionComponent yet; the opener is one call (`openImagePreview(injector, { title, imageUrl }, triggerButton)`).
 

@@ -22,12 +22,12 @@ import {
 } from '@core/tokens/api-base-url.token';
 
 import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
-import { CountUpDirective } from '../../../../directives/count-up.directive';
-import { openImagePreview } from '../../../../components/dialogs/image-preview-dialog/open-image-preview';
+import { CountUpDirective } from '@features/quiz-selection/directives/count-up.directive';
+import { openImagePreview } from '@features/quiz-selection/components/image-preview-dialog/open-image-preview';
 import { QuizSelectionComponent } from './quiz-selection.component';
 
 // TODO #19: the lazy opener is mocked: these tests pin the tile button, not the dialog (see image-preview-dialog.component.spec.ts).
-jest.mock('../../../../components/dialogs/image-preview-dialog/open-image-preview', () => ({
+jest.mock('@features/quiz-selection/components/image-preview-dialog/open-image-preview', () => ({
   openImagePreview: jest.fn().mockResolvedValue(undefined)
 }));
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';

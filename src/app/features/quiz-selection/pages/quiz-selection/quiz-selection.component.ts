@@ -86,11 +86,11 @@ import { QuizNavMenuComponent } from '../../components/quiz-nav-menu/quiz-nav-me
 import { ScrollDownIndicatorComponent } from '../../../../components/scroll-down-indicator/scroll-down-indicator.component';
 import { DashboardFeatureCardsComponent } from '../../components/dashboard-feature-cards/dashboard-feature-cards.component';
 import { DashboardProgressComponent } from '../../components/dashboard-progress/dashboard-progress.component';
-import { CountUpDirective } from '../../../../directives/count-up.directive';
-import { TileEntranceDirective } from '../../../../directives/tile-entrance.directive';
+import { CountUpDirective } from '@features/quiz-selection/directives/count-up.directive';
+import { TileEntranceDirective } from '@features/quiz-selection/directives/tile-entrance.directive';
 import { DOT_TRAVEL_PX, LAPTOP_TRAVEL_PX, RING_TRAVEL_PX, startHeroParallax } from './hero-parallax';
 import { gsapIfLoaded, playLogoEntrance } from './logo-entrance';
-import { openImagePreview } from '../../../../components/dialogs/image-preview-dialog/open-image-preview';
+import { openImagePreview } from '@features/quiz-selection/components/image-preview-dialog/open-image-preview';
 import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
 import { HERO_STAT_ICON_FIRE, registerHeroStatIcons } from '../../../../shared/utils/hero-stat-icons';

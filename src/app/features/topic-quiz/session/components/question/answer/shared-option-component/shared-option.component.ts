@@ -68,7 +68,7 @@ import { FeedbackComponent } from '../feedback/feedback.component';
 import { OptionItemComponent } from './option-item/option-item.component';
 import type { OptionUIEvent } from './option-item/option-item.component';
 
-import { correctAnswerAnim } from '../../../../../../../animations/animations';
+import { correctAnswerAnim } from '@features/topic-quiz/animations/animations';
 import { SharedOptionConfigDirective } from '../../../../directives/shared-option-config.directive';
 
 @Component({

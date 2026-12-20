@@ -7,7 +7,7 @@ import { firstValueFrom, of, ReplaySubject, Subject } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatIconRegistry } from '@angular/material/icon';
 
-import { SlideLeftToRightAnimation } from '../../../../../animations/animations';
+import { SlideLeftToRightAnimation } from '@features/topic-quiz/animations/animations';
 import { IntroductionComponent } from './introduction.component';
 import { QUESTION_COUNT_ICON } from './question-count-icon';
 import { Quiz, QuizDifficulty, QuizQuestion } from '@shared/models';
@@ -1456,7 +1456,7 @@ describe('IntroductionComponent — Angular entrance animation', () => {
   const html = read('introduction.component.html');
   const scss = read('introduction.component.scss');
   const animationsTs = readFileSync(
-    join(process.cwd(), 'src/app/animations/animations.ts'),
+    join(process.cwd(), 'src/app/features/topic-quiz/animations/animations.ts'),
     'utf8'
   );
 

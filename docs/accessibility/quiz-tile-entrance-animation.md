@@ -1,6 +1,6 @@
 # Quiz tile entrance animation (TODO #20)
 
-The Quiz Selection tiles fade and rise in as they scroll into view. One directive does it: `src/app/directives/tile-entrance.directive.ts`, on the tile grid
+The Quiz Selection tiles fade and rise in as they scroll into view. One directive does it: `src/app/features/quiz-selection/directives/tile-entrance.directive.ts`, on the tile grid
 (`[aqpTileEntrance]="displayedQuizzes().length > 0"`). GSAP is the only animation library; it is the lazily loaded chunk already used by the image preview dialog.
 
 ## History (what was tried and why it changed)

@@ -33,7 +33,7 @@ import { catchError, map, switchMap, tap, timeout } from 'rxjs/operators';
 
 import { Quiz, QuizDifficulty, QuizQuestion } from '@shared/models';
 
-import { SlideLeftToRightAnimation } from '../../../../../animations/animations';
+import { SlideLeftToRightAnimation } from '@features/topic-quiz/animations/animations';
 import { QuizSessionPrefetchStrategy } from '@core/routing/quiz-session-prefetch';
 import { SoundPlayerService } from '@shared/services/ui/sound-player.service';
 import { IntroExposedTextDirective } from '../../../../../directives/intro-exposed-text.directive';

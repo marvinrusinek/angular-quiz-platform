@@ -43,7 +43,7 @@ import { isSelectedForCurrentQuestion as isSelForCurrentQ } from './helpers/opti
 import { norm } from '@shared/utils/text-norm';
 import { questionTextForDisplayIndex } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
 
-import { correctAnswerAnim } from '../../../../../../../../animations/animations';
+import { correctAnswerAnim } from '@features/topic-quiz/animations/animations';
 import { HighlightOptionDirective } from '../../../../../directives/highlight-option.directive';
 import { SharedOptionConfigDirective } from '../../../../../directives/shared-option-config.directive';
 

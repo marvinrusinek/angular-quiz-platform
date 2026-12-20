@@ -69,7 +69,7 @@ import { QuizHeaderComponent } from './quiz-header/quiz-header.component';
 import {
   ConfirmDialogComponent,
   ConfirmDialogData
-} from '../../../../../components/dialogs/confirm-dialog/confirm-dialog.component';
+} from '../../components/dialogs/confirm-dialog/confirm-dialog.component';
 import { QuizQuestionComponent } from '../../components/question/quiz-question/quiz-question.component';
 import { ScoreboardComponent } from '../../components/scoreboard/scoreboard.component';
 import { IntroExposedTextDirective } from '../../../../../directives/intro-exposed-text.directive';
@@ -78,7 +78,7 @@ import { SharedOptionComponent } from '../../components/question/answer/shared-o
 
 import { QUESTION_ROUTE_REGEX } from '@shared/constants/route-patterns';
 
-import { ChangeRouteAnimation } from '../../../../../animations/animations';
+import { ChangeRouteAnimation } from '@features/topic-quiz/animations/animations';
 import { withCorrectCountBanner } from '@shared/utils/correct-count-banner';
 import { loadedNavigationType } from '@shared/utils/direct-entry';
 import { focusWithRing } from '@shared/utils/focus-ring';

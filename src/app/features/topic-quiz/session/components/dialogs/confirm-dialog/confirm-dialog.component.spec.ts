@@ -83,7 +83,7 @@ describe('ConfirmDialogComponent', () => {
       expect(visible.classList.contains('confirm-visible')).toBe(false);
       expect(visible.classList.contains('confirm-message-visible')).toBe(false);
       const styles = readFileSync(
-        join(process.cwd(), 'src/app/components/dialogs/confirm-dialog/confirm-dialog.component.ts'),
+        join(process.cwd(), 'src/app/features/topic-quiz/session/components/dialogs/confirm-dialog/confirm-dialog.component.ts'),
         'utf8'
       );
       expect(styles).toMatch(/\.confirm-message-visible\s*\{\s*display:\s*block;\s*\}/);
@@ -98,7 +98,7 @@ describe('ConfirmDialogComponent', () => {
       expect(heading().parentElement).toBe(box);
       expect(heading().id).toBe('confirm-dialog-title');
       expect(box.querySelectorAll('h2').length).toBe(1);
-      const styles = readFileSync(join(process.cwd(), 'src/app/components/dialogs/confirm-dialog/confirm-dialog.component.ts'), 'utf8');
+      const styles = readFileSync(join(process.cwd(), 'src/app/features/topic-quiz/session/components/dialogs/confirm-dialog/confirm-dialog.component.ts'), 'utf8');
       expect(styles).toMatch(/\.confirm-title\s*\{[^}]*display:\s*inline-block;[^}]*margin:\s*0;[^}]*padding:\s*0;[^}]*line-height:\s*22px/);
     });
 

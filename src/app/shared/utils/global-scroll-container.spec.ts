@@ -33,7 +33,7 @@ describe('global styles: <body> is never a scroll container', () => {
 
   it('leaves the question-transition animation untouched (the scale-bounce is intended)', () => {
     const animations = readFileSync(
-      join(process.cwd(), 'src/app/animations/animations.ts'),
+      join(process.cwd(), 'src/app/features/topic-quiz/animations/animations.ts'),
       'utf8'
     );
     expect(animations).toContain(

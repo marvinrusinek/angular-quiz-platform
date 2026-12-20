@@ -1,6 +1,6 @@
 # Request IDs and structured logging (T7)
 
-Status: implemented, NOT deployed (2026-12-20). Deploy order: both backends first (Node on Render, Spring on Oracle), the frontend any time after: the frontend only READS the header, so it works with or without it.
+Status: DEPLOYED 2026-12-20 (Node on Render, Spring on Oracle image `3a96d9a076c9`, frontend gh-pages `bb0d0c19` from main `3a96d9a0`). Deploy order used: both backends first, then the frontend (the frontend only READS the header, so it works with or without it).
 
 ## What it does
 - **Every response** from either backend carries `X-Request-Id`: a fresh, server-generated UUID (`crypto.randomUUID()` on Node, `UUID.randomUUID()` on Spring). It is random and derived from nothing about the user, the session or the receipts.

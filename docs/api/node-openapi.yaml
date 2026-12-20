@@ -499,23 +499,26 @@ components:
         correct: { type: boolean }
     IncompleteCheckOutcome:
       type: object
-      required: [selectedVerdicts, remainingCorrectCount]
+      required: [status, selectedVerdicts, remainingCorrectCount]
       properties:
+        status: { type: string, enum: [incomplete] }
         selectedVerdicts: { type: array, items: { $ref: '#/components/schemas/SelectedVerdict' } }
         remainingCorrectCount: { type: integer }
         finalizationProof: { type: string }
     ResolvedCheckOutcome:
       type: object
-      required: [correct, correctOptionTexts, explanation]
+      required: [status, correct, correctOptionTexts, explanation]
       properties:
+        status: { type: string, enum: [resolved] }
         correct: { type: boolean }
         correctOptionTexts: { type: array, items: { type: string } }
         explanation: { type: string }
         finalizationProof: { type: string }
     ExpiredCheckOutcome:
       type: object
-      required: [correctOptionTexts, explanation]
+      required: [status, correctOptionTexts, explanation]
       properties:
+        status: { type: string, enum: [expired] }
         correctOptionTexts: { type: array, items: { type: string } }
         explanation: { type: string }
         finalizationProof: { type: string }

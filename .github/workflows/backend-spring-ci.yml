@@ -24,10 +24,12 @@ on:
   push:
     paths:
       - "backend-spring/**"
+      - "docs/api/spring-openapi.json" # OpenApiExportTest compares it with the controllers
       - ".github/workflows/backend-spring-ci.yml"
   pull_request:
     paths:
       - "backend-spring/**"
+      - "docs/api/spring-openapi.json" # OpenApiExportTest compares it with the controllers
       - ".github/workflows/backend-spring-ci.yml"
   # Path filters above don't apply to a manual run, so this always works
   # regardless of what changed.

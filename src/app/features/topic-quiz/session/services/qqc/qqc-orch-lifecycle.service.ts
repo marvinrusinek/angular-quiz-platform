@@ -62,7 +62,22 @@ export class QqcOrchLifecycleService {
       this.wirePostLoadSubscriptions(host);
     } catch (err: unknown) {
       swallow('qqc-orch-lifecycle.service.ts runOnInit', err);
+    } finally {
+      this.releaseSeededLoading(host);
     }
+  }
+
+  /**
+   * TODO #87: hand back the loading flag that setupFirstQuestionData seeded. runOnInit awaits host.loadQuestion() (whose finally sets loading false) BEFORE this bootstrap
+   * runs, so the seed's true had no later false and the flag stayed true for the rest of the page's life, on a first load and after a refresh alike. The true stays for the
+   * duration of the initialisation (unchanged); it is only released here, and only when nobody else owns it: not while a non-preserved load is in flight (runLoadQuestion owns
+   * the flag then and clears it itself) and not while a navigation is in progress (QuizNavigationService sets loading true for the navigation and clears it in its own finally).
+   * A load that preserves the visual state sets loading false itself, so releasing during it agrees with it.
+   */
+  private releaseSeededLoading(host: Host): void {
+    if (host.isLoading()) return;
+    if (host.quizStateService.isNavigatingSig()) return;
+    host.quizStateService.setLoading(false);
   }
 
   // ── runOnInit bootstrap phases (extracted verbatim) ──────────────

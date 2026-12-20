@@ -244,16 +244,13 @@ angular-quiz-platform/
 │   │   │   ├── weak-areas-practice/
 │   │   │   ├── certificates/
 │   │   │   └── progress/            # Your Progress, scores, achievements
-│   │   ├── animations/              # Shared Angular animation triggers
-│   │   ├── components/              # Cross-feature components (dialogs, theme toggle, code snippet, spinner)
-│   │   ├── directives/              # Shared directives
 │   │   ├── app.routes.ts            # Route table composed from the feature route files
-│   │   └── shared/
-│   │       ├── services/            # API clients, UI services, assessment builder
-│   │       ├── models/
-│   │       ├── tokens/              # Component-scoped tokens, plus constants/
-│   │       ├── styles/              # Shared SCSS partials
-│   │       └── utils/
+│   │   └── shared/                  # Feature-independent, reusable code (never imports core or a feature)
+│   │       ├── ui/                  # Shared UI: code snippet, keyboard-shortcuts dialog, scroll cue, theme toggle, spinner, intro-exposed-text directive
+│   │       ├── services/            # UI services (theme, start spinner), assessment builder
+│   │       ├── models/  constants/  data/  utils/  testing/
+│   │       ├── tokens/              # Component-scoped tokens
+│   │       └── styles/              # Shared SCSS partials
 │   ├── architecture/                # Architecture boundary and path-alias tests
 │   ├── assets/  icons/              # Static assets and PWA icons
 │   └── index.html  main.ts  styles.scss  manifest.webmanifest  ...

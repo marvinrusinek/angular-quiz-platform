@@ -22,8 +22,8 @@ import { dirname, join, relative, resolve } from 'node:path';
  *   2. One feature may import another only along the documented, reasoned dependencies below (there are no other exceptions). Anything else is a NEW coupling:
  *      move the shared piece to @shared / @core, or add the dependency here with a reason.
  *
- * The classifier understands today's layout (feature code still lives under shared/services, components and containers) AND the planned
- * features/ folders, so these tests keep working as features move.
+ * The classifier maps a file to its area by WHERE IT LIVES: core/, shared/ (shared/ui and shared/styles are the shared UI), features/<feature>/ and the app shell
+ * (app.component, app.routes). The legacy rules that recognised the pre-restructure layout were removed in B6, once no file lived there any more.
  */
 
 const SRC = join(process.cwd(), 'src', 'app');
@@ -57,7 +57,6 @@ const isFeature = (a: Area): boolean => FEATURES.includes(a);
 /** Path (relative to src/app, forward slashes) -> area. First match wins. */
 export function areaOf(path: string): Area {
   const p = path.split('\\').join('/');
-  // planned layout
   if (/^core\//.test(p)) return 'core';
   if (/^shared\/(ui|styles)\//.test(p)) return 'shared-ui';
   if (/^features\/quiz-selection\//.test(p)) return 'selection';
@@ -68,60 +67,7 @@ export function areaOf(path: string): Area {
   if (/^features\/weak-areas-practice\//.test(p)) return 'practice';
   if (/^features\/certificates\//.test(p)) return 'certificates';
   if (/^features\/progress\//.test(p)) return 'progress';
-  // today's layout
-  if (/certificate/i.test(p)) return 'certificates';
-  // reusable pieces that several features share are 'shared', not owned by the first feature that used them
-  if (
-    /^components\/code-snippet\/|^shared\/services\/features\/assessment\//.test(
-      p
-    )
-  )
-    return 'shared';
-  // Your Progress owns the progress UI and the achievements / scores it aggregates
-  if (
-    /^components\/(performance-insights|progress-summary)\/|^shared\/services\/achievements\//.test(
-      p
-    )
-  )
-    return 'progress';
-  if (
-    /^containers\/quiz-selection|^components\/(dashboard-|quiz-card|quiz-search|quiz-sort|quiz-difficulty|recommended-next|difficulty-recommendation|achievements-summary)/.test(
-      p
-    )
-  )
-    return 'selection';
-  if (/^containers\/introduction\//.test(p)) return 'introduction';
-  if (
-    /^containers\/(quiz\/|scoreboard)|^components\/(question|verdict-notice)|^shared\/services\/(features\/(qqc|shared-option|explanation|selection-message|feedback|quiz-content|answer|timer|verdict)|options|flow|state|data)\//.test(
-      p
-    )
-  )
-    return 'quiz-session';
-  if (
-    /^containers\/results|^components\/(achievement|quiz-fact)|^shared\/services\/features\/results/.test(
-      p
-    )
-  )
-    return 'results';
-  if (
-    /^containers\/interview|^components\/interview|^shared\/services\/(interview|features\/interview)/.test(
-      p
-    )
-  )
-    return 'interview';
-  if (
-    /^containers\/practice|^components\/practice|^shared\/services\/features\/practice/.test(
-      p
-    )
-  )
-    return 'practice';
-  if (
-    /^containers\/progress|^shared\/services\/(progress|features\/learning-path)/.test(
-      p
-    )
-  )
-    return 'progress';
-  if (/^router\/|^app\./.test(p)) return 'app-shell';
+  if (/^app\./.test(p)) return 'app-shell';
   return 'shared';
 }
 
@@ -224,8 +170,7 @@ export const ALLOWED_FEATURE_DEPENDENCIES: Record<string, readonly string[]> = {
 export const TEMPORARY_SHARED_TO_FEATURE: readonly string[] = [];
 
 /**
- * "from -> to" for every edge that leaves shared/ for a feature or for core. The target is judged by where it LIVES (features/ or core/), not by areaOf():
- * the classifier also keeps today's legacy rules (for example any path containing "certificate" is the certificates area), which would misread shared models.
+ * "from -> to" for every edge that leaves shared/ for a feature or for core. The target is judged by where it LIVES (features/ or core/), the same rule the classifier uses.
  */
 export function sharedBoundaryViolations(edges: readonly Edge[]): string[] {
   return edges
@@ -246,36 +191,24 @@ export function staleExceptions(
 }
 
 describe('architecture boundaries: classifier and resolver', () => {
-  it("maps today's and the planned locations to the same areas", () => {
-    expect(areaOf('features/topic-quiz/session/data/quiz.service.ts')).toBe(
-      'quiz-session'
-    );
-    expect(areaOf('features/topic-quiz/session/data/quiz.service.ts')).toBe(
-      'quiz-session'
-    );
-    expect(
-      areaOf(
-        'features/interview/pages/interview-session/interview-session.component.ts'
-      )
-    ).toBe('interview');
-    expect(
-      areaOf('features/interview/session/interview-session.component.ts')
-    ).toBe('interview');
-    expect(
-      areaOf(
-        'components/practice/practice-options/practice-options.component.ts'
-      )
-    ).toBe('practice');
-    expect(
-      areaOf('features/weak-areas-practice/practice-options.component.ts')
-    ).toBe('practice');
-    expect(
-      areaOf('shared/services/interview/interview-certificate.service.ts')
-    ).toBe('certificates');
+  it('maps every location of the final layout to its area (core / shared / features / app shell)', () => {
+    expect(areaOf('features/topic-quiz/session/data/quiz.service.ts')).toBe('quiz-session');
+    expect(areaOf('features/topic-quiz/introduction/pages/introduction/introduction.component.ts')).toBe('introduction');
+    expect(areaOf('features/topic-quiz/results/pages/results/results.component.ts')).toBe('results');
+    expect(areaOf('features/interview/pages/interview-session/interview-session.component.ts')).toBe('interview');
+    expect(areaOf('features/weak-areas-practice/practice-options.component.ts')).toBe('practice');
+    expect(areaOf('features/certificates/pages/certificate/certificate.component.ts')).toBe('certificates');
+    expect(areaOf('features/progress/services/achievements/achievement.service.ts')).toBe('progress');
+    expect(areaOf('features/quiz-selection/pages/quiz-selection/quiz-selection.component.ts')).toBe('selection');
     expect(areaOf('core/feedback/feedback-policy.service.ts')).toBe('core');
     expect(areaOf('shared/ui/intro-exposed-text/intro-exposed-text.directive.ts')).toBe('shared-ui');
     expect(areaOf('shared/utils/focus-ring.ts')).toBe('shared');
     expect(areaOf('app.routes.ts')).toBe('app-shell');
+  });
+
+  it('classifies by WHERE a file lives, not by its name: a shared model called "certificate" is shared, not the certificates feature', () => {
+    expect(areaOf('shared/models/interview-certificate.model.ts')).toBe('shared');
+    expect(areaOf('shared/models/certificate-claim.model.ts')).toBe('shared');
   });
 
   it('reads runtime specifiers only: static, re-export and dynamic imports count, type-only ones do not', () => {

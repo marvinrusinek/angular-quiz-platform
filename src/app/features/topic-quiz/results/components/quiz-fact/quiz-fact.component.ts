@@ -5,7 +5,7 @@ import {
   input
 } from '@angular/core';
 
-import { IntroExposedTextDirective } from '../../../../../directives/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '@shared/ui/intro-exposed-text/intro-exposed-text.directive';
 
 /**
  * Shows a single "Angular Fact" for a quiz on the Results screen.

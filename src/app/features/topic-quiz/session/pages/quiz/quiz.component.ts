@@ -72,8 +72,8 @@ import {
 } from '../../components/dialogs/confirm-dialog/confirm-dialog.component';
 import { QuizQuestionComponent } from '../../components/question/quiz-question/quiz-question.component';
 import { ScoreboardComponent } from '../../components/scoreboard/scoreboard.component';
-import { IntroExposedTextDirective } from '../../../../../directives/intro-exposed-text.directive';
-import { CodeSnippetComponent } from '../../../../../components/code-snippet/code-snippet.component';
+import { IntroExposedTextDirective } from '@shared/ui/intro-exposed-text/intro-exposed-text.directive';
+import { CodeSnippetComponent } from '@shared/ui/code-snippet/code-snippet.component';
 import { SharedOptionComponent } from '../../components/question/answer/shared-option-component/shared-option.component';
 
 import { QUESTION_ROUTE_REGEX } from '@shared/constants/route-patterns';

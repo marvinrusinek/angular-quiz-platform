@@ -16,7 +16,7 @@ import {
 type Gsap = typeof import('gsap').gsap;
 import { MatIcon } from '@angular/material/icon';
 
-import { IntroExposedTextDirective } from '../../../../../../../directives/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '@shared/ui/intro-exposed-text/intro-exposed-text.directive';
 import { revealStars, STARS_GSAP_WAIT_MS } from './star-reveal';
 import { animateRing, hasRingAnimated, markRingAnimated, ringOffsetFor } from './ring-animation';
 

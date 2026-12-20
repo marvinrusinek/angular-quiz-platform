@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { ScrollDownIndicatorComponent } from './scroll-down-indicator.component';
+import { ScrollDownIndicatorComponent } from '@shared/ui/scroll-down-indicator/scroll-down-indicator.component';
 
 /**
  * Elevator cue: points DOWN and pages down until the bottom (flips to UP), then

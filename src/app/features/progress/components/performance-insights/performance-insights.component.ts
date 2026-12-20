@@ -16,7 +16,7 @@ import {
   WEAK_AREA_MIN_ANSWERED,
   WEAK_AREA_THRESHOLD
 } from '@shared/utils/weak-areas';
-import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '@shared/ui/intro-exposed-text/intro-exposed-text.directive';
 
 /** What each source measures, shown next to its numbers so they are never read as one thing. */
 const SOURCE_META: Record<InsightSource, { name: string; basis: string }> = {

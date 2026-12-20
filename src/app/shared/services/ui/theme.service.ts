@@ -3,7 +3,7 @@ import { swallow } from '@shared/utils/error-logging';
 import {
   THEME_ICON_DARK_MODE,
   THEME_ICON_LIGHT_MODE
-} from '../../../components/theme-toggle/theme-icons';
+} from '@shared/ui/theme-toggle/theme-icons';
 
 export type Theme = 'light' | 'dark';
 

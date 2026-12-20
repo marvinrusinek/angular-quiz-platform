@@ -14,8 +14,8 @@ import { RouterLink } from '@angular/router';
 
 import { PerformanceInsightsComponent } from '../../components/performance-insights/performance-insights.component';
 import { ProgressSummaryComponent } from '../../components/progress-summary/progress-summary.component';
-import { ScrollDownIndicatorComponent } from '../../../../components/scroll-down-indicator/scroll-down-indicator.component';
-import { ThemeToggleComponent } from '../../../../components/theme-toggle/theme-toggle.component';
+import { ScrollDownIndicatorComponent } from '@shared/ui/scroll-down-indicator/scroll-down-indicator.component';
+import { ThemeToggleComponent } from '@shared/ui/theme-toggle/theme-toggle.component';
 import { Quiz, QuizDifficulty } from '@shared/models';
 import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
 import { PerformanceInsightsService } from '@features/progress/services/performance-insights.service';

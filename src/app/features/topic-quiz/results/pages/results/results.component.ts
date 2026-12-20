@@ -71,7 +71,7 @@ import {
 } from '@features/topic-quiz/results/services/review-reveal.service';
 import { norm } from '@shared/utils/text-norm';
 import { ThemeService } from '@shared/services/ui/theme.service';
-import { ThemeToggleComponent } from '../../../../../components/theme-toggle/theme-toggle.component';
+import { ThemeToggleComponent } from '@shared/ui/theme-toggle/theme-toggle.component';
 
 import { QuizCompletionService } from '@features/progress/services/quiz-completion.service';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
@@ -82,7 +82,7 @@ import { AchievementService } from '@features/progress/services/achievements/ach
 import { AccordionComponent } from './accordion/accordion.component';
 import { AchievementUnlockedComponent } from '../../components/achievement-unlocked/achievement-unlocked.component';
 import { AchievementsCatalogComponent } from '../../components/achievements-catalog/achievements-catalog.component';
-import { ScrollDownIndicatorComponent } from '../../../../../components/scroll-down-indicator/scroll-down-indicator.component';
+import { ScrollDownIndicatorComponent } from '@shared/ui/scroll-down-indicator/scroll-down-indicator.component';
 import { QuizFactComponent } from '../../components/quiz-fact/quiz-fact.component';
 import { ChallengeComponent } from './challenge/challenge.component';
 import { ReturnComponent } from './return/return.component';

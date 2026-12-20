@@ -273,7 +273,7 @@ describe('architecture boundaries: classifier and resolver', () => {
       areaOf('shared/services/interview/interview-certificate.service.ts')
     ).toBe('certificates');
     expect(areaOf('core/feedback/feedback-policy.service.ts')).toBe('core');
-    expect(areaOf('directives/intro-exposed-text.directive.ts')).toBe('shared');
+    expect(areaOf('shared/ui/intro-exposed-text/intro-exposed-text.directive.ts')).toBe('shared-ui');
     expect(areaOf('shared/utils/focus-ring.ts')).toBe('shared');
     expect(areaOf('app.routes.ts')).toBe('app-shell');
   });

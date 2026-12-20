@@ -7,9 +7,9 @@ import { MatIconRegistry } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
 import { firstValueFrom } from 'rxjs';
 
-import { ThemeToggleComponent } from './theme-toggle.component';
+import { ThemeToggleComponent } from '@shared/ui/theme-toggle/theme-toggle.component';
 import { ThemeService } from '@shared/services/ui/theme.service';
-import { THEME_ICON_DARK_MODE, THEME_ICON_LIGHT_MODE } from './theme-icons';
+import { THEME_ICON_DARK_MODE, THEME_ICON_LIGHT_MODE } from '@shared/ui/theme-toggle/theme-icons';
 
 describe('ThemeToggleComponent', () => {
   let fixture: ComponentFixture<ThemeToggleComponent>;

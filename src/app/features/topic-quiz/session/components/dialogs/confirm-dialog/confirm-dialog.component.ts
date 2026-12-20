@@ -14,7 +14,7 @@ import {
   MatDialogRef
 } from '@angular/material/dialog';
 
-import { IntroExposedTextDirective } from '../../../../../../directives/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '@shared/ui/intro-exposed-text/intro-exposed-text.directive';
 
 export interface ConfirmDialogData {
   title?: string;

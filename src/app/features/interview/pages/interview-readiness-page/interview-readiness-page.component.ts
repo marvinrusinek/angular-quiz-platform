@@ -11,7 +11,7 @@ import { RouterLink } from '@angular/router';
 import { scrollToTopOnEntry } from '@shared/utils/scroll-to-top-on-entry';
 import { InterviewReadinessService } from '@features/interview/services/interview-readiness.service';
 import { InterviewReadinessComponent } from '../../components/interview-readiness/interview-readiness.component';
-import { ThemeToggleComponent } from '../../../../components/theme-toggle/theme-toggle.component';
+import { ThemeToggleComponent } from '@shared/ui/theme-toggle/theme-toggle.component';
 
 /**
  * Interview Readiness: the dedicated page at /interview/readiness

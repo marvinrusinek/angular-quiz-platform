@@ -27,7 +27,7 @@ import { QuestionVerdictService } from '@features/topic-quiz/session/services/ve
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 import { wasQuestionAttempted } from '@features/topic-quiz/session/services/verdict/question-attempt';
 
-import { IntroExposedTextDirective } from '../../../../../../directives/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '@shared/ui/intro-exposed-text/intro-exposed-text.directive';
 import { ScoreVisualComponent } from './score-visual/score-visual.component';
 import { QuizResourcesComponent } from './quiz-resources/quiz-resources.component';
 

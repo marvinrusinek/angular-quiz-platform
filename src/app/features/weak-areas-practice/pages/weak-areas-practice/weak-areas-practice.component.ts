@@ -17,10 +17,10 @@ import { PracticeOptionsComponent } from '../../components/practice-options/prac
 import { PracticeVerdictService } from '@features/weak-areas-practice/services/practice-verdict.service';
 import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
 import { capitalizeLead } from '@shared/utils/capitalize-lead';
-import { ThemeToggleComponent } from '../../../../components/theme-toggle/theme-toggle.component';
-import { ScrollDownIndicatorComponent } from '../../../../components/scroll-down-indicator/scroll-down-indicator.component';
-import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
-import { CodeSnippetComponent } from '../../../../components/code-snippet/code-snippet.component';
+import { ThemeToggleComponent } from '@shared/ui/theme-toggle/theme-toggle.component';
+import { ScrollDownIndicatorComponent } from '@shared/ui/scroll-down-indicator/scroll-down-indicator.component';
+import { IntroExposedTextDirective } from '@shared/ui/intro-exposed-text/intro-exposed-text.directive';
+import { CodeSnippetComponent } from '@shared/ui/code-snippet/code-snippet.component';
 import { scrollToTopOnEntry } from '@shared/utils/scroll-to-top-on-entry';
 
 /**

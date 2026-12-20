@@ -23,8 +23,8 @@ import { InterviewReadinessService } from '@features/interview/services/intervie
 import { InterviewHistoryService } from '@features/interview/services/interview-history.service';
 import { InterviewSessionReferenceStorage } from '@features/interview/services/interview-session-reference.storage';
 import { scrollToTopOnEntry } from '@shared/utils/scroll-to-top-on-entry';
-import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
-import { ThemeToggleComponent } from '../../../../components/theme-toggle/theme-toggle.component';
+import { IntroExposedTextDirective } from '@shared/ui/intro-exposed-text/intro-exposed-text.directive';
+import { ThemeToggleComponent } from '@shared/ui/theme-toggle/theme-toggle.component';
 
 /**
  * The Angular Interview Master Certificate page. READ-ONLY and

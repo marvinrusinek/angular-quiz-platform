@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { CodeSnippetComponent } from './code-snippet.component';
+import { CodeSnippetComponent } from '@shared/ui/code-snippet/code-snippet.component';
 
 describe('CodeSnippetComponent', () => {
   let fixture: ComponentFixture<CodeSnippetComponent>;

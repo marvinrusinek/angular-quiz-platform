@@ -14,7 +14,7 @@ import {
 import { RouterLink } from '@angular/router';
 
 import { AchievementsCatalogComponent } from '../../../topic-quiz/results/components/achievements-catalog/achievements-catalog.component';
-import { ThemeToggleComponent } from '../../../../components/theme-toggle/theme-toggle.component';
+import { ThemeToggleComponent } from '@shared/ui/theme-toggle/theme-toggle.component';
 import { AchievementService } from '@features/progress/services/achievements/achievement.service';
 import { SK_QUIZ_ACHIEVEMENTS } from '@shared/constants/session-keys';
 import type { EarnedAchievement } from '@shared/models/achievement.model';

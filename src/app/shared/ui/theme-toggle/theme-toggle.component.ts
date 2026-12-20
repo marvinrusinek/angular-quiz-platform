@@ -9,7 +9,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { DomSanitizer } from '@angular/platform-browser';
 
 import { ThemeService } from '@shared/services/ui/theme.service';
-import { registerThemeIcons } from './theme-icons';
+import { registerThemeIcons } from '@shared/ui/theme-toggle/theme-icons';
 
 @Component({
   selector: 'aqp-theme-toggle',

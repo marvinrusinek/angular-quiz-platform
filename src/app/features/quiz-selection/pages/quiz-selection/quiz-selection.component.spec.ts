@@ -21,7 +21,7 @@ import {
   INTERVIEW_API_BASE_URL
 } from '@core/tokens/api-base-url.token';
 
-import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '@shared/ui/intro-exposed-text/intro-exposed-text.directive';
 import { CountUpDirective } from '@features/quiz-selection/directives/count-up.directive';
 import { openImagePreview } from '@features/quiz-selection/components/image-preview-dialog/open-image-preview';
 import { QuizSelectionComponent } from './quiz-selection.component';

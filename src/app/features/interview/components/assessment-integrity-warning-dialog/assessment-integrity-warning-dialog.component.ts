@@ -10,7 +10,7 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 
-import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '@shared/ui/intro-exposed-text/intro-exposed-text.directive';
 
 /**
  * Heading-first exposure (see docs/accessibility/dialog-heading-first-exposure.md): how long the message and the button stay `inert`

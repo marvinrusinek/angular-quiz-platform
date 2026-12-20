@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '@shared/ui/intro-exposed-text/intro-exposed-text.directive';
 
 import { InterviewCertificateService } from '@features/certificates/services/interview-certificate.service';
 import { CertificateClaimService } from '@features/certificates/services/certificate-claim.service';

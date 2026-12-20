@@ -14,8 +14,8 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
-import { KeyboardShortcutsDialogComponent } from '../../../../../../components/dialogs/keyboard-shortcuts-dialog/keyboard-shortcuts-dialog.component';
-import { ThemeToggleComponent } from '../../../../../../components/theme-toggle/theme-toggle.component';
+import { KeyboardShortcutsDialogComponent } from '@shared/ui/keyboard-shortcuts-dialog/keyboard-shortcuts-dialog.component';
+import { ThemeToggleComponent } from '@shared/ui/theme-toggle/theme-toggle.component';
 
 import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';

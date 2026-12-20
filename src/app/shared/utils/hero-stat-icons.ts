@@ -5,7 +5,7 @@ import { DomSanitizer } from '@angular/platform-browser';
  * The hero statistics each carry an icon from the app's Material Icons font (layers, help_outline, eco, trending_up). The fifth,
  * `local_fire_department` (Advanced), is NOT in the self-hosted, subsetted `material-icons.woff2` (checked: its ligature renders as the
  * plain word, 504px wide, where the others are one 24px glyph). Re-subsetting the font binary is not attempted here; as the theme toggle
- * does for the same reason (see components/theme-toggle/theme-icons.ts), this one icon is a locally bundled SVG registered once with
+ * does for the same reason (see shared/ui/theme-toggle/theme-icons.ts), this one icon is a locally bundled SVG registered once with
  * `MatIconRegistry`, so it is used exactly like the others (`<mat-icon>`), needs no library, and does not depend on font coverage.
  *
  * Drawn by hand as one outer flame with an inner flame cut out of it (`fill-rule="evenodd"`), filled with `currentColor` so it takes the

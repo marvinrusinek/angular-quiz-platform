@@ -22,11 +22,11 @@ import {
 } from '@shared/models';
 import { InterviewHistoryService } from '@features/interview/services/interview-history.service';
 import { InterviewAnalyticsService } from '@features/interview/services/interview-analytics.service';
-import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
-import { ThemeToggleComponent } from '../../../../components/theme-toggle/theme-toggle.component';
+import { IntroExposedTextDirective } from '@shared/ui/intro-exposed-text/intro-exposed-text.directive';
+import { ThemeToggleComponent } from '@shared/ui/theme-toggle/theme-toggle.component';
 import { TopicPerformanceListComponent } from '../../components/topic-performance/topic-performance-list.component';
 import { scrollToTopOnEntry } from '@shared/utils/scroll-to-top-on-entry';
-import { ScrollDownIndicatorComponent } from '../../../../components/scroll-down-indicator/scroll-down-indicator.component';
+import { ScrollDownIndicatorComponent } from '@shared/ui/scroll-down-indicator/scroll-down-indicator.component';
 import { InterviewReviewComponent } from '../../components/interview-review/interview-review.component';
 import { InterviewSessionReferenceStorage } from '@features/interview/services/interview-session-reference.storage';
 import { InterviewApiService } from '@features/interview/services/api/interview-api.service';

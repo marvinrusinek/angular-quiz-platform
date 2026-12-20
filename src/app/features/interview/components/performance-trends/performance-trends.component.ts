@@ -8,7 +8,7 @@ import {
 
 import { InterviewTrendPoint, InterviewTrends } from '@shared/models';
 
-import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '@shared/ui/intro-exposed-text/intro-exposed-text.directive';
 
 // SVG canvas geometry (a viewBox — the element itself scales to its container,
 // so the chart is fully responsive without any JS resize handling).

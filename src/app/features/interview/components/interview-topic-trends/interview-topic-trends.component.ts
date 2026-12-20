@@ -6,7 +6,7 @@ import {
   signal,
   ViewEncapsulation
 } from '@angular/core';
-import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '@shared/ui/intro-exposed-text/intro-exposed-text.directive';
 import { RouterLink } from '@angular/router';
 
 import {

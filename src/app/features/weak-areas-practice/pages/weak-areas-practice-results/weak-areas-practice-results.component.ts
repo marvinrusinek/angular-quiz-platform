@@ -15,9 +15,9 @@ import { PracticeSessionService } from '@features/weak-areas-practice/services/p
 import { WeakAreasService } from '@features/progress/services/weak-areas.service';
 import { swallow } from '@shared/utils/error-logging';
 import { scrollToTopOnEntry } from '@shared/utils/scroll-to-top-on-entry';
-import { ThemeToggleComponent } from '../../../../components/theme-toggle/theme-toggle.component';
-import { ScrollDownIndicatorComponent } from '../../../../components/scroll-down-indicator/scroll-down-indicator.component';
-import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
+import { ThemeToggleComponent } from '@shared/ui/theme-toggle/theme-toggle.component';
+import { ScrollDownIndicatorComponent } from '@shared/ui/scroll-down-indicator/scroll-down-indicator.component';
+import { IntroExposedTextDirective } from '@shared/ui/intro-exposed-text/intro-exposed-text.directive';
 
 /**
  * Practice Results — overall score, per-topic breakdown and Answer Review.

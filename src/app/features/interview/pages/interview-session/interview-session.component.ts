@@ -33,13 +33,13 @@ import { AssessmentIntegrityWarningDialogComponent } from '@features/interview/c
 import {
   KeyboardShortcutsDialogComponent,
   KeyboardShortcutsDialogData
-} from '../../../../components/dialogs/keyboard-shortcuts-dialog/keyboard-shortcuts-dialog.component';
+} from '@shared/ui/keyboard-shortcuts-dialog/keyboard-shortcuts-dialog.component';
 
 import { InterviewPaginatorComponent } from '../../components/interview-paginator/interview-paginator.component';
 import { InterviewOptionsComponent } from '../../components/interview-options/interview-options.component';
-import { ThemeToggleComponent } from '../../../../components/theme-toggle/theme-toggle.component';
-import { CodeSnippetComponent } from '../../../../components/code-snippet/code-snippet.component';
-import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
+import { ThemeToggleComponent } from '@shared/ui/theme-toggle/theme-toggle.component';
+import { CodeSnippetComponent } from '@shared/ui/code-snippet/code-snippet.component';
+import { IntroExposedTextDirective } from '@shared/ui/intro-exposed-text/intro-exposed-text.directive';
 import { spokenTimeRemaining } from '../../components/interview-submit-dialog/interview-submit-spoken';
 import { InterviewSubmitDialogData } from '../../components/interview-submit-dialog/interview-submit-dialog.component';
 import { InterviewSubmitConfirmationComponent } from '../../components/interview-submit-dialog/interview-submit-confirmation.component';

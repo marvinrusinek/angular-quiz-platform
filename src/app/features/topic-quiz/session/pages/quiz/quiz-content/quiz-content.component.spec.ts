@@ -8,7 +8,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 
-import { CodeSnippetComponent } from '../../../../../../components/code-snippet/code-snippet.component';
+import { CodeSnippetComponent } from '@shared/ui/code-snippet/code-snippet.component';
 import { QuestionType } from '@shared/models';
 import { TopicQuizTypeRegistry } from '@core/api/topic-quiz-type-registry.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
@@ -24,7 +24,7 @@ import { QuizQuestionManagerService } from '@features/topic-quiz/session/flow/qu
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { AnswerAnnouncementCoordinatorService } from '@features/topic-quiz/session/services/shared-option/answer-announcement-coordinator.service';
-import { IntroExposedTextDirective } from '../../../../../../directives/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '@shared/ui/intro-exposed-text/intro-exposed-text.directive';
 import { QuizContentComponent } from './quiz-content.component';
 
 /**

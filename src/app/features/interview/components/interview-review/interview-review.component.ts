@@ -12,8 +12,8 @@ import {
   ToolbarWidget,
   ToolbarWidgetGroup
 } from '@angular/aria/toolbar';
-import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
-import { CodeSnippetComponent } from '../../../../components/code-snippet/code-snippet.component';
+import { IntroExposedTextDirective } from '@shared/ui/intro-exposed-text/intro-exposed-text.directive';
+import { CodeSnippetComponent } from '@shared/ui/code-snippet/code-snippet.component';
 
 import type {
   InterviewResultViewModel,

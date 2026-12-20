@@ -6,7 +6,7 @@ import { SwUpdate } from '@angular/service-worker';
 import { of } from 'rxjs';
 
 import { AppComponent } from './app.component';
-import { ThemeToggleComponent } from './components/theme-toggle/theme-toggle.component';
+import { ThemeToggleComponent } from '@shared/ui/theme-toggle/theme-toggle.component';
 import { BuildYourInterviewComponent } from './features/interview/pages/build-your-interview/build-your-interview.component';
 import { InterviewApiService } from '@features/interview/services/api/interview-api.service';
 import { InterviewWarmupCoordinatorService } from '@features/interview/services/interview-warmup-coordinator.service';

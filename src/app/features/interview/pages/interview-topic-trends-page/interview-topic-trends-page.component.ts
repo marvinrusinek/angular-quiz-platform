@@ -11,7 +11,7 @@ import { RouterLink } from '@angular/router';
 import { scrollToTopOnEntry } from '@shared/utils/scroll-to-top-on-entry';
 import { InterviewTopicTrendsService } from '@features/interview/services/interview-topic-trends.service';
 import { InterviewTopicTrendsComponent } from '../../components/interview-topic-trends/interview-topic-trends.component';
-import { ThemeToggleComponent } from '../../../../components/theme-toggle/theme-toggle.component';
+import { ThemeToggleComponent } from '@shared/ui/theme-toggle/theme-toggle.component';
 
 /**
  * Topic Trends: the dedicated page at /interview/trends (lazy-loaded). It

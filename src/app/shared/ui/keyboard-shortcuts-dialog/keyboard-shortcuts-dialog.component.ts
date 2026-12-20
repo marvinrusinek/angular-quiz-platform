@@ -18,7 +18,7 @@ import {
 import { take } from 'rxjs';
 import { MatIconModule } from '@angular/material/icon';
 
-import { IntroExposedTextDirective } from '../../../directives/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '@shared/ui/intro-exposed-text/intro-exposed-text.directive';
 
 /**
  * Which surface the dialog is documenting. The two modes support genuinely

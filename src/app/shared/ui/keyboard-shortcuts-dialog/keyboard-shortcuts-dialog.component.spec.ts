@@ -6,14 +6,14 @@ import { By } from '@angular/platform-browser';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Subject } from 'rxjs';
 
-import { IntroExposedTextDirective } from '../../../directives/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '@shared/ui/intro-exposed-text/intro-exposed-text.directive';
 
 import {
   KeyboardShortcutsDialogComponent,
   KEYBOARD_SHORTCUTS_FALLBACK_MS,
   KEYBOARD_SHORTCUTS_SETTLE_MS,
   KeyboardShortcutsDialogData
-} from './keyboard-shortcuts-dialog.component';
+} from '@shared/ui/keyboard-shortcuts-dialog/keyboard-shortcuts-dialog.component';
 
 /**
  * The dialog is shared by the topic quiz and Interview Mode; only `data.mode`
@@ -503,7 +503,7 @@ describe('KeyboardShortcutsDialogComponent', () => {
       const scss = readFileSync(
         join(
           process.cwd(),
-          'src/app/components/dialogs/keyboard-shortcuts-dialog/keyboard-shortcuts-dialog.component.scss'
+          'src/app/shared/ui/keyboard-shortcuts-dialog/keyboard-shortcuts-dialog.component.scss'
         ),
         'utf8'
       ).replace(/\r\n/g, '\n');
@@ -530,7 +530,7 @@ describe('KeyboardShortcutsDialogComponent', () => {
       const scss = readFileSync(
         join(
           process.cwd(),
-          'src/app/components/dialogs/keyboard-shortcuts-dialog/keyboard-shortcuts-dialog.component.scss'
+          'src/app/shared/ui/keyboard-shortcuts-dialog/keyboard-shortcuts-dialog.component.scss'
         ),
         'utf8'
       ).replace(/\r\n/g, '\n');

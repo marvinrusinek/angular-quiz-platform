@@ -27,9 +27,9 @@ import {
   InterviewHistoryService
 } from '@features/interview/services/interview-history.service';
 import { InterviewSessionReferenceStorage } from '@features/interview/services/interview-session-reference.storage';
-import { ThemeToggleComponent } from '../../../../components/theme-toggle/theme-toggle.component';
-import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
-import { ScrollDownIndicatorComponent } from '../../../../components/scroll-down-indicator/scroll-down-indicator.component';
+import { ThemeToggleComponent } from '@shared/ui/theme-toggle/theme-toggle.component';
+import { IntroExposedTextDirective } from '@shared/ui/intro-exposed-text/intro-exposed-text.directive';
+import { ScrollDownIndicatorComponent } from '@shared/ui/scroll-down-indicator/scroll-down-indicator.component';
 import { InterviewHistoryStore } from './interview-history.store';
 
 /**

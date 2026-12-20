@@ -14,7 +14,7 @@ import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
 import { filter, map } from 'rxjs';
 
-import { registerThemeIcons } from '../../../../components/theme-toggle/theme-icons';
+import { registerThemeIcons } from '@shared/ui/theme-toggle/theme-icons';
 import { ThemeService } from '@shared/services/ui/theme.service';
 
 /** A menu entry that navigates to a route of the app. */

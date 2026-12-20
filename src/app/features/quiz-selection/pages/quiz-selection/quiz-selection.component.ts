@@ -81,9 +81,9 @@ import {
 import { QuizSearchComponent } from '../../components/quiz-search/quiz-search.component';
 import { QuizSortComponent } from '../../components/quiz-sort/quiz-sort.component';
 import { QuizDifficultyFilterComponent } from '../../components/quiz-difficulty-filter/quiz-difficulty-filter.component';
-import { ThemeToggleComponent } from '../../../../components/theme-toggle/theme-toggle.component';
+import { ThemeToggleComponent } from '@shared/ui/theme-toggle/theme-toggle.component';
 import { QuizNavMenuComponent } from '../../components/quiz-nav-menu/quiz-nav-menu.component';
-import { ScrollDownIndicatorComponent } from '../../../../components/scroll-down-indicator/scroll-down-indicator.component';
+import { ScrollDownIndicatorComponent } from '@shared/ui/scroll-down-indicator/scroll-down-indicator.component';
 import { DashboardFeatureCardsComponent } from '../../components/dashboard-feature-cards/dashboard-feature-cards.component';
 import { DashboardProgressComponent } from '../../components/dashboard-progress/dashboard-progress.component';
 import { CountUpDirective } from '@features/quiz-selection/directives/count-up.directive';
@@ -94,7 +94,7 @@ import { openImagePreview } from '@features/quiz-selection/components/image-prev
 import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
 import { HERO_STAT_ICON_FIRE, registerHeroStatIcons } from '../../../../shared/utils/hero-stat-icons';
-import { IntroExposedTextDirective } from '../../../../directives/intro-exposed-text.directive';
+import { IntroExposedTextDirective } from '@shared/ui/intro-exposed-text/intro-exposed-text.directive';
 
 import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
 

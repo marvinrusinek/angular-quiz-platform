@@ -123,7 +123,7 @@ function grantReceipts(): void {
     .flush({ attemptReceipt: 'a' });
   http
     .expectOne({ method: 'POST', url: url.start })
-    .flush({ questionReceipt: 'q' });
+    .flush({ questionReceipt: 'q', startedAt: 1000, expiresAt: 31_000 });
 }
 
 beforeEach(() => {

@@ -65,7 +65,7 @@ function beginCheck(quiz: string, question: string, texts: string[]) {
     .forEach((req) => req.flush({ attemptReceipt: 'a' }));
   http
     .match({ method: 'POST', url: url.start(quiz) })
-    .forEach((req) => req.flush({ questionReceipt: 'q' }));
+    .forEach((req) => req.flush({ questionReceipt: 'q', startedAt: 1000, expiresAt: 31_000 }));
 
   return http.expectOne({ method: 'POST', url: url.check(quiz) });
 }
@@ -187,7 +187,7 @@ describe('states that do NOT block', () => {
       .flush({ attemptReceipt: 'a' });
     http
       .expectOne({ method: 'POST', url: url.start(QUIZ) })
-      .flush({ questionReceipt: 'q' });
+      .flush({ questionReceipt: 'q', startedAt: 1000, expiresAt: 31_000 });
     http.expectOne({ method: 'POST', url: url.check(QUIZ) }).flush({
       status: 'expired',
       correctOptionTexts: ['map'],

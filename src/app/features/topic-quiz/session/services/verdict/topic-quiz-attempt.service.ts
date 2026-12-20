@@ -1,3 +1,6 @@
+import { DtoShapeError } from '@core/http/dto-guards';
+import { swallow } from '@shared/utils/error-logging';
+import { parseQuestionStart, parseTopicQuizReview } from './topic-quiz-attempt.validators';
 import { Service, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, of, throwError } from 'rxjs';
@@ -172,7 +175,7 @@ export class TopicQuizAttemptService {
 
     const request$ = this.attemptReceipt(quizId).pipe(
       switchMap((attemptReceipt) =>
-        this.http.post<QuestionStartResponse>(
+        this.http.post<unknown>(
           `${this.baseUrl(quizId)}/questions/start`,
           { questionText },
           {
@@ -181,7 +184,8 @@ export class TopicQuizAttemptService {
           }
         )
       ),
-      map((body) => {
+      map((raw) => {
+        const body = parseQuestionStart(raw);
         const activation: QuestionActivation = {
           receipt: body.questionReceipt,
           // Anchor the server's duration to the local clock at arrival. See the
@@ -200,7 +204,7 @@ export class TopicQuizAttemptService {
         return throwError(() =>
           err instanceof QuestionVerdictError
             ? err
-            : new QuestionVerdictError('Invalid submission')
+            : toVerdictError(err)
         );
       }),
       shareReplay({ bufferSize: 1, refCount: false })
@@ -312,7 +316,7 @@ export class TopicQuizAttemptService {
           return throwError(() =>
             err instanceof QuestionVerdictError
               ? err
-              : new QuestionVerdictError('Invalid submission')
+              : toVerdictError(err)
           );
         })
       );
@@ -444,7 +448,7 @@ export class TopicQuizAttemptService {
           return throwError(() =>
             err instanceof QuestionVerdictError
               ? err
-              : new QuestionVerdictError('Invalid submission')
+              : toVerdictError(err)
           );
         }),
         shareReplay({ bufferSize: 1, refCount: false })
@@ -480,7 +484,7 @@ export class TopicQuizAttemptService {
     return finalization$
       .pipe(
         switchMap((finalization) =>
-          this.http.post<TopicQuizReview>(
+          this.http.post<unknown>(
             `${this.baseUrl(quizId)}/review`,
             {},
             {
@@ -494,26 +498,12 @@ export class TopicQuizAttemptService {
         )
       )
       .pipe(
-        map((body) => {
-          const questions = body?.questions;
-          if (
-            !Array.isArray(questions) ||
-            questions.some(
-              (q) =>
-                typeof q?.questionText !== 'string' ||
-                !Array.isArray(q.correctOptionTexts) ||
-                typeof q.explanation !== 'string'
-            )
-          ) {
-            throw new QuestionVerdictError('Invalid submission');
-          }
-          return body;
-        }),
+        map((body): TopicQuizReview => parseTopicQuizReview(body)),
         catchError((err: unknown) =>
           throwError(() =>
             err instanceof QuestionVerdictError
               ? err
-              : new QuestionVerdictError('Invalid submission')
+              : toVerdictError(err)
           )
         )
       );
@@ -588,7 +578,7 @@ export class TopicQuizAttemptService {
   ): Observable<T> {
     return this.untimedPracticeAttemptReceipt(quizId).pipe(
       switchMap((attemptReceipt) =>
-        this.http.post<QuestionStartResponse>(
+        this.http.post<unknown>(
           `${this.baseUrl(quizId)}/questions/start`,
           { questionText },
           {
@@ -597,14 +587,14 @@ export class TopicQuizAttemptService {
           }
         )
       ),
-      switchMap((body) =>
-        project({ 'X-Question-Receipt': body.questionReceipt })
+      switchMap((raw) =>
+        project({ 'X-Question-Receipt': parseQuestionStart(raw).questionReceipt })
       ),
       catchError((err: unknown) =>
         throwError(() =>
           err instanceof QuestionVerdictError
             ? err
-            : new QuestionVerdictError('Invalid submission')
+            : toVerdictError(err)
         )
       )
     );
@@ -635,7 +625,7 @@ export class TopicQuizAttemptService {
           return throwError(() =>
             err instanceof QuestionVerdictError
               ? err
-              : new QuestionVerdictError('Invalid submission')
+              : toVerdictError(err)
           );
         }),
         shareReplay({ bufferSize: 1, refCount: false })
@@ -649,6 +639,12 @@ export class TopicQuizAttemptService {
   clearUntimedPracticeReceipts(): void {
     this.untimedPracticeAttempts.clear();
   }
+}
+
+/** Any non-verdict failure is the generic invalid-submission error; a body that failed validation is also logged (dev builds; DTO name and path only, never a value). */
+function toVerdictError(err: unknown): QuestionVerdictError {
+  if (err instanceof DtoShapeError) swallow('topic-quiz-attempt#response-shape', err);
+  return new QuestionVerdictError('Invalid submission');
 }
 
 /** The server throttled a review reveal; try again after `retryAfterMs`. */
@@ -666,13 +662,6 @@ export class ReviewRevealRateLimitedError extends QuestionVerdictError {
   constructor(readonly retryAfterMs: number) {
     super('Rate limited');
   }
-}
-
-/** What `/questions/start` sends back. `questionReceipt` never leaves the service. */
-interface QuestionStartResponse {
-  readonly questionReceipt: string;
-  readonly startedAt: number;
-  readonly expiresAt: number;
 }
 
 /** Cached per question: the credential plus its local-clock deadline. */

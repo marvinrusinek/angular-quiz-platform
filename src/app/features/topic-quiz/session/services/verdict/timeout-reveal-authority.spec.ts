@@ -90,7 +90,7 @@ function flushReveal(): void {
       method: 'POST',
       url: `${BASE}/quizzes/${QUIZ}/questions/start`
     })
-    .flush({ questionReceipt: 'q' });
+    .flush({ questionReceipt: 'q', startedAt: 1000, expiresAt: 31_000 });
   http
     .expectOne({ method: 'POST', url: `${BASE}/quizzes/${QUIZ}/check` })
     .flush({
@@ -258,7 +258,7 @@ describe('failure stays closed', () => {
         method: 'POST',
         url: `${BASE}/quizzes/${QUIZ}/questions/start`
       })
-      .flush({ questionReceipt: 'q' });
+      .flush({ questionReceipt: 'q', startedAt: 1000, expiresAt: 31_000 });
     http
       .expectOne({ method: 'POST', url: `${BASE}/quizzes/${QUIZ}/check` })
       .error(new ProgressEvent('network error'));
@@ -280,7 +280,7 @@ describe('failure stays closed', () => {
         method: 'POST',
         url: `${BASE}/quizzes/${QUIZ}/questions/start`
       })
-      .flush({ questionReceipt: 'q' });
+      .flush({ questionReceipt: 'q', startedAt: 1000, expiresAt: 31_000 });
     // The signed deadline has not passed, so the server answers normally.
     http
       .expectOne({ method: 'POST', url: `${BASE}/quizzes/${QUIZ}/check` })
@@ -342,7 +342,7 @@ describe('duplicate expiry and revisit', () => {
         method: 'POST',
         url: `${BASE}/quizzes/${QUIZ}/questions/start`
       })
-      .flush({ questionReceipt: 'q' });
+      .flush({ questionReceipt: 'q', startedAt: 1000, expiresAt: 31_000 });
     const pendingCheck = http.expectOne({
       method: 'POST',
       url: `${BASE}/quizzes/${QUIZ}/check`

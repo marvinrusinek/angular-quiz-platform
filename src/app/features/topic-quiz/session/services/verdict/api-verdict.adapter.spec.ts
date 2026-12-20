@@ -234,7 +234,7 @@ describe('attempt and question lifecycle', () => {
     expect(start.request.headers.get('X-Attempt-Receipt')).toBe(
       'signals-attempt'
     );
-    start.flush({ questionReceipt: 'signals-q' });
+    start.flush({ questionReceipt: 'signals-q', startedAt: 1000, expiresAt: 31_000 });
 
     expect(attempts.hasStarted(QUIZ, MULTI)).toBe(false);
   });
@@ -413,7 +413,7 @@ describe('failure is closed', () => {
     attempts.startQuestion(QUIZ, MULTI).subscribe();
     http
       .expectOne({ method: 'POST', url: url.start })
-      .flush({ questionReceipt: 'q' });
+      .flush({ questionReceipt: 'q', startedAt: 1000, expiresAt: 31_000 });
   });
 });
 

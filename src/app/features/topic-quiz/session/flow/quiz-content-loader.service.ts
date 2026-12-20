@@ -16,7 +16,7 @@ import { ExplanationTextService } from '@features/topic-quiz/session/services/ex
 import { QclFetGateService } from './qcl-fet-gate.service';
 import { QclQuestionFetchService } from './qcl-question-fetch.service';
 import { QclSessionRestoreService } from './qcl-session-restore.service';
-import { TopicQuizTypeRegistry } from '@core/api/topic-quiz-type-registry.service';
+import { TopicQuizTypeRegistry } from '@features/topic-quiz/session/services/api/topic-quiz-type-registry.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';

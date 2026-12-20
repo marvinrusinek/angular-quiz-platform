@@ -3,7 +3,7 @@ import { Routes } from '@angular/router';
 import { AnswerComponent } from './components/question/answer/answer-component/answer.component';
 
 import { ANSWER_COMPONENT } from '@shared/tokens/answer-component.token';
-import { DynamicComponentService } from '@shared/services/ui/dynamic-component.service';
+import { DynamicComponentService } from '@features/topic-quiz/session/services/ui/dynamic-component.service';
 import { QuizResolverService } from '@features/topic-quiz/session/flow/quiz-resolver.service';
 
 import { QuizGuard } from '../guards/quiz-guard';

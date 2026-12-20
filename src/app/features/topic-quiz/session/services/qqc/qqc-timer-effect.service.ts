@@ -13,7 +13,7 @@ import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { SelectionMessageService } from '@features/topic-quiz/session/services/selection-message/selection-message.service';
-import { SoundPlayerService } from '@shared/services/ui/sound-player.service';
+import { SoundPlayerService } from '@features/topic-quiz/session/services/sound/sound-player.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 
 import { delay } from '@shared/utils/delay';

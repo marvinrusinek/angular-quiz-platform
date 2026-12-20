@@ -10,7 +10,7 @@ import { of } from 'rxjs';
 
 import { CodeSnippetComponent } from '@shared/ui/code-snippet/code-snippet.component';
 import { QuestionType } from '@shared/models';
-import { TopicQuizTypeRegistry } from '@core/api/topic-quiz-type-registry.service';
+import { TopicQuizTypeRegistry } from '@features/topic-quiz/session/services/api/topic-quiz-type-registry.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuizDataService } from '@features/topic-quiz/session/data/quizdata.service';
 import { ExplanationTextService } from '@features/topic-quiz/session/services/explanation/explanation-text.service';

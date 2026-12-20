@@ -11,7 +11,7 @@ import { ExplanationFormatterService } from './explanation-formatter.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 import { allCorrectSelectedFromVerdict } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
-import { TopicQuizTypeRegistry } from '@core/api/topic-quiz-type-registry.service';
+import { TopicQuizTypeRegistry } from '@features/topic-quiz/session/services/api/topic-quiz-type-registry.service';
 import { declaredIsMultiAnswer } from '@shared/utils/question-type-authority';
 import { norm } from '@shared/utils/text-norm';
 import { swallow } from '@shared/utils/error-logging';

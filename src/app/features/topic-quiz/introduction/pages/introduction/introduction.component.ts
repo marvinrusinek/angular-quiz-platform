@@ -35,7 +35,7 @@ import { Quiz, QuizDifficulty, QuizQuestion } from '@shared/models';
 
 import { SlideLeftToRightAnimation } from '@features/topic-quiz/animations/animations';
 import { QuizSessionPrefetchStrategy } from '@core/routing/quiz-session-prefetch';
-import { SoundPlayerService } from '@shared/services/ui/sound-player.service';
+import { SoundPlayerService } from '@features/topic-quiz/session/services/sound/sound-player.service';
 import { IntroExposedTextDirective } from '@shared/ui/intro-exposed-text/intro-exposed-text.directive';
 import {
   introImageAspectRatio,

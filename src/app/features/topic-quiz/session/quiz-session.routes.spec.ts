@@ -16,7 +16,7 @@ import { QUIZ_SESSION_PREFETCH_TAG } from '@core/routing/quiz-session-prefetch';
 import { AnswerComponent } from './components/question/answer/answer-component/answer.component';
 
 import { ANSWER_COMPONENT } from '@shared/tokens/answer-component.token';
-import { DynamicComponentService } from '@shared/services/ui/dynamic-component.service';
+import { DynamicComponentService } from '@features/topic-quiz/session/services/ui/dynamic-component.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';

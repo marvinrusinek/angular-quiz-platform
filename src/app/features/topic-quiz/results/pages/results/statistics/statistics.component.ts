@@ -21,7 +21,7 @@ import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service'
 import {
   TopicQuizResourcesService,
   type ResourcesResult
-} from '@core/api/topic-quiz-resources.service';
+} from '@features/topic-quiz/session/services/api/topic-quiz-resources.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';

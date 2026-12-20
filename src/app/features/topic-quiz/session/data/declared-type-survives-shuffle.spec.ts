@@ -9,7 +9,7 @@ import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { QuestionType } from '@shared/models';
 import type { Option, QuizQuestion } from '@shared/models';
 
-import { TopicQuizTypeRegistry } from '@core/api/topic-quiz-type-registry.service';
+import { TopicQuizTypeRegistry } from '@features/topic-quiz/session/services/api/topic-quiz-type-registry.service';
 import { QuizShuffleService } from '@features/topic-quiz/session/flow/quiz-shuffle.service';
 
 /**

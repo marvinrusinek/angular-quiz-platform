@@ -6,7 +6,7 @@ import {
 } from '@angular/common/http/testing';
 
 import { API_BASE_URL } from '@core/tokens/api-base-url.token';
-import { TopicQuizTypeRegistry } from '@core/api/topic-quiz-type-registry.service';
+import { TopicQuizTypeRegistry } from '@features/topic-quiz/session/services/api/topic-quiz-type-registry.service';
 
 /**
  * Question TYPE from the API.

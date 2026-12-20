@@ -5,7 +5,7 @@ import { Option, QuestionType, QuizQuestion } from '@shared/models';
 
 import { ExplanationTextService } from '@features/topic-quiz/session/services/explanation/explanation-text.service';
 import { QuizDataService } from '@features/topic-quiz/session/data/quizdata.service';
-import { TopicQuizTypeRegistry } from '@core/api/topic-quiz-type-registry.service';
+import { TopicQuizTypeRegistry } from '@features/topic-quiz/session/services/api/topic-quiz-type-registry.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 
 /**

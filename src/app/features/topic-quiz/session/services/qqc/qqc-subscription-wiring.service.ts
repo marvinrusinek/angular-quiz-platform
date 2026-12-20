@@ -9,7 +9,7 @@ import { Option, QuestionPayload, QuizQuestion } from '@shared/models';
 import { QuizNavigationService } from '@features/topic-quiz/session/flow/quiz-navigation.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { ResetStateService } from '@features/topic-quiz/session/state/reset-state.service';
-import { SharedVisibilityService } from '@shared/services/ui/shared-visibility.service';
+import { SharedVisibilityService } from '@features/topic-quiz/session/services/ui/shared-visibility.service';
 
 import { swallow } from '@shared/utils/error-logging';
 

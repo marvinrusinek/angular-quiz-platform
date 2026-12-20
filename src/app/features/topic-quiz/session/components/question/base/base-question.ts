@@ -16,7 +16,7 @@ import { filter } from 'rxjs/operators';
 import { Option, QuizQuestion, SelectedOption, SharedOptionConfig } from '@shared/models';
 import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
-import { DynamicComponentService } from '@shared/services/ui/dynamic-component.service';
+import { DynamicComponentService } from '@features/topic-quiz/session/services/ui/dynamic-component.service';
 import { FeedbackService } from '@features/topic-quiz/session/services/feedback/feedback.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';

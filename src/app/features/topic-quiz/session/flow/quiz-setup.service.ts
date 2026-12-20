@@ -27,7 +27,7 @@ import { SelectedOptionService } from '@features/topic-quiz/session/state/select
 import { SelectionMessageService } from '@features/topic-quiz/session/services/selection-message/selection-message.service';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 import { verdictStateForDisplayIndex } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
-import { SharedVisibilityService } from '@shared/services/ui/shared-visibility.service';
+import { SharedVisibilityService } from '@features/topic-quiz/session/services/ui/shared-visibility.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 
 import type { QuizComponent } from '@features/topic-quiz/session/pages/quiz/quiz.component';

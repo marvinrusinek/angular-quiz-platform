@@ -6,7 +6,7 @@ import { QqcSubscriptionWiringService } from './qqc-subscription-wiring.service'
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuizNavigationService } from '@features/topic-quiz/session/flow/quiz-navigation.service';
 import { ResetStateService } from '@features/topic-quiz/session/state/reset-state.service';
-import { SharedVisibilityService } from '@shared/services/ui/shared-visibility.service';
+import { SharedVisibilityService } from '@features/topic-quiz/session/services/ui/shared-visibility.service';
 
 /**
  * Subscription-LIFECYCLE tests. The suite previously asserted only outcomes, so

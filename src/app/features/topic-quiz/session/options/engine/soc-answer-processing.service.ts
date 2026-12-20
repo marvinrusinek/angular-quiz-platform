@@ -14,7 +14,7 @@ import { FeedbackService } from '@features/topic-quiz/session/services/feedback/
 import { NextButtonStateService } from '@features/topic-quiz/session/state/next-button-state.service';
 import { OptionClickHandlerService } from './option-click-handler.service';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
-import { TopicQuizTypeRegistry } from '@core/api/topic-quiz-type-registry.service';
+import { TopicQuizTypeRegistry } from '@features/topic-quiz/session/services/api/topic-quiz-type-registry.service';
 import {
   declaredCorrectCount,
   declaredIsMultiAnswer

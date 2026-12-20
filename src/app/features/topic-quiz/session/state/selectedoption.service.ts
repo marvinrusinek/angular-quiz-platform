@@ -28,7 +28,7 @@ import { OptionFeedbackStateService } from './option-feedback-state.service';
 import { OptionIdResolverService } from './option-id-resolver.service';
 import { OptionLockStateService } from './option-lock-state.service';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
-import { SoundPlayerService } from '@shared/services/ui/sound-player.service';
+import { SoundPlayerService } from '@features/topic-quiz/session/services/sound/sound-player.service';
 import { questionTextForDisplayIndex } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
 import type { QuestionCheckResult } from '@features/topic-quiz/session/services/verdict/question-verdict.types';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';

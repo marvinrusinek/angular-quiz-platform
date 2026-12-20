@@ -10,7 +10,7 @@ import { QuestionType } from '@shared/models';
 import type { QuizQuestion } from '@shared/models';
 
 import { questionsFromApiViews } from '@core/api/topic-quiz-content';
-import { TopicQuizTypeRegistry } from '@core/api/topic-quiz-type-registry.service';
+import { TopicQuizTypeRegistry } from '@features/topic-quiz/session/services/api/topic-quiz-type-registry.service';
 import { QuizShuffleService } from '@features/topic-quiz/session/flow/quiz-shuffle.service';
 import { QuizQuestionResolverService } from './quiz-question-resolver.service';
 

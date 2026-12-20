@@ -19,7 +19,7 @@ import { QuizDataService } from '@features/topic-quiz/session/data/quizdata.serv
 import { QuizDotStatusService } from '@features/topic-quiz/session/flow/quiz-dot-status.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
-import { ResetBackgroundService } from '@shared/services/ui/reset-background.service';
+import { ResetBackgroundService } from '@features/topic-quiz/session/services/ui/reset-background.service';
 import { ResetStateService } from '@features/topic-quiz/session/state/reset-state.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { SelectionMessageService } from '@features/topic-quiz/session/services/selection-message/selection-message.service';

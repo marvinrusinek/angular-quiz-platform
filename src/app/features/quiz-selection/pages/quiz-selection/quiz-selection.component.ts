@@ -58,7 +58,7 @@ import {
 
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { AchievementService } from '@features/progress/services/achievements/achievement.service';
-import { achievementCompletionMessage } from '@shared/utils/achievement-progress-message';
+import { achievementCompletionMessage } from '@features/quiz-selection/utils/achievement-progress-message';
 import { CertificateEarnedBadgeComponent } from '@features/certificates/components/certificate-earned-badge/certificate-earned-badge.component';
 import { ProgressService } from '@features/progress/services/progress.service';
 import { BestScoreService } from '@features/progress/services/best-score.service';

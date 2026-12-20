@@ -31,7 +31,9 @@ const GUARDED_DIRS = [
   'src/app/features/topic-quiz/session/data',
   'src/app/features/topic-quiz/session/state',
   'src/app/features/topic-quiz/session/flow',
-  'src/app/shared/services/ui'
+  'src/app/shared/services/ui',
+  'src/app/features/topic-quiz/session/services/ui',
+  'src/app/features/topic-quiz/session/services/sound'
 ];
 
 // Matches `catch (e?) { }` whose body is ONLY whitespace and/or comments.

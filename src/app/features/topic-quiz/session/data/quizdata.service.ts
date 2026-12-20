@@ -14,7 +14,7 @@ import { Option, QuestionType, Quiz, QuizQuestion } from '@shared/models';
 import { resolveIsMultiAnswer } from '@shared/utils/question-type-authority';
 
 import { TopicQuizQuestionsService } from '@core/api/topic-quiz-questions.service';
-import { TopicQuizTypeRegistry } from '@core/api/topic-quiz-type-registry.service';
+import { TopicQuizTypeRegistry } from '@features/topic-quiz/session/services/api/topic-quiz-type-registry.service';
 import { QuizService } from './quiz.service';
 import { QuizShuffleService } from '@features/topic-quiz/session/flow/quiz-shuffle.service';
 

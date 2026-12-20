@@ -10,20 +10,20 @@ describe('sound is lazy: no static import of SoundService / Howler from eager co
   const read = (rel: string): string =>
     readFileSync(join(process.cwd(), 'src/app', rel), 'utf8');
   const STATIC_SOUND =
-    /^\s*import\s+(?!type\b)[^;]*from\s+['"](?:@shared\/services\/ui\/sound\.service|\.\/sound\.service|howler)['"]/m;
+    /^\s*import\s+(?!type\b)[^;]*from\s+['"](?:@features\/topic-quiz\/session\/services\/sound\/sound\.service|@shared\/services\/ui\/sound\.service|\.\/sound\.service|howler)['"]/m;
 
   it.each([
     'features/topic-quiz/session/state/selectedoption.service.ts',
     'features/topic-quiz/session/services/qqc/qqc-timer-effect.service.ts',
     'features/topic-quiz/session/components/question/answer/shared-option-component/shared-option.component.ts',
     'features/topic-quiz/introduction/pages/introduction/introduction.component.ts',
-    'shared/services/ui/sound-player.service.ts'
+    'features/topic-quiz/session/services/sound/sound-player.service.ts'
   ])('%s has no static (value) import of SoundService or Howler', (file) => {
     expect(read(file)).not.toMatch(STATIC_SOUND);
   });
 
   it('the player loads SoundService only through injectAsync + a dynamic import(), and imports its type only', () => {
-    const src = read('shared/services/ui/sound-player.service.ts');
+    const src = read('features/topic-quiz/session/services/sound/sound-player.service.ts');
     expect(src).toContain(
       "import type { SoundService } from './sound.service';"
     );
@@ -31,7 +31,7 @@ describe('sound is lazy: no static import of SoundService / Howler from eager co
   });
 
   it('Howler is imported in exactly one source file: sound.service.ts', () => {
-    expect(read('shared/services/ui/sound.service.ts')).toContain(
+    expect(read('features/topic-quiz/session/services/sound/sound.service.ts')).toContain(
       "from 'howler'"
     );
   });

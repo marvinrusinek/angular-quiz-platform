@@ -25,6 +25,10 @@
 	@actuator path /actuator* /actuator
 	respond @actuator 404
 
+	# T12: API documentation is never public. springdoc is not even in the production jar; this is the second lock.
+	@apidocs path /v3/api-docs* /swagger-ui* /swagger-resources* /api/v3/api-docs*
+	respond @apidocs 404
+
 	# ── Everything else: proxy to Spring on the internal network ───────
 	reverse_proxy spring:8080 {
 		header_up Host {host}

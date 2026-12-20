@@ -58,3 +58,46 @@ What this establishes:
 - Section 4 failing here although the same pair works in the app means the app's page differs from the bare page in a way the reproduction did not capture; that difference was not identified (the app's links are wrapped in Material containers, and in the app "Share on X" is the second link AND works). So the reproduction proves the symptom is not specific to Email a Friend's content, but it does not by itself explain why Share on X passes in the app.
 
 Decision (owner, 2026-12-20): the Results page design and behaviour are preserved unchanged; further investigation of #79 is DEFERRED, and TODO #79 stays OPEN on the TODO list (partially complete). The Email a Friend link remains usable by keyboard and Narrator; only the full-control highlight is missing. Reproduction file (kept outside the repository): Desktop\a11y-patches\email-narrator-repro\repro.html. Do not retry the rejected experiments (A–D, SVG, native button, filler, tabindex, ARIA roles, forced focus). If #79 is reopened, start from this table, not from more in-app markup changes.
+
+## 2026-12-20 round 2 + one-shot UIA inspection (owner-approved, read-only, visible Chrome): Chrome's data is CORRECT and IDENTICAL; Narrator does not draw
+**Round 2 (structure variants, Narrator, owner):** none of eight variants gave the second link a full rectangle: both inline-flex and block-level links, each link in its own `div`, `p` or `li`, stacked or side by side, three adjacent links, and plain text between the links (`Desktop\a11y-patches\email-narrator-repro\repro2.html`). Layout and wrapper structure are therefore ruled out, in addition to label, scheme, order, icon, framework and CSS.
+
+**UIA inspection** (`uia.html` + `uia-inspect.ps1`, one run; no SetFocus, no Invoke, no input, no events, no recording; own Chrome window on a temporary profile with `--force-renderer-accessibility`; display scale 250%, so 44 CSS px = 110 device px). Four links: G1 [Share on X][Email a Friend] adjacent, G2 Email a Friend alone after a heading (Narrator: FULL), G3 Share on X alone.
+
+| Property | G1 Share on X (1st) | G1 Email a Friend (2nd, NONE) | G2 Email a Friend (alone, FULL) | G3 Share on X (alone) |
+|---|---|---|---|---|
+| ControlType / LocalizedControlType | Hyperlink / link | Hyperlink / link | Hyperlink / link | Hyperlink / link |
+| Name | Share on X | Email a Friend | Email a Friend | Share on X |
+| BoundingRectangle (device px) | 350x110 | 410x110 | 409x110 | 350x110 |
+| IsOffscreen / IsEnabled / IsKeyboardFocusable | False / True / True | False / True / True | False / True / True | False / True / True |
+| Patterns | Invoke, Value, ScrollItem | Invoke, Value, ScrollItem | Invoke, Value, ScrollItem | Invoke, Value, ScrollItem |
+| Children | 0 | 0 | 0 | 0 |
+| Parent | Document | Document | Document | Document |
+| Previous sibling | Text (heading) | **Hyperlink** | Text (heading) | Text (heading) |
+| TextRange(link) / enclosing Word / Line | text only (196x53), no icon | text only (256x53) | text only (255x53) | text only (196x53) |
+| Enclosing Paragraph rects | text + 1x53 end marker | text + 1x56 end marker | text + 1x56 end marker | text only |
+
+Conclusions:
+- **Chrome exposes correct bounds.** Each link's BoundingRectangle is exactly its pill (icon + label, 44 CSS px high), on screen, enabled and focusable; the failing 2nd link's data is the same as the working standalone Email a Friend's, down to the text ranges and the paragraph end marker. There is no structural or bounds difference to fix in the page.
+- **The only difference found** is the previous sibling: a Hyperlink (failing) versus a heading text (working). That agrees with the earlier recordings (Learning Resources, Achievements, Interview History/Readiness): Narrator Scan Mode does not give a link that directly follows a link the full-control rectangle. Narrator fails to draw despite correct bounds.
+- Why FULL happens at all: a link's UIA element rectangle is the whole pill (350x110), but its Scan Mode TEXT range is only the label (196x53, icon excluded). A full rectangle therefore comes from Narrator focusing the element, not from the text range; for a link after a link Narrator selects the text range (or nothing) instead.
+- Not measurable with this one-shot read: Scan Mode vs Tab differences (they are Narrator's decisions at navigation time, not properties of the element). If this is ever reopened, that needs a Narrator-event capture, which was not approved.
+
+Status unchanged: TODO #79 stays OPEN (deferred). No application change is warranted by this evidence; the Results page design and behaviour are preserved. Files (outside the repository): Desktop\a11y-patches\email-narrator-repro\{uia.html, uia-inspect.ps1, uia-result.txt}.
+
+## 2026-12-20 round 3 + brief Narrator event capture (owner-approved, scoped, stopped by the owner after ~40 s): the mechanism is Narrator's, not Email a Friend's
+**Round 3 (owner, Narrator Scan Mode):** none of S1..S7 gave Email a Friend a full rectangle when it was the second control; the Round 2 "G2 works" result did NOT reproduce (S1 is the same three-link structure and fails); in S6 ([Email a Friend][Print]) the FIRST link, Email a Friend, gets the full rectangle and the second, Print, does not.
+
+**Capture** (`narrator-capture.ps1`, armed on one Chrome window showing `repro3.html`; UIA FocusChanged, TextSelectionChanged and HasKeyboardFocus events on that page plus the rectangle of Narrator's own overlay window `HighlightCursorClass`; no keystrokes; stopped on request, no Tab pass captured; result: `narrator-capture-result.txt`). Device px:
+
+| Navigation | UIA focus event on the link | Narrator highlight |
+|---|---|---|
+| FIRST link of a run, reached from the heading above it (Share on X in S1/S3/S4/S5/S7, Print in S2, **Email a Friend in S6**) | **yes** (FocusChanged to the Hyperlink, hasFocus) | element rect plus 4 px on each side, e.g. element 60,792 350x111 -> highlight 56,788 358x119 = FULL; Email in S6 409x111 -> 417x119 |
+| SECOND / THIRD link, reached from the link before it (Email in S1/S3/S4/S5; Print in S1/S6; Share in S2; the no-href anchor in S4) | **no** | a collapsed text caret (TextSelectionChanged, text="", 1x54) at the start of the link's text, then at most a WORD-sized highlight (95x62, 118x62) stepping word by word (41, 85, 81, 84 wide); for Email in S1 no new highlight is drawn at all |
+
+Conclusions:
+- **Narrator targets the link ELEMENT (UIA focus, full rectangle) only for the first link of a run; for a link reached from another link it moves a TEXT selection (text range), whatever the link is** (label, scheme, icon, even a non-link anchor behave the same). Email a Friend is not special; it only looks special on the Results page because it is the second share link there.
+- Chrome's bounds are correct and identical for failing and working links (section above), the rectangle for the first link is exactly element + 4 px, and the structure variants of Round 2 (block/inline-flex, div/p/li wrappers, text between) and Round 3 (a third link, a button, a non-link anchor after the pair) did not change which element Narrator focuses. There is therefore no page-side markup or CSS change that the evidence supports; the "G2 works" result was not reproducible and is treated as an observation error or Narrator state.
+- Not captured: the Tab pass (recording stopped early at the owner's request). With Tab, Chrome gives real keyboard focus to each link and the app's own rounded `:focus-visible` ring shows; that part is unaffected.
+
+Decision: no application change. The Results page design, icons, mailto link and keyboard behaviour are preserved. TODO #79 stays OPEN (partially complete). If it is ever reopened the question is no longer "what is wrong with this link" but whether Narrator can be made to focus a link that follows another link, which would need a Narrator-side change or a different control pattern the owner has already rejected (filler, buttons).

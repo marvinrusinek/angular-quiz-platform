@@ -39,3 +39,22 @@ Possibly relevant, unverified: the failure appears tied to something about the E
 
 ## Status
 TODO #79 is PARTIALLY COMPLETE: the Results navigation modernization, X sharing and borders are done and deployed (main 73b4e237 / gh-pages 5cb236d1). The Email a Friend Narrator rectangle, rounded focus ring and announcement issue is OUTSTANDING. Further experimentation stopped for 2026-12-19. Do not retry A–D.
+
+## 2026-12-20 standalone reproduction: the problem reproduces OUTSIDE Angular and Material — #79 DEFERRED
+A plain HTML page (no Angular, no Material, no scripts, no ARIA; two pill-styled links side by side, each with an inline SVG icon and a label) was walked with Windows Narrator + Chrome, Scan Mode ON, Down Arrow. Result per section (rectangle around the whole control):
+
+| # | Second link | Result |
+|---|---|---|
+| 1 | "Email a Friend", `mailto:` (neighbour link before it) | NONE |
+| 2 | "Email a Friend", `https:` (neighbour link before it) | NONE |
+| 3 | "Share on X" label, `mailto:` (neighbour link before it) | NONE |
+| 4 | "Share on X", `https:` (neighbour link before it; the control that works in the app) | NONE |
+| 5 | "Email a Friend", `mailto:`, alone after a heading (no neighbour link) | FULL |
+| 6 | "Send a Message", `https:` (neighbour link before it) | NONE |
+
+What this establishes:
+- The missing rectangle is reproduced with the Angular and Material layers removed, with the label changed, and with the scheme changed. The label wording, the `mailto:` scheme, the icon, the framework and the app's CSS are not the cause (this agrees with experiments A–D of 2026-12-19).
+- A link that is the SECOND consecutive link gets no full rectangle in this reproduction (sections 1–4 and 6), whatever it says or points to; the same `mailto:` link on its own after a heading gets the full rectangle (section 5). That points to a Narrator Scan Mode behaviour for consecutive links (or the layout of two adjacent inline links), which matches the earlier recordings for Learning Resources, Achievements and Interview History/Readiness.
+- Section 4 failing here although the same pair works in the app means the app's page differs from the bare page in a way the reproduction did not capture; that difference was not identified (the app's links are wrapped in Material containers, and in the app "Share on X" is the second link AND works). So the reproduction proves the symptom is not specific to Email a Friend's content, but it does not by itself explain why Share on X passes in the app.
+
+Decision (owner, 2026-12-20): the Results page design and behaviour are preserved unchanged; further investigation of #79 is DEFERRED, and TODO #79 stays OPEN on the TODO list (partially complete). The Email a Friend link remains usable by keyboard and Narrator; only the full-control highlight is missing. Reproduction file (kept outside the repository): Desktop\a11y-patches\email-narrator-repro\repro.html. Do not retry the rejected experiments (A–D, SVG, native button, filler, tabindex, ARIA roles, forced focus). If #79 is reopened, start from this table, not from more in-app markup changes.

@@ -146,6 +146,23 @@ Service-based architecture with a shared Neon PostgreSQL, not true microservices
 
 Do not do: remove `standalone: true`, add `exhaustMap`, migrate the quiz option forms to Signal Forms, split into microservices, add view transitions, adopt `injectAsync`, break the `injector.get` cycles.
 
+### Status reconciliation, 2026-12-20 (assessed or documented, NOT implemented)
+
+Vocabulary: **assessed** (findings only), **implemented**, **verified** (automated tests), **deployed**. Reuse the findings named here and go straight to implementation; do not repeat the audit.
+
+| Item | Status | Remaining code change | Findings | Priority |
+|---|---|---|---|---|
+| #79 Email a Friend Narrator rectangle (Results) | Assessed only, no fix. Tab works; Scan-Mode Down Arrow fails; experiments A-D, rounds 1-3 and hiding the Scroll-down button all failed | A markup/structure that Narrator frames in Scan Mode (none found); next idea is to test the share links as a different native structure, with manual Narrator checks | `docs/accessibility/results-share-email-narrator-rectangle.md` | Medium (one control) |
+| Pages not opening from the top (Interview pages, Topic Quiz Introduction) | Assessed only; not reproduced | Reproduce first, then fix (candidate: T10 router scroll restoration); no scrolling code changed | `docs/runbooks/known-issues/scroll-position-on-navigation-2026-12-20.md` | Medium, blocked on a reproduction |
+| #63 SPA deep-link 404 on GitHub Pages | Closed as an accepted hosting limitation; the HTTP 404 itself is NOT fixed | None, unless hosting changes (Netlify/Cloudflare Pages rewrites) | `docs/runbooks/spa-routing-github-pages.md` | Low |
+| Project-wide circular-dependency audit and CI gate (unnumbered) | Baseline and checker committed; the QCL type-only cycle is FIXED (implemented, deployed) | The other 7 groups / 40 files, then a CI check that fails on a new cycle | `docs/architecture/circular-dependencies-baseline-2026-12-20.md`, `scripts/analyze-import-cycles.js` | Medium |
+| CI maintenance | Noted only: `actions/checkout@v4.2.2` targets Node 20; cause of the one failed Docker job unconfirmed | Upgrade the workflow actions; no cause to fix unless it recurs | audit log, 2026-12-20 CI entry | Low |
+| T5 remainder | Safe cleanup implemented; functional-guard conversion NOT started (optional) | Convert 6 class guards | T5 entry | Low |
+| T6 `@empty` states, T10 router work, T13 decomposition, T14 `any` burn-down | Not started | As in the table above | audit sections 2-3 | T13 later, rest Low |
+| `injectAsync()` | Assessed and DECLINED (no measurable benefit; candidates are needed synchronously on the home page) | None | audit log (2026-12-20 assessment; summary in the httpResource entry) | n/a |
+
+Implemented today (for contrast): T3, T5 (safe part), QCL cycle, T7 and the `httpResource()` rollout (2 migrations) are implemented, verified and deployed or committed as the log states; **T11** is implemented and verified (not deployed); **T12** is in progress (slice 1 only). Still owed after deployment: Narrator and mobile checks of the hamburger bar, Topic Trends and the History pages, and a look at the Render log lines for T7. Older open items kept in the project notes (not today's work): #71 PWA foreground update (evaluated, not implemented), #8/#69 StackBlitz, #72 hero Narrator rectangle.
+
 ## 4. Proposed folder structure (subject to the migration plan)
 
 ```

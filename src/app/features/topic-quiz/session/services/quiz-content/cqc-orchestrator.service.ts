@@ -30,9 +30,9 @@ import { TopicQuizTypeRegistry } from '@features/topic-quiz/session/services/api
 import { bannerCorrectCount } from '@shared/utils/question-type-authority';
 import { swallow } from '@shared/utils/error-logging';
 
-import type { QuizContentComponent } from '@features/topic-quiz/session/pages/quiz/quiz-content/quiz-content.component';
+import type { CqcHost } from './cqc-host.types';
 
-type Host = QuizContentComponent;
+type Host = CqcHost;
 
 /**
  * Orchestrates QuizContentComponent logic, extracted via the typed host pattern.

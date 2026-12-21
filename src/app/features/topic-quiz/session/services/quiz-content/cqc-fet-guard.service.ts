@@ -2,9 +2,9 @@ import { Service, inject } from '@angular/core';
 
 import { QuizDotStatusService } from '@features/topic-quiz/session/flow/quiz-dot-status.service';
 
-import type { QuizContentComponent } from '@features/topic-quiz/session/pages/quiz/quiz-content/quiz-content.component';
+import type { CqcHost } from './cqc-host.types';
 
-type Host = QuizContentComponent;
+type Host = CqcHost;
 
 /**
  * FET interaction-evidence check, extracted from CqcOrchestratorService.

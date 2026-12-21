@@ -10,9 +10,9 @@ import { Option, QuizQuestion } from '@shared/models';
 
 import { CqcFetGuardService } from './cqc-fet-guard.service';
 
-import type { QuizContentComponent } from '@features/topic-quiz/session/pages/quiz/quiz-content/quiz-content.component';
+import type { CqcHost } from './cqc-host.types';
 
-type Host = QuizContentComponent;
+type Host = CqcHost;
 
 /**
  * Manages question navigation and loading for QuizContentComponent.

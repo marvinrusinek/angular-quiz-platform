@@ -336,6 +336,7 @@ export class QqcOrchQuestionLoadService {
 
   runSetupRouteChangeHandler(host: Host): void {
     host.subscriptionWiring.createRouteChangeHandlerSubscription({
+      destroyRef: host.destroyRef,
       activatedRoute: host.activatedRoute,
       getTotalQuestions: () => host.totalQuestions(),
       parseRouteIndex: (rawParam: string | null) =>

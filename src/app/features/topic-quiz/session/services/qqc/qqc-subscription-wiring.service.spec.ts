@@ -1,5 +1,6 @@
 import { DestroyRef, Injectable } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap, NavigationEnd, ParamMap, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 
 import { QqcSubscriptionWiringService } from './qqc-subscription-wiring.service';
@@ -53,8 +54,14 @@ describe('QqcSubscriptionWiringService — subscription lifecycle', () => {
   let quiz: QuizServiceStub;
   let nav: NavServiceStub;
   let destroyRef: FakeDestroyRef;
+  let routerEvents: Subject<unknown>;
+  let paramMap$: Subject<ParamMap>;
+  let route: ActivatedRoute;
 
   beforeEach(() => {
+    routerEvents = new Subject<unknown>();
+    paramMap$ = new Subject<ParamMap>();
+    route = { paramMap: paramMap$, snapshot: { paramMap: convertToParamMap({ questionIndex: '2' }) } } as unknown as ActivatedRoute;
     quiz = new QuizServiceStub();
     nav = new NavServiceStub();
     destroyRef = new FakeDestroyRef();
@@ -62,6 +69,7 @@ describe('QqcSubscriptionWiringService — subscription lifecycle', () => {
     TestBed.configureTestingModule({
       providers: [
         QqcSubscriptionWiringService,
+        { provide: Router, useValue: { events: routerEvents } },
         { provide: QuizService, useValue: quiz },
         { provide: QuizNavigationService, useValue: nav },
         {
@@ -168,5 +176,44 @@ describe('QqcSubscriptionWiringService — subscription lifecycle', () => {
     destroyRef.destroy();
     quiz.currentQuestionIndex$.next(2);
     expect(indices).toEqual([1]);
+  });
+
+  it('the router NavigationEnd listener stops reacting after destroy (a destroyed question component no longer writes quiz state on later navigations)', () => {
+    const changes: number[] = [];
+    service.createRouteListener({
+      destroyRef: ref(),
+      activatedRoute: route,
+      getQuestionsLength: () => 5,
+      onRouteChange: (i) => changes.push(i)
+    });
+    routerEvents.next(new NavigationEnd(1, '/a', '/a'));
+    expect(changes).toEqual([1]); // questionIndex 2 -> zero-based 1
+
+    destroyRef.destroy();
+    routerEvents.next(new NavigationEnd(2, '/b', '/b'));
+    expect(changes).toEqual([1]);
+  });
+
+  it('the paramMap subscriptions stop after destroy', async () => {
+    const seen: number[] = [];
+    const seen2: number[] = [];
+    service.createRouteParamSubscription({ destroyRef: ref(), activatedRoute: route, onRouteChange: async (i) => void seen.push(i) });
+    service.createRouteChangeHandlerSubscription({
+      destroyRef: ref(),
+      activatedRoute: route,
+      getTotalQuestions: () => 5,
+      parseRouteIndex: (raw) => Number(raw) - 1,
+      onRouteChange: async (zero) => void seen2.push(zero)
+    });
+    paramMap$.next(convertToParamMap({ questionIndex: '3' }));
+    await Promise.resolve();
+    expect(seen).toEqual([2]);
+    expect(seen2).toEqual([2]);
+
+    destroyRef.destroy();
+    paramMap$.next(convertToParamMap({ questionIndex: '4' }));
+    await Promise.resolve();
+    expect(seen).toEqual([2]);
+    expect(seen2).toEqual([2]);
   });
 });

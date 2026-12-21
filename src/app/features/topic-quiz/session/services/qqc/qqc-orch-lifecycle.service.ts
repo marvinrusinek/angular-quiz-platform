@@ -393,6 +393,7 @@ export class QqcOrchLifecycleService {
     });
 
     host.subscriptionWiring.createRouteParamSubscription({
+      destroyRef: host.destroyRef,
       activatedRoute: host.activatedRoute,
       onRouteChange: async (questionIndex: number) => {
         host.explanationVisible.set(false);
@@ -461,6 +462,7 @@ export class QqcOrchLifecycleService {
     });
 
     host.subscriptionWiring.createRouteListener({
+      destroyRef: host.destroyRef,
       activatedRoute: host.activatedRoute,
       getQuestionsLength: () => host.questions()?.length ?? 0,
       onRouteChange: (adjustedIndex: number) => {

@@ -53,12 +53,17 @@ export class QqcSubscriptionWiringService {
    * Extracted from initializeRouteListener().
    */
   createRouteListener(params: {
+    destroyRef: DestroyRef;
     activatedRoute: ActivatedRoute;
     getQuestionsLength: () => number;
     onRouteChange: (adjustedIndex: number) => void;
   }): Subscription {
     return this.router.events
-      .pipe(filter((event) => event instanceof NavigationEnd))
+      .pipe(
+        filter((event) => event instanceof NavigationEnd),
+        // router.events is a root-lifetime stream: without this a destroyed question component kept reacting to every later navigation.
+        takeUntilDestroyed(params.destroyRef)
+      )
       .subscribe(() => {
         const paramIndex =
           params.activatedRoute.snapshot.paramMap.get('questionIndex');
@@ -303,10 +308,11 @@ export class QqcSubscriptionWiringService {
    * Extracted from ngOnInit (lines 564â€“586).
    */
   createRouteParamSubscription(params: {
+    destroyRef: DestroyRef;
     activatedRoute: ActivatedRoute;
     onRouteChange: (questionIndex: number) => Promise<void>;
   }): Subscription {
-    return params.activatedRoute.paramMap.subscribe(async (paramMap) => {
+    return params.activatedRoute.paramMap.pipe(takeUntilDestroyed(params.destroyRef)).subscribe(async (paramMap) => {
       const rawParam = paramMap.get('questionIndex');
       const routeIndex = Number(rawParam);
       const questionIndex = Math.max(0, routeIndex - 1); // normalize to 0-based
@@ -321,6 +327,7 @@ export class QqcSubscriptionWiringService {
    * Extracted from handleRouteChanges() (lines 1144â€“1212).
    */
   createRouteChangeHandlerSubscription(params: {
+    destroyRef: DestroyRef;
     activatedRoute: ActivatedRoute;
     getTotalQuestions: () => number;
     parseRouteIndex: (rawParam: string | null) => number;
@@ -329,7 +336,7 @@ export class QqcSubscriptionWiringService {
       displayIndex: number
     ) => Promise<void>;
   }): Subscription {
-    return params.activatedRoute.paramMap.subscribe(async (paramMap) => {
+    return params.activatedRoute.paramMap.pipe(takeUntilDestroyed(params.destroyRef)).subscribe(async (paramMap) => {
       const rawParam = paramMap.get('questionIndex');
 
       // Delegate route parsing

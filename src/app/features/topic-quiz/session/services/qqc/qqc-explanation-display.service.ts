@@ -1047,6 +1047,9 @@ export class QqcExplanationDisplayService {
       this.quizDataService
         .getQuestionsForQuiz(params.quizId)
         .pipe(
+          // One-shot, like the Promise it feeds: a later re-emission of the questions must not re-run the explanation handling for a question
+          // the caller has already moved on from.
+          take(1),
           catchError(() => {
             // Error loading questions
             return of([]);

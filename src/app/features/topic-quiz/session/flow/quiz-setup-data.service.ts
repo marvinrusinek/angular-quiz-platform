@@ -18,10 +18,10 @@ import { TimerService } from '@features/topic-quiz/session/services/timer/timer.
 
 import { reportError } from '@shared/utils/error-logging';
 
-import type { QuizComponent } from '@features/topic-quiz/session/pages/quiz/quiz.component';
+import type { QuizSetupHost } from './quiz-setup-host.types';
 import { swallow } from '@shared/utils/error-logging';
 
-type Host = QuizComponent;
+type Host = QuizSetupHost;
 
 /**
  * Handles quiz data loading, session hydration, and question stream initialization for QuizComponent.

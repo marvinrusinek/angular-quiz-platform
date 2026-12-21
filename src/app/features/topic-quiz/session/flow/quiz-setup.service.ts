@@ -25,7 +25,7 @@ import { verdictStateForDisplayIndex } from '@features/topic-quiz/session/servic
 import { SharedVisibilityService } from '@features/topic-quiz/session/services/ui/shared-visibility.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 
-import type { QuizComponent } from '@features/topic-quiz/session/pages/quiz/quiz.component';
+import type { QuizSetupHost } from './quiz-setup-host.types';
 import {
   SK_DISPLAY_MODE,
   SK_DOT_CONFIRMED,
@@ -41,7 +41,7 @@ import { isInteractiveKeyTarget } from '@shared/utils/interactive-key-target';
 import { norm } from '@shared/utils/text-norm';
 import { resolveIsMultiAnswer } from '@shared/utils/question-type-authority';
 
-type Host = QuizComponent;
+type Host = QuizSetupHost;
 
 /**
  * Hosts orchestration / route / lifecycle logic extracted from QuizComponent.

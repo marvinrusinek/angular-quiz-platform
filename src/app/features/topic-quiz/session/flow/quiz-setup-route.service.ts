@@ -21,7 +21,7 @@ import { SelectionMessageService } from '@features/topic-quiz/session/services/s
 import { QuestionTimingService } from '@features/topic-quiz/session/services/timer/question-timing.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 
-import type { QuizComponent } from '@features/topic-quiz/session/pages/quiz/quiz.component';
+import type { QuizSetupHost } from './quiz-setup-host.types';
 import { withCorrectCountBanner } from '@shared/utils/correct-count-banner';
 import {
   bannerCorrectCount,
@@ -29,7 +29,7 @@ import {
 } from '@shared/utils/question-type-authority';
 import { TopicQuizTypeRegistry } from '@features/topic-quiz/session/services/api/topic-quiz-type-registry.service';
 
-type Host = QuizComponent;
+type Host = QuizSetupHost;
 
 /**
  * Handles route subscriptions, URL-driven navigation, and question-index tracking for QuizComponent.

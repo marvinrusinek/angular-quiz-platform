@@ -3,8 +3,11 @@ import { MatRadioButton } from '@angular/material/radio';
 
 import { Option } from '@shared/models/Option.model';
 
-// type-only: this model only annotates a field with the directive, so there is no runtime import and no OptionBindings <-> highlight-option cycle (B1)
-import type { HighlightOptionDirective } from '../directives/highlight-option.directive';
+
+/** What the option-binding consumers can ask of the highlight directive. */
+export interface OptionHighlightHandle {
+  updateHighlight(): void;
+}
 
 export interface OptionBindings {
   aqpHighlightOption: boolean;
@@ -44,7 +47,8 @@ export interface OptionBindings {
   styleClass?: string;
   disabled: boolean;
   ariaLabel: string;
-  directiveInstance?: HighlightOptionDirective;
+  /** The highlight directive bound to this option. Only its `updateHighlight()` is ever called through here, so the model names that one capability instead of importing the directive class (which imports this model). */
+  directiveInstance?: OptionHighlightHandle;
   cssClasses?: { [key: string]: boolean };
   optionIcon?: string;
   optionCursor?: string;

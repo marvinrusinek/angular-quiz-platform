@@ -1,3 +1,4 @@
+import type { Observable } from 'rxjs';
 /**
  * Text-based verdict DTOs for Topic Quizzes.
  *
@@ -125,4 +126,18 @@ export const IDLE_VERDICT_STATE: QuestionVerdictState = {
  */
 export class QuestionVerdictError extends Error {
   public override readonly name = 'QuestionVerdictError';
+}
+
+/** The strategy the quiz uses to check an answer and to reveal an expired question: the API adapter in production, the local one in tests. */
+export interface TopicQuizVerdictAdapter {
+  check(
+    quizId: string,
+    questionText: string,
+    selectedOptionTexts: readonly string[]
+  ): Observable<QuestionCheckResult>;
+
+  revealExpired(
+    quizId: string,
+    questionText: string
+  ): Observable<QuestionExpiredResult>;
 }

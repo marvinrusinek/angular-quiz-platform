@@ -6,7 +6,7 @@ import { catchError, map, switchMap } from 'rxjs/operators';
 import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { TopicQuizAttemptService } from './topic-quiz-attempt.service';
 import { toQuestionCheckResult } from './question-check-result';
-import type { TopicQuizVerdictAdapter } from './verdict-adapter';
+import type { TopicQuizVerdictAdapter } from './question-verdict.types';
 import {
   QuestionVerdictError,
   type QuestionCheckResult,

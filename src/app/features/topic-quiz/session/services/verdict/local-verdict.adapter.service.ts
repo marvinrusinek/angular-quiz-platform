@@ -2,7 +2,7 @@ import { Service } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
 
 import { evaluateLocally, revealExpiredLocally } from './local-verdict.adapter';
-import type { TopicQuizVerdictAdapter } from './verdict-adapter';
+import type { TopicQuizVerdictAdapter } from './question-verdict.types';
 import {
   QuestionVerdictError,
   type QuestionCheckResult,

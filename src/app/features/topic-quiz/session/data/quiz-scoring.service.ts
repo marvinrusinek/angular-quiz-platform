@@ -9,19 +9,41 @@ import { QuizScore } from '@shared/models';
 
 import { QuizShuffleService } from '@features/topic-quiz/session/flow/quiz-shuffle.service';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
-import { QuizService } from './quiz.service';
-import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 
 import { norm } from '@shared/utils/text-norm';
 import { swallow } from '@shared/utils/error-logging';
+
+/** The question order and shuffle state, owned by QuizService. */
+export interface QuizScoringQuestionSource {
+  getQuestionsInDisplayOrder(): readonly { readonly questionText?: string }[];
+  isShuffleEnabled(): boolean;
+}
+
+/** The cross-visit UI selection, owned by SelectedOptionService. */
+export interface QuizScoringSelectionSource {
+  uiSelectedTextsForQuestion(questionIndex: number): Iterable<string>;
+}
 
 @Service()
 export class QuizScoringService {
   // ── injects ─────────────────────────────────────────────────────
   public readonly quizShuffleService = inject(QuizShuffleService);
-  // Lazily resolved (via Injector, like feedback.service) to read the cross-visit
-  // UI selection in the multi-answer gate without risking a DI cycle at construction.
   private readonly injector = inject(Injector);
+
+  // ── ports ───────────────────────────────────────────────────────
+  // What scoring needs from the services that OWN the question order and the live selection. Those services import this one, so scoring
+  // cannot import them back; each binds itself here in its own constructor (QuizService: the question source, SelectedOptionService: the
+  // selection source). One owner per piece of state; scoring only reads it through these.
+  private questionSource: QuizScoringQuestionSource | null = null;
+  private selectionSource: QuizScoringSelectionSource | null = null;
+
+  bindQuestionSource(source: QuizScoringQuestionSource): void {
+    this.questionSource = source;
+  }
+
+  bindSelectionSource(source: QuizScoringSelectionSource): void {
+    this.selectionSource = source;
+  }
 
   // ── signals ─────────────────────────────────────────────────────
   readonly correctCountSig = signal<number>(0);
@@ -160,8 +182,7 @@ export class QuizScoringService {
     if (!quizId || !questionText) return;
 
     try {
-      const quizService = this.injector.get(QuizService, null) as any;
-      const displayOrder = quizService?.getQuestionsInDisplayOrder?.() ?? [];
+      const displayOrder = this.questionSource?.getQuestionsInDisplayOrder() ?? [];
       if (!Array.isArray(displayOrder) || displayOrder.length === 0) return;
 
       // Identity is question TEXT, resolved to a DISPLAY index. A source index
@@ -172,7 +193,7 @@ export class QuizScoringService {
       );
       if (displayIndex < 0) return;
 
-      const shouldShuffle = quizService?.isShuffleEnabled?.() === true;
+      const shouldShuffle = this.questionSource?.isShuffleEnabled() === true;
       const scoringKey = this.resolveScoringKey(
         displayIndex,
         shouldShuffle,
@@ -305,8 +326,7 @@ export class QuizScoringService {
         this._confirmedCorrectClicks.get(qIndex) ?? new Set<string>();
       const selected = new Set<string>(confirmed);
       try {
-        const sos = this.injector.get(SelectedOptionService, null);
-        const ui = sos?.uiSelectedTextsForQuestion?.(qIndex);
+        const ui = this.selectionSource?.uiSelectedTextsForQuestion(qIndex);
         if (ui) for (const t of ui) selected.add(norm(t));
       } catch (err: unknown) {
         swallow('quiz-scoring.service.ts gate ui-union', err);
@@ -381,11 +401,8 @@ export class QuizScoringService {
    * for a multi-answer completed on revisit while shuffled.
    */
   private questionTextForDisplayIndex(displayIndex: number): string | null {
-    // Resolved through the injector rather than a constructor dependency:
-    // QuizService owns this service, so injecting it directly would be a cycle.
-    const service = this.injector.get(QuizService, null) as any;
     const inDisplayOrder =
-      service?.getQuestionsInDisplayOrder?.()?.[displayIndex]?.questionText;
+      this.questionSource?.getQuestionsInDisplayOrder()?.[displayIndex]?.questionText;
     return typeof inDisplayOrder === 'string' && inDisplayOrder.length > 0
       ? inDisplayOrder
       : null;

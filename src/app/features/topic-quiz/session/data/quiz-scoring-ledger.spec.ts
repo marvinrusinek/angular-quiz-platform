@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
 import { QuizScoringService } from './quiz-scoring.service';
-import { QuizService } from './quiz.service';
 import { QuizShuffleService } from '@features/topic-quiz/session/flow/quiz-shuffle.service';
 
 /**
@@ -21,19 +20,15 @@ const TEXTS = Array.from({ length: 7 }, (_, i) => `Q${i + 1}`);
 function service(): QuizScoringService {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
-    providers: [
-      { provide: QuizShuffleService, useValue: { toOriginalIndex: () => -1 } },
-      {
-        provide: QuizService,
-        useValue: {
-          getQuestionsInDisplayOrder: () =>
-            TEXTS.map((t) => ({ questionText: t })),
-          isShuffleEnabled: () => false
-        }
-      }
-    ]
+    providers: [{ provide: QuizShuffleService, useValue: { toOriginalIndex: () => -1 } }]
   });
-  return TestBed.inject(QuizScoringService);
+  const scoring = TestBed.inject(QuizScoringService);
+  // The question order is owned by QuizService, which binds itself to scoring; the test binds an equivalent source.
+  scoring.bindQuestionSource({
+    getQuestionsInDisplayOrder: () => TEXTS.map((t) => ({ questionText: t })),
+    isShuffleEnabled: () => false
+  });
+  return scoring;
 }
 
 const ledgerTrue = (s: QuizScoringService): number =>

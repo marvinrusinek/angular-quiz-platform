@@ -32,6 +32,7 @@ import { SoundPlayerService } from '@features/topic-quiz/session/services/sound/
 import { questionTextForDisplayIndex } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
 import type { QuestionCheckResult } from '@features/topic-quiz/session/services/verdict/question-verdict.types';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuizScoringService } from '@features/topic-quiz/session/data/quiz-scoring.service';
 import { QuizProgressionService } from '@features/topic-quiz/session/flow/quiz-progression.service';
 import { SelectionCrudService } from './selection-crud.service';
 import { SelectionPersistenceService } from './selection-persistence.service';
@@ -51,6 +52,7 @@ export class SelectedOptionService {
   private verdicts = inject(QuestionVerdictService);
   private readonly sound = inject(SoundPlayerService);
   private selectionCrud = inject(SelectionCrudService);
+  private readonly scoring = inject(QuizScoringService);
 
   // ── properties ──────────────────────────────────────────────────
   selectedOption: SelectedOption[] = [];
@@ -548,6 +550,8 @@ export class SelectedOptionService {
 
   // ── constructor / lifecycle ─────────────────────────────────────
   constructor() {
+    // The scoring gate reads the cross-visit UI selection through this port (scoring cannot import this service back).
+    this.scoring.bindSelectionSource(this);
     this.loadState();
     const index$ = this.quizService?.currentQuestionIndex$;
     if (index$) {

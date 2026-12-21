@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
 import { QuizScoringService } from './quiz-scoring.service';
-import { QuizService } from './quiz.service';
 
 /**
  * Stage 10 — idempotent scoring at the authoritative chokepoint.
@@ -36,12 +35,11 @@ describe('QuizScoringService.creditResolvedQuestion — idempotency (Stage 10)',
     };
 
     TestBed.configureTestingModule({
-      providers: [
-        QuizScoringService,
-        { provide: QuizService, useValue: quizServiceMock }
-      ]
+      providers: [QuizScoringService]
     });
     service = TestBed.inject(QuizScoringService);
+    // QuizService owns the question order and binds itself to scoring; the test binds the mock as that source.
+    service.bindQuestionSource(quizServiceMock);
   });
 
   it('calling it twice for the SAME question credits exactly once', () => {

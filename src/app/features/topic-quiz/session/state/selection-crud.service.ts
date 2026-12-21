@@ -4,11 +4,11 @@ import { Option, SelectedOption } from '@shared/models';
 
 import { OptionIdResolverService } from './option-id-resolver.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
-import type { SelectedOptionService } from './selectedoption.service';
+import type { SelectionCrudHost } from './selection-crud-host.types';
 
 import { norm } from '@shared/utils/text-norm';
 
-type Host = SelectedOptionService;
+type Host = SelectionCrudHost;
 
 /**
  * Handles selection CRUD operations (add, remove, set, update, commit).

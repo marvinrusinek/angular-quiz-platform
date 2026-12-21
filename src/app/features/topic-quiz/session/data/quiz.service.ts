@@ -441,6 +441,8 @@ export class QuizService {
   readonly preReset$ = this._preReset$.asObservable();
 
   constructor() {
+    // Scoring reads the question order and shuffle state through this port instead of importing this service (which owns and imports it).
+    this.scoringService.bindQuestionSource(this);
     // Scoring state is loaded in QuizScoringService constructor (loadQuestionCorrectness)
     this.scoringService.restoreScoreFromPersistence(this.quizId);
     this.initializeData();

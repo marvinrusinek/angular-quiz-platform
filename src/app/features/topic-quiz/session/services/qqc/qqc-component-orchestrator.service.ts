@@ -11,9 +11,9 @@ import { QqcOrchResetService } from './qqc-orch-reset.service';
 import { QqcOrchSelectionService } from './qqc-orch-selection.service';
 import { QqcOrchTimerService } from './qqc-orch-timer.service';
 
-import type { QuizQuestionComponent } from '@features/topic-quiz/session/components/question/quiz-question/quiz-question.component';
+import type { QqcHost } from './qqc-host.types';
 
-type Host = QuizQuestionComponent;
+type Host = QqcHost;
 
 /**
  * Orchestrates QuizQuestionComponent lifecycle/event method bodies.

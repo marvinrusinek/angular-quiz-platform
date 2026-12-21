@@ -2,11 +2,11 @@ import { Service } from '@angular/core';
 
 import { Option, QuizQuestion } from '@shared/models';
 
-import type { QuizQuestionComponent } from '@features/topic-quiz/session/components/question/quiz-question/quiz-question.component';
+import type { QqcHost } from './qqc-host.types';
 import { delay } from '@shared/utils/delay';
 import { norm } from '@shared/utils/text-norm';
 
-type Host = QuizQuestionComponent;
+type Host = QqcHost;
 
 /**
  * Orchestrates QQC explanation display, visibility restore, and explanation state management.

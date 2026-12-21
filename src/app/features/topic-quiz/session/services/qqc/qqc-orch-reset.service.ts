@@ -1,11 +1,11 @@
 import { Service } from '@angular/core';
 
-import type { QuizQuestionComponent } from '@features/topic-quiz/session/components/question/quiz-question/quiz-question.component';
+import type { QqcHost } from './qqc-host.types';
 
 import { delay } from '@shared/utils/delay';
 import { swallow } from '@shared/utils/error-logging';
 
-type Host = QuizQuestionComponent;
+type Host = QqcHost;
 
 /**
  * Orchestrates QQC reset, per-question state clearing, and selection restore.

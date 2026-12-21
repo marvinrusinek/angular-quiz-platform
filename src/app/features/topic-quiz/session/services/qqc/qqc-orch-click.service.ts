@@ -4,7 +4,7 @@ import { filter, take } from 'rxjs/operators';
 
 import { Option, QuestionType, QuizQuestion } from '@shared/models';
 
-import type { QuizQuestionComponent } from '@features/topic-quiz/session/components/question/quiz-question/quiz-question.component';
+import type { QqcHost } from './qqc-host.types';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 import type { QuestionVerdictState } from '@features/topic-quiz/session/services/verdict/question-verdict.types';
 import {
@@ -13,7 +13,7 @@ import {
 } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
 import { declaredIsMultiAnswer } from '@shared/utils/question-type-authority';
 
-type Host = QuizQuestionComponent;
+type Host = QqcHost;
 
 /**
  * Orchestrates QQC option click handling.

@@ -4,11 +4,11 @@ import { take } from 'rxjs/operators';
 
 import { Option, QuizQuestion } from '@shared/models';
 
-import type { QuizQuestionComponent } from '@features/topic-quiz/session/components/question/quiz-question/quiz-question.component';
+import type { QqcHost } from './qqc-host.types';
 
 import { ArrayUtils } from '@shared/utils/array-utils';
 
-type Host = QuizQuestionComponent;
+type Host = QqcHost;
 
 /**
  * Orchestrates QQC display state, option rendering, feedback, and misc wrappers.

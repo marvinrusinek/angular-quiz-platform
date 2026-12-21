@@ -3,11 +3,11 @@ import { firstValueFrom } from 'rxjs';
 
 import { Option, QuizQuestion, SelectedOption } from '@shared/models';
 
-import type { QuizQuestionComponent } from '@features/topic-quiz/session/components/question/quiz-question/quiz-question.component';
+import type { QqcHost } from './qqc-host.types';
 
 import { delay } from '@shared/utils/delay';
 
-type Host = QuizQuestionComponent;
+type Host = QqcHost;
 
 /**
  * Orchestrates QQC option selection, feedback, and post-click flows.

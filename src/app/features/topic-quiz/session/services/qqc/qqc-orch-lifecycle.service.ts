@@ -7,9 +7,9 @@ import { Option, QuizQuestion } from '@shared/models';
 
 import { swallow } from '@shared/utils/error-logging';
 
-import type { QuizQuestionComponent } from '@features/topic-quiz/session/components/question/quiz-question/quiz-question.component';
+import type { QqcHost } from './qqc-host.types';
 
-type Host = QuizQuestionComponent;
+type Host = QqcHost;
 
 /**
  * Orchestrates QQC lifecycle methods (ngOnInit, ngAfterViewInit, ngOnDestroy).

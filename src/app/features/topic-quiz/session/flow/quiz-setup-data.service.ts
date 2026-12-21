@@ -333,7 +333,9 @@ export class QuizSetupDataService {
 
   initializeQuestionStreams(host: Host): void {
     host.questions$ = this.quizDataService.getQuestionsForQuiz(host.quizId());
-    host.questions$.subscribe((questions: QuizQuestion[]) => {
+    // Owned by the host: these streams come from root services that outlive the page, so without this a later emission would still write to a
+    // destroyed host's signals (T4).
+    host.questions$.pipe(takeUntilDestroyed(host.destroyRef)).subscribe((questions: QuizQuestion[]) => {
       if (!questions?.length) return;
       // Honour the URL-derived index that initializeQuestionIndex set
       // earlier in runOnInit. Hard-resetting to 0/questions[0] here
@@ -357,7 +359,7 @@ export class QuizSetupDataService {
 
   loadQuizQuestionsForCurrentQuiz(host: Host): void {
     host.isQuizDataLoaded.set(false);
-    this.quizDataService.getQuestionsForQuiz(host.quizId()).subscribe({
+    this.quizDataService.getQuestionsForQuiz(host.quizId()).pipe(takeUntilDestroyed(host.destroyRef)).subscribe({
       next: (questions: QuizQuestion[]) => {
         this.applyQuestionsFromSession(host, questions);
         host.isQuizDataLoaded.set(true);
@@ -391,7 +393,7 @@ export class QuizSetupDataService {
     host: Host,
     questionIndex: number
   ): Promise<void> {
-    this.quizService.getCurrentQuestion(questionIndex).subscribe({
+    this.quizService.getCurrentQuestion(questionIndex).pipe(takeUntilDestroyed(host.destroyRef)).subscribe({
       next: (question: QuizQuestion | null) => {
         if (question?.type != null)
           this.quizDataService.setQuestionType(question);

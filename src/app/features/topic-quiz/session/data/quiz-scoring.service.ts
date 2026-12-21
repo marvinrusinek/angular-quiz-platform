@@ -11,7 +11,7 @@ import { QuizShuffleService } from '@features/topic-quiz/session/flow/quiz-shuff
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 
 import { norm } from '@shared/utils/text-norm';
-import { swallow } from '@shared/utils/error-logging';
+import { reportError, swallow } from '@shared/utils/error-logging';
 
 /** The question order and shuffle state, owned by QuizService. */
 export interface QuizScoringQuestionSource {
@@ -36,6 +36,20 @@ export class QuizScoringService {
   // selection source). One owner per piece of state; scoring only reads it through these.
   private questionSource: QuizScoringQuestionSource | null = null;
   private selectionSource: QuizScoringSelectionSource | null = null;
+
+  /**
+   * The question source, or null (LOUDLY, always logged, once per service) when QuizService has not bound it yet. QuizService binds it as the
+   * first statement of its constructor and every scoring caller reaches scoring through QuizService, so null means a wiring mistake; the callers
+   * then credit nothing instead of guessing, and the log says why.
+   */
+  private requireQuestionSource(): QuizScoringQuestionSource | null {
+    if (!this.questionSource && !this.reportedUnboundQuestionSource) {
+      this.reportedUnboundQuestionSource = true;
+      reportError('quiz-scoring: the question source is not bound (QuizService was not created first); no credit is given', new Error('unbound question source'));
+    }
+    return this.questionSource;
+  }
+  private reportedUnboundQuestionSource = false;
 
   bindQuestionSource(source: QuizScoringQuestionSource): void {
     this.questionSource = source;
@@ -182,7 +196,8 @@ export class QuizScoringService {
     if (!quizId || !questionText) return;
 
     try {
-      const displayOrder = this.questionSource?.getQuestionsInDisplayOrder() ?? [];
+      const source = this.requireQuestionSource();
+      const displayOrder = source?.getQuestionsInDisplayOrder() ?? [];
       if (!Array.isArray(displayOrder) || displayOrder.length === 0) return;
 
       // Identity is question TEXT, resolved to a DISPLAY index. A source index
@@ -193,7 +208,7 @@ export class QuizScoringService {
       );
       if (displayIndex < 0) return;
 
-      const shouldShuffle = this.questionSource?.isShuffleEnabled() === true;
+      const shouldShuffle = source?.isShuffleEnabled() === true;
       const scoringKey = this.resolveScoringKey(
         displayIndex,
         shouldShuffle,
@@ -402,7 +417,7 @@ export class QuizScoringService {
    */
   private questionTextForDisplayIndex(displayIndex: number): string | null {
     const inDisplayOrder =
-      this.questionSource?.getQuestionsInDisplayOrder()?.[displayIndex]?.questionText;
+      this.requireQuestionSource()?.getQuestionsInDisplayOrder()?.[displayIndex]?.questionText;
     return typeof inDisplayOrder === 'string' && inDisplayOrder.length > 0
       ? inDisplayOrder
       : null;

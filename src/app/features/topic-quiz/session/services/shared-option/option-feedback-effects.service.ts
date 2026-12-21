@@ -1,12 +1,12 @@
 import { Service, effect, inject, untracked } from '@angular/core';
 import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
-import type { SharedOptionComponent } from '@features/topic-quiz/session/components/question/answer/shared-option-component/shared-option.component';
+import type { SharedOptionHost } from './shared-option-host.types';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 import { verdictStateForDisplayIndex } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
 import { norm } from '@shared/utils/text-norm';
 
-type Host = SharedOptionComponent;
+type Host = SharedOptionHost;
 
 /**
  * Owns the SharedOptionComponent's two feedback/highlight constructor effects:

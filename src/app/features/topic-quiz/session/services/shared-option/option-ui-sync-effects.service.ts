@@ -2,10 +2,10 @@ import { Service, effect, untracked } from '@angular/core';
 
 import { Option } from '@shared/models';
 
-import type { SharedOptionComponent } from '@features/topic-quiz/session/components/question/answer/shared-option-component/shared-option.component';
+import type { SharedOptionHost } from './shared-option-host.types';
 import { norm } from '@shared/utils/text-norm';
 
-type Host = SharedOptionComponent;
+type Host = SharedOptionHost;
 
 /**
  * Owns the SharedOptionComponent's UI-sync constructor effects: the signal

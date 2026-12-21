@@ -5,10 +5,10 @@ import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindin
 
 import { FeedbackContext } from './shared-option-feedback.service';
 
-import type { SharedOptionComponent } from '@features/topic-quiz/session/components/question/answer/shared-option-component/shared-option.component';
+import type { SharedOptionHost } from './shared-option-host.types';
 import { declaredIsMultiAnswer } from '@shared/utils/question-type-authority';
 
-type Host = SharedOptionComponent;
+type Host = SharedOptionHost;
 
 @Service()
 export class SharedOptionOrchestratorService {

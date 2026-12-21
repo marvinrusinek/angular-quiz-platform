@@ -2157,6 +2157,17 @@ describe('QuizSelectionComponent — tile image loading (NgOptimizedImage conver
     });
   });
 
+  it('the header logo is the only high-priority image (eager, fetchpriority high, with its dimensions and srcset), so it leads the queue ahead of the tiles', () => {
+    const { fixture } = render();
+    const logo = (fixture.nativeElement as HTMLElement).querySelector('img.qd-brand__img')!;
+    expect(logo.getAttribute('loading')).toBe('eager');
+    expect(logo.getAttribute('fetchpriority')).toBe('high');
+    expect(logo.getAttribute('width')).toBe('495');
+    expect(logo.getAttribute('height')).toBe('144');
+    expect(logo.getAttribute('srcset')).toContain('330w');
+    expect(logo.getAttribute('sizes')).toBe('(max-width: 760px) 117px, 172px');
+  });
+
   it('tile images are purely decorative: alt="" and aria-hidden, never a repeated quiz title', () => {
     const { fixture } = render();
     for (const img of tileImages(fixture)) {

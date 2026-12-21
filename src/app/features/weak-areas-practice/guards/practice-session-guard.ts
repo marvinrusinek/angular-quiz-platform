@@ -1,5 +1,5 @@
-import { inject, Injectable } from '@angular/core';
-import { CanActivate, Router, UrlTree } from '@angular/router';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router, UrlTree } from '@angular/router';
 
 import { PracticeSessionService } from '@features/weak-areas-practice/services/practice-session.service';
 
@@ -18,15 +18,11 @@ import { PracticeSessionService } from '@features/weak-areas-practice/services/p
  * from Results must not drop the user into a finished session they can no longer
  * answer.
  */
-@Injectable({ providedIn: 'root' })
-export class PracticeSessionGuard implements CanActivate {
-  private readonly session = inject(PracticeSessionService);
-  private readonly router = inject(Router);
+export const practiceSessionGuard: CanActivateFn = (): boolean | UrlTree => {
+  const session = inject(PracticeSessionService);
+  const router = inject(Router);
 
-  canActivate(): boolean | UrlTree {
-    if (this.session.hasSession()) return true;
-    if (this.session.hasResult())
-      return this.router.createUrlTree(['/practice/results']);
-    return this.router.createUrlTree(['/quiz']);
-  }
-}
+  if (session.hasSession()) return true;
+  if (session.hasResult()) return router.createUrlTree(['/practice/results']);
+  return router.createUrlTree(['/quiz']);
+};

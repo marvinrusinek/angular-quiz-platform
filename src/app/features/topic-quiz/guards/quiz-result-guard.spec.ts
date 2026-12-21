@@ -1,3 +1,4 @@
+import { guardUnderTest } from '@core/routing/functional-guard.testing';
 import { TestBed } from '@angular/core/testing';
 import {
   ActivatedRouteSnapshot,
@@ -6,7 +7,7 @@ import {
   UrlTree
 } from '@angular/router';
 
-import { QuizResultGuard } from './quiz-result-guard';
+import { quizResultGuard } from './quiz-result-guard';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 
 /**
@@ -17,8 +18,8 @@ import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
  * QuizService.hasValidResultFor — these tests only verify the guard reads the
  * right quizId and reacts correctly to that decision.
  */
-describe('QuizResultGuard', () => {
-  let guard: QuizResultGuard;
+describe('QuizResultGuard (functional)', () => {
+  let guard: ReturnType<typeof guardUnderTest>;
   let router: any;
   let quizService: any;
 
@@ -36,12 +37,11 @@ describe('QuizResultGuard', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        QuizResultGuard,
         { provide: Router, useValue: router },
         { provide: QuizService, useValue: quizService }
       ]
     });
-    guard = TestBed.inject(QuizResultGuard);
+    guard = guardUnderTest(quizResultGuard);
   });
 
   it('is created', () => {

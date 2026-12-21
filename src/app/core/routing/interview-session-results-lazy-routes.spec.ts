@@ -1,6 +1,6 @@
 import { routes } from '../../app.routes';
-import { BackendInterviewSessionGuard } from '@features/interview/guards/backend-interview-session-guard';
-import { BackendInterviewResultGuard } from '@features/interview/guards/backend-interview-result-guard';
+import { backendInterviewSessionGuard } from '@features/interview/guards/backend-interview-session-guard';
+import { backendInterviewResultGuard } from '@features/interview/guards/backend-interview-result-guard';
 
 /**
  * Interview Session and Interview Results are lazy-loaded. Only HOW the component is loaded changed: paths, parameters,
@@ -11,12 +11,12 @@ const LAZY = [
   {
     path: 'interview/session/:sessionId',
     component: 'InterviewSessionComponent',
-    guard: BackendInterviewSessionGuard
+    guard: backendInterviewSessionGuard
   },
   {
     path: 'interview/results/:sessionId',
     component: 'InterviewResultsComponent',
-    guard: BackendInterviewResultGuard
+    guard: backendInterviewResultGuard
   }
 ] as const;
 

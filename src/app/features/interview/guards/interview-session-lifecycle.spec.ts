@@ -1,13 +1,13 @@
 import type { Type } from '@angular/core';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router, type Routes } from '@angular/router';
+import { type CanActivateFn, provideRouter, type Route, Router, type Routes, type UrlTree } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { of, Subject, throwError } from 'rxjs';
 
 import { routes } from '../../../app.routes';
-import { BackendInterviewSessionGuard } from './backend-interview-session-guard';
+import { backendInterviewSessionGuard } from './backend-interview-session-guard';
 import { InterviewSessionComponent } from '../pages/interview-session/interview-session.component';
 import { BackendInterviewSessionService } from '@features/interview/services/backend-interview-session.service';
 import { BackendInterviewResultService } from '@features/interview/services/backend-interview-result.service';
@@ -137,10 +137,27 @@ const real = (path: string) => {
   if (!route) throw new Error(`route "${path}" missing from the real config`);
   return route;
 };
+/**
+ * "No gap" check: the instant the session guard lets the navigation through, arm a macrotask. An HTTP response can only change the session status
+ * by running as a macrotask, so if the component initialises BEFORE it fires, nothing can interleave between "guard said yes" and "component
+ * exists". The REAL guard runs unchanged; this only observes its outcome.
+ */
+const probedSessionGuard: CanActivateFn = async (route, state) => {
+  const outcome = (await backendInterviewSessionGuard(route, state)) as boolean | UrlTree;
+  if (outcome === true) {
+    macrotaskElapsed = false;
+    setTimeout(() => {
+      macrotaskElapsed = true;
+    }, 0);
+  }
+  return outcome;
+};
+/** The same route entry with the REAL guard wrapped by the probe (everything else untouched). */
+const probed = (route: Route): Route => ({ ...route, canActivate: [probedSessionGuard] });
 const lifecycleRoutes: Routes = [
   // (the real builder route is lazy-loaded: swap its loadComponent for the stub, as the results route is stubbed too)
   { ...real('interview'), loadComponent: undefined, component: BuilderStub },
-  real('interview/session/:sessionId'),
+  probed(real('interview/session/:sessionId')),
   // (results is lazy-loaded too; it is stubbed here, and the SESSION route stays the real, lazy-loaded entry)
   {
     ...real('interview/results/:sessionId'),
@@ -168,25 +185,6 @@ beforeAll(() => {
       return originalOnInit.call(this);
     });
 
-  // "No gap" check: the instant the session guard lets the navigation through,
-  // arm a macrotask. An HTTP response can only change the session status by
-  // running as a macrotask, so if the component initialises BEFORE it fires,
-  // nothing can interleave between "guard said yes" and "component exists".
-  const guardProto = BackendInterviewSessionGuard.prototype;
-  const originalCanActivate = guardProto.canActivate;
-  jest.spyOn(guardProto, 'canActivate').mockImplementation(async function (
-    this: BackendInterviewSessionGuard,
-    route
-  ) {
-    const outcome = await originalCanActivate.call(this, route);
-    if (outcome === true) {
-      macrotaskElapsed = false;
-      setTimeout(() => {
-        macrotaskElapsed = true;
-      }, 0);
-    }
-    return outcome;
-  });
 });
 afterAll(() => jest.restoreAllMocks());
 
@@ -266,7 +264,7 @@ describe('the real route configuration', () => {
     // guard and the component: no resolver, children, matcher, deactivation guard or guard re-run.
     expect(route.component).toBeUndefined();
     expect(typeof route.loadComponent).toBe('function');
-    expect(route.canActivate).toEqual([BackendInterviewSessionGuard]);
+    expect(route.canActivate).toEqual([backendInterviewSessionGuard]);
     expect(route.resolve).toBeUndefined();
     expect(route.children).toBeUndefined();
     expect(route.loadChildren).toBeUndefined();
@@ -296,7 +294,7 @@ describe('a lazy chunk that arrives LATER than the guard’s yes', () => {
 
   /** The same real route, but its chunk takes a few macrotasks, like a first visit over the network. */
   it('still creates the component over the ACTIVE session, with one resume and no result probe', async () => {
-    const lazy = real('interview/session/:sessionId');
+    const lazy = probed(real('interview/session/:sessionId'));
     const load = lazy.loadComponent as () => Promise<Type<unknown>>;
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({

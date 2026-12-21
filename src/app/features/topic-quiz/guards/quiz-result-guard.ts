@@ -1,10 +1,5 @@
-import { inject, Service } from '@angular/core';
-import {
-  ActivatedRouteSnapshot,
-  CanActivate,
-  Router,
-  UrlTree
-} from '@angular/router';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router, UrlTree } from '@angular/router';
 
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 
@@ -18,20 +13,17 @@ import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
  * An invalid request never activates the route (returns a UrlTree instead of
  * navigating imperatively), so ResultsComponent never mounts for it at all.
  */
-@Service()
-export class QuizResultGuard implements CanActivate {
-  private readonly quizService = inject(QuizService);
-  private readonly router = inject(Router);
+export const quizResultGuard: CanActivateFn = (route): boolean | UrlTree => {
+  const quizService = inject(QuizService);
+  const router = inject(Router);
 
-  canActivate(route: ActivatedRouteSnapshot): boolean | UrlTree {
-    const quizId = route.paramMap.get('quizId') ?? '';
-    if (!quizId) return this.router.createUrlTree(['/quiz']);
+  const quizId = route.paramMap.get('quizId') ?? '';
+  if (!quizId) return router.createUrlTree(['/quiz']);
 
-    if (this.quizService.hasValidResultFor(quizId)) return true;
+  if (quizService.hasValidResultFor(quizId)) return true;
 
-    // No valid completed attempt for THIS quiz — send the user somewhere
-    // safe and sensible for it, never Quiz Selection's generic redirect
-    // (which would discard the quizId the URL was actually asking about).
-    return this.router.createUrlTree(['/quiz/intro', quizId]);
-  }
-}
+  // No valid completed attempt for THIS quiz — send the user somewhere
+  // safe and sensible for it, never Quiz Selection's generic redirect
+  // (which would discard the quizId the URL was actually asking about).
+  return router.createUrlTree(['/quiz/intro', quizId]);
+};

@@ -1,10 +1,11 @@
+import { guardUnderTest } from '@core/routing/functional-guard.testing';
 import { TestBed } from '@angular/core/testing';
 import { Router, Routes, UrlTree } from '@angular/router';
 import { provideRouter } from '@angular/router';
 import { signal } from '@angular/core';
 
-import { PracticeSessionGuard } from './practice-session-guard';
-import { PracticeResultGuard } from './practice-result-guard';
+import { practiceSessionGuard } from './practice-session-guard';
+import { practiceResultGuard } from './practice-result-guard';
 import { PracticeSessionService } from '@features/weak-areas-practice/services/practice-session.service';
 import { QuizSelectionComponent } from '../../quiz-selection/pages/quiz-selection/quiz-selection.component';
 import { routes } from '../../../app.routes';
@@ -21,21 +22,19 @@ function configure(): void {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
-      PracticeSessionGuard,
-      PracticeResultGuard,
       { provide: PracticeSessionService, useValue: sessionStub }
     ]
   });
 }
 
-function sessionGuard(): PracticeSessionGuard {
+function sessionGuard() {
   configure();
-  return TestBed.inject(PracticeSessionGuard);
+  return guardUnderTest(practiceSessionGuard);
 }
 
-function resultGuard(): PracticeResultGuard {
+function resultGuard() {
   configure();
-  return TestBed.inject(PracticeResultGuard);
+  return guardUnderTest(practiceResultGuard);
 }
 
 function serialize(result: boolean | UrlTree): string {
@@ -49,7 +48,7 @@ function componentFor(path: string): unknown {
   return match?.component;
 }
 
-describe('PracticeSessionGuard', () => {
+describe('practiceSessionGuard', () => {
   beforeEach(() => {
     hasSession.set(false);
     hasResult.set(false);
@@ -87,7 +86,7 @@ describe('PracticeSessionGuard', () => {
   });
 });
 
-describe('PracticeResultGuard', () => {
+describe('practiceResultGuard', () => {
   beforeEach(() => {
     hasSession.set(false);
     hasResult.set(false);

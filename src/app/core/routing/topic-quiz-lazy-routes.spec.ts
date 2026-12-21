@@ -4,8 +4,8 @@ import { provideRouter, Router, type Route } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { routes } from '../../app.routes';
-import { QuizGuard } from '@features/topic-quiz/guards/quiz-guard';
-import { QuizResultGuard } from '@features/topic-quiz/guards/quiz-result-guard';
+import { quizGuard } from '@features/topic-quiz/guards/quiz-guard';
+import { quizResultGuard } from '@features/topic-quiz/guards/quiz-result-guard';
 import { QUIZ_SESSION_ROUTES } from '@features/topic-quiz/session/quiz-session.routes';
 import { QuizResolverService } from '@features/topic-quiz/session/flow/quiz-resolver.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
@@ -77,14 +77,14 @@ describe('Topic Quiz routes: Introduction and Results are lazy components, the q
 
   it("keeps the quiz route's guard, resolver and always-rerun policy exactly as they were", () => {
     const route = QUIZ_SESSION_ROUTES[0]; // Quiz Session: the guard / resolver now live on the child route with the component
-    expect(route.canActivate).toEqual([QuizGuard]);
+    expect(route.canActivate).toEqual([quizGuard]);
     expect(route.resolve).toEqual({ quizData: QuizResolverService });
     expect(route.runGuardsAndResolvers).toBe('always');
   });
 
   it("keeps the Results route's guard and always-rerun policy exactly as they were", () => {
     const route = routes.find((r) => r.path === 'quiz/results/:quizId')!;
-    expect(route.canActivate).toEqual([QuizResultGuard]);
+    expect(route.canActivate).toEqual([quizResultGuard]);
     expect(route.runGuardsAndResolvers).toBe('always');
     expect(route.resolve).toBeUndefined();
   });

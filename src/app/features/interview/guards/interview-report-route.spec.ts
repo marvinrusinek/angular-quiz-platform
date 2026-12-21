@@ -1,3 +1,4 @@
+import { guardUnderTest } from '@core/routing/functional-guard.testing';
 import { TestBed } from '@angular/core/testing';
 import {
   ActivatedRouteSnapshot,
@@ -8,7 +9,7 @@ import {
 } from '@angular/router';
 
 import { routes } from '../../../app.routes';
-import { BackendInterviewResultGuard } from './backend-interview-result-guard';
+import { backendInterviewResultGuard } from './backend-interview-result-guard';
 import { BackendInterviewResultService } from '@features/interview/services/backend-interview-result.service';
 
 /**
@@ -27,7 +28,7 @@ describe('Interview Report route — guard contract', () => {
       // Lazy now (see interview-lazy-routes.spec.ts); the GUARD is what protects it and stays eager.
       expect(report?.component).toBeUndefined();
       expect(typeof report?.loadComponent).toBe('function');
-      expect(report?.canActivate).toContain(BackendInterviewResultGuard);
+      expect(report?.canActivate).toContain(backendInterviewResultGuard);
     });
 
     it('uses exactly the same guard(s) as Interview Results — no second security policy', () => {
@@ -59,7 +60,7 @@ describe('Interview Report route — guard contract', () => {
     let router: Router;
 
     const run = async (sessionId: string): Promise<boolean | UrlTree> => {
-      const guard = TestBed.inject(BackendInterviewResultGuard);
+      const guard = guardUnderTest(backendInterviewResultGuard);
       const route = {
         paramMap: convertToParamMap(sessionId ? { sessionId } : {})
       } as ActivatedRouteSnapshot;

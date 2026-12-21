@@ -1,6 +1,6 @@
 import { routes } from '../../app.routes';
-import { PracticeSessionGuard } from '@features/weak-areas-practice/guards/practice-session-guard';
-import { PracticeResultGuard } from '@features/weak-areas-practice/guards/practice-result-guard';
+import { practiceSessionGuard } from '@features/weak-areas-practice/guards/practice-session-guard';
+import { practiceResultGuard } from '@features/weak-areas-practice/guards/practice-result-guard';
 
 /**
  * Weak Areas Practice and Practice Results are lazy-loaded. Only HOW the component is loaded changed: paths, order and guards are
@@ -11,12 +11,12 @@ const LAZY = [
   {
     path: 'practice/weak-areas',
     component: 'WeakAreasPracticeComponent',
-    guard: PracticeSessionGuard
+    guard: practiceSessionGuard
   },
   {
     path: 'practice/results',
     component: 'WeakAreasPracticeResultsComponent',
-    guard: PracticeResultGuard
+    guard: practiceResultGuard
   }
 ] as const;
 

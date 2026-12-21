@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 
-import { PracticeResultGuard } from './guards/practice-result-guard';
-import { PracticeSessionGuard } from './guards/practice-session-guard';
+import { practiceResultGuard } from './guards/practice-result-guard';
+import { practiceSessionGuard } from './guards/practice-session-guard';
 
 export const WEAK_AREAS_PRACTICE_ROUTES: Routes = [
   // Weak Areas Practice — untimed learning session generated from the user's
@@ -16,7 +16,7 @@ export const WEAK_AREAS_PRACTICE_ROUTES: Routes = [
       import('./pages/weak-areas-practice/weak-areas-practice.component').then(
         (m) => m.WeakAreasPracticeComponent
       ),
-    canActivate: [PracticeSessionGuard]
+    canActivate: [practiceSessionGuard]
   },
   // Practice Results. Guarded: requires a SUBMITTED session with a scored
   // result. The result is persisted with the session snapshot, so a refresh
@@ -27,6 +27,6 @@ export const WEAK_AREAS_PRACTICE_ROUTES: Routes = [
       import('./pages/weak-areas-practice-results/weak-areas-practice-results.component').then(
         (m) => m.WeakAreasPracticeResultsComponent
       ),
-    canActivate: [PracticeResultGuard]
+    canActivate: [practiceResultGuard]
   }
 ];

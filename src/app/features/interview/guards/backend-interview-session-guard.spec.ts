@@ -1,3 +1,4 @@
+import { guardUnderTest } from '@core/routing/functional-guard.testing';
 import { TestBed } from '@angular/core/testing';
 import {
   provideRouter,
@@ -7,8 +8,8 @@ import {
 } from '@angular/router';
 import { of, throwError } from 'rxjs';
 
-import { BackendInterviewSessionGuard } from './backend-interview-session-guard';
-import { BackendInterviewResultGuard } from './backend-interview-result-guard';
+import { backendInterviewSessionGuard } from './backend-interview-session-guard';
+import { backendInterviewResultGuard } from './backend-interview-result-guard';
 import { BackendInterviewResultService } from '@features/interview/services/backend-interview-result.service';
 import { BackendInterviewSessionService } from '@features/interview/services/backend-interview-session.service';
 import { InterviewSessionReferenceStorage } from '@features/interview/services/interview-session-reference.storage';
@@ -113,7 +114,7 @@ function result(
   };
 }
 
-let guard: BackendInterviewSessionGuard;
+let guard: ReturnType<typeof guardUnderTest>;
 let storage: InterviewSessionReferenceStorage;
 let router: Router;
 let api: { resumeSession: jest.Mock; getResult: jest.Mock };
@@ -155,7 +156,7 @@ beforeEach(() => {
     ]
   });
 
-  guard = TestBed.inject(BackendInterviewSessionGuard);
+  guard = guardUnderTest(backendInterviewSessionGuard);
   storage = TestBed.inject(InterviewSessionReferenceStorage);
   router = TestBed.inject(Router);
 });
@@ -246,7 +247,7 @@ describe.each([
     resultIs(result());
     await run();
 
-    const resultsGuard = TestBed.inject(BackendInterviewResultGuard);
+    const resultsGuard = guardUnderTest(backendInterviewResultGuard);
     expect(await resultsGuard.canActivate(snapshot('is_1'))).toBe(true);
     expect(api.getResult).toHaveBeenCalledTimes(1);
   });

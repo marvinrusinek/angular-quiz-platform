@@ -1,3 +1,4 @@
+import { guardUnderTest } from '@core/routing/functional-guard.testing';
 import { TestBed } from '@angular/core/testing';
 import {
   ActivatedRouteSnapshot,
@@ -7,7 +8,7 @@ import {
 } from '@angular/router';
 import { of } from 'rxjs';
 
-import { QuizGuard } from './quiz-guard';
+import { quizGuard } from './quiz-guard';
 import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuizProgressionService } from '@features/topic-quiz/session/flow/quiz-progression.service';
@@ -22,8 +23,8 @@ import { QuizProgressionService } from '@features/topic-quiz/session/flow/quiz-p
  * `progressionService` stub exists to prove routing no longer consults it. The
  * `describe('direct entry to any valid question index')` block covers that.
  */
-describe('QuizGuard', () => {
-  let guard: QuizGuard;
+describe('QuizGuard (functional)', () => {
+  let guard: ReturnType<typeof guardUnderTest>;
   let router: any;
   let metadataApi: any;
   let quizService: any;
@@ -59,14 +60,13 @@ describe('QuizGuard', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        QuizGuard,
         { provide: Router, useValue: router },
         { provide: TopicQuizMetadataService, useValue: metadataApi },
         { provide: QuizService, useValue: quizService },
         { provide: QuizProgressionService, useValue: progressionService }
       ]
     });
-    guard = TestBed.inject(QuizGuard);
+    guard = guardUnderTest(quizGuard);
   });
 
   it('should be created', () => {

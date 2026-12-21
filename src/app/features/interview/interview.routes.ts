@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 
-import { BackendInterviewResultGuard } from './guards/backend-interview-result-guard';
-import { BackendInterviewSessionGuard } from './guards/backend-interview-session-guard';
+import { backendInterviewResultGuard } from './guards/backend-interview-result-guard';
+import { backendInterviewSessionGuard } from './guards/backend-interview-session-guard';
 import { interviewHistoryFragmentGuard } from './guards/interview-history-fragment-guard';
 
 /** Interview Mode (the certificate pages have their own routes: features/certificates/certificates.routes.ts). */
@@ -18,7 +18,7 @@ export const INTERVIEW_ROUTES: Routes = [
   },
   // Backend-backed Interview session. The builder creates the assessment on the
   // server and navigates here with the (non-secret) session id; the bearer
-  // token stays in sessionStorage. BackendInterviewSessionGuard is the SINGLE
+  // token stays in sessionStorage. backendInterviewSessionGuard is the SINGLE
   // hydration path — it resumes once and routes on the outcome.
   {
     path: 'interview/session/:sessionId',
@@ -28,7 +28,7 @@ export const INTERVIEW_ROUTES: Routes = [
       import('./pages/interview-session/interview-session.component').then(
         (m) => m.InterviewSessionComponent
       ),
-    canActivate: [BackendInterviewSessionGuard]
+    canActivate: [backendInterviewSessionGuard]
   },
   // Legacy id-less path: send anyone holding an old link back to the builder.
   { path: 'interview/session', redirectTo: 'interview', pathMatch: 'full' },
@@ -43,7 +43,7 @@ export const INTERVIEW_ROUTES: Routes = [
       import('./pages/interview-results/interview-results.component').then(
         (m) => m.InterviewResultsComponent
       ),
-    canActivate: [BackendInterviewResultGuard]
+    canActivate: [backendInterviewResultGuard]
   },
   // Id-less legacy path: nothing identifies which attempt to show.
   { path: 'interview/results', redirectTo: 'interview', pathMatch: 'full' },
@@ -59,7 +59,7 @@ export const INTERVIEW_ROUTES: Routes = [
       import('./pages/interview-report/interview-report.component').then(
         (m) => m.InterviewReportComponent
       ),
-    canActivate: [BackendInterviewResultGuard]
+    canActivate: [backendInterviewResultGuard]
   },
   { path: 'interview/report', redirectTo: 'interview', pathMatch: 'full' },
   // Interview History — read-only record of past attempts. Deep-linkable (reads

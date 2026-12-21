@@ -1,6 +1,6 @@
 import { routes } from '../../app.routes';
 import { interviewHistoryFragmentGuard } from '@features/interview/guards/interview-history-fragment-guard';
-import { BackendInterviewResultGuard } from '@features/interview/guards/backend-interview-result-guard';
+import { backendInterviewResultGuard } from '@features/interview/guards/backend-interview-result-guard';
 
 /**
  * Interview History and Interview Report are lazy-loaded. Only HOW the component is loaded changed: paths, order,
@@ -50,7 +50,7 @@ describe('Interview History and Interview Report routes', () => {
     const results = routes.find(
       (r) => r.path === 'interview/results/:sessionId'
     )!;
-    expect(report.canActivate).toEqual([BackendInterviewResultGuard]);
+    expect(report.canActivate).toEqual([backendInterviewResultGuard]);
     expect(report.canActivate).toEqual(results.canActivate);
   });
 

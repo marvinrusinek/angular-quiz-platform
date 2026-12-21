@@ -1,10 +1,5 @@
-import { inject, Injectable } from '@angular/core';
-import {
-  ActivatedRouteSnapshot,
-  CanActivate,
-  Router,
-  UrlTree
-} from '@angular/router';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router, UrlTree } from '@angular/router';
 
 import { BackendInterviewResultService } from '@features/interview/services/backend-interview-result.service';
 
@@ -25,34 +20,30 @@ import { BackendInterviewResultService } from '@features/interview/services/back
  *   unauthorized  → builder (the invalid v2 reference has been cleared)
  *   none          → builder
  */
-@Injectable({ providedIn: 'root' })
-export class BackendInterviewResultGuard implements CanActivate {
-  private readonly results = inject(BackendInterviewResultService);
-  private readonly router = inject(Router);
+export const backendInterviewResultGuard: CanActivateFn = async (
+  route
+): Promise<boolean | UrlTree> => {
+  const results = inject(BackendInterviewResultService);
+  const router = inject(Router);
+  const toBuilder = (): UrlTree => router.createUrlTree(['/interview']);
 
-  async canActivate(route: ActivatedRouteSnapshot): Promise<boolean | UrlTree> {
-    const sessionId = route.paramMap.get('sessionId') ?? '';
-    if (!sessionId) return this.toBuilder();
+  const sessionId = route.paramMap.get('sessionId') ?? '';
+  if (!sessionId) return toBuilder();
 
-    const outcome = await this.results.load(sessionId);
+  const outcome = await results.load(sessionId);
 
-    switch (outcome.kind) {
-      case 'loaded':
-      case 'unavailable':
-      case 'malformed':
-        return true;
-      case 'not-ready':
-        // The assessment has not been submitted — send the user back to it
-        // rather than showing an empty results page.
-        return this.router.createUrlTree(['/interview/session', sessionId]);
-      case 'unauthorized':
-      case 'none':
-      default:
-        return this.toBuilder();
-    }
+  switch (outcome.kind) {
+    case 'loaded':
+    case 'unavailable':
+    case 'malformed':
+      return true;
+    case 'not-ready':
+      // The assessment has not been submitted — send the user back to it
+      // rather than showing an empty results page.
+      return router.createUrlTree(['/interview/session', sessionId]);
+    case 'unauthorized':
+    case 'none':
+    default:
+      return toBuilder();
   }
-
-  private toBuilder(): UrlTree {
-    return this.router.createUrlTree(['/interview']);
-  }
-}
+};

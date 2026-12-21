@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 
 import { QUIZ_SESSION_PREFETCH_TAG } from '@core/routing/quiz-session-prefetch';
-import { QuizResultGuard } from './guards/quiz-result-guard';
+import { quizResultGuard } from './guards/quiz-result-guard';
 
 /**
  * Topic Quiz: Introduction, Play and Results.
@@ -33,7 +33,7 @@ export const TOPIC_QUIZ_ROUTES: Routes = [
       import('./results/pages/results/results.component').then(
         (m) => m.ResultsComponent
       ),
-    canActivate: [QuizResultGuard],
+    canActivate: [quizResultGuard],
     runGuardsAndResolvers: 'always'
   }
 ];

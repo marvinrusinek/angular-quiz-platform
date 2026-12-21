@@ -1,3 +1,4 @@
+import { guardUnderTest } from '@core/routing/functional-guard.testing';
 import { TestBed } from '@angular/core/testing';
 import {
   provideRouter,
@@ -10,7 +11,7 @@ import { of, throwError } from 'rxjs';
 import { BackendInterviewResultService } from './backend-interview-result.service';
 import { BackendInterviewSessionService } from './backend-interview-session.service';
 import { InterviewSessionReferenceStorage } from './interview-session-reference.storage';
-import { BackendInterviewResultGuard } from '../guards/backend-interview-result-guard';
+import { backendInterviewResultGuard } from '../guards/backend-interview-result-guard';
 import { InterviewApiService } from '@features/interview/services/api/interview-api.service';
 import {
   InterviewApiError,
@@ -83,7 +84,7 @@ function result(
 }
 
 let service: BackendInterviewResultService;
-let guard: BackendInterviewResultGuard;
+let guard: ReturnType<typeof guardUnderTest>;
 let storage: InterviewSessionReferenceStorage;
 let history: InterviewHistoryService;
 let router: Router;
@@ -129,7 +130,7 @@ beforeEach(() => {
   });
 
   service = TestBed.inject(BackendInterviewResultService);
-  guard = TestBed.inject(BackendInterviewResultGuard);
+  guard = guardUnderTest(backendInterviewResultGuard);
   storage = TestBed.inject(InterviewSessionReferenceStorage);
   history = TestBed.inject(InterviewHistoryService);
   router = TestBed.inject(Router);

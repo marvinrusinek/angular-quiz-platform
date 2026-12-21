@@ -1,5 +1,5 @@
-import { inject, Injectable } from '@angular/core';
-import { CanActivate, Router, UrlTree } from '@angular/router';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router, UrlTree } from '@angular/router';
 
 import { PracticeSessionService } from '@features/weak-areas-practice/services/practice-session.service';
 
@@ -13,17 +13,13 @@ import { PracticeSessionService } from '@features/weak-areas-practice/services/p
  * with nothing to show and is redirected to Quiz Selection, so an invalid
  * completed session can never be restored.
  */
-@Injectable({ providedIn: 'root' })
-export class PracticeResultGuard implements CanActivate {
-  private readonly session = inject(PracticeSessionService);
-  private readonly router = inject(Router);
+export const practiceResultGuard: CanActivateFn = (): boolean | UrlTree => {
+  const session = inject(PracticeSessionService);
+  const router = inject(Router);
 
-  canActivate(): boolean | UrlTree {
-    if (this.session.hasResult()) return true;
-    // An ACTIVE session means the user got here without finishing — send them
-    // back to the questions rather than to Quiz Selection.
-    if (this.session.hasSession())
-      return this.router.createUrlTree(['/practice/weak-areas']);
-    return this.router.createUrlTree(['/quiz']);
-  }
-}
+  if (session.hasResult()) return true;
+  // An ACTIVE session means the user got here without finishing — send them
+  // back to the questions rather than to Quiz Selection.
+  if (session.hasSession()) return router.createUrlTree(['/practice/weak-areas']);
+  return router.createUrlTree(['/quiz']);
+};

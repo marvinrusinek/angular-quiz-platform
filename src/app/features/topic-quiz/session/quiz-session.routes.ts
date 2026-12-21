@@ -6,7 +6,7 @@ import { ANSWER_COMPONENT } from '@shared/tokens/answer-component.token';
 import { DynamicComponentService } from '@features/topic-quiz/session/services/ui/dynamic-component.service';
 import { QuizResolverService } from '@features/topic-quiz/session/flow/quiz-resolver.service';
 
-import { QuizGuard } from '../guards/quiz-guard';
+import { quizGuard } from '../guards/quiz-guard';
 import { QUIZ_SESSION_PREFETCH_TAG } from '@core/routing/quiz-session-prefetch';
 
 /**
@@ -31,7 +31,7 @@ export const QUIZ_SESSION_ROUTES: Routes = [
     ],
     loadComponent: () =>
       import('./pages/quiz/quiz.component').then((m) => m.QuizComponent),
-    canActivate: [QuizGuard],
+    canActivate: [quizGuard],
     resolve: { quizData: QuizResolverService },
     runGuardsAndResolvers: 'always',
     data: { prefetch: QUIZ_SESSION_PREFETCH_TAG }

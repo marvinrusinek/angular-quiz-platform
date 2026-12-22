@@ -433,10 +433,27 @@
   .tt-history {
     contain: inline-size;
   }
-  // Tighter cell padding so the table fits a normal phone (390px) without scrolling; narrower screens still scroll inside the table's own box.
+  // The history table must fit a phone (320 to 412px) without scrolling. Its minimum width was set by the nowrap "View Interview #N" text (about
+  // 125px) plus roomy cells, 313px in all, so anything narrower than 390px scrolled inside its own box and clipped the end of that text.
+  // "View Interview #N" may wrap onto two lines, the cells are a little tighter and the uppercase column headings lose their letter-spacing
+  // (their font size is unchanged). Phones only: the desktop table keeps its single-line link and its 8px cells.
+  .tt-history__link-text {
+    white-space: normal;
+  }
   .tt-history__cell {
-    padding-left: 5px;
-    padding-right: 5px;
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+  .tt-history__cell--head {
+    letter-spacing: 0;
+  }
+}
+
+// The narrowest phones (320px) need one more pixel on each side of each cell.
+@media (max-width: 340px) {
+  .tt-history__cell {
+    padding-left: 3px;
+    padding-right: 3px;
   }
 }
 

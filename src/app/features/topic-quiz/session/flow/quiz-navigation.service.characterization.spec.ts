@@ -1125,6 +1125,111 @@ describe('QuizNavigationService characterization', () => {
     });
   });
 
+  describe('fresh attempt (first question) and question fetch', () => {
+    it('first question: writes and removes exactly the stored attempt keys', async () => {
+      setup();
+      for (const k of ['questionCorrectness', 'selectedOptionsMap', 'userAnswers'])
+        localStorage.setItem(k, 'old');
+      sessionStorage.setItem('selectedOptionsMap', 'old');
+      localStorage.setItem('savedQuestionIndex', '5');
+      localStorage.setItem('correctAnswersCount', '5');
+
+      await service.resetUIAndNavigate(0);
+
+      expect(localStorage.getItem('savedQuestionIndex')).toBe('0');
+      expect(localStorage.getItem('correctAnswersCount')).toBe('0');
+      expect(localStorage.getItem('questionCorrectness')).toBeNull();
+      expect(localStorage.getItem('selectedOptionsMap')).toBeNull();
+      expect(localStorage.getItem('userAnswers')).toBeNull();
+      expect(sessionStorage.getItem('selectedOptionsMap')).toBeNull();
+    });
+
+    it('first question: a failing storage does not stop the navigation', async () => {
+      setup();
+      const spy = jest
+        .spyOn(Storage.prototype, 'setItem')
+        .mockImplementation(() => {
+          throw new Error('quota');
+        });
+
+      try {
+        expect(await service.resetUIAndNavigate(0)).toBe(true);
+      } finally {
+        spy.mockRestore();
+      }
+      expect(countOf('router.navigateByUrl')).toBe(1);
+    });
+
+    describe('fetchAndEmitQuestion', () => {
+      const run = async (index: number, quizImpl: Record<string, any> = {}) => {
+        setup({ quizImpl });
+        const byIndex = new Map([[1, { next: jest.fn() }]]);
+        const gate = new Map([[1, { next: jest.fn() }]]);
+        const sig = { set: jest.fn() };
+        // the real service has no such subjects (the stand-in would invent them)
+        explanation.shouldDisplayExplanationSubject = undefined;
+        explanation.isExplanationTextDisplayedSubject = undefined;
+        explanation._byIndex = byIndex;
+        explanation._gate = gate;
+        explanation.formattedExplanationSig = sig;
+        const banner = jest.fn();
+        quizService.updateCorrectAnswersText = banner;
+        const result = await (service as any).fetchAndEmitQuestion(index);
+        return { result, byIndex, gate, sig, banner };
+      };
+
+      it('commits the index, clears explanation caches, emits the trimmed text', async () => {
+        const r = await run(2);
+
+        expect(callsOf('quiz.setCurrentQuestionIndex')).toEqual([[2]]);
+        expect(explanation._activeIndex).toBe(2);
+        expect(r.sig.set).toHaveBeenCalledWith('');
+        expect(r.byIndex.get(1)!.next).toHaveBeenCalledWith('');
+        expect(r.gate.get(1)!.next).toHaveBeenCalledWith(false);
+        expect(callsOf('loader.emitQuestionTextSafely')).toEqual([
+          ['Q3 text', 2]
+        ]);
+        expect(r.result.fresh).toBe(QUESTIONS[2]);
+        expect(r.result.explanationRaw).toBe('');
+      });
+
+      it('releases the loader freeze before emitting', async () => {
+        await run(0);
+        const loader = (service as any).quizQuestionLoaderService;
+
+        expect(loader._frozen).toBe(false);
+        expect(loader._isVisualFrozen).toBe(false);
+        expect(loader._renderFreezeUntil).toBe(0);
+        expect(loader.quietZoneUntilSig.set).toHaveBeenCalled();
+      });
+
+      it('returns null, and changes nothing, when the question is missing', async () => {
+        const r = await run(0, { getQuestionByIndex: () => of(null) });
+
+        expect(r.result).toBeNull();
+        expect(countOf('quiz.setCurrentQuestionIndex')).toBe(0);
+        expect(countOf('loader.emitQuestionTextSafely')).toBe(0);
+      });
+
+      it('a failing explanation-cache reset is logged and the emit still happens', async () => {
+        setup();
+        explanation.shouldDisplayExplanationSubject = undefined;
+        explanation.isExplanationTextDisplayedSubject = undefined;
+        explanation._byIndex = { values: () => { throw new Error('boom'); } };
+        quizService.updateCorrectAnswersText = jest.fn();
+
+        const result = await (service as any).fetchAndEmitQuestion(1);
+
+        expect(console.error).toHaveBeenCalledWith(
+          'QuizNavigationService.fetchAndEmitQuestion FET cache reset failed:',
+          expect.any(Error)
+        );
+        expect(result.fresh).toBe(QUESTIONS[1]);
+        expect(countOf('loader.emitQuestionTextSafely')).toBe(1);
+      });
+    });
+  });
+
   describe('Results navigation', () => {
     it('recordElapsedAndGoToResults records the service\'s current question (not the argument), stops a running timer, and completes the quiz', () => {
       setup();

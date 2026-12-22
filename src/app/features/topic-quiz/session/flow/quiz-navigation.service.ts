@@ -13,7 +13,6 @@ import {
 import { ExplanationTextService } from '@features/topic-quiz/session/services/explanation/explanation-text.service';
 import { NextButtonStateService } from '@features/topic-quiz/session/state/next-button-state.service';
 import { QqcQuestionLoaderService } from '@features/topic-quiz/session/services/qqc/qqc-question-loader.service';
-import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 import { QuizDataService } from '@features/topic-quiz/session/data/quizdata.service';
 import { QuizQuestionManagerService } from '@features/topic-quiz/session/flow/quizquestionmgr.service';
 import { TopicQuizTypeRegistry } from '@features/topic-quiz/session/services/api/topic-quiz-type-registry.service';
@@ -21,12 +20,6 @@ import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
-import {
-  SK_CORRECT_ANSWERS_COUNT,
-  SK_SAVED_QUESTION_INDEX,
-  SK_SELECTED_OPTIONS_MAP,
-  SK_USER_ANSWERS
-} from '@shared/constants/session-keys';
 
 import { bannerCorrectCount } from '@shared/utils/question-type-authority';
 import { swallow } from '@shared/utils/error-logging';
@@ -51,7 +44,6 @@ export class QuizNavigationService {
   private quizQuestionLoaderService = inject(QqcQuestionLoaderService);
   private quizQuestionManagerService = inject(QuizQuestionManagerService);
   private topicQuizTypeRegistry = inject(TopicQuizTypeRegistry);
-  private questionVerdictService = inject(QuestionVerdictService);
   private quizService = inject(QuizService);
   private quizStateService = inject(QuizStateService);
   private stateSync = inject(QuizNavigationStateSyncService);
@@ -323,7 +315,9 @@ export class QuizNavigationService {
     return navSuccess;
   }
 
-  private async fetchAndEmitQuestion(index: number): Promise<any> {
+  private async fetchAndEmitQuestion(
+    index: number
+  ): Promise<{ fresh: QuizQuestion; explanationRaw: string } | null> {
     const fresh = await firstValueFrom(
       this.quizService.getQuestionByIndex(index)
     );
@@ -332,30 +326,11 @@ export class QuizNavigationService {
     this.quizService.setCurrentQuestionIndex(index);
 
     // Reset FET caches
-    try {
-      const ets: any = this.explanationTextService;
-      ets._activeIndex = index;
-      ets.formattedExplanationSig.set('');
-      ets.shouldDisplayExplanationSubject?.next(false);
-      ets.isExplanationTextDisplayedSubject?.next(false);
-
-      if (ets._byIndex) {
-        for (const subj of ets._byIndex.values()) subj?.next?.('');
-      }
-
-      if (ets._gate) {
-        for (const gate of ets._gate.values()) gate?.next?.(false);
-      }
-    } catch (err: unknown) {
-      console.error(
-        'QuizNavigationService.fetchAndEmitQuestion FET cache reset failed:',
-        err
-      );
-    }
+    this.stateSync.resetExplanationCaches(index);
 
     // Prepare text
     const isMulti =
-      (fresh.type as any) === QuestionType.MultipleAnswer ||
+      fresh.type === QuestionType.MultipleAnswer ||
       (Array.isArray(fresh.options) &&
         fresh.options.filter((o) => o.correct).length > 1);
 
@@ -387,9 +362,6 @@ export class QuizNavigationService {
     qqls._renderFreezeUntil = 0;
     qqls._quietZoneUntil = performance.now() - 1;
     qqls.quietZoneUntilSig?.set(qqls._quietZoneUntil);
-
-    const ets: any = this.explanationTextService;
-    ets._hardMuteUntil = performance.now() - 1;
 
     // Emit question and banner
     await new Promise<void>((resolve) => {
@@ -443,59 +415,7 @@ export class QuizNavigationService {
       // Fresh start guard: entering Q1 from intro/start should never reuse stale
       // same-tab score or selection state.
       if (index === 0) {
-        this.quizService.resetScore();
-        this.quizService.questionCorrectness.clear();
-        this.quizService.selectedOptionsMap.clear();
-        this.quizService.userAnswers = [];
-        this.quizService.answers = [];
-        this.selectedOptionService.resetSelectionState();
-        this.selectedOptionService.clearAllSelectionsForQuiz(effectiveQuizId);
-
-        // A DURABLY-COMPLETE QUESTION MUST NOT SURVIVE INTO A FRESH ATTEMPT.
-        //
-        // THE REGRESSION: selecting only 1 of 3 correct options on a
-        // multi-answer question painted all 3 green immediately. Root cause —
-        // this guard already resets score/selections for "entering Q1 fresh",
-        // but never cleared the PARALLEL per-question completion authorities:
-        // `_questionResolved` / `_multiAnswerCompletion` / `_multiAnswerPerfect`
-        // (QuizService) and the durable verdict store (QuestionVerdictService,
-        // which also backs `authorizedCorrectTexts`'s revealed-correct-set).
-        // Completing a question once, then merely leaving to QuizSelection and
-        // re-entering the SAME quiz (no explicit Restart), left both fully
-        // populated from the EARLIER attempt. `getRevisitOptionClasses` reads
-        // them unconditionally, so the first click of the NEW attempt read as
-        // "already fully resolved" and painted the old reveal onto it.
-        //
-        // This is NOT a reopening of the earlier `resolveMultiPerfect` fix —
-        // that fix stays intact (it still reads `isMultiAnswerPerfect`, never
-        // the broader `isQuestionResolved`) and still correctly refuses to
-        // treat a merely-RESOLVED question as PERFECT. This is a different gap
-        // in the same family: `isMultiAnswerPerfect` was genuinely, correctly
-        // true — just for an attempt that already ended, one this fresh start
-        // never accounted for.
-        //
-        // Mirrors exactly what `QuizResetService`'s explicit-Restart path
-        // already does (`clearAllAnswerState`, `questionVerdictService.clearAll`
-        // + `clearEarnedVerdicts`) — this guard already intends "entering Q1
-        // fresh" to mean a clean attempt, so completion/reveal state follows
-        // the same rule its score/selection state already does. Scoped to the
-        // "Start the Quiz!" button only (`resetUIAndNavigate`'s one caller) —
-        // a genuine browser refresh mid-quiz never reaches this method, so the
-        // refresh-restores-FET contract is untouched.
-        this.quizService.clearAllAnswerState();
-        this.questionVerdictService.clearAll();
-        this.questionVerdictService.clearEarnedVerdicts(effectiveQuizId);
-
-        try {
-          localStorage.setItem(SK_SAVED_QUESTION_INDEX, '0');
-          localStorage.setItem(SK_CORRECT_ANSWERS_COUNT, '0');
-          localStorage.removeItem('questionCorrectness');
-          localStorage.removeItem(SK_SELECTED_OPTIONS_MAP);
-          localStorage.removeItem(SK_USER_ANSWERS);
-          sessionStorage.removeItem(SK_SELECTED_OPTIONS_MAP);
-        } catch (err: unknown) {
-          swallow('quiz-navigation.service.ts', err);
-        }
+        this.stateSync.startFreshAttempt(effectiveQuizId);
       }
 
       // Always ensure the quiz session is hydrated before attempting to access questions.

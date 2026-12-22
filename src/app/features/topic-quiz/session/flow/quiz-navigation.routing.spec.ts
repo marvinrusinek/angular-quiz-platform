@@ -6,6 +6,7 @@ import {
   questionRouteUrl,
   readQuestionNumberFromRoute,
   readQuizIdFromRoute,
+  resolveQuizId,
   resultsRouteUrl
 } from './quiz-navigation.routing';
 
@@ -168,6 +169,63 @@ describe('quiz-navigation.routing', () => {
 
     it('reflects a guard redirect (asked for 5, landed on 2)', () => {
       expect(landedQuestionIndex('/quiz/question/q/2', 4)).toBe(1);
+    });
+  });
+
+  describe('resolveQuizId', () => {
+    const sources = (over: Partial<Parameters<typeof resolveQuizId>[0]> = {}) => ({
+      service: '',
+      cached: '',
+      fromRoute: jest.fn((): string | null => null),
+      fromStorage: jest.fn((): string | null => null),
+      ...over
+    });
+
+    it('takes the override first, and consults nothing else', () => {
+      const s = sources({ override: 'o', service: 's', cached: 'c' });
+
+      expect(resolveQuizId(s)).toEqual({ quizId: 'o', source: 'override' });
+      expect(s.fromRoute).not.toHaveBeenCalled();
+      expect(s.fromStorage).not.toHaveBeenCalled();
+    });
+
+    it('then the service id, then the cached id', () => {
+      expect(resolveQuizId(sources({ service: 's', cached: 'c' }))).toEqual({
+        quizId: 's',
+        source: 'service'
+      });
+      expect(resolveQuizId(sources({ cached: 'c' }))).toEqual({
+        quizId: 'c',
+        source: 'cache'
+      });
+    });
+
+    it('reads the route only when nothing earlier has an id, and storage only after that', () => {
+      const s = sources({ fromRoute: jest.fn(() => 'r') });
+
+      expect(resolveQuizId(s)).toEqual({ quizId: 'r', source: 'route' });
+      expect(s.fromStorage).not.toHaveBeenCalled();
+
+      const t = sources({ fromStorage: jest.fn(() => 'st') });
+      expect(resolveQuizId(t)).toEqual({ quizId: 'st', source: 'storage' });
+      expect(t.fromRoute).toHaveBeenCalledTimes(1);
+    });
+
+    it('treats empty strings, null and undefined as no id', () => {
+      expect(
+        resolveQuizId(
+          sources({ override: '', service: undefined, cached: '' })
+        )
+      ).toBeNull();
+      expect(resolveQuizId(sources({ service: null }))).toBeNull();
+    });
+
+    it('returns null when every source is empty', () => {
+      const s = sources();
+
+      expect(resolveQuizId(s)).toBeNull();
+      expect(s.fromRoute).toHaveBeenCalledTimes(1);
+      expect(s.fromStorage).toHaveBeenCalledTimes(1);
     });
   });
 });

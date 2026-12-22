@@ -706,6 +706,109 @@ describe('QuizNavigationService characterization', () => {
     });
   });
 
+  describe('quiz id resolution: precedence, laziness, cache and service synchronization', () => {
+    const noRoute = { quizId: null, questionIndex: null };
+
+    it('an override wins, is cached, and is NOT pushed to the quiz service', () => {
+      setup({ quizId: 'svc', route: noRoute });
+
+      expect(service.resolveEffectiveQuizId('given')).toBe('given');
+
+      expect(countOf('quiz.setQuizId')).toBe(0);
+      // the cache now holds it: with an empty service id it is returned
+      quizService.quizId = '';
+      expect(service.resolveEffectiveQuizId()).toBe('given');
+    });
+
+    it('the service id wins over a stale cache and replaces it', () => {
+      setup({ quizId: 'svc', route: noRoute });
+      service.resolveEffectiveQuizId('old'); // cache = old
+      quizService.quizId = 'new';
+
+      expect(service.resolveEffectiveQuizId()).toBe('new');
+
+      quizService.quizId = '';
+      expect(service.resolveEffectiveQuizId()).toBe('new'); // the cache was updated
+      expect(countOf('quiz.setQuizId')).toBe(0);
+    });
+
+    it('a cached id is returned without touching the route, storage or the service setter', () => {
+      setup({ quizId: '', route: noRoute });
+      service.resolveEffectiveQuizId('kept');
+      Object.defineProperty(router, 'routerState', {
+        get: () => {
+          throw new Error('route must not be read');
+        }
+      });
+      const read = jest.spyOn(Storage.prototype, 'getItem');
+
+      expect(service.resolveEffectiveQuizId()).toBe('kept');
+
+      expect(read).not.toHaveBeenCalled();
+      expect(countOf('quiz.setQuizId')).toBe(0);
+    });
+
+    it('a route id is cached and pushed to the service, and storage is not read', () => {
+      setup({ quizId: '', route: { quizId: 'from-route', questionIndex: null } });
+      const read = jest.spyOn(Storage.prototype, 'getItem');
+
+      expect(service.resolveEffectiveQuizId()).toBe('from-route');
+
+      expect(callsOf('quiz.setQuizId')).toEqual([['from-route']]);
+      expect(read).not.toHaveBeenCalled();
+      quizService.quizId = '';
+      expect(service.resolveEffectiveQuizId()).toBe('from-route'); // cached
+      expect(countOf('quiz.setQuizId')).toBe(1);
+    });
+
+    it('a stored id is the last resort: cached and pushed to the service', () => {
+      setup({ quizId: '', route: noRoute });
+      localStorage.setItem('quizId', 'from-storage');
+
+      expect(service.resolveEffectiveQuizId()).toBe('from-storage');
+
+      expect(callsOf('quiz.setQuizId')).toEqual([['from-storage']]);
+    });
+
+    it('unreadable storage is swallowed and resolves to null', () => {
+      setup({ quizId: '', route: noRoute });
+      jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+        throw new Error('denied');
+      });
+
+      expect(service.resolveEffectiveQuizId()).toBeNull();
+      expect(countOf('quiz.setQuizId')).toBe(0);
+    });
+
+    it('Results navigation prefers the cached id over the service id (cache first)', async () => {
+      setup({ quizId: 'svc', route: noRoute });
+      service.resolveEffectiveQuizId('cached');
+      quizService.quizId = 'newer';
+
+      service.navigateToResults();
+
+      expect(callsOf('router.navigateByUrl')[0][0]).toBe('/quiz/results/cached');
+    });
+
+    it('Results navigation with an empty cache resolves like everything else (service id, then route, then storage)', () => {
+      setup({ quizId: 'svc', route: noRoute });
+      service.navigateToResults();
+      expect(callsOf('router.navigateByUrl')[0][0]).toBe('/quiz/results/svc');
+
+      setup({ quizId: '', route: { quizId: 'r', questionIndex: null } });
+      service.navigateToResults();
+      expect(callsOf('router.navigateByUrl')[0][0]).toBe('/quiz/results/r');
+    });
+
+    it('a navigation caches the id it used, so a later empty service id still resolves', async () => {
+      setup({ quizId: 'q', route: noRoute });
+      await service.navigateToQuestion(1);
+      quizService.quizId = '';
+
+      expect(service.resolveEffectiveQuizId()).toBe('q');
+    });
+  });
+
   describe('Results navigation', () => {
     it('recordElapsedAndGoToResults records the service\'s current question (not the argument), stops a running timer, and completes the quiz', () => {
       setup();

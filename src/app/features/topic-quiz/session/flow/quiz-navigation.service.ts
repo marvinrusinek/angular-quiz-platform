@@ -37,6 +37,7 @@ import {
   questionRouteUrl,
   readQuestionNumberFromRoute,
   readQuizIdFromRoute,
+  resolveQuizId,
   resultsRouteUrl
 } from './quiz-navigation.routing';
 
@@ -707,37 +708,32 @@ export class QuizNavigationService {
   }
 
   public resolveEffectiveQuizId(quizIdOverride?: string): string | null {
-    if (quizIdOverride) {
-      this.quizId = quizIdOverride;
-      return quizIdOverride;
+    const resolved = resolveQuizId({
+      override: quizIdOverride,
+      service: this.quizService.quizId,
+      cached: this.quizId,
+      fromRoute: () => this.readQuizIdFromRouterSnapshot(),
+      fromStorage: () => this.readStoredQuizId()
+    });
+    if (!resolved) return null;
+
+    this.quizId = resolved.quizId;
+
+    // An id found only on the route or in storage is new to the quiz service
+    if (resolved.source === 'route' || resolved.source === 'storage') {
+      this.quizService.setQuizId(resolved.quizId);
     }
 
-    if (this.quizService.quizId) {
-      this.quizId = this.quizService.quizId;
-      return this.quizService.quizId;
-    }
+    return resolved.quizId;
+  }
 
-    if (this.quizId) return this.quizId;
-
-    const routeQuizId = this.readQuizIdFromRouterSnapshot();
-    if (routeQuizId) {
-      this.quizId = routeQuizId;
-      this.quizService.setQuizId(routeQuizId);
-      return routeQuizId;
-    }
-
+  private readStoredQuizId(): string | null {
     try {
-      const stored = localStorage.getItem('quizId');
-      if (stored) {
-        this.quizId = stored;
-        this.quizService.setQuizId(stored);
-        return stored;
-      }
+      return localStorage.getItem('quizId');
     } catch (err) {
       swallow('quiz-navigation.service#1', err);
+      return null;
     }
-
-    return null;
   }
 
   public async ensureSessionQuestions(quizId: string): Promise<void> {

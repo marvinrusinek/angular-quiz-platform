@@ -98,3 +98,53 @@ export function landedQuestionIndex(
     ? landedRoute - 1
     : requestedIndex;
 }
+
+/** Where a resolved quiz id came from. */
+export type QuizIdSource =
+  | 'override'
+  | 'service'
+  | 'cache'
+  | 'route'
+  | 'storage';
+
+/** Everything quiz-id resolution may consult; the last two are read lazily. */
+export interface QuizIdSources {
+  /** An id the caller insists on. */
+  override?: string;
+  /** The quiz service's current id. */
+  service: string | null | undefined;
+  /** The id this navigation service last used. */
+  cached: string;
+  /** The id on the current route, if any (only called when reached). */
+  fromRoute: () => string | null;
+  /** The id kept in storage, if any (only called when reached). */
+  fromStorage: () => string | null;
+}
+
+/**
+ * Picks the quiz id to use, in this precedence: override, the quiz service's
+ * id, the cached id, the route, then storage. A later source is consulted
+ * only when every earlier one is empty. Returns where the id came from, so
+ * the caller can apply the matching side effects, or null when none has one.
+ */
+export function resolveQuizId(
+  sources: QuizIdSources
+): { quizId: string; source: QuizIdSource } | null {
+  if (sources.override) {
+    return { quizId: sources.override, source: 'override' };
+  }
+  if (sources.service) {
+    return { quizId: sources.service, source: 'service' };
+  }
+  if (sources.cached) {
+    return { quizId: sources.cached, source: 'cache' };
+  }
+
+  const routeQuizId = sources.fromRoute();
+  if (routeQuizId) return { quizId: routeQuizId, source: 'route' };
+
+  const stored = sources.fromStorage();
+  if (stored) return { quizId: stored, source: 'storage' };
+
+  return null;
+}

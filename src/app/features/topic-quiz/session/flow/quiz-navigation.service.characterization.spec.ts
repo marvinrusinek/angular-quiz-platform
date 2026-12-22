@@ -1,0 +1,677 @@
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, Router } from '@angular/router';
+import { of } from 'rxjs';
+
+import { QuizNavigationService } from './quiz-navigation.service';
+import { ExplanationTextService } from '@features/topic-quiz/session/services/explanation/explanation-text.service';
+import { NextButtonStateService } from '@features/topic-quiz/session/state/next-button-state.service';
+import { OptionLockStateService } from '@features/topic-quiz/session/state/option-lock-state.service';
+import { QqcQuestionLoaderService } from '@features/topic-quiz/session/services/qqc/qqc-question-loader.service';
+import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
+import { QuizDataService } from '@features/topic-quiz/session/data/quizdata.service';
+import { QuizQuestionManagerService } from '@features/topic-quiz/session/flow/quizquestionmgr.service';
+import { TopicQuizTypeRegistry } from '@features/topic-quiz/session/services/api/topic-quiz-type-registry.service';
+import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
+import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
+import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
+
+/**
+ * Characterization of QuizNavigationService's advance / navigate / reset / results paths: the ORDER and FREQUENCY of the side effects
+ * its collaborators receive, plus the navigation flags. These pin today's behaviour so the service can be decomposed without changing
+ * it; they describe what the code does, they are not a statement of what it ideally should do.
+ */
+
+/** Every collaborator call, in order, as "collaborator.method". */
+let log: string[];
+/** Arguments of every logged call, by "collaborator.method". */
+let args: Record<string, unknown[][]>;
+
+/**
+ * A stand-in for one collaborator: each method call is logged (name + arguments) and runs the matching override, or does nothing.
+ * Non-function overrides (values, signals) are returned as they are and not logged. Unknown properties read as undefined.
+ */
+function collaborator(name: string, impl: Record<string, any> = {}): any {
+  const cache: Record<string, any> = {};
+  return new Proxy(
+    {},
+    {
+      set: (_t, prop, value) => {
+        if (typeof prop === 'string') {
+          impl[prop] = value; // the service assigns plain fields (userAnswers = [])
+          delete cache[prop];
+        }
+        return true;
+      },
+      get: (_t, prop) => {
+        if (typeof prop !== 'string' || prop === 'then') return undefined;
+        if (prop in cache) return cache[prop];
+        const key = `${name}.${prop}`;
+        const hasImpl = prop in impl;
+        if (hasImpl && typeof impl[prop] !== 'function') return impl[prop];
+        const logged = METHODS.has(key);
+        const fn = jest.fn((...a: unknown[]) => {
+          if (logged) {
+            log.push(key);
+            (args[key] ??= []).push(a);
+          }
+          return hasImpl ? impl[prop](...a) : undefined;
+        });
+        cache[prop] = fn;
+        return fn;
+      }
+    }
+  );
+}
+
+/** Collaborator methods the service calls on a no-op stand-in (anything else reads as undefined, like a missing member). */
+const METHODS = new Set<string>([
+  'timer.recordElapsed',
+  'data.prepareQuizSession',
+  'timer.stopTimer',
+  'timer.resetTimer',
+  'timer.resetTimerFlagsFor',
+  'explanation.resetExplanationState',
+  'explanation.setShouldDisplayExplanation',
+  'explanation.setIsExplanationTextDisplayed',
+  'explanation.closeAllGates',
+  'quizState.setDisplayState',
+  'quizState.setLoading',
+  'quizState.setNavigating',
+  'quizState.setExplanationReady',
+  'quizState.clearInteractedThisVisit',
+  'loader.clearQA',
+  'loader.resetUI',
+  'loader.waitForDomStable',
+  'loader.emitQuestionTextSafely',
+  'selected.setAnswered',
+  'selected.resetSelectionState',
+  'selected.clearAllSelectionsForQuiz',
+  'selected.clearSelectionsForQuestion',
+  'quiz.resetScore',
+  'quiz.clearAllAnswerState',
+  'quiz.setQuizId',
+  'quiz.setCurrentQuestionIndex',
+  'quiz.setCurrentQuestion',
+  'quiz.updateBadgeText',
+  'verdicts.clearAll',
+  'verdicts.clearEarnedVerdicts',
+  'nextButton.reset'
+]);
+
+const QUESTIONS = [1, 2, 3, 4].map((n) => ({
+  questionText: `Q${n} text`,
+  options: [{ text: `a${n}` }]
+}));
+
+describe('QuizNavigationService characterization', () => {
+  let service: QuizNavigationService;
+  let router: any;
+  let quizService: any;
+  let timer: any;
+  let quizState: any;
+  let explanation: any;
+  let selected: any;
+  let verdicts: any;
+  let dataService: any;
+  let routeParams: Record<string, string | null>;
+  let elapsed: number | null;
+  let timerRunning: boolean;
+  let currentIndex: number;
+
+  /** Position of the first router.navigateByUrl in the log (everything before it is the navigation preamble). */
+  const navigateAt = (): number => log.indexOf('router.navigateByUrl');
+  const before = (): string[] => log.slice(0, navigateAt());
+  const countOf = (key: string): number => log.filter((k) => k === key).length;
+  const callsOf = (key: string): unknown[][] => args[key] ?? [];
+  const inOrder = (keys: string[]): void => {
+    let from = -1;
+    for (const k of keys) {
+      const at = log.indexOf(k, from + 1);
+      expect(`${k} @${at}`).not.toMatch(/@-1$/);
+      expect(at).toBeGreaterThan(from);
+      from = at;
+    }
+  };
+
+  function setup(
+    opts: {
+      routerUrl?: string;
+      navigate?: (url: string) => Promise<boolean>;
+      quizId?: string;
+      route?: Record<string, string | null>;
+    } = {}
+  ): void {
+    TestBed.resetTestingModule();
+    log = [];
+    args = {};
+    elapsed = 4.5;
+    timerRunning = false;
+    currentIndex = 0;
+    routeParams = opts.route ?? { questionIndex: '2', quizId: 'q' };
+
+    router = {
+      url: opts.routerUrl ?? '/quiz/question/q/2',
+      routerState: {
+        snapshot: { root: { paramMap: { get: () => null }, firstChild: null } }
+      },
+      navigateByUrl: jest.fn(async (url: string, ...rest: unknown[]) => {
+        log.push('router.navigateByUrl');
+        (args['router.navigateByUrl'] ??= []).push([url, ...rest]);
+        const result = opts.navigate ? await opts.navigate(url) : true;
+        if (result && url.startsWith('/quiz/question/')) router.url = url;
+        return result;
+      })
+    };
+    quizService = collaborator('quiz', {
+      quizId: opts.quizId ?? 'q',
+      questionCorrectness: new Map<number, boolean>([[0, true]]),
+      selectedOptionsMap: new Map([[0, []]]),
+      userAnswers: [1],
+      answers: [1],
+      getCurrentQuestionIndex: () => currentIndex,
+      getQuestionByIndex: (i: number) => of(QUESTIONS[i]),
+      getActiveQuiz: () => ({ questions: QUESTIONS })
+    });
+    timer = collaborator('timer', {
+      elapsedTimeSig: () => elapsed,
+      get isTimerRunning() {
+        return timerRunning;
+      }
+    });
+    quizState = collaborator('quizState');
+    explanation = collaborator('explanation');
+    selected = collaborator('selected', {
+      getSelectionHistoryTextsForQuestion: () => [],
+      uiSelectedTextsForQuestion: () => null,
+      getSelectedOptionsForQuestion: () => []
+    });
+    verdicts = collaborator('verdicts');
+    dataService = collaborator('data', {
+      prepareQuizSession: () => of([])
+    });
+    const loader = collaborator('loader', {
+      waitForDomStable: () => Promise.resolve(),
+      quietZoneUntilSig: { set: jest.fn() },
+      questionToDisplaySig: { set: jest.fn() }
+    });
+
+    TestBed.configureTestingModule({
+      providers: [
+        QuizNavigationService,
+        { provide: Router, useValue: router },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { paramMap: { get: (n: string) => routeParams[n] ?? null } }
+          }
+        },
+        { provide: ExplanationTextService, useValue: explanation },
+        { provide: NextButtonStateService, useValue: collaborator('nextButton') },
+        { provide: OptionLockStateService, useValue: collaborator('lock') },
+        { provide: QqcQuestionLoaderService, useValue: loader },
+        { provide: QuestionVerdictService, useValue: verdicts },
+        { provide: QuizDataService, useValue: dataService },
+        { provide: QuizQuestionManagerService, useValue: collaborator('mgr') },
+        { provide: TopicQuizTypeRegistry, useValue: collaborator('registry') },
+        { provide: QuizService, useValue: quizService },
+        { provide: QuizStateService, useValue: quizState },
+        { provide: SelectedOptionService, useValue: selected },
+        { provide: TimerService, useValue: timer }
+      ]
+    });
+    service = TestBed.inject(QuizNavigationService);
+  }
+
+  beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  describe('advanceToNextQuestion', () => {
+    it('does nothing and returns false while a navigation is already in flight', async () => {
+      setup();
+      service.isNavigating = true;
+
+      expect(await service.advanceToNextQuestion()).toBe(false);
+
+      expect(log).toEqual([]);
+    });
+
+    it('records the leaving question time, then resets the explanation state, then navigates to the next route question', async () => {
+      setup({ route: { questionIndex: '2', quizId: 'q' } });
+      currentIndex = 1;
+
+      expect(await service.advanceToNextQuestion()).toBe(true);
+
+      expect(callsOf('timer.recordElapsed')[0]).toEqual([1, 4.5]);
+      inOrder([
+        'timer.recordElapsed',
+        'explanation.resetExplanationState',
+        'quizState.setDisplayState',
+        'loader.clearQA',
+        'router.navigateByUrl'
+      ]);
+      // route question 2 + 1 => question 3 => URL /3
+      expect(callsOf('router.navigateByUrl')[0][0]).toBe('/quiz/question/q/3');
+      // the pre-navigation reset: this exact sequence, once (the navigation then resets again once it has landed)
+      expect(before().slice(0, 4)).toEqual([
+        'timer.recordElapsed',
+        'explanation.resetExplanationState',
+        'quizState.setDisplayState',
+        'loader.clearQA'
+      ]);
+      expect(callsOf('quizState.setDisplayState')[0]).toEqual([
+        { mode: 'question', answered: false }
+      ]);
+    });
+
+    it('records 0 when no elapsed time is available, and records nothing when there is no current question', async () => {
+      setup();
+      currentIndex = 0;
+      elapsed = null;
+      await service.advanceToNextQuestion();
+      expect(callsOf('timer.recordElapsed')[0]).toEqual([0, 0]);
+
+      setup();
+      currentIndex = -1;
+      await service.advanceToNextQuestion();
+      expect(countOf('timer.recordElapsed')).toBe(0);
+    });
+
+    it('still navigates when the pre-navigation explanation reset throws (the error is logged, not propagated)', async () => {
+      setup();
+      explanation.resetExplanationState.mockImplementationOnce(() => {
+        throw new Error('reset failed');
+      });
+
+      expect(await service.advanceToNextQuestion()).toBe(true);
+
+      expect(console.error).toHaveBeenCalledWith(
+        'QuizNavigationService.advanceToNextQuestion explanation reset failed:',
+        expect.any(Error)
+      );
+      expect(countOf('router.navigateByUrl')).toBe(1);
+    });
+
+    it('leaves isNavigating false once the navigation has finished', async () => {
+      setup();
+
+      await service.advanceToNextQuestion();
+
+      expect(service.isNavigating).toBe(false);
+      expect(callsOf('quizState.setNavigating')).toEqual([[true], [false]]);
+    });
+  });
+
+  describe('advanceToPreviousQuestion', () => {
+    it('on the first question: returns false, never navigates, but has already flagged the previous-navigation state and hidden the explanation', async () => {
+      setup({ route: { questionIndex: '1', quizId: 'q' } });
+
+      expect(await service.advanceToPreviousQuestion()).toBe(false);
+
+      expect(countOf('router.navigateByUrl')).toBe(0);
+      expect(service.isNavigatingToPreviousSig()).toBe(true);
+      expect(callsOf('quizState.setLoading')).toEqual([[false]]);
+      expect(callsOf('explanation.setShouldDisplayExplanation')).toEqual([[false]]);
+    });
+
+    it('flags previous-navigation, ends direct-entry, clears loading and hides the explanation BEFORE navigating', async () => {
+      setup({ route: { questionIndex: '3', quizId: 'q' } });
+      service.directEntryIndexSig.set(2);
+
+      expect(await service.advanceToPreviousQuestion()).toBe(true);
+
+      expect(service.directEntryIndexSig()).toBeNull();
+      expect(service.isNavigatingToPreviousSig()).toBe(true);
+      expect(callsOf('router.navigateByUrl')[0][0]).toBe('/quiz/question/q/2');
+      // order of the first two preamble effects, then the navigation's own preamble and its explanation resets
+      expect(before().slice(0, 2)).toEqual([
+        'quizState.setLoading',
+        'explanation.setShouldDisplayExplanation'
+      ]);
+    });
+
+    it('applies the explanation-hide preamble twice (its own, then navigateToQuestion\'s), then the forced display reset', async () => {
+      setup({ route: { questionIndex: '3', quizId: 'q' } });
+
+      await service.advanceToPreviousQuestion();
+
+      const hides = callsOf('explanation.setShouldDisplayExplanation');
+      expect(hides.slice(0, 3)).toEqual([
+        [false],
+        [false],
+        [false, { force: true }]
+      ]);
+      // and the interacted-this-visit flag of the question being moved to is cleared exactly once, before the navigation
+      expect(callsOf('quizState.clearInteractedThisVisit')).toEqual([[1]]);
+      expect(log.indexOf('quizState.clearInteractedThisVisit')).toBeLessThan(
+        navigateAt()
+      );
+    });
+  });
+
+  describe('navigateToQuestion (direct navigation)', () => {
+    it('runs the full pre-navigation preamble in this order, once, then flags the navigation as in progress', async () => {
+      setup();
+
+      await service.navigateToQuestion(2);
+
+      expect(before().slice(0, 9)).toEqual([
+        'explanation.setShouldDisplayExplanation', // preamble: hide
+        'quizState.clearInteractedThisVisit', // preamble: forget the interaction on the target
+        'explanation.setShouldDisplayExplanation', // resetRenderStateBeforeNavigation (forced)
+        'explanation.setIsExplanationTextDisplayed',
+        'explanation.closeAllGates',
+        'quizState.setDisplayState',
+        'quizState.setExplanationReady',
+        'quizState.setNavigating',
+        'quizState.setLoading'
+      ]);
+      expect(callsOf('explanation.setShouldDisplayExplanation')[0]).toEqual([false]);
+      expect(callsOf('explanation.setShouldDisplayExplanation')[1]).toEqual([
+        false,
+        { force: true }
+      ]);
+      expect(callsOf('quizState.clearInteractedThisVisit')).toEqual([[2]]);
+      expect(callsOf('quizState.setNavigating')[0]).toEqual([true]);
+      expect(callsOf('quizState.setLoading')[0]).toEqual([true]);
+      expect(service.isNavigatingToPreviousSig()).toBe(true);
+    });
+
+    it('ends direct-entry on any in-app navigation', async () => {
+      setup();
+      service.directEntryIndexSig.set(0);
+
+      await service.navigateToQuestion(1);
+
+      expect(service.directEntryIndexSig()).toBeNull();
+    });
+
+    it('is "navigating" while the router works and resets every navigation flag afterwards, on success', async () => {
+      let during: boolean | undefined;
+      setup({
+        navigate: async () => {
+          during = service.isNavigating;
+          return true;
+        }
+      });
+
+      expect(await service.navigateToQuestion(2)).toBe(true);
+
+      expect(during).toBe(true);
+      expect(service.isNavigating).toBe(false);
+      expect(callsOf('quizState.setNavigating').slice(-1)[0]).toEqual([false]);
+      expect(callsOf('quizState.setLoading').slice(-1)[0]).toEqual([false]);
+    });
+
+    it('returns false and still resets the flags when the router reports the navigation as unsuccessful (nothing is committed)', async () => {
+      setup({ navigate: async () => false });
+
+      expect(await service.navigateToQuestion(2)).toBe(false);
+
+      expect(service.isNavigating).toBe(false);
+      expect(callsOf('quizState.setNavigating').slice(-1)[0]).toEqual([false]);
+      expect(callsOf('quizState.setLoading').slice(-1)[0]).toEqual([false]);
+      expect(countOf('quiz.setCurrentQuestionIndex')).toBe(0);
+      expect(countOf('timer.resetTimerFlagsFor')).toBe(0);
+    });
+
+    it('returns false, logs, and resets the flags when the navigation throws', async () => {
+      setup({
+        navigate: async () => {
+          throw new Error('router blew up');
+        }
+      });
+
+      expect(await service.navigateToQuestion(2)).toBe(false);
+
+      expect(console.error).toHaveBeenCalledWith(
+        'QuizNavigationService.navigateToQuestion navigation failed:',
+        expect.any(Error)
+      );
+      expect(service.isNavigating).toBe(false);
+      expect(callsOf('quizState.setLoading').slice(-1)[0]).toEqual([false]);
+    });
+
+    it('after landing: stops and resets the timer, commits the landed index, resets the UI and explanation state, then emits the question', async () => {
+      setup({ route: { questionIndex: '1', quizId: 'q' } });
+
+      expect(await service.navigateToQuestion(2)).toBe(true);
+
+      expect(callsOf('timer.stopTimer')[0]).toEqual([undefined, { force: true }]);
+      expect(callsOf('quiz.setCurrentQuestionIndex')[0]).toEqual([2]);
+      expect(callsOf('timer.resetTimerFlagsFor')).toEqual([[2]]);
+      expect(callsOf('selected.setAnswered')[0]).toEqual([false, true]);
+      inOrder([
+        'router.navigateByUrl',
+        'timer.stopTimer',
+        'timer.resetTimer',
+        'timer.resetTimerFlagsFor',
+        'quiz.setCurrentQuestionIndex',
+        'explanation.resetExplanationState',
+        'selected.setAnswered',
+        'nextButton.reset',
+        'loader.resetUI',
+        'loader.emitQuestionTextSafely'
+      ]);
+      expect(callsOf('loader.emitQuestionTextSafely')[0]).toEqual(['Q3 text', 2]);
+    });
+
+    it('re-navigating to the question already shown first bounces through "/" so the route re-activates', async () => {
+      setup({ routerUrl: '/quiz/question/q/3' });
+      currentIndex = 2;
+
+      await service.navigateToQuestion(2);
+
+      expect(callsOf('router.navigateByUrl')[0]).toEqual([
+        '/',
+        { skipLocationChange: true }
+      ]);
+      expect(callsOf('router.navigateByUrl')[1][0]).toBe('/quiz/question/q/3');
+    });
+  });
+
+  describe('resetUIAndNavigate', () => {
+    it('returns false without navigating when no quiz id can be resolved', async () => {
+      setup({ quizId: '', route: { quizId: null, questionIndex: null } });
+
+      expect(await service.resetUIAndNavigate(1)).toBe(false);
+
+      expect(countOf('router.navigateByUrl')).toBe(0);
+    });
+
+    it('for a later question: flags previous-navigation, ends direct-entry, clears the target interaction, hydrates, commits and navigates', async () => {
+      setup();
+      service.directEntryIndexSig.set(1);
+
+      expect(await service.resetUIAndNavigate(2)).toBe(true);
+
+      expect(service.directEntryIndexSig()).toBeNull();
+      expect(service.isNavigatingToPreviousSig()).toBe(true);
+      expect(callsOf('quizState.clearInteractedThisVisit')).toEqual([[2]]);
+      expect(callsOf('data.prepareQuizSession')[0]).toEqual(['q']);
+      expect(callsOf('quiz.setCurrentQuestionIndex')).toEqual([[2]]);
+      expect(callsOf('quiz.setCurrentQuestion')[0][0]).toBe(QUESTIONS[2]);
+      expect(callsOf('quiz.updateBadgeText')).toEqual([[3, 4]]);
+      expect(callsOf('router.navigateByUrl')[0][0]).toBe('/quiz/question/q/3');
+      inOrder([
+        'quizState.clearInteractedThisVisit',
+        'data.prepareQuizSession',
+        'quiz.setCurrentQuestionIndex',
+        'quiz.setCurrentQuestion',
+        'quiz.updateBadgeText',
+        'router.navigateByUrl'
+      ]);
+    });
+
+    it('for a later question: leaves score, selections, verdicts and stored attempt state alone', async () => {
+      setup();
+      localStorage.setItem('questionCorrectness', 'keep');
+
+      await service.resetUIAndNavigate(2);
+
+      expect(countOf('quiz.resetScore')).toBe(0);
+      expect(countOf('selected.resetSelectionState')).toBe(0);
+      expect(countOf('verdicts.clearAll')).toBe(0);
+      expect(quizService.questionCorrectness.size).toBe(1);
+      expect(localStorage.getItem('questionCorrectness')).toBe('keep');
+    });
+
+    it('for the first question: starts the attempt clean (score, answers, selections, verdicts, stored state), in order, before hydrating', async () => {
+      setup();
+      localStorage.setItem('questionCorrectness', 'x');
+
+      await service.resetUIAndNavigate(0);
+
+      expect(quizService.questionCorrectness.size).toBe(0);
+      expect(quizService.selectedOptionsMap.size).toBe(0);
+      expect(quizService.userAnswers).toEqual([]);
+      expect(quizService.answers).toEqual([]);
+      expect(callsOf('selected.clearAllSelectionsForQuiz')).toEqual([['q']]);
+      expect(callsOf('verdicts.clearEarnedVerdicts')).toEqual([['q']]);
+      expect(localStorage.getItem('questionCorrectness')).toBeNull();
+      inOrder([
+        'quizState.clearInteractedThisVisit',
+        'quiz.resetScore',
+        'selected.resetSelectionState',
+        'selected.clearAllSelectionsForQuiz',
+        'quiz.clearAllAnswerState',
+        'verdicts.clearAll',
+        'verdicts.clearEarnedVerdicts',
+        'data.prepareQuizSession',
+        'quiz.setCurrentQuestionIndex',
+        'router.navigateByUrl'
+      ]);
+    });
+
+    it('adopts an override quiz id when it differs from the service\'s', async () => {
+      setup();
+
+      await service.resetUIAndNavigate(1, 'other');
+
+      expect(callsOf('quiz.setQuizId')).toEqual([['other']]);
+      expect(callsOf('router.navigateByUrl')[0][0]).toBe('/quiz/question/other/2');
+    });
+
+    it('resolves true without navigating when the router is already on that question URL', async () => {
+      setup({ routerUrl: '/quiz/question/q/3' });
+
+      expect(await service.resetUIAndNavigate(2)).toBe(true);
+
+      expect(countOf('router.navigateByUrl')).toBe(0);
+    });
+
+    it('returns false and logs when the router reports the navigation as unsuccessful or throws', async () => {
+      setup({ navigate: async () => false });
+      expect(await service.resetUIAndNavigate(2)).toBe(false);
+
+      setup({
+        navigate: async () => {
+          throw new Error('nope');
+        }
+      });
+      expect(await service.resetUIAndNavigate(2)).toBe(false);
+      expect(console.error).toHaveBeenCalledWith(
+        'QuizNavigationService.resetUIAndNavigate navigation failed:',
+        expect.any(Error)
+      );
+    });
+  });
+
+  describe('Results navigation', () => {
+    it('recordElapsedAndGoToResults records the service\'s current question (not the argument), stops a running timer, and completes the quiz', () => {
+      setup();
+      currentIndex = 3;
+      timerRunning = true;
+
+      service.recordElapsedAndGoToResults(99);
+
+      expect(callsOf('timer.recordElapsed')).toEqual([[3, 4.5]]);
+      expect(callsOf('timer.stopTimer')[0][1]).toEqual({ force: true });
+      expect(service.quizCompleted).toBe(true);
+      // recording happens before the timer is stopped
+      expect(log.indexOf('timer.recordElapsed')).toBeLessThan(
+        log.indexOf('timer.stopTimer')
+      );
+    });
+
+    it('recordElapsedAndGoToResults records 0 for missing elapsed time and does not stop a timer that is not running', () => {
+      setup();
+      elapsed = null;
+      timerRunning = false;
+
+      service.recordElapsedAndGoToResults(1);
+
+      expect(callsOf('timer.recordElapsed')).toEqual([[0, 0]]);
+      expect(countOf('timer.stopTimer')).toBe(0);
+      expect(service.quizCompleted).toBe(true);
+    });
+
+    it('navigateToResults goes to the quiz\'s Results route and marks the quiz completed before the router resolves', async () => {
+      let completedWhileNavigating: boolean | undefined;
+      setup({
+        navigate: async () => {
+          completedWhileNavigating = service.quizCompleted;
+          return true;
+        }
+      });
+
+      service.navigateToResults();
+      await Promise.resolve();
+
+      expect(callsOf('router.navigateByUrl')[0][0]).toBe('/quiz/results/q');
+      expect(completedWhileNavigating).toBe(true);
+    });
+
+    it('navigateToResults is a no-op once the quiz is completed, and works again after resetForNewQuiz', async () => {
+      setup();
+
+      service.navigateToResults();
+      service.navigateToResults();
+      expect(countOf('router.navigateByUrl')).toBe(1);
+
+      service.isNavigating = true;
+      service.resetForNewQuiz();
+      expect(service.quizCompleted).toBe(false);
+      expect(service.isNavigating).toBe(false);
+
+      service.navigateToResults();
+      expect(countOf('router.navigateByUrl')).toBe(2);
+    });
+
+    it('navigateToResults with no resolvable quiz id does nothing and does not complete the quiz', () => {
+      setup({ quizId: '', route: { quizId: null, questionIndex: null } });
+
+      service.navigateToResults();
+
+      expect(countOf('router.navigateByUrl')).toBe(0);
+      expect(service.quizCompleted).toBe(false);
+    });
+
+    it('navigateToResults warns on a cancelled navigation and logs a failed one, without throwing', async () => {
+      setup({ navigate: async () => false });
+      service.navigateToResults();
+      await new Promise((r) => setTimeout(r));
+      expect(console.warn).toHaveBeenCalledWith(
+        'Quiz navigation was cancelled:',
+        expect.objectContaining({ routePath: '/quiz/results/q' })
+      );
+
+      setup({
+        navigate: async () => {
+          throw new Error('boom');
+        }
+      });
+      service.navigateToResults();
+      await new Promise((r) => setTimeout(r));
+      expect(console.error).toHaveBeenCalledWith(
+        'Quiz navigation failed:',
+        expect.objectContaining({ routePath: '/quiz/results/q' })
+      );
+    });
+  });
+});

@@ -138,6 +138,7 @@ describe('QuizNavigationService characterization', () => {
     opts: {
       routerUrl?: string;
       navigate?: (url: string) => Promise<boolean>;
+      landOn?: (url: string) => string;
       quizId?: string;
       route?: Record<string, string | null>;
     } = {}
@@ -159,7 +160,8 @@ describe('QuizNavigationService characterization', () => {
         log.push('router.navigateByUrl');
         (args['router.navigateByUrl'] ??= []).push([url, ...rest]);
         const result = opts.navigate ? await opts.navigate(url) : true;
-        if (result && url.startsWith('/quiz/question/')) router.url = url;
+        if (result && url.startsWith('/quiz/question/'))
+          router.url = opts.landOn ? opts.landOn(url) : url;
         return result;
       })
     };
@@ -579,6 +581,128 @@ describe('QuizNavigationService characterization', () => {
         'QuizNavigationService.resetUIAndNavigate navigation failed:',
         expect.any(Error)
       );
+    });
+  });
+
+  /** A route-snapshot node: its own params and an optional first child. */
+  const node = (params: Record<string, string | null>, firstChild: any = null): any => ({
+    paramMap: { get: (n: string) => params[n] ?? null },
+    firstChild
+  });
+
+  describe('route resolution (question index, quiz id, landed index, URLs)', () => {
+    it('the current route question comes from the ACTIVE route first, ignoring the snapshot tree', async () => {
+      setup({ route: { questionIndex: '4', quizId: 'q' } });
+      router.routerState.snapshot.root = node({ questionIndex: '9' });
+
+      await service.advanceToNextQuestion();
+
+      expect(callsOf('router.navigateByUrl')[0][0]).toBe('/quiz/question/q/5');
+    });
+
+    it('when the active route has none, walks the snapshot tree root-first through firstChild and takes the first valid value', async () => {
+      setup({ route: { questionIndex: null, quizId: 'q' } });
+      router.routerState.snapshot.root = node({}, node({ questionIndex: '4' }, node({ questionIndex: '8' })));
+
+      await service.advanceToNextQuestion();
+
+      expect(callsOf('router.navigateByUrl')[0][0]).toBe('/quiz/question/q/5');
+    });
+
+    it('skips non-numeric, zero and negative values (active route and tree alike) and keeps walking', async () => {
+      setup({ route: { questionIndex: 'abc', quizId: 'q' } });
+      router.routerState.snapshot.root = node(
+        { questionIndex: '0' },
+        node({ questionIndex: '-2' }, node({ questionIndex: '2' }))
+      );
+
+      await service.advanceToNextQuestion();
+
+      expect(callsOf('router.navigateByUrl')[0][0]).toBe('/quiz/question/q/3');
+    });
+
+    it('parses a leading number the way parseInt does ("3x" is 3)', async () => {
+      setup({ route: { questionIndex: '3x', quizId: 'q' } });
+
+      await service.advanceToNextQuestion();
+
+      expect(callsOf('router.navigateByUrl')[0][0]).toBe('/quiz/question/q/4');
+    });
+
+    it('with no usable value anywhere, falls back to the service\'s current question (0-based) + 1', async () => {
+      setup({ route: { questionIndex: null, quizId: 'q' } });
+      currentIndex = 2;
+
+      await service.advanceToNextQuestion();
+
+      // route question = 2 + 1 = 3, next = 4
+      expect(callsOf('router.navigateByUrl')[0][0]).toBe('/quiz/question/q/4');
+    });
+
+    it('previous: the offset target is route question - 1; a target below question 1 does not navigate', async () => {
+      setup({ route: { questionIndex: '2', quizId: 'q' } });
+      expect(await service.advanceToPreviousQuestion()).toBe(true);
+      expect(callsOf('router.navigateByUrl')[0][0]).toBe('/quiz/question/q/1');
+
+      setup({ route: { questionIndex: null, quizId: 'q' } });
+      currentIndex = 0; // fallback route question 1 => target 0
+      expect(await service.advanceToPreviousQuestion()).toBe(false);
+      expect(countOf('router.navigateByUrl')).toBe(0);
+    });
+
+    it('resolveEffectiveQuizId: override, then the service, then the cached id, then the route, then storage, then null', () => {
+      setup({ quizId: '', route: { quizId: null, questionIndex: null } });
+      expect(service.resolveEffectiveQuizId('given')).toBe('given');
+      // the override is now cached and wins over an empty service id
+      expect(service.resolveEffectiveQuizId()).toBe('given');
+
+      setup({ quizId: 'svc' });
+      expect(service.resolveEffectiveQuizId()).toBe('svc');
+
+      setup({ quizId: '', route: { quizId: 'active', questionIndex: null } });
+      expect(service.resolveEffectiveQuizId()).toBe('active');
+      expect(callsOf('quiz.setQuizId')).toEqual([['active']]);
+
+      setup({ quizId: '', route: { quizId: null, questionIndex: null } });
+      router.routerState.snapshot.root = node({}, node({}, node({ quizId: 'deep' })));
+      expect(service.resolveEffectiveQuizId()).toBe('deep');
+      expect(callsOf('quiz.setQuizId')).toEqual([['deep']]);
+
+      setup({ quizId: '', route: { quizId: null, questionIndex: null } });
+      localStorage.setItem('quizId', 'stored');
+      expect(service.resolveEffectiveQuizId()).toBe('stored');
+      expect(callsOf('quiz.setQuizId')).toEqual([['stored']]);
+
+      setup({ quizId: '', route: { quizId: null, questionIndex: null } });
+      localStorage.removeItem('quizId');
+      expect(service.resolveEffectiveQuizId()).toBeNull();
+    });
+
+    it('the committed question is the one named by the landed URL; an unusable landed URL keeps the requested index', async () => {
+      setup({ landOn: () => '/quiz/question/q/4?tab=1#x' });
+      await service.navigateToQuestion(1);
+      expect(callsOf('quiz.setCurrentQuestionIndex')[0]).toEqual([3]);
+
+      for (const landed of [
+        '/quiz/question/q/0',
+        '/quiz/question/q/abc',
+        '/quiz/question/q/',
+        '/somewhere/else'
+      ]) {
+        setup({ landOn: () => landed });
+        await service.navigateToQuestion(1);
+        expect(callsOf('quiz.setCurrentQuestionIndex')[0]).toEqual([1]);
+      }
+    });
+
+    it('builds the question URL as /quiz/question/<quizId>/<index + 1> and the Results URL as /quiz/results/<quizId>', async () => {
+      setup({ quizId: 'my-quiz', route: { quizId: 'my-quiz', questionIndex: '1' } });
+      await service.navigateToQuestion(6);
+      expect(callsOf('router.navigateByUrl')[0][0]).toBe('/quiz/question/my-quiz/7');
+
+      setup({ quizId: 'my-quiz' });
+      service.navigateToResults();
+      expect(callsOf('router.navigateByUrl')[0][0]).toBe('/quiz/results/my-quiz');
     });
   });
 

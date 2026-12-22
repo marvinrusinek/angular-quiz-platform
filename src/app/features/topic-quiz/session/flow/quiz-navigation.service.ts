@@ -1,10 +1,6 @@
 import { Service, inject, signal } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
-import {
-  ActivatedRoute,
-  ActivatedRouteSnapshot,
-  Router
-} from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom, Observable, of, Subject } from 'rxjs';
 import { catchError, take } from 'rxjs/operators';
 
@@ -35,6 +31,14 @@ import {
 
 import { bannerCorrectCount } from '@shared/utils/question-type-authority';
 import { swallow } from '@shared/utils/error-logging';
+import {
+  landedQuestionIndex,
+  offsetTargetIndex,
+  questionRouteUrl,
+  readQuestionNumberFromRoute,
+  readQuizIdFromRoute,
+  resultsRouteUrl
+} from './quiz-navigation.routing';
 
 @Service()
 export class QuizNavigationService {
@@ -182,12 +186,11 @@ export class QuizNavigationService {
   private async navigateWithOffset(offset: number): Promise<boolean> {
     const currentRouteIndex = this.readQuestionIndexFromRouterSnapshot();
 
-    const targetRouteIndex = currentRouteIndex + offset;
-
     // Simple Bounds Safety (only check min)
-    if (targetRouteIndex < 1) return false;
+    const targetIndex = offsetTargetIndex(currentRouteIndex, offset);
+    if (targetIndex === null) return false;
 
-    return this.navigateToQuestion(targetRouteIndex - 1);
+    return this.navigateToQuestion(targetIndex);
   }
 
   public async navigateToQuestion(index: number): Promise<boolean> {
@@ -474,13 +477,7 @@ export class QuizNavigationService {
 
   /** 0-based index of the question the router actually settled on (the requested one unless a guard redirected). */
   private resolveLandedQuestionIndex(requestedIndex: number): number {
-    const match = /\/quiz\/question\/[^/?#]+\/(\d+)/.exec(
-      this.router.url ?? ''
-    );
-    const landedRoute = match ? Number.parseInt(match[1], 10) : NaN;
-    return Number.isFinite(landedRoute) && landedRoute >= 1
-      ? landedRoute - 1
-      : requestedIndex;
+    return landedQuestionIndex(this.router.url, requestedIndex);
   }
 
   private async performRouterNavigation(index: number): Promise<boolean> {
@@ -490,7 +487,7 @@ export class QuizNavigationService {
     this.quizId = quizId;
     this.quizService.setQuizId(quizId);
 
-    const routeUrl = `/quiz/question/${quizId}/${index + 1}`;
+    const routeUrl = questionRouteUrl(quizId, index);
     const currentUrl = this.router.url;
     const currentIndex = this.quizService.getCurrentQuestionIndex();
 
@@ -695,7 +692,7 @@ export class QuizNavigationService {
         }
       }
 
-      const routeUrl = `/quiz/question/${effectiveQuizId}/${index + 1}`;
+      const routeUrl = questionRouteUrl(effectiveQuizId, index);
       if (this.router.url === routeUrl) return true;
 
       const navSuccess = await this.router.navigateByUrl(routeUrl);
@@ -796,39 +793,21 @@ export class QuizNavigationService {
   }
 
   private readQuizIdFromRouterSnapshot(): string | null {
-    const direct = this.activatedRoute.snapshot.paramMap.get('quizId');
-    if (direct) return direct;
-
-    let snapshot: ActivatedRouteSnapshot | null =
-      this.router.routerState.snapshot.root;
-    while (snapshot) {
-      const value = snapshot.paramMap?.get('quizId');
-      if (value) return value;
-      snapshot = snapshot.firstChild ?? null;
-    }
-
-    return null;
+    return readQuizIdFromRoute(
+      this.activatedRoute.snapshot,
+      () => this.router.routerState.snapshot.root
+    );
   }
 
   private readQuestionIndexFromRouterSnapshot(): number {
-    const fromActiveRoute =
-      this.activatedRoute.snapshot.paramMap.get('questionIndex');
-    const parsedFromActiveRoute = Number.parseInt(fromActiveRoute ?? '', 10);
-    if (Number.isFinite(parsedFromActiveRoute) && parsedFromActiveRoute > 0) {
-      return parsedFromActiveRoute;
-    }
-
-    let snapshot: ActivatedRouteSnapshot | null =
-      this.router.routerState.snapshot.root;
-    while (snapshot) {
-      const value = snapshot.paramMap?.get('questionIndex');
-      const parsed = Number.parseInt(value ?? '', 10);
-      if (Number.isFinite(parsed) && parsed > 0) return parsed;
-      snapshot = snapshot.firstChild ?? null;
-    }
-
-    // Last-resort fallback to service index (0-based -> 1-based)
-    return (this.quizService.getCurrentQuestionIndex?.() ?? 0) + 1;
+    return (
+      readQuestionNumberFromRoute(
+        this.activatedRoute.snapshot,
+        () => this.router.routerState.snapshot.root
+      ) ??
+      // Last-resort fallback to service index (0-based -> 1-based)
+      (this.quizService.getCurrentQuestionIndex?.() ?? 0) + 1
+    );
   }
 
   public resetRenderStateBeforeNavigation(_targetIndex: number): void {
@@ -886,7 +865,7 @@ export class QuizNavigationService {
     this.quizCompleted = true;
 
     // Use correct route path: /quiz/results/:quizId (not just results/)
-    const routePath = `/quiz/results/${targetQuizId}`;
+    const routePath = resultsRouteUrl(targetQuizId);
 
     this.router
       .navigateByUrl(routePath)

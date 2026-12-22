@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { of } from 'rxjs';
 
 import { QuizNavigationService } from './quiz-navigation.service';
+import { QuizNavigationStateSyncService } from './quiz-navigation-state-sync.service';
 import { ExplanationTextService } from '@features/topic-quiz/session/services/explanation/explanation-text.service';
 import { NextButtonStateService } from '@features/topic-quiz/session/state/next-button-state.service';
 import { OptionLockStateService } from '@features/topic-quiz/session/state/option-lock-state.service';
@@ -82,6 +83,9 @@ const METHODS = new Set<string>([
   'quizState.clearInteractedThisVisit',
   'loader.clearQA',
   'loader.resetUI',
+  'quizState.setAnswered',
+  'timer.restartForQuestion',
+  'selected.captureRevisitDisplay',
   'loader.waitForDomStable',
   'loader.emitQuestionTextSafely',
   'selected.setAnswered',
@@ -119,6 +123,7 @@ describe('QuizNavigationService characterization', () => {
   let elapsed: number | null;
   let timerRunning: boolean;
   let currentIndex: number;
+  const sync = () => TestBed.inject(QuizNavigationStateSyncService);
 
   /** Position of the first router.navigateByUrl in the log (everything before it is the navigation preamble). */
   const navigateAt = (): number => log.indexOf('router.navigateByUrl');
@@ -365,7 +370,7 @@ describe('QuizNavigationService characterization', () => {
 
       await service.navigateToQuestion(2);
 
-      expect(before().slice(0, 9)).toEqual([
+      expect(before().slice(0, 10)).toEqual([
         'explanation.setShouldDisplayExplanation', // preamble: hide
         'quizState.clearInteractedThisVisit', // preamble: forget the interaction on the target
         'explanation.setShouldDisplayExplanation', // resetRenderStateBeforeNavigation (forced)
@@ -373,6 +378,7 @@ describe('QuizNavigationService characterization', () => {
         'explanation.closeAllGates',
         'quizState.setDisplayState',
         'quizState.setExplanationReady',
+        'selected.captureRevisitDisplay', // revisit capture of the source
         'quizState.setNavigating',
         'quizState.setLoading'
       ]);
@@ -817,7 +823,7 @@ describe('QuizNavigationService characterization', () => {
     function run(dest: number, quizImpl: Record<string, any> = {}) {
       setup({ quizImpl });
       currentIndex = 0;
-      (service as any).clearStaleNavigationState(dest);
+      sync().clearStaleNavigationState(dest);
       return {
         preserved: callsOf('selected.clearSelectionsForQuestion'),
         wiped: callsOf('quiz.clearAnswerStateAt').map((c) => c[0])
@@ -965,6 +971,157 @@ describe('QuizNavigationService characterization', () => {
 
       // destination 2 is not directly scored, but maps to original 0, which is
       expect(run(2, m.impl).preserved[1]).toEqual([2, true]);
+    });
+  });
+
+  describe('state sync: revisit capture, destination answered state, explanation reset', () => {
+    /** Display texts captured for the source question (the last capture). */
+    const captured = () => callsOf('selected.captureRevisitDisplay');
+
+    it('revisit capture: unions the live-signal texts and the selection history', () => {
+      setup();
+      currentIndex = 1;
+      selected.uiSelectedTextsForQuestion = () => new Set(['a', 'b']);
+      selected.getSelectionHistoryTextsForQuestion = () => ['b', 'c'];
+
+      sync().captureRevisitDisplayForSource(3);
+
+      expect(captured()).toEqual([[1, ['a', 'b', 'c']]]);
+    });
+
+    it('revisit capture: falls back to the selected options only when no text was found', () => {
+      setup();
+      currentIndex = 1;
+      selected.getSelectedOptionsForQuestion = () => [
+        { text: 'x', selected: true },
+        { text: 'y', highlight: true },
+        { text: 'z', showIcon: true },
+        { text: 'plain' },
+        { text: '', selected: true },
+        null
+      ];
+
+      sync().captureRevisitDisplayForSource(3);
+
+      expect(captured()).toEqual([[1, ['x', 'y', 'z']]]);
+
+      const spy = jest.fn(() => []);
+      selected.getSelectedOptionsForQuestion = spy;
+      selected.getSelectionHistoryTextsForQuestion = () => ['h'];
+      sync().captureRevisitDisplayForSource(3);
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('revisit capture: records an empty set when nothing was selected', () => {
+      setup();
+      currentIndex = 2;
+
+      sync().captureRevisitDisplayForSource(0);
+
+      expect(captured()).toEqual([[2, []]]);
+    });
+
+    it('revisit capture: does nothing for a negative source or the same question', () => {
+      setup();
+      currentIndex = -1;
+      sync().captureRevisitDisplayForSource(0);
+      currentIndex = 2;
+      sync().captureRevisitDisplayForSource(2);
+
+      expect(captured()).toEqual([]);
+    });
+
+    it('revisit capture: a failing read is swallowed', () => {
+      setup();
+      currentIndex = 1;
+      selected.uiSelectedTextsForQuestion = () => {
+        throw new Error('boom');
+      };
+
+      expect(() =>
+        sync().captureRevisitDisplayForSource(3)
+      ).not.toThrow();
+      expect(captured()).toEqual([]);
+    });
+
+    it('destination state: always restarts the timer first, then enables Next only when answered', () => {
+      setup();
+      quizState.isQuestionAnswered = () => true;
+
+      sync().applyDestinationAnsweredState(2);
+
+      expect(callsOf('timer.restartForQuestion')).toEqual([[2]]);
+      expect(callsOf('quizState.setAnswered')).toEqual([[true]]);
+      expect(callsOf('selected.setAnswered')).toEqual([[true, true]]);
+      inOrder([
+        'timer.restartForQuestion',
+        'quizState.setAnswered',
+        'selected.setAnswered'
+      ]);
+    });
+
+    it('destination state: an unanswered destination is restarted but never disabled', () => {
+      setup();
+      quizState.isQuestionAnswered = () => false;
+
+      sync().applyDestinationAnsweredState(2);
+
+      expect(callsOf('timer.restartForQuestion')).toEqual([[2]]);
+      expect(countOf('quizState.setAnswered')).toBe(0);
+      expect(countOf('selected.setAnswered')).toBe(0);
+    });
+
+    it('explanation + state reset: resets the explanation, shows question mode, clears the Q&A, in that order', () => {
+      setup();
+
+      sync().resetExplanationAndState();
+
+      expect(log).toEqual([
+        'explanation.resetExplanationState',
+        'quizState.setDisplayState',
+        'loader.clearQA'
+      ]);
+      expect(callsOf('quizState.setDisplayState')).toEqual([
+        [{ mode: 'question', answered: false }]
+      ]);
+    });
+
+    it('explanation display reset: forced hide, gates closed, text cleared, question mode, not ready', () => {
+      setup();
+      const questionToDisplaySig = { set: jest.fn() };
+      (service as any).quizQuestionLoaderService.questionToDisplaySig =
+        questionToDisplaySig;
+
+      service.resetRenderStateBeforeNavigation(3);
+
+      expect(log).toEqual([
+        'explanation.setShouldDisplayExplanation',
+        'explanation.setIsExplanationTextDisplayed',
+        'explanation.closeAllGates',
+        'quizState.setDisplayState',
+        'quizState.setExplanationReady'
+      ]);
+      expect(callsOf('explanation.setShouldDisplayExplanation')).toEqual([
+        [false, { force: true }]
+      ]);
+      expect(callsOf('explanation.setIsExplanationTextDisplayed')).toEqual([
+        [false]
+      ]);
+      expect(questionToDisplaySig.set).toHaveBeenCalledWith('');
+      expect(callsOf('quizState.setExplanationReady')).toEqual([[false]]);
+    });
+
+    it('explanation display reset: a failing question-text clear does not stop the rest', () => {
+      setup();
+      (service as any).quizQuestionLoaderService.questionToDisplaySig = {
+        set: () => {
+          throw new Error('boom');
+        }
+      };
+
+      service.resetRenderStateBeforeNavigation(0);
+
+      expect(countOf('quizState.setExplanationReady')).toBe(1);
     });
   });
 

@@ -407,7 +407,9 @@ export class IntroductionComponent implements OnInit {
     // (e.g. this component was destroyed and a different start flow began)
     // can never prematurely hide that newer attempt's overlay. Retained
     // immediately so the destroy hook can cancel exactly THIS attempt.
-    const spinner = this.startSpinner.showForStart();
+    const spinner = this.startSpinner.showForStart(undefined, {
+      label: $localize`Still loading the quiz…`
+    });
     this.currentSpinnerAttempt = spinner;
 
     try {

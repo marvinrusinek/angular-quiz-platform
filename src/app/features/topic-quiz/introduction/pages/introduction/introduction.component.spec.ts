@@ -724,6 +724,55 @@ describe('IntroductionComponent — Start Quiz spinner lifecycle (cold-start fix
 
     expect(spinner.visible()).toBe(false);
   });
+
+  // ── slow-start message ───────────────────────────────────────────────────
+  it('after 4 s of an unfinished start the spinner label (and so its live region) turns to the neutral "Still loading the quiz…"', async () => {
+    const started = component.onStartQuiz('typescript');
+    await jest.advanceTimersByTimeAsync(0);
+    expect(spinner.visible()).toBe(true);
+    expect(spinner.label()).toBe('Preparing quiz…');
+
+    await jest.advanceTimersByTimeAsync(3900);
+    expect(spinner.label()).toBe('Preparing quiz…'); // not yet
+
+    await jest.advanceTimersByTimeAsync(200);
+    expect(spinner.label()).toBe('Still loading the quiz…');
+    expect(spinner.label()).not.toMatch(/waking|server/i); // says only that it is slow, never why
+
+    prepareQuizSession$.next(FAKE_QUESTIONS);
+    await started;
+  });
+
+  it('a start that finishes before 4 s never shows the slow message, and leaves no timer behind', async () => {
+    const started = component.onStartQuiz('typescript');
+    prepareQuizSession$.next(FAKE_QUESTIONS);
+    await jest.advanceTimersByTimeAsync(1700);
+    await started;
+    expect(spinner.visible()).toBe(false);
+    expect(spinner.label()).toBe('Preparing quiz…');
+    await jest.advanceTimersByTimeAsync(10_000);
+    expect(spinner.label()).toBe('Preparing quiz…'); // the cancelled timer never fires
+  });
+
+  it('a failed start (timeout/error) ends with the overlay hidden and no pending slow-message timer', async () => {
+    const started = component.onStartQuiz('typescript');
+    prepareQuizSession$.next([]); // an empty result is the failure signal
+    await jest.advanceTimersByTimeAsync(1700);
+    await started;
+    expect(component.startFailed()).toBe(true);
+    expect(spinner.visible()).toBe(false);
+    expect(jest.getTimerCount()).toBe(0);
+  });
+
+  it('destroying the page mid-start cancels the overlay and its slow-message timer', async () => {
+    void component.onStartQuiz('typescript');
+    await jest.advanceTimersByTimeAsync(1000);
+    fixture.destroy();
+    await jest.advanceTimersByTimeAsync(10_000);
+    expect(spinner.visible()).toBe(false);
+    expect(spinner.label()).not.toBe('Still loading the quiz…');
+  });
+
 });
 
 /**

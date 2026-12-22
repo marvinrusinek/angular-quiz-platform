@@ -368,3 +368,62 @@ describe('CountUpDirective — follows its entrance, its input and its lifetime'
     expect(n.textContent).toBe(before);
   });
 });
+
+/**
+ * Forced-reflow guard. The first run used to WRITE (`show(0)`) and then READ (`getComputedStyle` for the entrance delay), once per counter, so
+ * each counter's read followed the previous counter's write and forced a synchronous style recalculation during the first render. The reads
+ * now all happen (earlyRead phase) before any counter writes.
+ */
+@Component({
+  standalone: true,
+  imports: [CountUpDirective],
+  template: `
+    <div class="stat"><span class="n" [aqpCountUp]="12" countUpFollows=".stat"></span></div>
+    <div class="stat"><span class="n" [aqpCountUp]="34" countUpFollows=".stat"></span></div>
+    <div class="stat"><span class="n" [aqpCountUp]="56" countUpFollows=".stat"></span></div>
+  `
+})
+class ThreeCountersHost {}
+
+describe('CountUpDirective: no read after a write on the first render', () => {
+  beforeEach(() => {
+    window.matchMedia = jest.fn().mockReturnValue({ matches: false } as MediaQueryList);
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+    TestBed.resetTestingModule();
+  });
+
+  it('every entrance-delay read (getComputedStyle) happens before any counter has been written', async () => {
+    TestBed.configureTestingModule({ imports: [ThreeCountersHost] });
+    const fixture = TestBed.createComponent(ThreeCountersHost);
+    const counters = (): HTMLElement[] => Array.from(fixture.nativeElement.querySelectorAll('.n'));
+    const writtenAtRead: boolean[] = [];
+    const real = window.getComputedStyle.bind(window);
+    jest.spyOn(window, 'getComputedStyle').mockImplementation((el: Element, pseudo?: string | null) => {
+      if ((el as HTMLElement).classList?.contains('stat')) {
+        writtenAtRead.push(counters().some((c) => c.textContent !== ''));
+      }
+      return real(el, pseudo);
+    });
+
+    fixture.detectChanges();
+    await new Promise((r) => setTimeout(r, 0));
+
+    expect(writtenAtRead.length).toBe(3); // one read per counter
+    expect(writtenAtRead).toEqual([false, false, false]); // none of them after a write
+    expect(counters().map((c) => c.textContent)).toEqual(['0', '0', '0']); // and the counters still start from 0
+  });
+
+  it('reduced motion still shows the final values at once, with no entrance-delay read', async () => {
+    window.matchMedia = jest.fn().mockReturnValue({ matches: true } as MediaQueryList);
+    TestBed.configureTestingModule({ imports: [ThreeCountersHost] });
+    const fixture = TestBed.createComponent(ThreeCountersHost);
+    const spy = jest.spyOn(window, 'getComputedStyle');
+    fixture.detectChanges();
+    await new Promise((r) => setTimeout(r, 0));
+    const stats = Array.from(fixture.nativeElement.querySelectorAll('.n')) as HTMLElement[];
+    expect(stats.map((c) => c.textContent)).toEqual(['12', '34', '56']);
+    expect(spy.mock.calls.filter(([el]) => (el as HTMLElement).classList?.contains('stat')).length).toBe(0);
+  });
+});

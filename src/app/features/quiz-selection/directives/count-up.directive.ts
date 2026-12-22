@@ -55,9 +55,14 @@ export class CountUpDirective {
 
   constructor() {
     // afterNextRender only runs in the browser, so DOM/window APIs are safe here.
-    afterNextRender(() => {
-      this.rendered = true;
-      this.run(this.target(), true);
+    // Two phases: every counter's style READ (earlyRead) runs before any counter's WRITE. Reading after a write (the old order: `show(0)` then
+    // getComputedStyle) forced a synchronous style recalculation for each counter during the first render.
+    afterNextRender({
+      earlyRead: () => this.readFirstWait(),
+      write: (wait) => {
+        this.rendered = true;
+        this.run(this.target(), true, wait);
+      }
     });
 
     // Later changes of the target (asynchronously arriving statistics). The first run above reads the latest value itself.
@@ -77,7 +82,23 @@ export class CountUpDirective {
     return Math.round(this.aqpCountUp() ?? 0);
   }
 
-  private run(target: number, first: boolean): void {
+  /**
+   * The wait before the FIRST count (the followed entrance animation's CSS delay plus `countUpDelay`), computed in the read phase so that
+   * `getComputedStyle` never follows a DOM write. 0 when nothing will animate (reduced motion, or nothing to count), exactly as `run` decides.
+   */
+  private readFirstWait(): number {
+    if (this.prefersReducedMotion() || this.target() <= 0) return 0;
+    return this.entranceDelayMs() + this.countUpDelay();
+  }
+
+  private prefersReducedMotion(): boolean {
+    return (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true
+    );
+  }
+
+  private run(target: number, first: boolean, firstWait?: number): void {
     if (this.destroyed) return;
     if (!first && target === this.lastTarget) return;
     this.lastTarget = target;
@@ -85,11 +106,7 @@ export class CountUpDirective {
 
     const node = this.el.nativeElement;
 
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true;
-
-    if (prefersReduced || target <= 0) {
+    if (this.prefersReducedMotion() || target <= 0) {
       this.show(target);
       return;
     }
@@ -97,10 +114,12 @@ export class CountUpDirective {
     const from = first ? 0 : this.shown;
     if (from === target) return;
 
+    // The wait was READ before this write (see the constructor); a first run that did not come through the read phase computes it here, still
+    // before the write.
+    const wait = first ? (firstWait ?? this.entranceDelayMs() + this.countUpDelay()) : 0;
+
     // Show the starting number while waiting for this cell's turn.
     if (first) this.show(0);
-
-    const wait = first ? this.entranceDelayMs() + this.countUpDelay() : 0;
     if (wait > 0) {
       this.timer = setTimeout(() => {
         this.timer = null;

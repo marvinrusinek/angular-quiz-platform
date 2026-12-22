@@ -75,6 +75,8 @@ export class QuizStartSpinnerService {
   // caller's real work finishes — preserves the original polished-transition
   // feel for the common (warm) case.
   private static readonly MINIMUM_MS = 1600;
+  /** How long a start may take before its label turns to the neutral "still loading" text (when the caller supplies one). */
+  static readonly SLOW_AFTER_MS = 4000;
   private static readonly DEFAULT_LABEL = $localize`Preparing quiz…`;
 
   private readonly _visible = signal(false);
@@ -89,16 +91,19 @@ export class QuizStartSpinnerService {
   private timer: ReturnType<typeof setTimeout> | null = null;
   /** Bumped by every showForStart() call, and by a handle's own forceCancel() — supersedes whatever came before. */
   private generation = 0;
+  private slowTimer: ReturnType<typeof setTimeout> | null = null;
 
   /**
    * Show the overlay for a NEW start attempt, superseding any previous one.
    * Returns a handle scoped to exactly this attempt.
    */
   showForStart(
-    label: string = QuizStartSpinnerService.DEFAULT_LABEL
+    label: string = QuizStartSpinnerService.DEFAULT_LABEL,
+    slow?: { readonly label: string; readonly afterMs?: number }
   ): QuizStartSpinnerHandle {
     this._label.set(label);
     this._visible.set(true);
+    this.clearSlowTimer();
 
     if (this.timer !== null) {
       clearTimeout(this.timer);
@@ -111,12 +116,22 @@ export class QuizStartSpinnerService {
 
     const owns = (): boolean => this.generation === myGeneration;
 
+    // A slow start: if THIS attempt is still showing after `afterMs`, the label (and so the persistent live region that speaks it) becomes the
+    // neutral `slow.label`. It says only that loading is taking a while, never why. Cleared with the overlay, on cancel and on the next attempt.
+    if (slow) {
+      this.slowTimer = setTimeout(() => {
+        this.slowTimer = null;
+        if (owns() && this._visible()) this._label.set(slow.label);
+      }, slow.afterMs ?? QuizStartSpinnerService.SLOW_AFTER_MS);
+    }
+
     const maybeHide = (): void => {
       // A superseded attempt (a newer showForStart(), or another handle's
       // forceCancel(), has since bumped the generation) must never touch
       // the CURRENT overlay — this is what makes a stale hide() harmless.
       if (!owns()) return;
       if (!minimumElapsed || !hideRequested) return;
+      this.clearSlowTimer();
       this._visible.set(false);
     };
 
@@ -142,8 +157,16 @@ export class QuizStartSpinnerService {
           clearTimeout(this.timer);
           this.timer = null;
         }
+        this.clearSlowTimer();
         this._visible.set(false);
       }
     };
+  }
+
+  private clearSlowTimer(): void {
+    if (this.slowTimer !== null) {
+      clearTimeout(this.slowTimer);
+      this.slowTimer = null;
+    }
   }
 }

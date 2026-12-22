@@ -179,4 +179,48 @@ describe('QuizStartSpinnerService', () => {
       expect(service.visible()).toBe(false);
     });
   });
+
+  describe('slow-start label', () => {
+    const SLOW = { label: 'Still loading the quiz…' };
+
+    it('turns the label to the slow text after 4 s while the attempt is still showing, and is silent before that', async () => {
+      service.showForStart('Preparing quiz…', SLOW);
+      await jest.advanceTimersByTimeAsync(3999);
+      expect(service.label()).toBe('Preparing quiz…');
+      await jest.advanceTimersByTimeAsync(1);
+      expect(service.label()).toBe('Still loading the quiz…');
+    });
+
+    it('an attempt that hides first never shows it, and no timer is left', async () => {
+      const handle = service.showForStart('Preparing quiz…', SLOW);
+      await jest.advanceTimersByTimeAsync(1600);
+      handle.hide();
+      expect(service.visible()).toBe(false);
+      expect(jest.getTimerCount()).toBe(0);
+      await jest.advanceTimersByTimeAsync(10_000);
+      expect(service.label()).toBe('Preparing quiz…');
+    });
+
+    it('forceCancel (a destroyed page) clears the pending slow-label timer too', async () => {
+      const handle = service.showForStart('Preparing quiz…', SLOW);
+      handle.forceCancel();
+      expect(jest.getTimerCount()).toBe(0);
+      await jest.advanceTimersByTimeAsync(10_000);
+      expect(service.label()).toBe('Preparing quiz…');
+    });
+
+    it('a newer attempt supersedes the older slow timer and keeps its own label until its own 4 s', async () => {
+      service.showForStart('Preparing quiz…', SLOW);
+      await jest.advanceTimersByTimeAsync(3000);
+      service.showForStart('Preparing Interview…'); // no slow label for this one
+      await jest.advanceTimersByTimeAsync(5000);
+      expect(service.label()).toBe('Preparing Interview…'); // the superseded attempt's timer did not rewrite it
+    });
+
+    it('callers that pass no slow label (the Interview builder) are unchanged', async () => {
+      service.showForStart('Preparing Interview…');
+      await jest.advanceTimersByTimeAsync(20_000);
+      expect(service.label()).toBe('Preparing Interview…');
+    });
+  });
 });

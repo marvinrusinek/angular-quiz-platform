@@ -412,17 +412,19 @@ npm install</code></pre>
 
 <h2>🗺️ Roadmap</h2>
 
-<p>Planned improvements focus on maintainability, accessibility, performance, and advanced Angular development.</p>
+<p>Planned improvements focus on maintainability, accessibility, performance, user experience, and advanced Angular development.</p>
 
 <ul>
-  <li><strong>Architecture:</strong> Continue decomposing large Topic Quiz services, reducing coupling, and strengthening component and service boundaries.</li>
+  <li><strong>Architecture:</strong> Continue decomposing large components and services, reducing coupling, improving type safety, and maintaining zero circular dependencies.</li>
   <li><strong>Accessibility:</strong> Improve Windows Narrator compatibility, keyboard navigation, focus management, and accessible animations.</li>
-  <li><strong>Interview Analytics:</strong> Expand performance insights and personalized practice recommendations.</li>
+  <li><strong>UI/UX:</strong> Modernize component layouts, refine responsive designs, and improve visual consistency across the platform.</li>
+  <li><strong>Performance:</strong> Optimize application startup, quiz loading, image delivery, rendering, and bundle sizes.</li>
+  <li><strong>Interview Analytics:</strong> Expand performance insights, personalized practice recommendations, and persistent historical answer reviews.</li>
   <li><strong>Quiz Content:</strong> Add advanced Angular questions, practical code examples, and real-world scenarios.</li>
-  <li><strong>Angular APIs:</strong> Evaluate Resource APIs (<code>resource()</code>, <code>rxResource()</code>, <code>httpResource()</code>) and appropriate reactive patterns.</li>
-  <li><strong>API Documentation:</strong> Evaluate OpenAPI/Swagger for the Node/Express and Spring Boot REST APIs.</li>
-  <li><strong>Backend Architecture:</strong> Evaluate service boundaries, API Model-Adapter patterns, and selective microservice improvements.</li>
-  <li><strong>Quality:</strong> Expand automated accessibility, security, performance, and regression testing.</li>
+  <li><strong>Angular APIs:</strong> Continue adopting modern Angular APIs, Signals, and appropriate reactive state management patterns.</li>
+  <li><strong>API Documentation:</strong> Maintain OpenAPI specifications, strengthen API contract validation, and improve developer documentation.</li>
+  <li><strong>Backend Architecture:</strong> Refine service boundaries, API Model-Adapter patterns, and evaluate selective microservice opportunities, including dedicated search functionality.</li>
+  <li><strong>Quality:</strong> Expand automated accessibility, security, performance, integration, and regression testing.</li>
 </ul>
 
 <hr>

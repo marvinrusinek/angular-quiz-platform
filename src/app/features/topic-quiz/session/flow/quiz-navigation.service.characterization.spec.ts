@@ -91,6 +91,7 @@ const METHODS = new Set<string>([
   'quiz.resetScore',
   'quiz.clearAllAnswerState',
   'quiz.setQuizId',
+  'quiz.clearAnswerStateAt',
   'quiz.setCurrentQuestionIndex',
   'quiz.setCurrentQuestion',
   'quiz.updateBadgeText',
@@ -139,6 +140,7 @@ describe('QuizNavigationService characterization', () => {
       routerUrl?: string;
       navigate?: (url: string) => Promise<boolean>;
       landOn?: (url: string) => string;
+      quizImpl?: Record<string, any>;
       quizId?: string;
       route?: Record<string, string | null>;
     } = {}
@@ -173,7 +175,8 @@ describe('QuizNavigationService characterization', () => {
       answers: [1],
       getCurrentQuestionIndex: () => currentIndex,
       getQuestionByIndex: (i: number) => of(QUESTIONS[i]),
-      getActiveQuiz: () => ({ questions: QUESTIONS })
+      getActiveQuiz: () => ({ questions: QUESTIONS }),
+      ...opts.quizImpl
     });
     timer = collaborator('timer', {
       elapsedTimeSig: () => elapsed,
@@ -806,6 +809,162 @@ describe('QuizNavigationService characterization', () => {
       quizService.quizId = '';
 
       expect(service.resolveEffectiveQuizId()).toBe('q');
+    });
+  });
+
+  describe('stale-state clearing: was the question scored correct (original vs shuffled index)', () => {
+    /** Runs the stale-state clearing from source question 0 to the destination; returns what it did. */
+    function run(dest: number, quizImpl: Record<string, any> = {}) {
+      setup({ quizImpl });
+      currentIndex = 0;
+      (service as any).clearStaleNavigationState(dest);
+      return {
+        preserved: callsOf('selected.clearSelectionsForQuestion'),
+        wiped: callsOf('quiz.clearAnswerStateAt').map((c) => c[0])
+      };
+    }
+    const shuffled = (map: (q: string, i: number) => unknown, extra = {}) => {
+      const toOriginalIndex = jest.fn(map);
+      const impl: Record<string, any> = {
+        isShuffleEnabled: () => true,
+        shuffledQuestions: QUESTIONS,
+        scoringService: { quizShuffleService: { toOriginalIndex } },
+        ...extra
+      };
+      return { impl, toOriginalIndex };
+    };
+    const neither = [
+      [0, false],
+      [2, false]
+    ];
+
+    it('unshuffled: a question scored under its own index keeps its selection history; others are cleared and wiped', () => {
+      const r = run(2, { questionCorrectness: new Map([[0, true]]) });
+
+      expect(r.preserved).toEqual([
+        [0, true], // source question was scored correct
+        [2, false] // destination was not
+      ]);
+      // the destination is wiped (not scored); the scored source is not
+      expect(r.wiped).toEqual([2]);
+    });
+
+    it('a destination scored correct is neither cleared of history nor wiped', () => {
+      const r = run(2, { questionCorrectness: new Map([[2, true]]) });
+
+      expect(r.preserved).toEqual([
+        [0, false],
+        [2, true]
+      ]);
+      expect(r.wiped).toEqual([0]);
+    });
+
+    it('with no scoring data at all, nothing counts as scored and nothing throws', () => {
+      for (const questionCorrectness of [undefined, null, new Map()]) {
+        const r = run(2, { questionCorrectness });
+        expect(r.preserved).toEqual(neither);
+        expect(r.wiped).toEqual([2, 0]);
+      }
+    });
+
+    it('shuffled: a display index is mapped to its ORIGINAL index before the scoring check', () => {
+      const { impl, toOriginalIndex } = shuffled((_q, i) => (i === 2 ? 1 : 3), {
+        questionCorrectness: new Map([[1, true]]) // original 1 scored
+      });
+
+      const r = run(2, impl);
+
+      expect(toOriginalIndex).toHaveBeenCalledWith('q', 2);
+      expect(toOriginalIndex).toHaveBeenCalledWith('q', 0);
+      expect(r.preserved).toEqual([
+        [0, false], // display 0 -> original 3, not scored
+        [2, true] // display 2 -> original 1, scored
+      ]);
+      expect(r.wiped).toEqual([0]);
+    });
+
+    it('a direct hit on the display index wins without any mapping', () => {
+      const { impl, toOriginalIndex } = shuffled(() => 99, {
+        questionCorrectness: new Map([
+          [0, true],
+          [2, true]
+        ])
+      });
+
+      const r = run(2, impl);
+
+      expect(toOriginalIndex).not.toHaveBeenCalled();
+      expect(r.preserved).toEqual([
+        [0, true],
+        [2, true]
+      ]);
+      expect(r.wiped).toEqual([]);
+    });
+
+    it('the mapping is used only when shuffling is on AND shuffled questions exist', () => {
+      const off = shuffled(() => 1, {
+        questionCorrectness: new Map([[1, true]])
+      });
+      off.impl['isShuffleEnabled'] = () => false;
+      expect(run(2, off.impl).preserved).toEqual(neither);
+      expect(off.toOriginalIndex).not.toHaveBeenCalled();
+
+      const empty = shuffled(() => 1, {
+        questionCorrectness: new Map([[1, true]])
+      });
+      empty.impl['shuffledQuestions'] = [];
+      expect(run(2, empty.impl).preserved).toEqual(neither);
+      expect(empty.toOriginalIndex).not.toHaveBeenCalled();
+    });
+
+    it('the quiz id for the mapping comes from the service, else lastQuizId in storage, else no mapping', () => {
+      const a = shuffled(() => 1, {
+        quizId: '',
+        questionCorrectness: new Map([[1, true]])
+      });
+      localStorage.setItem('lastQuizId', 'last');
+      expect(run(2, a.impl).preserved[1]).toEqual([2, true]);
+      expect(a.toOriginalIndex).toHaveBeenCalledWith('last', 2);
+
+      localStorage.removeItem('lastQuizId');
+      const b = shuffled(() => 1, {
+        quizId: '',
+        questionCorrectness: new Map([[1, true]])
+      });
+      expect(run(2, b.impl).preserved).toEqual(neither);
+      expect(b.toOriginalIndex).not.toHaveBeenCalled();
+    });
+
+    it('an unusable mapping (null, negative, not a number, throwing, no scoring service) counts as not scored', () => {
+      for (const mapped of [null, undefined, -1, 'x']) {
+        const m = shuffled(() => mapped as never, {
+          questionCorrectness: new Map([[1, true]])
+        });
+        expect(run(2, m.impl).preserved).toEqual(neither);
+      }
+
+      const boom = shuffled(
+        () => {
+          throw new Error('mapping failed');
+        },
+        { questionCorrectness: new Map([[1, true]]) }
+      );
+      expect(run(2, boom.impl).preserved).toEqual(neither);
+
+      const none = shuffled(() => 1, {
+        questionCorrectness: new Map([[1, true]])
+      });
+      none.impl['scoringService'] = undefined;
+      expect(run(2, none.impl).preserved).toEqual(neither);
+    });
+
+    it('a mapped original index of 0 is valid (it is "not negative")', () => {
+      const m = shuffled(() => 0, {
+        questionCorrectness: new Map([[0, true]])
+      });
+
+      // destination 2 is not directly scored, but maps to original 0, which is
+      expect(run(2, m.impl).preserved[1]).toEqual([2, true]);
     });
   });
 

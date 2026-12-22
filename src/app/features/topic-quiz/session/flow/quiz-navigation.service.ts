@@ -40,6 +40,7 @@ import {
   resolveQuizId,
   resultsRouteUrl
 } from './quiz-navigation.routing';
+import { isQuestionScoredAt } from './quiz-navigation.scoring';
 
 @Service()
 export class QuizNavigationService {
@@ -350,6 +351,35 @@ export class QuizNavigationService {
     }
   }
 
+  /**
+   * Whether a question was scored correct, by display index
+   * (see isQuestionScoredAt).
+   */
+  private isQuestionScored(index: number): boolean {
+    return isQuestionScoredAt(index, {
+      correctness: this.quizService.questionCorrectness,
+      isShuffled: () =>
+        !!this.quizService.isShuffleEnabled?.() &&
+        (this.quizService.shuffledQuestions?.length ?? 0) > 0,
+      quizId: () => this.quizService.quizId || '',
+      lastQuizId: () => this.readLastQuizId(),
+      toOriginalIndex: (quizId, displayIndex) =>
+        this.quizService.scoringService?.quizShuffleService?.toOriginalIndex?.(
+          quizId,
+          displayIndex
+        )
+    });
+  }
+
+  private readLastQuizId(): string {
+    try {
+      return localStorage.getItem('lastQuizId') || '';
+    } catch (err: unknown) {
+      swallow('quiz-navigation.service.ts', err);
+      return '';
+    }
+  }
+
   private clearStaleNavigationState(index: number): void {
     const isResolved = (idx: number) =>
       this.optionLockState.isQuestionLocked(idx);
@@ -358,40 +388,7 @@ export class QuizNavigationService {
     // Whether a question was actually scored correct (questionCorrectness).
     // In shuffled mode questionCorrectness is keyed by ORIGINAL index (set by
     // scoreDirectly), so map display→original before checking.
-    const _isScoredAt = (idx: number): boolean => {
-      if (this.quizService.questionCorrectness?.get?.(idx) === true)
-        return true;
-      try {
-        const qs: any = this.quizService;
-        const isShuf =
-          qs?.isShuffleEnabled?.() && qs?.shuffledQuestions?.length > 0;
-        if (isShuf) {
-          let eqId = qs?.quizId || '';
-          if (!eqId) {
-            try {
-              eqId = localStorage.getItem('lastQuizId') || '';
-            } catch (err: unknown) {
-              swallow('quiz-navigation.service.ts', err);
-            }
-          }
-          if (eqId) {
-            const origIdx =
-              qs?.scoringService?.quizShuffleService?.toOriginalIndex?.(
-                eqId,
-                idx
-              );
-            if (typeof origIdx === 'number' && origIdx >= 0) {
-              return (
-                this.quizService.questionCorrectness?.get?.(origIdx) === true
-              );
-            }
-          }
-        }
-      } catch (err: unknown) {
-        swallow('quiz-navigation.service.ts', err); /* ignore */
-      }
-      return false;
-    };
+    const _isScoredAt = (idx: number): boolean => this.isQuestionScored(idx);
 
     // Clear stale selections on both source AND destination. Always run the full
     // clear (unlock options, wipe per-question sessionStorage, push the reactive

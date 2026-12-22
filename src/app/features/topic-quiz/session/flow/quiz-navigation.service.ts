@@ -79,6 +79,30 @@ export class QuizNavigationService {
     if (this.directEntryIndexSig() !== null) this.directEntryIndexSig.set(null);
   }
 
+  /**
+   * The shared start of every navigation, in this order: flag the arrival as a revisit-style navigation (the display pipeline reads
+   * it to show question text, not the FET), end direct-entry, then optionally hide the explanation and forget the "interacted this
+   * visit" mark of the destination question. Each caller keeps its own error handling around the call.
+   */
+  private beginNavigation(
+    opts: { hideExplanation?: boolean; clearInteractedAt?: number } = {}
+  ): void {
+    this.isNavigatingToPreviousSig.set(true);
+    this.clearDirectEntry();
+    if (opts.hideExplanation) {
+      this.explanationTextService.setShouldDisplayExplanation(false);
+    }
+    if (opts.clearInteractedAt !== undefined) {
+      this.quizStateService.clearInteractedThisVisit(opts.clearInteractedAt);
+    }
+  }
+
+  /** Records the timer's current elapsed time (0 when none) against a question index. */
+  private recordCurrentElapsed(index: number): void {
+    const elapsed = this.timerService.elapsedTimeSig() ?? 0;
+    this.timerService.recordElapsed(index, elapsed);
+  }
+
   // ── properties ──────────────────────────────────────────────────
   private quizId = '';
 
@@ -116,8 +140,7 @@ export class QuizNavigationService {
     const currentIndex = this.quizService.getCurrentQuestionIndex();
     if (currentIndex >= 0) {
       // Get elapsed time from the timer's current value if not already stored
-      const currentElapsed = this.timerService.elapsedTimeSig() ?? 0;
-      this.timerService.recordElapsed(currentIndex, currentElapsed);
+      this.recordCurrentElapsed(currentIndex);
     }
 
     try {
@@ -134,16 +157,12 @@ export class QuizNavigationService {
 
   public async advanceToPreviousQuestion(): Promise<boolean> {
     // Signal backward navigation so display pipeline suppresses FET
-    this.isNavigatingToPreviousSig.set(true);
-    this.clearDirectEntry();
+    this.beginNavigation();
 
     try {
       // Do not wipe everything; only clear transient display flags if necessary
       this.quizStateService.setLoading(false);
 
-      // Clear only ephemeral fields (no deep reset)
-      (this as any).displayExplanation = false;
-      (this as any).explanationToDisplay = '';
       this.explanationTextService.setShouldDisplayExplanation(false);
     } catch (err: unknown) {
       swallow('quiz-navigation.service.ts', err);
@@ -184,15 +203,10 @@ export class QuizNavigationService {
       // displayText pipeline reads it (resolveDisplayText) to render question
       // text instead of the FET. Setting it here for EVERY navigation is what
       // makes dots and Next behave like ArrowLeft/Previous.
-      this.isNavigatingToPreviousSig.set(true);
-      this.clearDirectEntry();
-      (this as any).displayExplanation = false;
-      (this as any).explanationToDisplay = '';
-      this.explanationTextService.setShouldDisplayExplanation(false);
       // Arriving at a question is a fresh visit: drop any "interacted this visit"
       // mark for it so a previously-answered question shows its question text on
       // return (re-set only when the user clicks again this visit).
-      this.quizStateService.clearInteractedThisVisit(index);
+      this.beginNavigation({ hideExplanation: true, clearInteractedAt: index });
     } catch (err: unknown) {
       swallow('quiz-navigation.service.ts', err);
     }
@@ -604,9 +618,7 @@ export class QuizNavigationService {
       // question text correctly, historical picks and all, exactly like any
       // other revisit) without forcing its reveal back open the instant the
       // question is merely landed on again.
-      this.isNavigatingToPreviousSig.set(true);
-      this.clearDirectEntry();
-      this.quizStateService.clearInteractedThisVisit(index);
+      this.beginNavigation({ clearInteractedAt: index });
 
       // Fresh start guard: entering Q1 from intro/start should never reuse stale
       // same-tab score or selection state.
@@ -856,8 +868,7 @@ export class QuizNavigationService {
   recordElapsedAndGoToResults(currentQuestionIndex: number): void {
     const idx =
       this.quizService.getCurrentQuestionIndex?.() ?? currentQuestionIndex;
-    const elapsed = this.timerService.elapsedTimeSig() ?? 0;
-    if (idx != null) this.timerService.recordElapsed(idx, elapsed);
+    if (idx != null) this.recordCurrentElapsed(idx);
     if (this.timerService.isTimerRunning) {
       this.timerService.stopTimer(() => {}, { force: true });
     }

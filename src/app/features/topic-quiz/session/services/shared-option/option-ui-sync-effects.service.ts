@@ -134,13 +134,22 @@ export class OptionUiSyncEffectsService {
           .some((b) => b?._autoRevealedCorrect || b?._timerExpiredStamped)
       );
       if (hasProtectedReveal) return;
+      const replaced = untracked(() => host.optionBindings()) !== v;
       host.optionBindings.set(v);
 
       // These bindings belong to the question their source says. Record it, so
       // an earlier visit's stamp cannot make them look like the active
-      // question's. With no known source the stamp is left as it was.
+      // question's.
+      //
+      // With NO known source, a REPLACEMENT array is of unknown identity, and
+      // the stamp left over from the bindings it replaced says nothing about it
+      // (it could even equal the active question while holding another's
+      // options, e.g. two True/False questions). Clear it so nothing is
+      // published until the bindings are stamped for a question. The same
+      // array arriving again changes nothing, so its stamp stands.
       const owner = untracked(() => host.optionBindingsOwnerInput());
       if (owner != null) host.optionBindingsQuestionIndex.set(owner);
+      else if (replaced) host.optionBindingsQuestionIndex.set(null);
     }
   }
 

@@ -507,13 +507,28 @@ describe('bindings pushed by the parent carry their source question', () => {
     expect(calls).toEqual([[1, ['False']]]);
   });
 
-  it('with an unknown source the stamp is left as it was', () => {
-    const { host } = makeHost(trueFalse('True'), null, 3, 0);
+  it('replacement bindings of UNKNOWN source clear the stamp, so a stale one cannot authorize them', () => {
+    // Stale stamp 1 from an earlier Q2 visit; unknown-source Q1 bindings arrive
+    // and then Q2 (identical True/False options) becomes active.
+    for (const owner of [null, undefined]) {
+      const { host, calls } = makeHost(trueFalse('True'), owner, 1, 0);
+      install(host);
+      expect(host.optionBindingsQuestionIndex()).toBeNull();
+
+      host.getActiveQuestionIndex = () => 1;
+      sync(host);
+      expect(calls).toEqual([]);
+    }
+  });
+
+  it('the same bindings array arriving again keeps its stamp, even with an unknown source', () => {
+    const pushed = trueFalse('True');
+    const { host } = makeHost(pushed, null, 0, 0);
+    host.optionBindings.set(pushed);
+
     install(host);
-    expect(host.optionBindingsQuestionIndex()).toBe(3);
-    const undef = makeHost(trueFalse('True'), undefined, 4, 0);
-    install(undef.host);
-    expect(undef.host.optionBindingsQuestionIndex()).toBe(4);
+
+    expect(host.optionBindingsQuestionIndex()).toBe(0);
   });
 
   it('installs the pushed bindings themselves', () => {

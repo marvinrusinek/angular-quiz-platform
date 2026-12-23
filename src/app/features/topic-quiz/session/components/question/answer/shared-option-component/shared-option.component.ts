@@ -495,17 +495,6 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
     return this.orchestrator.runGetOptionClasses(this, binding);
   }
 
-  // Returns cursor style for option - 'not-allowed' for disabled/incorrect
-  // options or when timer expired
-  public getOptionCursor(binding: OptionBindings, index: number): string {
-    return this.optionService.getOptionCursor(
-      binding,
-      index,
-      this.isDisabled(binding, index),
-      this.timerExpiredForQuestion()
-    );
-  }
-
   public computeDisabledState(option: Option, index: number): boolean {
     return this.orchestrator.runComputeDisabledState(this, option, index);
   }
@@ -601,10 +590,6 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
     );
   }
 
-  handleBackwardNavigationOptionClick(option: Option, index: number): void {
-    this.clickService.handleBackwardNavigationOptionClick(this, option, index);
-  }
-
   public resetUIForNewQuestion(): void {
     this.orchestrator.runResetUIForNewQuestion(this);
   }
@@ -619,10 +604,6 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
 
   public generateOptionBindings(): void {
     this.bindingService.generateOptionBindings(this);
-  }
-
-  public hydrateOptionsFromSelectionState(): void {
-    this.bindingService.hydrateOptionsFromSelectionState(this);
   }
 
   getFeedbackBindings(option: Option, idx: number): FeedbackProps {
@@ -644,20 +625,12 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
     );
   }
 
-  isSelectedOption(option: Option): boolean {
-    return this.selectedOptionId() === option.optionId;
-  }
-
   ensureOptionIds(): void {
     this.orchestrator.runEnsureOptionIds(this);
   }
 
   public shouldShowIcon(option: Option, i: number): boolean {
     return this.orchestrator.runShouldShowIcon(this, option, i);
-  }
-
-  shouldShowFeedbackFor(b: OptionBindings): boolean {
-    return this.optionFeedbackDisplay.shouldShowFeedbackFor(this, b);
   }
 
   public canDisplayOptions(): boolean {
@@ -766,7 +739,7 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
   runOptionContentClick(
     binding: OptionBindings,
     index: number,
-    event: any
+    event: MouseEvent | MatCheckboxChange | MatRadioChange
   ): void {
     this.clickService.runOptionContentClick(this, binding, index, event);
   }

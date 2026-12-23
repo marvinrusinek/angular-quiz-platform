@@ -560,14 +560,6 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
     this.bindingService.setOptionBindingsIfChanged(this, newOptions);
   }
 
-  getOptionDisplayText(option: Option, idx: number): string {
-    return this.optionService.getOptionDisplayText(option, idx);
-  }
-
-  public getOptionIcon(binding: OptionBindings, i: number): string {
-    return this.optionService.getOptionIcon(binding, i);
-  }
-
   public getOptionClasses(binding: OptionBindings): { [key: string]: boolean } {
     return this.orchestrator.runGetOptionClasses(this, binding);
   }
@@ -583,12 +575,6 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
     );
   }
 
-  // Decide if an option should be disabled, only checks disabledOptionsPerQuestion
-  // Map. All actual disabling decisions are made in onOptionContentClick
-  public shouldDisableOption(binding: OptionBindings): boolean {
-    return this.orchestrator.runShouldDisableOption(this, binding);
-  }
-
   public computeDisabledState(option: Option, index: number): boolean {
     return this.orchestrator.runComputeDisabledState(this, option, index);
   }
@@ -598,22 +584,6 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
     // Return the pre-computed state from the binding snapshot if available/trusted,
     // otherwise re-compute for robust click guarding.
     return this.computeDisabledState(binding.option, index);
-  }
-
-  public onOptionInteraction(
-    binding: OptionBindings,
-    index: number,
-    event: MouseEvent
-  ): void {
-    this.orchestrator.runOnOptionInteraction(this, binding, index, event);
-  }
-
-  public onOptionChanged(
-    binding: OptionBindings,
-    index: number,
-    event: MatCheckboxChange | MatRadioChange
-  ): void {
-    this.updateOptionAndUI(binding, index, event);
   }
 
   public updateOptionAndUI(

@@ -1,3 +1,5 @@
+import { QuestionType } from '@shared/models';
+
 import { SharedOptionComponent } from './shared-option.component';
 
 /**
@@ -236,5 +238,138 @@ describe('the revisit snapshot carries real prior picks', () => {
     const submitted = publish(afterAutoReveal(), new Set<string>());
 
     expect(submitted).toEqual(['DI always leads to perf gains']);
+  });
+});
+
+/**
+ * The guards, the single-answer rule and the failure path around the
+ * publisher. Characterized before the selection logic moved out of the
+ * component, so the same expectations hold on both sides of that move.
+ */
+describe('syncUiSelectedTexts: what is published, and when', () => {
+  const sel = (text: string, over: Partial<Binding['option']> = {}): Binding => ({
+    isSelected: true,
+    option: { text, selected: true, highlight: true, ...over }
+  });
+  const leftover = (text: string): Binding => ({
+    isSelected: false,
+    option: { text, selected: false, highlight: true }
+  });
+  const idle = (text: string): Binding => ({
+    isSelected: false,
+    option: { text, selected: false, highlight: false }
+  });
+
+  /** Runs the real method; `published` is null when nothing was published. */
+  function run(
+    bindings: Binding[],
+    opts: {
+      type?: QuestionType;
+      active?: number;
+      stampedFor?: number | null;
+      snapshot?: ReadonlySet<string>;
+      snapshotThrows?: boolean;
+    } = {}
+  ) {
+    const calls: Array<[number, string[]]> = [];
+    const host = {
+      getActiveQuestionIndex: () => ('active' in opts ? opts.active : 2),
+      optionBindings: () => bindings,
+      optionBindingsQuestionIndex: () =>
+        opts.stampedFor === undefined ? 2 : opts.stampedFor,
+      getQuestionAtDisplayIndex: () =>
+        opts.type === undefined ? null : { type: opts.type },
+      selectedOptionService: {
+        getRevisitDisplayTexts: () => {
+          if (opts.snapshotThrows) throw new Error('boom');
+          return opts.snapshot;
+        },
+        setUiSelectedTextsForQuestion: (i: number, texts: string[]) => {
+          calls.push([i, [...texts]]);
+        }
+      }
+    };
+    (SharedOptionComponent.prototype as any).syncUiSelectedTexts.call(host);
+    return calls;
+  }
+
+  it('publishes under the active question index', () => {
+    expect(run([sel('a')])).toEqual([[2, ['a']]]);
+  });
+
+  it('publishes nothing until the bindings were built for THIS question', () => {
+    expect(run([sel('a')], { stampedFor: 1 })).toEqual([]);
+    expect(run([sel('a')], { stampedFor: null })).toEqual([]);
+  });
+
+  it('publishes nothing without a usable active question index', () => {
+    expect(run([sel('a')], { active: -1, stampedFor: -1 })).toEqual([]);
+    expect(run([sel('a')], { active: null as never, stampedFor: 2 })).toEqual([]);
+  });
+
+  it('skips bindings that have no option text', () => {
+    expect(run([sel(''), { isSelected: true, option: undefined as never }, sel('b')]))
+      .toEqual([[2, ['b']]]);
+  });
+
+  it('publishes an empty selection when nothing is selected', () => {
+    expect(run([idle('a'), idle('b')])).toEqual([[2, []]]);
+  });
+
+  describe('a declared single-answer or true/false question has ONE selection', () => {
+    for (const type of [QuestionType.SingleAnswer, QuestionType.TrueFalse]) {
+      it(`${type}: an explicit pick beats a highlight-only leftover, and only the newest is kept`, () => {
+        expect(run([leftover('first'), sel('second')], { type })).toEqual([
+          [2, ['second']]
+        ]);
+        expect(run([sel('x'), sel('y')], { type })).toEqual([[2, ['y']]]);
+      });
+    }
+
+    it('with no explicit pick, falls back to the newest highlighted option', () => {
+      expect(
+        run([leftover('a'), leftover('b')], { type: QuestionType.SingleAnswer })
+      ).toEqual([[2, ['b']]]);
+    });
+
+    it('never adds the revisit snapshot', () => {
+      expect(
+        run([sel('now')], {
+          type: QuestionType.SingleAnswer,
+          snapshot: new Set(['before'])
+        })
+      ).toEqual([[2, ['now']]]);
+    });
+
+    it('with nothing selected publishes an empty set', () => {
+      expect(
+        run([idle('a')], {
+          type: QuestionType.SingleAnswer,
+          snapshot: new Set(['before'])
+        })
+      ).toEqual([[2, []]]);
+    });
+  });
+
+  describe('a multi-answer or undeclared question keeps every pick plus the snapshot', () => {
+    for (const type of [QuestionType.MultipleAnswer, undefined]) {
+      it(`${type ?? 'undeclared'}: live picks first, then the first-visit snapshot, not de-duplicated`, () => {
+        expect(
+          run([sel('a'), idle('b'), sel('c')], {
+            type,
+            snapshot: new Set(['a', 'z'])
+          })
+        ).toEqual([[2, ['a', 'c', 'a', 'z']]]);
+      });
+    }
+
+    it('an undeclared type is never treated as single', () => {
+      expect(run([sel('a'), sel('b')])).toEqual([[2, ['a', 'b']]]);
+    });
+  });
+
+  it('a failing read is swallowed and nothing is published', () => {
+    expect(() => run([sel('a')], { snapshotThrows: true })).not.toThrow();
+    expect(run([sel('a')], { snapshotThrows: true })).toEqual([]);
   });
 });

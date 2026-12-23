@@ -23,7 +23,7 @@ describe('SelectedOptionService.isExistingAttemptLoad (TODO #80)', () => {
 
   it.each([
     ['/quiz/question/forms/5', 'forms'],
-    ['/angular-quiz-platform/quiz/question/forms/5', 'forms'] // the GitHub Pages base href
+    ['/ng-quiz-platform/quiz/question/forms/5', 'forms'] // the GitHub Pages base href
   ])('navigate to %s with a valid attempt record: an existing-attempt load, asked for quiz "%s"', (path, quiz) => {
     nav('navigate'); at(path);
     const svc = build();

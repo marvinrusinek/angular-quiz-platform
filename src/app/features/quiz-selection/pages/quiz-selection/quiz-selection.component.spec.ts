@@ -1807,7 +1807,7 @@ describe('QuizSelectionComponent — tile keyboard accessibility', () => {
     fixture.detectChanges();
     expect(open).toHaveBeenCalledTimes(1);
     expect(open).toHaveBeenCalledWith(
-      'https://github.com/marvinrusinek/angular-quiz-platform',
+      'https://github.com/marvinrusinek/ng-quiz-platform',
       '_blank',
       'noopener,noreferrer'
     );

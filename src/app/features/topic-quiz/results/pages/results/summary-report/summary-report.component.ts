@@ -68,7 +68,7 @@ export class SummaryReportComponent implements OnInit {
   readonly checkedShuffle = signal(false);
   readonly highScores = signal<QuizScore[]>([]);
   readonly currentScore = signal<QuizScore | null>(null); // current quiz attempt score
-  readonly shareUrl = 'https://marvinrusinek.github.io/angular-quiz-platform/';
+  readonly shareUrl = 'https://marvinrusinek.github.io/ng-quiz-platform/';
 
   constructor() {
     let firstRun = true;

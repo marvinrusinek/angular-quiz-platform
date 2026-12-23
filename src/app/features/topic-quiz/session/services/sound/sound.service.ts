@@ -27,7 +27,7 @@ export class SoundService {
     };
 
     // Self-hosted with the app (src/assets/sounds). A relative URL resolves against <base href>, so it works
-    // on localhost ("/"), StackBlitz ("/") and GitHub Pages ("/angular-quiz-platform/"), and the service worker
+    // on localhost ("/"), StackBlitz ("/") and GitHub Pages ("/ng-quiz-platform/"), and the service worker
     // can cache it for offline use (ngsw-config assets group).
     const baseUrl = 'assets/sounds';
 

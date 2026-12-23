@@ -6,9 +6,9 @@
 **Verdict: no application navigation bug. The 404 is GitHub Pages' inherent behaviour for a document load the service worker does not control.**
 
 ## How it is built (all verified)
-- Production `baseHref` is `/angular-quiz-platform/` (angular.json); the built `index.html` carries `<base href="/angular-quiz-platform/">`; `src/index.html` uses `/` for dev. `manifest.webmanifest`: `start_url` `./`, `scope` `./` (relative, so correct under the project path).
+- Production `baseHref` is `/ng-quiz-platform/` (angular.json); the built `index.html` carries `<base href="/ng-quiz-platform/">`; `src/index.html` uses `/` for dev. `manifest.webmanifest`: `start_url` `./`, `scope` `./` (relative, so correct under the project path).
 - GitHub Pages cannot rewrite unknown paths to `index.html`. The deploy therefore stages `404.html` as a byte copy of `index.html` (`scripts/stage-ghpages.js`, which also asserts `404.html == index.html` and that all 180 `ngsw.json` hashes match the staged blobs). Pages serves that file, with HTTP status **404**, for any path that is not a real file.
-- `ngsw.json` uses Angular's default `navigationUrls` (every URL except ones containing a file extension or `__`), `index` = `/angular-quiz-platform/index.html`. All route parameters in the app are dot-free (quiz ids, UUIDs, `is_...` session ids), so no route is mistaken for a file.
+- `ngsw.json` uses Angular's default `navigationUrls` (every URL except ones containing a file extension or `__`), `index` = `/ng-quiz-platform/index.html`. All route parameters in the app are dot-free (quiz ids, UUIDs, `is_...` session ids), so no route is mistaken for a file.
 
 ## Measured on the live site (headless Chrome, `a11y-patches/spa-deeplink-probe.js`)
 | Case | Result |

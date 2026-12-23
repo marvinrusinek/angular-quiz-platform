@@ -78,11 +78,11 @@ services:
       #   - key: OWNER_NOTIFICATION_EMAIL
       #     sync: false
       #   # The base URL INCLUDES the path (angular.json baseHref
-      #   # "/angular-quiz-platform/"): it becomes part of a NAVIGABLE emailed link,
+      #   # "/ng-quiz-platform/"): it becomes part of a NAVIGABLE emailed link,
       #   # unlike ALLOWED_ORIGINS above (an Origin header never carries a path).
       #   # No trailing slash (the code strips one).
       #   - key: CERTIFICATE_CLAIM_BASE_URL
-      #     value: https://marvinrusinek.github.io/angular-quiz-platform
+      #     value: https://marvinrusinek.github.io/ng-quiz-platform
       #   - key: CERTIFICATE_OUTBOX_ENCRYPTION_KEY
       #     sync: false
       #   - key: CERTIFICATE_EMAIL_PROVIDER

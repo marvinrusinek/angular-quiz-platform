@@ -93,10 +93,10 @@ describe('playLogoEntrance (TODO #21)', () => {
 
 describe('isQuizSelectionPath (TODO #21)', () => {
   it('is true for the Quiz Selection page only, with or without the GitHub Pages base path', () => {
-    for (const [path, base] of [['/', '/'], ['/quiz', '/'], ['/quiz/', '/'], ['/select', '/'], ['/angular-quiz-platform/', '/angular-quiz-platform/'], ['/angular-quiz-platform/quiz', '/angular-quiz-platform/'], ['/angular-quiz-platform', '/angular-quiz-platform/']]) {
+    for (const [path, base] of [['/', '/'], ['/quiz', '/'], ['/quiz/', '/'], ['/select', '/'], ['/ng-quiz-platform/', '/ng-quiz-platform/'], ['/ng-quiz-platform/quiz', '/ng-quiz-platform/'], ['/ng-quiz-platform', '/ng-quiz-platform/']]) {
       expect(isQuizSelectionPath(path, base)).toBe(true);
     }
-    for (const [path, base] of [['/quiz/intro/forms', '/'], ['/quiz/question/forms/1', '/'], ['/interview', '/'], ['/angular-quiz-platform/quiz/intro/forms', '/angular-quiz-platform/'], ['/angular-quiz-platform/interview/history', '/angular-quiz-platform/']]) {
+    for (const [path, base] of [['/quiz/intro/forms', '/'], ['/quiz/question/forms/1', '/'], ['/interview', '/'], ['/ng-quiz-platform/quiz/intro/forms', '/ng-quiz-platform/'], ['/ng-quiz-platform/interview/history', '/ng-quiz-platform/']]) {
       expect(isQuizSelectionPath(path, base)).toBe(false);
     }
   });

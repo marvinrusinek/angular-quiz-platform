@@ -23,28 +23,28 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/marvinrusinek/angular-quiz-platform/actions/workflows/frontend-ci.yml">
-    <img src="https://github.com/marvinrusinek/angular-quiz-platform/actions/workflows/frontend-ci.yml/badge.svg?branch=main"
+  <a href="https://github.com/marvinrusinek/ng-quiz-platform/actions/workflows/frontend-ci.yml">
+    <img src="https://github.com/marvinrusinek/ng-quiz-platform/actions/workflows/frontend-ci.yml/badge.svg?branch=main"
          alt="Frontend CI">
   </a>
-  <a href="https://github.com/marvinrusinek/angular-quiz-platform/actions/workflows/backend-spring-ci.yml">
-    <img src="https://github.com/marvinrusinek/angular-quiz-platform/actions/workflows/backend-spring-ci.yml/badge.svg?branch=main"
+  <a href="https://github.com/marvinrusinek/ng-quiz-platform/actions/workflows/backend-spring-ci.yml">
+    <img src="https://github.com/marvinrusinek/ng-quiz-platform/actions/workflows/backend-spring-ci.yml/badge.svg?branch=main"
          alt="Backend Spring CI">
   </a>
-  <a href="https://github.com/marvinrusinek/angular-quiz-platform/actions/workflows/cross-runtime-parity.yml">
-    <img src="https://github.com/marvinrusinek/angular-quiz-platform/actions/workflows/cross-runtime-parity.yml/badge.svg?branch=main"
+  <a href="https://github.com/marvinrusinek/ng-quiz-platform/actions/workflows/cross-runtime-parity.yml">
+    <img src="https://github.com/marvinrusinek/ng-quiz-platform/actions/workflows/cross-runtime-parity.yml/badge.svg?branch=main"
          alt="Cross-Runtime Parity">
   </a>
-  <a href="https://github.com/marvinrusinek/angular-quiz-platform/actions/workflows/backend-node-ci.yml">
+  <a href="https://github.com/marvinrusinek/ng-quiz-platform/actions/workflows/backend-node-ci.yml">
     <img
-      src="https://github.com/marvinrusinek/angular-quiz-platform/actions/workflows/backend-node-ci.yml/badge.svg?branch=main"
+      src="https://github.com/marvinrusinek/ng-quiz-platform/actions/workflows/backend-node-ci.yml/badge.svg?branch=main"
       alt="Backend Node CI"
     >
   </a>
 </p>
 
 <p align="center">
-  <a href="https://marvinrusinek.github.io/angular-quiz-platform/">▶ <strong>Live Demo</strong></a>
+  <a href="https://marvinrusinek.github.io/ng-quiz-platform/">▶ <strong>Live Demo</strong></a>
   ·
   <a href="#-screenshots">📸 Screenshots</a>
   ·
@@ -237,7 +237,7 @@
 <h2>📁 Project Structure</h2>
 <p>The project is organized into an Angular frontend, dedicated Node/Express and Spring Boot APIs, automated end-to-end testing, and deployment infrastructure, with focused service layers and clear separation between application domains.</p>
 <pre><code>
-angular-quiz-platform/
+ng-quiz-platform/
 ├── src/                             # Angular 22 frontend
 │   ├── app/
 │   │   ├── core/                    # App-wide infrastructure: http/ (error interceptor), tokens/ (API base URLs), pwa/ (update service), routing/ (selective Quiz Session prefetch + route specs), feedback/
@@ -366,8 +366,8 @@ angular-quiz-platform/
 
 <h3>Installation</h3>
 
-<pre><code>git clone https://github.com/marvinrusinek/angular-quiz-platform.git
-cd angular-quiz-platform
+<pre><code>git clone https://github.com/marvinrusinek/ng-quiz-platform.git
+cd ng-quiz-platform
 npm install</code></pre>
 
 <h3>Database Configuration</h3>

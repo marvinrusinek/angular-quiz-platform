@@ -65,7 +65,7 @@ export class ChallengeComponent implements OnInit {
       this.timerService.elapsedTimes
     )
   };
-  shareUrl = 'https://marvinrusinek.github.io/angular-quiz-platform/';
+  shareUrl = 'https://marvinrusinek.github.io/ng-quiz-platform/';
   readonly X_LOGO_PATH = X_LOGO_PATH;
 
   // TODO #79: the same share-links helpers as the Summary Statistics icons.

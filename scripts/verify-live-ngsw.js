@@ -5,13 +5,13 @@
  * support and no updates. Run it after every deploy, then also open <site>/ngsw/state from a page the worker controls and expect
  * "Driver state: NORMAL".
  *
- *   node scripts/verify-live-ngsw.js [https://marvinrusinek.github.io/angular-quiz-platform]
+ *   node scripts/verify-live-ngsw.js [https://marvinrusinek.github.io/ng-quiz-platform]
  *
  * Exits non-zero on any mismatch. Needs only Node 18+ (global fetch).
  */
 const crypto = require('crypto');
 
-const BASE = (process.argv[2] || 'https://marvinrusinek.github.io/angular-quiz-platform').replace(/\/+$/, '');
+const BASE = (process.argv[2] || 'https://marvinrusinek.github.io/ng-quiz-platform').replace(/\/+$/, '');
 const ORIGIN = new URL(BASE).origin;
 
 async function main() {

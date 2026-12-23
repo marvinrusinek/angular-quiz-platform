@@ -921,7 +921,7 @@ export class QuizSelectionComponent implements OnInit {
   /** Opens the repository in a new tab (no opener, no referrer), then shows the existing thank-you message. */
   openGitHub(): void {
     window.open(
-      'https://github.com/marvinrusinek/angular-quiz-platform',
+      'https://github.com/marvinrusinek/ng-quiz-platform',
       '_blank',
       'noopener,noreferrer'
     );

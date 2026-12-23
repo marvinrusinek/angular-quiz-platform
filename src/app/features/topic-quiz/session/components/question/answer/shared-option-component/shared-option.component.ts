@@ -424,31 +424,31 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
   }
 
   resetStateForNewQuestion(): void {
-    this.initService.resetStateForNewQuestion(this as any);
+    this.initService.resetStateForNewQuestion(this);
   }
 
   subscribeToTimerExpiration(): void {
-    this.initService.subscribeToTimerExpiration(this as any);
+    this.initService.subscribeToTimerExpiration(this);
   }
 
   setupFallbackRendering(): void {
-    this.initService.setupFallbackRendering(this as any);
+    this.initService.setupFallbackRendering(this);
   }
 
   initializeConfiguration(): void {
-    this.initService.initializeConfiguration(this as any);
+    this.initService.initializeConfiguration(this);
   }
 
   initializeOptionDisplayWithFeedback(): void {
-    this.initService.initializeOptionDisplayWithFeedback(this as any);
+    this.initService.initializeOptionDisplayWithFeedback(this);
   }
 
   setupSubscriptions(): void {
-    this.initService.setupSubscriptions(this as any);
+    this.initService.setupSubscriptions(this);
   }
 
   subscribeToSelectionChanges(): void {
-    this.initService.subscribeToSelectionChanges(this as any);
+    this.initService.subscribeToSelectionChanges(this);
   }
 
   public rehydrateUiFromState(reason: string): void {
@@ -456,7 +456,7 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
   }
 
   setupRehydrateTriggers(): void {
-    this.initService.setupRehydrateTriggers(this as any);
+    this.initService.setupRehydrateTriggers(this);
   }
 
   rebuildShowFeedbackMapFromBindings(): void {
@@ -484,7 +484,7 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
   }
 
   initializeFromConfig(): void {
-    this.initService.initializeFromConfig(this as any);
+    this.initService.initializeFromConfig(this);
   }
 
   public setOptionBindingsIfChanged(newOptions: Option[]): void {

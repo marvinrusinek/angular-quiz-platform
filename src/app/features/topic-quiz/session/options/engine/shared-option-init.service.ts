@@ -31,40 +31,34 @@ import { swallow } from '@shared/utils/error-logging';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 
 /**
- * Interface representing the component surface area that the init service needs.
- * The component passes `this` typed as this interface so the service can
- * read/write state and call helper methods.
+ * The part of SharedOptionComponent that SharedOptionInitService reads and
+ * writes, and nothing else. The component passes `this`; a member added here
+ * must exist on the component.
+ *
+ * The optional members are flags the component does not declare. The service
+ * only assigns them (nothing reads them back), or, for `optionsToDisplay$`,
+ * falls back to an empty stream when it is missing.
  */
-export interface SharedOptionComponentLike {
-  // --- Inputs / public fields ---
+export interface SharedOptionInitHost {
   currentQuestion: WritableSignal<QuizQuestion | null>;
   currentQuestionIndex: number;
   questionIndex: () => number | null;
   optionsToDisplay: Option[];
-  quizId: () => string;
   type: 'single' | 'multiple';
-  config: () => SharedOptionConfig;
+  config: () => SharedOptionConfig | undefined;
   selectedOption: WritableSignal<Option | null>;
   showFeedbackForOption: { [key: string | number]: boolean };
   correctMessage: WritableSignal<string>;
   showFeedback: WritableSignal<boolean>;
   shouldResetBackground: WritableSignal<boolean>;
-  highlightCorrectAfterIncorrect: () => boolean;
   optionBindings: WritableSignal<OptionBindings[]>;
   selectedOptionId: () => number | null;
   selectedOptionIndex: WritableSignal<number | null>;
-  isNavigatingBackwards: WritableSignal<boolean>;
   renderReady: { set: (v: boolean) => void; (): boolean };
   finalRenderReady$: () => Observable<boolean> | null;
-  questionVersion: () => number;
-  sharedOptionConfig: () => SharedOptionConfig;
-
-  // --- Public state ---
   selectedOptionMap: Map<number | string, boolean>;
-  finalRenderReady: boolean;
+  finalRenderReady?: boolean;
   isSelected: WritableSignal<boolean>;
-  feedbackBindings: FeedbackProps[];
-  currentFeedbackConfig: FeedbackProps;
   feedbackConfigs: { [key: string]: FeedbackProps };
   activeFeedbackConfig: WritableSignal<FeedbackProps | null>;
   _feedbackDisplay: {
@@ -73,65 +67,35 @@ export interface SharedOptionComponentLike {
     config: FeedbackProps;
   } | null;
   selectedOptions: Set<number | string>;
-  clickedOptionIds: Set<number | string>;
   selectedOptionHistory: (number | string)[];
   disabledOptionsPerQuestion: Map<number, Set<number>>;
-  lastSelectedOptionIndex: number;
   lastFeedbackOptionId: number | string;
-  lastSelectedOptionId: number | string;
-  lastClickedOptionId: number | string | null;
-  lastClickTimestamp: number | null;
   hasUserClicked: WritableSignal<boolean>;
   freezeOptionBindings: WritableSignal<boolean>;
   highlightedOptionIds: Set<number | string>;
-  disableRenderTrigger: number;
   flashDisabledSet: Set<number>;
   forceDisableAll: WritableSignal<boolean>;
   timerExpiredForQuestion: WritableSignal<boolean>;
   _timerExpiryHandled: boolean;
   viewReady: WritableSignal<boolean>;
-  optionsReady: boolean;
+  optionsReady?: boolean;
   showOptions: WritableSignal<boolean>;
-  showNoOptionsFallback: boolean;
-
-  // --- Private-ish fields exposed for the service ---
+  showNoOptionsFallback?: boolean;
   _isMultiModeCache: boolean | null;
-  _lastHandledIndex: number | null;
-  _lastHandledTime: number | null;
-  _lastClickFeedback: {
-    index: number;
-    config: FeedbackProps;
-    questionIdx: number;
-  } | null;
   _multiSelectByQuestion: Map<number, Set<number>>;
   _correctIndicesByQuestion: Map<number, number[]>;
   _pendingHighlightRAF: number | null;
   lastProcessedQuestionIndex: number;
   resolvedQuestionIndex: number | null;
-  optionsRestored: boolean;
+  optionsRestored?: boolean;
   lockedIncorrectOptionIds: Set<number>;
   timeoutCorrectOptionKeys: Set<string>;
-  lastFeedbackQuestionIndex: number;
-  correctClicksPerQuestion: Map<number, Set<number>>;
   destroyRef: import('@angular/core').DestroyRef;
-
-  // --- Subjects ---
-  optionsToDisplay$: BehaviorSubject<Option[]>;
-  renderReadySubject: BehaviorSubject<boolean>;
-  renderReady$: Observable<boolean>;
-
-  // --- ChangeDetectorRef ---
+  optionsToDisplay$?: BehaviorSubject<Option[]>;
   cdRef: ChangeDetectorRef;
-
-  // --- Form ---
   form: FormGroup;
-
   optionBindingsInitialized: WritableSignal<boolean>;
-
-  // --- Methods the service delegates back to ---
-  getActiveQuestionIndex(): number;
   getQuestionAtDisplayIndex(idx: number): QuizQuestion | null;
-  updateResolvedQuestionIndex(idx: number): void;
   resolveCurrentQuestionIndex(): number;
   generateOptionBindings(): void;
   rehydrateUiFromState(reason: string): void;
@@ -143,7 +107,6 @@ export interface SharedOptionComponentLike {
   finalizeOptionPopulation(): void;
   keyOf(o: Option, i: number): string;
   setOptionBindingsIfChanged(newOptions: Option[]): void;
-  rebuildShowFeedbackMapFromBindings(): void;
 }
 
 @Service()
@@ -161,7 +124,7 @@ export class SharedOptionInitService {
    * Resets all mutable state on the component for a new question.
    * Corresponds to SharedOptionComponent.resetStateForNewQuestion().
    */
-  resetStateForNewQuestion(comp: SharedOptionComponentLike): void {
+  resetStateForNewQuestion(comp: SharedOptionInitHost): void {
     comp._isMultiModeCache = null; // invalidate: new question may have different answer count
     comp.disabledOptionsPerQuestion.clear();
     comp.lockedIncorrectOptionIds.clear();
@@ -250,7 +213,7 @@ export class SharedOptionInitService {
    * Subscribes to timer expired$ events.
    * Corresponds to SharedOptionComponent.subscribeToTimerExpiration().
    */
-  subscribeToTimerExpiration(comp: SharedOptionComponentLike): void {
+  subscribeToTimerExpiration(comp: SharedOptionInitHost): void {
     this.timerService.expired$
       .pipe(takeUntilDestroyed(comp.destroyRef))
       .subscribe(() => {
@@ -276,7 +239,7 @@ export class SharedOptionInitService {
    * Retry logic for rendering / fallback display.
    * Corresponds to SharedOptionComponent.setupFallbackRendering().
    */
-  setupFallbackRendering(comp: SharedOptionComponentLike): void {
+  setupFallbackRendering(comp: SharedOptionInitHost): void {
     // Stackblitz can be slower, so we retry at multiple intervals before
     // showing the fallback message
     const checkAndRetry = (attempt: number) => {
@@ -327,7 +290,7 @@ export class SharedOptionInitService {
    * Config initialization.
    * Corresponds to SharedOptionComponent.initializeConfiguration().
    */
-  initializeConfiguration(comp: SharedOptionComponentLike): void {
+  initializeConfiguration(comp: SharedOptionInitHost): void {
     this.initializeFromConfig(comp);
 
     const cfg = comp.config();
@@ -344,7 +307,7 @@ export class SharedOptionInitService {
    * Initialize option display with feedback.
    * Corresponds to SharedOptionComponent.initializeOptionDisplayWithFeedback().
    */
-  private initializeOptionBindings(comp: SharedOptionComponentLike): void {
+  private initializeOptionBindings(comp: SharedOptionInitHost): void {
     try {
       if (comp.optionBindingsInitialized()) return;
 
@@ -368,7 +331,7 @@ export class SharedOptionInitService {
     }
   }
 
-  initializeOptionDisplayWithFeedback(comp: SharedOptionComponentLike): void {
+  initializeOptionDisplayWithFeedback(comp: SharedOptionInitHost): void {
     this.initializeOptionBindings(comp);
     comp.synchronizeOptionBindings();
 
@@ -410,13 +373,13 @@ export class SharedOptionInitService {
    * The main reactive pipeline that listens for question index changes via combineLatest.
    * Corresponds to SharedOptionComponent.setupSubscriptions().
    */
-  setupSubscriptions(comp: SharedOptionComponentLike): void {
+  setupSubscriptions(comp: SharedOptionInitHost): void {
     this.wireFinalRenderReady(comp);
     this.wireIndexOptionsFeedback(comp);
   }
 
   /** Mirror finalRenderReady$ into comp.finalRenderReady. */
-  private wireFinalRenderReady(comp: SharedOptionComponentLike): void {
+  private wireFinalRenderReady(comp: SharedOptionInitHost): void {
     const finalReady$ = comp.finalRenderReady$();
     if (!finalReady$) return;
     finalReady$
@@ -427,7 +390,7 @@ export class SharedOptionInitService {
   }
 
   /** Regenerate feedback when the question index or latest options change (combined to avoid races). */
-  private wireIndexOptionsFeedback(comp: SharedOptionComponentLike): void {
+  private wireIndexOptionsFeedback(comp: SharedOptionInitHost): void {
     const optionsToDisplay$ = comp.optionsToDisplay$ ?? of([] as Option[]);
     combineLatest([
       this.quizService.currentQuestionIndex$.pipe(distinctUntilChanged()),
@@ -440,7 +403,7 @@ export class SharedOptionInitService {
   }
 
   private handleIndexOptionsChange(
-    comp: SharedOptionComponentLike,
+    comp: SharedOptionInitHost,
     idx: number,
     opts: Option[]
   ): void {
@@ -458,7 +421,7 @@ export class SharedOptionInitService {
    * clear visual state, then advance the trackers. Extracted verbatim.
    */
   private applyQuestionChangeReset(
-    comp: SharedOptionComponentLike,
+    comp: SharedOptionInitHost,
     idx: number,
     opts: Option[]
   ): void {
@@ -504,7 +467,7 @@ export class SharedOptionInitService {
 
   /** Do the current bindings' optionIds already match the new question's options? */
   private bindingsAlignWithOptions(
-    comp: SharedOptionComponentLike,
+    comp: SharedOptionInitHost,
     opts: Option[]
   ): boolean {
     const bindingIds = (comp.optionBindings() ?? [])
@@ -522,7 +485,7 @@ export class SharedOptionInitService {
   }
 
   /** Clear highlight/feedback state and reset every binding's visual flags. Extracted verbatim. */
-  private clearOptionVisualState(comp: SharedOptionComponentLike): void {
+  private clearOptionVisualState(comp: SharedOptionInitHost): void {
     comp.highlightedOptionIds.clear();
     comp.selectedOptions.clear();
     comp.feedbackConfigs = {};
@@ -544,7 +507,7 @@ export class SharedOptionInitService {
 
   /** Rebuild feedback configs for the question at idx and keep feedback on the last-selected option. */
   private regenerateFeedbackForIndex(
-    comp: SharedOptionComponentLike,
+    comp: SharedOptionInitHost,
     idx: number,
     opts: Option[]
   ): void {
@@ -583,7 +546,7 @@ export class SharedOptionInitService {
 
   /** Write fresh feedback into every binding + its feedback config; return the last-selected id. Extracted verbatim. */
   private applyFeedbackConfigsToBindings(
-    comp: SharedOptionComponentLike,
+    comp: SharedOptionInitHost,
     opts: Option[],
     question: any,
     freshFeedback: string
@@ -628,7 +591,7 @@ export class SharedOptionInitService {
    * Subscribes to selectedOption$ changes.
    * Corresponds to SharedOptionComponent.subscribeToSelectionChanges().
    */
-  subscribeToSelectionChanges(comp: SharedOptionComponentLike): void {
+  subscribeToSelectionChanges(comp: SharedOptionInitHost): void {
     this.selectedOptionService.selectedOption$
       .pipe(
         distinctUntilChanged(
@@ -663,7 +626,7 @@ export class SharedOptionInitService {
    * Setup rehydrate triggers.
    * Corresponds to SharedOptionComponent.setupRehydrateTriggers().
    */
-  setupRehydrateTriggers(comp: SharedOptionComponentLike): void {
+  setupRehydrateTriggers(comp: SharedOptionInitHost): void {
     // renderReadySubject was replaced with a signal in commit 2e084f59;
     // fall back to of(false) when no parent finalRenderReady$ is provided
     // so this trigger is a no-op rather than throwing on undefined.
@@ -691,7 +654,7 @@ export class SharedOptionInitService {
    * Complex config-based initialization.
    * Corresponds to SharedOptionComponent.initializeFromConfig().
    */
-  initializeFromConfig(comp: SharedOptionComponentLike): void {
+  initializeFromConfig(comp: SharedOptionInitHost): void {
     if (comp.freezeOptionBindings() || comp.hasUserClicked()) return;
 
     this.resetComponentStateForInit(comp);
@@ -724,7 +687,7 @@ export class SharedOptionInitService {
   }
 
   // Full reset of the component's option/selection state.
-  private resetComponentStateForInit(comp: SharedOptionComponentLike): void {
+  private resetComponentStateForInit(comp: SharedOptionInitHost): void {
     comp.optionBindings.set([]);
     comp.selectedOption.set(null);
     comp.selectedOptionIndex.set(-1);
@@ -766,7 +729,7 @@ export class SharedOptionInitService {
   // and Input. We search the QuizService for the question that actually contains
   // these options, falling back to the input index.
   private resolveQuestionIndexByContent(
-    comp: SharedOptionComponentLike
+    comp: SharedOptionInitHost
   ): number {
     let qIndex = this.quizService.currentQuestionIndex ?? 0;
     const inputIndex = comp.resolveCurrentQuestionIndex();
@@ -794,7 +757,7 @@ export class SharedOptionInitService {
   // Rehydrate selection state from the Service (persistence) so options show as
   // selected (Green/Red) when navigating back.
   private rehydrateSavedSelections(
-    comp: SharedOptionComponentLike,
+    comp: SharedOptionInitHost,
     qIndex: number
   ): void {
     const saved =
@@ -868,7 +831,7 @@ export class SharedOptionInitService {
   // Determine question type based on options, but respect explicit input first.
   // Use authoritative question from service to ensure 'correct' flags are present.
   private applyAuthoritativeQuestionType(
-    comp: SharedOptionComponentLike,
+    comp: SharedOptionInitHost,
     qIndex: number
   ): void {
     const authoritativeQuestion =

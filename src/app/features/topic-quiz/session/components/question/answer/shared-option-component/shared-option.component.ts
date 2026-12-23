@@ -127,9 +127,6 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
 
   // ── outputs ─────────────────────────────────────────────────────
   readonly optionClicked = output<OptionClickedPayload>();
-  readonly optionEvent = output<OptionUIEvent>();
-  readonly reselectionDetected = output<boolean>();
-  readonly explanationUpdate = output<number>();
   readonly renderReadyChange = output<boolean>();
   readonly showExplanationChange = output<boolean>();
   readonly explanationToDisplayChange = output<string>();
@@ -207,7 +204,6 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
     config: FeedbackProps;
   } | null = null;
   selectedOptions: Set<number | string> = new Set();
-  clickedOptionIds: Set<number | string> = new Set();
   selectedOptionHistory: (number | string)[] = [];
   // Track CORRECT option clicks per question for timer stop logic
   public correctClicksPerQuestion: Map<number, Set<number>> = new Map();

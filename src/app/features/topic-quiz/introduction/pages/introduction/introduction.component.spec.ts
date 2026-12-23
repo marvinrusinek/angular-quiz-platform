@@ -1400,13 +1400,13 @@ describe('IntroductionComponent — Narrator/keyboard accessibility (2026-10-15 
       root.querySelectorAll('.quiz-meta-visible .meta-item > span')
     ).map((r) => (r.textContent ?? '').replace(/\s+/g, ' ').trim());
     expect(rows[1]).toBe('1 question');
-    expect(rows[2]).toBe('Max: 0.5 minutes');
+    expect(rows[2]).toBe('Max: 1 minute');
     expect(
       root.querySelector('.quiz-meta .intro-exposed-text')?.textContent
-    ).toBe('Beginner\n1 question\nmaximum 0.5 minutes');
+    ).toBe('Beginner\n1 question\nmaximum 1 minute');
   });
 
-  it('the maximum time is count × per-question time: whole, singular and fractional minutes', () => {
+  it('the maximum time is count × per-question time, rounded up to whole minutes', () => {
     configureTestBed();
     const fixture = TestBed.createComponent(IntroductionComponent);
     fixture.detectChanges();
@@ -1423,7 +1423,9 @@ describe('IntroductionComponent — Narrator/keyboard accessibility (2026-10-15 
     fixture.componentInstance.questionCountSig.set(2);
     expect(time()).toBe('Max: 1 minute');
     fixture.componentInstance.questionCountSig.set(7);
-    expect(time()).toBe('Max: 3.5 minutes');
+    expect(time()).toBe('Max: 4 minutes');
+    fixture.componentInstance.questionCountSig.set(1);
+    expect(time()).toBe('Max: 1 minute');
   });
 
   it('does NOT move focus anywhere on entry (a programmatically focused title made Narrator read the subtitle word by word), and still scrolls to the top', () => {

@@ -213,13 +213,13 @@ export class IntroductionComponent implements OnInit {
   );
 
   // The most time the quiz can take: question count × per-question seconds
-  // (TimerService.timePerQuestion, default 30s), in minutes. Fractions are
-  // kept (7 questions at 30s is 3.5 minutes), to at most two decimals.
+  // (TimerService.timePerQuestion, default 30s), shown rounded UP to whole
+  // minutes (7 questions at 30s is 3.5 minutes, shown as 4). Display only;
+  // the timer itself is not affected.
   readonly maxMinutesSig = computed(() => {
     const count = this.questionCountSig();
     if (count <= 0) return 0;
-    const minutes = (count * this.timerService.timePerQuestion) / 60;
-    return Number(minutes.toFixed(2));
+    return Math.ceil((count * this.timerService.timePerQuestion) / 60);
   });
   private readonly maxDurationSig = computed(() => {
     const minutes = this.maxMinutesSig();

@@ -48,9 +48,7 @@ const EXPLANATION_PURGE_DELAY_MS = 500;
   imports: [ReactiveFormsModule, MatCheckboxModule, MatRadioModule],
   templateUrl: './quiz-question.component.html',
   styleUrls: ['./quiz-question.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-  }
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class QuizQuestionComponent
   extends BaseQuestion
@@ -221,10 +219,6 @@ export class QuizQuestionComponent
     this.registerQuestionIndexEffect();
     this.registerQuestionPayloadEffect();
     this.registerColdLoadSelfHealEffect();
-
-    // (Removed signal→handleQuestionAndOptionsChange bridge — was interfering
-    // with init flow. The inline <aqp-question-answer> in the template
-    // now drives options directly via signal bindings.)
 
     this.scheduleExplanationPurge();
     this.registerDestroyCleanup();

@@ -112,7 +112,7 @@ describe('IntroductionComponent — API-backed question count (Stage 14 regressi
     expect(component.questionCountSig()).toBe(10);
 
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(text).toMatch(/10\s*Questions/);
+    expect(text).toMatch(/10\s*questions/);
   });
 
   it('never reads quiz.questions?.length — buildQuizFromMetadata never sets it', () => {
@@ -1349,13 +1349,13 @@ describe('IntroductionComponent — Narrator/keyboard accessibility (2026-10-15 
     const rows = Array.from(visible.querySelectorAll('.meta-item > span')).map(
       (r) => (r.textContent ?? '').replace(/\s+/g, ' ').trim()
     );
-    expect(rows).toEqual(['Beginner', '10 Questions', '~5 min']);
+    expect(rows).toEqual(['Beginner', '10 questions', 'Max: 5 minutes']);
 
     // Exactly one exposed text node, one line per row, from the shared signals.
     const exposed = group.querySelector('.intro-exposed-text')!;
     expect(exposed.childNodes).toHaveLength(1);
     expect(exposed.textContent).toBe(
-      'Beginner\n10 Questions\napproximately 5 minutes'
+      'Beginner\n10 questions\nmaximum 5 minutes'
     );
     expect(exposed.textContent).toBe(
       fixture.componentInstance.quizMetaExposedTextSig()
@@ -1385,7 +1385,7 @@ describe('IntroductionComponent — Narrator/keyboard accessibility (2026-10-15 
     expect(root.querySelector('.meta-difficulty')).toBeNull();
     expect(
       root.querySelector('.quiz-meta .intro-exposed-text')?.textContent
-    ).toBe('10 Questions\napproximately 5 minutes');
+    ).toBe('10 questions\nmaximum 5 minutes');
     difficultyMap.set('typescript', 'beginner'); // restore for later tests in this file
   });
 
@@ -1399,10 +1399,31 @@ describe('IntroductionComponent — Narrator/keyboard accessibility (2026-10-15 
     const rows = Array.from(
       root.querySelectorAll('.quiz-meta-visible .meta-item > span')
     ).map((r) => (r.textContent ?? '').replace(/\s+/g, ' ').trim());
-    expect(rows[1]).toBe('1 Question');
+    expect(rows[1]).toBe('1 question');
+    expect(rows[2]).toBe('Max: 0.5 minutes');
     expect(
       root.querySelector('.quiz-meta .intro-exposed-text')?.textContent
-    ).toBe('Beginner\n1 Question\napproximately 1 minutes');
+    ).toBe('Beginner\n1 question\nmaximum 0.5 minutes');
+  });
+
+  it('the maximum time is count × per-question time: whole, singular and fractional minutes', () => {
+    configureTestBed();
+    const fixture = TestBed.createComponent(IntroductionComponent);
+    fixture.detectChanges();
+    const time = () => {
+      fixture.detectChanges();
+      const rows = fixture.nativeElement.querySelectorAll(
+        '.quiz-meta-visible .meta-item > span'
+      );
+      return (rows[2].textContent ?? '').trim();
+    };
+
+    fixture.componentInstance.questionCountSig.set(8);
+    expect(time()).toBe('Max: 4 minutes');
+    fixture.componentInstance.questionCountSig.set(2);
+    expect(time()).toBe('Max: 1 minute');
+    fixture.componentInstance.questionCountSig.set(7);
+    expect(time()).toBe('Max: 3.5 minutes');
   });
 
   it('does NOT move focus anywhere on entry (a programmatically focused title made Narrator read the subtitle word by word), and still scrolls to the top', () => {

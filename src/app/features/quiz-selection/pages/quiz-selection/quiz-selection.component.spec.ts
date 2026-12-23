@@ -4402,7 +4402,7 @@ describe('QuizSelectionComponent — catalog stats accessible phrase (grouped ca
     const exposed = group.querySelectorAll(':scope > .intro-exposed-text');
     expect(exposed).toHaveLength(1);
     expect(exposed[0].textContent).toBe(
-      'Topic quizzes, interview practice, and focused review to build your Angular skills. Questions updated for Angular 22.'
+      'Build your Angular skills with topic quizzes, interview practice, and targeted review. Questions updated for Angular 22.'
     );
   });
 });

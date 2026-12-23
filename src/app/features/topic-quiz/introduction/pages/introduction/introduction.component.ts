@@ -212,23 +212,32 @@ export class IntroductionComponent implements OnInit {
       `Test your wits with ${this.questionCountSig()} timed multiple-choice ${this.questionLabelSig()}! Have fun and share!`
   );
 
-  // Rough completion-time estimate: question count × per-question seconds
-  // (TimerService.timePerQuestion, default 30s), rounded up to whole minutes.
-  readonly estimatedMinutesSig = computed(() => {
+  // The most time the quiz can take: question count × per-question seconds
+  // (TimerService.timePerQuestion, default 30s), in minutes. Fractions are
+  // kept (7 questions at 30s is 3.5 minutes), to at most two decimals.
+  readonly maxMinutesSig = computed(() => {
     const count = this.questionCountSig();
     if (count <= 0) return 0;
-    const seconds = count * this.timerService.timePerQuestion;
-    return Math.max(1, Math.ceil(seconds / 60));
+    const minutes = (count * this.timerService.timePerQuestion) / 60;
+    return Number(minutes.toFixed(2));
   });
+  private readonly maxDurationSig = computed(() => {
+    const minutes = this.maxMinutesSig();
+    return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
+  });
+  /** Visible time row, e.g. "Max: 4 minutes". */
+  readonly quizMetaTimeTextSig = computed(
+    () => `Max: ${this.maxDurationSig()}`
+  );
 
   /**
-   * The SPOKEN wording for the time piece, "approximately N minutes", kept
-   * separate from the VISIBLE "~N min". Composed in TypeScript with
+   * The SPOKEN wording for the time piece, "maximum N minutes", kept separate
+   * from the VISIBLE "Max: N minutes". Composed in TypeScript with
    * `$localize`: an `i18n-X` template attribute combined with `{{ }}`
    * interpolation does not render in this project's build.
    */
   readonly quizMetaTimeAccessibleLabelSig = computed(
-    () => $localize`approximately ${this.estimatedMinutesSig()} minutes`
+    () => $localize`maximum ${this.maxDurationSig()}`
   );
 
   readonly introImgSig = signal('');
@@ -273,14 +282,13 @@ export class IntroductionComponent implements OnInit {
   readonly quizMetaDifficultyTextSig = computed(() =>
     this.titleCase.transform(this.selectedQuiz()?.difficulty ?? '')
   );
-  /** Visible count row, e.g. "7 Questions". */
+  /** Visible count row, e.g. "7 questions". */
   readonly quizMetaCountTextSig = computed(
-    () =>
-      `${this.questionCountSig()} ${this.titleCase.transform(this.questionLabelSig())}`
+    () => `${this.questionCountSig()} ${this.questionLabelSig()}`
   );
   /**
-   * The metadata as spoken: difficulty, count and "approximately N minutes",
-   * one line per visible row. The visible time row stays the compact "~N min".
+   * The metadata as spoken: difficulty, count and "maximum N minutes",
+   * one line per visible row.
    */
   readonly quizMetaExposedTextSig = computed(() =>
     [

@@ -537,13 +537,13 @@ export class QuizSelectionComponent implements OnInit {
   readonly taglinePhrase = $localize`Learn • Practice • Assess • Improve`;
 
   /**
-   * The hero's subtitle and its version note as ONE spoken passage ("Topic quizzes, interview practice, and focused
-   * review to build your Angular skills. Questions updated for Angular 22."). The two visible paragraphs are hidden
+   * The hero's subtitle and its version note as ONE spoken passage ("Build your Angular skills with topic quizzes, interview
+   * practice, and targeted review. Questions updated for Angular 22."). The two visible paragraphs are hidden
    * from AT and the group exposes this single text item (see IntroExposedTextDirective). The wording matches the
    * visible `i18n` paragraphs; the closing full stop only ends the spoken passage (the visible note has none).
    */
   readonly heroPassageSig = computed(() => {
-    const subtitle = $localize`Topic quizzes, interview practice, and focused review to build your Angular skills.`;
+    const subtitle = $localize`Build your Angular skills with topic quizzes, interview practice, and targeted review.`;
     const versionNote = $localize`Questions updated for Angular 22`;
     return `${subtitle} ${versionNote}.`;
   });

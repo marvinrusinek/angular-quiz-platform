@@ -135,6 +135,12 @@ export class OptionUiSyncEffectsService {
       );
       if (hasProtectedReveal) return;
       host.optionBindings.set(v);
+
+      // These bindings belong to the question their source says. Record it, so
+      // an earlier visit's stamp cannot make them look like the active
+      // question's. With no known source the stamp is left as it was.
+      const owner = untracked(() => host.optionBindingsOwnerInput());
+      if (owner != null) host.optionBindingsQuestionIndex.set(owner);
     }
   }
 

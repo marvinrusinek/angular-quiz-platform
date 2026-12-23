@@ -64,6 +64,8 @@ export interface SharedOptionHost {
   optionBindings: WritableSignal<OptionBindings[]>;
   optionBindingsInitialized: WritableSignal<boolean>;
   optionBindingsInput: InputSignal<OptionBindings[]>;
+  optionBindingsOwnerInput: InputSignal<number | null | undefined>;
+  optionBindingsQuestionIndex: WritableSignal<number | null>;
   optionSelectionUiService: OptionSelectionUiService;
   optionService: OptionService;
   optionsToDisplay: Option[];

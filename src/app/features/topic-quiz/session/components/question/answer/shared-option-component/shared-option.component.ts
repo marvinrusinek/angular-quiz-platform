@@ -150,6 +150,10 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
     ((option: SelectedOption, index: number) => void) | undefined
   >(undefined);
   readonly optionBindingsInput = input<OptionBindings[]>([]);
+  /** The question the pushed bindings were built for; null/undefined if unknown. */
+  readonly optionBindingsOwnerInput = input<number | null | undefined>(
+    undefined
+  );
   readonly selectedOptionId = input<number | null>(null);
   readonly isNavigatingBackwardsInput = input<boolean>(false);
   readonly renderReadyInput = input<boolean>(false);

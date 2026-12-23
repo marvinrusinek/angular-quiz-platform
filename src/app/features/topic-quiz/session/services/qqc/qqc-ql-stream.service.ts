@@ -103,6 +103,15 @@ export class QqcQlStreamService {
   private readonly qaSig = signal<QAPayload | null>(null);
 
   readonly optionsSig = signal<Option[]>([]);
+  /**
+   * The question (display index) the options in `optionsSig` were built for,
+   * set in the same step as the options so an emission can be traced to its
+   * source. `options` is the SAME array object that was emitted.
+   */
+  readonly optionsSourceSig = signal<{
+    questionIndex: number;
+    options: Option[];
+  } | null>(null);
   readonly optionsStream$ = toObservable(this.optionsSig);
   options$ = this.optionsStream$;
 
@@ -527,6 +536,10 @@ export class QqcQlStreamService {
     };
 
     this.optionsSig.set(optionsForPayload);
+    this.optionsSourceSig.set({
+      questionIndex: index,
+      options: optionsForPayload
+    });
     this.qaSig.set({
       quizId: this.quizService.quizId,
       index,
@@ -684,7 +697,9 @@ export class QqcQlStreamService {
     this.shouldRenderOptions = true;
     this.resetComplete = true;
 
-    this.optionsSig.set([...opts]);
+    const emitted = [...opts];
+    this.optionsSig.set(emitted);
+    this.optionsSourceSig.set({ questionIndex: idx, options: emitted });
   }
 
   public setQuestionDetails(

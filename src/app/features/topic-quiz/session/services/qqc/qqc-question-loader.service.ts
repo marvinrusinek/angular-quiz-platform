@@ -158,6 +158,9 @@ export class QqcQuestionLoaderService {
   get optionsSig() {
     return this.qql.optionsSig;
   }
+  get optionsSourceSig() {
+    return this.qql.optionsSourceSig;
+  }
   get optionsStream$() {
     return this.qql.optionsStream$;
   }

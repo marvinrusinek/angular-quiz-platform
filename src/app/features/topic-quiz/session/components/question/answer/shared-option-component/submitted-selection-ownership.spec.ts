@@ -1,4 +1,8 @@
+import { signal } from '@angular/core';
+
 import { QuestionType } from '@shared/models';
+
+import { OptionUiSyncEffectsService } from '@features/topic-quiz/session/services/shared-option/option-ui-sync-effects.service';
 
 import { SharedOptionComponent } from './shared-option.component';
 
@@ -424,5 +428,99 @@ describe('syncUiSelectedTexts: what is published, and when', () => {
   it('a failing read is swallowed and nothing is published', () => {
     expect(() => run([sel('a')], { snapshotThrows: true })).not.toThrow();
     expect(run([sel('a')], { snapshotThrows: true })).toEqual([]);
+  });
+});
+
+/**
+ * OWNERSHIP COMES FROM THE BINDINGS' SOURCE.
+ *
+ * Bindings pushed by the parent are stamped with the question they were BUILT
+ * for (their source), not with whichever question is active when they arrive.
+ * Two questions with identical option texts (True/False) cannot be told apart
+ * by content, so this is what keeps Q1's selection from being published under
+ * Q2 after Previous then Next.
+ */
+describe('bindings pushed by the parent carry their source question', () => {
+  const trueFalse = (picked: 'True' | 'False' | null): Binding[] =>
+    ['True', 'False'].map((text) => ({
+      isSelected: text === picked,
+      option: { text, selected: text === picked, highlight: text === picked }
+    }));
+
+  const question = {
+    type: QuestionType.TrueFalse,
+    options: [{ text: 'True' }, { text: 'False' }]
+  };
+
+  /** One SOC host whose state is shared by the install step and the sync step. */
+  function makeHost(
+    pushed: Binding[],
+    owner: number | null | undefined,
+    stamp: number | null,
+    active: number
+  ) {
+    const calls: Array<[number, string[]]> = [];
+    const host: any = {
+      optionBindings: signal<Binding[]>([]),
+      optionBindingsInput: () => pushed,
+      optionBindingsOwnerInput: () => owner,
+      optionBindingsQuestionIndex: signal<number | null>(stamp),
+      getActiveQuestionIndex: () => active,
+      getQuestionAtDisplayIndex: () => question,
+      selectedOptionService: {
+        getRevisitDisplayTexts: () => undefined,
+        setUiSelectedTextsForQuestion: (i: number, texts: string[]) => {
+          calls.push([i, [...texts]]);
+        }
+      }
+    };
+    return { host, calls };
+  }
+  const install = (host: unknown) =>
+    (OptionUiSyncEffectsService.prototype as any).applyOptionBindingsSync.call(
+      {},
+      host
+    );
+  const sync = (host: unknown) =>
+    (SharedOptionComponent.prototype as any).syncUiSelectedTexts.call(host);
+
+  it('Q1 -> Q2 -> Q1 -> Q2 with IDENTICAL True/False options never publishes the Q1 pick for Q2', () => {
+    // The earlier Q2 visit left the stamp at 1; Previous pushes Q1's bindings
+    // (owner 0) while Q1 is active...
+    const { host, calls } = makeHost(trueFalse('True'), 0, 1, 0);
+    install(host);
+    expect(host.optionBindingsQuestionIndex()).toBe(0);
+    sync(host);
+    expect(calls).toEqual([[0, ['True']]]); // Q1's own selection, under Q1
+
+    // ...then Next makes Q2 active before Q2's bindings arrive.
+    calls.length = 0;
+    host.getActiveQuestionIndex = () => 1;
+    sync(host);
+    expect(calls).toEqual([]);
+
+    // Q2's own bindings (owner 1) then publish under Q2.
+    host.optionBindingsInput = () => trueFalse('False');
+    host.optionBindingsOwnerInput = () => 1;
+    install(host);
+    sync(host);
+    expect(calls).toEqual([[1, ['False']]]);
+  });
+
+  it('with an unknown source the stamp is left as it was', () => {
+    const { host } = makeHost(trueFalse('True'), null, 3, 0);
+    install(host);
+    expect(host.optionBindingsQuestionIndex()).toBe(3);
+    const undef = makeHost(trueFalse('True'), undefined, 4, 0);
+    install(undef.host);
+    expect(undef.host.optionBindingsQuestionIndex()).toBe(4);
+  });
+
+  it('installs the pushed bindings themselves', () => {
+    const pushed = trueFalse('False');
+    const { host } = makeHost(pushed, 2, null, 2);
+    install(host);
+    expect(host.optionBindings()).toBe(pushed);
+    expect(host.optionBindingsQuestionIndex()).toBe(2);
   });
 });

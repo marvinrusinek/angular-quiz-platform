@@ -75,6 +75,12 @@ export class AnswerComponent
 
   // ── remaining variables ─────────────────────────────────────────
   readonly renderReady = signal(false);
+  /**
+   * The question (display index) `optionBindings` were built for, set where the
+   * bindings are installed from the options' own source, never from whichever
+   * question happens to be active. Null when the source is unknown.
+   */
+  readonly bindingsOwner = signal<number | null>(null);
   private readonly optionBindingsSource = signal<Option[]>([]);
   override showFeedbackForOption: { [optionId: number]: boolean } = {};
   override selectedOption: SelectedOption | null = null;
@@ -194,6 +200,13 @@ export class AnswerComponent
 
         this.incomingOptions.set(
           this.answerOptionsService.normalizeOptions(structuredClone(opts))
+        );
+
+        // Which question these options were built for: only when this emission
+        // is exactly the array the loader recorded with its source question.
+        const source = this.quizQuestionLoaderService.optionsSourceSig();
+        this.bindingsOwner.set(
+          source && source.options === opts ? source.questionIndex : null
         );
 
         //  Clear prior icons and bindings (clean slate)

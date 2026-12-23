@@ -241,6 +241,8 @@ export class QqcQlOptionBuildService {
       clonedOptions,
       isMultipleAnswer
     );
+    // The bindings are built for the question this call was given.
+    instance.bindingsOwner?.set?.(currentQuestionIndex);
 
     try {
       if (componentRef?.setInput) {

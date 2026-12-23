@@ -63,7 +63,10 @@ import { TimerService } from '@features/topic-quiz/session/services/timer/timer.
 
 import { FeedbackComponent } from '../feedback/feedback.component';
 import { OptionItemComponent } from './option-item/option-item.component';
-import { selectedTextsForSubmission } from './shared-option-selection';
+import {
+  bindingsBelongToQuestion,
+  selectedTextsForSubmission
+} from './shared-option-selection';
 import type { OptionUIEvent } from './option-item/option-item.component';
 
 import { correctAnswerAnim } from '@features/topic-quiz/animations/animations';
@@ -394,9 +397,17 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
       // publishing entirely until generateOptionBindings() has stamped
       // bindings for THIS question.
       if (this.optionBindingsQuestionIndex() !== qIdx) return;
+      const question = this.getQuestionAtDisplayIndex?.(qIdx) ?? null;
+      const bindings = this.optionBindings() ?? [];
+
+      // The stamp above can be stale (bindings installed by a revisit do not
+      // re-stamp it), so also require the bindings to be THIS question's
+      // options before publishing a selection under its identity.
+      if (!bindingsBelongToQuestion(bindings, question)) return;
+
       const published = selectedTextsForSubmission(
-        this.optionBindings() ?? [],
-        declaredIsMultiAnswer(this.getQuestionAtDisplayIndex?.(qIdx) ?? null),
+        bindings,
+        declaredIsMultiAnswer(question),
         this.selectedOptionService.getRevisitDisplayTexts(qIdx)
       );
 

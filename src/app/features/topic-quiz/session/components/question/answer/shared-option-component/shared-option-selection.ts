@@ -1,9 +1,37 @@
 import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
+import type { QuizQuestion } from '@shared/models';
 import { selectionForSubmission } from '@shared/utils/question-type-authority';
+import { norm } from '@shared/utils/text-norm';
 
 /** True when the binding carries a user selection (not just a highlight). */
 function isExplicitlySelected(b: OptionBindings): boolean {
   return b.isSelected === true || b.option?.selected === true;
+}
+
+/**
+ * Whether the bindings on screen are this question's own options.
+ *
+ * optionBindingsQuestionIndex records which question the bindings were BUILT
+ * for, but bindings can also be installed by other paths (a revisit, a parent
+ * input) without re-stamping it, leaving a stale stamp from an earlier visit.
+ * That let one question's selection be published under another question's
+ * identity, which POST /check rejects (400). The option texts are the
+ * identity that cannot go stale: every binding must be one of the question's
+ * options. With no question or no options to compare against, there is
+ * nothing to contradict the bindings, so they are accepted.
+ */
+export function bindingsBelongToQuestion(
+  bindings: readonly OptionBindings[],
+  question: QuizQuestion | null | undefined
+): boolean {
+  const options = question?.options;
+  if (!options?.length) return true;
+
+  const own = new Set(options.map((o) => norm(o?.text ?? '')));
+  return bindings.every((b) => {
+    const text = b?.option?.text;
+    return !text || own.has(norm(text));
+  });
 }
 
 /**

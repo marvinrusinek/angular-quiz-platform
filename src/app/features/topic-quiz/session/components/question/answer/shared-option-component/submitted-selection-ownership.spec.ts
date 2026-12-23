@@ -368,6 +368,59 @@ describe('syncUiSelectedTexts: what is published, and when', () => {
     });
   });
 
+  /**
+   * PREVIOUS-NAVIGATION /check 400. Going Q1 -> Q2 -> Q1 -> Q2, the bindings
+   * shown for Q1 were installed without re-stamping optionBindingsQuestionIndex,
+   * so it still read "Q2" (an earlier visit). When Next then made Q2 the active
+   * question, the guard saw stamp === active and published Q1's selection under
+   * Q2's identity: POST /check { Q2 text, [Q1 option] }, which the backend (rightly)
+   * rejects with 400 "Invalid submission". The bindings must be shown to belong to
+   * the question before they are published for it.
+   */
+  describe('bindings that belong to a different question', () => {
+    const q2 = (type?: QuestionType) =>
+      ({
+        type,
+        options: [{ text: 'integer' }, { text: 'number' }, { text: 'string' }]
+      }) as never;
+
+    function runWith(bindings: Binding[], question: unknown) {
+      const calls: Array<[number, string[]]> = [];
+      const host = {
+        getActiveQuestionIndex: () => 1,
+        optionBindings: () => bindings,
+        optionBindingsQuestionIndex: () => 1, // stale stamp from the earlier Q2 visit
+        getQuestionAtDisplayIndex: () => question,
+        selectedOptionService: {
+          getRevisitDisplayTexts: () => undefined,
+          setUiSelectedTextsForQuestion: (i: number, texts: string[]) => {
+            calls.push([i, [...texts]]);
+          }
+        }
+      };
+      (SharedOptionComponent.prototype as any).syncUiSelectedTexts.call(host);
+      return calls;
+    }
+
+    it("never publishes another question's selection under this question", () => {
+      expect(runWith([sel(':')], q2())).toEqual([]);
+    });
+
+    it('publishes normally when the bindings are its own options', () => {
+      expect(runWith([sel('number'), idle('integer')], q2())).toEqual([
+        [1, ['number']]
+      ]);
+    });
+
+    it('matches option text case- and space-insensitively', () => {
+      expect(runWith([sel('  Number ')], q2())).toEqual([[1, ['  Number ']]]);
+    });
+
+    it('with no resolvable question, keeps the existing behaviour', () => {
+      expect(runWith([sel(':')], null)).toEqual([[1, [':']]]);
+    });
+  });
+
   it('a failing read is swallowed and nothing is published', () => {
     expect(() => run([sel('a')], { snapshotThrows: true })).not.toThrow();
     expect(run([sel('a')], { snapshotThrows: true })).toEqual([]);

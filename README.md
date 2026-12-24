@@ -332,7 +332,7 @@ ng-quiz-platform/
   <li><code>package.json</code>, <code>package-lock.json</code>, <code>.npmrc</code> — npm scripts and dependencies; <code>.stackblitzrc</code> — StackBlitz start command.</li>
   <li><code>angular.json</code>, <code>tsconfig.json</code> (path aliases), <code>tsconfig.app.json</code>, <code>tsconfig.spec.json</code>, <code>ngsw-config.json</code> (service worker) — Angular build.</li>
   <li><code>jest.config.js</code>, <code>setup-jest.ts</code>, <code>jest.e2e-support.config.js</code> — unit tests for the app and for the e2e support code; <code>playwright.config.ts</code>, <code>playwright.cert-e2e.config.ts</code> — end-to-end suites.</li>
-  <li><code>render.yaml</code> — Render blueprint for the Interview API; <code>.prettierrc</code> — formatting; <code>.git-blame-ignore-revs</code> — mechanical commits skipped by blame; <code>.gitignore</code>.</li>
+  <li><code>render.yaml</code> — Render deployment blueprint for the Node/Express and Spring Boot APIs; <code>.prettierrc</code> — formatting; <code>.git-blame-ignore-revs</code> — mechanical commits skipped by blame; <code>.gitignore</code> — ignored files.</li>
   <li><code>.vscode/settings.json</code> and the JetBrains Prettier / code-style files in <code>.idea/</code> are the only tracked editor settings; everything else an IDE generates stays local and is ignored.</li>
 </ul>
 

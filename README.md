@@ -294,7 +294,7 @@ ng-quiz-platform/
 │   ├── images/                      # README screenshots
 │   └── architecture-high-level.*    # System diagram (Mermaid source and SVG)
 ├── scripts/                         # Dev, staging and verification scripts
-├── .github/workflows/               # CI: frontend, Spring backend, cross-runtime parity
+├── .github/workflows/               # CI: frontend, Node, Spring, cross-runtime parity
 └── package.json  angular.json  tsconfig*.json  ngsw-config.json  render.yaml  ...
 </code></pre>
 

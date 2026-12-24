@@ -24,21 +24,27 @@
 
 <p align="center">
   <a href="https://github.com/marvinrusinek/ng-quiz-platform/actions/workflows/frontend-ci.yml">
-    <img src="https://github.com/marvinrusinek/ng-quiz-platform/actions/workflows/frontend-ci.yml/badge.svg?branch=main"
-         alt="Frontend CI">
-  </a>
-  <a href="https://github.com/marvinrusinek/ng-quiz-platform/actions/workflows/backend-spring-ci.yml">
-    <img src="https://github.com/marvinrusinek/ng-quiz-platform/actions/workflows/backend-spring-ci.yml/badge.svg?branch=main"
-         alt="Backend Spring CI">
-  </a>
-  <a href="https://github.com/marvinrusinek/ng-quiz-platform/actions/workflows/cross-runtime-parity.yml">
-    <img src="https://github.com/marvinrusinek/ng-quiz-platform/actions/workflows/cross-runtime-parity.yml/badge.svg?branch=main"
-         alt="Cross-Runtime Parity">
+    <img
+      src="https://github.com/marvinrusinek/ng-quiz-platform/actions/workflows/frontend-ci.yml/badge.svg?branch=main"
+      alt="Frontend CI"
+    >
   </a>
   <a href="https://github.com/marvinrusinek/ng-quiz-platform/actions/workflows/backend-node-ci.yml">
     <img
       src="https://github.com/marvinrusinek/ng-quiz-platform/actions/workflows/backend-node-ci.yml/badge.svg?branch=main"
       alt="Backend Node CI"
+    >
+  </a>
+  <a href="https://github.com/marvinrusinek/ng-quiz-platform/actions/workflows/backend-spring-ci.yml">
+    <img
+      src="https://github.com/marvinrusinek/ng-quiz-platform/actions/workflows/backend-spring-ci.yml/badge.svg?branch=main"
+      alt="Backend Spring CI"
+    >
+  </a>
+  <a href="https://github.com/marvinrusinek/ng-quiz-platform/actions/workflows/cross-runtime-parity.yml">
+    <img
+      src="https://github.com/marvinrusinek/ng-quiz-platform/actions/workflows/cross-runtime-parity.yml/badge.svg?branch=main"
+      alt="Cross-Runtime Parity"
     >
   </a>
 </p>

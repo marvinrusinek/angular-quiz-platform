@@ -140,9 +140,9 @@
 
 <ul>
   <li><a href="./.github/workflows/frontend-ci.yml"><strong>Frontend CI</strong></a> — Angular application checks (see below).</li>
+  <li><a href="./.github/workflows/backend-node-ci.yml"><strong>Backend Node CI</strong></a> — runs TypeScript checks, Jest tests, and OpenAPI contract validation for the Node/Express API.</li>
   <li><a href="./.github/workflows/backend-spring-ci.yml"><strong>Backend Spring CI</strong></a> — runs <code>./mvnw -B verify</code> for the Spring Boot API: the unit tests plus the PostgreSQL integration tests on disposable Testcontainers databases, then confirms the production Docker image builds. It needs no production database or secrets.</li>
   <li><a href="./.github/workflows/cross-runtime-parity.yml"><strong>Cross-Runtime Parity</strong></a> — checks that the Node/Express and Spring Boot APIs agree on quiz metadata, Topic Quiz receipts and answer checks, the Interview Mode session lifecycle, and HTTP/security behavior, using a disposable PostgreSQL database and synthetic data.</li>
-  <li><a href="./.github/workflows/backend-node-ci.yml"><strong>Backend Node CI</strong></a>  — runs TypeScript checks, Jest tests, and OpenAPI contract validation for the Node/Express API.</li>
 </ul>
 
 <h3>Frontend CI</h3>

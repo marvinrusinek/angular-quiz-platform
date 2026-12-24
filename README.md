@@ -204,6 +204,9 @@
   <li>GSAP animations with reduced-motion support and lifecycle cleanup</li>
   <li>Comprehensive unit, integration and end-to-end testing using Jest and Playwright</li>
   <li>Automated CI verification using GitHub Actions, with separately managed deployment.</li>
+  <li>OpenAPI specifications and automated REST API contract validation</li>
+  <li>Typed API models, adapters, and runtime DTO validation</li>
+  <li>Request correlation IDs and structured backend logging</li>
   <li>Cross-runtime API contract and behavioral parity testing</li>
 </ul>
 
@@ -218,6 +221,7 @@
   <li><strong>Animation efficiency:</strong> Lazy-loaded GSAP, reduced-motion support and lifecycle cleanup.</li>
   <li><strong>Offline and repeat-visit performance:</strong> PWA service worker caching.</li>
   <li><strong>Production optimization:</strong> Angular build optimization and tree shaking.</li>
+  <li><strong>Image optimization:</strong> Responsive WebP thumbnails, adaptive image sizing, and selective eager and lazy loading.</li>
 </ul>
 
 <p>Performance optimizations are adopted selectively to reduce unnecessary initial loading while preserving application behavior and maintainability.</p>

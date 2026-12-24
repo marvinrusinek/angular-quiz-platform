@@ -359,7 +359,7 @@ ng-quiz-platform/
 </ul>
 
 <h3>Feature folders</h3>
-<p>Each feature owns its pages, components and services (<code>pages/</code>, <code>components/</code>, <code>services/</code>; Topic Quiz Session also has <code>data/</code>, <code>state/</code>, <code>flow/</code> and <code>options/</code>). Each feature also owns its route file (<code>*.routes.ts</code>) and guards; <code>router/quiz-routing.routes.ts</code> only composes them in the original order. Public URLs and the lazy-loading boundaries are unchanged. Shared models stay in <code>shared/models</code>. The boundary tests keep features from reaching into each other except along a documented list.</p>
+<p>Each feature owns its pages, components and services (<code>pages/</code>, <code>components/</code>, <code>services/</code>; Topic Quiz Session also has <code>data/</code>, <code>state/</code>, <code>flow/</code> and <code>options/</code>). Each feature also owns its route file (<code>*.routes.ts</code>) and guards; <code>src/app/app.routes.ts</code> composes them in the required routing order. Public URLs and lazy-loading boundaries are preserved. Shared models stay in <code>shared/models</code>. Architecture boundary tests enforce explicitly permitted cross-feature dependencies.</p>
 
 <hr>
 <h2>⚙️ Getting Started</h2>

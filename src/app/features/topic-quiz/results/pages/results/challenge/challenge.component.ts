@@ -79,6 +79,15 @@ export class ChallengeComponent implements OnInit {
   readonly xHref = computed(() => xShareHref(this.shareValues()));
   readonly emailHref = computed(() => emailShareHref(this.shareValues()));
 
+  /**
+   * Opens a share target in a new window, exactly as the former
+   * target="_blank" rel="noopener noreferrer" links did: no opener
+   * reference, no referrer.
+   */
+  openShare(href: string): void {
+    window.open(href, '_blank', 'noopener,noreferrer');
+  }
+
   ngOnInit(): void {
     // Get quizId from service (most reliable) or from route params
     this.currentQuizId =

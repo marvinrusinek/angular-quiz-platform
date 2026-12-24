@@ -1,4 +1,8 @@
-# Results "Email a Friend": Narrator Scan Mode rectangle (TODO #79) — OUTSTANDING, not fixed
+# Results "Email a Friend": Narrator Scan Mode rectangle (TODO #79) — RESOLVED 2026-12-24 (consecutive native buttons)
+
+**Resolution (owner-verified with Narrator, 2026-12-24):** the two share controls in `ChallengeComponent` are now consecutive native `<button type="button" mat-stroked-button>` elements (`openShare()` calls `window.open(href, '_blank', 'noopener,noreferrer')`), not links. Both get the full Narrator rectangle and the rounded focus ring in Scan Mode and are announced correctly. The sections below are the history that led here (the problem was Narrator's handling of a link that follows a link, not anything specific to Email a Friend); the "OUTSTANDING" wording in them is superseded by the section at the end.
+
+---
 
 **Status (2026-12-18):** the native `mailto:` link (with its inline SVG icon) is kept. In Windows Narrator + Chrome, Scan Mode ON, Down Arrow, "Share on X" gets the full-control rectangle and "Email a Friend" does not. Restart Quiz / Select Quiz (buttons) work.
 
@@ -111,3 +115,14 @@ Decision: no application change. The Results page design, icons, mailto link and
 **Manual test 2 (hide the Scroll down indicator via the console, then Down Arrow in Scan Mode):** FAILED. Email a Friend still gets no rectangle. The indicator is therefore not the (sole) cause. The follow-up inspection to confirm the paragraph became isolated could not run (the page had been closed), so that point is unverified. Per the owner's instruction, nothing further was tried.
 
 **Status:** no markup or CSS change was made for #79. Native link, announcement, activation, Tab navigation and visual design are unchanged. Remaining facts for a future attempt: Tab works; Scan Mode Down Arrow moves a text selection, not element focus, for a link that follows a link (standalone reproductions); the failure also occurs with the indicator hidden. Do not repeat experiments A-D, rounds 1-3, or the indicator-hiding test.
+
+## 2026-12-24 resolution: consecutive native buttons (owner-verified)
+**Standalone test first** (`Desktopa11y-patchesemail-narrator-reproepro-buttons.html`, no app change): two consecutive native buttons with the app's icons, labels and pill styling both got the full rectangle, the rounded focus ring and uninterrupted announcements in Scan Mode, while the control section (the same two as consecutive links) reproduced the original missing rectangle. This is consistent with the capture above: Narrator focuses a control after another control when it is a button, but gives a link that follows a link only a text selection. It also matches the hamburger menu's all-button decision (docs/accessibility/hamburger-menu-navigation.md).
+
+**Why buttons are semantically appropriate:** both controls perform an action (open a share composer in a new window, or hand a prefilled message to the mail client) rather than navigate within the app. Trade-offs accepted: the role is announced as "button" instead of "link", and the link-only browser affordances (copy link address, middle-click) are gone. The Summary Statistics share icons are separate and unchanged.
+
+**Implementation:** `challenge.component.html` / `.ts` (buttons, `openShare()`), `challenge.component.scss` (`cursor: pointer`, the only visual difference measured against the live links; size, spacing, border, radius, font and colours in light and dark, desktop and phone width, were identical), new `challenge.component.spec.ts` (6 tests: native consecutive buttons with no extra ARIA/tabindex, accessible names, icons decorative, both targets opened with `_blank` + `noopener,noreferrer`, share text still carries score/topic/site link). Enter and Space each open the right target; Tab order is Share on X, Email a Friend; Shift+Tab goes back.
+
+**Manual verification (owner, localhost then to be re-checked live):** both buttons announce correctly with full rectangles; Email a Friend opens the Windows mailto application chooser with no unwanted blank browser tab.
+
+**Do not repeat:** the earlier rejected experiments (A-D, SVG, a single Email-only button after a link, filler, tabindex, ARIA roles, forced focus, hiding the scroll indicator) remain rejected; the consecutive-buttons pattern is the accepted solution.

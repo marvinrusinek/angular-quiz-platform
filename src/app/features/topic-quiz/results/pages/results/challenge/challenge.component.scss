@@ -34,6 +34,8 @@
     border-radius: 8px;
     font-weight: 600;
     text-decoration: none;
+    // Native buttons (they were links, which show the pointer on their own).
+    cursor: pointer;
     transition: background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 
     &:hover {

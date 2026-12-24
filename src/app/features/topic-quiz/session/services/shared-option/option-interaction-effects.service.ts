@@ -1,6 +1,8 @@
-import { Service, effect } from '@angular/core';
+import { Service, effect, inject } from '@angular/core';
 
 import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
+import { questionTextForDisplayIndex } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
+import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 
 import type { SharedOptionHost } from './shared-option-host.types';
 
@@ -25,6 +27,7 @@ export class OptionInteractionEffectsService {
   // WeakMap (not a single field) because this service is a root singleton, but
   // the closure variable it replaces was per-component-instance.
   private readonly lastQIdxByHost = new WeakMap<Host, number>();
+  private readonly verdicts = inject(QuestionVerdictService);
 
   registerQuestionTransitionCleanup(host: Host): void {
     const h = host as any;
@@ -132,12 +135,38 @@ export class OptionInteractionEffectsService {
 
   /**
    * Deferred scrub: if the incoming question is NOT already resolved
-   * (scored-correct / locked / multi-perfect / confirmed-correct), queue a
+   * (scored-correct / locked / multi-perfect / confirmed-correct / judged by
+   * the server), queue a
    * microtask that re-scrubs the bindings and replaces each with a fresh
    * spread so OnPush option-items re-render clean. Gated this way so the click
    * pipeline's own signal writes don't get scrubbed back to false on a resolved
    * question. Body verbatim from the inline effect.
    */
+  /**
+   * Whether the server has already judged THIS question's selection in the
+   * current quiz, right or wrong. The verdict store is keyed by quiz and exact
+   * question text and is cleared when a fresh attempt starts, so a verdict here
+   * belongs to this question and this attempt.
+   *
+   * A wrong single-answer question counts as judged but not as "scored
+   * correct", so the other conditions below leave it unresolved. Scrubbing it
+   * on a revisit cleared the restored selection for a moment; the component
+   * then published that empty selection, and the restore published the real one
+   * again, so every revisit sent two redundant checks, replayed the cue and
+   * briefly disabled Next. A judged question's selection is restored from its
+   * verdict, so it must not be scrubbed first.
+   *
+   * Only `resolved` counts. An `incomplete` (partly answered) or unjudged
+   * question is still scrubbed, and an `expired` one keeps its existing path.
+   */
+  private hasServerVerdict(h: any, index: number): boolean {
+    const quizId: string | undefined = h.quizService?.quizId;
+    const text = questionTextForDisplayIndex(h.quizService, index);
+    if (!quizId || !text) return false;
+
+    return this.verdicts.verdictFor(quizId, text).phase === 'resolved';
+  }
+
   private scheduleScrubIfUnresolved(h: any, v: number): void {
     const _res = h.questionResolution.resolveQuestionState(v, {
       includeSelections: false
@@ -145,6 +174,7 @@ export class OptionInteractionEffectsService {
     const _confirmedCorrect =
       h.selectedOptionService.clickConfirmedDotStatus?.get(v) === 'correct';
     const _isResolved =
+      this.hasServerVerdict(h, v) ||
       (_res.scoredCorrect && (!_res.isCanonMulti || _res.multiPerfect)) ||
       h.selectedOptionService.isQuestionLocked?.(v) === true ||
       _res.multiPerfect ||

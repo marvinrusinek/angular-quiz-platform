@@ -78,7 +78,11 @@ groups (Narrator rectangles) are unchanged.
   score-visual, accordion (Quiz Review), summary report/stats and challenge styles. Resources: `#1e293b` / `#1d4ed8` (light) and `#e2e8f0` / `#93c5fd` (dark) as local custom properties; the 🔗 emoji
   markers are unchanged.
 
-## Outstanding manual verification (NOT yet passed)
+## Manual verification
+
+**2026-12-24, owner (Windows Narrator + Chrome, desktop, GitHub Pages): PASSED for TODO #24 and #25.** The score breakdown (one group rectangle, icons never announced, final values read), the stars ("N Stars"), the Results `h1` alignment and announcement, and the general focus order all behave correctly. The standalone Results theme toggle no longer exists (removed 2026-12-20; the theme switch is the Appearance entry in the Results hamburger menu, verified separately), so the old toggle items below are superseded. **Still pending:** mobile Narrator verification (separate), and the dark-mode review of every Results section on a real device.
+
+Original list, kept for the record (NOT yet passed when written):
 
 - Windows Narrator: the score breakdown group rectangle with the new icons; "82% Score" and the breakdown read at their final values during the animation; the theme toggle announced as
   "Dark Mode, button" in light and "Light Mode, button" in dark; the toggle's Narrator rectangle and rounded focus ring; heading announcements and the Results h1 alignment after the header change;

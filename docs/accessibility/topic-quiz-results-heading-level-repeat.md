@@ -99,3 +99,6 @@ Topic Trends and Interview History headings:
   has a -75px top margin (overlapping the header) and only a finished fade (no leftover transform, unlike the TODO #7 slogan/logo).
 - If this ever needs revisiting: apply the Interview Readiness exposed-text pattern to the headings one variable at a time, then try
   removing the `h1` pulse, then the `h1` focus; test each with Narrator before the next.
+
+## 2026-12-24 owner verification
+The Challenge section heading (now "Share Your Results") and the Learning Resources section were walked with Narrator (desktop) and passed. The Email a Friend control in that section is resolved separately (docs/accessibility/results-share-email-narrator-rectangle.md).

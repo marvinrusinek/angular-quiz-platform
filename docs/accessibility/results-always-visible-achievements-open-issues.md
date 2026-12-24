@@ -75,3 +75,6 @@ Tried and rejected for Tab focus: a solid blue background, an inset bottom bar a
 
 - Whether Narrator, Chrome or their interaction causes the repeated heading level (it reproduces on a standalone native heading).
 - How to avoid the Tab/Shift+Tab outline overlap with Narrator on while keeping a standard visible keyboard-focus indicator with Narrator off.
+
+## 2026-12-24 owner verification
+The Results Achievements section was walked with Narrator (desktop) and passed. **Monitor:** an intermittent overlap of the scroll (elevator) icon with the Achievements area was noticed; it is not reproduced and not investigated, so it stays on the watch list. The two issues in the status line above are not changed by this check; `achievement-row-repeat-viewport-bottom.md` stays open.

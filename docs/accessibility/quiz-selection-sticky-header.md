@@ -27,7 +27,7 @@ The Quiz Selection header (`.qd-header`) stays at the top of the viewport while 
 ## Narrator
 
 The DOM, reading order, exposed-text groups (logo, slogan, theme toggle, Star, Menu) and focus behaviour are unchanged; sticky is not a transform, so it does not recreate the stale-offset problem seen with transform
-animations. Manual Narrator verification while the header is stuck is PENDING (logo, slogan and hamburger rectangles, announcements, focus order).
+animations. Manual Narrator verification while the header is stuck (logo, slogan and hamburger rectangles, announcements, focus order): **PASSED, owner, desktop, 2026-12-24** (TODO #65). Mobile verification is separate and still pending.
 
 ## Compatibility with TODO #66 (hero parallax)
 

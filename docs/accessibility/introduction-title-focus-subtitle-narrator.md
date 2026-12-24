@@ -31,3 +31,6 @@ This is the same pattern as the Interview Detail header (`h1` never focused; eve
 
 ## Do not retry
 Mode changes, removing the subtitle tabindex and delaying the focus until the animation settled were all measured not to help.
+
+## 2026-12-24 owner verification
+The Introduction page was re-verified with Narrator after the metadata wording change (the count is now lowercase, e.g. "10 questions", and the duration reads "Max: N minutes" visibly and "maximum N minutes" spoken, rounded up to whole minutes): the metadata group announcement, its rectangle, the other groups' announcements and rectangles, and Start Quiz activation all PASSED. No code change was needed.

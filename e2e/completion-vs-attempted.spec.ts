@@ -132,7 +132,7 @@ test.describe('revisit reports completion, not attempts', () => {
     const wrongIdx = correctIndexForHeading(h2) === 0 ? 1 : 0;
     await page.locator('.option-row').nth(wrongIdx).click();
     await expect(page.locator(MSG)).toHaveText(
-      'Please select the correct answer to continue.', { timeout: 15_000 }
+      'Try another option, or continue when you are ready.', { timeout: 15_000 }
     );
 
     await revisitUnresolvedViaBackward(page);

@@ -128,3 +128,22 @@ describe('ArrowRight/Enter via a REAL KeyboardEvent through runOnGlobalKey', () 
     expect(host.advanceToNextQuestion).not.toHaveBeenCalled();
   });
 });
+
+describe('Enter on the last question via a REAL KeyboardEvent (Show Results shortcut)', () => {
+  beforeEach(() => {
+    host.shouldShowNextButton.mockReturnValue(false); // the last question has no Next
+  });
+
+  it('does nothing while Show Results is not offered (the answer is not complete)', async () => {
+    host.shouldShowResultsButton = false;
+    await service.runOnGlobalKey(host as never, keydown('Enter'));
+    await service.runOnGlobalKey(host as never, keydown('ArrowRight'));
+    expect(host.advanceToResults).not.toHaveBeenCalled();
+  });
+
+  it('goes to Results once Show Results is offered (the component gate re-checks eligibility)', async () => {
+    host.shouldShowResultsButton = true;
+    await service.runOnGlobalKey(host as never, keydown('Enter'));
+    expect(host.advanceToResults).toHaveBeenCalledTimes(1);
+  });
+});

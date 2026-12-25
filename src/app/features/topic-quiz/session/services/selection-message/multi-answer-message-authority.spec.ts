@@ -124,7 +124,7 @@ describe('the remaining count comes from the verdict, not the flags', () => {
     });
 
     expect(message(lyingOptions(['map']))).toMatch(
-      /Select 1 more correct answer to continue/
+      /Select 1 more correct answer to finish this question/
     );
   });
 

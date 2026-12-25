@@ -30,7 +30,7 @@ import { NEXT_BTN, PREV_BTN, startQuizViaUi } from './helpers';
 const MSG = '.instructions-message';
 const CHECKING = 'Checking…';
 const NEXT_MSG = 'Please click the Next button to continue.';
-const WRONG_MSG = 'Please select the correct answer to continue.';
+const WRONG_MSG = 'Try another option, or continue when you are ready.';
 /**
  * Revisiting an ALREADY-ANSWERED question shows its own message rather than the
  * live one — a deliberate contract, pinned since before this work by

@@ -230,7 +230,35 @@ describe('SelectionMessageService', () => {
           { text: 'B', correct: false, selected: true, value: 2 }
         ]
       });
-      expect(msg).toBe('Please select the correct answer to continue.');
+      expect(msg).toBe('Try another option, or continue when you are ready.');
+    });
+
+    it('does not call the correct answer mandatory for a wrong single answer (progression is open)', () => {
+      resolvedWith('A', 'B');
+      const wrong = service.computeFinalMessage({
+        index: 0,
+        total: 6,
+        qType: QuestionType.SingleAnswer,
+        opts: [
+          { text: 'A', correct: true, selected: false, value: 1 },
+          { text: 'B', correct: false, selected: true, value: 2 }
+        ]
+      });
+      expect(wrong).not.toMatch(/select the correct answer to continue/i);
+    });
+
+    it('does not call more correct answers mandatory for a partial multi answer', () => {
+      const partial = service.computeFinalMessage({
+        index: 0,
+        total: 6,
+        qType: QuestionType.MultipleAnswer,
+        opts: [
+          { text: 'A', correct: true, selected: true, value: 1 },
+          { text: 'B', correct: true, selected: false, value: 2 },
+          { text: 'C', correct: false, selected: false, value: 3 }
+        ]
+      });
+      expect(partial).not.toMatch(/to continue/i);
     });
 
     it('should show remaining count for multi-answer with partial selection', () => {
@@ -244,7 +272,7 @@ describe('SelectionMessageService', () => {
           { text: 'C', correct: false, selected: false, value: 3 }
         ]
       });
-      expect(msg).toBe('Select 1 more correct answer to continue...');
+      expect(msg).toBe('Select 1 more correct answer to finish this question.');
     });
 
     it('gives a COUNT-FREE multi-answer prompt before anything is selected', () => {
@@ -441,7 +469,7 @@ describe('SelectionMessageService', () => {
         qType: QuestionType.SingleAnswer,
         opts: apiOpts('B')
       });
-      expect(msg).toBe('Please select the correct answer to continue.');
+      expect(msg).toBe('Try another option, or continue when you are ready.');
     });
 
     it('a correct answer CLEARS any earlier incorrect lock', () => {

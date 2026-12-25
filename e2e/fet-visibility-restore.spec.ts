@@ -140,7 +140,7 @@ test.describe('composed FET survives a real tab switch', () => {
     await leaveAndReturn(page);
 
     await expect(page.locator(MSG)).toHaveText(NEXT_MSG, { timeout: 15_000 });
-    await expect(page.locator(MSG)).not.toHaveText('Please select the correct answer to continue.');
+    await expect(page.locator(MSG)).not.toHaveText('Try another option, or continue when you are ready.');
   });
 });
 

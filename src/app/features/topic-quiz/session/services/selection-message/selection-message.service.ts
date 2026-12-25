@@ -628,7 +628,7 @@ export class SelectionMessageService {
           return SHOW_RESULTS_MSG;
         }
       }
-      return 'Please select the correct answer to continue.';
+      return 'Try another option, or continue when you are ready.';
     }
 
     if (qType === QuestionType.MultipleAnswer) {
@@ -709,7 +709,7 @@ export class SelectionMessageService {
       // than flashing "Checking..." between every pick.
       this._multiAnswerInProgressLock.add(index);
       this.recomputeWhenVerdictArrives({ index, total, qType, opts });
-      return `Select ${remaining} more correct answer${remaining !== 1 ? 's' : ''} to continue...`;
+      return `Select ${remaining} more correct answer${remaining !== 1 ? 's' : ''} to finish this question.`;
     }
 
     return index === 0 ? START_MSG : CONTINUE_MSG;

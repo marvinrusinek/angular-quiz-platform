@@ -36,7 +36,7 @@ const NEXT_MSG = 'Please click the Next button to continue.';
 const ANSWERED = 'Answered ✓ Click Next to continue...';
 
 const remainingMsg = (n: number) =>
-  `Select ${n} more correct answer${n === 1 ? '' : 's'} to finish this question.`;
+  `Select ${n} more correct answer${n === 1 ? '' : 's'} to continue...`;
 
 /**
  * Reaches the shared 3-correct multi-answer question (fixture-gadgets Q3)

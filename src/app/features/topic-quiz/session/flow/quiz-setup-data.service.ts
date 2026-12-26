@@ -176,8 +176,7 @@ export class QuizSetupDataService {
   applyQuestionsFromSession(host: Host, questions: QuizQuestion[]): void {
     const result = this.quizContentLoaderService.hydrateQuestionsFromSession({
       questions,
-      quiz: host.quiz(),
-      selectedQuiz: host.selectedQuiz()
+      quiz: host.quiz()
     });
 
     host.questions.set(result.hydratedQuestions);
@@ -185,13 +184,6 @@ export class QuizSetupDataService {
     const currentQuiz = host.quiz();
     if (result.quizQuestions && currentQuiz) {
       host.quiz.set({ ...currentQuiz, questions: result.quizQuestions });
-    }
-    const currentSelectedQuiz = host.selectedQuiz();
-    if (result.selectedQuizQuestions && currentSelectedQuiz) {
-      host.selectedQuiz.set({
-        ...currentSelectedQuiz,
-        questions: result.selectedQuizQuestions
-      });
     }
 
     this.syncQuestionSnapshotFromSession(host, result.hydratedQuestions);
@@ -245,7 +237,6 @@ export class QuizSetupDataService {
           void this.router.navigate(['/select']);
           return;
         }
-        host.selectedQuiz.set(quizData);
         this.quizContentLoaderService.initializeFetForQuizData(quizData);
         await this.initializeQuiz(host);
         this.quizContentLoaderService.initializeFetForShuffledQuiz();

@@ -190,11 +190,9 @@ export class QuizContentLoaderService {
   hydrateQuestionsFromSession(params: {
     questions: QuizQuestion[];
     quiz: Quiz | null;
-    selectedQuiz: Quiz | null;
   }): {
     hydratedQuestions: QuizQuestion[];
     quizQuestions: QuizQuestion[] | null;
-    selectedQuizQuestions: QuizQuestion[] | null;
   } {
     return this.sessionRestore.hydrateQuestionsFromSession(params);
   }

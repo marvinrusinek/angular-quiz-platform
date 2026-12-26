@@ -209,11 +209,9 @@ export class QclSessionRestoreService {
   hydrateQuestionsFromSession(params: {
     questions: QuizQuestion[];
     quiz: Quiz | null;
-    selectedQuiz: Quiz | null;
   }): {
     hydratedQuestions: QuizQuestion[];
     quizQuestions: QuizQuestion[] | null;
-    selectedQuizQuestions: QuizQuestion[] | null;
   } {
     const hydratedQuestions = this.quizScoringService.hydrateQuestionSet(
       params.questions
@@ -222,11 +220,7 @@ export class QclSessionRestoreService {
     if (hydratedQuestions.length === 0) {
       this.explanationTextService.initializeExplanationTexts([]);
       this.explanationTextService.initializeFormattedExplanations([]);
-      return {
-        hydratedQuestions,
-        quizQuestions: null,
-        selectedQuizQuestions: null
-      };
+      return { hydratedQuestions, quizQuestions: null };
     }
 
     const explanations = hydratedQuestions.map((question) =>
@@ -253,11 +247,7 @@ export class QclSessionRestoreService {
     const quizQuestions = params.quiz
       ? deepCloneQuestions(hydratedQuestions)
       : null;
-    const selectedQuizQuestions = params.selectedQuiz
-      ? deepCloneQuestions(hydratedQuestions)
-      : null;
-
-    return { hydratedQuestions, quizQuestions, selectedQuizQuestions };
+    return { hydratedQuestions, quizQuestions };
   }
 
   async prepareQuizSession(params: {

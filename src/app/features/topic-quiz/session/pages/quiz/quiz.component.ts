@@ -369,7 +369,6 @@ export class QuizComponent implements OnInit, AfterViewInit {
   });
 
   // ── remaining variables ─────────────────────────────────────────
-  readonly selectedQuiz = signal<Quiz | null>(null);
   readonly currentQuestion = signal<QuizQuestion | null>(null);
   readonly quiz = signal<Quiz | null>(null);
   readonly quizId = signal<string>('');

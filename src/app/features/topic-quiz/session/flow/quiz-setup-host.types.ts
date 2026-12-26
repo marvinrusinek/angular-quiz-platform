@@ -59,7 +59,6 @@ export interface QuizSetupHost {
   quizId: WritableSignal<string>;
   quizQuestionComponent: Signal<QuizQuestionComponent | undefined>;
   resetQuestionState: () => void;
-  selectedQuiz: WritableSignal<Quiz | null>;
   sharedOptionComponent: Signal<SharedOptionComponent | undefined>;
   shouldRenderOptions: WritableSignal<boolean>;
   shouldShowNextButton: Signal<boolean>;

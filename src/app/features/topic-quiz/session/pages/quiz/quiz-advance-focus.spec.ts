@@ -35,10 +35,9 @@ describe('QuizComponent: focus follows a correct answer to Next / Show Results',
     expect(flat).toContain(squash("if (this.currentQuestionTimerExpired()) return;"));
   });
 
-  it('a revisit or a typed URL never moves focus, and neither does an answer given now: only a RELOAD of this very question does', () => {
+  it('a revisit or a typed URL never moves focus: only an answer given on THIS visit, or a RELOAD of this very question, counts', () => {
     expect(flat).toContain(squash('const answeredNow = this.quizStateService.wasInteractedThisVisit(idx);'));
-    expect(flat).toContain(squash('if (answeredNow) return;'));
-    expect(flat).toContain(squash('if (!restoredByReload) return;'));
+    expect(flat).toContain(squash("if (!answeredNow && !restoredByReload) return;"));
   });
 
   it('restores focus after a refresh ONLY for the reloaded direct-entry question, once the arrival focus is in place', () => {
@@ -53,9 +52,26 @@ describe('QuizComponent: focus follows a correct answer to Next / Show Results',
     );
   });
 
-  it('an answer given now NEVER takes focus: the hand-off fired when the announcement was written and cut the explanation short (Narrator cannot report when it has finished speaking)', () => {
+  it('for an answer given now, waits until the outcome has been ANNOUNCED (a reload has no new outcome to announce)', () => {
     expect(flat).toContain(squash('announcementSeq()'));
-    expect(flat).not.toContain(squash('announced <= this.seqWhenResolved) return;'));
+    expect(flat).toContain(squash('if (answeredNow && announced <= announcedBaseline) return;'));
+  });
+
+  it('recognises the announcement made for THIS answer even when ariaNotify() delivered it in the same flush that resolved the verdict', () => {
+    // the baseline is the count seen while this question's answer was being verified (phase `checking`), per question index, so a multi-answer
+    // completion is recognised and an earlier partial / wrong answer's announcement is not
+    expect(flat).toContain(squash("if (state?.phase === 'checking')"));
+    expect(flat).toContain(squash('this.checkingBaseline = { idx, seq: announced, focused: document.activeElement };'));
+    expect(flat).toContain(squash('this.checkingBaseline?.idx === idx ? this.checkingBaseline.seq : this.seqWhenResolved'));
+  });
+
+  it('never takes focus back once the user has moved to another question', () => {
+    expect(flat).toContain(squash('if (this.currentQuestionIndex() !== idx) return;'));
+  });
+
+  it('never takes focus from a control the user moved to while the answer was being verified', () => {
+    expect(flat).toContain(squash('focused: document.activeElement'));
+    expect(flat).toContain(squash('if (held?.isConnected && document.activeElement !== held) return;'));
   });
 
   it('needs the destination enabled: Next must be enabled, Show Results must be shown and allowed', () => {

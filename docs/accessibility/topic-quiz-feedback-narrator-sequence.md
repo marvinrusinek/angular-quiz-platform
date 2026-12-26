@@ -13,9 +13,15 @@ Compared with the previously deployed code, and each part verified by the owner 
    is NOT part of the automatic speech (the original composer), so it is announced only once.
 2. **No unwanted "Cap O" / "Cap Y" cues.** They came from the live-region text writes plus the heading replacement; they do not occur with
    `ariaNotify()`. (Standalone investigation: node-identity-preserving updates and `ariaNotify` both removed them.)
-3. **No automatic focus on Next / Show Results after an answer given now.** That hand-off fired at the instant the announcer was written (about
-   1.1 s) and cut the explanation short; Narrator cannot report when it has finished speaking. The reload restore and the resolved-revisit hand-off
-   are unchanged. The pulsing cue on Next is unchanged. Tab from the selected option reaches Next in one press.
+3. **Automatic focus on Next / Show Results after a correct answer: RESTORED (2026-12-26), a known trade-off.** The Narrator release had removed it,
+   because it fired when the announcer was written and could cut the explanation short (Narrator cannot report when it has finished
+   speaking). It is back on request: a single correct answer, the completing pick of a multiple-answer question (Next) and the final question
+   (Show Results) move focus to the button that moves on, once per resolution; partial and wrong answers, timer expiry and a revisit of an
+   unresolved question never do. With `ariaNotify()` the outcome is delivered in the same flush that the verdict resolves, so the gate recognises
+   the announcement made for THIS answer by the count seen while it was being verified (`checkingBaseline`), per question. A queued hand-off
+   is dropped if the user moved to another question, or to another control, before it ran. **Known trade-off, accepted by the owner:** the
+   focus change can interrupt Narrator's feedback and explanation (FET) announcements. Reworking this so Next is focused without interrupting
+   them is an OPEN accessibility item for the next investigation. The pulsing cue on Next is unchanged and independent of focus.
 4. **Initial focus on the question text** is no longer lost to the header logo after an earlier refresh of the tab. The reload exception now applies
    only to a reload that actually loaded THIS question (`directEntryIndexSig() === idx`); `loadedNavigationType()` describes the document, so it
    stayed `'reload'` for the whole tab session.

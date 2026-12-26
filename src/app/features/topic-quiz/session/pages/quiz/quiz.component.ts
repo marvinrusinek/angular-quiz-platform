@@ -233,10 +233,19 @@ export class QuizComponent implements OnInit, AfterViewInit {
 
   private focusedForResolutionIndex: number | null = null;
   private seqWhenResolved: number | null = null;
+  /**
+   * The announcement count seen while THIS question's current answer was being verified (phase `checking`). ariaNotify() delivers the outcome
+   * in the same flush that the verdict resolves, so "announced after resolution" can already be true when the resolution is first seen
+   * (the completing pick of a multi-answer question). Anything counted after this baseline belongs to the answer being resolved; an earlier
+   * partial or wrong answer's announcement does not (each answer re-enters `checking` and moves the baseline). Per question index.
+   */
+  private checkingBaseline: { idx: number; seq: number; focused: Element | null } | null = null;
   private readonly focusAdvanceOnCorrectResolution = effect(() => {
     const idx = this.currentQuestionIndex();
     const state = this.currentVerdictState();
     const announced = this.answerAnnouncementCoordinator.announcementSeq();
+    if (state?.phase === 'checking')
+      this.checkingBaseline = { idx, seq: announced, focused: document.activeElement };
     const resolvedCorrect =
       state?.phase === 'resolved' && state.isResolvedCorrect === true;
     if (!resolvedCorrect) {
@@ -258,11 +267,10 @@ export class QuizComponent implements OnInit, AfterViewInit {
       loadedNavigationType() === 'reload' &&
       this.quizNavigationService.directEntryIndexSig() === idx &&
       this.arrivalFocusedIndex() === idx;
-    // NARRATOR: an answer given NOW never moves focus. The hand-off fired at the instant the announcement was written and cut the
-    // explanation short (Narrator cannot report when it has finished speaking). The reload restore below is unchanged; the user reaches
-    // Next in order (Down Arrow in Scan Mode, or Tab) and the pulsing cue still marks it.
-    if (answeredNow) return;
-    if (!restoredByReload) return;
+    if (!answeredNow && !restoredByReload) return;
+    const announcedBaseline =
+      this.checkingBaseline?.idx === idx ? this.checkingBaseline.seq : this.seqWhenResolved;
+    if (answeredNow && announced <= announcedBaseline) return; // the outcome has not been announced yet
     const isLast = !this.shouldShowNextButton();
     const enabled = isLast
       ? this.shouldShowResultsButton && this.resultsButtonEnabled
@@ -275,6 +283,12 @@ export class QuizComponent implements OnInit, AfterViewInit {
           isLast ? this.showResultsButtonEl() : this.nextButtonEl()
         )?.nativeElement;
         if (!button || button.disabled) return;
+        // The user may have moved to another question since this was queued: never take focus back.
+        if (this.currentQuestionIndex() !== idx) return;
+        // Nor from a control the user moved to on this question while the answer was still being verified (the element that held focus
+        // when the check began, still in the page, no longer has it).
+        const held = this.checkingBaseline?.idx === idx ? this.checkingBaseline.focused : null;
+        if (held?.isConnected && document.activeElement !== held) return;
         // A visible ring even though this focus is programmatic (a mouse click on an option makes :focus-visible not match); kept for
         // as long as the button really holds focus, including across a window blur (see focusWithRing).
         focusWithRing(button, 'auto-focus-ring');

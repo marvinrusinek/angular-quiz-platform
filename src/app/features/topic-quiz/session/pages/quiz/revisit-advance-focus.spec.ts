@@ -163,8 +163,7 @@ describe('QuizComponent wiring of the revisit focus (pinned in the source)', () 
 
   it('the existing answer-now / reload focus effect and the persistent pulse are unchanged', () => {
     expect(ts).toContain('private readonly focusAdvanceOnCorrectResolution = effect(() => {');
-    expect(flat(ts)).toContain(flat('if (answeredNow) return;')); // an answer given now never takes focus; only the reload restore does
-    expect(flat(ts)).toContain(flat('if (!restoredByReload) return;'));
+    expect(flat(ts)).toContain(flat("if (!answeredNow && !restoredByReload) return;"));
     expect(flat(ts)).toContain(flat('advanceCue(): boolean {'));
     // TODO #81: the pulse also marks an EXPIRED question; the confirmed-correct condition itself is unchanged.
     expect(flat(ts)).toContain(flat("state?.phase === 'resolved' && state.isResolvedCorrect === true"));

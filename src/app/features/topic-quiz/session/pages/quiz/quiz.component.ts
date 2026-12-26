@@ -26,10 +26,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltip, MatTooltipModule } from '@angular/material/tooltip';
 
-import {
-  SK_RESULTS_REACHED_ATTEMPT,
-  SK_SAVED_QUESTION_INDEX
-} from '@shared/constants/session-keys';
+import { SK_SAVED_QUESTION_INDEX } from '@shared/constants/session-keys';
 
 import {
   Option,
@@ -46,6 +43,10 @@ import { QuizDotStatusService } from '@features/topic-quiz/session/flow/quiz-dot
 import { QuizInitializationService } from '@features/topic-quiz/session/flow/quiz-initialization.service';
 import { QuizNavigationService } from '@features/topic-quiz/session/flow/quiz-navigation.service';
 import { QuizPersistenceService } from '@features/topic-quiz/session/state/quiz-persistence.service';
+import {
+  hasResultsReachedMarker,
+  writeResultsReachedMarker
+} from '@features/topic-quiz/session/state/results-reached-marker';
 import { QuizProgressionService } from '@features/topic-quiz/session/flow/quiz-progression.service';
 import { TopicQuizAttemptService } from '@features/topic-quiz/session/services/verdict/topic-quiz-attempt.service';
 import { QuizResetService } from '@features/topic-quiz/session/flow/quiz-reset.service';
@@ -1012,10 +1013,6 @@ export class QuizComponent implements OnInit, AfterViewInit {
   // Restart Quiz and a fresh attempt both mint a new attempt id, which stops a
   // stale marker from surfacing Show Results on an unanswered last question.
 
-  private resultsReachedToken(quizId: string): string {
-    return `${quizId}|${this.quizService.getCurrentAttemptId()}`;
-  }
-
   /** 0-based question index straight off the URL, or -1 when unavailable. */
   private getUrlQuestionIndex(): number {
     try {
@@ -1039,14 +1036,10 @@ export class QuizComponent implements OnInit, AfterViewInit {
   }
 
   private markResultsReached(quizId: string): void {
-    try {
-      sessionStorage.setItem(
-        SK_RESULTS_REACHED_ATTEMPT,
-        this.resultsReachedToken(quizId)
-      );
-    } catch (err: unknown) {
-      swallow('quiz.component#markResultsReached', err);
-    }
+    writeResultsReachedMarker(
+      quizId,
+      () => this.quizService.getCurrentAttemptId()
+    );
   }
 
   private restoreShowResultsMessageOnReturn(): void {
@@ -1092,16 +1085,10 @@ export class QuizComponent implements OnInit, AfterViewInit {
   }
 
   private hasReachedResultsThisAttempt(): boolean {
-    const quizId = this.activeQuizId();
-    if (!quizId) return false;
-
-    try {
-      const stored = sessionStorage.getItem(SK_RESULTS_REACHED_ATTEMPT);
-      return !!stored && stored === this.resultsReachedToken(quizId);
-    } catch (err: unknown) {
-      swallow('quiz.component#hasReachedResultsThisAttempt', err);
-      return false;
-    }
+    return hasResultsReachedMarker(
+      this.activeQuizId(),
+      () => this.quizService.getCurrentAttemptId()
+    );
   }
 
   public handleQuizQuestionEvent(event: QuizQuestionEvent): void {

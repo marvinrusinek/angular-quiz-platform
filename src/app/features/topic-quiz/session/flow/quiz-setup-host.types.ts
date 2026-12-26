@@ -34,8 +34,6 @@ export interface QuizSetupHost {
   getDotClass: (index: number) => string;
   getSelectionsForQuestion: (index: number) => SelectedOption[];
   hasOptionsLoaded: WritableSignal<boolean>;
-  initializeQuestionIndex: () => void;
-  initializeQuizId: () => Promise<string | null>;
   isNavigatedByUrl: WritableSignal<boolean>;
   isQuizDataLoaded: WritableSignal<boolean>;
   isQuizLoaded: WritableSignal<boolean>;
@@ -44,7 +42,6 @@ export interface QuizSetupHost {
   navigatingToResults: WritableSignal<boolean>;
   nextButtonEnabled: Signal<boolean>;
   nextButtonTooltip: Signal<MatTooltip | undefined>;
-  normalizeQuestionIndex: (rawIndex: number | undefined) => number;
   optionsToDisplaySig: WritableSignal<Option[]>;
   previousIndex: WritableSignal<number | null>;
   progressSig: WritableSignal<number>;
@@ -58,7 +55,6 @@ export interface QuizSetupHost {
   quizAlreadyInitialized: WritableSignal<boolean>;
   quizId: WritableSignal<string>;
   quizQuestionComponent: Signal<QuizQuestionComponent | undefined>;
-  resetQuestionState: () => void;
   sharedOptionComponent: Signal<SharedOptionComponent | undefined>;
   shouldRenderOptions: WritableSignal<boolean>;
   shouldShowNextButton: Signal<boolean>;

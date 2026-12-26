@@ -26,8 +26,6 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltip, MatTooltipModule } from '@angular/material/tooltip';
 
-import { SK_SAVED_QUESTION_INDEX } from '@shared/constants/session-keys';
-
 import {
   Option,
   QuestionPayload,
@@ -48,8 +46,6 @@ import {
   shouldShowResults
 } from '@features/topic-quiz/session/state/results-visibility';
 import { QuizProgressionService } from '@features/topic-quiz/session/flow/quiz-progression.service';
-import { QuizResetService } from '@features/topic-quiz/session/flow/quiz-reset.service';
-import { QuizRouteService } from '@features/topic-quiz/session/flow/quiz-route.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { TopicQuizTypeRegistry } from '@features/topic-quiz/session/services/api/topic-quiz-type-registry.service';
 import { QuizQuestionManagerService } from '@features/topic-quiz/session/flow/quizquestionmgr.service';
@@ -141,8 +137,6 @@ export class QuizComponent implements OnInit, AfterViewInit {
   private readonly quizNavigationService = inject(QuizNavigationService);
   private readonly quizPersistence = inject(QuizPersistenceService);
   private readonly progressionService = inject(QuizProgressionService);
-  private readonly quizResetService = inject(QuizResetService);
-  private readonly quizRouteService = inject(QuizRouteService);
   public readonly quizService = inject(QuizService);
   private readonly topicQuizTypeRegistry = inject(TopicQuizTypeRegistry);
   private readonly quizQuestionManagerService = inject(
@@ -891,63 +885,11 @@ export class QuizComponent implements OnInit, AfterViewInit {
     });
   }
 
-  async initializeQuizId(): Promise<string | null> {
-    let quizId = this.quizService.getCurrentQuizId();
-    if (!quizId) {
-      const routeQuizId = this.activatedRoute.snapshot.paramMap.get('quizId');
-      if (routeQuizId) {
-        quizId = routeQuizId;
-        this.quizService.setQuizId(routeQuizId);
-      }
-    }
-    if (!quizId) {
-      await this.router.navigate(['/select']);
-      return null;
-    }
-    return quizId;
-  }
-
-  initializeQuestionIndex(): void {
-    const idx = this.quizRouteService.getRouteQuestionIndex(
-      this.activatedRoute,
-      this.router
-    );
-    this.currentQuestionIndex.set(idx);
-    this.quizService.setCurrentQuestionIndex(idx);
-    try {
-      localStorage.setItem(SK_SAVED_QUESTION_INDEX, JSON.stringify(idx));
-    } catch (err: unknown) {
-      console.error('Failed to persist question index to localStorage:', err);
-    }
-  }
-
-  public normalizeQuestionIndex(rawIndex: number | undefined): number {
-    const current = this.currentQuestionIndex();
-    if (!Number.isInteger(rawIndex)) return current;
-    const idx = Number(rawIndex);
-    const total = this.totalCount;
-    if (idx === current) return idx;
-    if (idx === current + 1) return current;
-    if (total > 0 && idx >= total && idx - 1 >= 0 && idx - 1 < total)
-      return idx - 1;
-    return idx;
-  }
-
   public onOptionSelected(
     option: SelectedOption,
     isUserAction: boolean = true
   ): Promise<void> {
     return this.quizSetupService.onOptionSelected(this, option, isUserAction);
-  }
-
-  resetQuestionState(): void {
-    this.quizResetService.resetQuestionServiceState();
-    this.currentQuestion.set(null);
-    this.question.set(null);
-    this.optionsToDisplaySig.set([]);
-    this.quizQuestionComponent()?.resetFeedback?.();
-    this.quizQuestionComponent()?.resetState?.();
-    this.cdRef.markForCheck();
   }
 
   /**

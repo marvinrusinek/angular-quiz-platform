@@ -57,6 +57,41 @@ export class QuizSetupRouteService {
   // ── public methods ──────────────────────────────────────────────
 
   // â”€â”€ Route events â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  /**
+   * The quiz this page is for: the service's current quiz id, else the route's (which is then stored on the service). With neither, the user is
+   * sent to the selection page and null is returned (the caller aborts the initialization).
+   */
+  async initializeQuizId(host: Host): Promise<string | null> {
+    let quizId = this.quizService.getCurrentQuizId();
+    if (!quizId) {
+      const routeQuizId = host.activatedRoute.snapshot.paramMap.get('quizId');
+      if (routeQuizId) {
+        quizId = routeQuizId;
+        this.quizService.setQuizId(routeQuizId);
+      }
+    }
+    if (!quizId) {
+      await this.router.navigate(['/select']);
+      return null;
+    }
+    return quizId;
+  }
+
+  /** The starting question index, from the URL: set on the host and the service, and remembered for a reload. */
+  initializeQuestionIndex(host: Host): void {
+    const idx = this.quizRouteService.getRouteQuestionIndex(
+      host.activatedRoute,
+      this.router
+    );
+    host.currentQuestionIndex.set(idx);
+    this.quizService.setCurrentQuestionIndex(idx);
+    try {
+      localStorage.setItem(SK_SAVED_QUESTION_INDEX, JSON.stringify(idx));
+    } catch (err: unknown) {
+      console.error('Failed to persist question index to localStorage:', err);
+    }
+  }
+
   subscribeToRouteEvents(
     host: Host,
     loadQuestions: (host: Host) => Promise<void>

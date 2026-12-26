@@ -361,7 +361,7 @@ export class QuizSetupService {
     host._lastOptionId = id;
 
     host._processingOptionClick = true;
-    const idx = host.normalizeQuestionIndex(option?.questionIndex);
+    const idx = this.normalizeQuestionIndex(host, option?.questionIndex);
 
     const _isShuf =
       this.quizService?.isShuffleEnabled?.() &&
@@ -834,12 +834,40 @@ export class QuizSetupService {
     this.wireRouteSubscriptions(host);
 
     this.quizInitializationService.initializeAnswerSync(host.destroyRef);
-    host.resetQuestionState();
+    this.resetQuestionState(host);
     this.applyAnsweredOnRefresh(host);
 
     if (freshFromResults) {
       this.scheduleFreshStartClear(host);
     }
+  }
+
+  /** Clears the displayed question, its options and the question component's feedback state (the next question starts clean). */
+  private resetQuestionState(host: Host): void {
+    this.quizResetService.resetQuestionServiceState();
+    host.currentQuestion.set(null);
+    host.question.set(null);
+    host.optionsToDisplaySig.set([]);
+    host.quizQuestionComponent()?.resetFeedback?.();
+    host.quizQuestionComponent()?.resetState?.();
+    host.cdRef.markForCheck();
+  }
+
+  /** The question index an option event refers to: the current one unless the event names another valid index (an off-by-one past the end is pulled back). */
+  private normalizeQuestionIndex(host: Host, rawIndex: number | undefined): number {
+    const current = host.currentQuestionIndex();
+    if (!Number.isInteger(rawIndex)) return current;
+    const idx = Number(rawIndex);
+    const total = this.dotStatusService.computeTotalCount(
+      host.totalQuestions(),
+      this.quizService.questions?.length || 0,
+      host.quiz()?.questions?.length || 0
+    );
+    if (idx === current) return idx;
+    if (idx === current + 1) return current;
+    if (total > 0 && idx >= total && idx - 1 >= 0 && idx - 1 < total)
+      return idx - 1;
+    return idx;
   }
 
   // Wire questions stream + route events, resolve the quizId (null = abort),
@@ -848,7 +876,7 @@ export class QuizSetupService {
     host.questions$ = this.quizService.questions$;
     this.subscribeToRouteEvents(host);
 
-    const quizId = await host.initializeQuizId();
+    const quizId = await this.routeService.initializeQuizId(host);
     if (!quizId) return null;
     host.quizId.set(quizId);
 
@@ -858,7 +886,7 @@ export class QuizSetupService {
       swallow('quiz-setup.service.ts', err);
     }
 
-    host.initializeQuestionIndex();
+    this.routeService.initializeQuestionIndex(host);
     return quizId;
   }
 

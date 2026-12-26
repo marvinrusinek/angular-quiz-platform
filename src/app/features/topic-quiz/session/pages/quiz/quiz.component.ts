@@ -47,6 +47,11 @@ import {
   hasResultsReachedMarker,
   writeResultsReachedMarker
 } from '@features/topic-quiz/session/state/results-reached-marker';
+import {
+  questionIndexFromPath,
+  returnedToLastQuestionIndex,
+  shouldShowResults
+} from '@features/topic-quiz/session/state/results-visibility';
 import { QuizProgressionService } from '@features/topic-quiz/session/flow/quiz-progression.service';
 import { TopicQuizAttemptService } from '@features/topic-quiz/session/services/verdict/topic-quiz-attempt.service';
 import { QuizResetService } from '@features/topic-quiz/session/flow/quiz-reset.service';
@@ -989,22 +994,19 @@ export class QuizComponent implements OnInit, AfterViewInit {
     const idx = this.getEffectiveQuestionIndex();
     // The URL is authoritative for "which question am I on". On a rebuilt
     // component (browser Back from Results) `getEffectiveQuestionIndex()` can
-    // still read 0 while the payload settles, which would early-return below
-    // and never re-show the button.
+    // still read 0 while the payload settles, which would never re-show the button.
     const urlIdx = this.getUrlQuestionIndex();
-    const isLast =
-      effectiveTotal > 0 &&
-      (idx === effectiveTotal - 1 || urlIdx === effectiveTotal - 1);
-    if (!isLast) return false;
-
-    // Checked BEFORE the question guard: coming back from Results, this must
-    // not depend on the rebuilt component's question payload having arrived.
-    if (this.hasReachedResultsThisAttempt()) return true;
-
-    // Visible once THIS question's own answer is verified (or it is authoritatively expired). Whole-quiz eligibility is
-    // `resultsButtonEnabled`, not visibility. A pending or failed check on this question keeps it hidden (the verdict notice and
-    // its Retry take over).
-    return this.finalQuestionCanSubmit();
+    // The rules live in results-visibility.ts. Every reactive read stays HERE, and the marker and the verdict are passed as thunks so they
+    // are read exactly when they were before: only on the last question, the marker first (coming back from Results this must not depend
+    // on the rebuilt component's question payload), then THIS question's own verified answer. Visibility, not eligibility: whole-quiz
+    // eligibility is `resultsButtonEnabled`.
+    return shouldShowResults({
+      effectiveTotal,
+      idx,
+      urlIdx,
+      hasReachedResults: () => this.hasReachedResultsThisAttempt(),
+      canSubmitFinal: () => this.finalQuestionCanSubmit()
+    });
   }
 
   // ── Results round-trip marker ───────────────────────────────────
@@ -1016,10 +1018,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
   /** 0-based question index straight off the URL, or -1 when unavailable. */
   private getUrlQuestionIndex(): number {
     try {
-      const match = window.location.pathname.match(QUESTION_ROUTE_REGEX);
-      if (!match) return -1;
-      const oneBased = Number(match[1]);
-      return Number.isFinite(oneBased) && oneBased >= 1 ? oneBased - 1 : -1;
+      return questionIndexFromPath(window.location.pathname);
     } catch (err: unknown) {
       swallow('quiz.component#getUrlQuestionIndex', err);
       return -1;
@@ -1055,9 +1054,12 @@ export class QuizComponent implements OnInit, AfterViewInit {
     );
     if (total <= 0) return;
 
-    const urlIdx = this.getUrlQuestionIndex();
-    const idx = urlIdx >= 0 ? urlIdx : signalIdx;
-    if (idx !== total - 1) return;
+    const idx = returnedToLastQuestionIndex(
+      this.getUrlQuestionIndex(),
+      signalIdx,
+      total
+    );
+    if (idx === null) return;
 
     if (!this.hasReachedResultsThisAttempt()) return;
 

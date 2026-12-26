@@ -18,7 +18,7 @@ import {
 } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { NgClass } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { Observable, Subscription } from 'rxjs';
 import { MatCardModule } from '@angular/material/card';
@@ -99,8 +99,6 @@ import { VerdictNoticeComponent } from '../../components/verdict-notice/verdict-
 
 const INFO_ICON_COLOR = '#1e90ff';
 
-type AnimationState = 'animationStarted' | 'none';
-
 @Component({
   selector: 'aqp-quiz-component',
   standalone: true,
@@ -151,7 +149,6 @@ export class QuizComponent implements OnInit, AfterViewInit {
   public readonly activatedRoute = inject(ActivatedRoute);
   public readonly cdRef = inject(ChangeDetectorRef);
   public readonly destroyRef = inject(DestroyRef);
-  private readonly router = inject(Router);
   private readonly injector = inject(Injector);
   private readonly answerAnnouncementCoordinator = inject(
     AnswerAnnouncementCoordinatorService
@@ -375,11 +372,9 @@ export class QuizComponent implements OnInit, AfterViewInit {
   readonly currentQuestion = signal<QuizQuestion | null>(null);
   readonly quiz = signal<Quiz | null>(null);
   readonly quizId = signal<string>('');
-  readonly question = signal<QuizQuestion | null>(null);
   readonly questions = signal<QuizQuestion[]>([]);
   readonly questionsArray = signal<QuizQuestion[]>([]);
   readonly questionsList = this.quizService.questionsSig;
-  readonly answers = signal<Option[]>([]);
   readonly selectionMessage = this.selectionMessageService.selectionMessageSig;
 
   /**
@@ -554,7 +549,6 @@ export class QuizComponent implements OnInit, AfterViewInit {
       this.currentVerdictState()?.phase
     )
   );
-  animationStateSig = signal<AnimationState>('none');
 
   combinedQuestionDataView = computed(() => {
     const payload = this.combinedQuestionData();
@@ -687,7 +681,6 @@ export class QuizComponent implements OnInit, AfterViewInit {
   });
 
   questions$: Observable<QuizQuestion[]> = this.quizService.questions$;
-  currentQuestion$ = this.quizStateService.currentQuestion$;
   subscriptions: Subscription = new Subscription();
   public questionToDisplay$ = toObservable(this.questionToDisplayTextView);
   displayState$ = this.quizStateService.displayState$;
@@ -1034,13 +1027,6 @@ export class QuizComponent implements OnInit, AfterViewInit {
 
   public handleQuizQuestionEvent(event: QuizQuestionEvent): void {
     switch (event.type) {
-      case 'answer':
-        // A genuine answer ends the "navigated here" state, so the FET may show
-        // for the current view. The nav flag stays set across navigation (no
-        // timer reset) and is cleared here on a real selection.
-        this.quizNavigationService.setIsNavigatingToPrevious(false);
-        this.quizSetupService.selectedAnswer(this, event.payload);
-        break;
       case 'optionSelected':
         this.quizNavigationService.setIsNavigatingToPrevious(false);
         if (event.payload && (event.payload as any).option) {

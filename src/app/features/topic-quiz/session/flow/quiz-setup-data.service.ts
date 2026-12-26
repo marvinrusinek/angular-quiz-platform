@@ -124,7 +124,6 @@ export class QuizSetupDataService {
       .pipe(
         tap((question: QuizQuestion | null) => {
           if (!question) return;
-          host.question.set(question);
           this.quizService.getOptions(host.currentQuestionIndex()).subscribe({
             next: (options: Option[]) => {
               host.optionsToDisplaySig.set(options || []);
@@ -164,11 +163,11 @@ export class QuizSetupDataService {
 
   async getQuestion(host: Host): Promise<void | null> {
     const quizId = host.activatedRoute.snapshot.params['quizId'];
-    const question = await this.quizContentLoaderService.fetchQuestionFromAPI(
+    // The fetched question is no longer stored (nothing read it); the request itself is kept as it was.
+    await this.quizContentLoaderService.fetchQuestionFromAPI(
       quizId,
       host.currentQuestionIndex()
     );
-    host.question.set(question ?? null);
   }
 
   // â”€â”€ Session hydration â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -212,7 +211,6 @@ export class QuizSetupDataService {
       return;
     }
     host.currentQuestionIndex.set(result.normalizedIndex);
-    host.question.set(result.question);
     host.currentQuestion.set(result.question);
     host.questionToDisplaySig.set(result.trimmedQuestionText);
     host.optionsToDisplaySig.set([...result.normalizedOptions]);
@@ -370,7 +368,6 @@ export class QuizSetupDataService {
           payload.question?.questionText?.trim() ?? 'No question available'
         );
         host.explanationToDisplay.set(payload.explanation ?? '');
-        host.question.set(payload.question);
         host.currentQuestion.set(payload.question);
         host.optionsToDisplaySig.set([...payload.options]);
         host.cdRef.markForCheck();
@@ -399,36 +396,5 @@ export class QuizSetupDataService {
       },
       error: () => {}
     });
-  }
-
-  async updateQuestionStateAndExplanation(
-    host: Host,
-    questionIndex: number
-  ): Promise<void> {
-    const result =
-      await this.quizContentLoaderService.evaluateQuestionStateAndExplanation({
-        quizId: host.quizId(),
-        questionIndex
-      });
-    if (!result.handled) return;
-    host.explanationToDisplay.set(result.explanationText);
-    if (result.showExplanation) host.cdRef.markForCheck();
-  }
-
-  selectedAnswer(host: Host, optionIndex: number): void {
-    const idx = host.currentQuestionIndex();
-    host.markQuestionAnswered(idx);
-
-    const result = this.quizContentLoaderService.processSelectedAnswer({
-      optionIndex,
-      question: host.question(),
-      optionsToDisplay: host.optionsToDisplaySig(),
-      currentQuestionIndex: idx,
-      answers: host.answers()
-    });
-
-    if (!result.option) return;
-    host.answers.set(result.answers);
-    void this.updateQuestionStateAndExplanation(host, idx);
   }
 }

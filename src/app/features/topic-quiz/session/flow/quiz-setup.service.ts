@@ -215,20 +215,6 @@ export class QuizSetupService {
     return this.dataService.handleNavigationToQuestion(host, questionIndex);
   }
 
-  async updateQuestionStateAndExplanation(
-    host: Host,
-    questionIndex: number
-  ): Promise<void> {
-    return this.dataService.updateQuestionStateAndExplanation(
-      host,
-      questionIndex
-    );
-  }
-
-  selectedAnswer(host: Host, optionIndex: number): void {
-    this.dataService.selectedAnswer(host, optionIndex);
-  }
-
   // ─── Remaining inline: lifecycle + option/explanation handlers ───
 
   // ── Constructor wiring (subscriptions + observables) ──────────
@@ -487,7 +473,6 @@ export class QuizSetupService {
         leavingIdx,
         'wrong'
       );
-    host.animationStateSig.set('animationStarted');
     this.selectedOptionService.setAnswered(false);
     this.quizStateService.resetInteraction();
     if (direction === 'next') {
@@ -846,7 +831,6 @@ export class QuizSetupService {
   private resetQuestionState(host: Host): void {
     this.quizResetService.resetQuestionServiceState();
     host.currentQuestion.set(null);
-    host.question.set(null);
     host.optionsToDisplaySig.set([]);
     host.quizQuestionComponent()?.resetFeedback?.();
     host.quizQuestionComponent()?.resetState?.();

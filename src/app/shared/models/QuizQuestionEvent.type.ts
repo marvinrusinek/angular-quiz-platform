@@ -5,7 +5,6 @@ import { SelectedOption } from './SelectedOption.model';
  * Using a single output with typed events for cleaner template bindings.
  */
 export type QuizQuestionEvent =
-  | { type: 'answer'; payload: number }
   | { type: 'optionSelected'; payload: SelectedOption }
   | { type: 'selectionMessageChange'; payload: string }
   | { type: 'explanationToDisplayChange'; payload: string; index?: number }
@@ -14,12 +13,6 @@ export type QuizQuestionEvent =
 /**
  * Type guard helpers for narrowing event types
  */
-export function isAnswerEvent(
-  event: QuizQuestionEvent
-): event is { type: 'answer'; payload: number } {
-  return event.type === 'answer';
-}
-
 export function isOptionSelectedEvent(
   event: QuizQuestionEvent
 ): event is { type: 'optionSelected'; payload: SelectedOption } {

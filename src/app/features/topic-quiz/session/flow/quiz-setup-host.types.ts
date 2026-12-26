@@ -6,8 +6,6 @@ import type { Observable, Subscription } from 'rxjs';
 import type { QuizQuestionComponent } from '@features/topic-quiz/session/components/question/quiz-question/quiz-question.component';
 import type { SharedOptionComponent } from '@features/topic-quiz/session/components/question/answer/shared-option-component/shared-option.component';
 
-type AnimationState = 'animationStarted' | 'none';
-
 /**
  * What the extracted services use of QuizComponent (the typed host pattern). It exists so the services depend on this contract and not on the
  * component class, which imports them: that removes a type-only import cycle. QuizComponent is assignable to it, and adding a member the
@@ -21,9 +19,7 @@ export interface QuizSetupHost {
   advanceToNextQuestion: () => Promise<void>;
   advanceToPreviousQuestion: () => Promise<void>;
   advanceToResults: () => void;
-  animationStateSig: WritableSignal<AnimationState>;
   answeredQuestionIndices: Set<number>;
-  answers: WritableSignal<Option[]>;
   cdRef: ChangeDetectorRef;
   checkScrollIndicator: () => void;
   combinedQuestionData: WritableSignal<QuestionPayload | null>;
@@ -45,7 +41,6 @@ export interface QuizSetupHost {
   optionsToDisplaySig: WritableSignal<Option[]>;
   previousIndex: WritableSignal<number | null>;
   progressSig: WritableSignal<number>;
-  question: WritableSignal<QuizQuestion | null>;
   questionIndex: WritableSignal<number>;
   questionToDisplaySig: WritableSignal<string>;
   questions: WritableSignal<QuizQuestion[]>;

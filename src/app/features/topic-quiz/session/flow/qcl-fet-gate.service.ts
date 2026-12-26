@@ -1,11 +1,9 @@
 import { Service, inject } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
 
 import { FET_UNLOCK_WATCHDOG_MS } from '@shared/constants/timing';
 import { QuizQuestion } from '@shared/models';
 
 import { ExplanationTextService } from '@features/topic-quiz/session/services/explanation/explanation-text.service';
-import type { QuestionStateResult } from './qcl.types';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { swallow } from '@shared/utils/error-logging';
@@ -142,90 +140,6 @@ export class QclFetGateService {
     });
 
     return { explanationHtml: formatted, question };
-  }
-
-  async evaluateQuestionStateAndExplanation(params: {
-    quizId: string;
-    questionIndex: number;
-  }): Promise<QuestionStateResult> {
-    const { quizId, questionIndex } = params;
-    const noOp: QuestionStateResult = {
-      handled: false,
-      explanationText: '',
-      showExplanation: false,
-      shouldLockExplanation: false,
-      shouldDisableExplanation: false
-    };
-
-    const questionState = this.quizStateService.getQuestionState(
-      quizId,
-      questionIndex
-    );
-    if (!questionState) return noOp;
-
-    if (!questionState.selectedOptions) questionState.selectedOptions = [];
-
-    const hasUserSelected = (questionState.selectedOptions?.length ?? 0) > 0;
-    if (!hasUserSelected) return noOp;
-
-    const isAnswered = questionState.isAnswered;
-    const explanationAlreadyDisplayed = questionState.explanationDisplayed;
-    const shouldDisableExplanation =
-      !isAnswered && !explanationAlreadyDisplayed;
-
-    if (isAnswered || explanationAlreadyDisplayed) {
-      let explanationText = '';
-
-      if (
-        Number.isFinite(questionIndex) &&
-        this.explanationTextService.explanationsInitialized
-      ) {
-        const explanation$ =
-          this.explanationTextService.getFormattedExplanationTextForQuestion(
-            questionIndex
-          );
-        explanationText = (await firstValueFrom(explanation$)) ?? '';
-
-        if (!explanationText?.trim()) {
-          explanationText = 'No explanation available';
-        }
-      } else {
-        explanationText = 'No explanation available';
-      }
-
-      this.explanationTextService.setExplanationText(explanationText, {
-        index: questionIndex
-      });
-      this.explanationTextService.setResetComplete(true);
-      this.explanationTextService.setShouldDisplayExplanation(true);
-      this.explanationTextService.lockExplanation();
-
-      return {
-        handled: true,
-        explanationText,
-        showExplanation: true,
-        shouldLockExplanation: true,
-        shouldDisableExplanation: false
-      };
-    } else if (shouldDisableExplanation) {
-      if (!this.explanationTextService.isExplanationLocked()) {
-        this.explanationTextService.setResetComplete(false);
-        this.explanationTextService.setExplanationText('', {
-          index: questionIndex
-        });
-        this.explanationTextService.setShouldDisplayExplanation(false);
-      }
-
-      return {
-        handled: true,
-        explanationText: '',
-        showExplanation: false,
-        shouldLockExplanation: false,
-        shouldDisableExplanation: true
-      };
-    }
-
-    return noOp;
   }
 
   resetFetStateForInit(): void {

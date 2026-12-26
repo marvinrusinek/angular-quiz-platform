@@ -46,17 +46,6 @@ export interface SessionSnapshotResult {
 }
 
 /**
- * Result from updateQuestionStateAndExplanation.
- */
-export interface QuestionStateResult {
-  handled: boolean;
-  explanationText: string;
-  showExplanation: boolean;
-  shouldLockExplanation: boolean;
-  shouldDisableExplanation: boolean;
-}
-
-/**
  * Result from loadQuestionFromRouteChange.
  */
 export interface RouteChangeQuestionResult {

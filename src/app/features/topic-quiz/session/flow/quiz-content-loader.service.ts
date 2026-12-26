@@ -18,7 +18,6 @@ import { QclQuestionFetchService } from './qcl-question-fetch.service';
 import { QclSessionRestoreService } from './qcl-session-restore.service';
 import type {
   FetchQuestionResult,
-  QuestionStateResult,
   RouteChangeQuestionResult,
   RouteQuestionResult,
   SessionSnapshotResult
@@ -34,7 +33,6 @@ import { swallow } from '@shared/utils/error-logging';
 
 export type {
   FetchQuestionResult,
-  QuestionStateResult,
   RouteChangeQuestionResult,
   RouteQuestionResult,
   SessionSnapshotResult
@@ -87,13 +85,6 @@ export class QuizContentLoaderService {
     currentQuestion: QuizQuestion | null;
   }): { explanationHtml: string; question: QuizQuestion | null } {
     return this.fetGate.prepareExplanationForQuestion(params);
-  }
-
-  async evaluateQuestionStateAndExplanation(params: {
-    quizId: string;
-    questionIndex: number;
-  }): Promise<QuestionStateResult> {
-    return this.fetGate.evaluateQuestionStateAndExplanation(params);
   }
 
   resetFetStateForInit(): void {
@@ -399,48 +390,6 @@ export class QuizContentLoaderService {
         return of(fallbackPayload);
       })
     );
-  }
-
-  processSelectedAnswer(params: {
-    optionIndex: number;
-    question: QuizQuestion | null;
-    optionsToDisplay: Option[];
-    currentQuestionIndex: number;
-    answers: Option[];
-  }): {
-    option: Option | null;
-    answers: Option[];
-    answerIds: number[];
-  } {
-    const option =
-      params.question?.options?.[params.optionIndex] ??
-      params.optionsToDisplay?.[params.optionIndex];
-    if (!option)
-      return { option: null, answers: params.answers, answerIds: [] };
-
-    const correctAnswers =
-      params.question?.options.filter((opt: Option) => opt.correct) ?? [];
-    let answers = [...params.answers];
-
-    if (correctAnswers.length > 1) {
-      if (!answers.includes(option)) {
-        answers.push(option);
-      }
-    } else {
-      answers = [option];
-    }
-
-    const answerIds = answers
-      .map((ans: Option) => ans.optionId)
-      .filter((id): id is number => typeof id === 'number');
-    this.quizService.answers = [...answers];
-    this.quizService.updateUserAnswer(params.currentQuestionIndex, answerIds);
-    void this.quizService.checkIfAnsweredCorrectly(
-      params.currentQuestionIndex,
-      false
-    );
-
-    return { option, answers, answerIds };
   }
 
   initializeFetForQuizData(quizData: Quiz): void {

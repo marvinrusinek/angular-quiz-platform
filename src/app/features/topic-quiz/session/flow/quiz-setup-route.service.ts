@@ -288,7 +288,6 @@ export class QuizSetupRouteService {
 
       host.totalQuestions.set(result.totalQuestions);
       host.currentQuestion.set(result.question);
-      host.question.set(result.question);
       const payload = {
         question: result.question,
         options: result.options,

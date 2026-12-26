@@ -38,9 +38,7 @@ import {
 } from '@shared/models';
 
 import { NextButtonStateService } from '@features/topic-quiz/session/state/next-button-state.service';
-import { QqcQuestionLoaderService } from '@features/topic-quiz/session/services/qqc/qqc-question-loader.service';
 import { QuizDotStatusService } from '@features/topic-quiz/session/flow/quiz-dot-status.service';
-import { QuizInitializationService } from '@features/topic-quiz/session/flow/quiz-initialization.service';
 import { QuizNavigationService } from '@features/topic-quiz/session/flow/quiz-navigation.service';
 import { QuizPersistenceService } from '@features/topic-quiz/session/state/quiz-persistence.service';
 import {
@@ -144,12 +142,10 @@ export class QuizComponent implements OnInit, AfterViewInit {
   private readonly dialog = inject(MatDialog);
   private readonly dotStatusService = inject(QuizDotStatusService);
   private readonly nextButtonStateService = inject(NextButtonStateService);
-  public readonly quizInitializationService = inject(QuizInitializationService);
   private readonly quizNavigationService = inject(QuizNavigationService);
   private readonly quizPersistence = inject(QuizPersistenceService);
   private readonly progressionService = inject(QuizProgressionService);
   private readonly topicQuizAttempts = inject(TopicQuizAttemptService);
-  public readonly quizQuestionLoaderService = inject(QqcQuestionLoaderService);
   private readonly quizResetService = inject(QuizResetService);
   private readonly quizRouteService = inject(QuizRouteService);
   public readonly quizService = inject(QuizService);

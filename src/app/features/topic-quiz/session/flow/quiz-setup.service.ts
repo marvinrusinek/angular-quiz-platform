@@ -8,6 +8,8 @@ import { QuestionPayload, QuizQuestion } from '@shared/models';
 import { ExplanationTextService } from '@features/topic-quiz/session/services/explanation/explanation-text.service';
 import { NextButtonStateService } from '@features/topic-quiz/session/state/next-button-state.service';
 import { QuizContentLoaderService } from './quiz-content-loader.service';
+import { QuizInitializationService } from './quiz-initialization.service';
+import { QqcQuestionLoaderService } from '@features/topic-quiz/session/services/qqc/qqc-question-loader.service';
 import { QuizDotStatusService } from './quiz-dot-status.service';
 import { QuizNavigationService } from './quiz-navigation.service';
 import { QuizOptionProcessingService } from './quiz-option-processing.service';
@@ -55,10 +57,12 @@ export class QuizSetupService {
   private explanationTextService = inject(ExplanationTextService);
   private nextButtonStateService = inject(NextButtonStateService);
   private quizContentLoaderService = inject(QuizContentLoaderService);
+  private quizInitializationService = inject(QuizInitializationService);
 
   private quizNavigationService = inject(QuizNavigationService);
   private quizOptionProcessingService = inject(QuizOptionProcessingService);
   private quizPersistence = inject(QuizPersistenceService);
+  private quizQuestionLoaderService = inject(QqcQuestionLoaderService);
   private quizResetService = inject(QuizResetService);
   private quizService = inject(QuizService);
   private quizStateService = inject(QuizStateService);
@@ -829,7 +833,7 @@ export class QuizSetupService {
 
     this.wireRouteSubscriptions(host);
 
-    host.quizInitializationService.initializeAnswerSync(host.destroyRef);
+    this.quizInitializationService.initializeAnswerSync(host.destroyRef);
     host.resetQuestionState();
     this.applyAnsweredOnRefresh(host);
 
@@ -1062,13 +1066,13 @@ export class QuizSetupService {
 
   async runAfterViewInit(host: Host): Promise<void> {
     setTimeout(() => host.checkScrollIndicator(), 500);
-    void host.quizQuestionLoaderService.loadQuestionContents(
+    void this.quizQuestionLoaderService.loadQuestionContents(
       host.currentQuestionIndex()
     );
 
-    if (host.quizQuestionLoaderService.pendingOptions?.length) {
-      const opts = host.quizQuestionLoaderService.pendingOptions;
-      host.quizQuestionLoaderService.pendingOptions = null;
+    if (this.quizQuestionLoaderService.pendingOptions?.length) {
+      const opts = this.quizQuestionLoaderService.pendingOptions;
+      this.quizQuestionLoaderService.pendingOptions = null;
       Promise.resolve().then(() => {
         const qqcLate = host.quizQuestionComponent?.();
         if (qqcLate && opts?.length) {

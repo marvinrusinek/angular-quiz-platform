@@ -3,9 +3,7 @@ import type { ChangeDetectorRef, DestroyRef, Signal, WritableSignal } from '@ang
 import type { Option, QuestionPayload, Quiz, QuizQuestion, SelectedOption } from '@shared/models';
 import type { MatTooltip } from '@angular/material/tooltip';
 import type { Observable, Subscription } from 'rxjs';
-import type { QuizInitializationService } from '@features/topic-quiz/session/flow/quiz-initialization.service';
 import type { QuizQuestionComponent } from '@features/topic-quiz/session/components/question/quiz-question/quiz-question.component';
-import type { QqcQuestionLoaderService } from '@features/topic-quiz/session/services/qqc/qqc-question-loader.service';
 import type { SharedOptionComponent } from '@features/topic-quiz/session/components/question/answer/shared-option-component/shared-option.component';
 
 type AnimationState = 'animationStarted' | 'none';
@@ -59,9 +57,7 @@ export interface QuizSetupHost {
   quiz: WritableSignal<Quiz | null>;
   quizAlreadyInitialized: WritableSignal<boolean>;
   quizId: WritableSignal<string>;
-  quizInitializationService: QuizInitializationService;
   quizQuestionComponent: Signal<QuizQuestionComponent | undefined>;
-  quizQuestionLoaderService: QqcQuestionLoaderService;
   resetQuestionState: () => void;
   selectedQuiz: WritableSignal<Quiz | null>;
   sharedOptionComponent: Signal<SharedOptionComponent | undefined>;

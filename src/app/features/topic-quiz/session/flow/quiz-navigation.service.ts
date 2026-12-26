@@ -20,6 +20,8 @@ import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
+import { TopicQuizAttemptService } from '@features/topic-quiz/session/services/verdict/topic-quiz-attempt.service';
+import { writeResultsReachedMarker } from '@features/topic-quiz/session/state/results-reached-marker';
 
 import { bannerCorrectCount } from '@shared/utils/question-type-authority';
 import { swallow } from '@shared/utils/error-logging';
@@ -50,6 +52,7 @@ export class QuizNavigationService {
   private router = inject(Router);
   private selectedOptionService = inject(SelectedOptionService);
   private timerService = inject(TimerService);
+  private topicQuizAttempts = inject(TopicQuizAttemptService);
 
   // ── signals ─────────────────────────────────────────────────────
   /** Signal-first source of truth for backward-navigation state */
@@ -557,6 +560,30 @@ export class QuizNavigationService {
       this.timerService.stopTimer(() => {}, { force: true });
     }
     this.quizCompleted = true;
+  }
+
+  /**
+   * Show Results: finalizes the attempt, records the leaving question's elapsed time and stops the timer, marks the Results round trip and
+   * navigates to Results. The ORDER is the contract (it is the order QuizComponent.advanceToResults always had): finalize (not awaited: the
+   * Results review waits for it, and a refusal or failure never blocks or changes Results), elapsed time + timer, marker (it keys on the
+   * current attempt id), navigate. The caller decides eligibility and resolves the ids from its own state; `resultsQuizId` is a function so
+   * it is read at the same point in the sequence as before.
+   */
+  finishAttemptAndGoToResults(params: {
+    currentQuestionIndex: number;
+    finalizeQuizId: string;
+    resultsQuizId: () => string;
+  }): void {
+    if (params.finalizeQuizId) {
+      this.topicQuizAttempts
+        .finalizeAttempt(params.finalizeQuizId)
+        .subscribe({ error: () => undefined });
+    }
+    this.recordElapsedAndGoToResults(params.currentQuestionIndex);
+    const quizId = params.resultsQuizId();
+    if (!quizId) return;
+    writeResultsReachedMarker(quizId, () => this.quizService.getCurrentAttemptId());
+    this.router.navigateByUrl(resultsRouteUrl(quizId));
   }
 
   navigateToResults(): void {

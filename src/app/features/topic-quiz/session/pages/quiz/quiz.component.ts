@@ -41,17 +41,13 @@ import { NextButtonStateService } from '@features/topic-quiz/session/state/next-
 import { QuizDotStatusService } from '@features/topic-quiz/session/flow/quiz-dot-status.service';
 import { QuizNavigationService } from '@features/topic-quiz/session/flow/quiz-navigation.service';
 import { QuizPersistenceService } from '@features/topic-quiz/session/state/quiz-persistence.service';
-import {
-  hasResultsReachedMarker,
-  writeResultsReachedMarker
-} from '@features/topic-quiz/session/state/results-reached-marker';
+import { hasResultsReachedMarker } from '@features/topic-quiz/session/state/results-reached-marker';
 import {
   questionIndexFromPath,
   returnedToLastQuestionIndex,
   shouldShowResults
 } from '@features/topic-quiz/session/state/results-visibility';
 import { QuizProgressionService } from '@features/topic-quiz/session/flow/quiz-progression.service';
-import { TopicQuizAttemptService } from '@features/topic-quiz/session/services/verdict/topic-quiz-attempt.service';
 import { QuizResetService } from '@features/topic-quiz/session/flow/quiz-reset.service';
 import { QuizRouteService } from '@features/topic-quiz/session/flow/quiz-route.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
@@ -145,7 +141,6 @@ export class QuizComponent implements OnInit, AfterViewInit {
   private readonly quizNavigationService = inject(QuizNavigationService);
   private readonly quizPersistence = inject(QuizPersistenceService);
   private readonly progressionService = inject(QuizProgressionService);
-  private readonly topicQuizAttempts = inject(TopicQuizAttemptService);
   private readonly quizResetService = inject(QuizResetService);
   private readonly quizRouteService = inject(QuizRouteService);
   public readonly quizService = inject(QuizService);
@@ -1043,13 +1038,6 @@ export class QuizComponent implements OnInit, AfterViewInit {
     );
   }
 
-  private markResultsReached(quizId: string): void {
-    writeResultsReachedMarker(
-      quizId,
-      () => this.quizService.getCurrentAttemptId()
-    );
-  }
-
   private restoreShowResultsMessageOnReturn(): void {
     // Reactive deps. Reading the message itself is what makes this self-healing:
     // if the init/reset cascade later stomps it with a baseline, this effect
@@ -1195,31 +1183,17 @@ export class QuizComponent implements OnInit, AfterViewInit {
 
     this.navigatingToResults.set(true);
 
-    // Show Results FINALIZES the attempt through the server (skipped questions allowed). It does not wait: the Results page's
-    // review waits for it. A refusal or failure just means the review stays unavailable; it never blocks or changes Results.
-    const finalizeQuizId = this.quizId() || this.quizService.quizId || '';
-    if (finalizeQuizId) {
-      this.topicQuizAttempts
-        .finalizeAttempt(finalizeQuizId)
-        .subscribe({ error: () => undefined });
-    }
-
-    // Record elapsed time and stop timer (no navigation from service)
-    this.quizNavigationService.recordElapsedAndGoToResults(
-      this.currentQuestionIndex()
-    );
-
-    // Navigate to results from the component
-    const quizId =
-      this.quizId() ||
-      this.quizService.quizId ||
-      this.quizService.getCurrentQuizId() ||
-      this.activatedRoute.snapshot.paramMap.get('quizId') ||
-      '';
-    if (quizId) {
-      this.markResultsReached(quizId);
-      this.router.navigateByUrl(`/quiz/results/${quizId}`);
-    }
+    // Finalize, record elapsed time, mark the Results round trip, navigate: in that order, in QuizNavigationService.
+    this.quizNavigationService.finishAttemptAndGoToResults({
+      currentQuestionIndex: this.currentQuestionIndex(),
+      finalizeQuizId: this.quizId() || this.quizService.quizId || '',
+      resultsQuizId: () =>
+        this.quizId() ||
+        this.quizService.quizId ||
+        this.quizService.getCurrentQuizId() ||
+        this.activatedRoute.snapshot.paramMap.get('quizId') ||
+        ''
+    });
   }
 
   restartQuiz(): void {

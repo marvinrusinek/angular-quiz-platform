@@ -15,6 +15,7 @@ import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
+import { TopicQuizAttemptService } from '@features/topic-quiz/session/services/verdict/topic-quiz-attempt.service';
 
 /** A stand-in whose every method is a jest.fn() unless overridden (QuizNavigationService has 13 collaborators, most irrelevant here). */
 function stub<T extends object>(overrides: T = {} as T): any {
@@ -114,7 +115,8 @@ describe('QuizNavigationService dot-jump redirect', () => {
             getSelectedOptionsForQuestion: () => []
           })
         },
-        { provide: TimerService, useValue: timer }
+        { provide: TimerService, useValue: timer },
+        { provide: TopicQuizAttemptService, useValue: stub() }
       ]
     });
     service = TestBed.inject(QuizNavigationService);

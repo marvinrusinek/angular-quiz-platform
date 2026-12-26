@@ -16,6 +16,7 @@ import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
+import { TopicQuizAttemptService } from '@features/topic-quiz/session/services/verdict/topic-quiz-attempt.service';
 
 /**
  * Characterization of QuizNavigationService's advance / navigate / reset / results paths: the ORDER and FREQUENCY of the side effects
@@ -227,7 +228,8 @@ describe('QuizNavigationService characterization', () => {
         { provide: QuizService, useValue: quizService },
         { provide: QuizStateService, useValue: quizState },
         { provide: SelectedOptionService, useValue: selected },
-        { provide: TimerService, useValue: timer }
+        { provide: TimerService, useValue: timer },
+        { provide: TopicQuizAttemptService, useValue: { finalizeAttempt: jest.fn(() => of(null)) } }
       ]
     });
     service = TestBed.inject(QuizNavigationService);

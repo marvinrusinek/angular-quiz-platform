@@ -241,6 +241,14 @@ export class OptionItemComponent implements OnInit {
     );
   }
 
+  /** The accessible name of the control: the display text, with a symbol-only option spelled out (":" -> "1. colon"). */
+  getOptionAccessibleName(): string {
+    return this.optionService.getOptionAccessibleName(
+      this.binding().option,
+      this.displayIndex()
+    );
+  }
+
   getOptionIcon(_option?: any, _i?: number): string {
     // Interview Mode: never reveal correct/incorrect icons during the interview.
     if (this.feedbackPolicy.isDeferred()) {

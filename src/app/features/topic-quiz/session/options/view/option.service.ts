@@ -1,6 +1,7 @@
 import { Service } from '@angular/core';
 
 import { Option } from '@shared/models';
+import { spokenSymbolName } from '@shared/utils/spoken-symbols';
 import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 @Service()
@@ -21,6 +22,17 @@ export class OptionService {
    */
   getOptionDisplayText(option: Option, idx: number): string {
     return `${idx + 1}. ${option.text || ''}`;
+  }
+
+  /**
+   * The accessible NAME of an option (the aria-label of its radio / checkbox). The same as the display text, except that an option whose
+   * whole text is punctuation or operators is spelled out (":" -> "1. colon"), because a screen reader's punctuation setting may skip a bare
+   * symbol. Only the name changes: the visible text, the stored text and the value submitted for checking are untouched, and the result
+   * depends only on the text, so correct and incorrect options are named alike. Anything it cannot name keeps its literal text.
+   */
+  getOptionAccessibleName(option: Option, idx: number): string {
+    const spoken = spokenSymbolName(option.text);
+    return spoken ? `${idx + 1}. ${spoken}` : this.getOptionDisplayText(option, idx);
   }
 
   /**

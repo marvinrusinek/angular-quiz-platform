@@ -294,6 +294,12 @@ mat-card {
             box-shadow: 0 0 0 3px rgba(vars.$dodger-blue, 0.2);
           }
 
+          // Keyboard focus: the same solid, rounded ring as the Interview paginator (the outline follows the circle).
+          &:focus-visible {
+            outline: 2px solid vars.$dodger-blue;
+            outline-offset: 2px;
+          }
+
           &:hover:not(:disabled) {
             border-color: vars.$dodger-blue;
             color: vars.$dodger-blue;
@@ -347,6 +353,11 @@ mat-card {
         &:focus {
           outline: none;
           box-shadow: 0 0 0 3px rgba(vars.$dodger-blue, 0.3);
+        }
+
+        &:focus-visible {
+          outline: 2px solid vars.$dodger-blue;
+          outline-offset: 2px;
         }
 
         // Visible but not yet allowed: earlier questions still need an answer or an expiry.

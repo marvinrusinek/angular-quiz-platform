@@ -256,8 +256,11 @@ export class QuizComponent implements OnInit, AfterViewInit {
       loadedNavigationType() === 'reload' &&
       this.quizNavigationService.directEntryIndexSig() === idx &&
       this.arrivalFocusedIndex() === idx;
-    if (!answeredNow && !restoredByReload) return;
-    if (answeredNow && announced <= this.seqWhenResolved) return; // the outcome has not been announced yet
+    // NARRATOR: an answer given NOW never moves focus. The hand-off fired at the instant the announcement was written and cut the
+    // explanation short (Narrator cannot report when it has finished speaking). The reload restore below is unchanged; the user reaches
+    // Next in order (Down Arrow in Scan Mode, or Tab) and the pulsing cue still marks it.
+    if (answeredNow) return;
+    if (!restoredByReload) return;
     const isLast = !this.shouldShowNextButton();
     const enabled = isLast
       ? this.shouldShowResultsButton && this.resultsButtonEnabled
@@ -768,7 +771,9 @@ export class QuizComponent implements OnInit, AfterViewInit {
           const verdict = this.currentVerdictState();
           const target = arrivalFocusTarget({
             isInitialArrival,
-            reloaded: loadedNavigationType() === 'reload',
+            reloaded:
+              loadedNavigationType() === 'reload' &&
+              this.quizNavigationService.directEntryIndexSig() === idx,
             phase: verdict?.phase,
             isResolvedCorrect: verdict?.isResolvedCorrect,
             answeredThisVisit: this.quizStateService.wasInteractedThisVisit(idx),

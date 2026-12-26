@@ -313,6 +313,69 @@ describe('AnswerAnnouncementCoordinatorService', () => {
     });
   });
 
+  describe('speaking through ariaNotify() when the browser has it', () => {
+    type Notifier = { ariaNotify?: (message: string) => void };
+    let notify: jest.Mock;
+    const question = {
+      questionText: 'Which lifecycle hook runs once?',
+      type: QuestionType.SingleAnswer,
+      options: [{ correct: true }, {}]
+    };
+
+    beforeEach(() => {
+      notify = jest.fn();
+      (document as unknown as Notifier).ariaNotify = notify;
+    });
+    afterEach(() => {
+      delete (document as unknown as Notifier).ariaNotify;
+    });
+
+    it('speaks the composed text once through ariaNotify and leaves the live region EMPTY (never both)', async () => {
+      const svc = configure(question);
+
+      svc.announceOutcome('Not this one, try again!', false);
+      await wait(RESTORE_DELAY_MS);
+
+      expect(notify).toHaveBeenCalledTimes(1);
+      expect(notify).toHaveBeenCalledWith('Not this one, try again!');
+      expect(svc.announcedFeedback()).toBe(''); // no announcer text: nothing to repeat and no reading stop
+    });
+
+    it('needs no restore delay: the text is spoken immediately and counts as delivered', () => {
+      const svc = configure(question);
+      const before = svc.announcementSeq();
+
+      svc.announceOutcome('Not this one, try again!', false);
+
+      expect(notify).toHaveBeenCalledTimes(1); // synchronously, with no timer
+      expect(svc.announcementSeq()).toBe(before + 1);
+    });
+
+    it('speaks a live timer expiry and a question arrival the same way', async () => {
+      const svc = configure(question);
+
+      svc.announceTimeoutExplanation('<p>Because <code>x</code>.</p>', 0);
+      svc.announceQuestionArrival();
+      await wait(RESTORE_DELAY_MS);
+
+      expect(notify).toHaveBeenCalledWith('Because x.');
+      expect(notify).toHaveBeenCalledWith('Which lifecycle hook runs once?');
+      expect(svc.announcedFeedback()).toBe('');
+    });
+
+    it('falls back to the clear-then-restore live region where ariaNotify does not exist', async () => {
+      delete (document as unknown as Notifier).ariaNotify;
+      const svc = configure(question);
+
+      svc.announceOutcome('Not this one, try again!', false);
+      expect(svc.announcedFeedback()).toBe('');
+      await wait(RESTORE_DELAY_MS);
+
+      expect(notify).not.toHaveBeenCalled();
+      expect(svc.announcedFeedback()).toBe('Not this one, try again!');
+    });
+  });
+
   describe('cancelPending', () => {
     it('prevents a pending restore from landing after it runs', async () => {
       const svc = configure({

@@ -22,7 +22,7 @@
       [style.background-color]="getOptionBackgroundColor()"
       [disabled]="isDisabled()"
       [disableRipple]="true"
-      [aria-label]="getOptionDisplayText()"
+      [aria-label]="getOptionAccessibleName()"
       (change)="onChanged($event)"
       [attr.data-option-id]="optionId"
     >
@@ -40,7 +40,7 @@
       [style.background-color]="getOptionBackgroundColor()"
       [disabled]="isDisabled()"
       [disableRipple]="true"
-      [aria-label]="getOptionDisplayText()"
+      [aria-label]="getOptionAccessibleName()"
       (change)="onChanged($event)"
       [attr.data-option-id]="optionId"
     >

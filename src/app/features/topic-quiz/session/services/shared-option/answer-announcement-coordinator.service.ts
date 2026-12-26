@@ -242,6 +242,16 @@ export class AnswerAnnouncementCoordinatorService {
    */
   private writeAnnouncement(text: string): void {
     this.cancelPending();
+    // ariaNotify: a browser that has it speaks the text through it and leaves the live region EMPTY (so nothing is spoken twice and no
+    // announcer text is left as a reading stop, and the "Cap" letter cues of rewriting live-region text are gone); any other browser
+    // keeps the clear-then-restore live-region write below.
+    const notifier = document as unknown as { ariaNotify?: (message: string) => void };
+    if (text && typeof notifier.ariaNotify === 'function') {
+      this.announcedFeedback.set('');
+      notifier.ariaNotify(text);
+      this.announcementSeq.update((n) => n + 1);
+      return;
+    }
     const generation = this.announcementGeneration;
     this.announcedFeedback.set('');
     if (!text) return;

@@ -85,13 +85,13 @@
                         type="button"
                         class="nav-btn"
                         (click)="advanceToPreviousQuestion()"
-                        matTooltip="« Previous Question"
+                        matTooltip="Previous Question"
                         i18n-matTooltip
                         matTooltipPosition="above"
                         aria-label="Previous Question"
                         i18n-aria-label
                       >
-                        <i class="material-icons">navigate_before</i>
+                        <i class="material-icons" aria-hidden="true">navigate_before</i>
                       </button>
                     }
 
@@ -106,7 +106,7 @@
                         aria-label="Restart Quiz"
                         i18n-aria-label
                       >
-                        <i class="material-icons">replay</i>
+                        <i class="material-icons" aria-hidden="true">replay</i>
                       </button>
                     }
 
@@ -119,13 +119,13 @@
                         [class.advance-cue]="advanceCue()"
                         [disabled]="!nextButtonEnabled()"
                         (click)="advanceToNextQuestion()"
-                        matTooltip="Next Question »"
+                        matTooltip="Next Question"
                         i18n-matTooltip
                         matTooltipPosition="above"
                         aria-label="Next Question"
                         i18n-aria-label
                       >
-                        <i class="material-icons">navigate_next</i>
+                        <i class="material-icons" aria-hidden="true">navigate_next</i>
                       </button>
                     }
                   </div>
@@ -152,7 +152,7 @@
                     aria-label="Show Results"
                     i18n-aria-label
                   >
-                    <i class="material-icons">score</i>
+                    <i class="material-icons" aria-hidden="true">score</i>
                     <strong i18n>Show Results</strong>
                   </button>
                 </section>
